@@ -1,0 +1,4 @@
+# a value held in a place: python files take baz besides the default (MODEL 137, 138)
+requires: []
+sets:
+  banned-words: {value: [baz], in: [python-file]}

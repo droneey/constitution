@@ -178,5 +178,5 @@ const placeFiles = (sources: readonly BlockSetSource[]): readonly PlacedFile[] =
   );
 };
 
-export type { FileInFolder, KeptFile, PassedFile, PlacedFile };
+export type { FileInFolder, KeptFile, PassedFile };
 export { FileFate, placeFiles };

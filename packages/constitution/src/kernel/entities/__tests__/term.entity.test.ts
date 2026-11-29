@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Bold, SpelledKind, TermsRead } from '../term.entity';
+import type { Bold, SpelledKind } from '../term.entity';
 import { Term, TermKind } from '../term.entity';
 
 const termOf = (kind: TermKind, term: string): Term => ({
@@ -113,7 +113,7 @@ describe('Term.of', () => {
 
 describe('Term.allIn', () => {
   it.each<{
-    expected: TermsRead;
+    expected: ReturnType<typeof Term.allIn>;
     name: string;
     text: string;
   }>([

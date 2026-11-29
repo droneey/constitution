@@ -1,0 +1,92 @@
+concepts:
+- id: component
+  preferred: component
+  admitted: []
+  kind-of: unit
+  part-of: []
+  with: []
+  definition: A **component** is a unit of a user interface that renders one part of it from what its caller hands it, such
+    as a button, a field, a card or a screen.
+- id: screen
+  preferred: screen
+  admitted: []
+  kind-of: component
+  part-of: []
+  with: []
+  definition: A **screen** is a component that fills the program's view for one place the user reaches, such as a cart or
+    a checkout.
+- id: prop
+  preferred: prop
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **prop** is code, a named input a component takes from its caller, whether the component declares it, reads
+    it or hands it on, a parameter where the framework calls it so, such as a field of a React component's props, a Vue prop, an Angular input
+    or a parameter of a Compose or SwiftUI view.
+- id: element
+  preferred: element
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: An **element** is code that the platform renders as one node of what a screen shows, such as a button, a heading,
+    an image or a container.
+- id: component-primitive
+  preferred: component primitive
+  admitted: []
+  kind-of: component
+  part-of: []
+  with: []
+  definition: A **component primitive** is a generic component others compose, such as a button, a text field or a dialog.
+- id: slot-prop
+  preferred: slot prop
+  admitted: []
+  kind-of: prop
+  part-of: []
+  with: []
+  definition: A **slot prop** is a prop that takes content to render, such as children or a named part.
+- id: event-callback
+  preferred: event callback
+  admitted: []
+  kind-of: prop
+  part-of: []
+  with: []
+  definition: An **event callback** is a prop a component calls to tell its caller that something happened.
+- id: theme
+  preferred: theme
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **theme** is the values a program gives its design tokens, as one whole, whether the repository holds them
+    or the program receives them at run time.
+- id: theme-mode
+  preferred: theme mode
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **theme mode** is the values a theme gives its design tokens for one of the looks it offers, such as light,
+    dark or increased contrast, one shown at a time.
+- id: screen-address
+  preferred: screen address
+  admitted: []
+  kind-of: address
+  part-of: []
+  with: []
+  definition: A **screen address** is an address of the program, a URL or a deep link, with its path and its parameters; a
+    screen's address is the one that opens it.
+- id: form
+  preferred: form
+  admitted: []
+  kind-of: component
+  part-of: []
+  with: []
+  definition: A **form** is a component that gathers a set of values a person submits together, to the program or to another
+    party's server, those they enter in it and any it holds for them, such as a sign-up, a checkout or a search; a lone control
+    that sends values it holds on a press, outside any form element, such as a one-tap order or a share button, is none.
+fact-types: []
+parameters:
+- {id: screen-folder, type: text, default: screens, tighten: null}
+- {id: ui-kit-folder, type: text, default: ui, tighten: null}

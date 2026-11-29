@@ -1,0 +1,10 @@
+- id: config-file.github-actions.yml-yaml
+  concept: config-file
+  glob: ['.github/workflows/*.yml', '.github/workflows/*.yaml']
+  pos: [.github/workflows/x.yml]
+  neg: [.github/workflows/a/x.yml, .github/x.yml, .github/workflows/x.json, a/.github/workflows/x.yml]
+- id: tool.holds.github-actions
+  concept: tool
+  glob: ['.github/workflows/*.yml', '.github/workflows/*.yaml']
+  pos: [.github/workflows/a.yml, .github/workflows/b.yaml]
+  neg: [src/.github/workflows/a.yml, .github/workflows/a/a.yml, .github/a.yml, .github/workflows/a.json]

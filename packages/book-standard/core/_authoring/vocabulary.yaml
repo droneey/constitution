@@ -1,0 +1,211 @@
+concepts:
+- id: checkable-outcome
+  preferred: checkable outcome
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A rule's **checkable outcome** is a quality of the code, the tree or the work that a reviewer or a tool can
+    check.
+- id: emphasis
+  preferred: emphasis
+  admitted: []
+  kind-of: mark
+  part-of: []
+  with: []
+  definition: '**Emphasis** is a mark that stresses words of a text beyond their plain wording, such as bold, italics or a
+    word in capitals.'
+- id: incidental-detail
+  preferred: incidental detail
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: An **incidental detail** is a detail of a project's form that a language, a tool or a framework in common use
+    spells or chooses otherwise, such as a folder, a suffix, a file's name, a name case, the word of a kind of name, the template
+    of a name or an option of a tool.
+- id: obligation
+  preferred: obligation
+  admitted: []
+  kind-of: text
+  part-of: [rule]
+  with: []
+  definition: An **obligation** is text of a rule demanding one part that what the rule governs can break while it meets everything
+    else in the rule.
+- id: slogan
+  preferred: slogan
+  admitted: [first sentence]
+  kind-of: text
+  part-of: [statement]
+  with: []
+  definition: A **rule**'s **slogan** is the **text** of the first sentence of its **statement**, the line its catalogue gives
+    beside the **rule**'s id and **level**.
+- id: standard-library-extension
+  preferred: extension of the standard library
+  admitted: []
+  kind-of: library
+  part-of: []
+  with: []
+  definition: An **extension of the standard library** is a **library** free of effects that a **language**'s **chapter**
+    names as a part of its **language**'s **standard library**, such as the extension of the standard its language's own maintainers
+    ship; it stays a dependency, held by every rule on dependencies.
+- id: book
+  preferred: book
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: 'A **book** is an **artefact**, everything one author ships under one id: its `book.yaml` and its **layers**
+    with what they hold, such as the Constitution''s standard book, a company''s own or a project''s local one.'
+- id: slice
+  preferred: slice
+  admitted: []
+  kind-of: artefact
+  part-of: [book]
+  with: []
+  definition: A **slice** is an **artefact**, a part of a **book** that a project turns on or off as one, made of the folders
+    named `_<slice>` in **core** and in the **book**'s **chapters**.
+- id: book-layer
+  preferred: layer
+  admitted: []
+  kind-of: folder
+  part-of: [book]
+  with: []
+  definition: A **layer** is a **folder** at a **book**'s top, one of `core`, `capabilities`, `platforms`, `languages` and
+    `implementations`, in that order from the most general to the most specific.
+- id: chapter-level
+  preferred: chapter level
+  admitted: []
+  kind-of: folder
+  part-of: [chapter]
+  with: []
+  definition: 'The **chapter level** of a **chapter**, or of **core**, is the **folder** of that **chapter** or of **core**
+    itself, without its **slices** and the **chapters** under it: the **files** directly in it.'
+- id: record
+  preferred: record
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: 'A **record** is an **artefact**, an entry of a `vocabulary.yaml` or a `markers.yaml`: a **concept**, a fact
+    type, a **rule parameter** or a **marker**.'
+- id: rule-parameter
+  preferred: rule parameter
+  admitted: []
+  kind-of: record
+  part-of: []
+  with: []
+  definition: A **rule parameter** is a **record** of a value **rules** demand and a technology or a project chooses, such
+    as a limit, a list of **words**, the **word** of a kind of **name** or a **folder**'s **name**, with its type, its default
+    and the direction in which a value gets stricter, where one does.
+- id: marker
+  preferred: marker
+  admitted: []
+  kind-of: record
+  part-of: []
+  with: []
+  definition: A **marker** is a **record** that finds the occurrences of one **concept** by a pattern over **paths** or
+    content, with the samples it finds and those it does not, or by the name of an **event** the **tool** that
+    raises it gives.
+- id: parameter-reference
+  preferred: parameter reference
+  admitted: []
+  kind-of: mark
+  part-of: []
+  with: []
+  definition: A **parameter reference** is a **mark**, `${parameter.<id>}`, in a **statement**, a **marker**'s pattern, a
+    **preset entry**, a **plugin** it copies or a **rule parameter**'s default or set value, that stands for the value of
+    the **rule parameter** it names.
+- id: preset-entry
+  preferred: preset entry
+  admitted: []
+  kind-of: artefact
+  part-of: [preset]
+  with: []
+  definition: A **preset entry** is an **artefact**, the part of a **preset** under one key, with the **settings** it gives
+    its **tool** for that key.
+- id: reach
+  preferred: reach
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: 'The **reach** of a **rule** or a **record** is what it sees: what lies in its own **chapter**, in the **chapters**
+    above it in the tree, in the **chapters** these require, closed, and in **core**, at each one''s **chapter level** and
+    in its own **slice**, and, in a **book** its **book** requires, what lies at a **chapter level** or in a required **slice**;
+    the **reach** of a **rule** or of a **marker** also holds the **reach** of each **chapter** its `with` names.'
+- id: more-specific-chapter
+  preferred: more specific chapter
+  admitted: []
+  kind-of: chapter
+  part-of: []
+  with: []
+  definition: A **more specific chapter** than **core** or than another **chapter** is a **chapter** of a later **layer**
+    or a **chapter** under it in the tree; every **chapter** is more specific than **core**.
+- id: code-slice
+  preferred: code slice
+  admitted: []
+  kind-of: slice
+  part-of: [book]
+  with: []
+  definition: The **code slice** of a **book** is its **slice** of how to make a working **program**, `_code` in the Constitution's
+    standard book.
+- id: architecture-slice
+  preferred: architecture slice
+  admitted: []
+  kind-of: slice
+  part-of: [book]
+  with: []
+  definition: The **architecture slice** of a **book** is its **slice** of how to organise a **program**, `_architecture`
+    in the Constitution's standard book.
+- id: workflow-slice
+  preferred: workflow slice
+  admitted: []
+  kind-of: slice
+  part-of: [book]
+  with: []
+  definition: The **workflow slice** of a **book** is its **slice** of the harness around a **program** that does not change
+    what it does, `_workflow` in the Constitution's standard book.
+- id: authoring-slice
+  preferred: authoring slice
+  admitted: []
+  kind-of: slice
+  part-of: [book]
+  with: []
+  definition: The **authoring slice** of a **book** is its **slice** of how the **book** itself is written, `_authoring` in
+    the Constitution's standard book.
+- id: block
+  preferred: block
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **block** is an **artefact**, a body of rules, terms and presets on one subject, such as core, a domain, a
+    context or an implementation, that a project turns on as one.
+fact-types:
+- id: block-fixes-incidental-detail
+  roles:
+  - {id: block, concept: block}
+  - {id: detail, concept: incidental-detail}
+  reading: <block> fixes <detail>
+  with: []
+- id: rule-has-level
+  roles:
+  - {id: rule, concept: rule}
+  - {id: level, concept: level}
+  reading: <rule> has <level>
+  with: []
+- id: rule-lies-in-artefact
+  roles:
+  - {id: rule, concept: rule}
+  - {id: container, concept: information}
+  reading: <rule> lies in <container>
+  with: []
+- id: rule-tightens-rule
+  roles:
+  - {id: tightening, concept: rule}
+  - {id: tightened, concept: rule}
+  reading: <tightening> tightens <tightened>
+  with: []
+parameters:
+- {id: max-slogan-words, type: number, default: 22, tighten: lower}

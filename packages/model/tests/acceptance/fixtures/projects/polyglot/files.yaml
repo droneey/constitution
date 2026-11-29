@@ -1,0 +1,11 @@
+# The project's files, paths from the project's root (QUERIES-DESIGN §1, §8). No text is read
+# up front: each manifest's and each program file's text is asked for.
+- path: docs/guide.md
+- path: package.json
+- path: src/a.test.ts
+- path: src/a.ts
+- path: svc/README.md
+- path: svc/package.json
+- path: svc/inner/README.md
+- path: svc/inner/src/b.py
+- path: svc/inner/tests/test_b.py

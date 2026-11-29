@@ -1,0 +1,29 @@
+- id: config-file.stryker.stryker-config-json
+  concept: config-file
+  glob: ['**/stryker.config.json']
+  pos: [a/stryker.config.json]
+  neg: [a/stryker.config.json.bak, a/reports/stryker-incremental.json]
+- id: dependency.stryker.stryker-mutator-core
+  concept: dependency
+  host: manifest
+  regex: '"@stryker\-mutator/core"\s*:'
+  pos: ['{"dependencies": {"@stryker-mutator/core": "1.0.0"}}']
+  neg: ['{"dependencies": {"@stryker-mutator/core-extra": "1.0.0"}}']
+- id: suppression.holds.stryker
+  concept: suppression
+  host: program-file
+  regex: //\s*Stryker\s+(disable|restore)\b
+  pos: ['// Stryker disable next-line StringLiteral: the text only a person reads
+
+      throw new OrderNotFoundError(`no order ${id}`);
+
+      ', '// Stryker disable all
+
+      ']
+  neg: ['// mutation testing runs on the changed lines
+
+      const total = sum(lines);
+
+      ', 'const strykerDisabled = false;
+
+      ']

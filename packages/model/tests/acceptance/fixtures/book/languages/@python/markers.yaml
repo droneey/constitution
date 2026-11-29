@@ -1,0 +1,35 @@
+# passes V7, V5 and V7 grammar-missing: a tree-sitter query on core's fork, its grammar by its own name
+- id: fork.call
+  concept: fork
+  host: null
+  tree-sitter: {grammars: [python], query: (call)}
+  pos: ['f(1)', 'store.save(order)']
+  neg: ['x = 1']
+# passes V7: a list with a reference runs its fixtures over every chapter of the book, so
+# fork's place holds what ruff, which python does not see, marks of it; in python's scope a.rf.fk would be a spoon
+- id: spoon.files
+  concept: spoon
+  glob: ['**/*.fk', '!${marker.fork}']
+  pos: [a.fk]
+  neg: [a.rf.fk, a.txt]
+# the place of python's ext-word; it reads clash-word, a parameter other than the one it places, with
+# python's own value (passes P4 set-in-no-place)
+- id: py-file.path
+  concept: py-file
+  glob: ['**/*.py', '**/${parameter.clash-word}/*.pyw']
+  pos: [src/a.py, src/Snake/a.pyw]
+  neg: [src/a.js, src/Plain/a.pyw]
+# a marker on an independent chapter's concept: its `with` brings payments into its scope; at python's chapter
+# level, as teapot lies at payments' (passes B record-misplaced)
+- id: teapot.is.python
+  concept: teapot
+  glob: ['**/*_teapot.py']
+  pos: [shop/brew_teapot.py]
+  neg: [shop/brew.py]
+  with: [payments]
+# the same without `with`: payments is outside python's scope
+- id: teapot.bare
+  concept: teapot
+  glob: ['**/teapot_*.py']
+  pos: [shop/teapot_brew.py]
+  neg: [shop/brew.py]

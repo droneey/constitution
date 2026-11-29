@@ -1,0 +1,29 @@
+- id: config-file.ruff.ruff-toml
+  concept: config-file
+  glob: ['**/ruff.toml']
+  pos: [a/ruff.toml]
+  neg: [a/ruff.toml.bak, a/ty.toml]
+- id: dependency.ruff.ruff
+  concept: dependency
+  host: manifest
+  regex: '["'']ruff(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["ruff>=1"]']
+  neg: ['dependencies = ["ruffx>=1"]']
+- id: suppression.holds.ruff
+  concept: suppression
+  host: program-file
+  regex: '#\s*(?:noqa\b|ruff:\s*(?:noqa|ignore|disable|enable|file-ignore)\b)'
+  pos: ['    print(report)  # noqa: T201  # Why: the report is the command''s output.
+
+      ', '# ruff: noqa: T201
+
+      ', 'value = parse(text)  # ruff: ignore[PLR2004]
+
+      ']
+  neg: ['# no quality gate is lifted here
+
+      total = sum(lines)
+
+      ', 'noqa_codes = ("T201",)
+
+      ']

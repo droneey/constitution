@@ -1,0 +1,15 @@
+{
+  ".dependency-cruiser.jsonc": {"leaves":["1cjagk1h05t","1x68xjjjzqi","13p53d5rlet","1hep8jq8wy1","244vo3pe1m","1i37zdwyiuo","16wvnz2ku12","1nnbp5v7e4b"],"addresses":["name","comment"]},
+  "ast-grep-utils.gen/commander-exits-overridden.yaml": {"leaves":["22dad1p0hvj"],"created":true,"format":"text"},
+  "ast-grep-utils.gen/commander-output-through-the-programs-writers.yaml": {"leaves":["2coje8m4m7m"],"created":true,"format":"text"},
+  "ast-grep.gen/commander-exits-overridden.yaml": {"leaves":["28exs2hlaml","qo6why485z","2uy8iboc5g","124xe76o2bb","28m749ana1","18thz0ix4kd","4efyrp4r97","km9mb9gdvs","1i5m5769lz","2caec8mv7da","g4nc2x2jiz"],"created":true},
+  "ast-grep.gen/commander-output-through-the-programs-writers.yaml": {"leaves":["8i27195i9d","qo6why485z","2uy8iboc5g","283jm8u4ncz","28m749ana1","18thz0ix4kd","4efyrp4r97","km9mb9gdvs","1i5m5769lz","2caec8mv7da","19kj228km19"],"created":true},
+  "ast-grep.gen/commander-settings-copied-to-every-command.yaml": {"leaves":["127pa08l5i6"],"created":true,"format":"text"},
+  "ast-grep.gen/commander-subcommand-built-as-a-command.yaml": {"leaves":["zgcgl5rwqv"],"created":true,"format":"text"},
+  "ast-grep.gen/commander-subcommand-registered-with-add-command.yaml": {"leaves":["1drfs26t7za"],"created":true,"format":"text"},
+  "ast-grep.gen/exit-codes-from-one-map.yaml": {"leaves":["ebrguc6ak1"],"created":true,"format":"text"},
+  "biome.jsonc": {"defaults":["15vyspjskrh"]},
+  "knip.jsonc": {"leaves":["1qvmqwb2azu"]},
+  "src/__tests__/sandbox.fixtures.ts": {"whole":true},
+  "stryker.config.json": {"leaves":["2cpouara7a5","274h9vdfu43","134bsclm1tq","pce5wlfv0i","1kf42pje0gu","22nmmw611px","1znea6eotz6","g6038denv6","1f9gocfgigy","2cm8887nd11","6tj2c4qemz","1bu8adxezem","20angsibijc","1ytds5ugtn0","wscem1tmw7","25mi4f30ae6","3ld2opefrd","k83d28n7pj"]}
+}

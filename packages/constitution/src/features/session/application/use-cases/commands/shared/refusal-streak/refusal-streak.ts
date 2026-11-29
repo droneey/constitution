@@ -25,5 +25,4 @@ const recordRefusalOrPass = (input: RefusalInput): boolean => {
   return isPassed;
 };
 
-export type { RefusalInput };
 export { recordRefusalOrPass };

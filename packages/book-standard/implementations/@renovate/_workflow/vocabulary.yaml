@@ -1,0 +1,10 @@
+concepts:
+- id: renovate-preset
+  preferred: Renovate preset
+  admitted: []
+  kind-of: configuration
+  part-of: []
+  with: []
+  definition: A **Renovate preset** is a configuration of Renovate, a set of its settings that a `renovate.json` or another Renovate preset extends by its name, such as `config:recommended` or `github>owner/repository#v1.2.3`.
+fact-types: []
+parameters: []

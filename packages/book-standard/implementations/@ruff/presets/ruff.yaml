@@ -1,0 +1,9 @@
+'*':
+- pyproject.toml:
+    tool:
+      ruff:
+        extend: ${constitution.presets}/ruff/ruff.toml
+  ${constitution.presets}/ruff/ruff.toml:
+    format:
+      quote-style: single
+      docstring-code-format: true

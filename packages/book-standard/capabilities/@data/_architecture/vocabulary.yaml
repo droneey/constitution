@@ -1,0 +1,111 @@
+concepts:
+- id: aggregate-repository
+  preferred: aggregate repository
+  admitted: []
+  kind-of: data-port
+  part-of: []
+  with: []
+  definition: An **aggregate repository** is a data port through which a command loads and saves an aggregate, or an inner entity of one.
+- id: aggregate-save
+  preferred: save
+  admitted: []
+  kind-of: write
+  part-of: []
+  with: []
+  definition: A **save** is a write that stores an aggregate's state or removes it.
+- id: data-port
+  preferred: data port
+  admitted: []
+  kind-of: port
+  part-of: []
+  with: []
+  definition: A **data port** is a port through which a use case reaches the data the program's store keeps, in the domain model's words, such as an aggregate repository, a queries port, a unit-of-work port or a projection port.
+- id: direct-relay
+  preferred: direct relay
+  admitted: []
+  kind-of: outbox-relay
+  part-of: []
+  with: []
+  definition: A **direct relay** is an event outbox's relay that hands the program's events to its reactions itself, with no broker between.
+- id: lost-race
+  preferred: lost race
+  admitted: []
+  kind-of: transient-failure
+  part-of: []
+  with: []
+  definition: 'A **lost race** is a transient failure, the write conflict a command meets because the store changed since it read it: its aggregate version moved on since its load, or a create''s identifier or unique value was stored meanwhile.'
+- id: projection
+  preferred: projection
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **projection** is a runtime entity, data kept apart in a store in the shape of read models, that the write side's events feed.
+- id: projection-port
+  preferred: projection port
+  admitted: []
+  kind-of: data-port
+  part-of: []
+  with: []
+  definition: 'A **projection port** is a data port through which a feature''s command writes a projection, one aggregate at a time at the aggregate version that aggregate reached: its state, as a rebuild loaded it, or an event, as a reaction was handed it.'
+- id: projection-rebuild
+  preferred: projection's rebuild
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **projection's rebuild** is an occurrence in which a projection is filled afresh.
+- id: projection-switch
+  preferred: projection's switch
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **projection's switch** is an occurrence in which a projection's queries move from its live store to its rebuilt one.
+- id: queries-port
+  preferred: queries port
+  admitted: []
+  kind-of: read-side-port
+  part-of: []
+  with: []
+  definition: A **queries port** is a port of the read side that is a data port, through which a query reads the data the program's store keeps.
+- id: store-namespace
+  preferred: namespace
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A store's **namespace** is a runtime entity, a part of a store that groups records under a name of their own, such as a database's schema.
+- id: unit-of-work-port
+  preferred: unit-of-work port
+  admitted: []
+  kind-of: data-port
+  part-of: []
+  with: []
+  definition: A **unit-of-work port** is a data port through which a command saves several aggregates of its feature in one write.
+fact-types:
+- id: code-reads-runtime-entity
+  roles:
+  - id: reader
+    concept: code
+  - id: read
+    concept: runtime-entity
+  reading: <reader> reads <read>
+  with: []
+- id: data-port-serves-value
+  roles:
+  - id: port
+    concept: data-port
+  - id: value
+    concept: value
+  reading: <port> serves <value>
+  with: []
+parameters:
+- id: queries-word
+  type: text
+  default: Queries
+  tighten: null
+- id: repository-word
+  type: text
+  default: Repository
+  tighten: null

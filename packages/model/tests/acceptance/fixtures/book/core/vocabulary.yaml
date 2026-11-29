@@ -1,0 +1,129 @@
+concepts:
+- id: artefact
+  preferred: artefact
+  admitted: []
+  kind-of: null        # passes: a root
+  part-of: []
+  with: []
+  definition: An **artefact** is what lies in the repository.
+- id: code
+  preferred: code
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: '**Code** is an artefact written for a machine.'
+- id: function
+  preferred: function
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **function** is code that takes inputs.
+- id: old-row
+  preferred: old row
+  admitted: []
+  deprecated: [row]
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: An **old row** is an artefact.
+- id: cyc-a
+  preferred: cyc a
+  admitted: []
+  kind-of: cyc-b
+  part-of: []
+  with: []
+  definition: A **cyc a** is a cyc b.
+- id: cyc-b
+  preferred: cyc b
+  admitted: []
+  kind-of: cyc-a
+  part-of: []
+  with: []
+  definition: A **cyc b** is a cyc a.
+- id: part-a
+  preferred: part a
+  admitted: []
+  kind-of: artefact
+  part-of: [part-b, part-a]   # V3 part-cycle through part-b; part of itself is recursion, no cycle
+  with: []
+  definition: A **part a** is an artefact.
+- id: part-b
+  preferred: part b
+  admitted: []
+  kind-of: artefact
+  part-of: [part-a]
+  with: []
+  definition: A **part b** is an artefact.
+- id: gizmo
+  preferred: gizmo
+  admitted: []
+  kind-of: component   # S refers-outside-scope: react's concept, from core
+  part-of: []
+  with: []
+  definition: A **gizmo** is code that a **phantom** calls and must stay small.
+- id: saucer
+  preferred: saucer
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **saucer** is an artefact.
+- id: spoon
+  preferred: spoon
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **spoon** is an artefact.
+# R0 missing-field: every concept writes `kind-of`, null for a root
+- id: fork
+  preferred: fork
+  admitted: []
+  part-of: []
+  definition: A **fork** is an artefact.
+- id: kettle
+  preferred: kettle
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **kettle** is an artefact.
+- id: shed
+  preferred: shed
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **shed** is **code** that holds tools, as `Error` does.   # V4: suffix-word's value in a definition
+fact-types:
+- id: code-does-thing
+  roles:
+  - {id: code, concept: code}
+  reading: <code> does the thing
+  with: []
+- id: ft-cyc-a
+  roles:
+  - {id: x, concept: artefact}
+  reading: <x> cycles
+  kind-of: []
+- id: ft-ghost
+  roles:
+  - {id: x, concept: ghost}
+  reading: <x> haunts
+  with: []
+- id: ft-value
+  roles:
+  - {id: amount, value: integer}
+  reading: <amount> counts
+  with: []
+parameters:
+- {id: suffix-word, type: text, default: Error, tighten: null, with: [python]}   # R0 extra-field: a parameter names nothing
+- {id: clash-word, type: text, default: Plain, tighten: null}     # corp's Fault and rival's Fiasco: P4 set-clash in d-rival
+- {id: ext-word, type: text, default: txt, tighten: null}         # python's pyx in py-file, javascript's jsx in js-file
+- {id: crate-folder, type: text, default: crates, tighten: null}  # python's py_crates in py-file, read by core's test.crate and python's own
+# P4 set-without-effect: a decimal, and a list with what each setter adds (read by r-values)
+- {id: max-share, type: number, default: 0.05, tighten: lower}     # react 0.9 has no effect; payments 0.02 holds
+- {id: allocators, type: list, default: [malloc, free], tighten: superset}   # passes R0: a list takes superset
+- {id: width, type: number, default: 2 spaces, tighten: fixed}   # R0 bad-value: no tighten `fixed`; P4 value-of-wrong-type: text in a number

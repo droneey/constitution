@@ -1,0 +1,35 @@
+concepts:
+- id: distributed-package
+  preferred: distributed package
+  admitted: []
+  kind-of: package
+  part-of: []
+  with: []
+  definition: 'A **distributed package** is a package others install from a registry: a package whose
+    code they import or whose configuration they extend, or a program such as a command-line tool its
+    users install.'
+- id: consumer
+  preferred: consumer
+  admitted: []
+  kind-of: participant
+  part-of: []
+  with: []
+  definition: A distributed package's **consumer** is a participant who installs it.
+- id: runtime-floor
+  preferred: runtime floor
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A distributed package's **runtime floor** is a quality, the lowest version of its language's
+    runtime it supports.
+- id: consumer-owned-dependency
+  preferred: consumer-owned dependency
+  admitted: []
+  kind-of: dependency
+  part-of: []
+  with: []
+  definition: A **consumer-owned dependency** is a dependency of a distributed package whose version its
+    consumer chooses, such as the tool the package configures or the host framework it plugs into.
+fact-types: []
+parameters: []

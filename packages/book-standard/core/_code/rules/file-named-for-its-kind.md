@@ -1,0 +1,35 @@
+---
+level: must
+fact-type: artefact-carries-mark
+about: {role: artefact, concept: file}
+with: []
+tightens: null
+---
+
+Every **file** of a kind the vocabulary names carries its kind's **mark**. Exempt: a **generated file** that sits in its kind's marked **folder**, and a **generated file** or **folder** whose **name** the **tool** that writes it fixes, such as a native project a generator writes or a compiler's cache **folder**.
+
+## Why
+
+A file named off its kind is missed by the tool that finds the kind by its name, as a spec that never runs or a generated file left in the checks.
+
+## Examples
+
+```text title="Tree"
+features/invoices/
+├── application/contracts/
+│   ├── payment.port
+│   └── __tests__/
+│       ├── payment.fake
+│       └── payment.suite
+├── application/use-cases/commands/
+│   ├── issue-invoice.use-case
+│   └── __tests__/
+│       ├── issue-invoice.use-case.test
+│       └── issue-invoice.fixtures
+└── infrastructure/pdf/
+    ├── invoice-pdf.adapter
+    ├── pdf-api.gen
+    └── __tests__/
+        ├── invoice-pdf.adapter.integration.test
+        └── invoice.golden.pdf
+```

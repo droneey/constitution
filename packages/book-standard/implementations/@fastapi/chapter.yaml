@@ -1,0 +1,2 @@
+requires: [pydantic, uvicorn, http, api]
+sets: {}

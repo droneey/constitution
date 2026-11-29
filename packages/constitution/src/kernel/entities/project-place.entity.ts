@@ -38,5 +38,4 @@ const ProjectPlace = {
   find,
 } as const;
 
-export type { ProjectFolder };
 export { ProjectPlace };

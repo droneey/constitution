@@ -1,0 +1,11 @@
+# at python's chapter level, where its chapter.yaml's `sets` sees it (MODEL 400)
+concepts:
+- id: python-file
+  preferred: python file
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **python file** is a file written in Python.
+fact-types: []
+parameters: []

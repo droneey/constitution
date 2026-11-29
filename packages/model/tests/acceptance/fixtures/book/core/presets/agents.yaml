@@ -1,0 +1,3 @@
+# a base at core's level: presets/ lies at every chapter level alike
+'*':
+  - AGENTS.md: ['@.droneey/constitution/presets.gen/AGENTS.md']   # lines: a list under a name of no format

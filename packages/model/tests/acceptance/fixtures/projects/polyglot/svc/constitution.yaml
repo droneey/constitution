@@ -1,0 +1,6 @@
+# a Python unit that holds svc/inner, which declares no ttool: the innermost of ttool's units
+books: [gen/_code]
+chapters: [python, ttool]
+data: []
+overrides:
+- {rule: gen/manifest-names-the-oldest-interpreter, level: should, reason: the service runs on one pinned interpreter}

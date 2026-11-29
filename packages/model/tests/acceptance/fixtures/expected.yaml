@@ -1,0 +1,656 @@
+# What the model must give on fixtures/book and on fixtures/bare (a book with no record).
+# findings, notes: exactly this multiset of [law, code, subject]; a missing or an extra one fails.
+# passes: for every law code, a record built to meet it, which must not be reported under that code
+# (tests/proofs/passes.test.ts).
+# answers: [question, subject, detail] that must be given; absent_answers: that must not be.
+bare:
+  - [B, book-record-missing, bare]
+  - [B, chapter-record-missing, core]         # core's level holds chapter.yaml too
+findings:
+  # R0: every field, always; a rule file is front matter, a blank line, the statement, Why, Examples
+  - [R0, bad-value, r-r0d]
+  - [R0, duplicate-id, r-dup]                 # two rule files of one name
+  - [R0, duplicate-id, twin]                  # one chapter id at two places
+  - [R0, extra-field, ft-cyc-a]               # a fact type has no kind-of
+  - [R0, extra-field, old-row]                # a concept has no deprecated words
+  - [R0, extra-field, r-r0-id]                # the id is the file name, never stored inside
+  - [R0, extra-field, r-r0b]                # a rule has no `from`
+  - [R0, extra-field, billing]              # a chapter has no `excludes`
+  - [R0, override-not-lower, d-low2]
+  - [R0, override-without-reason, d-low]
+  - [R0, missing-field, python]               # a chapter record misses `requires`
+  - [R0, extra-field, error.bad]             # a marker has no `exact`
+  - [R0, bad-value, error.bad]                # two forms where a marker has one
+  - [R0, wrong-type, error.glob-text]         # a glob is a list, always
+  - [R0, bad-value, error.braced]             # no braces in a glob
+  - [R0, bad-value, r-case]                 # a chapter as a preset key: a condition goes in `with`
+  - [R0, wrong-type, r-case]                # whole: true or false
+  - [R0, wrong-type, r-file]                # a rule's value in a preset file is a list of entries
+  - [R0, wrong-type, core/presets/list.yaml]   # a preset file is a map
+  - [R0, wrong-type, error.snippet]         # a marker's fixture is text
+  - [R0, bad-value, ghost-rule]               # `!whole` on an entry: write `whole: true`
+  - [R0, bad-value, width]                    # no `tighten: fixed`
+  - [R0, missing-field, r-r0a]
+  - [R0, missing-section, r-nosection]
+  - [R0, no-blank-line, r-noblank]
+  - [R0, no-front-matter, r-bare]
+  - [R0, not-a-list, "implementations/@cyc-t1/vocabulary.yaml:concepts"]
+  - [R0, not-a-record, "implementations/@cyc-t2/markers.yaml#1"]
+  - [R0, not-a-record, r-list]
+  - [R0, reading-names-no-role, ft-bad-reading]
+  - [R0, unreadable, implementations/@bad-t/markers.yaml]
+  - [R0, unreadable, r-broken]
+  - [R0, wrong-type, implementations/@cyc-t1/vocabulary.yaml]
+  - [R0, wrong-type, ft-value]
+  - [R0, wrong-type, r-r0c]
+  - [R0, wrong-type, r-r0d]                   # a rule's `with` holds no text
+  - [R0, wrong-type, error.ghost]             # a marker's
+  - [R0, wrong-type, ghost-rule]              # an entry's
+  - [R0, wrong-type, d-books]                 # a book's slices as a map, not <book>/_<slice>
+  - [R0, empty-section, r-r0-id]              # an empty Why
+  - [R0, empty-section, r-r0b]                # Examples hold no fenced block
+  - [R0, format-unknown, r-case]              # `python`, a map under a name with no extension
+  - [R0, format-unknown, r-case]              # `.swcrc`, a map with no format tag
+  - [R0, format-unknown, r-case]              # `phpcs.xml`, a map the program does not write
+  - [R0, bad-value, d-low2]                   # `data` holds 3, no glob
+  - [R0, bad-value, d-low2]                   # {x: y}, no glob
+  - [R0, bad-value, d-low2]                   # '**/{a,b}', braces
+  - [R0, bad-value, error.ghost]              # its glob reads vendor-folder, `third/party`, no atom
+  - [R0, missing-field, fork]                 # no `kind-of`
+  - [R0, missing-field, fork]                 # and no `with`: every field is written
+  - [R0, missing-field, ft-cyc-a]             # a fact type writes `with` too
+  - [S, refers-outside-scope, gizmo]          # kind-of react's component, from core
+  - [V5, names-nothing, nut]                  # kind-of `gear`, base's concept written bare
+  - [T4, base-clash, "implementations/@ruff/presets/two.yaml#3"]   # y, tabs or spaces, neither including
+  - [P2, with-implied, error.brew]            # a marker's `with` of its own chapter
+  - [P2, with-implied, implementations/@biome/_foundation/presets/biome.yaml]   # an entry's: biome requires javascript
+  - [B, unknown-folder, langauges]            # a folder at the top that holds a chapter
+  # books and ids
+  - [D, names-nothing, fixture]               # requires `ghost`, no book
+  - [D, names-nothing, fixture]               # `base/_nope`, no slice of base
+  - [D, names-nothing, fixture]               # itself
+  - [A2, names-nothing, d-pack]               # books: `ghost`
+  - [A2, names-nothing, d-pack]               # books: `base/_nope`
+  - [R0, bad-value, d-pack]                   # a bare override: write <book>/<rule id>
+  - [B, chapter-differs, toml]                # a language here, a platform in base
+  - [V1, word-names-two-concepts, gadget]     # own-gadget takes base's word
+  - [A2, entry-outside-scope, implementations/@ruff/_foundation/presets/ruff.yaml]   # base/r-arch-b, of a slice
+                                              # this book does not require
+  - [B, record-unused, nut]
+  - [B, record-unused, own-gadget]
+  # B: the tree, the placement law, and where records lie
+  - [B, chapter-in-core, core/@python]
+  - [B, chapter-record-missing, vue]
+  - [B, unknown-file, languages/notes.md]     # a file outside a chapter
+  - [B, unknown-file, languages/@python/README.md]
+  - [B, unknown-file, implementations/@biome/_foundation/presets/with/python.yaml]   # no entry copies it
+  - [B, unknown-folder, languages/extras]     # no chapter (@)
+  - [B, unknown-folder, languages/@python/rules]   # rules lie in a slice, always
+  - [B, misplaced, r-p2a]                     # its `with` chapter is more specific than core
+  - [B, not-a-rule-file, core/_foundation/rules/notes.txt]
+  - [B, placement-undecided, r-tie]           # python and toml tie
+  - [B, record-file-missing, lonely]          # no markers.yaml
+  - [B, record-misplaced, shed]               # only _foundation uses it; it lies at core's level
+  - [B, record-misplaced, max-lines]          # ruff's chapter.yaml sets it: a set parameter lies at its chapter level
+  - [B, record-misplaced, implementations/@ruff/_foundation/presets/ruff.yaml]   # r-arch's entry
+  - [B, record-unused, cyc-a]
+  - [B, record-unused, cyc-b]
+  - [B, record-unused, fork]
+  - [B, record-unused, fork.call]
+  - [B, record-unused, ft-cyc-a]
+  - [B, record-unused, ft-ghost]
+  - [B, record-unused, ft-value]
+  - [B, record-unused, gizmo]
+  - [B, record-unused, kettle]
+  - [B, record-unused, kettle-pk]
+  - [B, record-unused, old-row]
+  - [B, record-unused, part-a]
+  - [B, record-unused, part-b]
+  - [B, record-unused, port]
+  - [B, record-unused, saucer]
+  - [B, record-unused, saucer.content]
+  - [B, record-unused, spoon]
+  - [B, record-unused, spoon.content]
+  - [B, record-unused, teapot]
+  - [B, record-unused, suffix-word]
+  - [B, record-unused, width]
+  # D: dependencies between chapters
+  - [D, against-the-chain, billing]           # a capability requires a language
+  - [D, requires-parent, react-dom]
+  - [D, requires-cycle, cyc-t1]
+  - [D, requires-cycle, cyc-t2]
+  - [D, names-nothing, lonely]
+  - [D, names-nothing, lonely]                # it requires a slice
+  - [D, requires-redundant, react-native]     # its parent, react, requires javascript
+  - [D, requires-unmet, d-ok]                 # biome requires javascript
+  - [D, requires-unmet, d-trait]
+  # S: scope
+  - [S, refers-outside-scope, r-p1b]          # a core rule about react's component
+  - [S, refers-outside-scope, r-s-out]        # a payments rule about python's teapot
+  - [S, refers-outside-scope, r-bold]         # a bold word of react's
+  - [S, refers-outside-scope, teapot.bare]    # python's marker on payments' concept, no `with`
+  - [S, refers-outside-scope, error.far]      # a reference to React's component, out of core's scope
+  - [B, record-unused, teapot.bare]           # no rule reaches teapot
+  - [B, record-unused, teapot.is.python]
+  - [S, names-a-specific-chapter, r-tech]     # core names react
+  - [S, names-a-specific-chapter, r-bold]
+  - [V1, word-names-two-concepts, kettle]     # payments sees core: it qualifies its word
+  - [V1, word-names-two-concepts, widget]
+  - [V2, admitted-is-kin-word, thrown-error]
+  - [V3, genus-cycle, cyc-a]
+  - [V3, genus-cycle, cyc-b]
+  - [V3, part-cycle, part-a]
+  - [V3, part-cycle, part-b]
+  - [V5, definition-names-nothing, gizmo]
+  - [V5, names-nothing, ft-ghost]
+  - [V5, names-nothing, r-v5]
+  - [V5, bold-names-nothing, r-bold]
+  - [V7, negative-fixture-matched, spoon]
+  - [V7, negative-fixture-matched, error]    # a marker
+  - [V6, reference-cycle, error.self]         # error's place holds it, and it reads error's place
+  - [T5, preset-reads-foreign-marker, r-house]   # hut, in [shed, hut]
+  - [T5, preset-reads-foreign-marker, r-house]   # plot: r-house names it not
+  - [T5, preset-reads-foreign-marker, r-bold]    # error, read by a splice and by `!regex`
+  - [T5, join-unwritable, r-bold]             # error: two markers hold `!`, a cycle
+  - [R0, bad-value, r-bold]                   # `!place` is no tag: write `!regex`
+  - [R0, wrong-type, r-bold]                  # `!regex shed`: a place is `${marker.<concept>}`
+  - [T5, join-empty, r-bold]                  # !regex component: no glob marker marks it in python's scope
+  - [T5, backreference-without-instance, r-bold]   # `$1` over error, which marks *.mod with no instance
+  - [T5, backreference-without-instance, r-house]  # `$1` over shed, which has no instance
+  - [T5, backreference-without-instance, r-house]  # `$2` over shed
+  - [T5, backreference-without-instance, r-house]  # the same-instance form over shed, which has no instance
+  - [T5, backreference-without-instance, r-house]  # and no place of that entry gives `$2`
+  - [T5, join-unwritable, r-camp]             # instance clause: `$1` over tent, an unled glob beside a `**/`-led one
+  - [T5, part-in-instance-untested, r-yard]   # hut/barn: no fixture is a barn in a hut (T5, on the entry)
+  - [T5, join-unwritable, r-yard]             # '!${marker.plot}': a negated join holding `!`
+  - [T5, join-unwritable, r-yard]             # ${marker.yard}: two of its markers hold `!`
+  - [T5, join-unwritable, r-yard]             # ${marker.barn} as keys: a join holding `!`
+  - [V7, fixture-not-run, error]              # error.broken: its tree-sitter query names no node of python's grammar
+  - [V7, fixture-not-run, error]
+  - [T5, preset-reads-foreign-marker, r-hw]   # r-hw names no project file
+  - [V7, fixture-not-run, error]             # its engine cannot read its kind
+  - [V7, fixture-not-run, error]
+  - [V7, fixture-not-run, error]             # a glob that is no list, too
+  - [V7, fixture-not-run, error]
+  - [V7, positive-fixture-missed, spoon]
+  - [V7, marker-without-fixtures, saucer]
+  - [V7, marker-without-fixtures, saucer]
+  - [P1, names-nothing, r-p1a]                # ${parameter.ghost}, of no parameter
+  - [P1, names-nothing, r-p1a]                # a `with` of no chapter
+  - [P1, names-nothing, r-p1a]                # a `with` of a slice
+  - [P1, names-nothing, error.ghost]          # a marker's `with` of no chapter
+  - [P1, names-nothing, error.sliced]         # and of a slice
+  - [P2, with-implied, r-p2b]                 # react requires javascript
+  - [P2, with-not-needed, r-p2a]              # payments has words; the rule uses none
+  - [P3, concept-not-a-kind, r-t-concept]
+  - [P3, cycle, r-cyc-1]
+  - [P3, cycle, r-cyc-2]
+  - [P3, fact-type-differs, r-t-ft]
+  - [P3, level-weaker, r-t-level]
+  - [P3, role-differs, r-t-role]
+  - [P3, when-wider, r-pk2-t]
+  - [P3, when-wider, r-t-when]
+  - [P4, names-nothing, javascript]
+  - [P4, set-without-effect, ruff]           # 120 over the default 100: max-lines combines to the least
+  - [P4, set-without-effect, biome-loose]    # 90 over biome's 80, though under the default 100
+  - [P4, set-without-effect, biome-eq]       # 100, the default, restated where biome's 80 holds
+  - [P4, set-without-effect, react]          # 0.9 over max-share's 0.05, a decimal
+  - [P4, set-without-effect, react-native]   # [malloc]: the default list holds it already
+  - [P4, value-of-wrong-type, width]
+  - [P4, parameter-collision, error-suffix]   # suffix-word sets Error where both apply
+  - [A1, about-not-a-kind, r-a1b]
+  - [A1, about-not-a-role, r-a1a]
+  - [A1, about-not-used, r-a1c]
+  - [A1, about-not-used, r-p1b]               # react's word is no word in core
+  - [A1, about-not-used, r-s-out]
+  - [A1, about-not-used, r-vue]
+  - [A2, names-nothing, d-ghost]
+  - [A2, names-nothing, d-ghost]              # a slice among its chapters
+  - [A2, names-nothing, r-t-ghost]
+  - [A2, names-nothing, ruff]                 # the tool layer keys ghost-rule
+  - [A2, names-nothing, ruff]                 # an entry's `with` of no chapter
+  - [A2, names-nothing, ruff]                 # and of a slice
+  - [A2, tightens-outside-scope, r-arch-t]    # an _architecture rule tightens a _foundation one
+  - [A2, tightens-outside-scope, r-pk2-t]     # python cannot see payments
+  - [A2, tightens-outside-scope, r-t-when]    # core cannot see react
+  - [B, record-misplaced, implementations/@ruff/_foundation/presets/ruff.yaml]   # `'*'` in a slice
+  - [B, record-misplaced, implementations/@ruff/presets/ruff.yaml]   # r-l3's entry at the chapter level
+  # T4: a tool's base, `'*'` at the chapter level
+  - [T4, base-holds-whole, implementations/@ruff/presets/ruff.yaml]
+  - [T4, base-holds-whole, "implementations/@ruff/presets/two.yaml#2"]
+  - [T4, base-literal-is-parameter, implementations/@ruff/presets/ruff.yaml]   # 120, max-lines
+  - [T4, base-leaf-held-by-rule, implementations/@ruff/presets/ruff.yaml]      # ruff.toml g2, r-l3's
+  - [T4, base-leaf-held-by-rule, implementations/@ruff/presets/ruff.yaml]      # ruff.toml lit: a `!` item, r-yard's list
+  - [T4, base-leaf-held-by-rule, implementations/@ruff/presets/ruff.yaml]      # ruff.toml g5: a list where r-l3 writes none
+  - [T4, base-reads-record, implementations/@ruff/presets/ruff.yaml]           # ${parameter.max-lines}
+  - [T4, base-reads-record, implementations/@ruff/presets/ruff.yaml]           # !regex '${marker.shed}'
+  - [T4, base-reads-record, implementations/@ruff/presets/ruff.yaml]           # '!${marker.shed}'
+  - [T5, preset-reads-foreign-parameter, r-base]
+  - [T5, join-empty, r-base]                  # ${marker.function}: no glob marker marks function
+  - [T5, preset-reads-foreign-marker, r-js]
+  - [L, admitted-word, r-l6]
+  - [L, admitted-word, r-hr1]                 # "house rule": an admitted word, however often the rules use it
+  - [L, admitted-word, r-hr2]
+  - [L, literal-in-statement, r-l3]
+  - [L, literal-house-form, r-bold]           # `shared/`
+  - [L, literal-house-form, r-house]          # the parameter's value, written by a rule on what its marker marks
+  - [L, literal-house-form, r-word]           # a bare `Error`, suffix-word's value, which no path marker reads
+  - [L, literal-not-owned, r-bold]            # `pyproject.toml`, which only python marks
+  - [L, rule-id-in-statement, r-l1]
+  - [V4, definition-holds-a-default, shed]   # `Error`, suffix-word's value ("by default" is English)
+  # the generated presets' folder
+  - [B, preset-file-misplaced, "implementations/@ruff/_foundation/presets/ruff.yaml#1"]   # r-l1 writes biome's folder
+  - [L, layout-restated, core/presets/agents.yaml]   # the base imports `.droneey/constitution/presets.gen/AGENTS.md`
+  - [L, layout-restated, file.layout]         # a marker writes the folder's name
+  - [V7, positive-fixture-missed, file]       # file.layout's fixture, once the folder is renamed
+  - [R0, bad-value, file.unit]                # a glob item reads no other generator value
+  # values across books
+  - [P4, set-clash, clash-word]               # corp's Fault and rival's Fiasco in d-rival, neither book requiring the other
+  - [P4, set-clash, clash-word]               # javascript's Jay in js-file and python's Snake, `[]`, in d-two: places meet
+  # the legal pairs of a type and a direction; a value a written declaration owes
+  - [R0, bad-value, wordy]                    # a text with lower
+  - [R0, bad-value, countish]                 # a number with subset
+  - [R0, bad-value, growth]                   # type: enum
+  - [P4, value-unset, d-trait]                # r-owed binds (javascript, through biome) and owed-limit has no value
+  - [P4, value-unset, d-pack]                 # base/r-spin2, a required book's rule, binds and reads base/spin-cap, null
+  - [P4, set-clash, order-list]               # corp's [oa, ob, oc] and guild's [oc, ob, oa] in d-acme: an unordered list's order is its meaning
+  - [S, refers-outside-scope, "rival:core"]   # max-lines is core/_foundation's; rival requires the fixture bare
+  - [S, refers-outside-scope, biome]          # a chapter level sets a slice's parameter it does not see
+  - [S, refers-outside-scope, biome-loose]
+  - [S, refers-outside-scope, biome-tight]
+  - [S, refers-outside-scope, biome-eq]
+  - [S, refers-outside-scope, ruff]
+  # the closed merge vocabulary
+  - [R0, bad-value, r-l1]                     # !words
+  - [R0, bad-value, r-l1]                     # the key suffix !jsonc
+  - [R0, bad-value, r-l1]                     # ${workspace.members}
+  - [R0, bad-value, r-l1]                     # a !copy inside a file
+  - [R0, bad-value, r-l1]                     # !default under ${constitution.presets}
+  - [R0, bad-value, r-l1]                     # !sorted
+  - [R0, copy-reads-record, r-l1]             # the copied file reads ${parameter.max-lines}
+  - [T5, leaf-clash, r-hw]                    # ruff.toml e, 1 and 2 under the same conditions
+  - [T5, leaf-clash, r-base]                  # ruff.toml a, r-yard's list: a shape clash (map/list/scalar at one path), GENERATION-DESIGN D4; a recorded divergence from the reference, which judges scalars only
+  - [T5, leaf-clash, r-bold]                  # ruff.toml e, r-hw's scalars: a shape clash (map/list/scalar at one path), GENERATION-DESIGN D4; a recorded divergence from the reference, which judges scalars only
+  - [T5, leaf-clash, r-arch]                  # ruff.toml h, r-house's list: a shape clash (map/list/scalar at one path), GENERATION-DESIGN D4; a recorded divergence from the reference, which judges scalars only
+  # unit starts and the `?` guards
+  - [R0, bad-value, r-l1]                     # `pyproject.toml ? ${file.isTop}`: write ${unit.top}/pyproject.toml
+  - [R0, bad-value, r-l1]                     # `cfg?.toml`: a `?` in a file key
+  - [R0, bad-value, r-l1]                     # `tool ? ${workspace.isRoot}`: a guard on a setting key
+  - [R0, bad-value, r-l1]                     # `sub/${unit.top}/a.toml`: a start not at the beginning
+  - [R0, bad-value, r-l1]                     # `${unit.top}/${unit.leaf}/b.toml`: two starts
+  - [R0, bad-value, r-l1]                     # `${unit.leaf}`: a start with no path
+  - [R0, bad-value, r-l1]                     # `${constitution.run}` is gone: the Constitution runs no unit's check
+  - [R0, bad-value, r-l1]                     # ${unit.parent}: a marker's place
+  - [R0, bad-value, r-l1]                     # ${unit.innermost}: not top, leaf or members
+  - [R0, bad-value, r-l1]                     # ${unit.top}/x in a value
+  - [R0, bad-value, r-l1]                     # ${unit.members} as a scalar value
+  - [R0, bad-value, r-l1]                     # ${unit.members} as a setting key
+  - [R0, bad-value, r-l1]                     # ${unit.members} twice in one item
+  - [R0, bad-value, r-l1]                     # ${file.isTop} outside a guard
+  - [R0, bad-value, r-l1]                     # ${workspace.isRoot} outside a guard
+  - [T5, leaf-clash, r-hw]                    # ${unit.top}/ruff.toml f 1 and ruff.toml f 2: starts set aside
+  # literals in entries
+  - [T5, entry-literal-is-parameter, r-l3]    # 120, the max-lines its rule names, as ruff sets it
+  - [T5, entry-literal-is-place, r-house]     # '**/shared', shed's place
+  - [R0, wrong-type, error.bare-query]        # a query is {grammars, query}, never a bare text
+  - [V7, fixture-not-run, error]              # its fixtures cannot run
+  - [V7, fixture-not-run, error]
+  - [V7, grammar-missing, error]              # error.ghost-grammar: no grammar `ghost`, and no fixture-not-run beside it
+  - [V6, marker-restated, error.twice-b]      # error.twice-a's path, in one chapter: the later id
+  - [V6, marker-restated, fork.call.ruff]     # ruff requires python and restates its query
+  - [R0, bad-value, error.flagged]            # `(?i)` over the rest; write `(?i:…)`
+  - [R0, bad-value, error.multiline]          # `(?m)`: `^` and `$` are a line's already
+  - [V6, event-in-core, error.at-hand-back]   # core names no tool, so it holds no event marker
+  - [R0, extra-field, error.stop-hosted]      # an event has no host
+  - [R0, extra-field, error.stop-sampled]     # nor fixtures: pos
+  - [R0, extra-field, error.stop-sampled]     # and neg
+  - [R0, extra-field, error.glob-hosted]      # a glob has no host
+  - [V6, host-marks-no-file, error.in-call]   # call: no glob marker of it or of a kind
+  - [R0, missing-field, error.unhosted]       # a content marker owes its host
+  - [B, record-unused, fork.assertion]        # no rule reaches fork or spoon
+  - [B, record-unused, fork.call.ruff]
+  - [B, record-unused, fork.ruffed]
+  - [B, record-unused, spoon.files]           # its fixtures pass only over every chapter (ruff's fork.ruffed)
+  - [B, record-unused, spoon.left]
+  - [B, record-unused, spoon.right]
+  # a `sets` item is `{value, in}`, `in` naming concepts, `[]` the whole unit
+  - [R0, wrong-type, javascript]              # max-share: 0.5, an item that is no {value, in}
+  - [R0, missing-field, javascript]           # width: {val: 2} has no value
+  - [R0, missing-field, javascript]           # and no in
+  - [R0, extra-field, javascript]             # and a val
+  - [V5, names-nothing, javascript]           # in: [ghost-place], no concept
+  - [P4, set-in-no-place, javascript]         # in: [file], core's concept, though javascript marks it
+  - [P4, set-in-no-place, javascript]         # in: [js-word], which no glob marker marks
+  - [S, refers-outside-scope, javascript]     # file lies in core/_foundation, which javascript's chapter level does not see
+  - [S, refers-outside-scope, toml]           # in: [teapot], payments' concept
+  - [P4, set-in-no-place, toml]               # no glob marker of teapot among the chapters toml's holds
+  # one scope and one placement for every kind
+  - [R0, extra-field, suffix-word]            # a parameter names nothing: it has no `with`
+  - [S, refers-outside-scope, r-seam-out]     # its bold brew row names brew-row, whose `with` (payments) it does not hold
+  - [S, refers-outside-scope, brew-row.bare]  # a marker of the seam word without its `with`
+  - [P2, with-not-needed, idle-row]           # payments shows it words; neither its genus nor its definition needs one
+  - [P2, with-implied, brew-row-bills]        # a fact type's `with` of its own chapter
+  - [P1, names-nothing, slab-row]             # its `with` names a slice, no chapter
+  - [B, misplaced, core/presets/notes.yaml]   # a base's `with` (python) more specific than its reader, core
+  - [B, misplaced, test.mod]                  # a marker in core whose `with` names python, more specific than its home
+  - [B, misplaced, core/_foundation/presets/agents.yaml]   # a core entry whose `with` names python
+  - [B, record-misplaced, shed.path]          # a marker in a slice for a concept at a chapter level (shed lies at core's)
+  - [V6, value-marks-nothing, ruff]           # ruff sets ext-word in py-file; python's teapot-two.ext keeps pyx
+  - [V6, marker-restated, file.presets]       # a glob read as it reads: file.layout's literal folder is its rendering
+notes:
+  - [L, literal-is-name, r-house-key]       # a bare `shared`, the tool's option: may be a name a tool imposes
+  - [P2, with-need-unread, r-tie]             # toml has no words of its own
+  - [P2, with-need-unread, r-tie-ok]
+  - [N, term-unmarked, r-t3]                  # "function name": a term of two words, not bold
+  - [A2, override-binds-nothing, d-pack]      # fixture/r-arch: d-pack declares no _architecture
+  - [N, near-duplicate-unlinked, function-within-100-lines]
+  - [N, near-duplicate-unlinked, function-within-100-lines]
+  - [N, near-duplicate-unlinked, r-arch-t]
+  - [N, near-duplicate-unlinked, r-l3]
+  - [N, near-duplicate-unlinked, r-pk-plain]
+  - [P2, with-need-unread, r-wp-1]
+  - [P2, with-need-unread, r-wp-2]
+  - [P2, with-need-unread, r-wp-3]
+  - [N, word-sense-to-check, r-widget]
+  - [T4, base-literal-is-name, implementations/@ruff/presets/ruff.yaml]  # shared: a house name a glob marker reads
+passes:
+  - [L, literal-house-form, r-house-key]     # a bare word equal to a house folder name is a note, not a finding
+  - [L, literal-is-name, r-house]           # `shared/` is written as a folder: a finding, not this note
+  - [L, literal-is-name, r-word]            # suffix-word is no name parameter: the bare span stays a finding
+  - [R0, bad-value, r-name-1]
+  - [R0, duplicate-id, r-name-1]
+  - [R0, duplicate-id, react]
+  - [R0, extra-field, r-name-1]
+  - [R0, override-not-lower, d-ok]
+  - [R0, override-without-reason, d-ok]
+  - [R0, missing-field, r-name-1]
+  - [R0, missing-field, payments]
+  - [R0, missing-field, shed.path]
+  - [R0, extra-field, shed.path]              # a marker without `exact`
+  - [R0, bad-value, error.content]
+  - [R0, missing-section, r-name-1]
+  - [R0, no-blank-line, r-name-1]
+  - [R0, no-front-matter, r-name-1]
+  - [R0, not-a-list, "core/vocabulary.yaml:concepts"]
+  - [R0, not-a-record, r-name-1]
+  - [R0, reading-names-no-role, code-has-name]
+  - [R0, unreadable, r-name-1]
+  - [R0, unreadable, core/markers.yaml]
+  - [R0, wrong-type, r-name-1]
+  - [R0, wrong-type, test.path]
+  - [B, book-record-missing, fixture]
+  - [B, chapter-in-core, core/_foundation]
+  - [B, chapter-record-missing, react]
+  - [B, misplaced, r-with-ok]                 # javascript is more specific than payments
+  - [B, misplaced, r-js]
+  - [B, not-a-rule-file, core/_foundation/rules/r-name-1.md]
+  - [B, placement-undecided, r-tie-ok]        # python's vocabulary defines its subject
+  - [B, record-file-missing, python]
+  - [B, record-file-missing, core/_foundation]
+  - [B, record-misplaced, module]             # both slices use it: at core's level
+  - [B, record-misplaced, error]              # only _foundation uses it: in core/_foundation
+  - [B, record-misplaced, implementations/@biome/_foundation/presets/biome.yaml]
+  - [B, record-unused, module]
+  - [B, record-unused, shed.path]             # a marker follows its concept
+  - [B, unknown-file, book.yaml]
+  - [B, unknown-file, languages/@python/chapter.yaml]
+  - [B, unknown-file, implementations/@ruff/_foundation/presets/copied/plain.toml]   # r-base copies it
+  - [B, unknown-folder, languages]
+  - [B, unknown-folder, languages/@python/_foundation]
+  - [D, against-the-chain, react]             # an implementation requires a language
+  - [D, requires-parent, react-native]
+  - [D, requires-cycle, react]
+  - [D, requires-redundant, react]
+  - [D, requires-unmet, d-low]
+  - [D, names-nothing, react]
+  - [S, refers-outside-scope, r-s-ok]
+  - [S, refers-outside-scope, fork.call]      # core's concept, in python's scope
+  - [S, refers-outside-scope, r-with-ok]      # its `with` gives it payments' words
+  - [S, refers-outside-scope, teapot.is.python]   # a marker's `with` gives it payments' words
+  - [S, names-a-specific-chapter, r-react-ok]  # react names itself
+  - [V1, word-names-two-concepts, port]
+  - [V1, word-names-two-concepts, teapot]     # payments and python never meet: word scope
+  - [V2, admitted-is-kin-word, test]
+  - [V3, genus-cycle, code]
+  - [V3, part-cycle, case]
+  - [V5, definition-names-nothing, port]
+  - [V5, bold-names-nothing, r-bold-ok]
+  - [V5, names-nothing, r-name-1]
+  - [V5, names-nothing, code-has-name]
+  - [V5, names-nothing, fork.call]
+  - [V7, fixture-not-run, fork]
+  - [V7, negative-fixture-matched, fork]
+  - [S, refers-outside-scope, plot.parts]     # barn and hut lie in its scope
+  - [V6, reference-cycle, plot.parts]         # it reads barn's and hut's places, which read no plot
+  - [T5, join-unwritable, r-house]            # ${marker.plot}: its one marker holds `!` and comes first; hut's
+                                              # instance glob is written `G/**`
+  - [T5, join-empty, r-house]                 # shed, plot, [shed, hut], hut/shed all mark something
+  - [T5, join-empty, r-yard]                  # loft's one glob guesses, and is in its place
+  - [T5, backreference-without-instance, r-yard]   # `$1`, `$2` and the same-instance form over hut, every path of which has its instance
+  - [T5, part-in-instance-untested, r-house]  # hut/shed: src/shared/clock.ts right in a hut, src/shared/x/shared deeper
+  - [V7, positive-fixture-missed, fork]       # tree-sitter, python
+  - [V7, positive-fixture-missed, shed]       # a glob over paths
+  - [V7, marker-without-fixtures, fork]
+  - [P1, names-nothing, r-must-p]
+  - [P1, names-nothing, r-route]              # `orders/{order}`: any other braces are the text's own
+  - [P1, names-nothing, r-with-ok]
+  - [P1, names-nothing, teapot.is.python]     # a marker's `with` of a chapter
+  - [P2, with-implied, r-with-ok]
+  - [P2, with-not-needed, r-with-ok]
+  - [P2, with-need-unread, r-with-ok]
+  - [P3, concept-not-a-kind, r-t-ok]
+  - [P3, cycle, r-chain-2]
+  - [P3, fact-type-differs, r-t-ok]
+  - [P3, level-weaker, r-t-ok]
+  - [P3, role-differs, r-t-ok]
+  - [P3, when-wider, r-t-ok]
+  - [P4, names-nothing, react]
+  - [P4, set-without-effect, biome]           # 80 under the default 100
+  - [P4, set-without-effect, biome-tight]     # 70 under biome's 80
+  - [P4, set-without-effect, payments]        # 0.02 under 0.05, a decimal
+  - [P4, set-without-effect, react-dom]       # [palloc]: it adds an item to the default's
+  - [P4, set-clash, max-lines]                # corp's 75 and rival's 65: ordered values combine
+  - [R0, bad-value, keep-list]                # a list with subset
+  - [R0, bad-value, order-list]               # a list with null
+  - [R0, bad-value, allocators]               # a list with superset
+  - [R0, bad-value, max-share]                # a number with lower, a decimal
+  - [P4, value-unset, d-ok]                   # it turns r-owed off
+  - [P4, value-unset, d-owed]                 # acme, which it declares, gives owed-limit
+  - [P4, value-unset, d-loose]                # r-owed does not bind: no javascript
+  - [P4, value-of-wrong-type, max-lines]
+  - [P4, parameter-collision, max-lines]
+  - [A1, about-not-a-kind, r-name-1]
+  - [A1, about-not-a-kind, r-mod]
+  - [A1, about-not-a-role, r-name-1]
+  - [A1, about-not-used, r-name-1]
+  - [A1, about-not-used, r-s-ok]
+  - [A2, names-nothing, biome]
+  - [A2, names-nothing, d-ok]
+  - [A2, names-nothing, r-t-ok]
+  - [A2, tightens-outside-scope, r-pk-plain]  # payments sees core
+  - [B, record-misplaced, implementations/@biome/presets/biome.yaml]   # only `'*'` at the chapter level
+  - [R0, empty-section, r-t-ok]               # a reason, and a fenced example
+  - [R0, format-unknown, r-hw]                # `.gitignore: [a]`, lines; `.swcrc: !json {…}`, a tagged map
+  - [R0, bad-value, shed.path]                # its glob reads shared-folder-name, `shared`, an atom
+  - [R0, missing-field, artefact]             # `kind-of: null`, a root
+  - [V5, names-nothing, cog]                  # kind-of base/gear, qualified
+  - [S, refers-outside-scope, cog]            # base's _foundation is required: in scope
+  - [T4, base-clash, "implementations/@ruff/presets/two.yaml#5"]   # its conditions strictly include both others'
+  - [T4, base-clash, implementations/@biome/presets/biome.yaml]
+  - [P2, with-implied, teapot.is.python]      # a marker's `with` of a chapter its own does not require
+  - [P2, with-implied, "implementations/@ruff/_foundation/presets/ruff.yaml#1"]   # an entry's with payments
+  - [B, unknown-folder, manual]               # a folder of the package, no chapter in it
+  - [B, unknown-file, notes.md]               # a file of the package
+  - [B, unknown-file, LICENSE]
+  - [N, term-unmarked, r-bold]                # "function", one word, left plain: no note
+  - [N, term-unmarked, r-x-verb]              # "function names each": a function and a verb, not the function name
+  - [A2, override-binds-nothing, d-ok]        # its overrides bind
+  # a pack over a required book
+  - [A1, about-not-a-role, r-pack]            # base/gear-spins's role gear
+  - [A1, about-not-a-kind, r-pack]            # base/sprocket, a kind of base/gear
+  - [A1, about-not-used, r-pack]              # **sprocket**, base's word, bold in its statement
+  - [P3, concept-not-a-kind, r-pack]          # it tightens base/r-spin
+  - [P3, fact-type-differs, r-pack]
+  - [P3, role-differs, r-pack]
+  - [P3, level-weaker, r-pack]
+  - [P3, when-wider, r-pack]
+  - [A2, tightens-outside-scope, r-pack]      # base/_foundation is required
+  - [A2, names-nothing, r-pack]
+  - [S, refers-outside-scope, r-pack]         # base/sprocket, base/max-teeth, base/gear-spins in scope
+  - [P1, names-nothing, r-pack]               # ${parameter.base/max-teeth}
+  - [V5, bold-names-nothing, r-pack]
+  - [V5, names-nothing, r-pack]
+  - [S, refers-outside-scope, sprocket.spr]   # this book marks base's concept
+  - [V5, names-nothing, sprocket.spr]
+  - [S, refers-outside-scope, cog.path]       # ${marker.base/sprocket}: base's place, joined with this book's marker
+  - [V5, names-nothing, cog.path]
+  - [V6, reference-cycle, cog.path]
+  - [V7, positive-fixture-missed, cog]        # its fixtures run through the reference
+  - [V1, word-names-two-concepts, sprocket]   # base's word, read here, names one concept
+  - [R0, duplicate-id, r-t-ok]                # base holds a rule r-t-ok too: ids are each book's
+  - [B, chapter-differs, python]              # joined: one layer, one parent
+  - [A2, entry-outside-scope, "implementations/@ruff/_foundation/presets/ruff.yaml#1"]   # base/r-spin, in scope
+  - [T5, preset-reads-foreign-parameter, base/r-spin]   # base/max-teeth, which its statement names
+  - [R0, bad-value, d-ok]                     # data: ['vendor/**', '!vendor/ours/**']
+  - [B, unknown-folder, implementations/@ruff/presets]   # presets/ lies at every chapter level alike
+  - [B, unknown-folder, core/presets]                    # core's level too
+  - [T4, base-holds-whole, implementations/@biome/presets/biome.yaml]
+  - [T4, base-literal-is-parameter, implementations/@biome/presets/biome.yaml]
+  - [T4, base-leaf-held-by-rule, implementations/@biome/presets/biome.yaml]
+  - [T4, base-reads-record, implementations/@biome/presets/biome.yaml]
+  - [T4, base-literal-is-name, implementations/@biome/presets/biome.yaml]
+  - [T5, preset-reads-foreign-parameter, r-l3]
+  - [T5, preset-reads-foreign-marker, r-base]   # a kind of the concept it names
+  - [L, admitted-word, r-test]
+  - [L, literal-in-statement, r-must-p]
+  - [L, literal-house-form, r-base]
+  - [L, literal-not-owned, r-bold-ok]         # python, in its scope, marks pyproject.toml
+  - [L, rule-id-in-statement, r-name-1]
+  - [V4, definition-holds-a-default, module]
+  - [N, word-sense-to-check, r-name-1]
+  - [N, near-duplicate-unlinked, r-chain-2]   # r-chain-2 tightens r-t-ok
+  # a phrasal verb, read as a verb form
+  - [A1, about-not-used, r-x-phrasal]              # "gives up"
+  - [L, admitted-word, r-x-phrasal]                # a verb form, no choice of word
+  - [B, chapter-record-missing, core]         # core's level holds chapter.yaml
+  - [B, preset-file-misplaced, implementations/@biome/presets/biome.yaml]   # ${constitution.presets}/biome/
+  - [L, layout-restated, file.presets]        # the folder by reference; its fixtures pass renamed too
+  - [P4, set-clash, error-suffix]             # acme requires corp and guild: its Failure settles their Fault and Flaw
+  - [R0, copy-reads-record, r-base]           # copies a file that reads no record
+  - [T5, leaf-clash, r-l3]                    # g5: the wider entry's conditions strictly include the other's
+  - [R0, bad-value, r-l3]                     # ${unit.top}/ and ${unit.leaf}/ beginning file keys, a start
+                                              # before ${constitution.presets}, ${unit.members} as a whole item,
+                                              # one file at two positions in one entry
+  - [T5, entry-literal-is-parameter, r-must-p]   # reads ${parameter.max-lines}; 99 is no value in force
+  - [T5, entry-literal-is-place, r-yard]      # '**/*.zz' is no place r-yard names
+  - [R0, wrong-type, fork.call]               # {grammars: [python], query: (call)}
+  - [V7, grammar-missing, fork]               # python's grammar is installed; fork.assertion's typescript and tsx too
+  - [V7, fixture-not-run, fork]               # fork.assertion: `<Order>payload` read by typescript, the JSX by tsx, where
+                                              # `type_assertion` does not load and so marks nothing
+  - [V6, marker-restated, error.twice-a]      # the earlier id of the two
+  - [V6, marker-restated, fork.call]          # python does not see ruff
+  - [V6, marker-restated, spoon.left]         # payments and javascript never see each other
+  - [V6, marker-restated, spoon.right]
+  - [V6, marker-restated, error.note-py]      # one query, two grammars: two patterns
+  - [V6, marker-restated, error.note-sh]
+  - [R0, bad-value, error.scoped-flag]        # `(?i:…)`, look-ahead, a back-reference, `[(?]`, `\*+`
+  - [V6, event-in-core, error.stop]           # ruff's own event name, in ruff's chapter
+  - [R0, extra-field, error.stop]             # an event with no host and no fixtures
+  - [R0, missing-field, error.stop]           # owes neither
+  - [V7, marker-without-fixtures, error]      # an event owes no fixtures (error.stop, error.at-hand-back)
+  - [R0, extra-field, error.in-shed]          # a content marker keeps its host
+  - [R0, missing-field, error.at-hand-back]   # an event in core: event-in-core, not an R0
+  - [V6, host-marks-no-file, error.in-shed]   # a folder as host: shed's glob
+  - [V6, host-marks-no-file, error.in-code]   # a genus as host: its kind shed's glob
+  - [V6, host-marks-no-file, error.content]   # host: null reads every file
+  - [V6, host-marks-no-file, error.in-bolt]   # a required book's glob gives the host its files
+  - [P4, set-in-no-place, python]             # py-file is python's, and its glob marker reads clash-word, another parameter
+  - [S, refers-outside-scope, python]         # it sees py-file at its own chapter level
+  - [V5, names-nothing, python]               # in: [py-file] names a concept
+  - [P4, set-clash, ext-word]                 # python's pyx in py-file and javascript's jsx in js-file, places apart, in d-two
+  - [R0, wrong-type, python]                  # every item {value, in}
+  - [R0, extra-field, python]
+  - [V7, positive-fixture-missed, py-file]    # py-file.path's fixtures run with python's own clash-word, Snake, not Plain
+  - [V7, negative-fixture-matched, py-file]
+  - [V7, positive-fixture-missed, teapot-two] # teapot-two.ext's, with python's ext-word, pyx, not txt
+  - [V7, negative-fixture-matched, teapot-two]
+  - [B, record-misplaced, py-file]            # used by _foundation and named by python's `in`: at python's chapter level
+  - [B, record-misplaced, py-file.path]
+  - [B, record-misplaced, js-file]
+  - [B, record-misplaced, ext-word]           # read in _foundation and set by python: at core's chapter level
+  - [P4, value-unset, d-two]                  # it turns r-owed off
+  - [S, refers-outside-scope, r-seam-ok]      # it holds brew-row's `with`: the seam word is its
+  - [S, refers-outside-scope, brew-row]       # kind-of payments' invoice, in the scope its own `with` widens
+  - [S, refers-outside-scope, brew-row.row]   # a marker that holds its concept's `with`
+  - [S, refers-outside-scope, brew-row-bills] # its bill role, payments' invoice, through its `with`
+  - [P2, with-not-needed, brew-row]           # its genus needs payments
+  - [P2, with-not-needed, brew-row-bills]     # its bill role does
+  - [P2, with-not-needed, r-seam-ok]          # brew-row holds only with payments
+  - [P2, with-implied, brew-row]              # payments is no chapter javascript is or requires
+  - [B, misplaced, brew-row]                  # payments is less specific than javascript
+  - [B, misplaced, brew-row.row]
+  - [B, misplaced, r-seam-ok]
+  - [B, misplaced, "implementations/@ruff/_foundation/presets/ruff.yaml#1"]   # an entry's payments, below ruff
+  - [B, record-misplaced, brew-row.row]       # brew-row lies in javascript's _foundation, and so does its marker
+  - [B, record-misplaced, teapot.is.python]   # at python's chapter level, as teapot lies at payments'
+  - [B, record-misplaced, fork.ruffed]        # at ruff's chapter level, as fork lies at core's
+  - [V6, value-marks-nothing, python]         # test.crate.python, python's own marker beside core's test.crate
+  - [V6, value-marks-nothing, javascript]     # python's markers reading ext-word and clash-word are no chapter javascript holds
+  - [V6, marker-restated, test.crate.python]  # one glob text, two values: python's py_crates, core's crates
+  - [R0, extra-field, brew-row]               # `with` is a concept's field
+  - [R0, missing-field, idle-row]             # every field written, `with` included
+  - [P1, names-nothing, brew-row]             # its `with` names a chapter
+answers:
+  - [unmetered, r-t3, ""]                     # a MUST that reads no parameter and that no preset entry holds
+  - [candidates, r-base, r-t-ok]
+  - [candidates, r-l4, r-name-1]
+  - [metric, r-mod, {unreached: [module]}]
+  - [metric, r-hw, {unreached_held_whole: [module]}]
+  # MODEL 166: `part-of` gives no place, so case, a part of test, is reached only by its own markers;
+  # a recorded divergence from the reference's queries.lp `within`, which reaches a part through its whole
+  - [metric, r-case, {unreached: [case]}]
+  - [binding, d-ok, {binds: [r-js, should]}]
+  - [binding, d-ok, {binds: [r-must-p, should]}]
+  - [binding, d-trait, {binds: [r-must-p, must]}]
+  - [binding, d-ok, {tightens: [r-chain-2, r-t-ok]}]
+  - [binding, d-ok, {target_unbound: [r-t-ok, r-base]}]   # d-ok turns r-base off
+  - [binding, d-trait, {binds: [r-base, should]}]
+  - [binding, d-ok, {target_unbound: [r-t-when, r-base-react]}]
+  - [binding, d-trait, {value: [max-lines, 80]}]
+  - [binding, d-owed, {value: [max-lines, 60]}]   # corp's 75 and acme's 60 combine with the default
+  - [binding, d-pack, {value: [base/spin-turns, 7]}]   # read by a required book's rule only
+  - [location, module, no_content_marker]
+  - [location, r-test, reached_only_by_path]
+absent_answers:
+  - [binding, d-owed, {value: [max-lines, 50]}]   # acme python's 50: d-owed declares no python
+  - [unmetered, r-must-p, ""]                 # it reads ${parameter.max-lines}
+  - [unmetered, r-route, ""]                  # it reads error-suffix in a code span, a composite form
+  - [metric, base/r-spin, {unreached: [base/sprocket]}]   # a required book's rule: its own check's
+  - [location, file, no_content_marker]
+  - [location, r-file, reached_only_by_path]
+  - [candidates, r-base, r-base3]       # another fact type
+  - [candidates, r-name-1, r-t-ft]      # same fact type, about concepts not kin
+  - [metric, r-test, {unreached: [test]}]
+  - [metric, r-base, {unreached: [code]}]
+  - [binding, d-ok, {binds: [r-react-ok, should]}]
+  - [binding, d-ok, {binds: [r-base, should]}]     # d-ok turns it off: never served
+  - [binding, d-loose, {binds: [r-js, should]}]
+  - [binding, d-ok, {binds: [r-arch, should]}]     # a book the declaration does not hold
+# [parameter, the reader's conditions, the unit's chapters, the file read for or null, the values in force]
+in_force:
+  - [ext-word, [core], [python, javascript], src/a.py, [pyx]]       # read for a file: the value whose place holds it
+  - [ext-word, [core], [python, javascript], src/a.mjs, [jsx]]
+  - [ext-word, [core], [python, javascript], src/a.txt, [txt]]      # in no place: the default
+  - [ext-word, [core], [python, javascript], null, [txt]]           # read for no file: no `in` concept of its chapters
+  - [ext-word, [python], [python, javascript], null, [pyx]]         # the setter's own conditions
+  - [ext-word, [python], [python], src/a.mjs, [pyx]]                # javascript is not declared
+  - [clash-word, [core], [python], null, [Snake]]                   # `in: []`: every reader of the unit
+  - [clash-word, [core], [], null, [Plain]]                         # python not declared: the default
+  - [max-lines, [core], [biome], null, [80]]                        # an ordered `[]` value combines for every reader
+  - [max-lines, [core], [biome, biome-tight], src/a.py, [70]]
+  # read for no file, a value whose `in` names a concept of a chapter in the reader's conditions
+  # (ruff's rx in py-file, python's), where the unit declares its setter; ruff outranks python
+  - [ext-word, [python], [python, ruff], null, [rx]]
+  - [ext-word, [python], [python], null, [pyx]]                     # ruff not declared
+  - [ext-word, [core], [python, ruff], null, [txt]]                 # py-file's chapter is not in core's conditions
+  - [ext-word, [core], [python, ruff], src/a.py, [rx]]              # read for a file: both places hold it, ruff outranks

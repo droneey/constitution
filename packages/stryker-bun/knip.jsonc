@@ -1,0 +1,34 @@
+{
+  // knip
+  "entry": [
+    "src/entrypoints/*/main.{ts,tsx}!",
+    "src/index.{ts,tsx}!",
+    "src/main.{ts,tsx}!",
+    "scripts/*/main.ts",
+  ],
+  "ignoreBinaries": [
+    // ast-grep
+    "ast-grep",
+
+    // tombi
+    "tombi",
+
+    // yamllint
+    "yamllint",
+  ],
+
+  // knip
+  "project": [
+    "src/**/*.{ts,tsx}!",
+    "!src/**/__tests__/**!",
+    "tests/**/*.{ts,tsx}",
+    "scripts/**/*.ts",
+  ],
+
+  // stryker
+  "ignoreDependencies": [
+    "@stryker-mutator/bun-specs-runner",
+    "@stryker-mutator/command-runner",
+    "@swc/core",
+  ],
+}

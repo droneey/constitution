@@ -18,5 +18,4 @@ const Toc: typeof TocRoot & {
   ScrollArea: TOCScrollArea,
 });
 
-export type { TocProps };
 export { Toc };

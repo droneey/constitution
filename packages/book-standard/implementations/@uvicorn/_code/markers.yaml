@@ -1,0 +1,7 @@
+- id: log.holds.uvicorn
+  concept: log
+  host: python-module
+  regex: '\blog_config\s*='
+  pos: ['uvicorn.run(app, log_config=None)']
+  neg: ['total = sum(lines)']
+  with: [observability]

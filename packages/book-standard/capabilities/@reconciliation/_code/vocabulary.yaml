@@ -1,0 +1,45 @@
+concepts:
+- id: managed-world
+  preferred: managed world
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: The **managed world** is what the program manages outside itself.
+- id: managed-world-change
+  preferred: change of the managed world
+  admitted: []
+  kind-of: effect
+  part-of: []
+  with: []
+  definition: A **change of the managed world** is an effect that creates, updates or removes something of the managed world.
+- id: mark-of-ownership
+  preferred: mark of ownership
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: The program's **mark of ownership** is information, a sign, such as a label, that it puts on what it creates in the managed world, telling it from what others made.
+- id: reconciliation-apply
+  preferred: reconciliation apply
+  admitted: []
+  kind-of: reconciliation-stage
+  part-of: []
+  with: []
+  definition: The **reconciliation apply** is the reconciliation stage that applies the changes.
+- id: reconciliation-run
+  preferred: reconciliation run
+  admitted: []
+  kind-of: run
+  part-of: []
+  with: []
+  definition: A **reconciliation run** is a run, one invocation of the program over its config file.
+- id: reconciliation-target
+  preferred: reconciliation target
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **reconciliation target** is the part of the managed world one config file manages.
+fact-types: []
+parameters: []

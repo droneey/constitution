@@ -1,0 +1,7 @@
+- id: server-framework.holds
+  concept: server-framework
+  host: program-file
+  regex: (from\s+['"](express|fastify|hono|koa|@nestjs/[\w-]+)['"]|require\(\s*['"](express|fastify|koa)['"]\s*\)|^\s*(from|import)\s+(fastapi|flask|starlette|django)\b)
+  pos: [import express from 'express';, 'import { Controller } from ''@nestjs/common'';', const app = require('fastify'),
+    from fastapi import FastAPI]
+  neg: ['import { z } from ''zod'';', from orders.domain import Order]

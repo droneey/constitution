@@ -1,0 +1,3 @@
+unit-checked-by-its-own-tools:
+- .yamlignore:
+  - /${unit.members}/**

@@ -26,7 +26,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "check": "bun run --sequential 'check:*' test mutate:branch",
+    "check": "bun run --sequential 'check:*' test mutate",
     "check:architecture": "depcruise src tests --config .dependency-cruiser.jsonc",
     "check:duplicates": "jscpd",
     "check:format": "biome format && rumdl fmt --check . && tombi format --check",
@@ -36,8 +36,7 @@
     "fix": "bun run --sequential 'fix:*'",
     "fix:format": "biome format --write && rumdl fmt . && tombi format",
     "fix:lint": "biome check --write && rumdl check --fix .",
-    "mutate:all": "mutation-check all",
-    "mutate:branch": "mutation-check",
+    "mutate": "stryker run",
     "test": "bun run --parallel 'test:*'",
     "test:integration": "CI=1 bun --config=./bunfig.integration.toml test",
     "test:proofs": "CI=1 bun --config=./bunfig.proofs.toml test",
@@ -48,8 +47,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
-    "@droneey/mutation-check-typescript": "workspace:*",
+    "@droneey/stryker-bun": "workspace:*",
     "@stryker-mutator/core": "10.1.1",
+    "@swc/core": "1.16.20",
     "@types/bun": "1.4.4",
     "colorjs.io": "0.7.1",
     "dependency-cruiser": "18.7.0",

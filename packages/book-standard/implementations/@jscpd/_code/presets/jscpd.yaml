@@ -1,0 +1,18 @@
+clone-in-source-joined-or-suppressed:
+- .jscpd.json:
+    pattern: '{${parameter.source-folder},${parameter.build-code-folder}}/**'
+    ignore:
+    - ${marker.test-code}
+    - ${marker.generated-file}
+    minLines: 5
+    minTokens: 50
+    exitCode: 1
+- with: [typescript]
+  .jscpd.json:
+    format:
+    - typescript
+    - tsx
+- with: [python]
+  .jscpd.json:
+    format:
+    - python

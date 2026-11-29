@@ -1,5 +1,7 @@
 export type { Clock } from './application/contracts';
-export { ManifestReadStatus } from './application/contracts';
+export {
+  /** @public a port contract's code; only a spec builds it here */ ManifestReadStatus,
+} from './application/contracts';
 export { findProject, findProjectHolding } from './application/use-cases/queries/find-project';
 export { openProject } from './application/use-cases/queries/open-project';
 export { readCore } from './application/use-cases/queries/read-core';
@@ -8,12 +10,11 @@ export { readDeclaration } from './application/use-cases/queries/read-declaratio
 export { readRelease } from './application/use-cases/queries/read-release';
 export type { OpenedProject } from './domain/project-opening/entities';
 export { OpeningStatus } from './domain/project-opening/entities';
-export { Resolution } from './domain/resolution/entities';
 export type { ProjectError } from './domain/shared/errors';
 export {
   isProjectError,
-  ReleaseError,
+  /** @public an expected failure; only a spec builds it here */ ReleaseError,
   ReleaseFailure,
-  UnreadableFileError,
+  /** @public an expected failure; only a spec builds it here */ UnreadableFileError,
   UnreadableFileFailure,
 } from './domain/shared/errors';

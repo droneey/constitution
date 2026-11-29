@@ -1,0 +1,5 @@
+unit-checked-by-its-own-tools:
+- .rumdl.toml:
+    global:
+      exclude:
+      - ${unit.members}/**

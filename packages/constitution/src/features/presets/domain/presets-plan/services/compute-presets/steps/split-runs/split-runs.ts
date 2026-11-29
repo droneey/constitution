@@ -226,5 +226,4 @@ const splitRuns = (input: SplitRunsInput): RunsSplit => {
   };
 };
 
-export type { RunsSplit };
 export { splitRuns };

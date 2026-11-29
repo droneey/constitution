@@ -1,0 +1,6 @@
+- id: dependency.react-dom.react-dom
+  concept: dependency
+  host: manifest
+  regex: '"react\-dom"\s*:'
+  pos: ['{"dependencies": {"react-dom": "1.0.0"}}']
+  neg: ['{"dependencies": {"react-dom-extra": "1.0.0"}}']

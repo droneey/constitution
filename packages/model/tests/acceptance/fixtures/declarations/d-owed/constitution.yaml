@@ -1,0 +1,6 @@
+# javascript holds r-owed, which reads owed-limit, `default: null`; acme gives it (passes P4
+# value-unset, which d-trait fails); max-lines combines to acme's 60
+books: [fixture/_foundation, corp, acme]
+chapters: [javascript]
+data: []
+overrides: []

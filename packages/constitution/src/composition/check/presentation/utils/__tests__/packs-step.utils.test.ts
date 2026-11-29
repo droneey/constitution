@@ -8,7 +8,7 @@ import { Level } from '#/kernel/constants';
 import type { BlockModel } from '#/kernel/entities';
 import { AbsolutePath, BlockId, PackPath, RuleSlug } from '#/kernel/value-objects';
 
-import type { PackCheckAsked, PacksProject } from '../packs-step.utils';
+import type { PackCheckAsked } from '../packs-step.utils';
 import { packsStepOf } from '../packs-step.utils';
 
 const model: BlockModel = {
@@ -20,7 +20,7 @@ const model: BlockModel = {
 const pack = PackPath.create('pack');
 const otherPack = PackPath.create('tools/pack');
 
-const project: PacksProject = {
+const project: Parameters<typeof packsStepOf>[0]['project'] = {
   releaseFolderPath: AbsolutePath.create('/work/project/.droneey/constitution'),
   repositoryFolderPath: AbsolutePath.create('/work/project'),
   units: [

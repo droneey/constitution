@@ -43,5 +43,4 @@ const loadProjectPresetSets = (input: LoadProjectPresetSetsInput): readonly Pres
   ];
 };
 
-export type { LoadProjectPresetSetsInput };
 export { loadProjectPresetSets, releaseFolderPathFromRepository };

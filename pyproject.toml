@@ -3,7 +3,6 @@ dev = [
   "anyio==4.15.1",
   "complexipy==8.0.1",
   "deptry==0.25.1",
-  "droneey-mutation-check-python",
   "hypothesis==6.169.0",
   "import-linter==2.15",
   "mutmut==3.8.0",
@@ -24,9 +23,6 @@ exclude-newer = "3 days"
 no-build = true
 python-downloads = "never"
 python-preference = "only-system"
-
-[tool.uv.sources]
-droneey-mutation-check-python = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*/python"]

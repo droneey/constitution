@@ -1,0 +1,2 @@
+requires: [react-dom, tailwind]
+sets: {}

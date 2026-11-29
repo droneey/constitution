@@ -1,0 +1,5 @@
+# under apps/b's data: dropped before anything reads it (Q#7); read, it would refuse book-not-found
+books: [nope/_code]
+chapters: [cobol]
+data: []
+overrides: []

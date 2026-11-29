@@ -1,0 +1,24 @@
+concepts:
+- id: catalogue
+  preferred: catalogue
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A locale's **catalogue** is information that holds its catalogue messages.
+- id: debug-text
+  preferred: debug text
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: An error's **debug text** is the text it is built with for those who debug the program, not for its user.
+- id: active-locale
+  preferred: active locale
+  admitted: []
+  kind-of: locale
+  part-of: []
+  with: []
+  definition: The **active locale** is the locale chosen for the person the text or the value is for.
+fact-types: []
+parameters: []

@@ -1,0 +1,12 @@
+- id: app-manifest.is
+  concept: app-manifest
+  glob: ['**/AndroidManifest.xml', '**/Info.plist']
+  pos: [android/app/src/main/AndroidManifest.xml, ios/Shop/Info.plist]
+  neg: [package.json, ios/Shop/Info.plist.bak]
+- id: push-payload.holds
+  concept: push-payload
+  host: program-file
+  regex: '["'']aps["'']\s*:|\bmessaging\(\)\.send\w*\(|\bsendEachForMulticast\(|\bapns\s*:'
+  pos: ['const payload = { "aps": { "alert": { "title": "Order shipped" } }, "orderId": orderId };', 'await admin.messaging().send({
+      token, notification: { title: "Order shipped" } });', '  apns: { payload: { aps: { "content-available": 1 } } },']
+  neg: ['await mailer.send({ to: user.email, subject: "Order shipped" });', const apps = await listInstalledApps();]

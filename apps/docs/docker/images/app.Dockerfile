@@ -18,7 +18,7 @@ COPY --chown=1000:1000 packages/constitution/package.json packages/constitution/
 COPY --chown=1000:1000 packages/@design/browser/package.json packages/@design/browser/
 COPY --chown=1000:1000 packages/@design/cli/package.json packages/@design/cli/
 COPY --chown=1000:1000 packages/@design/tokens/package.json packages/@design/tokens/
-COPY --chown=1000:1000 packages/@mutation-check/typescript/package.json packages/@mutation-check/typescript/
+COPY --chown=1000:1000 packages/stryker-bun/package.json packages/stryker-bun/
 
 FROM packages-source AS install-dependencies
 

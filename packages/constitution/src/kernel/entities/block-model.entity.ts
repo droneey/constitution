@@ -268,5 +268,5 @@ const BlockModel = {
   rolesIn,
 } as const;
 
-export type { BlockText, ListTerm, ModelBlock, ModelRule, RoleTerm };
+export type { BlockText, ModelBlock, ModelRule, RoleTerm };
 export { BlockModel };

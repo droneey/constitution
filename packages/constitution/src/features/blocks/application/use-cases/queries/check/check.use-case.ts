@@ -62,5 +62,5 @@ const checkBlocks = (input: CheckBlocksInput): Validation | undefined => {
   });
 };
 
-export type { CheckBlocksInput, PackBase };
+export type { PackBase };
 export { checkBlocks };

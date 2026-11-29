@@ -1,0 +1,6 @@
+{
+  "forbidden": [
+    {"name": "no-orphans", "severity": "warn"},
+    {"name": "module-never-imports-another-module", "comment": "ours", "severity": "error"}
+  ]
+}

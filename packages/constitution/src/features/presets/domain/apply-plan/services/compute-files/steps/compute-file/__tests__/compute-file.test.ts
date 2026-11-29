@@ -14,7 +14,6 @@ import { PresetsCode } from '../../../../../../shared/entities';
 import { FileFormat } from '../../../../../../shared/value-objects';
 import type { FileChange, FileComputed } from '../../../../../entities';
 import { FileChangeKind } from '../../../../../entities';
-import type { ComputeFileInput, FilePending } from '../compute-file';
 import { beginFile, FileStepKind, finishFile, settleFile } from '../compute-file';
 
 const inputOf = (input: {
@@ -22,7 +21,7 @@ const inputOf = (input: {
   merged: MergedFile;
   read: FileRead;
   record: LockRecord;
-}): ComputeFileInput => ({
+}): Parameters<typeof beginFile>[0] => ({
   blockIds: [],
   filePath: RepositoryRelativePath.create(input.filePath),
   plan: {
@@ -58,7 +57,7 @@ const unparsedAt = (filePath: string): readonly PresetsFinding[] => [
   },
 ];
 
-const pendingOf = (read: FileRead): FilePending => ({
+const pendingOf = (read: FileRead): Parameters<typeof finishFile>[0] => ({
   defaultsAddedToExistingFile: [],
   filePath: RepositoryRelativePath.create('biome.json'),
   findings: [],

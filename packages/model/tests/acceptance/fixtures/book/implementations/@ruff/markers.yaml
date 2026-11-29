@@ -1,0 +1,14 @@
+# V6 marker-restated: ruff requires python and restates python's fork.call
+- id: fork.call.ruff
+  concept: fork
+  host: null
+  tree-sitter: {grammars: [python], query: (call)}
+  pos: ['f(1)']
+  neg: ['x = 1']
+# fork's files where ruff is declared: python's spoon.files excludes them by reference; at ruff's
+# chapter level, fork's place (a marker lies at its concept's place; passes B record-misplaced)
+- id: fork.ruffed
+  concept: fork
+  glob: ['**/*.rf.fk']
+  pos: [a.rf.fk]
+  neg: [a.fk]

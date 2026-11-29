@@ -1,0 +1,63 @@
+{
+  "name": "@droneey/constitution-model",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Constitution's model: the format of its books and declarations, what their records mean, and the laws they keep.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": {
+    "name": "Dmytro Kurovskyi",
+    "email": "me@kurovskyi.dev",
+    "url": "https://kurovskyi.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/droneey/constitution.git",
+    "directory": "packages/model"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "check": "bun run --sequential 'check:*' test mutate",
+    "check:architecture": "depcruise src --config .dependency-cruiser.jsonc",
+    "check:format": "biome format && rumdl fmt --check .",
+    "check:lint": "ast-grep scan && biome check --formatter-enabled=false --error-on-warnings && rumdl check . && ../../.droneey/constitution/presets/plugins/shell/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict --",
+    "check:types": "tsc -b",
+    "check:unused": "knip --no-config-hints && knip --strict --no-config-hints",
+    "fix": "bun run --sequential 'fix:*'",
+    "fix:format": "biome format --write && rumdl fmt .",
+    "fix:lint": "biome check --write && rumdl check --fix .",
+    "mutate": "stryker run",
+    "test": "bun run --parallel 'test:*'",
+    "test:integration": "CI=1 bun --config=./bunfig.integration.toml test",
+    "test:proofs": "CI=1 bun --config=./bunfig.proofs.toml test tests/proofs .proof.test.",
+    "test:spec": "quint test tests/quint/structure.test.qnt && quint test tests/quint/values.test.qnt && quint test tests/quint/laws.test.qnt",
+    "test:unit": "CI=1 bun test"
+  },
+  "dependencies": {
+    "web-tree-sitter": "0.27.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@droneey/stryker-bun": "workspace:*",
+    "@firfi/itf-trace-parser": "0.1.2",
+    "@informalsystems/quint": "0.33.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@swc/core": "1.16.20",
+    "@types/bun": "1.4.4",
+    "dependency-cruiser": "18.7.0",
+    "knip": "6.43.0",
+    "tree-sitter-bash": "0.25.1",
+    "tree-sitter-css": "0.25.0",
+    "tree-sitter-html": "0.23.2",
+    "tree-sitter-python": "0.25.0",
+    "tree-sitter-typescript": "0.23.2",
+    "typescript": "7.0.2"
+  },
+  "trustedDependencies": []
+}

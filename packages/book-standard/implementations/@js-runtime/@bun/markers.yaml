@@ -1,0 +1,21 @@
+- id: config-file.bun.bunfig-toml
+  concept: config-file
+  glob: ['**/bunfig.toml']
+  pos: [a/bunfig.toml]
+  neg: [a/bunfig.integration.toml, a/bunfig.toml.bak, a/bunfig.json]
+- id: dependency.bun.types-bun
+  concept: dependency
+  host: manifest
+  regex: '"@types/bun"\s*:'
+  pos: ['{"dependencies": {"@types/bun": "1.0.0"}}']
+  neg: ['{"dependencies": {"@types/bun-extra": "1.0.0"}}']
+- id: lockfile.bun.bun-lock
+  concept: lockfile
+  glob: ['**/bun.lock']
+  pos: [a/bun.lock, src/bun.lock]
+  neg: [a/bun.lock.bak, a/yarn.lock, a/pnpm-lock.yaml, src/bun.lock.bak, src/yarn.lock, src/pnpm-lock.yaml]
+- id: config-file.bun.tsconfig-json
+  concept: config-file
+  glob: ['**/tsconfig.json']
+  pos: [tsconfig.json, apps/shop/tsconfig.json]
+  neg: [tsconfig.build.json, apps/shop/jsconfig.json]

@@ -82,5 +82,5 @@ const Candidate = {
   releaseProbesOf,
 } as const;
 
-export type { FileCandidate, ReleaseProbe, RunCandidate };
+export type { FileCandidate, RunCandidate };
 export { Candidate };

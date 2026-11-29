@@ -1,0 +1,10 @@
+concepts:
+- id: analytics-port
+  preferred: analytics port
+  admitted: []
+  kind-of: port
+  part-of: []
+  with: []
+  definition: The **analytics port** is the port through which the program sends analytics events.
+fact-types: []
+parameters: []

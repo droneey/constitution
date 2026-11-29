@@ -1,0 +1,4 @@
+# core reads AGENTS.md: a file `!default` of a text, at the top of the entry's units
+agent-file-points-to-the-rules:
+  - with: []
+    ${unit.top}/AGENTS.md: !default "Follow the rules this project declares.\n"

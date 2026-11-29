@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { Level } from '#/kernel/constants';
 import { AbsolutePath, RuleSlug } from '#/kernel/value-objects';
 
-import type { GateRepository, PartInput } from '../application/contracts/repositories/commands';
+import type { GateRepository } from '../application/contracts/repositories/commands';
 import type { GatedDefinition, GatedRule, OwedReading, RuleDebt } from '../domain/gate/entities';
 import { DebtKind, GateEntryKind } from '../domain/gate/entities';
 import { RefusalKey, RuleHash, RuleSetHash } from '../domain/gate/value-objects';
@@ -385,7 +385,7 @@ const runGateRepositorySuite = (input: GateRepositorySuiteInput): void => {
     });
 
     it.each<{
-      askedOf: (part: AbsolutePath) => PartInput;
+      askedOf: (part: AbsolutePath) => Parameters<GateRepository['partOf']>[0];
       condition: string;
       expected:
         | {

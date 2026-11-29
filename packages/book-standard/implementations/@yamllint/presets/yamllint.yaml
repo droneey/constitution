@@ -1,0 +1,18 @@
+'*':
+- .yamllint.yaml:
+    extends: ${constitution.presets}/yamllint/.yamllint.yaml
+  ${constitution.presets}/yamllint/.yamllint.yaml:
+    extends: default
+    ignore-from-file:
+    - .yamlignore
+    rules:
+      comments:
+        min-spaces-from-content: 1
+      document-start: disable
+      document-end: disable
+      empty-lines:
+        max: 1
+- with: [git]
+  ${constitution.presets}/yamllint/.yamllint.yaml:
+    ignore-from-file:
+    - .gitignore

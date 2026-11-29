@@ -122,5 +122,4 @@ const PresetFilePath = {
   textOf,
 } as const;
 
-export type { PathRead };
 export { PathKind, PresetFilePath };

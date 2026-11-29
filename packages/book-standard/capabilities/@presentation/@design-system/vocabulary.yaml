@@ -1,0 +1,10 @@
+concepts:
+- id: token-source
+  preferred: token source
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: The **token source** is the **configuration file** of design tokens, one for the design system, in the W3C Design Tokens format, its name ending in `.tokens.json`.
+fact-types: []
+parameters: []

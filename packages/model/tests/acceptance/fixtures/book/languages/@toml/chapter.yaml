@@ -1,0 +1,5 @@
+# S refers-outside-scope: `in` names teapot, payments' concept, which toml does not see; P4
+# set-in-no-place beside it: no glob marker of teapot lies among the chapters toml's holds
+requires: []
+sets:
+  ext-word: {value: tml, in: [teapot]}

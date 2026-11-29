@@ -197,5 +197,4 @@ const selectEntries = (input: SelectEntriesInput): readonly Candidate[] => {
   ];
 };
 
-export type { SelectEntriesInput };
 export { selectEntries };

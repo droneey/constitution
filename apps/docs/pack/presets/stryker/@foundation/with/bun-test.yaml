@@ -1,9 +1,15 @@
-# Why: this repository runs mutation-check from its workspace's source, never the distribution's
-# build.
+# Why: this repository's units run their mutants by packages/stryker-bun's bun-specs runner, which
+# runs only the specs that import a mutant's file, and leave out the text only a person reads by its
+# diagnostics ignorer.
 stryker:
-  stryker-runs-the-bun-specs-runner:
+  '*':
     typescript:
       stryker.${role.config-file}.json:
-        plugins: !replace
-          - ../../packages/@mutation-check/typescript/${role.source}/${role.host-integration}/stryker/${role.surface}.ts
-          - ../../packages/@mutation-check/typescript/${role.source}/${role.host-integration}/stryker/ignorers.ts
+        testRunner: !replace bun-specs
+        plugins:
+          - ./node_modules/@droneey/stryker-bun/${role.source}/${role.host-integration}/stryker/${role.entry}.ts
+        ignorers:
+          - diagnostics
+        diagnosticsTextArguments:
+          new *Error: 0
+          super: 0

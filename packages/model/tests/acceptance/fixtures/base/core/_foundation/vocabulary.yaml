@@ -1,0 +1,20 @@
+concepts:
+- id: sprocket
+  preferred: sprocket
+  admitted: []
+  kind-of: gear
+  part-of: []
+  with: []
+  definition: A **sprocket** is a **gear** with teeth.
+- id: bolt
+  preferred: bolt
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **bolt** is a rod with a thread.
+fact-types: []
+parameters:
+- {id: max-teeth, type: number, default: 40, tighten: lower}
+- {id: spin-cap, type: number, default: null, tighten: lower}    # read by r-spin2: P4 value-unset in d-pack
+- {id: spin-turns, type: number, default: 7, tighten: lower}     # read only by r-spin2: its binding value

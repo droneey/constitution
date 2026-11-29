@@ -1,0 +1,320 @@
+suppression-silences-one-finding:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PGH003, PGH004]
+suppression-names-the-rule-it-silences:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PGH003, PGH004]
+unused-suppression-removed:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [RUF100]
+ruff-suppression-written-on-its-line:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PGH004]
+dead-code-deleted:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [ARG, F401, F841, F842]
+error-keeps-its-cause:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [B904]
+mapped-error-raised-from-its-cause:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [B904]
+catch-handles-only-what-it-recognises:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [BLE001, E722]
+except-clause-names-what-it-handles:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [BLE001, E722]
+except-never-only-passes:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S110, S112, SIM105]
+      flake8-bandit:
+        check-typed-exception: true
+failure-ignored-on-purpose-by-suppress:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [SIM105]
+function-takes-no-boolean-position:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [FBT001, FBT002, FBT003]
+boolean-parameter-keyword-only:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [FBT001, FBT002]
+comment-is-of-a-known-kind:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [ERA001, FIX001, FIX002, FIX003, FIX004]
+function-positional-parameters-bounded:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PLR0917]
+      pylint:
+        max-positional-args: ${parameter.max-positional-parameters}
+parameter-past-the-positional-bound-keyword-only:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PLR0917]
+      pylint:
+        max-positional-args: ${parameter.max-positional-parameters}
+literal-with-a-meaning-is-named:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PLR2004]
+specs-lift-only-assert-package-and-literal-rules:
+- pyproject.toml:
+    tool:
+      ruff:
+        lint:
+          extend-per-file-ignores:
+            ${parameter.separate-spec-folder}/**: [S101, INP001, PLR2004]
+async-work-awaited-or-held-by-a-scope:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [RUF006]
+async-functions-never-block:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [ASYNC210, ASYNC212, ASYNC220, ASYNC221, ASYNC222, ASYNC230, ASYNC251]
+outside-call-has-a-timeout:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S113]
+outside-input-never-rebuilt-as-objects:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S301, S302, S506]
+outside-data-never-unpickled:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S301, S302]
+tag-naming-a-type-or-a-function-refused:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S506]
+outside-input-reaches-interpreters-as-parameters:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S308, S602, S604, S605, S608, S610, S611, S701, S702]
+process-started-with-an-argument-list:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S602, S604, S605]
+outside-input-never-formatted-into-a-query-markup-or-log-message:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [G001, G002, G003, G004, S608, S704]
+outside-input-parsed-without-external-references:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S313, S314, S315, S316, S317, S318, S319]
+cryptographic-algorithm-approved-by-current-guidance:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S303, S304, S305, S324, S502, S503, S504, S505]
+text-never-passed-to-eval-or-exec:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S102, S307]
+opened-connection-verifies-its-peer:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S323, S501, S507]
+temporary-file-named-unpredictably:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S108]
+temporary-file-made-exclusively:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S306]
+secret-never-in-the-repository:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S105, S106, S107]
+guarding-token-drawn-from-secrets-or-uuid4:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S311]
+assert-statement-only-in-specs:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [S101]
+formatters-share-one-indent:
+- ${constitution.presets}/ruff/ruff.toml:
+    indent-width: 2
+    format:
+      indent-style: space
+formatters-share-one-width:
+- whole: true
+  ${constitution.presets}/ruff/ruff.toml:
+    line-length: ${parameter.max-line-width}
+debug-output-never-ships:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [T100]
+diagnostics-written-through-a-logger:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [T20]
+logger-got-by-module-name:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [LOG001, LOG002, LOG015]
+docstring-opens-with-a-one-line-summary:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [D205, D212]
+      pydocstyle:
+        convention: google
+docstring-documents-under-args-returns-and-raises:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [D405, D410, D411, D412, D414, D416, D417]
+      pydocstyle:
+        convention: google
+typing-any-never-written:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [ANN401]
+parameter-return-and-type-argument-annotated:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [ANN001, ANN002, ANN003, ANN201, ANN202, ANN204, ANN205, ANN206]
+instant-is-an-aware-datetime:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [DTZ]
+source-folder-is-a-regular-package:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [INP001]
+names-cased-as-pep-8:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [N8]
+module-named-in-snake-case:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [N999]
+module-or-class-level-value-never-changed:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [PLW0602, PLW0603, RUF012]
+resource-held-by-with:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [SIM115]
+sys-path-never-changed:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          sys.path:
+            msg: a module is imported as a member of an installed package
+typing-cast-never-written:
+- whole: true
+  ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          typing.cast:
+            msg: a type is proven by a check, never claimed by a cast
+          typing_extensions.cast:
+            msg: a type is proven by a check, never claimed by a cast
+annotation-written-unquoted:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [UP037]
+generics-in-pep-695-form:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [UP040, UP046, UP047]
+deprecated-form-never-used:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [UP]
+preview-rules-only-by-code:
+- whole: true
+  ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      explicit-preview-rules: true
+generated-file-never-edited:
+- pyproject.toml:
+    tool:
+      ruff:
+        extend-exclude: ['${marker.generated-file}']
+dependencies-declared-in-annotated:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [FAST002]
+path-parameters-read-by-the-handler:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [FAST003]
+program-raises-no-http-exception:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          fastapi.HTTPException:
+            msg: the program raises the error kit's errors, which the handlers answer
+          starlette.exceptions.HTTPException:
+            msg: the program raises the error kit's errors, which the handlers answer
+failed-test-never-retried-by-a-plugin:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          pytest.mark.flaky:
+            msg: a flaky case is fixed or deleted, never run again
+async-specs-by-anyio:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          pytest_asyncio:
+            msg: async specs run on AnyIO's plugin
+module-never-patched-in-a-spec:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          unittest.mock:
+            msg: an effect is replaced by the fake of its contract
+test-runs-unconditionally:
+- with: [pytest]
+  ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select: [TID251]
+      flake8-tidy-imports:
+        banned-api:
+          pytest.importorskip:
+            msg: a spec runs whole, or is deleted
+          pytest.mark.skip:
+            msg: a spec runs whole, or is deleted
+          pytest.mark.skipif:
+            msg: a spec runs whole, or is deleted
+          pytest.mark.xfail:
+            msg: a spec runs whole, or is deleted
+          pytest.skip:
+            msg: a spec runs whole, or is deleted
+          pytest.xfail:
+            msg: a spec runs whole, or is deleted

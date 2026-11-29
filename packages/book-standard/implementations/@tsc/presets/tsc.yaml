@@ -1,0 +1,9 @@
+'*':
+- tsconfig.json:
+    extends:
+    - ./${constitution.presets}/tsc/tsconfig.json
+- with: [bun]
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      types:
+      - bun

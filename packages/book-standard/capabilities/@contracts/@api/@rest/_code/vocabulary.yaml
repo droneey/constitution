@@ -1,0 +1,45 @@
+concepts:
+- id: openapi-document
+  preferred: OpenAPI document
+  admitted: []
+  kind-of: api-contract
+  part-of: []
+  with: []
+  definition: An **OpenAPI document** is an API contract written in the format of the OpenAPI Specification, as JSON or YAML.
+- id: partial-update
+  preferred: partial update
+  admitted: []
+  kind-of: request
+  part-of: []
+  with: []
+  definition: A **partial update** is a request that updates a REST resource by sending only some of its fields, not a whole new state of it; a custom method or another action of the REST resource is none.
+- id: problem-document
+  preferred: problem document
+  admitted: []
+  kind-of: answer
+  part-of: []
+  with: []
+  definition: A **problem document** is an answer that describes a failure in a form RFC 9457 sets out, JSON or XML.
+- id: rest-api
+  preferred: REST API
+  admitted: []
+  kind-of: api
+  part-of: []
+  with: []
+  definition: A **REST API** is an API whose operations are HTTP methods on REST resources.
+- id: rest-resource
+  preferred: REST resource
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **REST resource** is a runtime entity that a REST API names by a path and that its operations read or change, such as one order or the orders of one customer.
+- id: status-resource
+  preferred: status resource
+  admitted: []
+  kind-of: rest-resource
+  part-of: []
+  with: []
+  definition: A **status resource** is a REST resource by which a caller follows a long operation.
+fact-types: []
+parameters: []

@@ -20,5 +20,4 @@ const DocsPage: typeof DocsPageRoot & {
   Title: DocsPageTitle,
 });
 
-export type { DocsPageProps };
 export { DocsPage };

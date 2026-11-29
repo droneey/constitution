@@ -1,0 +1,20 @@
+# passes V7: a text is read in the first listed grammar that parses it without an error; where
+# the query does not load in that grammar (`type_assertion` is no node of tsx) it marks nothing there
+- id: fork.assertion
+  concept: fork
+  host: null
+  tree-sitter: {grammars: [typescript, tsx], query: (type_assertion)}
+  pos: ['const order = <Order>payload;']
+  neg: ['const card = <Card>{title}</Card>;', 'const order = payload as Order;']
+# passes V6 marker-restated: payments and javascript never see each other, so each marks alone
+- id: spoon.right
+  concept: spoon
+  glob: ['**/*.spn']
+  pos: [a.spn]
+  neg: [a.txt]
+# the place of javascript's ext-word
+- id: js-file.path
+  concept: js-file
+  glob: ['**/*.js', '**/*.mjs']
+  pos: [src/a.js, src/a.mjs]
+  neg: [src/a.py, src/a.ts]

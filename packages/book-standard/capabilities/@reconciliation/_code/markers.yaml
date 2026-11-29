@@ -1,0 +1,6 @@
+- id: reconciliation-apply.holds
+  concept: reconciliation-apply
+  host: program-file
+  regex: (?i:\b(?:apply|execute|carry_?out)_?(?:plan|changes?|reconciliation)\b|\bcarry_?out\s*\(|\breconcil\w*|\bownership_?mark\b|\bmark_?of_?ownership\b)
+  pos: ['await applyPlan(plan, context);', 'def apply_changes(plan: Plan) -> None:', 'class ReconcileStep {']
+  neg: ['fn.apply(this, args);', 'const applied = discount(total);']

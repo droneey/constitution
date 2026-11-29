@@ -1,0 +1,22 @@
+concepts:
+- id: gear
+  preferred: gear
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **gear** is a part that turns.
+- id: gadget
+  preferred: gadget
+  admitted: []
+  kind-of: gear
+  part-of: []
+  with: []
+  definition: A **gadget** is a **gear** with a knob.
+fact-types:
+- id: gear-spins
+  roles:
+  - {id: gear, concept: gear}
+  reading: <gear> spins
+  with: []
+parameters: []

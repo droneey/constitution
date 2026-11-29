@@ -1,0 +1,5 @@
+agent-file-points-to-the-rules-and-the-product:
+- ${unit.top}/AGENTS.md: !default |
+    @PROJECT.md
+
+    The rules: the Constitution, as `constitution.yaml` names it.

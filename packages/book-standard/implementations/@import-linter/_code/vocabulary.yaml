@@ -1,0 +1,10 @@
+concepts:
+- id: import-linter-contract
+  preferred: import-linter contract
+  admitted: []
+  kind-of: artefact
+  part-of: [configuration]
+  with: []
+  definition: An **import-linter contract** is an artefact, one table or INI section of import-linter's configuration with its `name` and its `type`, such as `layers` or `independence`, that states which imports between import packages import-linter refuses.
+fact-types: []
+parameters: []

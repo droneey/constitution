@@ -136,4 +136,4 @@ const siteLayoutOf = (baseUrl: string): SiteLayout => ({
   quickStart: QUICK_START,
 });
 
-export { blockFoldersOf, metaFile, siteLayoutOf };
+export { siteLayoutOf };

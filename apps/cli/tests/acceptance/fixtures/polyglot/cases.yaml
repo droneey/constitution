@@ -1,0 +1,35 @@
+# polyglot: the model's projects/polyglot, gen-other plugged in beside gen. listUnitFiles gives the root
+# three leaf-clash findings, so every write refuses and changes nothing, svc/pyproject.toml's
+# project value included. See ../../README.md.
+
+setup:
+  books:
+    - {name: gen, at: .droneey/constitution/vendor/books/gen, layers: [gen]}
+    - {name: gen-other, at: .droneey/constitution/books/gen-other, layers: [gen-other]}   # the project's own book
+
+cases:
+  - id: write
+    invariants: [inv5CheckIsPure, inv21RefusalWritesNothing]
+    start: project
+    steps:
+      - check:
+          exit: 1
+          refusal:
+            code: findings
+            paths: []
+            leaves: []
+            findings:                              # compared as a multiset
+              - [T5, leaf-clash, config-follows-the-team-style]   # rules.max-params-message: a text and a map
+              - [T5, leaf-clash, config-follows-the-team-style]   # rules.style, within gen-other
+              - [T5, leaf-clash, config-follows-the-team-style]   # workspaces.mode, across books
+      - write:
+          exit: 1
+          refusal:
+            code: findings
+            paths: []
+            leaves: []
+            findings:
+              - [T5, leaf-clash, config-follows-the-team-style]
+              - [T5, leaf-clash, config-follows-the-team-style]
+              - [T5, leaf-clash, config-follows-the-team-style]
+    final: {tree: start}

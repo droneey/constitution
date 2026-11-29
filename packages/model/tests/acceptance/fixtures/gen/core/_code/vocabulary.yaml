@@ -1,0 +1,86 @@
+concepts:
+- id: artefact
+  preferred: artefact
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: An **artefact** is a file or a folder of a project.
+- id: production-code
+  preferred: production code
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: '**Production code** is an artefact the project ships to run.'
+- id: test-file
+  preferred: test file
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **test file** is an artefact that runs the project's checks of behaviour.
+- id: generated-file
+  preferred: generated file
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **generated file** is an artefact a program writes and no person edits.
+- id: module
+  preferred: module
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **module** is a folder that keeps its insides to itself.
+- id: agent-file
+  preferred: agent file
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: An **agent file** is an artefact a coding agent reads first.
+- id: unit
+  preferred: unit
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **unit** is a folder the project declares on its own.
+- id: manifest
+  preferred: manifest
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **manifest** is an artefact that names a package and what it needs.
+# a part concept: `part-of` states meaning only and gives no place (MODEL 166)
+- id: dependency
+  preferred: dependency
+  admitted: []
+  kind-of: artefact
+  part-of: [manifest]
+  with: []
+  definition: A **dependency** is an artefact a **manifest** names that the project did not write.
+# an event concept, marked by the tools that raise it (MODEL 212, 244)
+- id: hand-back
+  preferred: hand-back
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **hand-back** is the moment an agent returns the work to a person.
+fact-types:
+- id: artefact-meets-its-demand
+  roles:
+  - {id: artefact, concept: artefact}
+  reading: <artefact> meets its demand
+  with: []
+- id: moment-meets-its-demand
+  roles:
+  - {id: moment, concept: hand-back}
+  reading: <moment> meets its demand
+  with: []
+parameters:
+- {id: module-folder, type: text, default: mods, tighten: null}

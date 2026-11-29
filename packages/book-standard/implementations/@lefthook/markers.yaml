@@ -1,0 +1,15 @@
+- id: config-file.lefthook.lefthook-yaml
+  concept: config-file
+  glob: ['**/lefthook.yaml']
+  pos: [a/lefthook.yaml]
+  neg: [a/lefthook.yml, a/lefthook.yaml.bak]
+- id: config-file.lefthook.lefthook-yml
+  concept: config-file
+  glob: ['**/lefthook.yml']
+  pos: [a/lefthook.yml]
+  neg: [a/lefthook.yaml, a/lefthook.yml.bak]
+- id: tool.holds.lefthook
+  concept: tool
+  glob: ['**/lefthook.yml', '**/lefthook.yaml']
+  pos: [src/lefthook.yml]
+  neg: [src/lefthook.yml.bak, src/lefthook.yaml.example]

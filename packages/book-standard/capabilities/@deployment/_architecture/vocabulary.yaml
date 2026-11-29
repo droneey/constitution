@@ -1,0 +1,21 @@
+concepts:
+- id: configuration-input
+  preferred: configuration input
+  admitted: []
+  kind-of: host-setting
+  part-of: []
+  with: []
+  definition: 'A **configuration input** is a setting its host hands the program under a name its configuration declaration
+    declares, in its platform''s form: a process''s environment variable of that name, or a file of settings its host serves
+    beside the program''s code; an environment variable the declaration does not name is none.'
+- id: configuration-provider
+  preferred: configuration provider
+  admitted: []
+  kind-of: unit
+  part-of: []
+  with: []
+  definition: The **configuration provider** is the unit that reads the configuration inputs and parses them by the program's
+    configuration declaration into the values the composition root hands on.
+fact-types: []
+parameters:
+- {id: configuration-provider, type: text, default: config, tighten: null}

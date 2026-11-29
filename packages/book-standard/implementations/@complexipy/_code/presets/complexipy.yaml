@@ -1,0 +1,5 @@
+function-complexity-bounded:
+- pyproject.toml:
+    tool:
+      complexipy:
+        max-complexity-allowed: ${parameter.max-cognitive-complexity}

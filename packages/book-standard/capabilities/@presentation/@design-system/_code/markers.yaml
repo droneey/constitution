@@ -1,0 +1,5 @@
+- id: design-token.path
+  concept: design-token
+  glob: ['${marker.token-source}']
+  pos: [src/tokens/colors.tokens.json]
+  neg: [src/tokens.json, src/colors.tokens.ts]

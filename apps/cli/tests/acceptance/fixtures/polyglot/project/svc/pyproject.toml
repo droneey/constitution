@@ -1,0 +1,5 @@
+[project]
+name = "svc"
+
+[tool.ttool]
+max-args = 9

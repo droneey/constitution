@@ -1,0 +1,9 @@
+{
+  // b's own settings
+  "extends": [
+    "./.droneey/constitution/presets.gen/jtool/jtool.json",
+    "../../shared/jtool.json", // the team's base
+    "./local.json"
+  ],
+  "rules": { "b": true }
+}

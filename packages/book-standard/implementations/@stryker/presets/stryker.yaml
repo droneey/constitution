@@ -1,0 +1,30 @@
+'*':
+- with: [typescript]
+  stryker.config.json:
+    reporters:
+    - clear-text
+    clearTextReporter:
+      allowColor: false
+      logTests: false
+    tempDirName: .stryker-tmp
+    tsconfigFile: stryker-has-no-tsconfig.json
+    timeoutMS: 30000
+    concurrency: 50%
+    ignorePatterns:
+    - /${constitution.path}
+- with: [git, typescript]
+  stryker.config.json:
+    ignorePatterns:
+    - '*/worktrees'
+- with: [tanstack-router, typescript]
+  stryker.config.json:
+    ignorePatterns:
+    - .tanstack
+- with: [tanstack-start, typescript]
+  stryker.config.json:
+    ignorePatterns:
+    - .output
+- with: [typescript, uv]
+  stryker.config.json:
+    ignorePatterns:
+    - /.venv

@@ -1,0 +1,5 @@
+- id: release-of-a-distributed-package.path
+  concept: release-of-a-distributed-package
+  glob: ['**/CHANGELOG.md', '**/CHANGES.md', '**/HISTORY.md', '**/NEWS.md']
+  pos: [CHANGELOG.md, packages/money/CHANGELOG.md]
+  neg: [README.md, docs/changelog.md]

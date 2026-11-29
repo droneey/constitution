@@ -1,0 +1,19 @@
+concepts:
+- id: framework-provider
+  preferred: providers folder
+  admitted: []
+  kind-of: role-folder
+  part-of: []
+  with: []
+  definition: A **providers folder** is the role folder for the framework's providers.
+- id: nest-module
+  preferred: Nest module
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: A **Nest module** is a class that Nest's `@Module()` decorator marks.
+fact-types: []
+parameters:
+- {id: framework-provider, type: text, default: providers, tighten: null}
+- {id: framework-module-folder, type: text, default: module, tighten: null}

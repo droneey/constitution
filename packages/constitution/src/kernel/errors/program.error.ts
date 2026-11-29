@@ -14,8 +14,5 @@ class ProgramError<TCode extends string, TDetails extends object> extends Error 
   }
 }
 
-const isProgramError = (error: unknown): error is ProgramError<string, object> =>
-  error instanceof ProgramError;
-
 export type { ProgramErrorInput };
-export { isProgramError, ProgramError };
+export { ProgramError };

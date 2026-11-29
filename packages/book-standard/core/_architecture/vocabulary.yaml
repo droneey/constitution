@@ -1,0 +1,1033 @@
+concepts:
+- id: actor
+  preferred: actor
+  admitted: []
+  kind-of: participant
+  part-of: []
+  with: []
+  definition: A call's **actor** is the participant who acts through the call, as its call context carries.
+- id: adapter
+  preferred: adapter
+  admitted: []
+  kind-of: implementation
+  part-of: []
+  with: []
+  definition: An **adapter** is an implementation of one port over one outside system or, in composition, through another
+    feature.
+- id: adapter-module
+  preferred: adapter module
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: An **adapter module** is a folder of a port owner's adapters over one system, with what they share of it, named
+    after the system or after the feature it answers a port through, its adapters reaching the system through its client.
+- id: aggregate
+  preferred: aggregate
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: An **aggregate** is a value made of entities and value objects changed as one, one boundary of consistency.
+- id: aggregate-move
+  preferred: aggregate move
+  admitted: []
+  kind-of: aggregate-transition
+  part-of: []
+  with: []
+  definition: An **aggregate move** is an aggregate transition that the business allows from the stage the aggregate is in,
+    named by the business's verb.
+- id: aggregate-transition
+  preferred: aggregate transition
+  admitted: []
+  kind-of: function
+  part-of: []
+  with: []
+  definition: An **aggregate transition** is a function that returns a state of an aggregate as a new value, with the domain
+    event it decided where the business announces the move.
+- id: aggregate-version
+  preferred: aggregate version
+  admitted: []
+  kind-of: value
+  part-of: [aggregate]
+  with: []
+  definition: An aggregate's **aggregate version** is the value that counts the aggregate transitions that changed it, set
+    to 1 by its starting transition and raised by one by each aggregate move that changes its state.
+- id: application-layer
+  preferred: application layer
+  admitted: [application]
+  kind-of: layer
+  part-of: [feature]
+  with: []
+  definition: A feature's **application layer** is the layer that holds its use cases and the ports they ask.
+- id: ask
+  preferred: ask
+  admitted: []
+  kind-of: call
+  part-of: []
+  with: []
+  definition: An **ask** is a call by which a feature takes another feature's answer, when a rule it can state in its own
+    words or a read it serves needs that answer and the answer may lag behind that feature's latest change.
+- id: asking-port
+  preferred: asking port
+  admitted: []
+  kind-of: port
+  part-of: []
+  with: []
+  definition: An **asking port** is a port by which a feature asks another feature.
+- id: behaviourless-vocabulary
+  preferred: vocabulary with no behaviour
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: '**Vocabulary with no behaviour** is code that only names things, such as types, constants and kinds, and decides
+    nothing.'
+- id: binding-unit
+  preferred: binding unit
+  admitted: []
+  kind-of: driving-adapter
+  part-of: []
+  with: []
+  definition: 'A **binding unit** is a driving adapter that binds one operation to the program''s calling framework: it reads
+    what that framework hands it, calls the operation''s use case, and hands the framework what the use case returned or the
+    failure it raised.'
+- id: business-value
+  preferred: business value
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **business value** is a value that means something to the business, such as an amount, an order's identifier
+    or an email address.
+- id: call-outcome
+  preferred: outcome of a call
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: 'An **outcome of a call** is an occurrence that ends a call, of one kind of outcome: a landing, a call refusal
+    or a failed attempt.'
+- id: call-refusal
+  preferred: call refusal
+  admitted: []
+  kind-of: call-outcome
+  part-of: []
+  with: []
+  definition: A **call refusal** is an outcome of a call that fails with an expected failure that is no failed attempt, as
+    a declined card or a start under an identifier taken with other data is, a failure of no such kind being a defect.
+- id: calling-framework
+  preferred: calling framework
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: 'A program''s **calling framework** is the artefact that calls into it from outside: a framework in the usual
+    sense, its runtime, or a standard facility such as a process''s main function or a scheduler.'
+- id: clash
+  preferred: clash
+  admitted: []
+  kind-of: expected-failure
+  part-of: []
+  with: []
+  definition: A **clash** is an expected failure of a start under an identifier already taken with an operation input other
+    than the one the start carries, and it is not transient.
+- id: collaborator
+  preferred: collaborator
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: 'A unit''s **collaborator** is a **runtime entity** that does work for the unit or configures it, for all its
+    calls or for one, such as an implementation of a port, a use case, a clock or the configuration, and not the data it is
+    handed or loads: what dependency injection calls the unit''s dependency.'
+- id: combine
+  preferred: combination
+  admitted: []
+  kind-of: operation
+  part-of: []
+  with: []
+  definition: 'A **combination** is an operation of the business across features: a fact, a total or a decision that belongs
+    to no one feature''s language, such as one joined, sorted, paged or decided across them, writes to several features run
+    in sequence, or an answer that has to hold at the moment of a change, showing or handing on several features'' answers
+    together being none.'
+- id: command-report
+  preferred: command's report
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **command's report** is a value that a command hands its progress reporter, of its progress or of what it
+    did, addressed to its user or its operator.
+- id: compensable
+  preferred: compensable step
+  admitted: []
+  kind-of: saga-step
+  part-of: []
+  with: []
+  definition: A **compensable step** is a saga's step before its pivot, or any step of a saga with none.
+- id: compensation
+  preferred: compensation
+  admitted: []
+  kind-of: command
+  part-of: []
+  with: []
+  definition: A **compensation** is a command that undoes what a saga's step wrote, as a refund undoes a charge or freeing
+    a seat undoes its hold.
+- id: composition-module
+  preferred: composition module
+  admitted: []
+  kind-of: feature
+  part-of: []
+  with: []
+  definition: A **composition module** is a feature that orchestrates other features, a context downstream of them, laid out
+    and ruled as a feature save where the rules of composition and of the layers say otherwise.
+- id: concept-folder
+  preferred: concept folder
+  admitted: []
+  kind-of: layer-folder
+  part-of: [domain-layer]
+  with: []
+  definition: A **concept folder** is a layer folder inside a domain layer, named in the feature's language for one concept
+    of its domain model.
+- id: contained-failure
+  preferred: contained failure
+  admitted: []
+  kind-of: failure
+  part-of: []
+  with: []
+  definition: A **contained failure** is a failure of an optional part that a use case contains and goes on past.
+- id: container
+  preferred: container
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **container** is a runtime entity of a framework that builds the program's units from the registrations it
+    holds and hands them where they are needed.
+- id: container-library
+  preferred: container library
+  admitted: []
+  kind-of: library
+  part-of: []
+  with: []
+  definition: A **container library** is a library that builds a program's units from registrations, imported apart from any
+    framework that brings one.
+- id: core-domain
+  preferred: core domain
+  admitted: []
+  kind-of: subdomain
+  part-of: []
+  with: []
+  definition: The **core domain** is the subdomain that sets the product apart.
+- id: cut-short
+  preferred: cut short
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: '**Cut short** is a quality of a saga whose pivot or a compensable step is refused or given up, or that is deadline-stopped
+    with none of its steps pending or spent.'
+- id: deadline-stopped
+  preferred: deadline-stopped
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: '**Deadline-stopped** is a quality of a saga whose deadline has passed while its pivot has not landed.'
+- id: delivery-unit
+  preferred: delivery unit
+  admitted: []
+  kind-of: driving-adapter
+  part-of: []
+  with: []
+  definition: A **delivery unit** is a driving adapter that its calling framework calls when something beyond the program
+    calls it, such as a screen, a subcommand, a request handler, a consumer of the messages another program sends, a subscription,
+    an operation offered to other programs as a tool, a scheduled job or a taker of the jobs a queue holds for the program.
+- id: dispatcher
+  preferred: dispatcher
+  admitted: []
+  kind-of: unit
+  part-of: []
+  with: []
+  definition: The **dispatcher** is the unit of the event port's adapter module that, within the program, calls for each event
+    every subscription registered with it for the event's kind.
+- id: domain-concept
+  preferred: concept of a domain layer
+  admitted: []
+  kind-of: concept
+  part-of: []
+  with: []
+  definition: A **concept of a domain layer** is a concept of a feature's domain model, usually one aggregate, that a concept
+    folder is named for.
+- id: domain-event
+  preferred: domain event
+  admitted: []
+  kind-of: event
+  part-of: []
+  with: []
+  definition: A **domain event** is an event that tells what happened, in the past tense and the domain model's words.
+- id: domain-layer
+  preferred: domain layer
+  admitted: []
+  kind-of: layer
+  part-of: [feature]
+  with: []
+  definition: A feature's **domain layer** is the layer that holds its part of the domain model.
+- id: domain-model
+  preferred: domain model
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: 'The **domain model** is the code that expresses the business in its own words: its entities, value objects,
+    aggregates, domain services and domain events.'
+- id: domain-service
+  preferred: domain service
+  admitted: []
+  kind-of: function
+  part-of: [domain-model]
+  with: []
+  definition: A **domain service** is a function of the domain model, pure over the aggregates and values it decides on, that
+    holds a rule or a computation no one aggregate, entity or value object owns.
+- id: domain-shared
+  preferred: domain layer's shared folder
+  admitted: [domain layer's shared/]
+  kind-of: shared-folder
+  part-of: [domain-layer]
+  with: []
+  definition: A **domain layer's shared folder** is the shared folder of a domain layer, holding what two or more of its concept
+    folders need, and is no shared layer and has no surface.
+- id: domain-stored-change-event
+  preferred: domain event of a stored change
+  admitted: []
+  kind-of: domain-event
+  part-of: []
+  with: []
+  definition: A **domain event of a stored change** is a domain event that announces a **stored change**.
+- id: driving-adapter
+  preferred: driving adapter
+  admitted: []
+  kind-of: unit
+  part-of: [presentation]
+  with: []
+  definition: A **driving adapter** is a unit of the presentation through which something beyond the program calls it, a delivery
+    unit or a binding unit.
+- id: durable-execution-engine
+  preferred: durable-execution engine
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **durable-execution engine** is a runtime entity that runs a saga's code as written and keeps, in a store
+    of its own, its state, the attempts it made and the compensations it registered, so that the saga goes on from where it
+    stopped after its program stops.
+- id: edge-worker
+  preferred: edge worker
+  admitted: []
+  kind-of: unit
+  part-of: []
+  with: []
+  definition: An **edge worker** is a unit at the edge that the composition root starts and that implements no port, such
+    as a unit that hands the program's own domain events of stored changes to their reactions.
+- id: engine-run-saga
+  preferred: saga a durable-execution engine runs
+  admitted: []
+  kind-of: saga
+  part-of: []
+  with: []
+  definition: A **saga a durable-execution engine runs** is a saga whose code a durable-execution engine runs, keeping its
+    state and its compensations itself.
+- id: entrypoint
+  preferred: entrypoint
+  admitted: []
+  kind-of: entry-file
+  part-of: []
+  with: []
+  definition: An **entrypoint** is an entry file of another shipped artefact of the program, with what ships only in it, or
+    of a tooling subcommand shipped apart from the program.
+- id: event-port
+  preferred: event port
+  admitted: []
+  kind-of: port
+  part-of: []
+  with: []
+  definition: The **event port** is the port through which domain events are handed on, after their change, to the reactions
+    and the programs that read them; one event port serves every feature.
+- id: event-port-adapter
+  preferred: event port's adapter
+  admitted: []
+  kind-of: adapter
+  part-of: []
+  with: []
+  definition: The **event port's adapter** is the adapter that implements the event port and imports the surfaces of the features
+    whose events it maps.
+- id: failed-attempt
+  preferred: failed attempt
+  admitted: []
+  kind-of: call-outcome
+  part-of: []
+  with: []
+  definition: A call's **failed attempt** is an outcome of a call that is its transient failure, such as a timeout or a write
+    lost to a concurrent one, a call that had no answer included.
+- id: fault-reporter
+  preferred: fault reporter
+  admitted: []
+  kind-of: reporter-port
+  part-of: []
+  with: []
+  definition: 'The **fault reporter** is the reporter port that carries to the operator what the program goes on past: a failure
+    an optional part contained, a step, a compensation or a reaction that is spent, and a late outcome.'
+- id: feature-backed-adapter
+  preferred: adapter through another feature
+  admitted: []
+  kind-of: adapter
+  part-of: []
+  with: []
+  definition: An **adapter through another feature** is an adapter that answers a feature's port through another feature.
+- id: format-library
+  preferred: format library
+  admitted: []
+  kind-of: library
+  part-of: []
+  with: []
+  definition: A **format library** is a library of one outside format or arithmetic, such as a numbering plan, bank account
+    numbers, decimal arithmetic, calendar dates and times or an identifier's format, that does no input or output, holds no
+    state or configuration, needs no framework and is pinned exactly, a general schema or parsing library being none.
+- id: generic-feature
+  preferred: generic feature
+  admitted: []
+  kind-of: feature
+  part-of: []
+  with: []
+  definition: A **generic feature** is a feature classed by a generic subdomain.
+- id: generic-subdomain
+  preferred: generic subdomain
+  admitted: []
+  kind-of: subdomain
+  part-of: []
+  with: []
+  definition: A **generic subdomain** is a subdomain that solves what many products solve alike.
+- id: give-up
+  preferred: give-up
+  admitted: [give up]
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **give-up** is an occurrence in which the operator gives up a pending or spent step, compensation or reaction,
+    leaving it given up.
+- id: given-up
+  preferred: given up
+  admitted: []
+  kind-of: phase
+  part-of: []
+  with: []
+  definition: '**Given up** is the phase of a step or a compensation once its operator gave it up.'
+- id: infrastructure
+  preferred: infrastructure
+  admitted: []
+  kind-of: layer
+  part-of: []
+  with: []
+  definition: 'The **infrastructure** is the layer that holds the adapter modules, with the edge workers over their systems:
+    at the top of the source those of the kernel''s ports and the other units at the edge a chapter places there, inside a
+    feature or a composition module those of its own ports.'
+- id: inner
+  preferred: inner layer
+  admitted: []
+  kind-of: layer
+  part-of: []
+  with: []
+  definition: Of two layers, the **inner layer** is the layer that lies inward of the other.
+- id: inner-entity
+  preferred: inner entity
+  admitted: []
+  kind-of: entity
+  part-of: [aggregate]
+  with: []
+  definition: An **inner entity** is an entity of an aggregate that is not its root.
+- id: integration-event
+  preferred: integration event
+  admitted: []
+  kind-of: wire-model
+  part-of: []
+  with: []
+  definition: An **integration event** is a wire model of its own in which another program reads a domain event.
+- id: interface-check
+  preferred: stricter check an interface asks for
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **stricter check an interface asks for** is code that checks a value more strictly than its value object does,
+    because one interface needs it.
+- id: interface-rule
+  preferred: rule of an interface
+  admitted: []
+  kind-of: decision
+  part-of: []
+  with: []
+  definition: A **rule of an interface** is a decision that enforces what one interface or transport requires, such as a field's
+    format in a form or a header's presence in a request.
+- id: inward
+  preferred: inward
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: '**Inward** is the quality of a direction across layers toward the kernel, the most stable code, in this order:
+    the entry files, the composition root and integrations; the program''s presentation; composition; a feature''s presentation,
+    application layer and domain layer; the kernel.'
+- id: kernel
+  preferred: kernel
+  admitted: []
+  kind-of: shared-layer
+  part-of: []
+  with: []
+  definition: The **kernel** is the shared layer that holds the stable base every feature builds on, in role folders.
+- id: kind-of-outcome
+  preferred: kind of outcome
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: 'A **kind of outcome** is a quality of an outcome of a call: a landing, a call refusal or a failed attempt.'
+- id: landed
+  preferred: landed
+  admitted: []
+  kind-of: phase
+  part-of: []
+  with: []
+  definition: '**Landed** is the phase of a step or a compensation whose call raised no failure, so that its write took effect,
+    a repeat and another call that changed nothing included, a call whose answer says its outcome comes later having landed
+    only once that outcome is recorded as a landing.'
+- id: landing
+  preferred: landing
+  admitted: []
+  kind-of: call-outcome
+  part-of: []
+  with: []
+  definition: A **landing** is an outcome of a call in which the call raised no failure, so that its write took effect.
+- id: late-outcome
+  preferred: late outcome
+  admitted: []
+  kind-of: call-outcome
+  part-of: []
+  with: []
+  definition: A **late outcome** is an outcome of a call that is settled, where its saga recorded no outcome of that call
+    or one of another kind of outcome.
+- id: layer
+  preferred: layer
+  admitted: []
+  kind-of: layer-folder
+  part-of: []
+  with: []
+  definition: A **layer** is a layer folder, one of the folders of the tree, such as a feature's domain, application or **presentation
+    layer**, the infrastructure, the kernel, the composition root, libs or a shared layer.
+- id: layer-folder
+  preferred: layer folder
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A **layer folder** is a folder, a layer or a concept folder, whose members the import rules keep apart.
+- id: lib
+  preferred: lib
+  admitted: []
+  kind-of: folder-module
+  part-of: [libs]
+  with: []
+  definition: A **lib** is a folder module in libs that knows nothing of the product.
+- id: libs
+  preferred: libs
+  admitted: []
+  kind-of: shared-layer
+  part-of: []
+  with: []
+  definition: '**Libs** is the shared layer that holds code that knows nothing of the product: primitives and vendor clients.'
+- id: main-published-entry
+  preferred: main published entry
+  admitted: []
+  kind-of: published-entry
+  part-of: []
+  with: []
+  definition: A package's **main published entry** is the published entry that is its surface.
+- id: may-have-landed
+  preferred: may have landed
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: '**May have landed** is a quality of a compensable step that has landed or whose outcome is unknown.'
+- id: operation-input
+  preferred: operation input
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A use case's **operation input** is a value of the domain model's own types, identifiers and value objects,
+    that holds what the operation is asked to do, a reaction's being the event that set it off.
+- id: pending
+  preferred: pending
+  admitted: []
+  kind-of: phase
+  part-of: []
+  with: []
+  definition: '**Pending** is the phase of a step or a compensation from the moment it is made due until another phase is
+    recorded, waiting after a failed attempt for the next one at the time its saga recorded.'
+- id: piece
+  preferred: piece
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **piece** is code that a module or a feature shares with others, such as a function, a type or a constant.
+- id: pivot
+  preferred: pivot
+  admitted: []
+  kind-of: saga-step
+  part-of: []
+  with: []
+  definition: A saga's **pivot** is the saga's step after which the saga no longer rewinds, as a successful charge or a confirmed
+    booking is.
+- id: port
+  preferred: port
+  admitted: []
+  kind-of: contract
+  part-of: []
+  with: []
+  definition: A **port** is the contract an inner layer declares for what it needs of the world outside it, and every member
+    of a folder of ports is one; what it reaches beyond the program is an outside system, as foundation's `names` defines
+    it.
+- id: port-call
+  preferred: port call
+  admitted: []
+  kind-of: call
+  part-of: []
+  with: []
+  definition: A **port call** is a call in which a use case runs an operation of a port through its adapter.
+- id: port-callback
+  preferred: port callback
+  admitted: []
+  kind-of: function
+  part-of: []
+  with: []
+  definition: A **port callback** is a function a use case hands a port for its adapter, or the outside system behind it,
+    to call during that call, as a handler a streaming parser calls for each record is, or a tool a language model calls while
+    the program runs it.
+- id: port-of-a-binding-units-own-concern
+  preferred: port of a binding unit's own concern
+  admitted: []
+  kind-of: port
+  part-of: []
+  with: []
+  definition: A **port of a binding unit's own concern** is a port that a binding unit needs for what it does around the use
+    case, whatever the business, such as the progress reporter, the source of the identifier it makes for a command, or the
+    sink of the events that record how its interface is used.
+- id: port-owner
+  preferred: port owner
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A port's **port owner** is the folder, a feature, a composition module or the kernel, whose folder of ports
+    declares the port.
+- id: precondition
+  preferred: precondition
+  admitted: []
+  kind-of: business-rule
+  part-of: []
+  with: []
+  definition: 'An aggregate transition''s **precondition** is a rule of the business that the transition requires to hold
+    before it: for an aggregate move, that the business allows it from the stage the aggregate stands in; for the starting
+    transition, what the business requires of a creation.'
+- id: program-presentation
+  preferred: program's presentation
+  admitted: []
+  kind-of: presentation
+  part-of: []
+  with: []
+  definition: The **program's presentation** is the presentation at the top of the source, holding the interface-wide units
+    and the delivery units and the units that render that span several features or composition modules.
+- id: programs-stop
+  preferred: program's stop
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: The **program's stop** is code that releases, when the program stops, every stateful resource its assembly built.
+- id: progress-reporter
+  preferred: progress reporter
+  admitted: []
+  kind-of: reporter-port
+  part-of: []
+  with: []
+  definition: The **progress reporter** is the reporter port that carries a command's progress and its report to its user
+    or its operator.
+- id: reaction
+  preferred: reaction
+  admitted: []
+  kind-of: use-case
+  part-of: []
+  with: []
+  definition: 'A **reaction** is a **use case** set off by a domain event, whose operation input is that event: a composition
+    module''s reaction to a feature''s event or to its own saga''s, or a feature''s reaction to its own.'
+- id: read-model
+  preferred: read model
+  admitted: []
+  kind-of: shape
+  part-of: []
+  with: []
+  definition: A **read model** is a shape a query returns that is no aggregate, entity or value object of the domain model.
+- id: read-side
+  preferred: read side
+  admitted: []
+  kind-of: side
+  part-of: [feature]
+  with: []
+  definition: 'A feature''s **read side** is the side made of its queries: their use cases, what binds them, and the ports
+    they read through with their read models.'
+- id: read-side-port
+  preferred: port of the read side
+  admitted: []
+  kind-of: port
+  part-of: [read-side]
+  with: []
+  definition: A **port of the read side** is a port a feature's read side declares for its queries to read through.
+- id: repeated-outcome
+  preferred: repeated outcome
+  admitted: []
+  kind-of: call-outcome
+  part-of: []
+  with: []
+  definition: A **repeated outcome** is an outcome of a call that is settled, of the kind of outcome its saga recorded for
+    that call.
+- id: reporter-port
+  preferred: reporter port
+  admitted: []
+  kind-of: port
+  part-of: []
+  with: []
+  definition: A **reporter port** is a port that carries what a use case reports along the way that neither its result nor
+    its failure carries.
+- id: retryable
+  preferred: retryable step
+  admitted: []
+  kind-of: saga-step
+  part-of: []
+  with: []
+  definition: A **retryable step** is a saga's step after its pivot, as sending a receipt is.
+- id: revive
+  preferred: revival
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: 'A **revival** is an occurrence in which the operator lets a spent step, compensation or reaction run again:
+    a step or a compensation by a command of its composition module that makes it due again, a reaction by handing its event
+    on again.'
+- id: rewind
+  preferred: rewind
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **rewind** is an occurrence in which a saga makes a compensation due.
+- id: role-folder
+  preferred: role folder
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A **role folder** is a folder that holds members of one kind.
+- id: role-file
+  preferred: role file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **role file** is a file whose name ends in a role word's suffix or a collection suffix.
+- id: role-suffix
+  preferred: role suffix
+  admitted: []
+  kind-of: mark
+  part-of: [role-file]
+  with: []
+  definition: A role file's **role suffix** is the mark that ends its name, a role word's suffix or a collection suffix.
+- id: rule-of-one-thing
+  preferred: rule of one thing
+  admitted: []
+  kind-of: business-rule
+  part-of: []
+  with: []
+  definition: A **rule of one thing** is a rule of the business that one aggregate, entity or value object owns.
+- id: saga
+  preferred: saga
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **saga** is an occurrence, a sequence of writes to several features, in which a step can fail after an earlier
+    one has landed, so that the earlier steps need a compensation.
+- id: saga-call
+  preferred: saga's call
+  admitted: []
+  kind-of: call
+  part-of: []
+  with: []
+  definition: A **saga's call** is a call of a saga's step or compensation, or another attempt at one, that a reaction makes
+    when the saga makes it due.
+- id: saga-call-outcome
+  preferred: outcome of a saga's call
+  admitted: []
+  kind-of: call-outcome
+  part-of: []
+  with: []
+  definition: 'An **outcome of a saga''s call** is an outcome of a call that ends a saga''s call: a landing, a call refusal
+    or a failed attempt.'
+- id: saga-deadline
+  preferred: saga's deadline
+  admitted: []
+  kind-of: deadline
+  part-of: []
+  with: []
+  definition: A **saga's deadline** is the deadline by which its pivot is to land, a saga with no pivot having none.
+- id: saga-participant
+  preferred: saga participant
+  admitted: []
+  kind-of: command
+  part-of: []
+  with: []
+  definition: A **saga participant** is a command of a feature that a saga's step or compensation runs by its call, as a payment
+    feature's charge or refund is.
+- id: saga-step
+  preferred: saga's step
+  admitted: []
+  kind-of: write
+  part-of: [saga]
+  with: []
+  definition: A **saga's step** is a write to a feature that a saga makes as one of its steps, apart from its compensations
+    and never a pipeline's step.
+- id: shared-folder
+  preferred: shared folder
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A **shared folder** is a folder that holds what two or more folder modules of its level need where that level
+    gives them no other home.
+- id: shared-layer
+  preferred: shared layer
+  admitted: []
+  kind-of: layer
+  part-of: []
+  with: []
+  definition: 'A **shared layer** is a layer that features build on and that holds no feature: the kernel, the top-level shared
+    folder or libs.'
+- id: spent
+  preferred: spent
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: '**Spent** is a quality of a step, a compensation or a reaction that has no retry left, having met as many failed
+    attempts as the limit on its retries allows or, for a retryable step, a compensation or a reaction, a call refusal, or
+    for a reaction a defect.'
+- id: stability
+  preferred: stability
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A unit's **stability** is the quality measured as the share of the dependency links touching it that point into
+    it, a unit that depends on no other being fully stable.
+- id: subdomain
+  preferred: subdomain
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **subdomain** is an artefact, a part of what the business does, classed by what it is to the business, each
+    feature serving one subdomain or several.
+- id: supporting-subdomain
+  preferred: supporting subdomain
+  admitted: []
+  kind-of: subdomain
+  part-of: []
+  with: []
+  definition: A **supporting subdomain** is a subdomain that serves the core domain.
+- id: top-level-shared
+  preferred: top-level shared folder
+  admitted: [top-level shared/]
+  kind-of: shared-folder
+  part-of: []
+  with: []
+  definition: The **top-level shared folder** is the shared folder at the top of the source, a shared layer of plumbing without
+    business meaning that two or more features use.
+- id: translation-table
+  preferred: translation table
+  admitted: []
+  kind-of: total-table
+  part-of: []
+  with: []
+  definition: A **translation table** is a total table that turns one feature's vocabulary into another's.
+- id: unknown-outcome
+  preferred: unknown outcome
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: An **unknown outcome** is a quality of a step from the moment a call of it fails with no answer, or it is given
+    up while pending, until a later call of it lands or is refused.
+- id: unstored-change
+  preferred: unstored change
+  admitted: []
+  kind-of: data-change
+  part-of: []
+  with: []
+  definition: An **unstored change** is a change of the program's data that no write keeps in a store the program owns, such
+    as a change held only in memory or kept by an outside system that owns it.
+- id: unvalidated-input
+  preferred: unvalidated input
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: An operation's **unvalidated input** is a value made of the plain values its caller holds, before the parse
+    that turns them into its operation input.
+- id: wire-model
+  preferred: wire model
+  admitted: []
+  kind-of: shape
+  part-of: []
+  with: []
+  definition: A **wire model** is the shape of an outside system's own data, such as a response, a row, a message or a file
+    format.
+- id: write-side
+  preferred: write side
+  admitted: []
+  kind-of: side
+  part-of: [feature]
+  with: []
+  definition: 'A feature''s **write side** is the side made of its commands: their use cases, what binds them, and the ports
+    through which they change the feature''s data.'
+- id: presentation-layer
+  preferred: presentation layer
+  admitted: []
+  kind-of: layer
+  part-of: [feature]
+  with: []
+  definition: A feature's **presentation layer** is the layer through which the feature is called.
+- id: use-case
+  preferred: use case
+  admitted: [application service]
+  kind-of: operation
+  part-of: []
+  with: []
+  definition: A **use case** is an operation that a feature offers, an application service.
+- id: bounded-context
+  preferred: bounded context
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **bounded context** is an artefact, one model of the business, in which a word has one meaning though another
+    bounded context may give it another, such as a feature or an outside system's model.
+- id: edge
+  preferred: edge
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: The **edge** is the artefact made of the infrastructure with everything it holds, libs, the composition root, the entry
+    files and integrations.
+- id: feature
+  preferred: feature
+  admitted: []
+  kind-of: folder-module
+  part-of: []
+  with: []
+  definition: A **feature** is a folder module that holds one **bounded context**, as domain-driven design names it, not the
+    slice of one operation or the layer of the interface that other architectures call a feature.
+- id: folder-module
+  preferred: folder module
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A **folder module** is a folder with a surface, the layers or role folders it needs, and folder modules of this
+    same form.
+- id: side
+  preferred: side
+  admitted: []
+  kind-of: code
+  part-of: [feature]
+  with: []
+  definition: A **side** is code of a feature, its queries or its commands with what serves them, that the rules of the sides
+    keep apart from the other.
+fact-types:
+- id: call-outcome-recorded-by-code
+  roles:
+  - {id: outcome, concept: call-outcome}
+  - {id: recorder, concept: code}
+  reading: <outcome> is recorded by <recorder>
+  with: []
+- id: code-lives-in-layer
+  roles:
+  - {id: code, concept: code}
+  - {id: layer, concept: layer}
+  reading: <code> lives in <layer>
+  with: []
+- id: code-reports-through-port
+  roles:
+  - {id: reporter, concept: code}
+  - {id: reported, concept: occurrence}
+  - {id: port, concept: reporter-port}
+  reading: <reporter> reports <reported> through <port>
+  with: []
+- id: feature-serves-subdomain
+  roles:
+  - {id: feature, concept: feature}
+  - {id: subdomain, concept: subdomain}
+  reading: <feature> serves <subdomain>
+  with: []
+- id: saga-compensates-step
+  roles:
+  - {id: saga, concept: saga}
+  - {id: step, concept: saga-step}
+  reading: <saga> compensates <step>
+  with: []
+- id: saga-makes-call-due
+  roles:
+  - {id: saga, concept: saga}
+  - {id: call, concept: saga-call}
+  reading: <saga> makes <call> due
+  with: []
+- id: signature-mentions-type
+  roles:
+  - {id: signature, concept: signature}
+  - {id: type, concept: type}
+  reading: <signature> mentions <type>
+  with: []
+parameters:
+- {id: aggregate, type: text, default: aggregate, tighten: null}
+- {id: aggregate-transition-folder, type: text, default: transitions, tighten: null}
+- {id: aggregate-transition-name, type: text, default: transitions, tighten: null}
+- {id: binding-unit, type: text, default: bindings, tighten: null}
+- {id: domain-event-folder, type: text, default: events, tighten: null}
+- {id: domain-event-name, type: text, default: event, tighten: null}
+- {id: domain-service-folder, type: text, default: services, tighten: null}
+- {id: domain-service-name, type: text, default: service, tighten: null}
+- {id: entrypoint, type: text, default: entrypoints, tighten: null}
+- {id: inner-entity, type: text, default: entity, tighten: null}
+- {id: piece, type: text, default: shared, tighten: null}
+- {id: port-name, type: text, default: port, tighten: null}
+- {id: port-callback, type: text, default: callbacks, tighten: null}
+- {id: composition-folder, type: text, default: composition, tighten: null}
+- {id: kernel-folder, type: text, default: kernel, tighten: null}
+- {id: domain-folder, type: text, default: domain, tighten: null}
+- {id: application-folder, type: text, default: application, tighten: null}
+- {id: adapter, type: text, default: adapter, tighten: null}
+- {id: feature-folder, type: text, default: features, tighten: null}
+- {id: wire-model-folder, type: text, default: dtos, tighten: null}
+- {id: wire-model-name, type: text, default: dto, tighten: null}

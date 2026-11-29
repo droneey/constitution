@@ -1,0 +1,28 @@
+concepts:
+- id: schedule
+  preferred: schedule
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: 'A scheduled job''s **schedule** is the text that names when the job runs, such as a cron expression or an interval, wherever it is held: in the job''s code, in its host''s manifest or settings, or in a store.'
+- id: tick
+  preferred: tick
+  admitted: []
+  kind-of: instant
+  part-of: []
+  with: []
+  definition: A scheduled job's **tick** is one instant its schedule names for a run.
+- id: background-job
+  preferred: scheduled job
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **scheduled job** is code that runs work on a schedule, with or without a broker, whether a delivery unit that its scheduler calls in a program or a program of its own that its host starts; a timer on an interval that only tends the instance or the connection it runs in, such as a heartbeat, a flush of that instance's own metrics or a refresh of its own cache every minute, is none.
+fact-types: []
+parameters:
+- id: background-job
+  type: text
+  default: jobs
+  tighten: null

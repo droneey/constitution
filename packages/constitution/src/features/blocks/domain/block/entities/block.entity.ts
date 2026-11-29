@@ -300,4 +300,4 @@ const Block = {
 } as const;
 
 export type { BlockLoadDetails, BlockLoadFinding, BlockLoadStep, BlockPlace };
-export { Block, BlockLoadCode, BlockLoadStatus, BlockOrigin };
+export { Block, BlockLoadCode, BlockLoadStatus };

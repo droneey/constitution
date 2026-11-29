@@ -6,7 +6,7 @@ import { BlockId } from '#/kernel/value-objects';
 import type { Files } from '../../../../../../__tests__/constitution.fixtures';
 import { chapterFile, rule } from '../../../../../../__tests__/constitution.fixtures';
 import { nestedFiles, nestedPassportFile } from '../../../../../../__tests__/nested-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { NamesDetails } from '../names';
 import { NamesCode, namesCheck } from '../names';
 

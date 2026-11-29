@@ -1,0 +1,36 @@
+- id: histogram.holds
+  concept: histogram
+  host: program-file
+  regex: \b(?:histogram|create_histogram|createHistogram)\s*\(
+  pos: ['let checkoutDuration = meter.histogram("checkout.duration", { unit: "s" })
+
+      ']
+  neg: ['let checkoutDuration = meter.gauge("checkout.duration.average", { unit: "s" })
+
+      ']
+- id: log-record.holds
+  concept: log-record
+  host: program-file
+  regex: \b(?:logger|log|logging)\.(?:debug|info|warn|warning|error|critical|fatal|exception)\s*\(
+  pos: ['logger.info("order placed", { orderId: order.id })
+
+      ', 'log.error("payment failed", fields)
+
+      ']
+  neg: ['let total = Math.log(amount)
+
+      ', 'console.info("charging")
+
+      ']
+- id: metric.holds
+  concept: metric
+  host: program-file
+  regex: \bmeter\.(?:counter|histogram|gauge|upDownCounter|create_counter|create_histogram|create_gauge|create\w+)\s*\(|\b(?:getMeter|get_meter)\s*\(
+  pos: ['let checkouts = meter.counter("checkouts")
+
+      ', 'meter = metrics.get_meter(__name__)
+
+      ']
+  neg: ['let meters = kilometres * 1000
+
+      ']

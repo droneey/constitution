@@ -1,0 +1,12 @@
+concepts:
+- id: own-folder-module
+  preferred: own folder module
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A file's **own folder module** is a folder, the outermost folder module that holds it, such as a feature, a
+    composition module, a lib or a folder module of a shared layer, or else the top-level folder of the import package it
+    sits in.
+fact-types: []
+parameters: []

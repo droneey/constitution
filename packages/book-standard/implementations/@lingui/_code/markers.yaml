@@ -1,0 +1,6 @@
+- id: catalogue-message.holds.lingui
+  concept: catalogue-message
+  host: typed-file
+  regex: '<(?:Trans|Plural|SelectOrdinal)(?=[\s/>])|\b(?:msg|defineMessage|t)\s*(?:`|\(\s*\{)|\bph\s*\('
+  pos: ['export const orderMessages = { placed: msg`Order placed` };', '<Plural value={count} one="# line" other="# lines" />', 'const title = t`Orders`;', 'i18n._(defineMessage({ message: "Pay" }))']
+  neg: ['const total = sum(lines);', 'import { total } from "./total";', '<Select.Option value="a" />']

@@ -1,0 +1,5 @@
+# CI settings, the project's
+defaults: &defaults
+  level: loose
+lint: *defaults
+cache: true

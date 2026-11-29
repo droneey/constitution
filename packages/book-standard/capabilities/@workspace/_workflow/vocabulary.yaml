@@ -1,0 +1,11 @@
+concepts:
+- id: checks-across-packages
+  preferred: checks across packages
+  admitted: []
+  kind-of: check
+  part-of: []
+  with: []
+  definition: The **checks across packages** are the checks that read several packages at once, such as those of the imports
+    between them.
+fact-types: []
+parameters: []

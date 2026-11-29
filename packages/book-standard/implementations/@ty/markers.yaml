@@ -1,0 +1,25 @@
+- id: config-file.ty.ty-toml
+  concept: config-file
+  glob: ['**/ty.toml']
+  pos: [a/ty.toml]
+  neg: [a/ty.toml.bak, a/ruff.toml]
+- id: dependency.ty.ty
+  concept: dependency
+  host: manifest
+  regex: '["'']ty(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["ty>=1"]']
+  neg: ['dependencies = ["tyx>=1"]']
+- id: suppression.holds.ty
+  concept: suppression
+  host: program-file
+  regex: '#\s*(?:type|ty):\s*ignore\b'
+  pos: ['order = load_order(raw)  # type: ignore
+
+      ', 'total = add(a, b)  # ty: ignore[invalid-argument-type]
+
+      ']
+  neg: ['# the type of the total is ignored by nobody
+
+      ', 'ignore = frozenset({"lifespan"})
+
+      ']

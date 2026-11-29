@@ -1,0 +1,29 @@
+- id: config-file.yamllint.yamllint-yaml
+  concept: config-file
+  glob: ['**/.yamllint.yaml']
+  pos: [a/.yamllint.yaml]
+  neg: [a/.yamllint, a/.yamllint.yaml.bak, a/.yamlignore]
+- id: config-file.yamllint.yamlignore
+  concept: config-file
+  glob: ['**/.yamlignore']
+  pos: [a/.yamlignore]
+  neg: [a/.yamllint, a/.yamlignore.bak, a/.gitignore]
+- id: config-file.yamllint.yamllint
+  concept: config-file
+  glob: ['**/.yamllint']
+  pos: [a/.yamllint]
+  neg: [a/.yamllint.yaml, a/.yamllint.bak, a/yamllint]
+- id: suppression.holds.yamllint
+  concept: suppression
+  host: config-file
+  regex: '#\s*yamllint\s+disable'
+  pos: ['# Why: the key is the provider''s, written as it spells it
+
+      Key_ID: 42 # yamllint disable-line rule:key-duplicates
+
+      ', '# yamllint disable rule:line-length
+
+      ']
+  neg: ['# yamllint enable
+
+      ']

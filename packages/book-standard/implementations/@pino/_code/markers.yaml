@@ -1,0 +1,6 @@
+- id: log.holds.pino
+  concept: log
+  host: typed-file
+  regex: '(?<![\w.])pino\s*\(|\bpino\.(?:destination|transport|final)\s*\('
+  pos: ['const logger = pino({ level: config.level });', 'pino.transport({ target: "pino-pretty" })']
+  neg: ['logger.info({ orderId }, "order placed");', 'import type { Logger } from "pino";']

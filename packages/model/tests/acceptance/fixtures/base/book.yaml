@@ -1,0 +1,4 @@
+# a book the fixture book requires: read with it, its records under `base/<id>`, judged
+# by its own check
+id: base
+requires: []

@@ -1,0 +1,17 @@
+linter-rules-turned-on-by-name:
+- .dclintrc.yaml:
+    rules:
+      no-build-and-image: 2
+      no-duplicate-container-names: 2
+      no-duplicate-exported-ports: 2
+      no-quotes-in-volumes: 2
+ambiguous-scalar-quoted:
+- .dclintrc.yaml:
+    rules:
+      require-quotes-in-ports:
+      - 2
+      - quoteType: single
+download-pinned-to-its-version:
+- .dclintrc.yaml:
+    rules:
+      service-image-require-explicit-tag: 2

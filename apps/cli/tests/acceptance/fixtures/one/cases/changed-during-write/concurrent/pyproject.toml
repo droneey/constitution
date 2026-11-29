@@ -1,0 +1,9 @@
+# one's manifest, kept by hand
+[project]
+name = "one"
+dependencies = ["ttool>=1"]
+
+[tool.ttool]
+    max-args = 5  # the project's own
+    exclude = ["build"]
+# added by hand

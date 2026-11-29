@@ -153,5 +153,5 @@ const lackedFindingOf = (input: LackedFindingInput): PresetsFinding =>
         path: Candidate.pathOf(input.candidate),
       };
 
-export type { FileFacts, LackedFact, ReadFactsInput };
+export type { FileFacts, LackedFact };
 export { lackedFindingOf, lackOf, readFacts };

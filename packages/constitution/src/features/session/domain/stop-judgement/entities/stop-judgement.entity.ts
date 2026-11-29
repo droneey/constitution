@@ -268,5 +268,4 @@ const StopJudgement = {
   judge,
 } as const;
 
-export type { StopMarks };
 export { HandBackStep, StopJudgement, StopVerdict };

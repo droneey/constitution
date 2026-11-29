@@ -1,0 +1,11 @@
+# a dependency: a regex content marker on the manifest's file kind, by the vendor's chapter (MODEL 247)
+- id: dependency.ttool
+  concept: dependency
+  host: manifest
+  regex: '"ttool[<>=~"]'
+  pos: ['dependencies = ["ttool>=1"]', '{"devDependencies": {"ttool": "1.0.0"}}']
+  neg: ['dependencies = ["ttoolkit>=1"]', '[tool.ttool]']
+# the same event name as jtool's, in this tool's own chapter (MODEL 212)
+- id: hand-back.ttool
+  concept: hand-back
+  event: Stop

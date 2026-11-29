@@ -1,0 +1,6 @@
+- id: reconciliation-plan.holds
+  concept: reconciliation-plan
+  host: program-file
+  regex: (?i:\b(?:make|build|create|compute|show|render|apply|run)_?(?:\w+_?)?plan\b|\bplan(?:ned)?_?changes?\b|\bdry_?run\b)
+  pos: ['const plan = makePlan(configFile, observedWorld);', 'for change in planned_changes:', 'readonly dryRun: boolean;']
+  neg: ['const airplane = 1;', 'const pricing = customer.tier;', 'class PricingPlan:']

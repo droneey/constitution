@@ -1,0 +1,10 @@
+concepts:
+- id: component
+  preferred: component
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **component** is code that renders a view.
+fact-types: []
+parameters: []

@@ -1,0 +1,57 @@
+concepts:
+- id: command-message
+  preferred: command message
+  admitted: []
+  kind-of: message
+  part-of: []
+  with: []
+  definition: A **command message** is a message that asks its receiver to act.
+- id: message-broker
+  preferred: message broker
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **message broker** is a runtime entity, the system that keeps messages between those that publish and consume
+    them, such as a broker service, an event log or a queue the program keeps in its own store.
+- id: message-channel
+  preferred: message channel
+  admitted: []
+  kind-of: runtime-entity
+  part-of: [message-broker]
+  with: []
+  definition: A **message channel** is a runtime entity, the place where a message broker keeps messages for the message consumers
+    that read them, such as a topic, a queue or a stream.
+- id: ordering-key
+  preferred: ordering key
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: 'An **ordering key** is the value by which a message broker keeps messages in order: it keeps the order only
+    among the messages of one key, such as a partition key, a message group or a session.'
+- id: publish
+  preferred: publish
+  admitted: []
+  kind-of: call
+  part-of: []
+  with: []
+  definition: A **publish** is a call in which a program hands a message to a message broker.
+- id: settle
+  preferred: settle
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: 'A **settle** is an occurrence in which a message consumer settles a message: it acknowledges it as done, releases
+    it to the message broker for a later delivery, or moves it to its dead letters, where it waits for its operator.'
+- id: park
+  preferred: park
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **park** is an occurrence in which a message consumer parks a message behind a dead letter, moving it to its
+    dead letters with its cause naming that dead letter.
+fact-types: []
+parameters: []

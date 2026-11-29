@@ -1,5 +1,4 @@
-export type { BlockFinding, BlockFindingCode, BlockFindingDetails } from './block-finding.types';
-export type { CheckInput } from './check.types';
+export type { BlockFinding, BlockFindingDetails } from './block-finding.types';
 export type {
   BlockFormDetails,
   BudgetDetails,
@@ -38,7 +37,6 @@ export {
   TermsCode,
   WordingCode,
 } from './checks';
-export type { Held } from './held-rules';
 export { heldRuleOf } from './held-rules';
 export type { Validation } from './validate-constitution.service';
 export { ValidationStage, validateConstitution } from './validate-constitution.service';

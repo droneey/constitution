@@ -73,5 +73,5 @@ const Lock = {
   wholeRecord,
 } as const;
 
-export type { LockRead, LockRecord, SettingsRecord, WholeRecord };
+export type { LockRead, LockRecord, SettingsRecord };
 export { Lock, LockReadStatus, RecordKind };

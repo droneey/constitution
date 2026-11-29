@@ -1,0 +1,58 @@
+- id: logging-facade.holds
+  concept: logging-facade
+  host: program-file
+  regex: \b(?:getLogger|get_logger|createLogger|create_logger)\s*\(
+  pos: ['logger = logging.getLogger(__name__)
+
+      ', 'let logger = createLogger({ sink })
+
+      ']
+  neg: ['let logger = deps.logger
+
+      ']
+- id: span.holds
+  concept: span
+  host: program-file
+  regex: \b(?:startSpan|start_span|startActiveSpan|start_as_current_span|withClientSpan)\s*\(|\bspan\.(?:end|setAttribute|setAttributes|setStatus|setOutcome|addEvent|set_attribute|set_status|add_event)\s*\(
+  pos: ['let span = tracer.startSpan("place order")
+
+      ', 'span.setAttribute("url.full", url)
+
+      ', 'with tracer.start_as_current_span("charge"):
+
+      ']
+  neg: ['let spanWidth = columns * 2
+
+      ', 'span.textContent = label
+
+      ']
+- id: trace-context.holds
+  concept: trace-context
+  host: program-file
+  regex: (?i:\btraceparent\b|\btrace[_-]?context\b|traceContext)
+  pos: ['headers: { traceparent: readCurrentTraceparent() }
+
+      ', 'let sent = extractTraceContext(message.headers)
+
+      ']
+  neg: ['headers: { accept: "application/json" }
+
+      ']
+- id: trace-id.holds
+  concept: trace-id
+  host: program-file
+  regex: (?i:\btrace[_-]?id\b)
+  pos: ['logger.info("x", { traceId: span.traceId })
+
+      ', 'trace_id = context.trace_id
+
+      ']
+  neg: ['let tracer = createTracer()
+
+      ']
+- id: dependency.observability.opentelemetry-api
+  concept: dependency
+  host: manifest
+  regex: '["'']opentelemetry\-api(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["opentelemetry-api>=1"]']
+  neg: ['dependencies = ["opentelemetry-apix>=1"]']

@@ -19,24 +19,11 @@ core:
         thresholds:
           high: 100
           low: 100
-  failure-told-apart-by-code:
-    typescript:
-      stryker.${role.config-file}.json:
-        diagnosticsTextArguments:
-          new *Error: 0
-          super: 0
 stryker:
   incremental-mode-left-off:
     typescript:
       stryker.${role.config-file}.json:
         incremental: false
-  diagnostic-mutants-left-out-by-the-ignorer:
-    typescript:
-      stryker.${role.config-file}.json:
-        plugins:
-          - ./${constitution.path}/tools/mutation-check/dist/ignorers.js
-        ignorers:
-          - diagnostics
   '*':
     typescript:
       stryker.${role.config-file}.json:

@@ -75,5 +75,4 @@ const diagnoseInstallation = async (
   ];
 };
 
-export type { DiagnoseInstallationPorts };
 export { diagnoseInstallation };

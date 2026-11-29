@@ -1,0 +1,24 @@
+concepts:
+- id: ink-animation
+  preferred: Ink animation
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: 'An **Ink animation** is code of a component that animates what an Ink tree shows: a spinner, a step that runs or a bar that fills.'
+- id: ink-app
+  preferred: Ink app
+  admitted: []
+  kind-of: resource
+  part-of: []
+  with: []
+  definition: An **Ink app** is a resource, an Ink tree that Ink's `render` mounts on a terminal and that holds the terminal until it is unmounted.
+- id: ink-tree
+  preferred: Ink tree
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: An **Ink tree** is code, a tree of components, that Ink renders.
+fact-types: []
+parameters: []

@@ -1,0 +1,6 @@
+- id: dependency.structlog.structlog
+  concept: dependency
+  host: manifest
+  regex: '["'']structlog(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["structlog>=1"]']
+  neg: ['dependencies = ["structlogx>=1"]']

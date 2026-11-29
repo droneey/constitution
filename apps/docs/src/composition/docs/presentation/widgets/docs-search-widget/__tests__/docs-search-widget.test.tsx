@@ -4,12 +4,14 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { createFakePageSearch } from '#/__tests__/page-search.fake';
-import type { SearchPages, SearchResult } from '#/features/content';
+import type { SearchPages } from '#/features/content';
 import { createSearchPages, SearchResultKind } from '#/features/content';
 import { FullSearchTrigger } from '#/libs/ui';
 
 import { componentViolationsIn } from '../../../../__tests__/axe.fixtures';
 import { renderInDocs } from '../../../../__tests__/docs.fixtures';
+
+type SearchResult = Awaited<ReturnType<SearchPages>>[number];
 
 const PARTS_TABLE = '| Part | Meaning |\n| --- | --- |';
 

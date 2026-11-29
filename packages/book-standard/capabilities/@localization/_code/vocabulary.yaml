@@ -1,0 +1,49 @@
+concepts:
+- id: catalogue-format
+  preferred: catalogue format
+  admitted: []
+  kind-of: format
+  part-of: []
+  with: []
+  definition: The catalogue library's **catalogue format** is the format, a syntax, that a catalogue message is written in.
+- id: catalogue-message
+  preferred: catalogue message
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: A **catalogue message** is one text of copy as a catalogue holds it, with the message parameters that fill it.
+- id: message-file
+  preferred: messages file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **messages file** is a file that the program's catalogue messages are written into in their source language;
+    a locale's catalogue file, and a catalogue extracted from the code, are none.
+- id: message-parameter
+  preferred: message parameter
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: A **message parameter** is text in a catalogue message, such as `{count}` or `{0}`, written for a value to fill
+    when the message is shown.
+- id: source-catalogue
+  preferred: source catalogue
+  admitted: []
+  kind-of: catalogue
+  part-of: []
+  with: []
+  definition: The **source catalogue** is the catalogue that holds the catalogue messages in the source language, in the program's
+    messages files or extracted from its code.
+- id: translation
+  preferred: translation
+  admitted: []
+  kind-of: copy
+  part-of: []
+  with: []
+  definition: A **translation** is copy, in a locale other than the source language, that words other text.
+fact-types: []
+parameters:
+- {id: message-file-name, type: text, default: messages, tighten: null}

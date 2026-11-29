@@ -1,4 +1,3 @@
-export type { FileSignatures } from './shell-tree.entity';
 export { ShellTree } from './shell-tree.entity';
 export type {
   HeldFiles,

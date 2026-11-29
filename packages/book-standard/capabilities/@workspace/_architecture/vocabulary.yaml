@@ -1,0 +1,36 @@
+concepts:
+- id: common-package
+  preferred: common package
+  admitted: []
+  kind-of: package
+  part-of: []
+  with: []
+  definition: A **common package** is a package of a workspace that two or more of its programs use.
+- id: cross-language-purpose
+  preferred: cross-language purpose
+  admitted: []
+  kind-of: concern
+  part-of: []
+  with: []
+  definition: A **cross-language purpose** is one job code does in several languages, such as validating one format or calling
+    one service, never a whole product.
+- id: dependency-unit
+  preferred: packages folder
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: The **packages folder** is a folder at the repository's root that holds the rest of its packages, those the
+    apps folder does not hold.
+- id: deployed-unit
+  preferred: apps folder
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: The **apps folder** is a folder at the repository's root that holds its packages, the ones it ships or runs
+    for its users and nobody adds as a dependency.
+fact-types: []
+parameters:
+- {id: dependency-unit, type: text, default: packages, tighten: null}
+- {id: deployed-unit, type: text, default: apps, tighten: null}

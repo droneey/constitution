@@ -1,0 +1,5 @@
+unit-checked-by-its-own-tools:
+- ${constitution.presets}/biome/biome.jsonc:
+    files:
+      includes:
+      - '!!${unit.members}'

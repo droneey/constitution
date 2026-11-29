@@ -3,10 +3,7 @@ stryker:
     typescript:
       package.json:
         scripts:
-          mutate:branch: >-
-            bun --no-env-file ${constitution.path}/tools/mutation-check/dist/main.js
-          mutate:all: >-
-            bun --no-env-file ${constitution.path}/tools/mutation-check/dist/main.js all
+          mutate: stryker run
 js-runtime/bun:
   '*':
     typescript:
@@ -31,7 +28,7 @@ js-runtime/bun:
       package.json:
         scripts:
           check@mutations:
-            - mutate:branch
+            - mutate
 task-runner:
   unit-run-through-its-action-tasks:
     typescript:

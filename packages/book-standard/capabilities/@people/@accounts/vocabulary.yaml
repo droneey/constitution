@@ -1,0 +1,10 @@
+concepts:
+- id: session
+  preferred: session
+  admitted: []
+  kind-of: entity
+  part-of: []
+  with: []
+  definition: A **session** is an entity that ties together the requests of one caller, such as a browser, to carry the identity its person proves at a sign-in, whether they have signed in yet or not; an identifier that will never carry one, such as a visitor's id kept for analytics, is none.
+fact-types: []
+parameters: []

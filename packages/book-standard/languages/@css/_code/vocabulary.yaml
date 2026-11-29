@@ -1,0 +1,80 @@
+concepts:
+- id: cascade-layer
+  preferred: cascade layer
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **cascade layer** is code, a named part of the cascade that `@layer` declares.
+- id: css-class
+  preferred: CSS class
+  admitted: []
+  kind-of: name
+  part-of: []
+  with: []
+  definition: A **CSS class** is a name that markup or a script can give an element in its `class` attribute, and that a selector or an `@apply` can name with a dot, such as `order-badge` in `.order-badge`.
+- id: css-declaration
+  preferred: CSS declaration
+  admitted: []
+  kind-of: style
+  part-of: []
+  with: []
+  definition: 'A **CSS declaration** is a style, a property and its value, such as `color: red`.'
+- id: custom-property
+  preferred: custom property
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **custom property** is code written in CSS, a property whose name opens with `--`, such as `--color-surface`.
+- id: entry-stylesheet
+  preferred: entry stylesheet
+  admitted: []
+  kind-of: stylesheet
+  part-of: []
+  with: []
+  definition: The **entry stylesheet** is the stylesheet a program's entry file loads, which imports every other stylesheet of the program.
+- id: layer-order
+  preferred: layer order
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: The **layer order** is a quality, the order in which cascade layers are declared, which decides which style rule wins before specificity does.
+- id: reset-layer
+  preferred: reset layer
+  admitted: []
+  kind-of: cascade-layer
+  part-of: []
+  with: []
+  definition: The **reset layer** is the cascade layer that resets the browser's defaults.
+- id: selector
+  preferred: selector
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **selector** is code written in CSS that matches elements, in a style rule or in an at-rule's prelude such as `@scope (.cart)`, each selector of a comma-separated list being one, such as `.order-card .title` or `:where(a)`.
+- id: style-rule
+  preferred: style rule
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **style rule** is code written in CSS, a selector and the declarations it applies to the elements the selector matches, whatever properties they set.
+- id: transition
+  preferred: transition
+  admitted: []
+  kind-of: style
+  part-of: []
+  with: []
+  definition: A **transition** is a style that animates a property from its old value to its new one, set by any of the `transition-*` properties or by their shorthand `transition`, such as `transition-duration` alone.
+- id: web-font
+  preferred: web font
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A **web font** is information, a font that the browser downloads to show text in, declared by an `@font-face` wherever it is written, a third party's stylesheet included.
+fact-types: []
+parameters: []

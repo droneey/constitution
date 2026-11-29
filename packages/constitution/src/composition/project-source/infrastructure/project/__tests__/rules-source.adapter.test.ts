@@ -12,7 +12,6 @@ import { ConfigurationsCheckStatus } from '#/features/session';
 import { ConfigReadStatus, WarningKind } from '#/kernel/entities';
 import { AbsolutePath, Version } from '#/kernel/value-objects';
 
-import type { PresetsPorts } from '../rules-source.adapter';
 import { createRulesSource } from '../rules-source.adapter';
 import {
   CORE_TEXT,
@@ -21,6 +20,8 @@ import {
   UNPARSED_CONFIG,
   UNPARSED_LINE,
 } from './project-ports.fixtures';
+
+type PresetsPorts = Parameters<typeof createRulesSource>[0]['presets'];
 
 const PRESET_FILE = '.droneey/constitution/presets/biome/@foundation.yaml';
 

@@ -1,0 +1,17 @@
+concepts:
+- id: analytics-event-parameter
+  preferred: parameter of an analytics event
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **parameter of an analytics event** is a value an analytics event carries under a name of its own.
+- id: tracking-plan
+  preferred: tracking plan
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: The **tracking plan** is information, the record that declares the product's analytics events, with their typed parameters and their meanings, wherever it is kept.
+fact-types: []
+parameters: []

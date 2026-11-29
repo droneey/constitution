@@ -1,0 +1,6 @@
+{
+  "extends": [
+    "./.droneey/constitution/presets.gen/jtool/jtool.json"
+  ],
+  "rules": {"a": 1}
+}

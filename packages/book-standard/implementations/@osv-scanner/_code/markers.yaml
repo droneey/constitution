@@ -1,0 +1,20 @@
+- id: accepted-vulnerability.holds.osv-scanner
+  concept: accepted-vulnerability
+  host: config-file
+  regex: ^\s*\[\[IgnoredVulns\]\]
+  pos: ['[[IgnoredVulns]]
+
+      id = "GHSA-xxxx-xxxx-xxxx"
+
+      ignoreUntil = 2026-12-31
+
+      reason = "the vulnerable parser is never called"
+
+      ']
+  neg: ['[[PackageOverrides]]
+
+      name = "left-pad"
+
+      license.override = ["MIT"]
+
+      ']

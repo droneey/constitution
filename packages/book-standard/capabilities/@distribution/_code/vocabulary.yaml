@@ -1,0 +1,18 @@
+concepts:
+- id: deprecated-entry
+  preferred: deprecated entry
+  admitted: []
+  kind-of: published-entry
+  part-of: []
+  with: []
+  definition: A **deprecated entry** is a published entry of a distributed package that the package deprecates,
+    by a mark on it, in its notes or wherever else it tells its consumers.
+- id: release-line
+  preferred: release line
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A runtime's **release line** is information, a series of its releases that its maintainers support together, such as one major version.
+fact-types: []
+parameters: []

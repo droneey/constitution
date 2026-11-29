@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'bun:test';
 import { createSearchAPI } from 'fumadocs-core/search/server';
 
 import { SearchResultKind } from '../../../domain/search/entities';
-import { SearchError, SearchFailure } from '../../../domain/search/errors';
+import { SearchError } from '../../../domain/search/errors';
 import { createStaticPageSearch } from '../page-search.adapter';
 
 const searchIndex = createSearchAPI('advanced', {
@@ -156,7 +156,9 @@ describe('createStaticPageSearch', () => {
       // Assert
       expect(await failureOf(search)).toStrictEqual({
         cause,
-        code: SearchFailure.IndexUnavailable,
+        code: new SearchError({
+          address: indexAddress,
+        }).code,
         details: {
           address: indexAddress,
         },

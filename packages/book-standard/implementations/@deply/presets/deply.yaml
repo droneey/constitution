@@ -1,0 +1,9 @@
+'*':
+- with: [python]
+  pyproject.toml:
+    tool:
+      deply:
+        paths:
+        - .
+        exclude_files:
+        - (?:^|/)\.[^./]

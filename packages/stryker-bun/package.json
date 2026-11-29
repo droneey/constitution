@@ -1,0 +1,55 @@
+{
+  "name": "@droneey/stryker-bun",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stryker's plugins for this repository's units: the bun-specs runner and the diagnostics ignorer.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": {
+    "name": "Dmytro Kurovskyi",
+    "email": "me@kurovskyi.dev",
+    "url": "https://kurovskyi.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/droneey/constitution.git",
+    "directory": "packages/stryker-bun"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/integrations/stryker/main.ts"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "check": "bun run --sequential 'check:*' test mutate",
+    "check:architecture": "depcruise src --config .dependency-cruiser.jsonc",
+    "check:duplicates": "jscpd",
+    "check:format": "biome format && tombi format --check",
+    "check:lint": "ast-grep scan && biome check --formatter-enabled=false --error-on-warnings && tombi lint && ../../.droneey/constitution/presets/plugins/shell/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict --",
+    "check:types": "tsc -b",
+    "check:unused": "knip --no-config-hints && knip --strict --no-config-hints",
+    "fix": "bun run --sequential 'fix:*'",
+    "fix:format": "biome format --write && tombi format",
+    "fix:lint": "biome check --write",
+    "mutate": "stryker run",
+    "test": "bun run --parallel 'test:*'",
+    "test:integration": "CI=1 bun --config=./bunfig.integration.toml test",
+    "test:unit": "CI=1 bun test"
+  },
+  "dependencies": {
+    "@stryker-mutator/api": "^10.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@stryker-mutator/core": "10.1.1",
+    "@swc/core": "1.16.20",
+    "@types/bun": "1.4.4",
+    "dependency-cruiser": "18.7.0",
+    "jscpd": "5.4.2",
+    "knip": "6.43.0",
+    "typescript": "7.0.2"
+  },
+  "trustedDependencies": []
+}

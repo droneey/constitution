@@ -1,0 +1,12 @@
+- id: field.holds.html
+  concept: field
+  host: program-file
+  regex: '<(?:input|select|textarea)(?=[\s/>])|\brole=["''](?:textbox|searchbox|combobox|listbox|checkbox|radiogroup|switch|spinbutton|slider)["'']'
+  pos: ['<input type="email" autocomplete="email">', '<select name="country"><option>PL</option></select>', '<div role="combobox" aria-expanded="false"></div>']
+  neg: ['<button type="submit">Pay</button>', '<output>3</output>', 'const inputs = readInputs();']
+  with: [presentation]
+- id: production-code.path.html
+  concept: production-code
+  glob: ['${marker.program-file}', '!${marker.test-code}']
+  pos: [index.html]
+  neg: [docs/html.md]

@@ -1,0 +1,19 @@
+- id: ink-animation.holds
+  concept: ink-animation
+  host: program-file
+  regex: \buseAnimation\s*\(|\bspinnerFrames\b|\bsetInterval\s*\(
+  pos: ['const frame = useAnimation({ interval: 80 });', 'const timer = setInterval(() => setFrame((f) => (f + 1) % spinnerFrames.length),
+      80);']
+  neg: ['const [n, setN] = useState(0);', <Text>Done</Text>]
+- id: ink-app.holds
+  concept: ink-app
+  host: program-file
+  regex: \bwaitUntilExit\s*\(|\bexitOnCtrlC\b|\b(app|instance)\.unmount\s*\(
+  pos: [await app.waitUntilExit();, 'render(<App />, { exitOnCtrlC: false });']
+  neg: [console.log("done");, <Text>Done</Text>]
+- id: ink-tree.holds
+  concept: ink-tree
+  host: program-file
+  regex: from\s+['"]ink['"]
+  pos: ['import { Box, Text } from "ink";']
+  neg: ['import { Box } from "ink-box";', import React from "react";]

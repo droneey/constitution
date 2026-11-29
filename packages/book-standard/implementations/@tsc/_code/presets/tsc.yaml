@@ -1,0 +1,131 @@
+dead-code-deleted:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      allowUnreachableCode: false
+      allowUnusedLabels: false
+      noUnusedLocals: true
+      noUnusedParameters: true
+- with: [biome]
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      allowUnreachableCode: true
+      allowUnusedLabels: true
+      noUnusedParameters: false
+absence-shown-by-the-type:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      strictNullChecks: true
+      noUncheckedIndexedAccess: true
+compiler-is-the-type-gate:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      lib:
+      - ESNext
+      target: ESNext
+      module: ESNext
+      moduleResolution: bundler
+      moduleDetection: force
+      noEmit: true
+      allowJs: true
+      checkJs: true
+      resolveJsonModule: true
+      allowImportingTsExtensions: true
+      noUncheckedSideEffectImports: true
+      skipLibCheck: true
+compiler-strict-options-set:
+- with: []
+  whole: true
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      strict: true
+      noFallthroughCasesInSwitch: true
+      noImplicitOverride: true
+      noImplicitReturns: true
+      noUncheckedIndexedAccess: true
+      exactOptionalPropertyTypes: true
+      verbatimModuleSyntax: true
+any-never-written:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      strict: true
+caught-value-narrowed-by-instanceof-or-a-guard:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      strict: true
+overrides-marked-by-keyword:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      noImplicitOverride: true
+undefined-is-the-only-absence:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      exactOptionalPropertyTypes: true
+absent-optional-field-left-out:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      exactOptionalPropertyTypes: true
+type-only-import-written-as-import-type:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      verbatimModuleSyntax: true
+capability-beyond-the-target-detected-first:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      lib:
+      - ESNext
+      - DOM
+      - DOM.Iterable
+distributed-package-checked-under-its-runtimes-resolution:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      allowJs: false
+      checkJs: false
+      declaration: true
+      module: nodenext
+      moduleResolution: nodenext
+package-export-typed-explicitly:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      isolatedDeclarations: true
+modern-react-api-only:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      jsx: react-jsx
+reset-loaded-only-by-programs:
+- with: []
+  ${parameter.source-folder}/reset.d.ts: !copy plugins/typescript/reset-loaded-only-by-programs.ts
+unit-built-as-a-composite-project:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      composite: true
+      noEmit: false
+      emitDeclarationOnly: true
+      outDir: ${configDir}/tsc-cache.${parameter.generated-file-folder}
+nestjs-keeps-decorator-metadata:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      allowImportingTsExtensions: false
+      declaration: true
+      incremental: true
+      emitDecoratorMetadata: true
+      experimentalDecorators: true
+framework-filled-fields-marked-definite:
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      strictPropertyInitialization: true

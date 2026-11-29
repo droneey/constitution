@@ -144,5 +144,4 @@ const presetsPlanOf = (input: PresetsPlanInput): PresetsPlan => {
   };
 };
 
-export type { PresetsGuardedInput, PresetsPlanInput, PresetsSelected, PresetsSelectedInput };
 export { guardedCandidatesOf, presetsPlanOf, presetsSelectedOf };

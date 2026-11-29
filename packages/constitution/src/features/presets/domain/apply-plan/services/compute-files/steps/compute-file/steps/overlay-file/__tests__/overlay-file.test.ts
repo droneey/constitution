@@ -2,14 +2,13 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Setting } from '../../../../../../../../setting/entities';
 import { Leaf } from '../../../../../../../../setting/entities';
-import type { Overlaid } from '../overlay-file';
 import { overlayFile } from '../overlay-file';
 
 const overlaidOf = (input: {
   fileSetting: Setting;
   locked?: readonly string[];
   ours: Setting;
-}): Overlaid =>
+}): ReturnType<typeof overlayFile> =>
   overlayFile({
     fileSetting: input.fileSetting,
     locked: new Set(input.locked ?? []),

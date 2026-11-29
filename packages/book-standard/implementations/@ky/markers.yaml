@@ -1,0 +1,6 @@
+- id: dependency.ky.ky
+  concept: dependency
+  host: manifest
+  regex: '"ky"\s*:'
+  pos: ['{"dependencies": {"ky": "1.0.0"}}']
+  neg: ['{"dependencies": {"ky-extra": "1.0.0"}}']

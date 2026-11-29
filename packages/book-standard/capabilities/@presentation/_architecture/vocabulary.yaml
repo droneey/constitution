@@ -1,0 +1,34 @@
+concepts:
+- id: presentational-component
+  preferred: presentational component
+  admitted: []
+  kind-of: component
+  part-of: []
+  with: []
+  definition: A **presentational component** is a component in the role folder of components, which takes data and callbacks.
+- id: screen-piece
+  preferred: screen piece
+  admitted: []
+  kind-of: presentational-component
+  part-of: []
+  with: []
+  definition: A **screen piece** is a presentational component a screen's layout is composed of.
+- id: state-store
+  preferred: state store
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **state store** is a runtime entity that holds a part of the interface's state in memory and tells what reads
+    it when it changes; it keeps nothing beyond a run, unlike a store of the program's data.
+- id: widget
+  preferred: widget
+  admitted: []
+  kind-of: component
+  part-of: []
+  with: []
+  definition: A **widget** is a component in the role folder of widgets, which loads its own data through binding units.
+fact-types: []
+parameters:
+- {id: widget, type: text, default: widgets, tighten: null}
+- {id: presentational-component, type: text, default: components, tighten: null}

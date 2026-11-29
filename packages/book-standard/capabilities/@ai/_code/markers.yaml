@@ -1,0 +1,26 @@
+- id: embedding-index.holds
+  concept: embedding-index
+  host: program-file
+  regex: \b(?i:embeddings?)\b|\b(?i:vector[_ ]?(store|index|db))\b|\bVector(Store|Index|DB)\b
+  pos: ['embedding: { model: "embed-2025-03-01", dimensions: 1024 },', store = VectorStore(collection="help-articles"), let
+      query = embedder.embed(question) // embeddings]
+  neg: ['const vector = [1, 2]', let index = items.indexOf(item)]
+- id: language-model-call.holds
+  concept: language-model-call
+  host: program-file
+  regex: \b(messages|completions|responses)\.(create|stream|parse)\s*\(|\b(generateText|streamText|generateObject|streamObject|generate_content)\s*\(|\b\w*(?i:model|llm)\w*\.(generate|stream|complete)\s*\(
+  pos: ['const result = await client.messages.create({ model, max_tokens: 300, messages })', 'r = client.chat.completions.create(model=model,
+      messages=messages)', let result = model.generate(buildTicketSummaryCall(ticket)), 'const { text } = await generateText({
+      model, prompt })']
+  neg: [const id = generateId(), await orders.create(order), report.generate(rows)]
+- id: prompts-fixed-text.is
+  concept: prompts-fixed-text
+  glob: ['**/prompts/**']
+  pos: [support/prompts/triage-ticket.v14.md, prompts/summarize-ticket.v6.txt]
+  neg: [support/application/prompt-builder.ts, docs/prompting.md]
+- id: model-output.holds
+  concept: model-output
+  host: program-file
+  regex: '\b(?:finish|stop)_?[rR]eason\b|\btool_?[cC]alls?\b|\b(?:output_?[tT]ext|output_parsed|textStream|fullStream|completion_tokens|chunk\.text)\b|\bmodel_?[oO]utput\b|\b\w*(?:[mM]odel|[aA]ssistant|[lL]lm|LLM)\.(?:generate|stream|complete|ask)\w*\s*\('
+  pos: ['if (result.finishReason !== "stop") return unfinished(result);', 'for call in response.tool_calls:', 'for await (const part of result.textStream) {', 'const modelOutput = Summary.parse(text);']
+  neg: ['const reason = order.cancelReason;', 'const output = render(page);']

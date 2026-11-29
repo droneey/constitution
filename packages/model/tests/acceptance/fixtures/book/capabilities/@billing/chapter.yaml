@@ -1,0 +1,4 @@
+# D: a capability that requires a language. R0: no field `excludes`.
+requires: [python]
+excludes: []
+sets: {}

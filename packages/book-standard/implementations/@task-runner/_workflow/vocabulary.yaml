@@ -1,0 +1,31 @@
+concepts:
+- id: action
+  preferred: action
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: 'An **action** is a quality, one of the three kinds of task a unit runs: check, test and fix.'
+- id: group-task
+  preferred: group task
+  admitted: []
+  kind-of: runner-task
+  part-of: []
+  with: []
+  definition: A **group task** is a runner task named by its action alone, such as `check`. Its prefix is its name and a colon, such as `check:`, and its group is the tasks named under that prefix.
+- id: kind-of-check
+  preferred: kind of check
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A **kind of check** is a quality, what a check task finds, or a fix task fixes, whatever tool runs it, such as `lint`, a broken rule; `format`, a file left unformatted; `types`, a type error; `unused`, dead code; `architecture`, a crossed layer; and `duplicates`, a copy.
+- id: runner-task
+  preferred: runner task
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **runner task** is an artefact, one of the tasks a project declares for its task runner, such as a `package.json` script, a `[tool.poe.tasks]` entry, a task file or a Makefile target, which the runner runs by its name.
+fact-types: []
+parameters: []

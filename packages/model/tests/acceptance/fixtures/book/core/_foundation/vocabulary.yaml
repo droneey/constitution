@@ -1,0 +1,225 @@
+concepts:
+- id: port
+  preferred: port
+  admitted: []
+  kind-of: contract
+  part-of: []
+  with: []
+  definition: A **port** is a **contract** an inner layer declares.
+- id: call
+  preferred: call
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **call** is an artefact in which code runs a function.
+- id: case
+  preferred: case
+  admitted: []
+  kind-of: code
+  part-of: [test, case]   # passes V3 part-cycle: a case of cases is recursion
+  with: []
+  definition: A **case** is code inside a test.
+- id: contract
+  preferred: contract
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **contract** is code that two sides share.
+- id: error
+  preferred: error
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: An **error** is an artefact.
+- id: file
+  preferred: file
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **file** is an artefact the repository holds.
+- id: framework
+  preferred: framework
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **framework** is code that calls the project's code.
+- id: function-name
+  preferred: function name
+  admitted: []
+  kind-of: name
+  part-of: []
+  with: []
+  definition: A **function name** is a name a function bears.
+- id: give-up
+  preferred: give-up
+  admitted: [give up]
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **give-up** is an artefact left when its owner stops a module.
+- id: house-rule
+  preferred: rule of the house
+  admitted: [house rule]
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **rule of the house** is code that a team keeps.
+- id: imposed-name
+  preferred: imposed name
+  admitted: []
+  kind-of: name
+  part-of: []
+  with: []
+  definition: An **imposed name** is a name a framework imposes.
+- id: method-name
+  preferred: method name
+  admitted: []
+  kind-of: function-name
+  part-of: []
+  with: []
+  definition: A **method name** is a function name a method bears.
+- id: module
+  preferred: module
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **module** is code in a file.
+- id: name
+  preferred: name
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **name** is an artefact that code gives a thing.
+- id: test
+  preferred: test
+  admitted: [spec]
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **test** is code that proves a behaviour.
+- id: thrown-error
+  preferred: thrown error
+  admitted: [error]
+  kind-of: error
+  part-of: []
+  with: []
+  definition: A **thrown error** is an error that code throws.
+- id: widget-a
+  preferred: widget
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **widget** is code.
+- id: widget-b
+  preferred: widget
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **widget** is code.
+- id: hut
+  preferred: hut
+  admitted: []
+  kind-of: code
+  part-of: [plot, yard]
+  with: []
+  definition: A **hut** is **code** that holds tools.
+- id: plot
+  preferred: plot
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **plot** is **code** made of its **hut**.
+- id: yard
+  preferred: yard
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **yard** is **code** made of its **hut** and its **barn**.
+- id: barn
+  preferred: barn
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **barn** is **code** that holds hay.
+- id: loft
+  preferred: loft
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **loft** is **code** kept above a **barn**.
+- id: cog
+  preferred: cog
+  admitted: []
+  kind-of: base/gear   # passes V5 and S: a required book's concept, `<book>/<id>`
+  part-of: []
+  with: []
+  definition: A **cog** is a gear of this book.
+- id: own-gadget
+  preferred: gadget    # V1: a word of a required book's concept in its scope
+  admitted: []
+  kind-of: base/gear
+  part-of: []
+  with: []
+  definition: A **gadget** of this book.
+- id: nut
+  preferred: nut
+  admitted: []
+  kind-of: gear        # V5 names-nothing: another book's id written bare
+  part-of: []
+  with: []
+  definition: A **nut** is a fixture.
+- id: tent
+  preferred: tent
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **tent** is **code** that holds a camp.
+fact-types:
+- id: code-calls-code
+  roles:
+  - {id: caller, concept: code}
+  - {id: callee, concept: code}
+  reading: <caller> calls <callee>
+  with: []
+- id: code-has-name
+  roles:
+  - {id: owner, concept: code}
+  - {id: name, concept: name}
+  reading: <owner> has <name>
+  with: []
+- id: ft-bad-reading
+  roles:
+  - {id: x, concept: artefact}
+  reading: <y> is read
+  with: []
+parameters:
+- {id: error-suffix, type: text, default: Error, tighten: null}
+- {id: max-lines, type: number, default: 100, tighten: lower}
+# legal and illegal pairs of a type and a direction (read by r-values)
+- {id: keep-list, type: list, default: [ka, kb], tighten: subset}   # passes R0: a list takes subset
+- {id: order-list, type: list, default: [oa, ob], tighten: null}    # passes R0: a list takes null, its order its meaning
+- {id: wordy, type: text, default: wd, tighten: lower}              # R0 bad-value: a text takes null only
+- {id: countish, type: number, default: 41, tighten: subset}        # R0 bad-value: a number takes lower, higher or null
+- {id: growth, type: enum, default: gn, tighten: null}              # R0 bad-value: no type `enum`
+# the book gives no value; a written declaration under which r-owed binds owes one (P4 value-unset)
+- {id: owed-limit, type: number, default: null, tighten: lower}
+- {id: vendor-folder, type: text, default: third/party, tighten: null}   # no atom: R0 on the glob that reads it
+
+- id: shared-folder-name
+  type: text
+  default: shared
+  tighten: null

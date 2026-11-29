@@ -1,0 +1,13 @@
+name: '@droneey/constitution-book-standard'
+axes: []
+domains:
+  - version-control
+  - workspace
+platforms: []
+languages:
+  - yaml
+  - markdown
+implementations:
+  - git
+packs: []
+overrides: []

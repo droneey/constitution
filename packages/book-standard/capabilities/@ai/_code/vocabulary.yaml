@@ -1,0 +1,166 @@
+concepts:
+- id: consequential-tool-call
+  preferred: consequential tool call
+  admitted: []
+  kind-of: model-tool-call
+  part-of: []
+  with: []
+  definition: A **consequential tool call** is a model tool call that destroys data, spends money, changes another system or sends something in a person's name.
+- id: document-search
+  preferred: search that finds documents for a language model
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **search that finds documents for a language model** is an occurrence, a search that ranks the documents, records or other content an index holds, or their indexed chunks, to pick what a language model is given to read, such as a search of an index of embeddings or a full-text search; a fetch of one item by its identifier is none.
+- id: embedded-query
+  preferred: embedded query
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: An **embedded query** is a value, the vector a model builds from what a search looks for, to compare with the vectors of an index of embeddings.
+- id: embedding-index
+  preferred: index of embeddings
+  admitted: []
+  kind-of: store
+  part-of: []
+  with: []
+  definition: An **index of embeddings** is a store of vectors that a model built from text or other content, searched for the vectors nearest an embedded query.
+- id: eval-case
+  preferred: eval case
+  admitted: []
+  kind-of: information
+  part-of:
+  - eval
+  with: []
+  definition: 'An **eval case** is information, one of the cases an eval measures its model task over, graded by its grader: code, a language model or a person.'
+- id: indexed-chunk
+  preferred: indexed chunk
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: An **indexed chunk** is information, a piece of a document, a record or other content, that an index keeps for a search that finds documents for a language model.
+- id: language-model-call
+  preferred: language-model call
+  admitted: []
+  kind-of: call
+  part-of: []
+  with: []
+  definition: A **language-model call** is a call that code makes to a language model that asks it for a model output.
+- id: model-memory
+  preferred: model memory
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A model run's **model memory** is a value it writes for later model runs to read back.
+- id: model-output
+  preferred: model output
+  admitted: []
+  kind-of: outside-input
+  part-of: []
+  with: []
+  definition: A **model output** is outside input, what a language model returns, such as text, a choice, a record, a model tool's arguments, audio, an image or a video.
+- id: model-run
+  preferred: model run
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **model run** is an occurrence of one model task carried out by a language model that calls model tools in turn until it answers or stops, for the person it acts for, its person.
+- id: model-token
+  preferred: model token
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **model token** is a value, a unit by which a language model's input, its output and their price are counted, such as a token of text, an image or a second of audio.
+- id: model-tool-call
+  preferred: model tool call
+  admitted: []
+  kind-of: call
+  part-of: []
+  with: []
+  definition: A **model tool call** is a call in which the program runs a model tool that a language model asked for and hands the language model its answer.
+- id: prompts-fixed-text
+  preferred: prompt's fixed text
+  admitted: []
+  kind-of: value
+  part-of:
+  - model-prompt
+  with: []
+  definition: A **prompt's fixed text** is a value, the part of a prompt that its instructions, its examples and the descriptions of its model tools make up.
+- id: run-grant
+  preferred: run grant
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: 'A **run grant** is a value, a record kept by the program, that the person a model run acts for or the project sets in advance to bound an unattended run: its model task, the actions it allows,
+    their bounds and its expiry.'
+- id: score
+  preferred: score
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A **score** is a quality, the measure an eval or its grader gives of how a language model does a model task.
+- id: unattended-run
+  preferred: unattended run
+  admitted: []
+  kind-of: model-run
+  part-of: []
+  with: []
+  definition: An **unattended run** is a model run with no person present, such as one a schedule starts.
+- id: unfinished-model-output
+  preferred: unfinished model output
+  admitted: []
+  kind-of: model-output
+  part-of: []
+  with: []
+  definition: An **unfinished model output** is a model output, or the whole model output of a model run, that stopped at its limit of model tokens or at a bound of its run, was refused, filtered or cancelled,
+    or failed its schema.
+fact-types:
+- id: eval-holds-eval-case
+  roles:
+  - id: eval
+    concept: eval
+  - id: case
+    concept: eval-case
+  reading: <eval> holds <case>
+  with: []
+- id: eval-measures-model-task
+  roles:
+  - id: eval
+    concept: eval
+  - id: task
+    concept: model-task
+  reading: <eval> measures <task>
+  with: []
+- id: person-approves-occurrence
+  roles:
+  - id: person
+    concept: person
+  - id: occurrence
+    concept: occurrence
+  reading: <person> approves <occurrence>
+  with: []
+- id: run-grant-bounds-occurrence
+  roles:
+  - id: grant
+    concept: run-grant
+  - id: occurrence
+    concept: occurrence
+  reading: <grant> bounds <occurrence>
+  with: []
+- id: search-ranks-document
+  roles:
+  - id: search
+    concept: document-search
+  - id: document
+    concept: document
+  reading: <search> ranks <document>
+  with: []
+parameters: []

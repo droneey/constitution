@@ -1,0 +1,18 @@
+concepts:
+- id: native-project-file
+  preferred: native project file
+  admitted:
+  - file of the native projects
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **native project file** is a file in one of the native projects, `ios/` and `android/`, the folders prebuild writes.
+- id: route-file
+  preferred: route file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **route file** is a file that Expo Router reads as a route or a layout of the program, by its name and its place in the routes folder.
+fact-types: []
+parameters: []

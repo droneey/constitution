@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "recommended": true,
+    "banned-names": [
+      "todo",
+      "bar",
+      "foo"
+    ]
+  },
+  "languages": {
+    "typescript": {
+      "quotes": "single"
+    }
+  },
+  "forbidden": [
+    {
+      "name": "module-never-imports-another-module",
+      "from": {
+        "path": "^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))",
+        "pathNot": "^$1"
+      },
+      "severity": "error"
+    }
+  ],
+  "workspaces": {
+    "ignore": [],
+    "mode": "isolated"
+  }
+}

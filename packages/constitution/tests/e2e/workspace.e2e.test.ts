@@ -6,14 +6,12 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
 import { isFoundIn } from './python-template.fixtures';
 import { uvBinary } from './uv.fixtures';
 import {
-  commitBase,
   createWorkspaces,
   manifestOf,
   PYTHON_PACKAGES,
   repository,
   runTool,
   UNITS,
-  write,
 } from './workspace.fixtures';
 
 const BASE_MS = 120_000;
@@ -419,25 +417,15 @@ export const shortLabel = (id: OrderId): string => \`#\${id}\`;
     ).toBe(true);
   });
 
-  it('should mutate the changed line of a unit when the mutation check runs from its folder', () => {
+  it('should kill every mutant of a unit when Stryker runs from its folder', () => {
     // Arrange
     const folder = workspace();
-
-    commitBase(folder);
-    write({
-      files: {
-        'apps/web/src/features/labels/presentation/label.ts':
-          "import { describeOrder, type OrderId } from '@shop/orders';\n\nexport const label = (id: OrderId): string => `Ordered ${describeOrder({ id, total: 0 })}`;\n",
-        'apps/web/src/features/labels/presentation/__tests__/label.test.ts':
-          "import { expect, it } from 'bun:test';\n\nimport type { OrderId } from '@shop/orders';\n\nimport { label } from '../label';\n\nit('should name the order when an order is labelled', () => {\n  // Act\n  const text = label('a' as OrderId);\n\n  // Assert\n  expect(text).toBe('Ordered order:a');\n});\n",
-      },
-      folder,
-    });
 
     // Act
     const { output, passed } = runTool(folder, {
       args: [
-        join(repository, 'node_modules', '.bin', 'mutation-check'),
+        join(repository, 'node_modules', '.bin', 'stryker'),
+        'run',
       ],
       folder: 'apps/web',
       program: 'bun',

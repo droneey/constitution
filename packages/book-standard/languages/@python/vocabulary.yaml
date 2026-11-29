@@ -1,0 +1,33 @@
+concepts:
+- id: import-package
+  preferred: import package
+  admitted: []
+  kind-of: folder
+  part-of: [package]
+  with: []
+  definition: A package's **import package** is the folder of its modules that code imports the package by.
+- id: dataclass
+  preferred: dataclass
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: A **dataclass** is a class declared by `@dataclasses.dataclass`, whose fields the decorator turns into its constructor,
+    its equality and its representation.
+- id: python-module
+  preferred: Python module
+  admitted: []
+  kind-of: program-file
+  part-of: []
+  with: []
+  definition: A **Python module** is a **program file** of Python code that the interpreter runs or imports, as against a stub,
+    which only annotates one.
+- id: python-stub
+  preferred: stub
+  admitted: []
+  kind-of: program-file
+  part-of: []
+  with: []
+  definition: A **stub** is a **program file** of Python code that holds a Python module's annotations alone.
+fact-types: []
+parameters: []

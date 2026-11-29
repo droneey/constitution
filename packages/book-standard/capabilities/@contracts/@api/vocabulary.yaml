@@ -1,0 +1,10 @@
+concepts:
+- id: api
+  preferred: API
+  admitted: []
+  kind-of: interface
+  part-of: []
+  with: []
+  definition: An **API** is an interface through which other programs call the program's operations, such as a REST API or a server of tools.
+fact-types: []
+parameters: []

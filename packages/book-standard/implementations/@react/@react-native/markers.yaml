@@ -1,0 +1,6 @@
+- id: dependency.react-native.react-native
+  concept: dependency
+  host: manifest
+  regex: '"react\-native"\s*:'
+  pos: ['{"dependencies": {"react-native": "1.0.0"}}']
+  neg: ['{"dependencies": {"react-native-extra": "1.0.0"}}']

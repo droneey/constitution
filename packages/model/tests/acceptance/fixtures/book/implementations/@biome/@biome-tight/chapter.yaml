@@ -1,0 +1,3 @@
+# a sub-chapter of biome setting max-lines against biome's 80
+requires: []
+sets: {max-lines: {value: 70, in: []}}

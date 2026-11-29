@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { isProgramError } from '#/kernel/errors';
+import { ProgramError } from '#/kernel/errors';
 
 import { BuildError, BuildFailure, isBuildError } from '../build.error';
 
@@ -21,7 +21,7 @@ describe('BuildError', () => {
     expect({
       code: error.code,
       details: error.details,
-      isProgramError: isProgramError(error),
+      isProgramError: error instanceof ProgramError,
       name: error.name,
     }).toStrictEqual({
       code: BuildFailure.TargetUnknown,

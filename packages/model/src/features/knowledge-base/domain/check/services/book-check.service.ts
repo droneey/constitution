@@ -1,0 +1,56 @@
+import { ReadBook } from '../../book/value-objects';
+import type { BookValues } from '../../contents/value-objects';
+import type { Finding } from '../../finding/value-objects';
+import type { JoinedBook } from '../../library/value-objects';
+import { listMarkerFindings } from '../../marker/services';
+import type { TreeRun } from '../../marker/value-objects';
+import { listPresetFindings } from '../../preset/services';
+import { BookWords } from '../../vocabulary/value-objects';
+import type { CheckFindings } from '../value-objects';
+import { listStructureFindings } from './structure-findings.service';
+import { listWordingFindings } from './wording-findings.service';
+
+interface BookCheckQuestion {
+  readonly trees: ReadonlyMap<string, TreeRun>;
+  readonly values: BookValues;
+}
+
+const checkBook = (joined: JoinedBook, { trees, values }: BookCheckQuestion): CheckFindings => {
+  const { read } = joined;
+  const isContext = ReadBook.createContextCheck(read);
+
+  const isOwn = (finding: Finding): boolean => !isContext(finding);
+
+  const words = BookWords.create(read, values);
+  const wording = listWordingFindings(read, words);
+  const presets = listPresetFindings(read, {
+    references: wording.references,
+    values,
+    words,
+  });
+
+  return {
+    findings: [
+      ...read.findings,
+      ...joined.findings,
+      ...[
+        ...listMarkerFindings(read, {
+          trees,
+          values,
+        }),
+        ...wording.findings,
+        ...listStructureFindings(read, {
+          references: wording.references,
+          values,
+        }),
+        ...presets.findings,
+      ].filter(isOwn),
+    ],
+    notes: [
+      ...wording.notes,
+      ...presets.notes,
+    ].filter(isOwn),
+  };
+};
+
+export { checkBook };

@@ -1,0 +1,5 @@
+# passes P4 set-without-effect: 60 under corp's 75 and the default; passes S: it sees max-lines, a slice's
+# parameter, through `fixture/_foundation`; passes P4 set-clash: acme requires corp and guild, whose Fault and
+# Flaw it settles with Failure in d-acme; passes P4 value-unset: it gives owed-limit in d-owed
+requires: []
+sets: {fixture/max-lines: {value: 60, in: []}, fixture/error-suffix: {value: Failure, in: []}, fixture/owed-limit: {value: 5, in: []}}

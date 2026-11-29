@@ -1,0 +1,12 @@
+- id: deprecated-entry.holds
+  concept: deprecated-entry
+  host: program-file
+  regex: '@deprecated\b|\bDeprecationWarning\b|\b(?:typing_extensions|warnings)\.deprecated\b|@deprecated\('
+  pos: ['# @deprecated Use formatMoney. Removed in 4.0.0.
+
+      ', 'warnings.warn("use format_money", DeprecationWarning, stacklevel=2)
+
+      ']
+  neg: ['# formats a price in cents
+
+      ']

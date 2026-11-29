@@ -1,0 +1,9 @@
+- id: pydantic-model.holds
+  concept: pydantic-model
+  host: python-module
+  regex: \bclass\s+\w+\s*\([^)]*\b(BaseModel|BaseSettings|RootModel)\b
+  pos: ["class PlaceOrderBody(BaseModel):\n    cart_id: str\n", "class LegacyOrder(pydantic.v1.BaseModel):\n    class Config:\n\
+      \        extra = 'forbid'\n", "class Settings(BaseSettings):\n    model_config = SettingsConfigDict(env_prefix='SHOP_')\n"]
+  neg: ["@dataclass(frozen=True)\nclass OrderId:\n    value: str\n", 'order = PlaceOrderBody.model_validate(payload)
+
+      ']

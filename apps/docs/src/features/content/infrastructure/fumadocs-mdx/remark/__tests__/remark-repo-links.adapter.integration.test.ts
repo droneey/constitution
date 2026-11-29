@@ -1,19 +1,20 @@
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
 import { VFile } from 'vfile';
 
-import { RepositoryPath } from '../../../../domain/source/value-objects';
-import { inRepository } from '../../repository';
 import { enterRepository } from '../../repository/__tests__/repository.fixtures';
 import { remarkRepoLinks } from '../remark-repo-links.adapter';
 import { treeOf } from './mdast.fixtures';
 
 const repository = {
   leave: (): void => undefined,
+  root: '',
 };
 
 beforeEach(() => {
-  repository.leave = enterRepository({}).leave;
+  ({ leave: repository.leave, root: repository.root } = enterRepository({}));
 });
 
 afterEach(() => {
@@ -33,7 +34,7 @@ describe('remarkRepoLinks', () => {
     })(
       tree,
       new VFile({
-        path: inRepository(RepositoryPath.create('docs/guides/upgrade.md')),
+        path: join(repository.root, 'docs/guides/upgrade.md'),
       }),
     );
 

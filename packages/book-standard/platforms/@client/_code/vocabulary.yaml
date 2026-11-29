@@ -1,0 +1,28 @@
+concepts:
+- id: device-file
+  preferred: device file
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A **device file** is information that a device program keeps under one path on its user's device, outside
+    the repository, such as its settings, its cache, a file of personal data or one its user saves.
+- id: device-program
+  preferred: device program
+  admitted: []
+  kind-of: program
+  part-of: []
+  with: []
+  definition: A **device program** is a program that runs on a device its user controls, whether or not it calls a server
+    or another party, such as a browser tab, a phone app, a desktop program or a command-line tool.
+- id: protected-store
+  preferred: protected store
+  admitted: []
+  kind-of: store
+  part-of: []
+  with: []
+  definition: A device's **protected store** is the store its platform guards for credentials and keys apart from the files
+    and the storage other code on the device reads, such as the system's credential manager, a key store backed by hardware,
+    or a browser's cookies that no script of its page can read.
+fact-types: []
+parameters: []

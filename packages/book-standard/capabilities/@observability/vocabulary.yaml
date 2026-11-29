@@ -1,0 +1,93 @@
+concepts:
+- id: logging-facade
+  preferred: logging facade
+  admitted: []
+  kind-of: diagnostic-handle
+  part-of: []
+  with: []
+  definition: The program's **logging facade** is a diagnostic handle, the one logger through which its
+    code writes to its log.
+- id: telemetry-signal
+  preferred: telemetry signal
+  admitted: []
+  kind-of: diagnostic
+  part-of: []
+  with: []
+  definition: A **telemetry signal** is a diagnostic that the program writes for its operator as a log
+    record, a span or a metric.
+- id: telemetry-pipeline
+  preferred: telemetry pipeline
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: The **telemetry pipeline** is the code between a telemetry signal's writer and its output
+    or export, which enriches, masks and renders each telemetry signal.
+- id: work-item
+  preferred: work item
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **work item** is an occurrence, one request served, job run or message handled, from its
+    start to its outcome.
+- id: span
+  preferred: span
+  admitted: []
+  kind-of: telemetry-signal
+  part-of: []
+  with: []
+  definition: 'A **span** is a telemetry signal that records one operation of a trace: its name, its start,
+    its end, its outcome and its attributes.'
+- id: trace-context
+  preferred: trace context
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **trace context** is a value that ties work to its trace, its trace id and the id of the
+    span it continues, such as the W3C Trace Context's `traceparent`.
+- id: trace-id
+  preferred: trace id
+  admitted: []
+  kind-of: identifier
+  part-of:
+  - trace-context
+  with: []
+  definition: A **trace id** is an identifier that names one trace, carried in its trace context.
+- id: telemetry-pipelines-mask
+  preferred: telemetry pipeline's mask
+  admitted:
+  - telemetry signal's mask
+  kind-of: code
+  part-of:
+  - telemetry-pipeline
+  with: []
+  definition: The **telemetry pipeline's mask** is code of the telemetry pipeline that hides values of
+    telemetry signals before their output or export.
+fact-types:
+- id: code-logs-occurrence
+  roles:
+  - id: writer
+    concept: information
+  - id: logged
+    concept: occurrence
+  reading: <writer> logs <logged>
+  with: []
+- id: occurrence-recorded-in-diagnostic
+  roles:
+  - id: occurrence
+    concept: occurrence
+  - id: diagnostic
+    concept: diagnostic
+  reading: <occurrence> is recorded in <diagnostic>
+  with: []
+- id: diagnostic-written-through-artefact
+  roles:
+  - id: diagnostic
+    concept: diagnostic
+  - id: through
+    concept: artefact
+  reading: <diagnostic> is written through <through>
+  with: []
+parameters: []

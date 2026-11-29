@@ -1,0 +1,20 @@
+- id: client.holds.httpx2
+  concept: client
+  host: python-module
+  regex: \bhttpx2\.(?:Async)?Client\(
+  pos: ['async with httpx2.AsyncClient(base_url=config.payments_url, timeout=PAYMENTS_TIMEOUT) as payments_client:
+
+      ', 'with httpx2.Client(timeout=RATES_TIMEOUT) as client:
+
+      ']
+  neg: ['transport = httpx2.MockTransport(answer)
+
+      ', 'payments = build_payments_adapter(payments_client)
+
+      ']
+- id: dependency.httpx2.httpx2
+  concept: dependency
+  host: manifest
+  regex: '["'']httpx2(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["httpx2>=1"]']
+  neg: ['dependencies = ["httpx2x>=1"]']

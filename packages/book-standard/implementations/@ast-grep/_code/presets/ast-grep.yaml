@@ -1,0 +1,1726 @@
+ast-grep-reason-on-the-line-above:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/ast-grep-reason-on-the-line-above.yaml: !copy plugins/typescript/ast-grep-reason-on-the-line-above.yaml
+- with: [css]
+  ${constitution.presets}/ast-grep/rules/ast-grep-reason-on-the-line-above.css.yaml: !copy plugins/css/ast-grep-reason-on-the-line-above.yaml
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/ast-grep-reason-on-the-line-above.python.yaml: !copy plugins/python/ast-grep-reason-on-the-line-above.yaml
+ast-grep-suppression-names-one-rule:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/ast-grep-suppression-names-one-rule.yaml: !copy plugins/typescript/ast-grep-suppression-names-one-rule.yaml
+- with: [css]
+  ${constitution.presets}/ast-grep/rules/ast-grep-suppression-names-one-rule.css.yaml: !copy plugins/css/ast-grep-suppression-names-one-rule.yaml
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/ast-grep-suppression-names-one-rule.python.yaml: !copy plugins/python/ast-grep-suppression-names-one-rule.yaml
+case-holds-no-logic:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/case-holds-no-logic.yaml: !copy plugins/typescript/case-holds-no-logic.yaml
+case-named-by-its-behaviour-and-condition-words:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/case-named-by-its-behaviour-and-condition-words.yaml:
+    id: case-named-by-its-behaviour-and-condition-words@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      A case reads '${parameter.behaviour-word} <behaviour>', with
+      '${parameter.condition-word} <condition>' where it has one
+    utils:
+      case-runner:
+        any:
+          - pattern: test
+          - pattern: it
+          - pattern: test.concurrent
+          - pattern: it.concurrent
+          - pattern: test.each($TABLE)
+          - pattern: it.each($TABLE)
+          - pattern: test.concurrent.each($TABLE)
+          - pattern: it.concurrent.each($TABLE)
+    rule:
+      any:
+        - kind: string
+        - kind: template_string
+      nthChild: 1
+      inside:
+        kind: arguments
+        has:
+          nthChild: 2
+        inside:
+          kind: call_expression
+          has:
+            field: function
+            matches: case-runner
+      not:
+        regex: ^['"`]${parameter.behaviour-word} ..
+case-pins-meaning-never-wording:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/case-pins-meaning-never-wording.yaml: !copy plugins/typescript/case-pins-meaning-never-wording.yaml
+case-split-by-its-step-comments:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/case-split-by-its-step-comments.yaml: !copy plugins/typescript/case-split-by-its-step-comments.yaml
+failure-never-dropped-unread:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/failure-never-dropped-unread.yaml: !copy plugins/typescript/failure-never-dropped-unread.yaml
+function-within-its-limits:
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/function-within-its-limits.yaml:
+    id: function-within-its-limits@python
+    language: Python
+    severity: error
+    message: >-
+      A function of more than ${parameter.max-function-lines} lines: split it into functions named for
+      their steps
+    ignores:
+      - '${marker.test-code}'
+      - '${marker.generated-file}'
+    rule:
+      kind: function_definition
+      # Why: a function of more than the limit runs from its first line to its last across at least
+      # as many line breaks as the limit.
+      regex: (?:[^\n]*\n){${parameter.max-function-lines}}
+file-length-bounded:
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/file-length-bounded.yaml:
+    id: file-length-bounded@python
+    language: Python
+    severity: error
+    message: >-
+      A file of more than ${parameter.max-file-lines} lines: move each topic into a file of its own
+    ignores:
+      - '${marker.test-code}'
+      - '${marker.generated-file}'
+    rule:
+      kind: module
+      # Why: the module runs to the end of the file, so a file of more than the limit holds a character
+      # past the limit's line break.
+      regex: (?:[^\n]*\n){${parameter.max-file-lines}}(?s:.)
+string-holding-a-backslash-written-literally:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/string-holding-a-backslash-written-literally.yaml: !copy plugins/typescript/string-holding-a-backslash-written-literally.yaml
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/string-holding-a-backslash-written-literally.python.yaml: !copy plugins/python/string-holding-a-backslash-written-literally.yaml
+collection-suffix-ends-only-its-files-name:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/collection-suffix-ends-only-its-files-name.yaml:
+    id: collection-suffix-ends-only-its-files-name@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      A type named with a collection suffix: name the one thing it is, and leave the suffix to its
+      file's name
+    files:
+      - ${marker.typed-file}
+    utils:
+      # Why: Utils, Types, Constants and Messages are the vocabulary's own words, which no term of the
+      # foundation names; a suffix ends a type's name capitalised, after a lower-case letter or a digit.
+      suffixed:
+        regex: '[a-z0-9](?:Utils|Types|Constants|Messages)$'
+      declared-name:
+        any:
+          - kind: type_identifier
+            any:
+              - inside:
+                  field: name
+                  kind: class_declaration
+              - inside:
+                  field: name
+                  kind: abstract_class_declaration
+              - inside:
+                  field: name
+                  kind: interface_declaration
+              - inside:
+                  field: name
+                  kind: type_alias_declaration
+          - kind: identifier
+            inside:
+              field: name
+              kind: enum_declaration
+    rule:
+      matches: declared-name
+      all:
+        - matches: suffixed
+        # Why: a name declared to augment a module or the global scope is the one its library imposes.
+        - not:
+            inside:
+              stopBy: end
+              kind: ambient_declaration
+biome-suppression-names-one-rule:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/biome-suppression-names-one-rule.yaml: !copy plugins/typescript/biome-suppression-names-one-rule.yaml
+- with: [css]
+  ${constitution.presets}/ast-grep/rules/biome-suppression-names-one-rule.css.yaml: !copy plugins/css/biome-suppression-names-one-rule.yaml
+bun-spec-mocks-no-module:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/bun-spec-mocks-no-module.yaml:
+    id: bun-spec-mocks-no-module@typescript
+    language: Tsx
+    severity: error
+    message: Fake an effect through its port, not by replacing a module or spying on one
+    files:
+      - '${marker.spec}'
+    utils:
+      module-replaced:
+        any:
+          - pattern: mock.module($$$)
+          - pattern: vi.mock($$$)
+          - pattern: jest.mock($$$)
+      module-spied-on:
+        all:
+          - any:
+              - pattern: spyOn($MODULE, $$$)
+              - pattern: $SPIES.spyOn($MODULE, $$$)
+          - inside:
+              stopBy: end
+              kind: program
+              has:
+                kind: import_statement
+                pattern: import * as $MODULE from $SOURCE
+    rule:
+      any:
+        - matches: module-replaced
+        - matches: module-spied-on
+bun-spec-never-sleeps:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/bun-spec-never-sleeps.yaml:
+    id: bun-spec-never-sleeps@typescript
+    language: Tsx
+    severity: error
+    message: Wait for a condition or advance a fake clock, never a fixed delay
+    files:
+      - '${marker.spec}'
+    utils:
+      timers-module:
+        kind: string
+        regex: ^["'](?:node:)?timers/promises["']$
+      bun-sleep:
+        any:
+          - pattern: Bun.sleep($$$)
+          - pattern: Bun.sleepSync($$$)
+      timer-in-a-promise:
+        kind: new_expression
+        all:
+          - has:
+              field: constructor
+              regex: ^Promise$
+          - has:
+              stopBy: end
+              pattern: setTimeout($$$)
+      timers-set-timeout-imported:
+        kind: import_statement
+        regex: \bsetTimeout\b
+        has:
+          field: source
+          matches: timers-module
+      timers-module-set-timeout-called:
+        all:
+          - pattern: $TIMERS.setTimeout($$$)
+          - inside:
+              stopBy: end
+              kind: program
+              has:
+                kind: import_statement
+                all:
+                  - has:
+                      field: source
+                      matches: timers-module
+                  - any:
+                      - pattern: import * as $TIMERS from $SOURCE
+                      - pattern: import $TIMERS from $SOURCE
+    rule:
+      any:
+        - matches: bun-sleep
+        - matches: timer-in-a-promise
+        - matches: timers-set-timeout-imported
+        - matches: timers-module-set-timeout-called
+bun-test-retries-no-case:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/bun-test-retries-no-case.yaml:
+    id: bun-test-retries-no-case@typescript
+    language: Tsx
+    severity: error
+    message: Fix or delete a flaky case; never retry it
+    files:
+      - '${marker.spec}'
+    utils:
+      retry-option:
+        any:
+          - kind: pair
+            has:
+              field: key
+              regex: ^["'`]?retry["'`]?$
+          - kind: shorthand_property_identifier
+            regex: ^retry$
+      case-options:
+        kind: object
+        inside:
+          kind: arguments
+          inside:
+            kind: call_expression
+            has:
+              field: function
+              regex: ^(?:test|it|describe)\b
+    rule:
+      matches: retry-option
+      inside:
+        matches: case-options
+strict-matcher-only:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/strict-matcher-only.yaml: !copy plugins/typescript/strict-matcher-only.yaml
+test-runs-unconditionally:
+- with: [bun-test, typescript]
+  ${constitution.presets}/ast-grep/rules/test-runs-unconditionally.yaml:
+    id: test-runs-unconditionally@typescript
+    language: Tsx
+    severity: error
+    message: 'Write the case so it runs every time: no todo, conditional or expected-failure case'
+    files:
+      - '${marker.spec}'
+    rule:
+      kind: member_expression
+      regex: ^(?:test|it|describe)(?:\s*\.\s*(?:concurrent|serial|each))*\s*\.\s*(?:todo|if|skipIf|todoIf|failing)(?:\s*\.\s*each)?$
+      inside:
+        kind: call_expression
+        field: function
+bunli-flags-declared-by-schema:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/bunli-flags-declared-by-schema.yaml: !copy plugins/typescript/bunli-flags-declared-by-schema.yaml
+raw-html-never-reaches-the-dom:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/raw-html-never-reaches-the-dom.yaml: !copy plugins/typescript/raw-html-never-reaches-the-dom.yaml
+cross-origin-script-loaded-with-integrity:
+- with: [html]
+  ${constitution.presets}/ast-grep/rules/cross-origin-script-loaded-with-integrity.html.yaml: !copy plugins/html/cross-origin-script-loaded-with-integrity.yaml
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/cross-origin-script-loaded-with-integrity.yaml: !copy plugins/typescript/cross-origin-script-loaded-with-integrity.yaml
+cross-window-message-posted-to-a-named-origin:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/cross-window-message-posted-to-a-named-origin.yaml: !copy plugins/typescript/cross-window-message-posted-to-a-named-origin.yaml
+page-exit-work-runs-when-the-page-hides:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/page-exit-work-runs-when-the-page-hides.yaml: !copy plugins/typescript/page-exit-work-runs-when-the-page-hides.yaml
+service-worker-update-waits-for-the-page:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/service-worker-update-waits-for-the-page.yaml: !copy plugins/typescript/service-worker-update-waits-for-the-page.yaml
+live-region-mounted-before-message:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/live-region-mounted-before-message.yaml: !copy plugins/typescript/live-region-mounted-before-message.yaml
+exit-codes-from-one-map:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/exit-codes-from-one-map.yaml: !copy plugins/typescript/exit-codes-from-one-map.yaml
+credential-kept-in-a-device-only-keychain-item:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/credential-kept-in-a-device-only-keychain-item.yaml: !copy plugins/typescript/credential-kept-in-a-device-only-keychain-item.yaml
+commander-exits-overridden:
+- with: []
+  sgconfig.yaml:
+    utilDirs:
+    - ${constitution.presets}/ast-grep/utils
+  ${constitution.presets}/ast-grep/utils/commander-exits-overridden.yaml: !copy plugins/typescript/commander-exits-overridden.yaml
+  ${constitution.presets}/ast-grep/rules/commander-exits-overridden.yaml:
+    id: commander-exits-overridden@typescript
+    language: Tsx
+    severity: error
+    message: Call exitOverride() on the program, so commander throws a CommanderError where it would end the process
+    rule:
+      matches: commander-exits-overridden@typescript
+commander-output-through-the-programs-writers:
+- with: []
+  sgconfig.yaml:
+    utilDirs:
+    - ${constitution.presets}/ast-grep/utils
+  ${constitution.presets}/ast-grep/utils/commander-output-through-the-programs-writers.yaml: !copy plugins/typescript/commander-output-through-the-programs-writers.yaml
+  ${constitution.presets}/ast-grep/rules/commander-output-through-the-programs-writers.yaml:
+    id: commander-output-through-the-programs-writers@typescript
+    language: Tsx
+    severity: error
+    message: Give the program its writers by configureOutput({ writeOut, writeErr, outputError }), so commander writes
+      nothing to a standard stream itself
+    rule:
+      matches: commander-output-through-the-programs-writers@typescript
+commander-settings-copied-to-every-command:
+- with: []
+  ${constitution.presets}/ast-grep/rules/commander-settings-copied-to-every-command.yaml: !copy plugins/typescript/commander-settings-copied-to-every-command.yaml
+selector-never-targets-an-id:
+- with: []
+  ${constitution.presets}/ast-grep/rules/selector-never-targets-an-id.yaml: !copy plugins/css/selector-never-targets-an-id.yaml
+transition-names-its-properties:
+- with: []
+  ${constitution.presets}/ast-grep/rules/transition-names-its-properties.yaml: !copy plugins/css/transition-names-its-properties.yaml
+line-height-set-as-a-number:
+- with: []
+  ${constitution.presets}/ast-grep/rules/line-height-set-as-a-number.yaml: !copy plugins/css/line-height-set-as-a-number.yaml
+layer-order-declared-first-in-the-entry-stylesheet:
+- with: []
+  ${constitution.presets}/ast-grep/rules/layer-order-declared-first-in-the-entry-stylesheet.yaml: !copy plugins/css/layer-order-declared-first-in-the-entry-stylesheet.yaml
+full-width-leaves-out-the-scrollbar:
+- with: []
+  ${constitution.presets}/ast-grep/rules/full-width-leaves-out-the-scrollbar.yaml: !copy plugins/css/full-width-leaves-out-the-scrollbar.yaml
+viewport-height-leaves-out-the-browsers-toolbars:
+- with: []
+  ${constitution.presets}/ast-grep/rules/viewport-height-leaves-out-the-browsers-toolbars.yaml: !copy plugins/css/viewport-height-leaves-out-the-browsers-toolbars.yaml
+web-font-served-as-woff2:
+- with: []
+  ${constitution.presets}/ast-grep/rules/web-font-served-as-woff2.yaml: !copy plugins/css/web-font-served-as-woff2.yaml
+web-font-shows-its-text-while-it-loads:
+- with: []
+  ${constitution.presets}/ast-grep/rules/web-font-shows-its-text-while-it-loads.yaml: !copy plugins/css/web-font-shows-its-text-while-it-loads.yaml
+type-sized-in-rem:
+- with: []
+  ${constitution.presets}/ast-grep/rules/type-sized-in-rem.yaml: !copy plugins/css/type-sized-in-rem.yaml
+focus-ring-drawn-as-an-outline:
+- with: []
+  ${constitution.presets}/ast-grep/rules/focus-ring-drawn-as-an-outline.yaml: !copy plugins/css/focus-ring-drawn-as-an-outline.yaml
+program-raises-no-tool-error:
+- with: []
+  ${constitution.presets}/ast-grep/rules/program-raises-no-tool-error.yaml: !copy plugins/python/program-raises-no-tool-error.yaml
+tool-defect-masked-by-mask-error-details:
+- with: []
+  ${constitution.presets}/ast-grep/rules/tool-defect-masked-by-mask-error-details.yaml: !copy plugins/python/tool-defect-masked-by-mask-error-details.yaml
+tool-parameter-described-for-the-model:
+- with: [fastmcp]
+  ${constitution.presets}/ast-grep/rules/tool-parameter-described-for-the-model.yaml: !copy plugins/python/tool-parameter-described-for-the-model.yaml
+boolean-attribute-written-by-presence:
+- with: []
+  ${constitution.presets}/ast-grep/rules/boolean-attribute-written-by-presence.html.yaml: !copy plugins/html/boolean-attribute-written-by-presence.yaml
+- with: [react-dom]
+  ${constitution.presets}/ast-grep/rules/boolean-attribute-written-by-presence.yaml: !copy plugins/typescript/boolean-attribute-written-by-presence.yaml
+document-declares-utf-8-first:
+- with: []
+  ${constitution.presets}/ast-grep/rules/document-declares-utf-8-first.yaml: !copy plugins/html/document-declares-utf-8-first.yaml
+table-has-an-accessible-name:
+- with: []
+  ${constitution.presets}/ast-grep/rules/table-has-an-accessible-name.html.yaml: !copy plugins/html/table-has-an-accessible-name.yaml
+- with: [react-dom]
+  ${constitution.presets}/ast-grep/rules/table-has-an-accessible-name.yaml: !copy plugins/typescript/table-has-an-accessible-name.yaml
+viewport-declared-responsive:
+- with: []
+  ${constitution.presets}/ast-grep/rules/viewport-declared-responsive.yaml: !copy plugins/html/viewport-declared-responsive.yaml
+client-built-with-its-own-timeout:
+- with: []
+  ${constitution.presets}/ast-grep/rules/client-built-with-its-own-timeout.yaml: !copy plugins/python/client-built-with-its-own-timeout.yaml
+client-open-for-the-program-life:
+- with: []
+  ${constitution.presets}/ast-grep/rules/client-open-for-the-program-life.yaml: !copy plugins/python/client-open-for-the-program-life.yaml
+response-body-parsed-from-its-bytes:
+- with: []
+  ${constitution.presets}/ast-grep/rules/response-body-parsed-from-its-bytes.yaml: !copy plugins/python/response-body-parsed-from-its-bytes.yaml
+child-process-started-without-a-shell:
+- with: []
+  ${constitution.presets}/ast-grep/rules/child-process-started-without-a-shell.yaml: !copy plugins/typescript/child-process-started-without-a-shell.yaml
+child-process-variables-built-for-it:
+- with: [js-runtime, typescript]
+  ${constitution.presets}/ast-grep/rules/child-process-variables-built-for-it.yaml: !copy plugins/typescript/child-process-variables-built-for-it.yaml
+package-is-an-es-module:
+- with: [js-runtime, json]
+  ${constitution.presets}/ast-grep/rules/package-is-an-es-module.yaml:
+    id: package-is-an-es-module@json
+    language: Json
+    severity: error
+    message: 'A package.json with no "type": "module": the runtime loads its .js files as CommonJS'
+    files:
+      - ${marker.package}
+    rule:
+      kind: object
+      inside:
+        kind: document
+      # Why: a manifest that declares a package names it; the workspace root, which lists the
+      # workspaces, declares none.
+      has:
+        kind: pair
+        has:
+          field: key
+          regex: ^"name"$
+      all:
+        - not:
+            has:
+              kind: pair
+              has:
+                field: key
+                regex: ^"workspaces"$
+        - not:
+            has:
+              kind: pair
+              all:
+                - has:
+                    field: key
+                    regex: ^"type"$
+                - has:
+                    field: value
+                    regex: ^"module"$
+hash-alias-for-the-source-root:
+- with: [json]
+  ${constitution.presets}/ast-grep/rules/hash-alias-for-the-source-root.yaml:
+    id: hash-alias-for-the-source-root@json
+    language: Json
+    severity: error
+    message: 'The source root is aliased "#/*": "./${parameter.source-folder}/*" in imports, under no other name'
+    files:
+      - '**/package.json'
+    utils:
+      imports-entry:
+        kind: pair
+        inside:
+          kind: object
+          inside:
+            kind: pair
+            field: value
+            has:
+              field: key
+              regex: ^"imports"$
+            inside:
+              kind: object
+              inside:
+                kind: document
+    rule:
+      matches: imports-entry
+      any:
+        # Why: the source root under another name is a second spelling of the alias.
+        - all:
+            - has:
+                field: value
+                regex: ^"\./${parameter.source-folder}/\*"$
+            - not:
+                has:
+                  field: key
+                  regex: ^"#/\*"$
+        - all:
+            - has:
+                field: key
+                regex: ^"#/\*"$
+            - not:
+                has:
+                  field: value
+                  regex: ^"\./${parameter.source-folder}/\*"$
+manifest-exports-with-types-condition:
+- with: [json]
+  ${constitution.presets}/ast-grep/rules/manifest-exports-with-types-condition.yaml: !copy plugins/json/manifest-exports-with-types-condition.yaml
+runtime-floor-in-engines:
+- with: [json]
+  ${constitution.presets}/ast-grep/rules/runtime-floor-in-engines.yaml: !copy plugins/json/runtime-floor-in-engines.yaml
+jscpd-suppression-gives-its-reason-after-the-colon:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/jscpd-suppression-gives-its-reason-after-the-colon.yaml: !copy plugins/typescript/jscpd-suppression-gives-its-reason-after-the-colon.yaml
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/jscpd-suppression-gives-its-reason-after-the-colon.python.yaml: !copy plugins/python/jscpd-suppression-gives-its-reason-after-the-colon.yaml
+utc-instant-ends-in-z:
+- with: []
+  ${constitution.presets}/ast-grep/rules/utc-instant-ends-in-z.yaml: !copy plugins/json/utc-instant-ends-in-z.yaml
+ky-body-parsed-by-schema:
+- with: []
+  ${constitution.presets}/ast-grep/rules/ky-body-parsed-by-schema.yaml: !copy plugins/typescript/ky-body-parsed-by-schema.yaml
+ky-retry-jitter-on:
+- with: []
+  ${constitution.presets}/ast-grep/rules/ky-retry-jitter-on.yaml: !copy plugins/typescript/ky-retry-jitter-on.yaml
+outside-call-has-a-timeout:
+- with: [ky]
+  ${constitution.presets}/ast-grep/rules/outside-call-has-a-timeout.yaml: !copy plugins/typescript/outside-call-has-a-timeout.yaml
+module-level-text-holds-the-message:
+- with: [lingui]
+  ${constitution.presets}/ast-grep/rules/module-level-text-holds-the-message.yaml: !copy plugins/typescript/module-level-text-holds-the-message.yaml
+catalogue-apostrophe-never-escapes-a-parameter:
+- with: [lingui]
+  ${constitution.presets}/ast-grep/rules/catalogue-apostrophe-never-escapes-a-parameter.yaml: !copy plugins/typescript/catalogue-apostrophe-never-escapes-a-parameter.yaml
+kind-mark-marks-only-its-kind:
+- with: [lingui]
+  ${constitution.presets}/ast-grep/rules/kind-mark-marks-only-its-kind.yaml:
+    id: kind-mark-marks-only-its-kind@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      Declare catalogue messages in this file, or drop its messages mark: the tools that find messages files by
+      their name hand it to a translator
+    files:
+      - '${marker.message-file}'
+    rule:
+      kind: program
+      not:
+        has:
+          stopBy: end
+          any:
+            - kind: call_expression
+              has:
+                field: function
+                regex: '^(?:msg|defineMessage|t)$'
+            - kind: jsx_opening_element
+              has:
+                field: name
+                regex: '^Trans$'
+lingui-placeholder-named-by-its-variable:
+- with: []
+  ${constitution.presets}/ast-grep/rules/lingui-placeholder-named-by-its-variable.yaml: !copy plugins/typescript/lingui-placeholder-named-by-its-variable.yaml
+components-take-t-from-use-lingui:
+- with: []
+  ${constitution.presets}/ast-grep/rules/components-take-t-from-use-lingui.yaml: !copy plugins/typescript/components-take-t-from-use-lingui.yaml
+nest-app-closed-inside-its-case:
+- with: []
+  ${constitution.presets}/ast-grep/rules/nest-app-closed-inside-its-case.yaml:
+    id: nest-app-closed-inside-its-case@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      Build, init and close a Nest spec's app inside its case, never in a hook or at the top of the
+      file
+    files:
+      - '${marker.spec}'
+    utils:
+      testing-module-built:
+        kind: call_expression
+        has:
+          field: function
+          regex: (?:^|\.)createTestingModule$
+      hook-call:
+        kind: call_expression
+        has:
+          field: function
+          regex: ^(?:beforeAll|beforeEach|afterAll|afterEach)$
+      case-call:
+        kind: call_expression
+        has:
+          field: function
+          regex: ^(?:test|it)(?:\s*\.\s*\w+)*$
+      function-scope:
+        any:
+          - kind: arrow_function
+          - kind: function_expression
+          - kind: function_declaration
+          - kind: method_definition
+      app-closed:
+        kind: call_expression
+        has:
+          field: function
+          kind: member_expression
+          has:
+            field: property
+            regex: ^close$
+      built-in-a-hook:
+        matches: testing-module-built
+        inside:
+          stopBy: end
+          matches: hook-call
+      built-at-the-top:
+        matches: testing-module-built
+        not:
+          inside:
+            stopBy: end
+            matches: function-scope
+      closed-in-a-hook:
+        matches: app-closed
+        all:
+          - inside:
+              stopBy: end
+              kind: call_expression
+              has:
+                field: function
+                regex: ^(?:afterAll|afterEach)$
+          - inside:
+              stopBy: end
+              kind: program
+              has:
+                stopBy: end
+                matches: testing-module-built
+      case-left-open:
+        matches: case-call
+        all:
+          - has:
+              field: arguments
+              has:
+                matches: function-scope
+                has:
+                  stopBy: end
+                  matches: testing-module-built
+          - not:
+              has:
+                field: arguments
+                has:
+                  matches: function-scope
+                  has:
+                    stopBy: end
+                    matches: app-closed
+    rule:
+      any:
+        - matches: built-in-a-hook
+        - matches: built-at-the-top
+        - matches: closed-in-a-hook
+        - matches: case-left-open
+nest-http-exception-never-thrown:
+- with: []
+  ${constitution.presets}/ast-grep/rules/nest-http-exception-never-thrown.yaml: !copy plugins/typescript/nest-http-exception-never-thrown.yaml
+nest-shutdown-hooks-enabled:
+- with: []
+  ${constitution.presets}/ast-grep/rules/nest-shutdown-hooks-enabled.yaml: !copy plugins/typescript/nest-shutdown-hooks-enabled.yaml
+server-spec-port-chosen-by-the-system:
+- with: [nestjs]
+  ${constitution.presets}/ast-grep/rules/server-spec-port-chosen-by-the-system.yaml:
+    id: server-spec-port-chosen-by-the-system@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      A Nest spec's app listens on port 0 and a loopback host, such as app.listen(0, '127.0.0.1'): a
+      fixed endpoint collides with another run's
+    files:
+      - '${marker.spec}'
+    rule:
+      kind: call_expression
+      all:
+        - has:
+            field: function
+            kind: member_expression
+            has:
+              field: property
+              regex: ^listen$
+        - has:
+            field: arguments
+            not:
+              any:
+                # Why: the port is the system's and the host a loopback literal.
+                - regex: ^\(\s*0\s*,\s*(?:'(?:127(?:\.\d{1,3}){3}|localhost|::1)'|"(?:127(?:\.\d{1,3}){3}|localhost|::1)"|`(?:127(?:\.\d{1,3}){3}|localhost|::1)`)\s*,?\s*\)$
+                # Why: a host that is no literal is left to review.
+                - regex: ^\(\s*0\s*,\s*[^'"`\s]
+        - inside:
+            stopBy: end
+            kind: program
+            has:
+              kind: import_statement
+              has:
+                field: source
+                regex: ^["']@nestjs/testing["']$
+nest-logs-through-the-pino-instance:
+- with: []
+  ${constitution.presets}/ast-grep/rules/nest-logs-through-the-pino-instance.yaml: !copy plugins/typescript/nest-logs-through-the-pino-instance.yaml
+request-logger-takes-the-instance:
+- with: []
+  ${constitution.presets}/ast-grep/rules/request-logger-takes-the-instance.yaml: !copy plugins/typescript/request-logger-takes-the-instance.yaml
+field-never-blocks-paste-or-autofill:
+- with: [html]
+  ${constitution.presets}/ast-grep/rules/field-never-blocks-paste-or-autofill.html.yaml: !copy plugins/html/field-never-blocks-paste-or-autofill.yaml
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/field-never-blocks-paste-or-autofill.yaml: !copy plugins/typescript/field-never-blocks-paste-or-autofill.yaml
+line-height-a-unitless-multiple:
+- with: [json]
+  ${constitution.presets}/ast-grep/rules/line-height-a-unitless-multiple.yaml: !copy plugins/json/line-height-a-unitless-multiple.yaml
+case-named-test-should:
+- with: []
+  ${constitution.presets}/ast-grep/rules/case-named-test-should.yaml: !copy plugins/python/case-named-test-should.yaml
+async-work-started-in-a-task-group:
+- with: []
+  ${constitution.presets}/ast-grep/rules/async-work-started-in-a-task-group.yaml: !copy plugins/python/async-work-started-in-a-task-group.yaml
+cancellation-always-re-raised:
+- with: []
+  ${constitution.presets}/ast-grep/rules/cancellation-always-re-raised.yaml: !copy plugins/python/cancellation-always-re-raised.yaml
+class-name-carries-no-protocol-or-abc-mark:
+- with: []
+  ${constitution.presets}/ast-grep/rules/class-name-carries-no-protocol-or-abc-mark.yaml: !copy plugins/python/class-name-carries-no-protocol-or-abc-mark.yaml
+os-environ-never-changed:
+- with: []
+  ${constitution.presets}/ast-grep/rules/os-environ-never-changed.yaml: !copy plugins/python/os-environ-never-changed.yaml
+child-process-given-its-own-env:
+- with: []
+  ${constitution.presets}/ast-grep/rules/child-process-given-its-own-env.yaml: !copy plugins/python/child-process-given-its-own-env.yaml
+suppression-reason-in-a-second-comment:
+- with: []
+  ${constitution.presets}/ast-grep/rules/suppression-reason-in-a-second-comment.yaml:
+    id: suppression-reason-in-a-second-comment@python
+    language: Python
+    severity: error
+    message: >-
+      Give the suppression its reason in a second comment after its codes, opened by the reason
+      marker, as `# noqa: <code>  # ${parameter.reason-marker} <reason>`
+    # Why: every tool's codes end at a second `#`, so the codes of each form are skipped up to it.
+    rule:
+      kind: comment
+      any:
+        - regex: '^#\s*(?:type|ty|pyright)\s*:\s*ignore\b'
+        - regex: '(?i)^#\s*noqa\s*:'
+        - regex: '(?i)^#\s*ruff\s*:\s*ignore\b'
+        - regex: '^#\s*pragma\s*:'
+      not:
+        regex: '(?i:^#\s*(?:(?:type|ty|pyright|ruff)\s*:\s*ignore(?:\[[^\]]*\])?|(?:noqa|pragma)\s*:[^#]*))\s*#\s*${parameter.reason-marker}\s*\S'
+duration-measured-by-a-python-monotonic-clock:
+- with: []
+  ${constitution.presets}/ast-grep/rules/duration-measured-by-a-python-monotonic-clock.yaml: !copy plugins/python/duration-measured-by-a-python-monotonic-clock.yaml
+int-enum-member-number-never-left-to-auto:
+- with: []
+  ${constitution.presets}/ast-grep/rules/int-enum-member-number-never-left-to-auto.yaml: !copy plugins/python/int-enum-member-number-never-left-to-auto.yaml
+str-enum-member-value-never-left-to-auto:
+- with: []
+  ${constitution.presets}/ast-grep/rules/str-enum-member-value-never-left-to-auto.yaml: !copy plugins/python/str-enum-member-value-never-left-to-auto.yaml
+compound-part-keyed-in-pascal-case:
+- with: []
+  ${constitution.presets}/ast-grep/rules/compound-part-keyed-in-pascal-case.yaml: !copy plugins/typescript/compound-part-keyed-in-pascal-case.yaml
+modern-react-api-only:
+- with: []
+  ${constitution.presets}/ast-grep/rules/modern-react-api-only.yaml: !copy plugins/typescript/modern-react-api-only.yaml
+null-written-only-where-react-uses-it:
+- with: []
+  ${constitution.presets}/ast-grep/rules/null-written-only-where-react-uses-it.yaml: !copy plugins/typescript/null-written-only-where-react-uses-it.yaml
+react-compiler-on:
+- with: []
+  ${constitution.presets}/ast-grep/rules/react-compiler-on.yaml: !copy plugins/typescript/react-compiler-on.yaml
+motion-from-tokens:
+- with: [ink]
+  ${constitution.presets}/ast-grep/rules/motion-from-tokens.yaml: !copy plugins/typescript/motion-from-tokens.yaml
+field-declares-its-autocomplete:
+- with: [react-dom]
+  ${constitution.presets}/ast-grep/rules/field-declares-its-autocomplete.yaml: !copy plugins/typescript/field-declares-its-autocomplete.yaml
+ids-from-use-id:
+- with: []
+  ${constitution.presets}/ast-grep/rules/ids-from-use-id.yaml: !copy plugins/typescript/ids-from-use-id.yaml
+inline-style-holds-only-custom-properties:
+- with: []
+  ${constitution.presets}/ast-grep/rules/inline-style-holds-only-custom-properties.yaml: !copy plugins/typescript/inline-style-holds-only-custom-properties.yaml
+head-written-by-hoisted-elements:
+- with: []
+  ${constitution.presets}/ast-grep/rules/head-written-by-hoisted-elements.yaml: !copy plugins/typescript/head-written-by-hoisted-elements.yaml
+labels-bound-by-html-for:
+- with: []
+  ${constitution.presets}/ast-grep/rules/labels-bound-by-html-for.yaml: !copy plugins/typescript/labels-bound-by-html-for.yaml
+component-module-exports-only-components:
+- with: [react-dom]
+  ${constitution.presets}/ast-grep/rules/component-module-exports-only-components.yaml: !copy plugins/typescript/component-module-exports-only-components.yaml
+- with: [react-native]
+  ${constitution.presets}/ast-grep/rules/component-module-exports-only-components.yaml: !copy plugins/typescript/component-module-exports-only-components.yaml
+orientations-declared-in-the-manifest:
+- with: [expo]
+  ${constitution.presets}/ast-grep/rules/orientations-declared-in-the-manifest.yaml: !copy plugins/typescript/orientations-declared-in-the-manifest.yaml
+ruff-suppression-written-on-its-line:
+- with: []
+  ${constitution.presets}/ast-grep/rules/ruff-suppression-written-on-its-line.yaml: !copy plugins/python/ruff-suppression-written-on-its-line.yaml
+settings-model-keeps-extra-forbidden:
+- with: []
+  ${constitution.presets}/ast-grep/rules/settings-model-keeps-extra-forbidden.yaml: !copy plugins/python/settings-model-keeps-extra-forbidden.yaml
+settings-model-sets-an-env-prefix:
+- with: []
+  ${constitution.presets}/ast-grep/rules/settings-model-sets-an-env-prefix.yaml: !copy plugins/python/settings-model-sets-an-env-prefix.yaml
+schema-builds-values-through-their-constructor:
+- with: []
+  ${constitution.presets}/ast-grep/rules/schema-builds-values-through-their-constructor.yaml: !copy plugins/typescript/schema-builds-values-through-their-constructor.yaml
+zod-four-forms-only:
+- with: []
+  ${constitution.presets}/ast-grep/rules/zod-four-forms-only.yaml: !copy plugins/typescript/zod-four-forms-only.yaml
+shadcn-text-passed-by-props:
+- with: []
+  ${constitution.presets}/ast-grep/rules/shadcn-text-passed-by-props.yaml:
+    id: shadcn-text-passed-by-props@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      Take the text by a prop: the strings shadcn ships are English and fixed, so the primitive speaks
+      one language whatever the locale
+    files:
+      - '${marker.component-primitive}'
+    utils:
+      # Why: a glyph that holds no letter, such as an ellipsis or a slash, is language-neutral.
+      words:
+        regex: '\p{L}'
+    rule:
+      any:
+        - kind: jsx_text
+          matches: words
+        - kind: jsx_expression
+          has:
+            nthChild: 1
+            any:
+              - kind: string
+              - kind: template_string
+            matches: words
+          not:
+            inside:
+              kind: jsx_attribute
+        - kind: jsx_attribute
+          has:
+            kind: property_identifier
+            regex: '^(?:aria-label|aria-description|aria-roledescription|aria-valuetext|title|alt|placeholder)$'
+          all:
+            - has:
+                any:
+                  - kind: string
+                  - kind: jsx_expression
+                    has:
+                      any:
+                        - kind: string
+                        - kind: template_string
+                matches: words
+temporary-file-removed-by-an-exit-trap:
+- with: []
+  ${constitution.presets}/ast-grep/rules/temporary-file-removed-by-an-exit-trap.yaml:
+    id: temporary-file-removed-by-an-exit-trap@shell
+    language: Bash
+    severity: error
+    message: >-
+      Set a trap on EXIT that removes the temporary file right after mktemp makes it, and in POSIX sh
+      one on HUP, INT and TERM too
+    files:
+      - ${marker.shell-script}
+    utils:
+      # Why: a sourced file runs only inside the shell that reads it, and only a script run on its own
+      # names its shell on its first line.
+      in-a-script:
+        inside:
+          stopBy: end
+          kind: program
+          has:
+            kind: comment
+            nthChild: 1
+            regex: '^#!'
+      in-a-posix-script:
+        inside:
+          stopBy: end
+          kind: program
+          has:
+            kind: comment
+            nthChild: 1
+            regex: '^#!\s*(?:/usr)?/bin/(?:env\s+)?(?:sh|dash|ash)(?:\s|$)'
+      # Why: `-u` only prints a name and makes no file.
+      makes-a-file:
+        kind: command
+        has:
+          field: name
+          regex: '^mktemp$'
+        not:
+          regex: '\s(?:-[a-zA-Z]*u|--dry-run)(?:\s|$)'
+      traps-on:
+        kind: command
+        has:
+          field: name
+          regex: '^trap$'
+      traps-on-exit:
+        matches: traps-on
+        has:
+          kind: word
+          regex: '^(?:EXIT|SIGEXIT|0)$'
+      # Why: a statement is a direct child of what runs statements in order, the file or a body.
+      in-a-body:
+        inside:
+          any:
+            - kind: program
+            - kind: compound_statement
+            - kind: do_group
+            - kind: if_statement
+            - kind: elif_clause
+            - kind: else_clause
+            - kind: case_item
+            - kind: subshell
+      statement-that-makes-a-file:
+        matches: in-a-body
+        has:
+          stopBy: end
+          matches: makes-a-file
+        not:
+          any:
+            - kind: comment
+            - kind: function_definition
+            - kind: if_statement
+            - kind: case_statement
+            - kind: for_statement
+            - kind: c_style_for_statement
+            - kind: while_statement
+            - kind: compound_statement
+            - kind: subshell
+      # Why: the trap stands right after the statement that makes the file, comments between them
+      # aside, or in that statement itself.
+      trapped-at-once:
+        any:
+          - has:
+              stopBy: end
+              matches: traps-on-exit
+          - precedes:
+              stopBy:
+                not:
+                  kind: comment
+              matches: traps-on-exit
+      trapped-on-the-signals:
+        inside:
+          stopBy: end
+          kind: program
+          all:
+            - has:
+                stopBy: end
+                matches: traps-on
+                has:
+                  kind: word
+                  regex: '^(?:SIG)?HUP$|^1$'
+            - has:
+                stopBy: end
+                matches: traps-on
+                has:
+                  kind: word
+                  regex: '^(?:SIG)?INT$|^2$'
+            - has:
+                stopBy: end
+                matches: traps-on
+                has:
+                  kind: word
+                  regex: '^(?:SIG)?TERM$|^15$'
+    rule:
+      any:
+        - kind: command
+        - kind: pipeline
+        - kind: list
+        - kind: variable_assignment
+        - kind: variable_assignments
+        - kind: declaration_command
+        - kind: test_command
+        - kind: negated_command
+        - kind: redirected_statement
+      all:
+        - matches: statement-that-makes-a-file
+        - matches: in-a-script
+        - any:
+            - not:
+                matches: trapped-at-once
+            - all:
+                - matches: in-a-posix-script
+                - not:
+                    matches: trapped-on-the-signals
+unset-variable-fails-the-script:
+- with: []
+  ${constitution.presets}/ast-grep/rules/unset-variable-fails-the-script.yaml:
+    id: unset-variable-fails-the-script@shell
+    language: Bash
+    severity: error
+    message: 'Turn on set -u before the first command, so an unset variable fails the script'
+    files:
+      - ${marker.shell-script}
+    utils:
+      # Why: a sourced file runs only inside the shell that reads it, and only a script run on its own
+      # names its shell on its first line.
+      in-a-script:
+        inside:
+          kind: program
+          has:
+            kind: comment
+            nthChild: 1
+            regex: '^#!'
+      # Why: the lines that set the shell's options come first, some under a check of Bash's version.
+      sets-options:
+        any:
+          - kind: command
+            has:
+              field: name
+              regex: '^(?:set|shopt)$'
+          - kind: if_statement
+            not:
+              has:
+                stopBy: end
+                kind: command
+                not:
+                  has:
+                    field: name
+                    regex: '^(?:set|shopt)$'
+      # Why: a function's definition runs nothing until it is called.
+      runs-a-command:
+        any:
+          - kind: command
+          - kind: pipeline
+          - kind: list
+          - kind: variable_assignment
+          - kind: variable_assignments
+          - kind: declaration_command
+          - kind: unset_command
+          - kind: test_command
+          - kind: negated_command
+          - kind: redirected_statement
+          - kind: subshell
+          - kind: compound_statement
+          - kind: if_statement
+          - kind: case_statement
+          - kind: for_statement
+          - kind: c_style_for_statement
+          - kind: while_statement
+        not:
+          matches: sets-options
+      sets-nounset:
+        kind: command
+        regex: '^set(?:\s+[-+][a-zA-Z]+|\s+[-+]o\s+[a-z]+)*\s+(?:-[a-zA-Z]*u[a-zA-Z]*|-o\s+nounset)(?:\s|$)'
+    rule:
+      matches: runs-a-command
+      all:
+        - matches: in-a-script
+        - not:
+            follows:
+              stopBy: end
+              matches: runs-a-command
+        - not:
+            follows:
+              stopBy: end
+              matches: sets-nounset
+script-logic-in-a-main-function:
+- with: []
+  ${constitution.presets}/ast-grep/rules/script-logic-in-a-main-function.yaml:
+    id: script-logic-in-a-main-function@shell
+    language: Bash
+    severity: error
+    message: 'Run the logic in a function main, and call it on the last line as main "$@"'
+    files:
+      - ${marker.shell-script}
+    utils:
+      # Why: a sourced file runs only inside the shell that reads it, and only a script run on its own
+      # names its shell on its first line; the rule binds a script that defines functions.
+      in-a-script-with-functions:
+        inside:
+          kind: program
+          all:
+            - has:
+                kind: comment
+                nthChild: 1
+                regex: '^#!'
+            - has:
+                kind: function_definition
+      calls-main:
+        kind: command
+        regex: '^main\s+"\$@"$'
+      # Why: the lines that set the shell's options, some under a check of Bash's version, read other
+      # files, set a trap or declare a value prepare the run and decide nothing, so they may stand
+      # outside main.
+      prepares-the-run:
+        any:
+          - kind: command
+            has:
+              field: name
+              regex: '^(?:set|shopt|source|\.|trap)$'
+          - kind: if_statement
+            not:
+              has:
+                stopBy: end
+                kind: command
+                not:
+                  has:
+                    field: name
+                    regex: '^(?:set|shopt)$'
+          - kind: declaration_command
+            not:
+              has:
+                stopBy: end
+                kind: command_substitution
+          - kind: variable_assignment
+            not:
+              has:
+                stopBy: end
+                kind: command_substitution
+      statement:
+        any:
+          - kind: command
+          - kind: pipeline
+          - kind: list
+          - kind: variable_assignment
+          - kind: variable_assignments
+          - kind: declaration_command
+          - kind: unset_command
+          - kind: test_command
+          - kind: negated_command
+          - kind: redirected_statement
+          - kind: subshell
+          - kind: compound_statement
+          - kind: if_statement
+          - kind: case_statement
+          - kind: for_statement
+          - kind: c_style_for_statement
+          - kind: while_statement
+          - kind: function_definition
+    rule:
+      matches: statement
+      all:
+        - matches: in-a-script-with-functions
+        - any:
+            # Why: what runs outside a function runs as the shell reads it, before the rest of the file.
+            - all:
+                - not:
+                    kind: function_definition
+                - not:
+                    matches: prepares-the-run
+                - not:
+                    matches: calls-main
+            # Why: only main called on the last line runs once the whole file is read.
+            - all:
+                - not:
+                    matches: calls-main
+                - not:
+                    precedes:
+                      stopBy: end
+                      matches: statement
+xtrace-never-ships:
+- with: []
+  ${constitution.presets}/ast-grep/rules/xtrace-never-ships.yaml:
+    id: xtrace-never-ships@shell
+    language: Bash
+    severity: error
+    message: 'Remove the trace: it prints every command with its expanded arguments, secrets included'
+    files:
+      - ${marker.shell-script}
+    rule:
+      any:
+        # Why: `x` turns the trace on wherever it stands among the flags, and `--` ends them, so
+        # `set -- -x` only sets the arguments.
+        - kind: command
+          has:
+            field: name
+            regex: '^set$'
+          regex: '^set(?:\s+[-+][a-zA-Z]+|\s+[-+]o\s+[a-z]+)*\s+(?:-[a-zA-Z]*x[a-zA-Z]*|-o\s+xtrace)(?:\s|$)'
+        - kind: command
+          has:
+            field: name
+            regex: '^shopt$'
+          all:
+            - regex: '\s-[a-z]*s'
+            - regex: '\s-[a-z]*o'
+            - regex: '\sxtrace(?:\s|$)'
+        # Why: a flag on the interpreter line traces the whole script as `set -x` would.
+        - kind: comment
+          nthChild: 1
+          regex: '^#!\S*(?:\s+\S+)*\s+-[a-zA-Z]*x'
+shellcheck-reason-in-a-comment-of-its-own:
+- with: []
+  ${constitution.presets}/ast-grep/rules/shellcheck-reason-in-a-comment-of-its-own.yaml: !copy plugins/shell/shellcheck-reason-in-a-comment-of-its-own.yaml
+extra-field-named-apart-from-record-attributes:
+- with: []
+  ${constitution.presets}/ast-grep/rules/extra-field-named-apart-from-record-attributes.yaml: !copy plugins/python/extra-field-named-apart-from-record-attributes.yaml
+equivalent-mutant-marked-on-its-line:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/equivalent-mutant-marked-on-its-line.yaml: !copy plugins/typescript/equivalent-mutant-marked-on-its-line.yaml
+logic-kept-out-of-as-const:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/logic-kept-out-of-as-const.yaml: !copy plugins/typescript/logic-kept-out-of-as-const.yaml
+stryker-disable-gives-its-reason-after-the-colon:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/stryker-disable-gives-its-reason-after-the-colon.yaml: !copy plugins/typescript/stryker-disable-gives-its-reason-after-the-colon.yaml
+class-never-opens-with-a-max-variant:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/class-never-opens-with-a-max-variant.yaml: !copy plugins/typescript/class-never-opens-with-a-max-variant.yaml
+focus-shown-by-an-outline-utility:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/focus-shown-by-an-outline-utility.yaml: !copy plugins/typescript/focus-shown-by-an-outline-utility.yaml
+important-modifier-never-in-a-class-list:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/important-modifier-never-in-a-class-list.yaml: !copy plugins/typescript/important-modifier-never-in-a-class-list.yaml
+logical-utilities-for-direction:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/logical-utilities-for-direction.yaml: !copy plugins/typescript/logical-utilities-for-direction.yaml
+screen-height-class-never-used:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/screen-height-class-never-used.yaml: !copy plugins/typescript/screen-height-class-never-used.yaml
+screen-width-class-never-used:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/screen-width-class-never-used.yaml: !copy plugins/typescript/screen-width-class-never-used.yaml
+transition-all-never-used:
+- with: []
+  ${constitution.presets}/ast-grep/rules/transition-all-never-used.css.yaml: !copy plugins/css/transition-all-never-used.yaml
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/transition-all-never-used.yaml: !copy plugins/typescript/transition-all-never-used.yaml
+theme-alias-block-written-inline:
+- with: []
+  ${constitution.presets}/ast-grep/rules/theme-alias-block-written-inline.yaml: !copy plugins/css/theme-alias-block-written-inline.yaml
+primitive-class-merged-by-cn:
+- with: [typescript]
+  sgconfig.yaml:
+    utilDirs:
+    - ${constitution.presets}/ast-grep/utils
+  ${constitution.presets}/ast-grep/utils/primitive-class-merged-by-cn.yaml: !copy plugins/typescript/primitive-class-merged-by-cn.yaml
+  ${constitution.presets}/ast-grep/rules/primitive-class-merged-by-cn.yaml:
+    id: primitive-class-merged-by-cn@typescript
+    language: Tsx
+    severity: error
+    message: 'Merge the caller''s className through cn(), as its last argument: classes joined without the merge fight
+      by their order in the stylesheet'
+    files:
+    - ${marker.component-primitive}
+    rule:
+      matches: primitive-class-merged-by-cn@typescript
+remote-data-failure-reaches-one-handler:
+- with: [tanstack-query]
+  ${constitution.presets}/ast-grep/rules/remote-data-failure-reaches-one-handler.yaml: !copy plugins/typescript/remote-data-failure-reaches-one-handler.yaml
+in-flight-reads-cancelled-by-on-mutate:
+- with: []
+  ${constitution.presets}/ast-grep/rules/in-flight-reads-cancelled-by-on-mutate.yaml: !copy plugins/typescript/in-flight-reads-cancelled-by-on-mutate.yaml
+query-result-returned-as-status-union:
+- with: []
+  ${constitution.presets}/ast-grep/rules/query-result-returned-as-status-union.yaml: !copy plugins/typescript/query-result-returned-as-status-union.yaml
+query-retry-delay-spread-at-random:
+- with: []
+  ${constitution.presets}/ast-grep/rules/query-retry-delay-spread-at-random.yaml: !copy plugins/typescript/query-retry-delay-spread-at-random.yaml
+query-client-built-in-the-render-function:
+- with: []
+  ${constitution.presets}/ast-grep/rules/query-client-built-in-the-render-function.yaml: !copy plugins/typescript/query-client-built-in-the-render-function.yaml
+links-name-typed-targets:
+- with: []
+  ${constitution.presets}/ast-grep/rules/links-name-typed-targets.yaml: !copy plugins/typescript/links-name-typed-targets.yaml
+router-claims-the-head:
+- with: []
+  ${constitution.presets}/ast-grep/rules/router-claims-the-head.yaml: !copy plugins/typescript/router-claims-the-head.yaml
+address-write-keeps-the-other-parameters:
+- with: [tanstack-router]
+  ${constitution.presets}/ast-grep/rules/address-write-keeps-the-other-parameters.yaml: !copy plugins/typescript/address-write-keeps-the-other-parameters.yaml
+spec-never-selects-from-the-document:
+- with: []
+  ${constitution.presets}/ast-grep/rules/spec-never-selects-from-the-document.yaml:
+    id: spec-never-selects-from-the-document@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      Find an element as a person does, by role, label or text, and one no person perceives by its
+      data-testid
+    files:
+      - '${marker.spec}'
+    rule:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^(?:querySelector|querySelectorAll)$
+opened-connection-verifies-its-peer:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/opened-connection-verifies-its-peer.yaml: !copy plugins/typescript/opened-connection-verifies-its-peer.yaml
+- with: [python]
+  ${constitution.presets}/ast-grep/rules/opened-connection-verifies-its-peer.python.yaml: !copy plugins/python/opened-connection-verifies-its-peer.yaml
+module-level-variable-declared-const:
+- with: []
+  ${constitution.presets}/ast-grep/rules/module-level-variable-declared-const.yaml:
+    id: module-level-variable-declared-const@typescript
+    language: Tsx
+    severity: error
+    message: Declare a module-level variable as const.
+    ignores:
+      - '${marker.spec}'
+    utils:
+      reassignable:
+        any:
+          - kind: lexical_declaration
+            regex: ^let\s
+          - kind: variable_declaration
+    rule:
+      matches: reassignable
+      not:
+        inside:
+          stopBy: end
+          any:
+            - kind: statement_block
+            - kind: class_static_block
+            - kind: for_statement
+            - kind: for_in_statement
+closed-name-set-is-a-string-enum:
+- with: []
+  sgconfig.yaml:
+    utilDirs:
+    - ${constitution.presets}/ast-grep/utils
+  ${constitution.presets}/ast-grep/utils/closed-name-set-is-a-string-enum.yaml: !copy plugins/typescript/closed-name-set-is-a-string-enum.yaml
+  ${constitution.presets}/ast-grep/rules/closed-name-set-is-a-string-enum.yaml:
+    id: closed-name-set-is-a-string-enum@typescript
+    language: Tsx
+    severity: error
+    message: A closed set of named values is a string enum, not a union of string literals or a type taken from an as-const
+      array
+    files:
+    - ${marker.typed-file}
+    rule:
+      matches: closed-name-set-is-a-string-enum@typescript
+entity-value-or-event-typed-readonly:
+- with: []
+  sgconfig.yaml:
+    utilDirs:
+    - ${constitution.presets}/ast-grep/utils
+  ${constitution.presets}/ast-grep/utils/entity-value-or-event-typed-readonly.yaml: !copy plugins/typescript/entity-value-or-event-typed-readonly.yaml
+  ${constitution.presets}/ast-grep/rules/entity-value-or-event-typed-readonly.yaml:
+    id: entity-value-or-event-typed-readonly@typescript
+    language: Tsx
+    severity: error
+    message: 'A field of a business type that is not readonly: the value is shared, and a change made in place goes
+      unseen'
+    rule:
+      matches: entity-value-or-event-typed-readonly@typescript
+    files:
+    - ${marker.entity}
+    - ${marker.value-object}
+undefined-is-the-only-absence:
+- with: []
+  sgconfig.yaml:
+    utilDirs:
+    - ${constitution.presets}/ast-grep/utils
+  ${constitution.presets}/ast-grep/utils/undefined-is-the-only-absence.yaml: !copy plugins/typescript/undefined-is-the-only-absence.yaml
+  ${constitution.presets}/ast-grep/rules/undefined-is-the-only-absence.yaml:
+    id: undefined-is-the-only-absence@typescript
+    language: Tsx
+    severity: error
+    message: 'null outside the boundary: internal code spells absence as undefined; an adapter maps null to it'
+    files:
+    - '**/*.ts'
+    rule:
+      matches: undefined-is-the-only-absence@typescript
+name-cased-by-the-typescript-conventions:
+- with: []
+  ${constitution.presets}/ast-grep/rules/name-cased-by-the-typescript-conventions.yaml: !copy plugins/typescript/name-cased-by-the-typescript-conventions.yaml
+duration-measured-by-performance-now:
+- with: []
+  ${constitution.presets}/ast-grep/rules/duration-measured-by-performance-now.yaml: !copy plugins/typescript/duration-measured-by-performance-now.yaml
+outside-value-unknown-until-parsed:
+- with: []
+  ${constitution.presets}/ast-grep/rules/outside-value-unknown-until-parsed.yaml:
+    id: outside-value-unknown-until-parsed@typescript
+    language: Tsx
+    severity: error
+    message: >-
+      A parsed outside value is unknown until a schema or a check narrows it; a type here is a cast
+    files:
+      - ${marker.typed-file}
+    utils:
+      parsed-value:
+        any:
+          - pattern: JSON.parse($$$ARGUMENTS)
+          - pattern: await $CLIENT.json()
+          - pattern: $CLIENT.json()
+      wide-type:
+        any:
+          - kind: predefined_type
+            regex: ^unknown$
+          - kind: generic_type
+            regex: ^Promise<\s*unknown\s*>$
+      typed-declarator:
+        kind: variable_declarator
+        has:
+          field: type
+          kind: type_annotation
+          not:
+            has:
+              matches: wide-type
+    constraints:
+      TYPE:
+        regex: '[\s\S]'
+        not:
+          matches: wide-type
+    rule:
+      any:
+        - pattern: JSON.parse($$$ARGUMENTS) as $TYPE
+        - pattern: JSON.parse($$$ARGUMENTS) as unknown as $TYPE
+        - pattern: (await $CLIENT.json()) as $TYPE
+        - pattern: (await $CLIENT.json()) as unknown as $TYPE
+        - pattern: $CLIENT.json() as $TYPE
+        - pattern: $CLIENT.json() as unknown as $TYPE
+        - pattern: JSON.parse($$$ARGUMENTS) satisfies $TYPE
+        - pattern: (JSON.parse($$$ARGUMENTS)) satisfies $TYPE
+        - pattern: (await $CLIENT.json()) satisfies $TYPE
+        - pattern: $CLIENT.json() satisfies $TYPE
+        - pattern: ($CLIENT.json()) satisfies $TYPE
+        - pattern: $CLIENT.json<$TYPE>()
+        - matches: typed-declarator
+          has:
+            field: value
+            matches: parsed-value
+parameter-object-has-a-named-type:
+- with: []
+  ${constitution.presets}/ast-grep/rules/parameter-object-has-a-named-type.yaml:
+    id: parameter-object-has-a-named-type@typescript
+    language: Tsx
+    severity: error
+    message: 'Type the object an exported function takes by a named type, declared beside it'
+    files:
+      - ${marker.typed-file}
+    utils:
+      listed-in-an-export-clause:
+        inside:
+          stopBy: end
+          kind: program
+          has:
+            kind: export_statement
+            not:
+              has:
+                field: source
+                kind: string
+            has:
+              kind: export_clause
+              has:
+                kind: export_specifier
+                has:
+                  field: name
+                  pattern: $NAME
+      published-declaration:
+        any:
+          - inside:
+              kind: export_statement
+          - inside:
+              kind: ambient_declaration
+              inside:
+                kind: export_statement
+          - all:
+              - has:
+                  field: name
+                  pattern: $NAME
+              - any:
+                  - inside:
+                      kind: program
+                  - inside:
+                      kind: ambient_declaration
+                      inside:
+                        kind: program
+              - matches: listed-in-an-export-clause
+      published-type-body:
+        any:
+          - kind: interface_body
+            inside:
+              kind: interface_declaration
+              matches: published-declaration
+          - kind: object_type
+            inside:
+              kind: type_alias_declaration
+              matches: published-declaration
+          - kind: class_body
+            inside:
+              any:
+                - kind: class_declaration
+                - kind: abstract_class_declaration
+              matches: published-declaration
+      public-member:
+        not:
+          any:
+            - has:
+                kind: accessibility_modifier
+                regex: ^private$
+            - has:
+                field: name
+                kind: private_property_identifier
+      published-function:
+        any:
+          - all:
+              - any:
+                  - kind: function_declaration
+                  - kind: generator_function_declaration
+                  - kind: function_signature
+              - matches: published-declaration
+          - all:
+              - any:
+                  - kind: arrow_function
+                  - kind: function_expression
+              - any:
+                  - inside:
+                      kind: export_statement
+                  - inside:
+                      kind: variable_declarator
+                      has:
+                        field: name
+                        pattern: $NAME
+                      inside:
+                        all:
+                          - any:
+                              - kind: lexical_declaration
+                              - kind: variable_declaration
+                          - any:
+                              - inside:
+                                  kind: export_statement
+                              - all:
+                                  - inside:
+                                      kind: program
+                                  - matches: listed-in-an-export-clause
+          - all:
+              - any:
+                  - kind: method_signature
+                  - kind: method_definition
+                  - kind: abstract_method_signature
+              - matches: public-member
+              - inside:
+                  matches: published-type-body
+          - all:
+              - kind: function_type
+              - any:
+                  - inside:
+                      kind: type_alias_declaration
+                      matches: published-declaration
+                  - inside:
+                      kind: type_annotation
+                      inside:
+                        kind: property_signature
+                        matches: public-member
+                        inside:
+                          matches: published-type-body
+    rule:
+      kind: object_type
+      inside:
+        kind: type_annotation
+        stopBy:
+          not:
+            kind: intersection_type
+        inside:
+          any:
+            - kind: required_parameter
+            - kind: optional_parameter
+          inside:
+            kind: formal_parameters
+            inside:
+              matches: published-function
+cause-passed-in-the-cause-option:
+- with: []
+  ${constitution.presets}/ast-grep/rules/cause-passed-in-the-cause-option.yaml: !copy plugins/typescript/cause-passed-in-the-cause-option.yaml
+error-class-hands-its-cause-to-super:
+- with: []
+  ${constitution.presets}/ast-grep/rules/error-class-hands-its-cause-to-super.yaml: !copy plugins/typescript/error-class-hands-its-cause-to-super.yaml
+type-error-suppression-gives-its-reason-on-its-line:
+- with: []
+  ${constitution.presets}/ast-grep/rules/type-error-suppression-gives-its-reason-on-its-line.yaml: !copy plugins/typescript/type-error-suppression-gives-its-reason-on-its-line.yaml
+brand-is-a-unique-symbol-key:
+- with: []
+  ${constitution.presets}/ast-grep/rules/brand-is-a-unique-symbol-key.yaml: !copy plugins/typescript/brand-is-a-unique-symbol-key.yaml
+type-name-undecorated:
+- with: [typescript]
+  ${constitution.presets}/ast-grep/rules/type-name-undecorated.yaml: !copy plugins/typescript/type-name-undecorated.yaml
+ast-grep-refuses-empty-names:
+- with: []
+  ${constitution.presets}/ast-grep/rules/ast-grep-refuses-empty-names.yaml:
+    id: ast-grep-refuses-empty-names@typescript
+    language: Tsx
+    severity: error
+    message: 'Name what it holds: an empty word says nothing'
+    utils:
+      bound-identifier:
+        kind: identifier
+        any:
+          - inside:
+              kind: variable_declarator
+              field: name
+          - inside:
+              any:
+                - kind: required_parameter
+                - kind: optional_parameter
+              field: pattern
+          - inside:
+              kind: arrow_function
+              field: parameter
+          - inside:
+              kind: pair_pattern
+              field: value
+          - inside:
+              any:
+                - kind: array_pattern
+                - kind: rest_pattern
+          - inside:
+              kind: assignment_pattern
+              field: left
+          - inside:
+              kind: catch_clause
+              field: parameter
+          - inside:
+              kind: for_in_statement
+              field: left
+              has:
+                field: kind
+                regex: ^(?:const|let|var|using)$
+          - inside:
+              any:
+                - kind: function_declaration
+                - kind: generator_function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: function_signature
+              field: name
+          - inside:
+              kind: import_clause
+          - inside:
+              kind: namespace_import
+          - inside:
+              kind: import_specifier
+              field: alias
+          - all:
+              - inside:
+                  kind: import_specifier
+                  field: name
+              - not:
+                  inside:
+                    kind: import_specifier
+                    has:
+                      field: alias
+                      kind: identifier
+      bound-class-name:
+        kind: type_identifier
+        inside:
+          any:
+            - kind: class_declaration
+            - kind: class
+            - kind: abstract_class_declaration
+          field: name
+    rule:
+      regex: ^(?:${parameter.empty-names})$
+      any:
+        - matches: bound-identifier
+        - matches: bound-class-name
+        - kind: shorthand_property_identifier_pattern
+ast-grep-refuses-empty-verbs:
+- with: []
+  ${constitution.presets}/ast-grep/rules/ast-grep-refuses-empty-verbs.yaml:
+    id: ast-grep-refuses-empty-verbs@typescript
+    language: Tsx
+    severity: error
+    message: 'Name what the function does and to what: a verb alone says nothing'
+    utils:
+      function-name:
+        any:
+          - inside:
+              any:
+                - kind: function_declaration
+                - kind: generator_function_declaration
+              field: name
+          - inside:
+              kind: variable_declarator
+              field: name
+              has:
+                field: value
+                any:
+                  - kind: arrow_function
+                  - kind: function_expression
+                  - kind: generator_function
+          - inside:
+              kind: method_definition
+              field: name
+              # Why: an accessor carries its `get` or `set` keyword as an unnamed child, beside its
+              # name.
+              not:
+                has:
+                  regex: ^(?:get|set)$
+                  not:
+                    kind: property_identifier
+      proxy-handler:
+        any:
+          - kind: new_expression
+            has:
+              field: constructor
+              regex: ^Proxy$
+          - kind: variable_declarator
+            has:
+              field: type
+              has:
+                kind: generic_type
+                has:
+                  field: name
+                  regex: ^ProxyHandler$
+    rule:
+      any:
+        - kind: identifier
+        - kind: property_identifier
+      regex: ^(?:${parameter.empty-verbs})$
+      matches: function-name
+      not:
+        inside:
+          stopBy: end
+          matches: proxy-handler
+locale-passed-to-every-intl-call:
+- with: []
+  ${constitution.presets}/ast-grep/rules/locale-passed-to-every-intl-call.yaml: !copy plugins/typescript/locale-passed-to-every-intl-call.yaml
+uvicorn-wait-bounded-by-timeout-graceful-shutdown:
+- with: []
+  ${constitution.presets}/ast-grep/rules/uvicorn-wait-bounded-by-timeout-graceful-shutdown.yaml: !copy plugins/python/uvicorn-wait-bounded-by-timeout-graceful-shutdown.yaml
+uvicorn-records-join-the-pipeline:
+- with: []
+  ${constitution.presets}/ast-grep/rules/uvicorn-records-join-the-pipeline.yaml: !copy plugins/python/uvicorn-records-join-the-pipeline.yaml
+macros-expanded-by-the-lingui-plugin:
+- with: []
+  ${constitution.presets}/ast-grep/rules/macros-expanded-by-the-lingui-plugin.yaml: !copy plugins/typescript/macros-expanded-by-the-lingui-plugin.yaml
+value-holding-a-backslash-never-double-quoted:
+- with: []
+  ${constitution.presets}/ast-grep/rules/value-holding-a-backslash-never-double-quoted.yaml: !copy plugins/yaml/value-holding-a-backslash-never-double-quoted.yaml
+yaml-file-ends-in-yaml:
+- with: []
+  ${constitution.presets}/ast-grep/rules/yaml-file-ends-in-yaml.yaml: !copy plugins/yaml/yaml-file-ends-in-yaml.yaml
+merge-key-never-used:
+- with: []
+  ${constitution.presets}/ast-grep/rules/merge-key-never-used.yaml: !copy plugins/yaml/merge-key-never-used.yaml
+yamllint-reason-on-the-line-above:
+- with: []
+  ${constitution.presets}/ast-grep/rules/yamllint-reason-on-the-line-above.yaml: !copy plugins/yaml/yamllint-reason-on-the-line-above.yaml
+generated-file-never-edited:
+- .ignore:
+    - ${marker.generated-file}

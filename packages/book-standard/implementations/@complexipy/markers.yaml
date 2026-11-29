@@ -1,0 +1,6 @@
+- id: dependency.complexipy.complexipy
+  concept: dependency
+  host: manifest
+  regex: '["'']complexipy(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["complexipy>=1"]']
+  neg: ['dependencies = ["complexipyx>=1"]']

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { BlockId, RuleSlug } from '#/kernel/value-objects';
 
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import { ReferencesCode, referencesCheck } from '../references';
 
 const PRINCIPLES = 'blocks/core/@foundation/principles.md';

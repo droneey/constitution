@@ -1,0 +1,4 @@
+# The generation fixture: a clean book (no finding under the book check) whose entries give
+# ../unit-files.expected.yaml its leaves, one or more for each MODEL sentence the query reads.
+id: gen
+requires: []

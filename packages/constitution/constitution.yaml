@@ -32,7 +32,6 @@ implementations:
   - yamllint
   - tombi
   - bun-test
-  - stryker
   - schema/zod
   - yaml-js
   - commander

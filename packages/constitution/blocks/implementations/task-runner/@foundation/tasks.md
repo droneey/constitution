@@ -158,7 +158,7 @@ A part or a helper named under a prefix is run by its group as well as by the ta
 
 ### check-task-is-the-units-whole-gate → one-check-runs-every-tool · MUST
 
-The check task is the unit's whole gate. It runs its group, then the specs, then the mutation gate on the lines a change touches, each where the unit has it.
+The check task is the unit's whole gate. It runs its group, then the specs, then the mutation gate, each where the unit has it.
 
 #### Why
 
@@ -170,7 +170,7 @@ A gate split over several tasks is run in part, and a unit passes by the half so
 {
   "scripts": {
     "check": "bun run --sequential 'check:*'",
-    "mutate:branch": "bun --no-env-file node_modules/@droneey/constitution/tools/mutation-check/dist/main.js",
+    "mutate": "stryker run",
     "test": "bun test"
   }
 }
@@ -179,8 +179,8 @@ A gate split over several tasks is run in part, and a unit passes by the half so
 ```json title="Prefer"
 {
   "scripts": {
-    "check": "bun run --sequential 'check:*' test mutate:branch",
-    "mutate:branch": "bun --no-env-file node_modules/@droneey/constitution/tools/mutation-check/dist/main.js",
+    "check": "bun run --sequential 'check:*' test mutate",
+    "mutate": "stryker run",
     "test": "bun test"
   }
 }

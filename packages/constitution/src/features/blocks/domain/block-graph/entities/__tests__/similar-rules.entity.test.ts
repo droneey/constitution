@@ -5,7 +5,7 @@ import { BlockId, RuleSlug } from '#/kernel/value-objects';
 import type { RuleFixture } from '../../../../__tests__/constitution.fixtures';
 import { rule } from '../../../../__tests__/constitution.fixtures';
 import { validFiles } from '../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../../validate-constitution/services/validate-constitution/__tests__/check-input.fixtures';
 import { SimilarRules } from '../similar-rules.entity';
 
 const I18N = 'blocks/domains/i18n/@foundation/plurals.md';

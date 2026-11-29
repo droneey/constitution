@@ -1,0 +1,27 @@
+every-mutant-killed:
+- with: [typescript]
+  stryker.config.json:
+    mutate:
+    - '{src,lib}/**/!(*.+(s|S)pec|*.+(t|T)est).+(cjs|mjs|js|ts|cts|mts|jsx|tsx|html|vue|svelte)'
+    - '!${marker.test-code}'
+    - '!${marker.generated-file}'
+    - '!${marker.entry-file}'
+    thresholds:
+      break: 100
+      high: 100
+      low: 100
+- with: [bun-test, typescript]
+  stryker.config.json:
+    testRunner: command
+    commandRunner:
+      command: bun --config=./bunfig.mutation.toml test --bail
+    coverageAnalysis: 'off'
+incremental-mode-left-off:
+- with: [typescript]
+  stryker.config.json:
+    incremental: false
+text-for-a-person-left-out-on-its-line:
+- with: [localization, typescript]
+  stryker.config.json:
+    mutate:
+    - '!${marker.message-file}'

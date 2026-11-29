@@ -92,5 +92,4 @@ const loadConstitution = (input: LoadConstitutionInput): ConstitutionLoaded => {
   };
 };
 
-export type { BaseTree, ConstitutionLoaded };
 export { loadConstitution };

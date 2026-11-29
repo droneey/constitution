@@ -5,7 +5,6 @@ import fc from 'fast-check';
 import { Axis } from '#/kernel/constants';
 import { BlockId } from '#/kernel/value-objects';
 
-import type { PathRead } from '../preset-file-path.value-object';
 import { PathKind, PresetFilePath } from '../preset-file-path.value-object';
 
 const pathsInPresets = fc.oneof(
@@ -43,7 +42,7 @@ describe('PresetFilePath', () => {
   it.each<{
     condition: string;
     path: string;
-    read: PathRead;
+    read: ReturnType<typeof PresetFilePath.readOf>;
   }>([
     {
       condition: "it is a reader's axis",

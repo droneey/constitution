@@ -1,0 +1,49 @@
+{
+  "rules": {
+    "recommended": true,
+    "banned-names": [
+      "todo",
+      "bar",
+      "foo"
+    ],
+    "max-params": 2,
+    "max-params-message": "at most 2 parameters",
+    "max-params-level": "error"
+  },
+  "languages": {
+    "typescript": {
+      "quotes": "single"
+    }
+  },
+  "files": {
+    "includes": [
+      "**/*.ts",
+      "!**/*.test.ts",
+      "!.droneey/constitution/presets.gen/**"
+    ]
+  },
+  "overrides": {
+    "**/*.test.ts": {
+      "relaxed": true
+    }
+  },
+  "forbidden": [
+    {
+      "name": "module-never-imports-another-module",
+      "from": {
+        "path": "^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))",
+        "pathNot": "^$1"
+      },
+      "severity": "error"
+    }
+  ],
+  "workspaces": {
+    "ignore": [
+      "lib"
+    ],
+    "mode": "isolated"
+  }
+}

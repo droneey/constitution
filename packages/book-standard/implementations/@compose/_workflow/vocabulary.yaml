@@ -1,0 +1,10 @@
+concepts:
+- id: service
+  preferred: service
+  admitted: []
+  kind-of: setting
+  part-of: []
+  with: []
+  definition: A **service** is a setting, an entry under a Compose file's `services`, which defines one container Compose runs.
+fact-types: []
+parameters: []

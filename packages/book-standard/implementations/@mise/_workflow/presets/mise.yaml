@@ -1,0 +1,9 @@
+install-limited-to-the-lock:
+- whole: true
+  ${unit.top}/mise.toml:
+    tool_config:
+      locked: true
+new-release-adopted-after-a-cooldown:
+- ${unit.top}/mise.toml:
+    settings:
+      minimum_release_age: ${parameter.release-cooldown-days}d

@@ -269,5 +269,5 @@ const releaseFindings = (input: ReleaseFindingsInput): readonly PresetsFinding[]
   ];
 };
 
-export type { NamedFilesInput, ReleaseFiles };
+export type { ReleaseFiles };
 export { isPluginPath, releaseFilesNamedBy, releaseFindings };

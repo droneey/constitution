@@ -1,0 +1,90 @@
+concepts:
+- id: bearer-token
+  preferred: bearer token
+  admitted: []
+  kind-of: credential
+  part-of: []
+  with: []
+  definition: A **bearer token** is a credential an API grants to whoever presents it in a request, such as an OAuth access
+    token sent in the `Authorization` header; a cookie the browser attaches itself is none.
+- id: bundle
+  preferred: bundle
+  admitted: []
+  kind-of: shipped-artefact
+  part-of: []
+  with: []
+  definition: A **bundle** is a shipped artefact, a JavaScript or CSS file that a build joins from the program's source files
+    and the packages they import, for a runtime to load as one.
+- id: cross-origin-script
+  preferred: cross-origin script
+  admitted: []
+  kind-of: download
+  part-of: []
+  with: []
+  definition: A **cross-origin script** is a download, a script that a page loads from an origin other than its own.
+- id: csp
+  preferred: CSP
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A document's **CSP** is a value, the policy its `Content-Security-Policy` header declares.
+- id: release-reload
+  preferred: release reload
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **release reload** is an occurrence, a full load of the current release, at the tab's next navigation or after
+    its user accepts one, that keeps what its user typed and has not sent.
+- id: served-file
+  preferred: served file
+  admitted: []
+  kind-of: shipped-artefact
+  part-of: []
+  with: []
+  definition: A **served file** is a shipped artefact, one file a server, a host or a service worker sends a browser under
+    one address, such as the document, a script, a stylesheet, an image or the served settings.
+- id: service-worker
+  preferred: service worker
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **service worker** is code that a browser runs apart from the program's pages, registered by them for their
+    origin, that can answer their requests and keep caches of their files.
+- id: support-target
+  preferred: support target
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: The program's **support target** is information, the set of web-platform capabilities its supported browsers
+    are declared by.
+- id: tab
+  preferred: tab
+  admitted: []
+  kind-of: device-program
+  part-of: []
+  with: []
+  definition: A **tab** is a device program, the run of the program's pages in one top-level browsing context of a browser,
+    the frames of its own pages included, or in a frame of a page that is not its own, from the first page it loads until
+    it is closed.
+- id: web-platform-capability
+  preferred: capability of the web platform
+  admitted: [web-platform capability]
+  kind-of: interface
+  part-of: []
+  with: []
+  definition: A **capability of the web platform** is an interface that a browser offers the pages it runs, such as an API,
+    an element or a property of CSS.
+- id: html-document
+  preferred: HTML document
+  admitted: []
+  kind-of: document
+  part-of: []
+  with: []
+  definition: An **HTML document** is a document written in HTML that a browser loads and renders as a page, whether the program
+    serves it from a file or builds it at run time.
+fact-types: []
+parameters: []

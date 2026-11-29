@@ -1,15 +1,11 @@
 export type {
-  BaseLayoutProps,
   BaseSlots,
-  DocsPageProps,
   FullSearchTriggerProps,
   IconLinkItem,
   PageTreeRoot,
-  SearchDialogProps,
   SearchDialogSlotProps,
   SidebarProps,
   TocHeading,
-  TocProps,
   TocTrackedHeading,
 } from './components';
 export {

@@ -1,0 +1,21 @@
+- id: agents-context.holds
+  concept: agents-context
+  host: program-file
+  regex: (systemMessage|additionalContext|hookSpecificOutput)
+  pos: ['{"hookSpecificOutput": {"additionalContext": "Read AGENTS.md first"}}', 'print(json.dumps({"systemMessage": "Tests
+      are failing"}))']
+  neg: ['{"decision": "block", "reason": "tests failing"}', const total = 3;]
+- id: extension-of-an-agent.holds
+  concept: extension-of-an-agent
+  host: null
+  regex: (claude plugin (install|marketplace)|mcpServers)
+  pos: [claude plugin install code-review@official, '{"mcpServers": {"docs": {"command": "npx"}}}']
+  neg: [claude --version, '{"permissions": {"allow": []}}']
+- id: threat.holds
+  concept: threat
+  host: document-file
+  regex: (?i:\bthreat)
+  pos: ['## Threats
+
+      - An attacker replays a signed request.', 'A threat to the upload boundary: oversized files.']
+  neg: ['## Rollout plan', The upload takes a file.]

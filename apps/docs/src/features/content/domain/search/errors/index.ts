@@ -1,1 +1,1 @@
-export { SearchError, SearchFailure } from './search.error';
+export { SearchError } from './search.error';

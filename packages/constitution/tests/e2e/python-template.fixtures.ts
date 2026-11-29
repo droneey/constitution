@@ -9,8 +9,8 @@ import { appliedUnit } from './applied-unit.fixtures';
 import { createBatch } from './batch.fixtures';
 import { miseBinary } from './mise.fixtures';
 import { searchPathWith, toolEnvironment } from './package.fixtures';
-import type { BuiltTool, Files } from './python-project.fixtures';
-import { buildTools, inPythonProjectAsync, python, writeFiles } from './python-project.fixtures';
+import type { Files } from './python-project.fixtures';
+import { inPythonProjectAsync, python, writeFiles } from './python-project.fixtures';
 import { uvEnvironment } from './uv.fixtures';
 
 interface Run {
@@ -185,11 +185,7 @@ const git = (folder: string, args: readonly string[]): void => {
   }
 };
 
-const runInTemplate = (input: {
-  changes: Files;
-  command: readonly string[];
-  tools: readonly BuiltTool[];
-}): Promise<Run> =>
+const runInTemplate = (input: { changes: Files; command: readonly string[] }): Promise<Run> =>
   inPythonProjectAsync({
     files: {
       ...appliedFiles,
@@ -250,7 +246,6 @@ const runInTemplate = (input: {
         output: `${stdout}${stderr}`,
       };
     },
-    tools: input.tools,
   });
 
 const poeTasksSchema = z.object({
@@ -313,13 +308,20 @@ const tasks: ReadonlyMap<string, string> = new Map(
   ),
 );
 
+// Why: the check runs its group, then the specs, then the mutation gate, whose mutants/ the group
+// would otherwise read.
 const checkCommand = [
-  ...tasks,
+  'check:',
+  'test:',
+  'mutate',
 ]
-  .filter(
-    ([task]) => task.startsWith('check:') || task.startsWith('test:') || task === 'mutate:branch',
+  .flatMap((prefix) =>
+    [
+      ...tasks,
+    ]
+      .filter(([task]) => task.startsWith(prefix))
+      .map(([, command]) => command),
   )
-  .map(([, command]) => command)
   .join(' && ');
 
 const commandOf = (task: string): string => {
@@ -332,7 +334,7 @@ const commandOf = (task: string): string => {
   return command;
 };
 
-const runTask = (input: { run: TaskRun; tools: readonly BuiltTool[] }): Promise<Run> =>
+const runTask = (input: { run: TaskRun }): Promise<Run> =>
   runInTemplate({
     changes: input.run.changes,
     command: [
@@ -340,7 +342,6 @@ const runTask = (input: { run: TaskRun; tools: readonly BuiltTool[] }): Promise<
       '-c',
       commandOf(input.run.task),
     ],
-    tools: input.tools,
   });
 
 const RUNS_AT_ONCE = 4;
@@ -357,7 +358,6 @@ const runAll = async (
     TaskRun,
   ])[],
 ): Promise<ReadonlyMap<string, Run>> => {
-  const tools = buildTools();
   const queue = entries.values();
 
   const runNext = async (): Promise<
@@ -375,7 +375,6 @@ const runAll = async (
     const [key, run] = next.value;
     const outcome = await runTask({
       run,
-      tools,
     });
 
     return [
@@ -428,11 +427,4 @@ interface FoundInInput {
 const isFoundIn = (input: FoundInInput): boolean =>
   input.output.split('\n').some((line) => input.finding.every((text) => line.includes(text)));
 
-const MUTATION_CODE = /^mutation: (?<code>[a-z-]+): /gm;
-
-const mutationCodesOf = (output: string): readonly string[] =>
-  [
-    ...output.matchAll(MUTATION_CODE),
-  ].map((match) => match.groups?.['code'] ?? '');
-
-export { createTaskBatch, isFoundIn, mutationCodesOf };
+export { createTaskBatch, isFoundIn };

@@ -1,0 +1,14 @@
+# V7: a marker with no fixtures
+- id: saucer.content
+  concept: saucer
+  host: null
+  regex: saucer
+  pos: []
+  neg: []
+# V7: a positive fixture missed and a negative one matched
+- id: spoon.content
+  concept: spoon
+  host: null
+  regex: \bspoon\b
+  pos: [a fork]
+  neg: [a spoon]

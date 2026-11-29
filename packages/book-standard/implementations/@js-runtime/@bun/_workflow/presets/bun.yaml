@@ -1,0 +1,116 @@
+new-release-adopted-after-a-cooldown:
+- with: [typescript]
+  ${unit.top}/bunfig.toml:
+    install:
+      minimumReleaseAge: 259200
+node-shebang-tool-runs-on-bun:
+- with: [typescript]
+  bunfig.toml:
+    run:
+      bun: true
+- with: [stryker, typescript]
+  bunfig.mutation.toml:
+    run:
+      bun: true
+install-scripts-run-only-for-listed-dependencies:
+- with: [typescript]
+  package.json:
+    trustedDependencies: []
+script-group-run-by-its-prefix:
+- package.json:
+    scripts:
+      check: bun run --sequential 'check:*'
+- with: [biome, typescript]
+  package.json:
+    scripts:
+      fix: bun run --sequential 'fix:*'
+- with: [rumdl]
+  package.json:
+    scripts:
+      fix: bun run --sequential 'fix:*'
+- with: [shfmt]
+  package.json:
+    scripts:
+      fix: bun run --sequential 'fix:*'
+- with: [syncpack, json]
+  package.json:
+    scripts:
+      fix: bun run --sequential 'fix:*'
+- with: [tombi]
+  package.json:
+    scripts:
+      fix: bun run --sequential 'fix:*'
+built-image-scanned-at-its-base-stage:
+- ${constitution.presets}/bun/built-image-scanned-at-its-base-stage.sh: !copy ../../../../@osv-scanner/_workflow/presets/plugins/shell/built-image-scanned-at-its-base-stage.sh
+  package.json:
+    scripts:
+      check:audit-image: bash ${constitution.presets}/bun/built-image-scanned-at-its-base-stage.sh -- --all-vulns
+one-check-runs-every-tool:
+- with: [dependency-cruiser, typescript]
+  package.json:
+    scripts:
+      check:architecture: depcruise . --config .dependency-cruiser.jsonc
+- with: [ast-grep, typescript]
+  package.json:
+    scripts:
+      check:lint:ast-grep: ast-grep scan
+- with: [betterleaks]
+  ${unit.top}/package.json:
+    scripts:
+      check:secrets: GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false betterleaks git . --redact --no-banner && betterleaks git . --pre-commit --redact --no-banner && betterleaks git . --pre-commit --staged --redact --no-banner
+- with: [biome, typescript]
+  package.json:
+    scripts:
+      check:lint:biome: biome check --formatter-enabled=false --error-on-warnings
+      check:format:biome: biome format
+- with: [jscpd, typescript]
+  package.json:
+    scripts:
+      check:duplicates: jscpd
+- with: [knip, typescript]
+  package.json:
+    scripts:
+      check:unused: knip --no-config-hints && knip --strict --no-config-hints
+- with: [rumdl]
+  package.json:
+    scripts:
+      check:lint:rumdl: rumdl check .
+      check:format:rumdl: rumdl fmt --check .
+- with: [shellcheck]
+  package.json:
+    scripts:
+      check:lint:shellcheck: bash ${constitution.presets}/bun/run-on-files.sh '*.sh' '*.bash' -- shellcheck
+- with: [shfmt]
+  package.json:
+    scripts:
+      check:format:shfmt: bash ${constitution.presets}/bun/run-on-files.sh '*.sh' '*.bash' -- shfmt -d
+- with: [syncpack, json]
+  package.json:
+    scripts:
+      check:lint:syncpack: syncpack lint
+      check:format:syncpack: syncpack format --check
+- with: [tombi]
+  package.json:
+    scripts:
+      check:lint:tombi: tombi lint
+      check:format:tombi: tombi format --check
+- with: [tsc]
+  package.json:
+    scripts:
+      check:types: tsc -b
+- with: [yamllint]
+  package.json:
+    scripts:
+      check:lint:yamllint: bash ${constitution.presets}/bun/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict
+- with: [dclint]
+  package.json:
+    scripts:
+      check:lint:dclint: dclint compose.yaml
+- with: [hadolint]
+  package.json:
+    scripts:
+      check:lint:hadolint: hadolint Dockerfile
+- with: [actionlint, yaml]
+  ${unit.top}/package.json:
+    scripts:
+      check:lint:actionlint: actionlint -pyflakes=

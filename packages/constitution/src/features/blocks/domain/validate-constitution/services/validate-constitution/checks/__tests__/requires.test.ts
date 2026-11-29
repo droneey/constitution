@@ -8,7 +8,7 @@ import type { BlockFixture } from '../../../../../../__tests__/constitution.fixt
 import { passportFile } from '../../../../../../__tests__/constitution.fixtures';
 import { nestedFiles, nestedPassportFile } from '../../../../../../__tests__/nested-files.fixtures';
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { RequiresDetails } from '../requires';
 import { RequiresCode, requiresCheck } from '../requires';
 

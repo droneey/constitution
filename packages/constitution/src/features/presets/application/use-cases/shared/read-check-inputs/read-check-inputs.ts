@@ -88,5 +88,4 @@ const readCheckInputs = (input: ReadCheckInputsInput): CheckInputs => {
   };
 };
 
-export type { CheckInputs, ReadCheckInputsInput, ReleaseFilesInput, ReleaseSources };
 export { readCheckInputs, releaseFilesOf };

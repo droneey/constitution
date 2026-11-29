@@ -1,0 +1,11 @@
+concepts:
+- id: vite-build
+  preferred: Vite build
+  admitted: []
+  kind-of: run
+  part-of: []
+  with: []
+  definition: A **Vite build** is a run of Vite's build, by `vite build` or by a tool that calls it, which passes the program's
+    modules through the plugins its configuration names.
+fact-types: []
+parameters: []

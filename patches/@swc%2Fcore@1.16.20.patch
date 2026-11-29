@@ -1,0 +1,14 @@
+diff --git a/Visitor.js b/Visitor.js
+index 7df59bb4ff34d525c4dcb802566bdfd747b6e3b7..35d41dc1a95458767fd48a3f3d9d96432c419083 100644
+--- a/Visitor.js
++++ b/Visitor.js
+@@ -273,6 +273,9 @@ class Visitor {
+                 return this.visitWithStatement(stmt);
+             case "ExpressionStatement":
+                 return this.visitExpressionStatement(stmt);
++            case "UsingDeclaration":
++                stmt.decls = this.visitVariableDeclarators(stmt.decls);
++                return stmt;
+             default:
+                 throw new Error(`Unknown statement type: ` + stmt.type);
+         }

@@ -1,0 +1,10 @@
+concepts:
+- id: query-client
+  preferred: query client
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **query client** is a runtime entity, a `QueryClient`, that holds the remote-data cache.
+fact-types: []
+parameters: []

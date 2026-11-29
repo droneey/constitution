@@ -218,5 +218,5 @@ const unparsedSetOf = (input: UnparsedSetInput): PresetSetsLoaded => ({
   ],
 });
 
-export type { EntriesInInput, PresetSetsLoaded, SetPlaceInput, UnparsedSetInput };
+export type { PresetSetsLoaded };
 export { entriesIn, SetPlaceKind, setPlaceOf, unparsedSetOf };

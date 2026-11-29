@@ -1,0 +1,4 @@
+# P4 set-without-effect: the default 100 restated where biome's 80 holds; only a value
+# equal to the one in force is no finding
+requires: []
+sets: {max-lines: {value: 100, in: []}}

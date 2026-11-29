@@ -7,8 +7,8 @@ import { BlockId } from '#/kernel/value-objects';
 import type { BlockFixture } from '../../../../../../__tests__/constitution.fixtures';
 import { passportFile } from '../../../../../../__tests__/constitution.fixtures';
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
 import { FrontMatterField } from '../../../../../block/entities';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { FrontMatterDetails } from '../front-matter';
 import { FrontMatterCode, frontMatterCheck } from '../front-matter';
 

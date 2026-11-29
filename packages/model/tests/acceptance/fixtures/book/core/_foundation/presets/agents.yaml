@@ -1,0 +1,5 @@
+# B misplaced: an entry of core's preset whose `with` names python, more specific than its
+# reader's chapter, core
+r-mod:
+  - with: [python]
+    ${unit.top}/CLAUDE.md: !default "@AGENTS.md\n"

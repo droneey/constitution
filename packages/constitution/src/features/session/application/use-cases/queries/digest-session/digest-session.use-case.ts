@@ -87,5 +87,4 @@ const digestSession = (input: DigestSessionPorts & SessionStart): SessionDigest 
   };
 };
 
-export type { DigestSessionPorts };
 export { digestSession };

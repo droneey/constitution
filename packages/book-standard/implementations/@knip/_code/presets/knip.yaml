@@ -1,0 +1,67 @@
+dead-code-deleted:
+- with: [typescript]
+  knip.jsonc:
+    project:
+    - '**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!'
+    - '!${marker.test-code}!'
+- with: [stryker, typescript]
+  knip.jsonc:
+    ignoreDependencies:
+    - '@stryker-mutator/command-runner'
+package-declares-every-dependency-it-imports:
+- with: [shfmt, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - shfmt
+- with: [ast-grep, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - ast-grep
+- with: [osv-scanner, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - osv-scanner
+- with: [betterleaks, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - betterleaks
+- with: [rumdl, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - rumdl
+- with: [shellcheck, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - shellcheck
+- with: [tombi, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - tombi
+- with: [yamllint, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - yamllint
+- with: [lefthook, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - lefthook
+- with: [dclint, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - dclint
+- with: [hadolint, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - hadolint
+- with: [actionlint, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - actionlint
+- with: [mise, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - mise
+- with: [uv, typescript]
+  knip.jsonc:
+    ignoreBinaries:
+    - uv

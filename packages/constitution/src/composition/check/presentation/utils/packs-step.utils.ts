@@ -134,5 +134,5 @@ const packsStepOf = (input: PacksStepInput): StepReport | undefined => {
   };
 };
 
-export type { PackCheckAsked, PacksProject };
+export type { PackCheckAsked };
 export { packsStepOf };

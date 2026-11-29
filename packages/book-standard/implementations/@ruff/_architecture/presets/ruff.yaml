@@ -1,0 +1,5 @@
+surface-lists-its-offer-in-a-sorted-all:
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - RUF022

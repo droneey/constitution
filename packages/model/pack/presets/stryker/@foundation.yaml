@@ -1,0 +1,7 @@
+# Why: a mutant that runs a loop away is cut at its timeout, and every spec run of the model
+# ends within seconds, so such a mutant costs ten seconds and not thirty.
+stryker:
+  '*':
+    typescript:
+      stryker.${role.config-file}.json:
+        timeoutMS: !replace 10000

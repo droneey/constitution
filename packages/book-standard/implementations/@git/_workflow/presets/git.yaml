@@ -1,0 +1,89 @@
+machine-local-files-ignored:
+- .gitignore:
+  - .DS_Store
+  - .vscode/*
+  - '!.vscode/settings.json'
+  - '!.vscode/tasks.json'
+  - '!.vscode/launch.json'
+  - '!.vscode/extensions.json'
+  - .idea/
+  - '*.log'
+  - '**/logs/'
+  - .temp/
+  - .tmp/
+  - '*.bak'
+  - '*.orig'
+  - '*~'
+  - ${marker.local-environment-file}
+- with: [claude-code]
+  .gitignore:
+  - .claude/settings.local.json
+  - .claude/worktrees/
+- with: [js-runtime]
+  .gitignore:
+  - '**/node_modules/'
+- with: [lefthook]
+  .gitignore:
+  - lefthook-local.yaml
+- with: [mise]
+  .gitignore:
+  - mise.local.toml
+- with: [uv]
+  .gitignore:
+  - .venv/
+working-notes-stay-out-of-history:
+- .gitignore:
+  - ${marker.working-notes-folder}
+generated-files-not-committed:
+- with: [bun-test]
+  .gitignore:
+  - '**/coverage/'
+- with: [complexipy]
+  .gitignore:
+  - .complexipy_cache/
+- with: [hypothesis]
+  .gitignore:
+  - .hypothesis/
+- with: [import-linter]
+  .gitignore:
+  - .import_linter_cache/
+- with: [js-runtime]
+  .gitignore:
+  - '*.tgz'
+- with: [mutmut]
+  .gitignore:
+  - mutants/
+- with: [pytest]
+  .gitignore:
+  - .pytest_cache/
+  - .coverage
+  - htmlcov/
+- with: [rumdl]
+  .gitignore:
+  - .rumdl_cache/
+- with: [stryker]
+  .gitignore:
+  - .stryker-tmp/
+  - reports/mutation/
+- with: [tanstack-router]
+  .gitignore:
+  - .tanstack/
+- with: [tanstack-start]
+  .gitignore:
+  - .output/
+  - .nitro/
+- with: [tsc]
+  .gitignore:
+  - '*.tsbuildinfo'
+- with: [uv]
+  .gitignore:
+  - '**/dist/'
+- with: [vite]
+  .gitignore:
+  - '**/dist/'
+  - '**/build/'
+- with: [python]
+  .gitignore:
+  - __pycache__/
+  - '*.py[cod]'
+  - '*.egg-info/'

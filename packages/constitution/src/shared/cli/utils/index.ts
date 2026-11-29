@@ -8,5 +8,4 @@ export { releaseMissingMessage } from './release-missing.messages';
 export { reportLinesOf } from './report-lines.utils';
 export { countedNoteSections, linesSection, noteSection, stepsSection } from './sections.utils';
 export { textOf } from './texts.utils';
-export { unitText } from './unit-text.utils';
 export { warningTextOf } from './warning-text.utils';

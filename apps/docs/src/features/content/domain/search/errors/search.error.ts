@@ -22,4 +22,4 @@ class SearchError extends ProgramError<SearchFailure, IndexUnavailableDetails> {
   }
 }
 
-export { SearchError, SearchFailure };
+export { SearchError };

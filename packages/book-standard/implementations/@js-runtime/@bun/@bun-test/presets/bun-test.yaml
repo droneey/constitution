@@ -1,0 +1,21 @@
+'*':
+- with: [browser, typescript]
+  ${constitution.presets}/bun-test/dom.ts: !copy files/dom.ts
+  bunfig.integration.toml:
+    test:
+      preload:
+      - ./${constitution.presets}/bun-test/dom.ts
+  bunfig.toml:
+    test:
+      preload:
+      - ./${constitution.presets}/bun-test/dom.ts
+- with: [browser, stryker, typescript]
+  bunfig.mutation.toml:
+    test:
+      preload:
+      - ./${constitution.presets}/bun-test/dom.ts
+- with: [stryker, typescript]
+  bunfig.mutation.toml:
+    test:
+      root: .
+      coverage: false

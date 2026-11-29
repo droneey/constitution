@@ -1,0 +1,6 @@
+- id: log.holds.structlog
+  concept: log
+  host: python-module
+  regex: '\bstructlog\.(?:configure|stdlib|processors|dev|make_filtering_bound_logger)\b|\bProcessorFormatter\b|\b(?:JSON|Console)Renderer\s*\('
+  pos: ['structlog.configure(processors=shared)', 'structlog.stdlib.ProcessorFormatter(processors=chain)', 'renderer = JSONRenderer()']
+  neg: ['log = structlog.get_logger()', 'total = sum(lines)']

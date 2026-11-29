@@ -1,0 +1,15 @@
+# an event by the name its tool gives it, in that tool's chapter, with no host and no fixtures
+# (passes V6 event-in-core, R0 missing-field and extra-field; owes no fixtures, V7)
+- id: error.stop
+  concept: error
+  event: Stop
+# R0 extra-field: a host on an event; fixtures on an event
+- id: error.stop-hosted
+  concept: error
+  host: null
+  event: SubagentStop
+- id: error.stop-sampled
+  concept: error
+  event: PreCompact
+  pos: [PreCompact]
+  neg: [Notification]

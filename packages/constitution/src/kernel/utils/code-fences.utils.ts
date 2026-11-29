@@ -112,5 +112,4 @@ const withoutCodeFences = (text: string): string => {
   return lines.map((line, index) => (fenced[index] === true ? '' : line)).join('\n');
 };
 
-export type { FencedBlock };
 export { fencedBlocksOf, fencedLinesOf, withoutCodeFences };

@@ -1,0 +1,6 @@
+# passes P4 set-without-effect: 75 is stricter than the default 100, and biome-tight's 70
+# combines with it; P4 set-clash on clash-word beside rival, which neither requires nor is
+# required, declared together in d-rival; error-suffix settled by acme; order-list beside guild's,
+# in another order: P4 set-clash in d-acme
+requires: []
+sets: {fixture/max-lines: {value: 75, in: []}, fixture/error-suffix: {value: Fault, in: []}, fixture/clash-word: {value: Fault, in: []}, fixture/order-list: {value: [oa, ob, oc], in: []}}

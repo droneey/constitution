@@ -13,7 +13,7 @@ readonly VOLUMES=(
   droneey-constitution-docs-node-modules
   droneey-constitution-docs-node-modules-docs
   droneey-constitution-docs-node-modules-constitution
-  droneey-constitution-docs-node-modules-mutation-check
+  droneey-constitution-docs-node-modules-stryker-bun
 )
 
 log() {

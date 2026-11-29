@@ -5,9 +5,9 @@ import type { FindingOf } from '#/kernel/types';
 import type { Files } from '../../../../../../__tests__/constitution.fixtures';
 import { without } from '../../../../../../__tests__/constitution.fixtures';
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
 import type { ManifestReadDetails } from '../../../../../manifest/entities';
 import { ManifestReadCode } from '../../../../../manifest/entities';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { MarketplaceDetails } from '../marketplace';
 import { MarketplaceCode, marketplaceCheck } from '../marketplace';
 

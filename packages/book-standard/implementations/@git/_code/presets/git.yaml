@@ -1,0 +1,22 @@
+text-stored-with-one-line-ending:
+- ${unit.top}/.gitattributes:
+  - '* text=auto eol=lf'
+secret-never-in-the-repository:
+- .gitignore:
+  - '*.pem'
+  - '*.key'
+  - '*.p12'
+  - '*.pfx'
+  - '*.jks'
+  - credentials.json
+  - id_rsa
+  - '*.secrets'
+- with: [bun, typescript]
+  .gitignore:
+  - .npmrc
+native-projects-never-committed:
+- .gitignore:
+  - ${marker.native-project-file}
+declaration-cache-left-out-by-every-other-tool:
+- .gitignore:
+  - ${marker.declaration-cache}

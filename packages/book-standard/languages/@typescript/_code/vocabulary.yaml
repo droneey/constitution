@@ -1,0 +1,73 @@
+concepts:
+- id: array
+  preferred: array
+  admitted: []
+  kind-of: collection
+  part-of: []
+  with: []
+  definition: An **array** is a collection, an `Array`, that holds its items in order under numeric indexes, such as
+    `[1, 2]`.
+- id: brand
+  preferred: brand
+  admitted: []
+  kind-of: type-member
+  part-of: []
+  with: []
+  definition: A **brand** is a member of a type, a property that a type carries and no value holds at run time, which sets
+    the type apart from every other type of its shape.
+- id: branded-type
+  preferred: branded type
+  admitted: []
+  kind-of: type
+  part-of: []
+  with: []
+  definition: A **branded type** is a type that carries a brand.
+- id: decorator
+  preferred: decorator
+  admitted: []
+  kind-of: function
+  part-of: []
+  with: []
+  definition: A **decorator** is a function that the `@` syntax applies to a class, to a field, a method or an accessor
+    of a class, or to a parameter of a constructor or a method.
+- id: enum
+  preferred: enum
+  admitted: []
+  kind-of: enumeration
+  part-of: []
+  with: []
+  definition: An **enum** is an enumeration that TypeScript's `enum` declares, whose members hold numbers or strings.
+- id: enum-subset
+  preferred: enum subset
+  admitted: []
+  kind-of: set
+  part-of: []
+  with: []
+  definition: 'An **enum subset** is a set that the program means as some of one enum''s members, such as the statuses
+    of `OrderStatus` an order can still be cancelled in, however it writes it: listed or as a type, named or inline, by
+    the enum''s members or by their literals.'
+- id: jsdoc
+  preferred: JSDoc
+  admitted: []
+  kind-of: comment
+  part-of: []
+  with: []
+  definition: '**JSDoc** is a comment, the `/** … */` block on a declaration that editors and tools read as its documentation,
+    with its tags, such as `@throws` and `@deprecated`.'
+- id: promise
+  preferred: promise
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: 'A **promise** is a value that stands for the outcome of asynchronous work: a `Promise`, or another value
+    with a `then` method that `await` settles.'
+- id: typescript-interface
+  preferred: TypeScript interface
+  admitted: []
+  kind-of: type
+  part-of: []
+  with: []
+  definition: A **TypeScript interface** is a type that TypeScript's `interface` keyword declares.
+fact-types: []
+parameters: []

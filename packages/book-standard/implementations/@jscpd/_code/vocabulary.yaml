@@ -1,0 +1,11 @@
+concepts:
+- id: jscpd-copy
+  preferred: jscpd copy
+  admitted: []
+  kind-of: look-alike-copy
+  part-of: []
+  with: []
+  definition: A **jscpd copy** is a look-alike copy of code, one of the places in a unit's code that a duplicate jscpd reports
+    holds.
+fact-types: []
+parameters: []

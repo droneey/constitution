@@ -1,0 +1,17 @@
+concepts:
+- id: teapot-two
+  preferred: teapot
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **teapot** is code that pours.
+- id: project-file
+  preferred: project file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **project file** is a **file** that names a project.
+fact-types: []
+parameters: []

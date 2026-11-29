@@ -1,0 +1,11 @@
+concepts:
+- id: bundler-plugin
+  preferred: bundler plugin
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **bundler plugin** is code that a bundler, such as Vite, loads from its configuration and runs while it builds
+    the program, such as `tanstackRouter()` or `tanstackStart()`.
+fact-types: []
+parameters: []

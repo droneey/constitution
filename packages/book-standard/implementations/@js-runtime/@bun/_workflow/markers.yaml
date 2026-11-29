@@ -1,0 +1,7 @@
+- id: version-of-a-distributed-package.holds.bun
+  concept: version-of-a-distributed-package
+  host: config-file
+  regex: '\bbun\s+publish\b'
+  pos: ['- run: bun publish']
+  neg: ['- run: bun run build']
+  with: [distribution]

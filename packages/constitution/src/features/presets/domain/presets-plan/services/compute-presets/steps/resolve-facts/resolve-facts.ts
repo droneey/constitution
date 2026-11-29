@@ -377,5 +377,5 @@ const resolveFacts = (input: ResolveFactsInput): CandidatesResolved => {
   };
 };
 
-export type { CandidatesResolved, ResolvedCandidate, ResolveFactsInput };
+export type { ResolvedCandidate };
 export { resolveFacts };

@@ -1,0 +1,6 @@
+- id: dependency.yaml-js.yaml
+  concept: dependency
+  host: manifest
+  regex: '"yaml"\s*:'
+  pos: ['{"dependencies": {"yaml": "1.0.0"}}']
+  neg: ['{"dependencies": {"yaml-extra": "1.0.0"}}']

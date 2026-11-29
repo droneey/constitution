@@ -1,0 +1,32 @@
+name: '@droneey/constitution-cli'
+axes:
+  - architecture
+  - workflow
+domains:
+  - version-control
+  - workspace
+platforms:
+  - client/cli
+languages:
+  - typescript
+  - json
+  - yaml
+  - markdown
+implementations:
+  - js-runtime/bun
+  - task-runner
+  - tsc
+  - ast-grep
+  - biome
+  - dependency-cruiser
+  - git
+  - knip
+  - rumdl
+  - yamllint
+  - yaml-js
+  - bun-test
+  - stryker
+  - commander
+packs:
+  - pack
+overrides: []

@@ -1,0 +1,20 @@
+- id: pino-instance.holds
+  concept: pino-instance
+  host: program-file
+  regex: (?<![\w.])pino\(
+  pos: ['export const logger = pino({ level: ''info'', mixin: mixInTraceId });
+
+      ', 'const instance = pino({ hooks: { streamWrite: mask } }, destination);
+
+      ']
+  neg: ['const orderLogger = logger.child({ module: ''orders'' });
+
+      ', 'import pino from ''pino'';
+
+      ']
+- id: dependency.pino.pino
+  concept: dependency
+  host: manifest
+  regex: '"pino"\s*:'
+  pos: ['{"dependencies": {"pino": "1.0.0"}}']
+  neg: ['{"dependencies": {"pino-extra": "1.0.0"}}']

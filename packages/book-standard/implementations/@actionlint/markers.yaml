@@ -1,0 +1,11 @@
+- id: config-file.actionlint.actionlint-yaml
+  concept: config-file
+  glob: ['.github/actionlint.yaml']
+  pos: [.github/actionlint.yaml]
+  neg: [.github/actionlint.yaml.bak, a/.github/actionlint.yaml, .github/workflows/actionlint.yaml]
+- id: suppression.holds.actionlint
+  concept: suppression
+  host: config-file
+  regex: '^\s*ignore:'
+  pos: ["paths:\n  .github/workflows/release.yaml:\n    ignore:\n      - 'shellcheck reported issue in this script: SC2086'\n"]
+  neg: ["self-hosted-runner:\n  labels:\n    - linux-arm64\n"]

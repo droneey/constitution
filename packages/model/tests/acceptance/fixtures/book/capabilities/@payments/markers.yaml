@@ -1,0 +1,6 @@
+# passes V6 marker-restated: javascript's spoon.right, which payments does not see
+- id: spoon.left
+  concept: spoon
+  glob: ['**/*.spn']
+  pos: [a.spn]
+  neg: [a.txt]

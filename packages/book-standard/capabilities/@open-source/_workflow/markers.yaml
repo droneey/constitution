@@ -1,0 +1,15 @@
+- id: notice-file.is
+  concept: notice-file
+  glob: ['**/NOTICE']
+  pos: [src/NOTICE]
+  neg: [src/NOTICE.md, src/NOTICES, src/LICENSE]
+- id: security-policy.is
+  concept: security-policy
+  glob: ['**/SECURITY.md']
+  pos: [SECURITY.md, .github/SECURITY.md]
+  neg: [docs/security-review.md, SECURITY.md.orig]
+- id: public-repository.path
+  concept: public-repository
+  glob: ['**/LICENSE', '**/LICENSE.*', '**/LICENCE', '**/LICENCE.*', '**/COPYING', '**/COPYING.*', '**/CODE_OF_CONDUCT.md', '**/CONTRIBUTING.md', '${marker.security-policy}', '${marker.notice-file}']
+  pos: [LICENSE, LICENSE.md, CODE_OF_CONDUCT.md, .github/CONTRIBUTING.md, SECURITY.md, NOTICE]
+  neg: [README.md, src/license.ts, docs/security.md]

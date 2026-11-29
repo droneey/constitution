@@ -1,0 +1,3 @@
+# the project's own
+/.venv/**
+/node_modules/**

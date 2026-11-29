@@ -1,0 +1,3 @@
+# D: requires its folder parent.
+requires: [react]
+sets: {allocators: {value: [palloc], in: []}}   # passes P4 set-without-effect: it writes only what it adds

@@ -1,4 +1,3 @@
-export type { RuleTarget } from './active-rules.entity';
 export { ActiveRules } from './active-rules.entity';
 export { GateCause, GateCauseKind } from './gate-cause.entity';
 export { GateEntry, GateEntryKind } from './gate-entry.entity';

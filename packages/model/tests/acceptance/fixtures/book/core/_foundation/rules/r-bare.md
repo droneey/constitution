@@ -1,0 +1,1 @@
+Every code is bare.

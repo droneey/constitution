@@ -1,0 +1,31 @@
+name: '@droneey/stryker-bun'
+axes:
+  - architecture
+  - workflow
+domains:
+  - version-control
+  - workspace
+platforms: []
+languages:
+  - typescript
+  - json
+  - toml
+  - yaml
+implementations:
+  - js-runtime/bun
+  - task-runner
+  - tsc
+  - ast-grep
+  - biome
+  - dependency-cruiser
+  - git
+  - knip
+  - jscpd
+  - yamllint
+  - tombi
+  - bun-test
+  - stryker
+  - schema/zod
+packs:
+  - pack
+overrides: []

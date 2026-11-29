@@ -1,0 +1,432 @@
+kernel-imports-only-itself:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=kernel-imports-only-itself.kernel]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: !regex '${marker.kernel}'
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=kernel-imports-only-itself.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.kernel}'
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        ruleset:
+          kernel-imports-only-itself.kernel:
+            disallow_layer_dependencies:
+            - kernel-imports-only-itself.outside
+libs-import-no-code-of-the-program:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=libs-import-no-code-of-the-program.lib]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: !regex '${marker.lib}'
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=libs-import-no-code-of-the-program.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.lib}'
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        ruleset:
+          libs-import-no-code-of-the-program.lib:
+            disallow_layer_dependencies:
+            - libs-import-no-code-of-the-program.outside
+top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.shared]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.top-level-shared}'
+        layers[name=top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.feature]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.feature}'
+        layers[name=top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.adapter]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.adapter}'
+        layers[name=top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.port]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.port}'
+        layers[name=top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.root]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.composition-root}'
+        ruleset:
+          top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.shared:
+            disallow_layer_dependencies:
+            - top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.feature
+            - top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.adapter
+            - top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.port
+            - top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root.root
+domain-imports-only-itself-and-the-kernel:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=domain-imports-only-itself-and-the-kernel.domain]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: !regex '${marker.domain-layer}'
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=domain-imports-only-itself-and-the-kernel.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.domain-layer}'
+            - type: file_regex
+              regex: !regex '${marker.kernel}'
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=domain-imports-only-itself-and-the-kernel.port]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.port}'
+        ruleset:
+          domain-imports-only-itself-and-the-kernel.domain:
+            disallow_layer_dependencies:
+            - domain-imports-only-itself-and-the-kernel.outside
+            - domain-imports-only-itself-and-the-kernel.port
+application-imports-only-its-domain-the-kernel-and-composed-surfaces:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=application-imports-only-its-domain-the-kernel-and-composed-surfaces.application]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: !regex '${marker.application-layer}'
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=application-imports-only-its-domain-the-kernel-and-composed-surfaces.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.application-layer}'
+            - type: file_regex
+              regex: !regex '${marker.domain-layer}'
+            - type: file_regex
+              regex: !regex '${marker.kernel}'
+            - type: file_regex
+              regex: !regex '${marker.feature}/${marker.surface}'
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=application-imports-only-its-domain-the-kernel-and-composed-surfaces.feature-application]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: !regex ['${marker.application-layer}', '${marker.feature}']
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.composition-module}'
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        layers[name=application-imports-only-its-domain-the-kernel-and-composed-surfaces.composition]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.composition-module}'
+        ruleset:
+          application-imports-only-its-domain-the-kernel-and-composed-surfaces.application:
+            disallow_layer_dependencies:
+            - application-imports-only-its-domain-the-kernel-and-composed-surfaces.outside
+          application-imports-only-its-domain-the-kernel-and-composed-surfaces.feature-application:
+            disallow_layer_dependencies:
+            - application-imports-only-its-domain-the-kernel-and-composed-surfaces.composition
+adapter-imports-only-its-owners-domain-ports-or-shared-layers:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.adapter]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.adapter}'
+        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.use-case]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.use-case}'
+        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.presentation]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.presentation}'
+        ruleset:
+          adapter-imports-only-its-owners-domain-ports-or-shared-layers.adapter:
+            disallow_layer_dependencies:
+            - adapter-imports-only-its-owners-domain-ports-or-shared-layers.use-case
+            - adapter-imports-only-its-owners-domain-ports-or-shared-layers.presentation
+root-imported-only-by-entry-files:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=root-imported-only-by-entry-files.root]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.composition-root}'
+        layers[name=root-imported-only-by-entry-files.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.entry-file}'
+            - type: file_regex
+              regex: !regex '${marker.composition-root}'
+            - type: file_regex
+              regex: !regex '${marker.spec}'
+        ruleset:
+          root-imported-only-by-entry-files.outside:
+            disallow_layer_dependencies:
+            - root-imported-only-by-entry-files.root
+adapter-imported-only-by-the-root:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=adapter-imported-only-by-the-root.adapter]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.adapter}'
+        layers[name=adapter-imported-only-by-the-root.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.composition-root}'
+            - type: file_regex
+              regex: !regex '${marker.spec}'
+            - type: file_regex
+              regex: !regex '${marker.surface}'
+        ruleset:
+          adapter-imported-only-by-the-root.outside:
+            disallow_layer_dependencies:
+            - adapter-imported-only-by-the-root.adapter
+entrypoint-never-imported:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=entrypoint-never-imported.entrypoint]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.entrypoint}'
+        layers[name=entrypoint-never-imported.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.entrypoint}'
+        ruleset:
+          entrypoint-never-imported.outside:
+            disallow_layer_dependencies:
+            - entrypoint-never-imported.entrypoint
+integration-never-imported:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=integration-never-imported.integration]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.integration}'
+        layers[name=integration-never-imported.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.integration}'
+            - type: file_regex
+              regex: !regex '${marker.test-code}'
+        ruleset:
+          integration-never-imported.outside:
+            disallow_layer_dependencies:
+            - integration-never-imported.integration
+side-imports-nothing-of-the-other-side:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=side-imports-nothing-of-the-other-side.read]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.read-side}'
+        layers[name=side-imports-nothing-of-the-other-side.command]:
+          collectors:
+          - type: file_regex
+            regex: !regex '${marker.command}'
+        ruleset:
+          side-imports-nothing-of-the-other-side.read:
+            disallow_layer_dependencies:
+            - side-imports-nothing-of-the-other-side.command
+          side-imports-nothing-of-the-other-side.command:
+            disallow_layer_dependencies:
+            - side-imports-nothing-of-the-other-side.read
+server-framework-imported-by-the-presentation:
+- with: [fastapi]
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=server-framework-imported-by-the-presentation.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.edge}'
+            - type: file_regex
+              regex: !regex '${marker.presentation}'
+        ruleset:
+          server-framework-imported-by-the-presentation.outside:
+            disallow_external_imports:
+            - fastapi
+- with: [fastmcp]
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=server-framework-imported-by-the-presentation.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.edge}'
+            - type: file_regex
+              regex: !regex '${marker.presentation}'
+        ruleset:
+          server-framework-imported-by-the-presentation.outside:
+            disallow_external_imports:
+            - fastmcp
+schema-library-home-is-where-input-is-parsed:
+- with: [pydantic]
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=schema-library-home-is-where-input-is-parsed.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.edge}'
+            - type: file_regex
+              regex: !regex '${marker.presentation}'
+            - type: file_regex
+              regex: !regex '${marker.top-level-shared}'
+        ruleset:
+          schema-library-home-is-where-input-is-parsed.outside:
+            disallow_external_imports:
+            - pydantic
+            - pydantic_settings
+logging-library-imported-only-by-the-root:
+- with: [structlog]
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=logging-library-imported-only-by-the-root.outside]:
+          collectors:
+          - type: bool
+            must:
+            - type: file_regex
+              regex: ^
+            must_not:
+            - type: file_regex
+              regex: !regex '${marker.composition-root}'
+        ruleset:
+          logging-library-imported-only-by-the-root.outside:
+            disallow_external_imports:
+            - structlog
+domain-and-application-log-nothing:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=domain-and-application-log-nothing.layers]:
+          collectors:
+          - type: bool
+            any_of:
+            - type: file_regex
+              regex: !regex '${marker.domain-layer}'
+            - type: file_regex
+              regex: !regex '${marker.application-layer}'
+        ruleset:
+          domain-and-application-log-nothing.layers:
+            disallow_external_imports:
+            - logging
+- with: [structlog]
+  pyproject.toml:
+    tool:
+      deply:
+        layers[name=domain-and-application-log-nothing.layers]:
+          collectors:
+          - type: bool
+            any_of:
+            - type: file_regex
+              regex: !regex '${marker.domain-layer}'
+            - type: file_regex
+              regex: !regex '${marker.application-layer}'
+        ruleset:
+          domain-and-application-log-nothing.layers:
+            disallow_external_imports:
+            - structlog

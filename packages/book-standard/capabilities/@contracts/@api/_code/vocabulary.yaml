@@ -1,0 +1,66 @@
+concepts:
+- id: api-contract
+  preferred: API contract
+  admitted: []
+  kind-of: shared-format
+  part-of: []
+  with: []
+  definition: An **API contract** is the shared format in which an API states, for each of its versions, what its callers may rely on; a guide, a catalogue or a collection that restates part of it is none.
+- id: api-request
+  preferred: API request
+  admitted: []
+  kind-of: request
+  part-of: []
+  with: []
+  definition: An **API request** is a request in which a caller asks an API for one of its operations.
+- id: api-write
+  preferred: API write
+  admitted: []
+  kind-of: api-request
+  part-of: []
+  with: []
+  definition: An **API write** is an API request that asks for an operation that is not read-only, one that changes what the program holds or acts beyond it, such as a creation, an update, a deletion, a payment captured or a message sent.
+- id: batch-operation
+  preferred: batch operation
+  admitted: []
+  kind-of: operation
+  part-of: []
+  with: []
+  definition: A **batch operation** is an operation of an API that takes many items in one request and acts on each of them.
+- id: call-handle
+  preferred: call handle
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **call handle** is a value that names one operation or task, which its caller follows or cancels after the request that started it.
+- id: cursor
+  preferred: cursor
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **cursor** is a value that marks a position in a list, by which a caller asks for the items after it.
+- id: list
+  preferred: list
+  admitted: []
+  kind-of: collection
+  part-of: []
+  with: []
+  definition: A **list** is a collection of items of one kind that an operation of an API answers, such as a customer's orders or the results of a search.
+- id: long-operation
+  preferred: long operation
+  admitted: []
+  kind-of: operation
+  part-of: []
+  with: []
+  definition: A **long operation** is an operation of an API whose work may outlast the request that starts it.
+- id: retired-part
+  preferred: retired part
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **retired part** is an artefact of an API contract, an operation or a field, that the API is to remove and meanwhile still serves.
+fact-types: []
+parameters: []

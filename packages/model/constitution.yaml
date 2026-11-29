@@ -1,0 +1,30 @@
+name: '@droneey/constitution-model'
+axes:
+  - architecture
+  - workflow
+domains:
+  - version-control
+  - workspace
+platforms: []
+languages:
+  - typescript
+  - json
+  - yaml
+  - markdown
+implementations:
+  - js-runtime/bun
+  - task-runner
+  - tsc
+  - ast-grep
+  - biome
+  - dependency-cruiser
+  - git
+  - knip
+  - rumdl
+  - yamllint
+  - yaml-js
+  - bun-test
+  - stryker
+packs:
+  - pack
+overrides: []

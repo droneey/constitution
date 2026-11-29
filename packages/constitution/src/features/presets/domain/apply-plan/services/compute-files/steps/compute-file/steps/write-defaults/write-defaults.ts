@@ -141,5 +141,4 @@ const writeDefaults = (input: WriteDefaultsInput): DefaultsWritten => {
   };
 };
 
-export type { DefaultLeavesInput, DefaultsWritten, WriteDefaultsInput };
 export { defaultLeavesOf, writeDefaults };

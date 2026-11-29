@@ -2,7 +2,6 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { z } from 'zod';
 
@@ -31,7 +30,10 @@ const strykerUnit = (blocks: readonly string[] = []): string =>
   });
 
 const strykerConfig = z.looseObject({
-  plugins: z.array(z.string()),
+  commandRunner: z.looseObject({
+    command: z.string(),
+  }),
+  plugins: z.array(z.string()).optional(),
   testRunner: z.string(),
 });
 
@@ -41,15 +43,6 @@ const configOf = (unit: string): z.infer<typeof strykerConfig> =>
 const appliedConfig = (blocks: readonly string[] = []): z.infer<typeof strykerConfig> =>
   configOf(strykerUnit(blocks));
 
-const config = (unit: string): string =>
-  JSON.stringify({
-    ...configOf(unit),
-    plugins: [
-      fileURLToPath(import.meta.resolve('@droneey/mutation-check-typescript/runner')),
-      fileURLToPath(import.meta.resolve('@droneey/mutation-check-typescript/ignorers')),
-    ],
-  });
-
 const SANDBOX = 'src/__tests__/sandbox.fixtures.ts';
 const SURVIVED = /\[Survived\]/g;
 
@@ -57,6 +50,7 @@ const TOTAL = 'export const total = (price: number, tax: number): number => pric
 
 interface MutationInput {
   readonly blocks?: readonly string[];
+  readonly files?: Readonly<Record<string, string>>;
   readonly source?: string;
   readonly spec: string;
 }
@@ -66,11 +60,17 @@ interface StrykerRun {
   readonly stdout: string;
 }
 
-const strykerRunIn = (input: { source?: string; spec: string; unit: string }): StrykerRun => {
+const strykerRunIn = (input: {
+  files?: Readonly<Record<string, string>>;
+  source?: string;
+  spec: string;
+  unit: string;
+}): StrykerRun => {
   const folder = mkdtempSync(join(tmpdir(), 'constitution-stryker-'));
 
   try {
     const files = {
+      ...input.files,
       'bunfig.mutation.toml': readFileSync(join(input.unit, 'bunfig.mutation.toml'), 'utf8'),
       'package.json': JSON.stringify({
         name: 'fixture',
@@ -79,7 +79,7 @@ const strykerRunIn = (input: { source?: string; spec: string; unit: string }): S
       'src/__tests__/order.utils.test.ts': input.spec,
       [SANDBOX]: readFileSync(join(input.unit, SANDBOX), 'utf8'),
       'src/order.utils.ts': input.source ?? TOTAL,
-      'stryker.config.json': config(input.unit),
+      'stryker.config.json': readFileSync(join(input.unit, 'stryker.config.json'), 'utf8'),
     };
 
     writeFiles({
@@ -87,7 +87,7 @@ const strykerRunIn = (input: { source?: string; spec: string; unit: string }): S
       folder,
     });
 
-    // Why: Stryker's plugins and the specs' runner resolve from this package's install.
+    // Why: Stryker's own packages resolve from this package's install.
     const running = spawnSync(
       process.execPath,
       [

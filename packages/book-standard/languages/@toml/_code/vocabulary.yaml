@@ -1,0 +1,10 @@
+concepts:
+- id: toml-table
+  preferred: table
+  admitted: []
+  kind-of: mapping
+  part-of: []
+  with: []
+  definition: 'A TOML **table** is a mapping of keys to values in a TOML file, however it is written: under its header, `[table]`, inline with its key, `key = { … }`, or by dotted keys, `key.sub = …`.'
+fact-types: []
+parameters: []

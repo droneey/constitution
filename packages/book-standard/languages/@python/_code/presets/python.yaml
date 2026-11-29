@@ -1,0 +1,4 @@
+requires-python-at-the-pinned-minor:
+- ${unit.leaf}/pyproject.toml:
+    project:
+      requires-python: !default '>=3.14'

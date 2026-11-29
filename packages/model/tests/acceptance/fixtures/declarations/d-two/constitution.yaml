@@ -1,0 +1,7 @@
+# two languages set ext-word in places apart (py-file, js-file): no P4 set-clash, though
+# teapot-two.ext, a reader of it, binds here
+books: [fixture/_foundation]
+chapters: [python, javascript]
+data: []
+overrides:
+- {rule: fixture/r-owed, level: 'off', reason: nothing here retries}

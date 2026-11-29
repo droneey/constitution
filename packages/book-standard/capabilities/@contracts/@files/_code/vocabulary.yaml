@@ -1,0 +1,17 @@
+concepts:
+- id: editor-schema
+  preferred: editor schema
+  admitted: []
+  kind-of: schema
+  part-of: []
+  with: []
+  definition: 'The **editor schema** is the schema that editors read to check and complete the config file, wherever the file''s format has a schema language: a JSON Schema for a file in JSON, YAML or TOML.'
+- id: secret-reference
+  preferred: secret reference
+  admitted: []
+  kind-of: name
+  part-of: []
+  with: []
+  definition: A config file's **secret reference** is the name it writes in a secret's place. What a secret reference resolves to is part of the run's input, as the config file is, and no setting the program declares for itself.
+fact-types: []
+parameters: []

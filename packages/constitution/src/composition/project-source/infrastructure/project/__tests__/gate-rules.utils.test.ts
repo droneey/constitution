@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { createFakeProjectFiles } from '#/__tests__/project-files.fake';
 import { PROJECT, projectPlace, releaseFolderPath } from '#/__tests__/project-place.fixtures';
-import type { PresetFileRead } from '#/features/presets';
+import type { PresetFileParser } from '#/features/presets';
 import { PresetFileReadStatus } from '#/features/presets';
 import type { ActiveRead } from '#/features/session';
 import { ActiveReadStatus } from '#/features/session';
@@ -205,7 +205,7 @@ describe('readActiveOf, with a rule and a failure of its own', () => {
         ),
       ),
       presetFiles: {
-        parse: (text: string): PresetFileRead => {
+        parse: (text: string): ReturnType<PresetFileParser['parse']> => {
           parsed.push(text);
 
           return {

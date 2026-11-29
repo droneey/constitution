@@ -1,0 +1,3 @@
+# A capability chapter: its rules need it by where they sit; it sees core.
+requires: []
+sets: {max-share: {value: 0.02, in: []}}   # passes P4 set-without-effect: a decimal, stricter than 0.05

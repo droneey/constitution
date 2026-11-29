@@ -104,5 +104,4 @@ const ActiveRules = {
   ruleFilesOf,
 } as const;
 
-export type { RuleTarget };
 export { ActiveRules };

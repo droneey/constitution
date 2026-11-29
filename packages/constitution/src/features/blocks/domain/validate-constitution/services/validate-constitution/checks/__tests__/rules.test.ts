@@ -6,7 +6,7 @@ import { BlockId, RuleSlug } from '#/kernel/value-objects';
 
 import { rule } from '../../../../../../__tests__/constitution.fixtures';
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { RulesDetails } from '../rules';
 import { RulesCode, rulesCheck } from '../rules';
 

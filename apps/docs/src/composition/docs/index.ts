@@ -1,4 +1,3 @@
-export type { DocumentFrame } from './application/contracts';
 export type { IsScreenNarrow, MarkSidebar } from './application/use-cases';
 export { createIsScreenNarrow, createMarkSidebar } from './application/use-cases';
 export { IsScreenNarrowContext, MarkSidebarContext } from './presentation/bindings';

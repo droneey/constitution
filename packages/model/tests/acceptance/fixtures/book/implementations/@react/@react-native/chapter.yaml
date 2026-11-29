@@ -1,0 +1,3 @@
+# D passes: the folder gives the parent. D: javascript is required already by the parent, react.
+requires: [javascript]
+sets: {allocators: {value: [malloc], in: []}}   # P4 set-without-effect: the default holds malloc already

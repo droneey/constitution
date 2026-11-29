@@ -28,5 +28,5 @@ interface ReleaseManifestParser {
   readonly parse: (json: string) => ManifestRead;
 }
 
-export type { ManifestRead, ReleaseManifest, ReleaseManifestParser };
+export type { ManifestRead, ReleaseManifestParser };
 export { ManifestReadStatus };

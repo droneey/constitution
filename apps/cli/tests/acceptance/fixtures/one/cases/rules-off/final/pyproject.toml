@@ -1,0 +1,8 @@
+# one's manifest, kept by hand
+[project]
+name = "one"
+dependencies = ["ttool>=1"]
+requires-python = ">=3.12"
+
+[tool.ttool]
+    exclude = ["build"]

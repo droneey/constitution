@@ -1,0 +1,6 @@
+# a rule turned off: its entries apply nowhere here; `data` leaves vendor/ out of every rule (MODEL 369)
+books: [gen/_code]
+chapters: [typescript, jtool]
+data: ['vendor/**']
+overrides:
+- {rule: gen/production-code-avoids-banned-names, level: 'off', reason: the names are a vendor's API}

@@ -194,5 +194,4 @@ const overlayFile = (input: OverlayInput): Overlaid => {
       });
 };
 
-export type { Loosening, Overlaid, OverlayInput };
 export { overlayFile };

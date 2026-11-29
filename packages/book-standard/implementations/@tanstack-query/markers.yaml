@@ -1,0 +1,24 @@
+- id: query-client.holds
+  concept: query-client
+  host: program-file
+  regex: \bnew\s+QueryClient\s*\(|\bqueryClient\b
+  pos: ['const queryClient = new QueryClient({ defaultOptions: { queries: { retry: shouldRetry } } });', '  loader: ({ context
+      }) => context.queryClient.ensureQueryData(buildOrdersQueryOptions(context.useCases.listOrders)),']
+  neg: [const client = createApiClient(config);, 'new QueryCache({ onError: endSessionOnUnauthenticated })']
+- id: dependency.tanstack-query.tanstack-react-query
+  concept: dependency
+  host: manifest
+  regex: '"@tanstack/react\-query"\s*:'
+  pos: ['{"dependencies": {"@tanstack/react-query": "1.0.0"}}']
+  neg: ['{"dependencies": {"@tanstack/react-query-extra": "1.0.0"}}']
+- id: program-file.tanstack-query.cache-ts
+  concept: program-file
+  glob: ['**/bindings/shared/cache.ts']
+  pos: [a/bindings/shared/cache.ts]
+  neg: [a/bindings/cache.ts, a/shared/cache.ts, a/bindings/shared/cache.test.ts]
+- id: read.holds.tanstack-query
+  concept: read
+  host: typed-file
+  regex: '\b(?:infinite)?[qQ]ueryOptions\s*\(|\buse(?:Suspense)?(?:Infinite)?Quer(?:y|ies)\s*\(|\bqueryFn\s*[:(]|\b(?:ensure|fetch|prefetch)(?:Infinite)?Query(?:Data)?\s*\('
+  pos: ['export const orderQuery = (id: OrderId) => queryOptions({ queryKey, queryFn });', 'const order = useSuspenseQuery(orderQuery(id));', 'queryFn: () => getOrder(id),', 'await queryClient.ensureQueryData(orderQuery(id));']
+  neg: ['const pay = useMutation({ mutationFn });', 'const query = input.query;']

@@ -1,0 +1,24 @@
+concepts:
+- id: run-config-file
+  preferred: config file
+  admitted: []
+  kind-of: from-outside
+  part-of: []
+  with: []
+  definition: The **config file** is a value from outside, a file its user writes and hands a run, by its path or where the program looks for it, to tell the program what to do, such as its options or a declaration of the state it is to reach. A file of settings that the program's host serves beside its code is no config file.
+- id: config-schema
+  preferred: config schema
+  admitted: []
+  kind-of: declaration
+  part-of: []
+  with: []
+  definition: The **config schema** is the declaration in the program's code that it parses the config file by.
+- id: config-file-section
+  preferred: section of the config file
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **section of the config file** is a value, a table or a mapping of fields that the config file writes under a key or a heading of its own, or as an entry of a list under one, such as a TOML table or the mapping under a top-level YAML key; a single field under its own key is none.
+fact-types: []
+parameters: []

@@ -15,23 +15,6 @@ pre-commit:
       run: bunx --bun biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
 
-    # ruff
-    - name: ruff
-      stage_fixed: true
-      glob: '*.{py,pyi}'
-      run: >-
-        uv run --locked ruff check --fix --force-exclude {staged_files} && uv run --locked ruff
-        format --force-exclude {staged_files}
-      exclude:
-        - apps/docs/**
-        - packages/@design/browser/**
-        - packages/@design/cli/**
-        - packages/@design/tokens/**
-        - packages/@mutation-check/python/**
-        - packages/@mutation-check/typescript/**
-        - packages/brand/**
-        - packages/constitution/**
-
     # rumdl
     - name: rumdl
       stage_fixed: true
@@ -44,14 +27,16 @@ pre-commit:
       glob: '*.{sh,bash}'
       run: shfmt -w {staged_files}
       exclude:
+        - apps/cli/**
         - apps/docs/**
         - packages/@design/browser/**
         - packages/@design/cli/**
         - packages/@design/tokens/**
-        - packages/@mutation-check/python/**
-        - packages/@mutation-check/typescript/**
+        - packages/book-standard/**
         - packages/brand/**
         - packages/constitution/**
+        - packages/model/**
+        - packages/stryker-bun/**
 
     # tombi
     - name: tombi
@@ -64,18 +49,24 @@ pre-commit:
       glob: '*.{sh,bash}'
       run: shellcheck {staged_files}
       exclude:
+        - apps/cli/**
         - apps/docs/**
         - packages/@design/browser/**
         - packages/@design/cli/**
         - packages/@design/tokens/**
-        - packages/@mutation-check/python/**
-        - packages/@mutation-check/typescript/**
+        - packages/book-standard/**
         - packages/brand/**
         - packages/constitution/**
+        - packages/model/**
+        - packages/stryker-bun/**
+    - name: check apps/cli
+      root: apps/cli/
+      glob: '*'
+      run: &unit-check bun run check:lint && bun run check:format
     - name: check apps/docs
       root: apps/docs/
       glob: '*'
-      run: &unit-check bun run check:lint && bun run check:format
+      run: *unit-check
     - name: check packages/constitution
       root: packages/constitution/
       glob: '*'
@@ -96,14 +87,10 @@ pre-commit:
       root: packages/brand/
       glob: '*'
       run: *unit-check
-    - name: check packages/@mutation-check/typescript
-      root: packages/@mutation-check/typescript/
+    - name: check packages/stryker-bun
+      root: packages/stryker-bun/
       glob: '*'
       run: *unit-check
-    - name: check packages/@mutation-check/python
-      root: packages/@mutation-check/python/
-      glob: '*'
-      run: uv run --locked poe check:lint && uv run --locked poe check:format
 
   # lefthook
   parallel: true

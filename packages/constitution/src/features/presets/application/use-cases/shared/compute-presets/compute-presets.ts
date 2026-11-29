@@ -121,5 +121,4 @@ const computePresets = (input: ComputePresetsInput): PresetsPlan => {
   });
 };
 
-export type { ComputePresetsInput, ConstitutionPathsInput };
 export { computePresets, constitutionPathsOf };

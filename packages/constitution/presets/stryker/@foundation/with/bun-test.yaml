@@ -1,8 +1,8 @@
 stryker:
-  stryker-runs-the-bun-specs-runner:
+  stryker-runs-each-mutant-through-bun-test:
     typescript:
       stryker.${role.config-file}.json:
-        testRunner: bun-specs
-        plugins:
-          - ./${constitution.path}/tools/mutation-check/dist/runner.js
+        testRunner: command
+        commandRunner:
+          command: bun --config=./bunfig.mutation.toml test --bail
         coverageAnalysis: 'off'

@@ -1,0 +1,23 @@
+- id: dependency.vulture.vulture
+  concept: dependency
+  host: manifest
+  regex: '["'']vulture(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["vulture>=1"]']
+  neg: ['dependencies = ["vulturex>=1"]']
+- id: suppression.holds.vulture
+  concept: suppression
+  host: config-file
+  regex: ^\s*ignore_(?:names|decorators)\s*=
+  pos: ["[tool.vulture]\npaths = [\"src\"]\nignore_decorators = [\n  \"@router.get\",  # Why: FastAPI calls a route.\n]\n",
+    'ignore_names = ["lifespan"]
+
+      ']
+  neg: ['[tool.vulture]
+
+      paths = ["src"]
+
+      min_confidence = 60
+
+      ', 'ignore_errors = true
+
+      ']

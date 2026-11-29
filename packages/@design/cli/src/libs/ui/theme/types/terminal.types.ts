@@ -67,4 +67,4 @@ interface OutputInput {
   readonly isTerminal: boolean;
 }
 
-export type { Output, OutputFlags, OutputInput, Spinner, TerminalTokens, Theme, ThemeInput };
+export type { Output, OutputFlags, OutputInput, TerminalTokens, Theme, ThemeInput };

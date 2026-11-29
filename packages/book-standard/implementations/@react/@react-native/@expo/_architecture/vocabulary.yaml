@@ -1,0 +1,11 @@
+concepts:
+- id: expo-routes
+  preferred: routes folder
+  admitted: []
+  kind-of: role-folder
+  part-of:
+  - composition-root
+  with: []
+  definition: 'The **routes folder** is a role folder of the composition root that holds the routes and layouts Expo Router reads: the root''s registration in the place its calling framework fixes.'
+fact-types: []
+parameters: []

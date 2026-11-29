@@ -1,0 +1,10 @@
+concepts:
+- id: uv-workspace-member
+  preferred: uv workspace member
+  admitted: []
+  kind-of: package
+  part-of: []
+  with: []
+  definition: A **uv workspace member** is a package that the uv workspace holds, as uv installs and links it with the others.
+fact-types: []
+parameters: []

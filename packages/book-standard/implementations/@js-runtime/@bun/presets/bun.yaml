@@ -1,0 +1,28 @@
+'*':
+- with: [shell]
+  ${constitution.presets}/bun/run-on-files.sh: !copy ../../../../core/_code/presets/plugins/shell/run-on-files.sh
+- with: [yamllint]
+  ${constitution.presets}/bun/run-on-files.sh: !copy ../../../../core/_code/presets/plugins/shell/run-on-files.sh
+- with: [biome, task-runner, typescript]
+  package.json:
+    scripts:
+      fix:lint:biome: biome check --write
+      fix:format:biome: biome format --write
+- with: [markdown, rumdl, task-runner]
+  package.json:
+    scripts:
+      fix:lint:rumdl: rumdl check --fix .
+      fix:format:rumdl: rumdl fmt .
+- with: [shell, shfmt, task-runner]
+  package.json:
+    scripts:
+      fix:format:shfmt: bash ${constitution.presets}/bun/run-on-files.sh '*.sh' '*.bash' -- shfmt -w
+- with: [json, syncpack, task-runner]
+  package.json:
+    scripts:
+      fix:lint:syncpack: syncpack fix
+      fix:format:syncpack: syncpack format
+- with: [task-runner, tombi, toml]
+  package.json:
+    scripts:
+      fix:format:tombi: tombi format

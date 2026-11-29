@@ -1,0 +1,5 @@
+- id: local-environment-file.is
+  concept: local-environment-file
+  glob: ['**/.env', '**/.env.*', '**/.envrc.local', '!**/.env.example', '!**/.env.sample', '!**/.env.template', '!**/.env.dist']
+  pos: [.env, apps/orders/.env.local, .env.development.local, .envrc.local]
+  neg: [.env.example, apps/orders/.env.sample, src/config/env.ts]

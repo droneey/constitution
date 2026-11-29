@@ -1,0 +1,13 @@
+# typescript
+id: undefined-is-the-only-absence@typescript
+language: Tsx
+severity: error
+message: >-
+  null outside the boundary: internal code spells absence as undefined; an adapter maps null to it
+files:
+  - '**/*.ts'
+ignores:
+  - '**/infrastructure/**'
+  - '**/dtos/**'
+rule:
+  matches: undefined-is-the-only-absence@typescript

@@ -1,0 +1,21 @@
+- id: boolean.holds.yaml
+  concept: boolean
+  host: config-file
+  regex: (?i::\s*(true|false|yes|no|on|off|y|n)\s*(#.*)?$)
+  pos: ['enabled: true
+
+      ', 'enabled: yes
+
+      ', 'cache: Off
+
+      ']
+  neg: ['name: trueman
+
+      ', 'enabled: ''yes''
+
+      ']
+- id: mapping-key.holds.yaml
+  concept: mapping-key
+  glob: ['**/*.yaml', '**/*.yml']
+  pos: [src/a.yaml]
+  neg: [src/a.yaml.bak, src/a.yml.orig, src/a.json]

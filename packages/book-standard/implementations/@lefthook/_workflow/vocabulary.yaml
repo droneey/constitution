@@ -1,0 +1,10 @@
+concepts:
+- id: lefthook-hook
+  preferred: Lefthook hook
+  admitted: []
+  kind-of: commit-hook
+  part-of: []
+  with: []
+  definition: A **Lefthook hook** is a commit hook whose jobs Lefthook runs from its configuration, such as its `pre-commit`.
+fact-types: []
+parameters: []

@@ -228,5 +228,5 @@ const verdictOf = (input: VerdictInput): GateVerdict => {
   });
 };
 
-export type { DebtRules, GatePorts };
+export type { GatePorts };
 export { debtRulesOf, uniqueCausesOf, verdictOf };

@@ -1,0 +1,6 @@
+# the acceptance projects and books: written from the design alone, read as data
+tests/acceptance/
+
+# ast-grep
+*.gen.*
+*.gen/

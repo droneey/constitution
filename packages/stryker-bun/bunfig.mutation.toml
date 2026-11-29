@@ -1,0 +1,9 @@
+# stryker
+[test]
+preload = ["./src/__tests__/sandbox.fixtures.ts"]
+root = "."
+pathIgnorePatterns = ["tests/**"]
+coverage = false
+
+[run]
+bun = true

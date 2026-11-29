@@ -156,7 +156,7 @@ function cancelOrder(input, context)
 
 ### failure-told-apart-by-code · MUST
 
-Every failure is told apart by its type or its code, never by its message.
+Every failure is told apart by its type or its code, never by its message. Exempt: the wrapper of a dependency that tells its failures apart only by their message, which reads it there, once, to map each to a failure of the program's own.
 
 #### Why
 
@@ -267,7 +267,7 @@ throw new InvalidSignupError({
 
 ### catch-handles-only-what-it-recognises · MUST
 
-Every failure is handled only where it is recognised by its type or its code. This holds whether it is caught or returned as a value, and every other failure is passed on, raised again or returned. Exempt: where an optional part is called, a supervisor, and the handler of last resort.
+Every failure is handled only where it is recognised by its type or its code. This holds whether it is caught or returned as a value, and every other failure is passed on, raised again or returned. Exempt: where an optional part is called, a supervisor, the handler of last resort, and the wrapper of a dependency that tells its failures apart only by their message, as `failure-told-apart-by-code` exempts.
 
 #### Why
 

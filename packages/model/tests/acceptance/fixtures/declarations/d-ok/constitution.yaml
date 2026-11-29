@@ -1,0 +1,7 @@
+books: [fixture/_foundation]
+chapters: [biome]
+data: ['vendor/**', '!vendor/ours/**']   # passes R0: `data` is a glob list
+overrides:
+- {rule: fixture/r-must-p, level: should, reason: a legacy module}
+- {rule: fixture/r-base, level: 'off', reason: the project ships no such file}
+- {rule: fixture/r-owed, level: 'off', reason: nothing here retries}   # passes P4 value-unset

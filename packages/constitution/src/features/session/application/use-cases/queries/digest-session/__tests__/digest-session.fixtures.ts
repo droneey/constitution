@@ -5,7 +5,7 @@ import { createFakeWorkingTree } from '../../../../../__tests__/working-tree.fak
 import type { ConfigurationsReport } from '../../../../../domain/session-digest/entities';
 import { ConfigurationsCheckStatus } from '../../../../../domain/session-digest/entities';
 import type { DeclaredRules, WorkingTree } from '../../../../contracts';
-import type { DigestSessionPorts } from '../digest-session.use-case';
+import type { digestSession } from '../digest-session.use-case';
 
 const unchecked: ConfigurationsReport = {
   reason: 'cannot list the presets',
@@ -19,7 +19,9 @@ interface SessionPortsInput {
   readonly workingTree?: WorkingTree;
 }
 
-const createSessionPorts = (input: SessionPortsInput = {}): DigestSessionPorts => {
+const createSessionPorts = (
+  input: SessionPortsInput = {},
+): Pick<Parameters<typeof digestSession>[0], 'source' | 'workingTree'> => {
   const { workingTree, ...source } = input;
 
   return {

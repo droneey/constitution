@@ -5,7 +5,7 @@ import { RuleSlug } from '#/kernel/value-objects';
 
 import { chapterFile, rule } from '../../../../../../__tests__/constitution.fixtures';
 import { nestedFiles } from '../../../../../../__tests__/nested-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { WordingDetails } from '../wording';
 import { WordingCode, wordingCheck } from '../wording';
 

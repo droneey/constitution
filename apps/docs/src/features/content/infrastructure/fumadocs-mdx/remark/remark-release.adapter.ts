@@ -18,5 +18,4 @@ const remarkRelease =
     visit(tree, 'inlineCode', fillVersion);
   };
 
-export type { ReleaseOptions };
 export { remarkRelease };

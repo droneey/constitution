@@ -1,0 +1,560 @@
+# What `checkEvidence`, `findConceptsMarking` and `readStatement` must give, over the library
+# [gen, gen-other] (QUERIES-DESIGN §2–4, §8). Written from MODEL.md and QUERIES-DESIGN alone,
+# before the queries exist; a disagreement goes back to the lead, never as a quiet edit here.
+# "MODEL n" is a line of local/ontology/v9/MODEL.md, "QD" QUERIES-DESIGN.md.
+#
+# Inputs:
+# - A unit is {project, folder}: the declaration fixtures/projects/<project>/<folder>/constitution.yaml.
+# - Evidence files come from fixtures/projects/<project>/files.yaml (paths from the project's root):
+#   the unit is handed each path under its folder, relative to it, leaving out the paths under a
+#   unit it holds (QD §1, MODEL 365), with `text` where files.yaml writes one and undefined
+#   otherwise. A `then:` is the second call: the same files, plus the texts it lists.
+# - A marking subject without `text` has text undefined; `then:` is the call again with that text.
+# - A statement's `unit: null` is no unit; `path: null` is no path.
+#
+# Answers, in the design's shapes, with these writing conventions:
+# - Ids are qualified `<book>/<id>` (concepts, markers, rules, parameters read as values); chapter
+#   ids are bare (MODEL 53, 63). Every list is in code-point order (QD §2 step 9, §3 step 7), rules
+#   by their id.
+# - `exempt: null` is `undefined` (no `Exempt:` in the statement).
+# - A parameter part's `inForce` is the value in force as answers.test.ts writes a Known
+#   ValuesInForce: its values by writeValue, so a number is `[2]` and a list `[[bar, foo]]`.
+#
+# Fixture changes made for these goldens (all checked: gen's book check stays at no finding and no
+# note, every checked declaration below has no finding, and `bun run test:proofs` passes, so
+# unit-files.expected.yaml holds unchanged; the additions therefore stay in gen/, and no mark/ book
+# was needed):
+# - gen/core/_code: concepts `dependency` (kind of artefact, part-of [manifest]) and `hand-back`
+#   (an event concept); fact type `moment-meets-its-demand`; rules `artefact-has-one-owner`
+#   (should, with `Exempt:`), `dependency-pinned-to-one-version`, `hand-back-follows-the-checks`.
+# - gen/core/vocabulary.yaml: `banned-words` moved from core/_code to core's chapter level, where
+#   python's chapter.yaml sees it, as `max-parameters` already lies (MODEL 400).
+# - gen/languages/@python: concept `python-file` and marker `python-file.path` at its chapter level;
+#   `sets: banned-words: {value: [baz], in: [python-file]}`; in _code the fact type
+#   `python-file-meets-its-demand`, the rule `python-file-formatted`, and the marker
+#   `dependency.vendored-node` with `with: [typescript]`.
+# - gen/languages/@typescript/_code: `manifest.ts` (glob) and `generated-file.ts-header`
+#   (tree-sitter, host production-code).
+# - gen/implementations: jtool's event marker `hand-back.jtool` (its only marker); ttool's
+#   `dependency.ttool` (regex, host manifest) and `hand-back.ttool` (the same name, Stop).
+# - projects/nested/apps/b: `data: ['vendor/**']`; projects/polyglot/svc: an override lowering
+#   gen/manifest-names-the-oldest-interpreter to should; projects/shared: new, gen listed bare.
+#
+# Ambiguities, each resolved here by a choice:
+#
+# Ambiguity 1, QD §8's `banned-words: {value: [baz], in: [production-code]}` cannot be written in
+#   a clean book: production-code is core's, which is P4 `set-in-no-place` (MODEL 137, 435), and
+#   chapter.yaml sees no slice, where both the parameter and the concept lay (MODEL 400, S).
+#   Chosen: `in: [python-file]`, a concept at python's chapter level with a glob marker, and the
+#   parameter moved to core's chapter level. The leaf is the same: baz for src/a.py, not for no
+#   file (MODEL 138).
+# Ambiguity 2, `data` and texts. QD §2 step 1 drops data paths "from every list below"; chosen: that
+#   includes TextsNeeded, so a data path is never asked for, never evidence and never unmarked.
+# Ambiguity 3, a chapter whose only marker is an event (jtool here) counts as a chapter with no
+#   marker for `unevidenced` (QD §2 step 7 reads "a glob or content marker of its own"), and is
+#   never "still open" for texts, since it has no content marker. A project's file list holds no
+#   events, so an event marker is evidence of nothing.
+# Ambiguity 4, "still open" (QD §2 step 4) is decided by glob evidence alone: an open chapter's
+#   content markers ask for every path of their host's wide place that has no text, even where
+#   another text already given would evidence the chapter. The cases below give every such text
+#   up front or none, so the two readings (ask all, or ask only while still unevidenced) agree.
+# Ambiguity 5, the wide join (QD §2 step 2) holds the glob markers of a declared book's unlisted
+#   slices too ("in any chapter or slice"); chosen the same for the content markers of step 4.
+#   The one case it touches (shared) gives its text up front, so either reading agrees there.
+# Ambiguity 6, a path no applying marker marks and no content marker needs is `marked` with
+#   `concepts: []` and `rules: []`, not left out (MODEL 213: unknown, held against no rule);
+#   likewise an event no applying marker names.
+# Ambiguity 7, the statement is the text between the front matter's blank line and `## Why`,
+#   without its final newline. Parts are maximal: two text parts never stand side by side. The
+#   separator written back is `Exempt: `, with its one space; the space before `Exempt:` stays in
+#   the demand's last text part (QD §4, the round-trip invariant).
+# Ambiguity 8, a parameter part's `parameter` is the id as the statement writes it (bare in its
+#   own book), so the round trip gives the text back exactly; the value is read for the id
+#   qualified by the rule's book (QD §4 step 4a).
+# Ambiguity 9, a term's `written` is the bold text as written, a plural included (`generated
+#   files`, MODEL 427's one English reader), and `concepts` its qualified concept ids.
+# Ambiguity 10, a BroughtRule's `level` is the level in force: an override's `should` lowers a
+#   MUST, `off` removes the rule (MODEL 370, 385); the levels are written `must` and `should`.
+# Not covered, by MODEL itself: a bold term that names nothing (`concepts: []`) is V5
+#   `bold-names-nothing` in its book, so no clean fixture holds one.
+
+input:
+  library: [gen, gen-other]                        # fixtures/gen and fixtures/gen-other
+  projects: projects                               # constitution.yaml and files.yaml, from each project's root
+
+# The book check on each book these goldens read (as unit-files.expected.yaml pins them).
+books:
+  gen: []
+  gen-other:
+    - [T5, leaf-clash, config-follows-the-team-style]
+
+# =============================================================================================
+# checkEvidence (QD §2), per unit
+# =============================================================================================
+evidence:
+  # one: every chapter of gen declared; every text a content marker reads is given up front
+  - unit: {project: one, folder: ''}
+    # ttool has no glob marker, so it is still open; both manifests have their texts (QD §2 step 4)
+    answer:
+      status: decided
+      undeclared: []
+      unevidenced: []                              # ttool's evidence is pyproject.toml's text (MODEL 247, 368)
+      unmarked: []                                 # every path is marked by an applying glob marker (MODEL 242)
+
+  # nested: the root declares only jtool, whose one marker is an event
+  - unit: {project: nested, folder: ''}
+    # files: AGENTS.md, README.md, tools/test_lint.py
+    answer:
+      status: decided
+      undeclared:
+        - chapter: python                          # evidenced by test_*.py, undeclared here (MODEL 368)
+          evidence:
+            - {marker: gen/python-file.path, paths: [tools/test_lint.py]}
+            - {marker: gen/test-file.py, paths: [tools/test_lint.py]}
+      unevidenced: []                              # jtool marks no file: unknown, never unevidenced (MODEL 213)
+      unmarked: [README.md, tools/test_lint.py]    # python's markers do not apply in this unit (MODEL 242)
+  - unit: {project: nested, folder: apps/a}
+    # files: package.json (text), src/index.test.ts, src/index.ts; lib's are its own (MODEL 365)
+    answer:
+      status: decided
+      undeclared: []                               # package.json names no ttool
+      unevidenced: []
+      unmarked: []
+  - unit: {project: nested, folder: apps/a/lib}
+    answer:
+      status: decided
+      undeclared: []
+      unevidenced: []
+      unmarked: [README.md]
+  - unit: {project: nested, folder: apps/b}
+    # files: README.md, vendor/x.ts; `data` leaves vendor/ out (MODEL 369), so no .ts file is left
+    answer:
+      status: decided
+      undeclared: []
+      unevidenced: [typescript]                    # the one .ts file is data (MODEL 368, 369)
+      unmarked: [README.md]
+
+  # polyglot: two calls, the texts asked for, then the final answer (QD §1)
+  - unit: {project: polyglot, folder: ''}
+    # files: docs/guide.md, package.json, src/a.test.ts, src/a.ts; svc's are its own
+    answer:
+      status: texts-needed                         # ttool is open: its regex reads the manifest's text (MODEL 207, 247)
+      paths: [package.json]
+    then:
+      texts:
+        package.json: "{\"devDependencies\": {\"ttool\": \"1.0.0\"}}\n"
+      answer:
+        status: decided
+        undeclared:
+          - chapter: ttool                         # evidenced only through the manifest's text (MODEL 247, 368)
+            evidence:
+              - {marker: gen/dependency.ttool, paths: [package.json]}
+        unevidenced: []
+        unmarked: [docs/guide.md]
+  - unit: {project: polyglot, folder: svc}
+    # files: README.md, package.json; inner's are its own
+    answer:
+      status: texts-needed
+      paths: [package.json]                        # the manifest's wide place holds typescript's package.json (QD §2 step 4)
+    then:
+      texts:
+        package.json: "{\"devDependencies\": {\"ttool\": \"1.0.0\"}}\n"
+      answer:
+        status: decided
+        undeclared:
+          - chapter: typescript                    # its glob marker would mark package.json if declared (QD §2 step 2)
+            evidence:
+              - {marker: gen/manifest.ts, paths: [package.json]}
+        unevidenced: []                            # python has no file, but ttool's evidence covers it: ttool requires python (MODEL 367)
+        unmarked: [README.md, package.json]        # manifest.ts is typescript's, not declared here (MODEL 242)
+  - unit: {project: polyglot, folder: svc/inner}
+    # files: README.md, src/b.py, tests/test_b.py
+    answer:
+      status: texts-needed                         # typescript is open; its tree-sitter marker's host holds src/b.py (MODEL 207)
+      paths: [src/b.py]
+    then:
+      texts:
+        src/b.py: "total = 1\n"
+      answer:
+        status: decided
+        undeclared: []
+        unevidenced: [typescript]                  # declared, and no .ts file and no text marks it (MODEL 368)
+        unmarked: [README.md]
+
+  # shared: gen listed bare brings its chapter levels' markers, never a slice's
+  - unit: {project: shared, folder: ''}
+    # files: AGENTS.md, src/a.py (text)
+    answer:
+      status: decided
+      undeclared: []
+      unevidenced: []
+      unmarked: [AGENTS.md]                        # agent-file.path lies in core/_code, which is not listed (MODEL 364)
+
+# =============================================================================================
+# findConceptsMarking (QD §3), per unit and subject
+# =============================================================================================
+marking:
+  # --- paths: glob markers ----------------------------------------------------------------
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: src/mods/cart/index.ts, text: "export const total = 1;\n"}
+    answer:
+      status: marked
+      concepts:                                    # an instance glob marks the paths its folders hold (MODEL 209)
+        - {concept: gen/artefact, markers: [gen/module.folder, gen/production-code.ts]}   # a genus lists its kinds' markers (MODEL 206, 213)
+        - {concept: gen/module, markers: [gen/module.folder]}
+        - {concept: gen/production-code, markers: [gen/production-code.ts]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/production-code, level: must, rule: gen/lint-covers-production-code}
+        - {about: gen/module, level: must, rule: gen/module-never-imports-another-module}
+        - {about: gen/production-code, level: must, rule: gen/production-code-avoids-banned-names}
+        - {about: gen/production-code, level: must, rule: gen/production-code-takes-few-parameters}
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: src/a.test.ts}     # no content marker's host holds it: no text needed
+    answer:
+      status: marked
+      concepts:                                    # not production code: `!` with a reference, last match wins (MODEL 209, 216)
+        - {concept: gen/artefact, markers: [gen/test-file.ts]}
+        - {concept: gen/test-file, markers: [gen/test-file.ts]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}   # a genus's rule through a kind (MODEL 213)
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+    answer:
+      status: marked
+      concepts:                                    # by reference to ${constitution.presets} (MODEL 335)
+        - {concept: gen/artefact, markers: [gen/generated-file.presets]}
+        - {concept: gen/generated-file, markers: [gen/generated-file.presets]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+
+  # --- paths: content markers, the text asked for --------------------------------------------
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: src/a.ts}
+    answer: {status: text-needed}                  # the tree-sitter marker's host, production code, holds it (MODEL 207)
+    then:
+      text: "// @generated by jtool\nexport const a = 1;\n"
+      answer:
+        status: marked
+        concepts:                                  # adding a text only adds (MODEL 213)
+          - {concept: gen/artefact, markers: [gen/generated-file.ts-header, gen/production-code.ts]}
+          - {concept: gen/generated-file, markers: [gen/generated-file.ts-header]}
+          - {concept: gen/production-code, markers: [gen/production-code.ts]}
+        rules:
+          - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+          - {about: gen/production-code, level: must, rule: gen/lint-covers-production-code}
+          - {about: gen/production-code, level: must, rule: gen/production-code-avoids-banned-names}
+          - {about: gen/production-code, level: must, rule: gen/production-code-takes-few-parameters}
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: src/a.ts, text: "export const a = 1;\n"}
+    answer:
+      status: marked
+      concepts:                                    # the query matches no comment: the glob's concepts alone
+        - {concept: gen/artefact, markers: [gen/production-code.ts]}
+        - {concept: gen/production-code, markers: [gen/production-code.ts]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/production-code, level: must, rule: gen/lint-covers-production-code}
+        - {about: gen/production-code, level: must, rule: gen/production-code-avoids-banned-names}
+        - {about: gen/production-code, level: must, rule: gen/production-code-takes-few-parameters}
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: src/a.py}
+    # the host is a concept, not a language: python's production code is in its place (MODEL 207)
+    answer: {status: text-needed}
+    then:
+      text: "total = 1\n"
+      answer:
+        status: marked
+        concepts:
+          - {concept: gen/artefact, markers: [gen/production-code.py]}
+          - {concept: gen/production-code, markers: [gen/production-code.py]}
+          - {concept: gen/python-file, markers: [gen/python-file.path]}
+        rules:
+          - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+          - {about: gen/production-code, level: must, rule: gen/lint-covers-production-code}
+          - {about: gen/production-code, level: must, rule: gen/production-code-avoids-banned-names}
+          - {about: gen/production-code, level: must, rule: gen/production-code-takes-few-parameters}
+          - {about: gen/python-file, level: must, rule: gen/python-file-formatted}
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: pyproject.toml}
+    answer: {status: text-needed}                  # ttool's regex reads the manifest (MODEL 247)
+    then:
+      text: "[project]\nname = \"one\"\n"
+      answer:
+        status: marked
+        concepts:                                  # a manifest marked brings no rule of its part (MODEL 166)
+          - {concept: gen/artefact, markers: [gen/manifest.py]}
+          - {concept: gen/manifest, markers: [gen/manifest.py]}
+        rules:
+          - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+          - {about: gen/manifest, level: must, rule: gen/manifest-names-the-oldest-interpreter}
+  - unit: {project: one, folder: ''}
+    subject: {kind: path, path: pyproject.toml, text: "dependencies = [\"ttool>=1\"]\n"}
+    answer:
+      status: marked
+      concepts:                                    # the text holds a dependency (MODEL 213: "or holds one")
+        - {concept: gen/artefact, markers: [gen/dependency.ttool, gen/manifest.py]}
+        - {concept: gen/dependency, markers: [gen/dependency.ttool]}
+        - {concept: gen/manifest, markers: [gen/manifest.py]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/dependency, level: must, rule: gen/dependency-pinned-to-one-version}
+        - {about: gen/manifest, level: must, rule: gen/manifest-names-the-oldest-interpreter}
+  - unit: {project: polyglot, folder: ''}
+    subject: {kind: path, path: package.json}      # ttool is not declared: no content marker applies, no text needed
+    answer:
+      status: marked
+      concepts:
+        - {concept: gen/artefact, markers: [gen/manifest.ts]}
+        - {concept: gen/manifest, markers: [gen/manifest.ts]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/manifest, level: must, rule: gen/manifest-names-the-oldest-interpreter}
+
+  # --- data, `with`, slices, levels in force ------------------------------------------------
+  - unit: {project: nested, folder: apps/b}
+    subject: {kind: path, path: vendor/x.ts}       # no text, yet nothing is asked: `data` is decided first
+    answer: {status: left-out}                     # MODEL 369, 385
+  - unit: {project: nested, folder: apps/b}
+    subject: {kind: path, path: src/b.ts, text: "export const b = 1;\n"}
+    answer:
+      status: marked
+      concepts:
+        - {concept: gen/artefact, markers: [gen/production-code.ts]}
+        - {concept: gen/production-code, markers: [gen/production-code.ts]}
+      rules:                                       # banned-names is turned off here (MODEL 370, 385)
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/production-code, level: must, rule: gen/lint-covers-production-code}
+        - {about: gen/production-code, level: must, rule: gen/production-code-takes-few-parameters}
+  - unit: {project: polyglot, folder: svc}
+    subject: {kind: path, path: pyproject.toml, text: "[project]\nname = \"svc\"\n"}
+    answer:
+      status: marked
+      concepts:
+        - {concept: gen/artefact, markers: [gen/manifest.py]}
+        - {concept: gen/manifest, markers: [gen/manifest.py]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/manifest, level: should, rule: gen/manifest-names-the-oldest-interpreter}   # lowered by the override (MODEL 370)
+  - unit: {project: polyglot, folder: svc}
+    subject: {kind: path, path: node_modules/ttool/index.js}
+    answer:                                        # the marker's `with` chapter, typescript, is not declared (MODEL 233)
+      status: marked
+      concepts: []
+      rules: []
+  - unit: {project: polyglot, folder: svc/inner}
+    subject: {kind: path, path: node_modules/ttool/index.js}
+    answer:                                        # python and typescript both declared: the `with` marker applies
+      status: marked
+      concepts:
+        - {concept: gen/artefact, markers: [gen/dependency.vendored-node]}
+        - {concept: gen/dependency, markers: [gen/dependency.vendored-node]}
+      rules:
+        - {about: gen/artefact, level: should, rule: gen/artefact-has-one-owner}
+        - {about: gen/dependency, level: must, rule: gen/dependency-pinned-to-one-version}
+  - unit: {project: polyglot, folder: ''}
+    subject: {kind: path, path: tests/test_a.py}   # python is not declared: none of its markers applies
+    answer:
+      status: marked
+      concepts: []
+      rules: []
+  - unit: {project: shared, folder: ''}
+    subject: {kind: path, path: src/a.py}          # the tree-sitter marker lies in an unlisted slice: no text needed
+    answer:
+      status: marked
+      concepts:                                    # a bare-listed book's chapter-level marker (MODEL 364)
+        - {concept: gen/python-file, markers: [gen/python-file.path]}
+      rules: []                                    # a bare book brings no rule (MODEL 364)
+  - unit: {project: shared, folder: ''}
+    subject: {kind: path, path: AGENTS.md}         # agent-file.path lies in core/_code, not listed (MODEL 364, 376)
+    answer:
+      status: marked
+      concepts: []
+      rules: []
+
+  # --- events --------------------------------------------------------------------------------
+  - unit: {project: one, folder: ''}
+    subject: {kind: event, chapter: jtool, name: Stop}
+    answer:
+      status: marked
+      concepts:                                    # by the tool's name, in its own chapter (MODEL 212)
+        - {concept: gen/hand-back, markers: [gen/hand-back.jtool]}
+      rules:
+        - {about: gen/hand-back, level: must, rule: gen/hand-back-follows-the-checks}
+  - unit: {project: one, folder: ''}
+    subject: {kind: event, chapter: ttool, name: Stop}
+    answer:
+      status: marked
+      concepts:                                    # the same name in another tool's chapter stays apart (MODEL 212)
+        - {concept: gen/hand-back, markers: [gen/hand-back.ttool]}
+      rules:
+        - {about: gen/hand-back, level: must, rule: gen/hand-back-follows-the-checks}
+  - unit: {project: one, folder: ''}
+    subject: {kind: event, chapter: jtool, name: PreToolUse}
+    answer:
+      status: marked
+      concepts: []
+      rules: []
+  - unit: {project: polyglot, folder: ''}
+    subject: {kind: event, chapter: ttool, name: Stop}   # ttool is not declared in this unit
+    answer:
+      status: marked
+      concepts: []
+      rules: []
+
+# =============================================================================================
+# readStatement (QD §4), per rule, unit or none, and path or none
+# =============================================================================================
+statements:
+  - rule: gen/production-code-takes-few-parameters
+    unit: null                                     # no unit: the default, under the rule's conditions (MODEL 138, 176)
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No function of '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' takes more than '}
+        - {kind: parameter, parameter: max-parameters, inForce: [3]}
+        - {kind: text, text: ' parameters.'}
+      exempt: null
+  - rule: gen/production-code-takes-few-parameters
+    unit: {project: one, folder: '', path: null}
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No function of '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' takes more than '}
+        - {kind: parameter, parameter: max-parameters, inForce: [2]}   # typescript's `in: []`, the strictest of 3 and 2 (MODEL 137, 140)
+        - {kind: text, text: ' parameters.'}
+      exempt: null
+  - rule: gen/production-code-takes-few-parameters
+    unit: {project: nested, folder: '', path: null}
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No function of '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' takes more than '}
+        - {kind: parameter, parameter: max-parameters, inForce: [3]}   # typescript not declared here: its setter is filtered (MODEL 137)
+        - {kind: text, text: ' parameters.'}
+      exempt: null
+  - rule: gen/production-code-avoids-banned-names
+    unit: null
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No name in '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' is a word of '}
+        - {kind: parameter, parameter: banned-words, inForce: [[bar, foo]]}
+        - {kind: text, text: .}
+      exempt: null
+  - rule: gen/production-code-avoids-banned-names
+    unit: {project: one, folder: '', path: src/a.py}
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No name in '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' is a word of '}
+        - {kind: parameter, parameter: banned-words, inForce: [[bar, baz, foo]]}   # python-file's place holds the file; superset combines (MODEL 138, 140)
+        - {kind: text, text: .}
+      exempt: null
+  - rule: gen/production-code-avoids-banned-names
+    unit: {project: one, folder: '', path: null}
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No name in '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' is a word of '}
+        - {kind: parameter, parameter: banned-words, inForce: [[bar, foo]]}   # no file: python-file's chapter is not in core's conditions (MODEL 138)
+        - {kind: text, text: .}
+      exempt: null
+  - rule: gen/production-code-avoids-banned-names
+    unit: {project: one, folder: '', path: src/a.ts}
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No name in '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' is a word of '}
+        - {kind: parameter, parameter: banned-words, inForce: [[bar, foo]]}   # a file outside the value's place (MODEL 138)
+        - {kind: text, text: .}
+      exempt: null
+  - rule: gen/production-code-avoids-banned-names
+    unit: {project: polyglot, folder: '', path: src/a.py}
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No name in '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' is a word of '}
+        - {kind: parameter, parameter: banned-words, inForce: [[bar, foo]]}   # python is not declared: no place, no setter (MODEL 137, 138)
+        - {kind: text, text: .}
+      exempt: null
+  - rule: gen/module-never-imports-another-module
+    unit: null
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'No '}
+        - {kind: term, written: module, concepts: [gen/module]}
+        - {kind: text, text: ' under '}
+        - kind: code                               # a code span keeps its parameter (MODEL 115)
+          parts:
+            - {kind: parameter, parameter: module-folder, inForce: [mods]}
+            - {kind: text, text: /}
+        - {kind: text, text: ' imports from another '}
+        - {kind: term, written: module, concepts: [gen/module]}
+        - {kind: text, text: .}
+      exempt: null
+  - rule: gen/lint-covers-production-code
+    unit: null
+    answer:
+      status: read
+      demand:                                      # each bold term to its concept (MODEL 113, 114)
+        - {kind: text, text: 'The linter checks all '}
+        - {kind: term, written: production code, concepts: [gen/production-code]}
+        - {kind: text, text: ' and never a '}
+        - {kind: term, written: generated file, concepts: [gen/generated-file]}
+        - {kind: text, text: ', and holds each '}
+        - {kind: term, written: test file, concepts: [gen/test-file]}
+        - {kind: text, text: ' to relaxed limits.'}
+      exempt: null
+  - rule: gen/artefact-has-one-owner
+    unit: null
+    answer:
+      status: read
+      demand:
+        - {kind: text, text: 'Every '}
+        - {kind: term, written: artefact, concepts: [gen/artefact]}
+        - {kind: text, text: ' has one owner, written {team} in the owners'' list. '}   # other braces stay text (MODEL 115)
+      exempt:                                      # split at `Exempt:` (MODEL 165, 259)
+        - {kind: term, written: generated files, concepts: [gen/generated-file]}         # the English plural (MODEL 427)
+        - {kind: text, text: ', which a program writes.'}
+  - rule: gen/python-file-formatted
+    unit: null
+    answer:
+      status: read
+      demand:                                      # a slice's rule names its chapter level's concept (MODEL 379)
+        - {kind: text, text: 'Every '}
+        - {kind: term, written: python file, concepts: [gen/python-file]}
+        - {kind: text, text: ' is formatted by the project''s formatter.'}
+      exempt: null
+  - rule: gen-other/config-follows-the-team-style
+    unit: null
+    answer:
+      status: read
+      demand:                                      # another book of the library, its ids its own (MODEL 51, 53)
+        - {kind: text, text: 'Every '}
+        - {kind: term, written: config, concepts: [gen-other/config]}
+        - {kind: text, text: ' follows the style the other team chose.'}
+      exempt: null
+  - rule: gen/no-such-rule
+    unit: null
+    answer: {status: unknown}                      # the book has no such rule (QD §4 step 1)
+  - rule: elsewhere/production-code-takes-few-parameters
+    unit: null
+    answer: {status: unknown}                      # no book of the library has that id (MODEL 51)

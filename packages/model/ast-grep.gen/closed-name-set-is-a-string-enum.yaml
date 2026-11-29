@@ -1,0 +1,15 @@
+# typescript
+id: closed-name-set-is-a-string-enum@typescript
+language: Tsx
+severity: error
+message: >-
+  A closed set of named values is a string enum, not a union of string literals or a type taken
+  from an as-const array
+files:
+  - '**/*.ts'
+  - '**/*.tsx'
+ignores:
+  - '**/infrastructure/**'
+  - '**/dtos/**'
+rule:
+  matches: closed-name-set-is-a-string-enum@typescript

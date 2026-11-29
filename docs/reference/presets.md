@@ -25,7 +25,7 @@ Beside its settings, a preset ships three kinds of file, each run by the tool al
 
 - a **plugin** in the tool's own format, such as an ast-grep rule, in `presets/<tool>/plugins/<language>/` and named after the rule it holds, as `ast-grep/plugins/typescript/case-holds-no-logic.yaml`;
 - a **shell script** a command of the tool's file runs, since shell code a file holds is a plain command and what needs more moves into a script. It sits in `presets/<reader>/plugins/shell/` of the tool whose work it does, named after the rule it holds, as `lefthook/plugins/shell/commit-body-left-empty.sh`, or `osv-scanner/plugins/shell/built-image-scanned-at-its-base-stage.sh`, which the runners' tasks run. One that serves any tool and holds no rule sits in `presets/plugins/<language>/`, as `plugins/shell/run-on-files.sh`, which hands a command the unit's files that match the patterns it is given;
-- a **program** too large for a script, built from a package of its own that imports nothing of the Constitution and shipped in the release's `tools/`, as `${constitution.path}/tools/mutation-check/dist/main.js`, the mutation gate Stryker's preset runs.
+- a **program** too large for a script, built from a package of its own that imports nothing of the Constitution and shipped in the release's `tools/`, where an entry names it under `${constitution.path}/tools/`.
 
 `plugins` is a reserved word, so no block's id turns `presets/plugins/` into a reader's folder.
 
@@ -85,7 +85,7 @@ task-runner:
           - bun run fix
 ```
 
-A list marked `!words` is written as one text, its items spaced, so the entries that join it, or insert at its slots, compose a command: Bun's `check` places the slots `checks`, `tests` and `mutations`, and the tools' pairings insert `'check:*'`, `test` and `mutate:branch`, each only where the unit has the scripts it names.
+A list marked `!words` is written as one text, its items spaced, so the entries that join it, or insert at its slots, compose a command: Bun's `check` places the slots `checks`, `tests` and `mutations`, and the tools' pairings insert `'check:*'`, `test` and `mutate`, each only where the unit has the scripts it names.
 
 A tool's block gives its scripts or tasks through its pairing with the runner, `presets/js-runtime/bun/@foundation/with/biome.yaml`, so the runner decides how a tool runs. A tool's block requires the runner it needs, `task-runner` or `js-runtime`, so a unit with the tool and no runner fails the requirement; a unit whose runners pair with none of a tool's preset files is reported as `tool-without-runner`. A tool that requires its runner gives its own entry point in its own preset file, as Bun's test runner gives `test` in `presets/bun-test/@foundation.yaml`: a block that gives `${constitution.run}` and reaches another that gives it is no runner, its lists joining its runner's, so its own pairings configure it and run no tool.
 

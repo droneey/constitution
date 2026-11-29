@@ -127,5 +127,5 @@ const RunPlan = {
   of,
 } as const;
 
-export type { CommandRan, CommandToRun, RunAsked, RunStep, UnitRun };
+export type { CommandRan, CommandToRun, RunAsked, UnitRun };
 export { EntryPoint, RunPlan };

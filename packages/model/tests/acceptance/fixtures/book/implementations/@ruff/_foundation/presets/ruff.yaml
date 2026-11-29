@@ -1,0 +1,141 @@
+'*':                                             # T4: every entry is keyed by a rule
+  - with: []
+    ruff.toml: {line-length: 100}
+r-base:
+  - with: []
+    ruff.toml: {a: '${parameter.max-lines}', a2: '${marker.function}'}   # T5: r-base's statement reads no max-lines; function is a kind of its code
+  - with: []                                       # passes R0 copy-reads-record: copied verbatim, reading nothing
+    plain.toml: !copy copied/plain.toml
+r-l3:
+  - with: [payments]                     # an entry's own conditions: passes
+    ruff.toml: {g: '${parameter.max-lines}'}
+  - with: [payments]                             # a second entry of one rule, its own conditions: passes
+    ruff.toml: {g2: 1}
+  - with: []                                       # passes T5 leaf-clash: the next entry's conditions strictly
+    ruff.toml: {g5: 1}                           # include these, so its g5 holds
+  - with: [payments]
+    ruff.toml: {g5: 2, g6: 100}                  # T5 entry-literal-is-parameter: 100, max-lines in force (ruff's 120 has no effect)
+  - with: []                                       # passes R0 bad-value: one unit start begins a file key,
+    ${unit.top}/uv.toml: {exclude-newer: 7 days} # the outermost of the entry's units
+    ${unit.leaf}/pyproject.toml: {project: {requires-python: '>=3.14'}}   # each innermost of them
+    ${unit.top}/${constitution.presets}/ruff/top.toml: {t: top}   # a start before the generated presets' folder
+    knip.jsonc: {ignoreWorkspaces: ['${unit.members}']}   # a plain key reading ${unit.members}, a whole item
+    .yamlignore: ['/${unit.members}/**']         # a whole item with its surrounding text
+  - with: []                                       # passes too: one file at two positions in one entry, two keys
+    ${unit.top}/.gitignore: [/.cache]
+    .gitignore: [.DS_Store]
+r-must-p:
+  - with: []                                       # passes T5 entry-literal-is-parameter: it reads what it names
+    ruff.toml: {m: '${parameter.max-lines}', m2: 99}
+r-l1:                                            # the closed vocabulary of a preset file
+  - with: []
+    pyproject.toml ? ${file.isTop}:              # R0 bad-value: a key takes no `?` guard; write ${unit.top}/pyproject.toml
+      tool: {x: !words [a, b]}                   # R0 bad-value: `!words` is no tag
+    lint.toml !jsonc: {a: '${workspace.members}', b: ['${unit.members}'], c: '${configDir}/x'}   # R0 bad-value:
+                                                 # an unknown key suffix, an unknown value; ${unit.members} as a whole
+                                                 # list item and the tool's own text pass
+    seed.toml: {a: !copy copied/plain.toml}      # R0 bad-value: a `!copy` is a file key's whole value
+    extra.toml: !copy copied/reads.toml          # R0 copy-reads-record: the copied file reads a parameter
+    ${constitution.presets}/biome/lint.json: {x: !default 1}   # B preset-file-misplaced: biome's folder from
+                                                 # ruff's presets; R0 bad-value: `!default` under the presets
+    ${constitution.presets}/ruff/lint.json: {x: 1, y: !sorted [b, a]}   # R0 bad-value: `!sorted` is no tag
+  - with: []                                       # misplaced unit starts and `?`, each R0 bad-value:
+    cfg?.toml: {a: 1}                            # a `?` in a file key
+    guarded.toml:                                # a `?` guard on a setting key
+      tool ? ${workspace.isRoot}: {y: 1}
+    sub/${unit.top}/a.toml: {a: 1}               # a start not at the file key's beginning
+    ${unit.top}/${unit.leaf}/b.toml: {a: 1}      # two starts
+    ${unit.leaf}: [a]                            # a start with no path after it
+    ${constitution.run}: [check]                 # gone: the Constitution runs no unit's check
+    units.toml:
+      p: '${unit.parent}'                        # no unit value: a marker's place
+      h: ['${unit.innermost}']                   # not top, leaf or members
+      d: '${unit.top}/x'                         # a start in a value
+      m: '${unit.members}'                       # ${unit.members} not a list item
+      '${unit.members}': 1                       # nor a key
+      t: ['${unit.members}/${unit.members}']     # nor twice in one item
+      f: '${file.isTop}'                         # an unknown fact outside a guard
+      w: '${workspace.isRoot}'
+r-arch:
+  - with: []
+    ruff.toml: {h: 1}                            # B: an _architecture rule's entry in _foundation
+r-js:
+  - with: []
+    ruff.toml: {b: 1, b2: '${marker.project-file}'}   # T5: r-js names no project file
+ghost-rule:
+  - !whole                                       # R0: a tag never marks an entry; `whole: true` does
+    with: [ghost-seam, _foundation, 3]   # A2: a `with` of no chapter, and one of a slice; R0: of no text
+    ruff.toml: {c: 1}
+r-case:
+  - python:                                      # R0: a chapter is a condition, written in `with`; and R0
+      ruff.toml: {d: 1}                          # format-unknown: a map under a name with no extension
+    whole: 'yes'                                 # R0: whole is true or false
+  - with: []                                     # R0 format-unknown, twice: a map under a name
+    .swcrc: {jsc: {x: 1}}                        # with none of the program's extensions and no format tag
+    phpcs.xml: {rule: x}
+r-file: {python: {ruff.toml: {z: 1}}}            # R0: a rule's value is a flat list of entries
+r-hw:
+  - with: []
+    whole: true                                  # holds its rule wholly (the metric reads it)
+    ruff.toml: {e: 1, p: '${marker.project-file}'}   # T5: r-hw names no project file
+  - with: []                                       # T5 leaf-clash: e again, under the same conditions
+    ruff.toml: {e: 2}
+  - with: []                                       # T5 leaf-clash: starts set aside, f at the top and f
+    ${unit.top}/ruff.toml: {f: 1}                # in every unit name one file in a project of one unit
+  - with: []
+    ruff.toml: {f: 2}
+  - with: []                                     # passes R0 format-unknown: a list under a name
+    .gitignore: [a]                              # with no extension is lines; a map there carries its format
+    .swcrc: !json {jsc: {y: 1}}
+r-house:
+  - with: []
+    # the one translation of shed's place: passes T5 join-empty; `$1` reads no instance, shed has none
+    ruff.toml: {src: !regex '${marker.shed}', not1: '^$1'}   # T5 backreference-without-instance
+  - with: []                                       # T5: r-house names no plot and no hut
+    ruff.toml:
+      plot: !regex '${marker.plot}'              # plot's place by reference: the barn's hay but its wet, and the hut
+      pl: ['${marker.plot}']                     # passes T5 join-unwritable: one joined marker holds `!`, written first
+      h: ['${marker.hut}']                       # passes too: hut's instance glob is written `**/shared/**`
+      both: !regex ['${marker.shed}', '${marker.hut}']   # the paths both mark, the groups hut's: passes
+      own-h: !regex '${marker.hut}/${marker.shed}'  # the sheds right in a hut: passes T5 part-in-instance-untested
+  - with: []
+    ruff.toml: {src: !regex '${marker.shed}', not2: '^$2'}   # T5 backreference-without-instance: `$2`, shed has none
+  - with: []                                       # T5 backreference-without-instance, twice: the form over shed, and
+    ruff.toml:                                   # no place that gives `$2` to write in
+      dep-h: {path: !regex '${marker.shed}', pathNot: !regex {of: '${marker.shed}', instance: '$2'}}
+  - with: []                                       # T5 entry-literal-is-place: shed's place written as a literal
+    ruff.toml: {inc: ['**/shared']}
+r-bold:
+  - with: []
+    ruff.toml:
+      none: !regex '${marker.component}'         # T5 join-empty: no glob marker marks it here
+      bad: !regex shed                           # R0 wrong-type: a place is `${marker.<concept>}`
+      e: ['${marker.error}']                     # T5 join-unwritable: two of error's markers hold `!`, error.self
+                                                 # has no flat form (error.module's instance glob is writable)
+      dep-b: {path: !regex '${marker.error}', pathNot: '^$1'}   # T5 backreference-without-instance: error marks
+                                                 # *.mod outside any mods/ folder; T5: r-bold names no error
+r-yard:
+  - with: []
+    ruff.toml:
+      a: ['${marker.plot}']                      # passes: plot's one marker holds `!` and comes first
+      l: ['${marker.loft}']                      # passes T5 join-empty: loft's one glob guesses
+      n: ['!${marker.plot}']                     # T5 join-unwritable: a negated join that holds `!`
+      y: ['${marker.yard}']                      # T5 join-unwritable: two of yard's markers hold `!`
+      '${marker.barn}': x                        # T5 join-unwritable: keys over a join that holds `!`
+      dep: {path: !regex '${marker.hut}', pathNot: '^$1'}   # every hut path has its instance: passes
+      near: {path: !regex '${marker.hut}', pathNot: '^$2'}  # its nearest, one glob: passes T5 join-unwritable's instance clause
+      same: {path: !regex '${marker.hut}', pathNot: !regex {of: '${marker.hut}', instance: '$2'}}   # the same nearest hut: passes
+      own: !regex '${marker.hut}/${marker.barn}'  # T5 part-in-instance-untested: no fixture is a barn in a hut
+      lit: ['**/*.zz']                           # passes T5 entry-literal-is-place: no place r-yard names
+r-camp:
+  - with: []
+    ruff.toml:                                   # T5 join-unwritable, instance clause: tent joins `**/tents/*/` and
+      dep-c: {path: !regex '${marker.tent}', pathNot: '^$1'}   # the unled `camp/**/`, so no lead gives its ends
+base/r-spin:                                     # entries keyed by a required book's rule: pass
+  - with: []                                     # A2 entry-outside-scope and T5 preset-reads-foreign-parameter
+    ruff.toml: {teeth: '${parameter.base/max-teeth}'}
+  - with: [payments]
+    ruff.toml: {teeth2: 1}
+base/r-arch-b:                                   # A2 entry-outside-scope: a rule of base's _architecture, a slice
+  - with: []                                     # this book does not require
+    ruff.toml: {mesh: 1}

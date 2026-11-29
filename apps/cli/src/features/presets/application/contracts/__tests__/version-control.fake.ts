@@ -1,0 +1,30 @@
+import { ProjectPath } from '../../../domain/shared/value-objects';
+import type { VersionControl } from '../version-control.port';
+import type { MemoryProject } from './memory-project.fixtures';
+
+const listPaths = (paths: Iterable<string>): readonly ProjectPath[] =>
+  [
+    ...paths,
+  ].flatMap((path) => {
+    const read = ProjectPath.read(path);
+
+    return read === undefined
+      ? []
+      : [
+          read,
+        ];
+  });
+
+/** A git over a memory project: it lists every file it does not ignore, and none outside a repository. */
+const createVersionControlFake = (memory: MemoryProject): VersionControl => ({
+  listFiles: (_project) =>
+    memory.isRepository
+      ? listPaths([
+          ...memory.files.keys(),
+          ...memory.tracked,
+        ]).filter((path) => !memory.ignored.has(path))
+      : undefined,
+  listIgnored: (_project, paths) => paths.filter((path) => memory.ignored.has(path)),
+});
+
+export { createVersionControlFake };

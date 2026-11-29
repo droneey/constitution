@@ -1,0 +1,12 @@
+concepts:
+- id: trace-middleware
+  preferred: trace middleware
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: The **trace middleware** is the code every work item passes from its start to its outcome,
+    such as a request's middleware or a consumer's wrapper, which binds the work item's trace id, opens
+    its span and ends it with its outcome.
+fact-types: []
+parameters: []

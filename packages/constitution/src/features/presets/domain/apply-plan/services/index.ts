@@ -1,13 +1,4 @@
-export type {
-  ComputeFileInput,
-  FileAsked,
-  FileBegun,
-  FilePending,
-  FileSettled,
-  SettleFileInput,
-  UnitComputedInput,
-  UnitFilesInput,
-} from './compute-files';
+export type { FileAsked } from './compute-files';
 export {
   beginFile,
   FileStepKind,

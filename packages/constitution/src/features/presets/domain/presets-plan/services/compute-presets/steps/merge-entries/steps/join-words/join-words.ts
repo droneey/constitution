@@ -69,5 +69,4 @@ const joinWords = (input: JoinWordsInput): Setting =>
       : merged;
   }, input.merged);
 
-export type { JoinWordsInput };
 export { joinWords };

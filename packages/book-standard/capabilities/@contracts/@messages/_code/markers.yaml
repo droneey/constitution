@@ -1,0 +1,22 @@
+- id: message-broker.holds
+  concept: message-broker
+  host: program-file
+  regex: (?i:\b(?:kafka|amqp|rabbitmq|sqs|pubsub|nats|servicebus|kinesis)\w*)
+  pos: ['import { Kafka } from ''kafkajs''
+
+      ', 'client = SQSClient(region)
+
+      ']
+  neg: ['import express from ''express''
+
+      ']
+- id: ordering-key.holds
+  concept: ordering-key
+  host: program-file
+  regex: (?i:\b(?:ordering|partition)[-_ ]?key\b|\bMessageGroupId\b)
+  pos: ['orderingKey: message.orderId,
+
+      ']
+  neg: ['id: messageId,
+
+      ']

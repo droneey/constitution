@@ -73,15 +73,4 @@ interface GateRepository {
   readonly writeParts: (input: WritePartsInput) => readonly AbsolutePath[];
 }
 
-export type {
-  AddGateEntryInput,
-  AddRulesReadInput,
-  DebtsInput,
-  GateRepository,
-  KeepShellTreeInput,
-  PartInput,
-  RulesPart,
-  ShellTreeInput,
-  SweepStaleSessionsInput,
-  WritePartsInput,
-};
+export type { GateRepository, RulesPart };

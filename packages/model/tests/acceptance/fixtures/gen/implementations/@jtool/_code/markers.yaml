@@ -1,0 +1,4 @@
+# jtool's one marker is an event: no glob and no content marker (MODEL 212)
+- id: hand-back.jtool
+  concept: hand-back
+  event: Stop

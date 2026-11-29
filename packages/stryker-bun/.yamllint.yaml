@@ -1,0 +1,42 @@
+# yamllint
+rules:
+  comments:
+    level: error
+    min-spaces-from-content: 1
+  comments-indentation:
+    level: error
+  indentation:
+    spaces: 2
+    indent-sequences: true
+  line-length:
+    max: 100
+    allow-non-breakable-inline-mappings: true
+  key-duplicates: enable
+  anchors:
+    forbid-unused-anchors: true
+  braces:
+    forbid: non-empty
+  brackets:
+    forbid: non-empty
+  truthy:
+    level: error
+    allowed-values:
+      - 'true'
+      - 'false'
+    check-keys: false
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true
+  document-start: disable
+  document-end: disable
+  empty-lines:
+    max: 1
+ignore-from-file:
+  # ast-grep
+  - .yamlignore
+
+  # git
+  - .gitignore
+
+# yamllint
+extends: default

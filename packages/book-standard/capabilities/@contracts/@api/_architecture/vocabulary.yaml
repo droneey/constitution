@@ -1,0 +1,10 @@
+concepts:
+- id: server-framework
+  preferred: server framework
+  admitted: []
+  kind-of: framework
+  part-of: []
+  with: []
+  definition: 'A **server framework** is a framework that serves an API: it receives the API''s requests and calls the program''s code to answer them.'
+fact-types: []
+parameters: []

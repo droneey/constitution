@@ -54,5 +54,4 @@ const planRun = (input: PlanRunInput): ProjectRead<RunPlan> =>
     }),
   );
 
-export type { PlanRunInput };
 export { planRun };

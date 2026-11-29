@@ -4,7 +4,7 @@ import type { FindingOf } from '#/kernel/types';
 
 import { rule } from '../../../../../../__tests__/constitution.fixtures';
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { BudgetDetails } from '../budget';
 import { BudgetCode, budgetCheck } from '../budget';
 

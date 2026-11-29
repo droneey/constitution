@@ -1,0 +1,3 @@
+agent-file-points-to-the-rules-and-the-product:
+- ${unit.top}/CLAUDE.md: !default |
+    @AGENTS.md

@@ -1,0 +1,10 @@
+concepts:
+- id: personal-data
+  preferred: personal data
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: '**Personal data** is information about a person who can be identified by it, alone or with other data.'
+fact-types: []
+parameters: []

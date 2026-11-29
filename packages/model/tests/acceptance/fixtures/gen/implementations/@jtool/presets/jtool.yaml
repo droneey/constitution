@@ -1,0 +1,11 @@
+# jtool's base, `'*'` at the chapter level: wiring, an incidental option, the vendor's own selector
+'*':
+  - with: []
+    jtool.json:
+      extends: ['./${constitution.presets}/jtool/jtool.json']
+    ${constitution.presets}/jtool/jtool.json:
+      rules: {recommended: true, banned-names: [todo]}
+    ${constitution.presets}/jtool/plugin.js: !copy copied/plugin.js
+  - with: [typescript]
+    ${constitution.presets}/jtool/jtool.json:
+      languages: {typescript: {quotes: single}}

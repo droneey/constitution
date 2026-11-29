@@ -45,12 +45,6 @@ license.override = ["MIT"]
 reason = "deps.dev reports a non-standard licence for vulture; its LICENSE.txt is MIT"
 
 [[PackageOverrides]]
-name = "droneey-mutation-check-python"
-ecosystem = "PyPI"
-license.ignore = true
-reason = "this repository's own gate for mutmut, a member of its uv workspace that only checks code and never ships in a program"
-
-[[PackageOverrides]]
 name = "@droneey/constitution"
 ecosystem = "npm"
 license.ignore = true
@@ -87,7 +81,7 @@ license.ignore = true
 reason = "this repository's own documentation site, a member of its Bun workspace, under the repository's LICENSE.md"
 
 [[PackageOverrides]]
-name = "@droneey/mutation-check-typescript"
+name = "@droneey/stryker-bun"
 ecosystem = "npm"
 license.ignore = true
-reason = "this repository's own gate for Stryker, a member of its Bun workspace that only checks code and never ships in a program"
+reason = "this repository's own Stryker plugins, a member of its Bun workspace that only checks code and never ships in a program"

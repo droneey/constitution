@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
 import { AbsolutePath } from '../../value-objects';
-import type { ProjectFolder } from '../project-place.entity';
 import { ProjectPlace } from '../project-place.entity';
 
 interface FolderFixture {
@@ -10,7 +9,7 @@ interface FolderFixture {
   readonly repository?: boolean;
 }
 
-const foldersOf = (fixtures: readonly FolderFixture[]): readonly ProjectFolder[] =>
+const foldersOf = (fixtures: readonly FolderFixture[]): Parameters<typeof ProjectPlace.find>[0] =>
   fixtures.map((fixture) => ({
     folderPath: AbsolutePath.create(fixture.path),
     holdsConfig: fixture.config ?? false,

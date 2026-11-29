@@ -59,5 +59,4 @@ const remarkSections =
             ?.body ?? []);
   };
 
-export type { SectionsOptions };
 export { remarkSections };

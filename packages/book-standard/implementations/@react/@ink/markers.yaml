@@ -1,0 +1,6 @@
+- id: dependency.ink.ink
+  concept: dependency
+  host: manifest
+  regex: '"ink"\s*:'
+  pos: ['{"dependencies": {"ink": "1.0.0"}}']
+  neg: ['{"dependencies": {"ink-extra": "1.0.0"}}']

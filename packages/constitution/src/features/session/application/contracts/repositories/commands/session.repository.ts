@@ -61,13 +61,4 @@ interface SessionRepository {
   readonly state: (session: SessionId) => SessionState | undefined;
 }
 
-export type {
-  AddOwnChangesInput,
-  AddRemindedInput,
-  AddReviewDebtInput,
-  RecordFingerprintInput,
-  RecordUnjudgedInput,
-  SaveStateInput,
-  SessionRepository,
-  SettleReviewDebtInput,
-};
+export type { SaveStateInput, SessionRepository };

@@ -1,0 +1,38 @@
+concepts:
+- id: nest-controller
+  preferred: controller
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: A **controller** is a class that Nest's `@Controller()` decorator marks.
+- id: nest-filter
+  preferred: exception filter
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: An **exception filter** is a class that Nest calls to answer an exception an operation's handler raised.
+- id: nest-guard
+  preferred: guard
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: A **guard** is a class that Nest calls before an operation's handler to decide whether the handler runs.
+- id: nest-interceptor
+  preferred: interceptor
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: An **interceptor** is a class that Nest calls around an operation's handler, before and after it runs.
+- id: nest-pipe
+  preferred: pipe
+  admitted: []
+  kind-of: class
+  part-of: []
+  with: []
+  definition: A **pipe** is a class that Nest calls to transform or validate an operation's input before its handler runs.
+fact-types: []
+parameters: []

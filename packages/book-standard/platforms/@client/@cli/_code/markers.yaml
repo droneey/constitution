@@ -1,0 +1,53 @@
+- id: cli-prompt.holds
+  concept: cli-prompt
+  host: program-file
+  regex: \b(prompt|prompts|inquirer|enquirer|clack)\.\w+\s*\(|\breadline\.createInterface\s*\(|\brl\.question\s*\(|\bclick\.(prompt|confirm)\s*\(
+  pos: ["if (!(await prompt.confirm(\"Delete them?\"))) {\n  return ExitCode.Failure;\n}\n", 'const rl = readline.createInterface({
+      input: stdin, output: stderr });
+
+      ', 'name = click.prompt("Store name")
+
+      ']
+  neg: ['throw new MissingAnswerError("--store");
+
+      ', 'const promptText = "Store name: ";
+
+      ']
+- id: flag.holds
+  concept: flag
+  host: program-file
+  regex: \.(option|requiredOption)\s*\(\s*[\"'`]-|\badd_argument\s*\(\s*[\"']-|\bparseArgs\s*\(
+  pos: ["new Command(\"export\")\n  .option(\"--status <status>\")\n", 'parser.add_argument("--dry-run", action="store_true")
+
+      ', 'const { values } = parseArgs({ args, options });
+
+      ']
+  neg: ['program.addCommand(createExportOrdersCommand(deps));
+
+      ', 'const options = new Map();
+
+      ']
+- id: interactive-stream.holds
+  concept: interactive-stream
+  host: program-file
+  regex: \.isTTY\b|\bisatty\s*\(|\[\s+-t\s+[0-2]\s+\]
+  pos: ['const canPrompt = stdin.isTTY === true;
+
+      ', "if sys.stdout.isatty():\n    print(banner)\n", "if [ -t 1 ]; then\n  tput bold\nfi\n"]
+  neg: ['stdout.write(csv);
+
+      ', 'const tty = "/dev/tty";
+
+      ']
+- id: map-of-exit-codes.holds
+  concept: map-of-exit-codes
+  host: program-file
+  regex: \benum\s+ExitCode\b|\bclass\s+ExitCode\b|\bExitCode\.\w+
+  pos: ["export enum ExitCode {\n  Success = 0,\n  Usage = 2,\n}\n", 'return ExitCode.NothingMatched;
+
+      ', "class ExitCode(IntEnum):\n    SUCCESS = 0\n"]
+  neg: ['process.exitCode = 1;
+
+      ', 'process.exit(1);
+
+      ']

@@ -1,0 +1,36 @@
+concepts:
+- id: configuration-declaration
+  preferred: configuration declaration
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: 'The program''s **configuration declaration** is the artefact that names, in one place, each setting its host
+    hands it, every secret included: its type, how it is parsed, whether it is required or its default, whether it may change
+    while the program runs, and, where two sources reach the same runs, the one that wins.'
+- id: configuration-set
+  preferred: configuration set
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A **configuration set** is information, wherever it is held, made of the settings its host hands the program
+    at one time, its configuration as one whole.
+- id: feature-flag
+  preferred: feature flag
+  admitted: []
+  kind-of: host-setting
+  part-of: []
+  with: []
+  definition: A **feature flag** is a setting its host hands the program that switches a behaviour on or off where the program
+    runs.
+- id: configuration-change
+  preferred: configuration change
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **configuration change** is an occurrence in which the program is handed a configuration set to replace the
+    one it runs with.
+fact-types: []
+parameters: []

@@ -1,0 +1,4 @@
+# A second book for the generation fixture. It does not require gen: it holds jtool and typescript
+# as chapters of its own, of the same ids, so a unit that plugs in both books merges their entries.
+id: gen-other
+requires: []

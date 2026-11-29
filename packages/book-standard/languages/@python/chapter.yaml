@@ -1,0 +1,6 @@
+requires: []
+sets:
+  effect-barred-imports: {value: [ctypes, curses, dbm, fcntl, fileinput, ftplib, getpass, glob, grp, http.client, imaplib, mmap, multiprocessing, os, platform, poplib, pty, pwd, random, resource, runpy, secrets, select, selectors, shelve, shutil, signal, smtplib, socket, socketserver, sqlite3, ssl, subprocess, syslog, tempfile, termios, time, tty, urllib.request, webbrowser, wsgiref, xmlrpc], in: [python-module]}
+  use-case-folder: {value: use_cases, in: [python-module]}
+  use-case-name: {value: use_case, in: [python-module]}
+  value-object-name: {value: value_object, in: [python-module]}

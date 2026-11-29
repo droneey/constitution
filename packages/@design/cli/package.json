@@ -23,7 +23,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "check": "bun run --sequential 'check:*' test mutate:branch",
+    "check": "bun run --sequential 'check:*' test mutate",
     "check:architecture": "depcruise src scripts --config .dependency-cruiser.jsonc",
     "check:duplicates": "jscpd",
     "check:format": "biome format && rumdl fmt --check . && tombi format --check",
@@ -34,10 +34,9 @@
     "fix:format": "biome format --write && rumdl fmt . && tombi format",
     "fix:lint": "biome check --write && rumdl check --fix .",
     "generate": "design-tokens generate style-dictionary.config.ts",
-    "mutate:all": "mutation-check all",
-    "mutate:branch": "mutation-check",
+    "mutate": "stryker run",
     "precheck": "bun run generate",
-    "premutate:all": "bun run generate",
+    "premutate": "bun run generate",
     "pretest": "bun run generate",
     "test": "bun run --parallel 'test:*'",
     "test:integration": "CI=1 bun --config=./bunfig.integration.toml test",
@@ -49,8 +48,9 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
     "@droneey/design-tokens": "workspace:*",
-    "@droneey/mutation-check-typescript": "workspace:*",
+    "@droneey/stryker-bun": "workspace:*",
     "@stryker-mutator/core": "10.1.1",
+    "@swc/core": "1.16.20",
     "@types/bun": "1.4.4",
     "@types/react": "19.3.0",
     "dependency-cruiser": "18.7.0",

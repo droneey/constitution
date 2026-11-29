@@ -233,5 +233,4 @@ const markBlocks = (input: MarkBlocksInput): BlockMarks | undefined => {
   };
 };
 
-export type { MarkBlocksInput };
 export { markBlocks };

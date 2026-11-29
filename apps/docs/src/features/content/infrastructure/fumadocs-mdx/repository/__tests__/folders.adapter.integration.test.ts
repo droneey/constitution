@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { blockFoldersOf, siteLayoutOf } from '../folders.adapter';
+import { siteLayoutOf } from '../folders.adapter';
 import { enterRepository } from './repository.fixtures';
 
 const BLOCKS = 'packages/constitution/blocks';
@@ -26,6 +26,8 @@ const blockFiles: Readonly<Record<string, string>> = {
   [`${BLOCKS}/implementations/react/react.md`]: '---\nid: react\n---\n',
 };
 
+const README = '## Documentation\n\n### Guides\n\n- [Upgrade](docs/guides/upgrade.md)';
+
 const repository = {
   leave: (): void => undefined,
 };
@@ -35,15 +37,18 @@ afterEach(() => {
   repository.leave = (): void => undefined;
 });
 
-describe('blockFoldersOf', () => {
+describe('siteLayoutOf', () => {
   it("should title every folder of blocks, name each axis folder without its mark, and list a block's own blocks after its axes", () => {
     // Arrange
     repository.leave = enterRepository({
-      files: blockFiles,
+      files: {
+        ...blockFiles,
+        'README.md': README,
+      },
     }).leave;
 
     // Act
-    const folders = blockFoldersOf();
+    const [, ...folders] = siteLayoutOf('/docs').folders;
 
     // Assert
     expect(folders).toStrictEqual([
@@ -184,15 +189,13 @@ describe('blockFoldersOf', () => {
       },
     ]);
   });
-});
 
-describe('siteLayoutOf', () => {
   it("should add the README's sidebar as the guide's folder, before the folders of blocks", () => {
     // Arrange
     repository.leave = enterRepository({
       files: {
         ...blockFiles,
-        'README.md': '## Documentation\n\n### Guides\n\n- [Upgrade](docs/guides/upgrade.md)',
+        'README.md': README,
       },
     }).leave;
 

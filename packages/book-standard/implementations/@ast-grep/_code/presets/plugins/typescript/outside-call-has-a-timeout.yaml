@@ -1,0 +1,36 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: outside-call-has-a-timeout@typescript
+language: Tsx
+severity: error
+message: 'Keep a timeout on every ky call: give it a number, or a signal that times out, never timeout: false alone'
+files:
+  - '**/*.ts'
+  - '**/*.tsx'
+rule:
+  kind: pair
+  all:
+    - has:
+        field: key
+        regex: ^["'`]?timeout["'`]?$
+    - has:
+        field: value
+        kind: 'false'
+    - inside:
+        kind: object
+        not:
+          has:
+            any:
+              - kind: pair
+                has:
+                  field: key
+                  regex: ^["'`]?signal["'`]?$
+              - kind: shorthand_property_identifier
+                regex: ^signal$
+    - inside:
+        stopBy: end
+        kind: program
+        has:
+          kind: import_statement
+          has:
+            field: source
+            regex: ^["']ky["']$

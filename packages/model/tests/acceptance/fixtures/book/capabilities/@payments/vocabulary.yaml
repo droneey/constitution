@@ -1,0 +1,17 @@
+concepts:
+- id: teapot
+  preferred: teapot
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **teapot** is code that brews.
+- id: kettle-pk
+  preferred: kettle
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **kettle** is code that boils.
+fact-types: []
+parameters: []

@@ -8,7 +8,7 @@ import type { Files } from '../../../../../../__tests__/constitution.fixtures';
 import { passportFile, rule, textOf } from '../../../../../../__tests__/constitution.fixtures';
 import { nestedFiles } from '../../../../../../__tests__/nested-files.fixtures';
 import { validFiles } from '../../../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../../../application/use-cases/queries/check/__tests__/check.fixtures';
+import { checkInputOf } from '../../__tests__/check-input.fixtures';
 import type { TermsDetails } from '../terms';
 import { TermsCode, termsCheck } from '../terms';
 

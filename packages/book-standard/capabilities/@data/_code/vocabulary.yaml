@@ -1,0 +1,84 @@
+concepts:
+- id: backup
+  preferred: backup
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **backup** is a runtime entity, a store's data saved so that a restore can bring the store back from it, whether at one time, such as a dump or a snapshot of a disk, or as it changes, such as an archive of the store's log.
+- id: multi-step-process
+  preferred: multi-step process
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **multi-step process** is an occurrence, a sequence of steps the business runs as one, that spans several programs or transactions.
+- id: record-version
+  preferred: record's version
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **record's version** is a value kept with a stored record that marks its changes, by which a write tells whether the record changed since it was read.
+- id: restore
+  preferred: restore
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **restore** is an occurrence in which a store's data is brought back from a backup.
+- id: store-schema
+  preferred: store's schema
+  admitted: []
+  kind-of: schema
+  part-of: []
+  with: []
+  definition: 'A **store''s schema** is the schema by which a store keeps the program''s data: its tables or collections, their fields, indexes and constraints.'
+- id: store-schema-file
+  preferred: store schema file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **store schema file** is a file of the program's code that declares one part of a store's schema, such as a table or a model an object–relational mapper reads; a schema migration is none, and so is the schema of any other shared format, such as an API's or a message's.
+- id: write-conflict
+  preferred: write conflict
+  admitted: []
+  kind-of: failure
+  part-of: []
+  with: []
+  definition: A **write conflict** is a failure of a write that what the store holds stands against, such as a version moved on since the data it decides on was read, or an identifier or a unique value already stored.
+fact-types:
+- id: process-compensates-step
+  roles:
+  - id: process
+    concept: multi-step-process
+  - id: step
+    concept: occurrence
+  reading: <process> compensates <step>
+  with: []
+- id: runtime-entity-has-quality
+  roles:
+  - id: entity
+    concept: runtime-entity
+  - id: quality
+    concept: quality
+  reading: <entity> is <quality>
+  with: []
+- id: store-backed-up-by-backup
+  roles:
+  - id: store
+    concept: store
+  - id: backup
+    concept: backup
+  reading: <store> is backed up by <backup>
+  with: []
+- id: store-holds-invariant
+  roles:
+  - id: store
+    concept: store
+  - id: invariant
+    concept: invariant
+  reading: <store> holds <invariant>
+  with: []
+parameters: []

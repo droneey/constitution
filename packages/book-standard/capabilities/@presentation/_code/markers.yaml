@@ -1,0 +1,12 @@
+- id: field.holds
+  concept: field
+  host: program-file
+  regex: '<(?:Text|Number|Date|Email|Password|Search|Phone|Money|Select)(?:Field|Input|Area)\b|\b(?:Text|Number|Date|Email|Password|Search|Phone|Money|Select)(?:Field|Input|Area)\s*\(|\b(?:Textarea|TextArea|Checkbox(?:Group)?|RadioGroup|Combobox|ComboBox|DatePicker|setFieldError)\b'
+  pos: ['TextField(label: "Email", name: "email", kind: Email)', '<TextInput autoComplete="email" />', '<Checkbox name="terms" />', 'form.setFieldError(problem.field, problem.message)']
+  neg: ['<Button type="submit">Pay</Button>', 'const textarea = 3;', 'const fields = schema.fields;', 'export interface SearchInput { query: string }']
+- id: motion.holds
+  concept: motion
+  host: program-file
+  regex: (?i:\banimat(?:e|es|ed|ion|ions|ing)\w*|\b(?:reduced?[-_]?motion|is_?motion_?reduced|(?:\w+\.)?motion\.\w+)|\brequest_?animation_?frame\b|\bstart_?view_?transition\b|\btransition\s*[:=])
+  pos: ['el.animate(frames, { duration: 150 });', 'return SlideIn({ transition: tokens.motion.enter.standard }, image);', 'const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;', 'animation: spin 1s linear infinite;']
+  neg: ['const animal = pets[0];', 'const total = 3;', 'import { orderTransitions } from "./order.transitions";']

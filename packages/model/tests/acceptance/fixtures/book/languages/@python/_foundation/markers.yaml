@@ -1,0 +1,77 @@
+# python marks its project file exactly: an imposed name it owns
+- id: pyproject.path
+  concept: project-file
+  glob: ['**/pyproject.toml']
+  pos: [pyproject.toml, svc/pyproject.toml]
+  neg: [pyproject.toml.bak]
+# a tree-sitter query in python's grammar: its fixtures pass
+- id: error.brew
+  concept: error
+  host: null
+  tree-sitter: {grammars: [python], query: '(call function: (identifier) @name (#eq? @name "brew"))'}
+  pos: ['brew()', 'x = brew(1)']
+  neg: ['steep()', 'brew = 1']
+  with: [python]                                 # P2 with-implied: its own chapter
+# V7: a query that does not load leaves its fixtures not run
+- id: error.broken
+  concept: error
+  host: null
+  tree-sitter: {grammars: [python], query: '(no_such_node)'}
+  pos: ['brew()']
+  neg: ['steep()']
+# R0 wrong-type: a query is `{grammars, query}`, never a bare text; its fixtures are not run
+- id: error.bare-query
+  concept: error
+  host: null
+  tree-sitter: (call)
+  pos: ['brew()']
+  neg: ['x = 1']
+# V7 grammar-missing: no grammar of that name is installed; its fixtures are not reported beside it
+- id: error.ghost-grammar
+  concept: error
+  host: null
+  tree-sitter: {grammars: [ghost], query: (call)}
+  pos: ['brew()']
+  neg: ['x = 1']
+# passes V6 marker-restated: one query in two grammars is two patterns
+- id: error.note-py
+  concept: error
+  host: null
+  tree-sitter: {grammars: [python], query: (comment)}
+  pos: ['# a note']
+  neg: ['x = 1']
+- id: error.note-sh
+  concept: error
+  host: null
+  tree-sitter: {grammars: [bash], query: (comment)}
+  pos: ['# a note']
+  neg: ['echo a']
+# P1: a `with` of no chapter, and one that names a slice
+- id: error.ghost
+  concept: error
+  # R0 bad-value: a glob reads only an atom, and vendor-folder is two folders
+  glob: ['**/*.ghost', '**/${parameter.vendor-folder}/*.ghost']
+  pos: [a.ghost]
+  neg: [a.txt]
+  with: [no-chapter, 3]
+- id: error.sliced
+  concept: error
+  glob: ['**/*.sliced']
+  pos: [a.sliced]
+  neg: [a.txt]
+  with: [_foundation]
+# passes V7: a marker's fixtures run with the values its own conditions give, python's pyx, not the
+# default txt; a reader of ext-word that binds in d-two
+- id: teapot-two.ext
+  concept: teapot-two
+  glob: ['**/*.${parameter.ext-word}']
+  pos: [shop/pot.pyx]
+  neg: [shop/pot.txt]
+# core's test.crate keeps its own value on python's files, so python,
+# which sets crate-folder in its modules, writes its own marker of test, reading the parameter (passes V6
+# value-marks-nothing on python; passes V6 marker-restated: one glob text, two values)
+- id: test.crate.python
+  concept: test
+  glob: ['**/${parameter.crate-folder}/**']
+  pos: [src/py_crates/a.py]
+  neg: [src/crates/a.py, src/py_crates.py]

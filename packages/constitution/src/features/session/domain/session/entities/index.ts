@@ -1,4 +1,3 @@
-export type { GoverningBlock } from './active-blocks.entity';
 export { ActiveBlocks } from './active-blocks.entity';
 export type { AgentInSession } from './session-agent.entity';
 export { SessionAgent } from './session-agent.entity';

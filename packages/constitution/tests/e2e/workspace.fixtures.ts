@@ -13,7 +13,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { z } from 'zod';
 
@@ -21,7 +20,6 @@ import type { UnitFixture } from './applied-unit.fixtures';
 import { constitutionOf } from './applied-unit.fixtures';
 import { cliPath } from './cli.fixtures';
 import { searchPathWith, toolEnvironment } from './package.fixtures';
-import { OWN_PACK } from './project.fixtures';
 
 interface Run {
   output: string;
@@ -410,6 +408,11 @@ const web: Files = {
     dependencies: [
       '@shop/orders',
     ],
+    fields: {
+      devDependencies: {
+        '@stryker-mutator/core': '1.0.0',
+      },
+    },
     name: '@shop/web',
   }),
   'apps/web/src/features/labels/presentation/__tests__/label.test.ts': `import { expect, it } from 'bun:test';
@@ -571,15 +574,6 @@ const typescriptTools: readonly string[] = [
   'git',
 ];
 
-const strykerPack = `stryker:
-  stryker-runs-the-bun-specs-runner:
-    typescript:
-      stryker.\${role.config-file}.json:
-        plugins: !replace
-          - ${fileURLToPath(import.meta.resolve('@droneey/mutation-check-typescript/runner'))}
-          - ${fileURLToPath(import.meta.resolve('@droneey/mutation-check-typescript/ignorers'))}
-`;
-
 const unitBlocks: Readonly<Record<string, UnitFixture>> = {
   '.': {
     domains: [
@@ -656,9 +650,6 @@ const unitBlocks: Readonly<Record<string, UnitFixture>> = {
       'typescript',
     ],
     name: '@shop/web',
-    packs: [
-      OWN_PACK,
-    ],
     platforms: [
       'client/browser',
     ],
@@ -761,7 +752,6 @@ const workspaceFiles: Files = {
       constitutionOf(unit),
     ]),
   ),
-  [`apps/web/${OWN_PACK}/presets/stryker/@foundation/with/bun-test.yaml`]: strykerPack,
   'knip.jsonc': jsonFileOf({
     entry: [
       'scripts/*.ts!',
@@ -923,36 +913,6 @@ const runTool = (workspace: string, command: Command): Run => {
   };
 };
 
-const commitBase = (workspace: string): void => {
-  for (const args of [
-    [
-      'add',
-      '.',
-    ],
-    [
-      '-c',
-      'user.name=Fixture',
-      '-c',
-      'user.email=fixture@example.com',
-      'commit',
-      '--quiet',
-      '--no-verify',
-      '-m',
-      'base',
-    ],
-    [
-      'update-ref',
-      'refs/remotes/origin/main',
-      'HEAD',
-    ],
-  ]) {
-    git({
-      args,
-      folder: workspace,
-    });
-  }
-};
-
 const removeWorkspace = (workspace: string): void => {
   rmSync(workspace, {
     force: true,
@@ -1031,13 +991,4 @@ const createWorkspaces = (): Workspaces => {
   };
 };
 
-export {
-  commitBase,
-  createWorkspaces,
-  manifestOf,
-  PYTHON_PACKAGES,
-  repository,
-  runTool,
-  UNITS,
-  write,
-};
+export { createWorkspaces, manifestOf, PYTHON_PACKAGES, repository, runTool, UNITS };

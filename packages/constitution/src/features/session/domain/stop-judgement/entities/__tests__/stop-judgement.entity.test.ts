@@ -11,8 +11,9 @@ import { TreeStateStatus } from '../../../tree-state/entities';
 import { FileSignature, TreeFingerprint } from '../../../tree-state/value-objects';
 import type { ReviewDebt } from '../review-debt.entity';
 import type { StopEvent } from '../stop-event.entity';
-import type { StopMarks } from '../stop-judgement.entity';
 import { HandBackStep, StopJudgement, StopVerdict } from '../stop-judgement.entity';
+
+type StopMarks = Parameters<typeof StopJudgement.judge>[0]['marks'];
 
 const treeNow = TreeFingerprint.create('tree-now');
 const treeBefore = TreeFingerprint.create('tree-before');

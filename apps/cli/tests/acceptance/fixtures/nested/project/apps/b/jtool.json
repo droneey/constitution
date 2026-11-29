@@ -1,0 +1,8 @@
+{
+  // b's own settings
+  "extends": [
+    "../../shared/jtool.json", // the team's base
+    "./local.json"
+  ],
+  "rules": { "b": true }
+}

@@ -1,14 +1,24 @@
 {
+  // Why: knip reads no @public tag on a local export, and only the proofs call readThemeModes,
+  // through the root's surface that marks it public.
+  "ignoreIssues": {
+    "src/root/wiring.ts": [
+      "exports",
+    ],
+  },
+
   // stryker
   "ignoreDependencies": [
     "@stryker-mutator/bun-specs-runner",
+    "@stryker-mutator/command-runner",
     "@stryker-mutator/core",
+    "@swc/core",
   ],
 
   // knip
   "entry": [
     "src/entrypoints/*/main.{ts,tsx}!",
-    "src/**/index.{ts,tsx}!",
+    "src/index.{ts,tsx}!",
     "src/main.{ts,tsx}!",
     "scripts/*/main.ts",
   ],

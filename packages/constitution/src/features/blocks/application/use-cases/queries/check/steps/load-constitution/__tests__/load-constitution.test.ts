@@ -30,8 +30,9 @@ import { LoadCode } from '../../../../../../../domain/constitution/entities';
 import { ReadStatus } from '../../../../../../../domain/shared/entities';
 import { TreePath } from '../../../../../../../domain/shared/value-objects';
 import { loadedOf, packSourceOf } from '../../../__tests__/check.fixtures';
-import type { ConstitutionLoaded } from '../load-constitution';
 import { loadConstitution } from '../load-constitution';
+
+type ConstitutionLoaded = ReturnType<typeof loadConstitution>;
 
 type LoadFinding = ConstitutionLoaded['findings'][number];
 

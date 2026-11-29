@@ -1,0 +1,10 @@
+concepts:
+- id: matomo-measurement
+  preferred: measurement
+  admitted: []
+  kind-of: processing
+  part-of: []
+  with: []
+  definition: A **measurement** is processing in which Matomo records what a person does with the product, such as a page view or an event it tracks.
+fact-types: []
+parameters: []

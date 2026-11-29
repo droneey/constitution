@@ -90,5 +90,5 @@ const mergeEntries = (input: MergeEntriesInput): CandidatesMerged => {
   };
 };
 
-export type { CandidatesMerged, MergedCandidate, MergeEntriesInput };
+export type { MergedCandidate };
 export { mergeEntries };

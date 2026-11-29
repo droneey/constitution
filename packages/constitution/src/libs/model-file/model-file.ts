@@ -26,5 +26,4 @@ const readModelFile = <TModel>(input: ReadModelFileInput<TModel>): TModel | unde
   return read.success ? read.data : undefined;
 };
 
-export type { ReadModelFileInput };
 export { readModelFile };

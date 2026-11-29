@@ -1,0 +1,20 @@
+- id: counterexample.holds.hypothesis
+  concept: counterexample
+  host: python-module
+  regex: ^\s*@example\(
+  pos: ["@given(amount=st.integers(min_value=0).map(Cents))\n@example(amount=Cents(1))\ndef test_should_keep_the_total(amount:\
+      \ Cents) -> None:\n    ...\n"]
+  neg: ['example = an_order()
+
+      ', "@given(amount=st.integers())\ndef test_should_split(amount: int) -> None:\n    ...\n"]
+- id: property-case.holds.hypothesis
+  concept: property-case
+  host: python-module
+  regex: ^\s*@given\(
+  pos: ["@given(amount=st.integers(min_value=0).map(Cents))\ndef test_should_keep_the_total_when_split(amount: Cents) -> None:\n\
+      \    ...\n"]
+  neg: ["def test_should_keep_the_total_when_split() -> None:\n    ...\n", '# given a cart with two lines
+
+      cart = create_cart()
+
+      ']

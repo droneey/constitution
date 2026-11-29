@@ -1,0 +1,563 @@
+# What `listUnitFiles` must give on fixtures/projects, over the library [gen, gen-other]
+# (GENERATION-DESIGN §1–2 as amended by §7: no `held`). Written from MODEL.md alone, before the
+# query exists; a disagreement goes back to the lead, never as a quiet edit here.
+#
+# Shape: per project, the units in answer order (by folder), each with its files (by path) as
+# {key: {kind, path}, format, body: {kind, settings | copy}}, and its findings as
+# [family, code, subject], compared as a multiset; then its declined files, in the files' shape: what
+# the unit would write were every `off` override lifted in every unit (CLI-PRESETS-DESIGN §1), an
+# alias of its files where no lifted rule changes them. A leaf written `!default v` is {tag: default,
+# value: v}; a `!copy` body is {book, path}, the path from the book's top. "MODEL n" is a line of
+# local/ontology/v9/MODEL.md, "GD" GENERATION-DESIGN.md.
+#
+# Ambiguities, each resolved here by a choice (the owner decides where the build disagrees):
+#
+# Ambiguity 1, the `!regex` string. MODEL 307–309 fix the pieces (begins with `^`; `**/` is
+#   `(?:|.*?/)`; the groups `^(?=(O)(?=.))(?=(N)(?=.))` at the start; one instance glob written
+#   whole, lazily in O and greedily in N) but not how the groups and the place's marks are joined,
+#   nor how `*` is written. Chosen: `*` is `[^/]*` (a glob's `*` never crosses a `/`, MODEL 209);
+#   the marks follow the groups, unwrapped; an instance glob `G/` marks `G/**` (MODEL 283), and a
+#   glob holds a path or one of its folders, `G(?:/|$)` (MODEL 307). For `**/mods/*/` that is
+#   `^(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))(?:|.*?/)mods/[^/]*/.*?(?:/|$)`.
+#   globre.translations.golden.json pins, for the same shape (`feature.in`), a different string
+#   that marks the same paths: `^(?:(?=(O)(?=.))(?=(N)(?=.))|(?:(?:|.*?/)features/[^/]*/.))`, an
+#   alternation inside one `(?:…)` and `G/.` for the marks. GD §5's invariant 3 ("every `!regex`
+#   leaf equals createTranslatePlace") will then fail on these leaves until the owner picks one
+#   string and MODEL 309 says it.
+#   The lead's ruling (2026-11-27): the one translation is the existing translatePlace, so each
+#   `!regex` leaf below is exactly what it gives for that place and the unit's chapters.
+# Ambiguity 2, the run plan's format: gone with the run plan. The owner's decision (2026-11-29):
+#   the Constitution runs no unit's check, and `${constitution.run}` is R0.
+# Ambiguity 3, the subject of a `leaf-clash` in a unit. MODEL gives none for one between two
+#   books. The book check names the rule of the entries, and its detail the later entry (gen-other's
+#   own check: [T5, leaf-clash, config-follows-the-team-style]); GD §4 asks a repeat to carry the
+#   same subject so the two fold. Chosen: the rule of the later writer in GD step 8's order, as its
+#   own preset file writes it (bare); across gen and gen-other that is gen-other's rule, since the
+#   book breaks the tie after the chapter path.
+# Ambiguity 4, one finding per clashing leaf, never one per pair of writers (each clash below has
+#   exactly two writers, so the two readings agree here).
+# Ambiguity 5, the order of `${unit.members}`'s items. MODEL 355 says every held unit, any depth,
+#   and 343 "a fixed order"; chosen: by folder, code point by code point, as GD step 10 orders units.
+# Ambiguity 6, `${constitution.path}` is the caller's `programPath` (GD §1), written in as text
+#   inside a longer value, as `${constitution.presets}` is (MODEL 333, 342); the same string in
+#   every unit, not made relative to the unit. No project here reads it since the run plan went.
+# Ambiguity 7, `${constitution.presets}` in a file key and in a glob is the same folder name in
+#   every unit, `.droneey/constitution/presets.gen` (MODEL 333 "it has one value everywhere"), so a
+#   nested unit's generated file lies under its own folder (keys are paths from the unit, MODEL 340).
+# Ambiguity 8, a reference's order inside a splice. MODEL 283 inlines a marker's references "by
+#   their places' globs" and 287 orders the join; chosen: a referenced place is written in its own
+#   join's order (its `!` marker first, then by chapter path and marker id) at the reference's spot.
+# Ambiguity 9, a list union across an entry's own items keeps the entry's order, and an item a later
+#   writer repeats keeps its first place (MODEL 343 "each item once"; GD step 9 "kept at its first
+#   place"); the `!` items of a splice are compared as written, so `!a` and `a` are two items.
+# Ambiguity 10, a unit with no run file: gone with the run plan (Ambiguity 2).
+# Ambiguity 11, the order of a `subset` or `superset` list parameter's items (MODEL 172: "its order
+#   then means nothing"). The lead's ruling (2026-11-27): the value in force is in code-point order,
+#   as the model combines it, so '${parameter.banned-words}' gives bar before foo.
+
+input:
+  library: [gen, gen-other]                        # fixtures/gen and fixtures/gen-other
+  programPath: .droneey/constitution/vendor/program
+  projects: projects                               # each project's constitution.yaml files, folders from its root
+
+# The book check on each book (GD §5: gen is pinned clean).
+books:
+  gen: []
+  gen-other:
+    - [T5, leaf-clash, config-follows-the-team-style]   # rules.style, compact or roomy, under one set of conditions
+
+projects:
+  # ---------------------------------------------------------------------------------------------
+  # one: the root unit alone, every chapter of gen declared. Every start names the root's file
+  # (MODEL 351), so this answer is the same with every start erased (GD §5 invariant 1).
+  one:
+    units:
+      - folder: ''
+        files: &one-root
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json                           # by the extension (MODEL 343)
+            body:
+              kind: settings
+              settings:
+                # the base first, then the entries (MODEL 265 "the base, then the rules' entries");
+                # a key lies where its first writer put it (GD step 9)
+                rules:
+                  recommended: true                # the base's
+                  banned-names: [todo, bar, foo]   # a union: the base's item, then the list item
+                                                   # '${parameter.banned-words}' giving its items (GD 7a, MODEL 283)
+                  max-params: 2                    # a whole scalar takes the number; typescript's
+                                                   # `in: []` value 2 reaches every reader of the unit (MODEL 137–140)
+                  max-params-message: at most 2 parameters   # embedded: written as text
+                  max-params-level: error          # the typescript entry's conditions strictly include
+                                                   # the plain one's (MODEL 343 "the one whose conditions … strictly include")
+                languages:
+                  typescript: {quotes: single}     # the base's seam entry, `with: [typescript]` (MODEL 257)
+                files:
+                  # the join: the one marker holding `!` (typescript's, its reference to test-file
+                  # inlined) first in its author's order, then python's by chapter path (MODEL 287);
+                  # the referenced place read over the unit's declared chapters (MODEL 283, GD D3)
+                  includes:
+                    - '**/*.ts'
+                    - '!**/test_*.py'
+                    - '!**/*.test.ts'
+                    - src/**/*.py
+                    - '!.droneey/constitution/presets.gen/**'   # '!${marker.generated-file}': one `!` item per
+                                                   # glob; the marker reads ${constitution.presets} (MODEL 283, 335)
+                overrides:                         # a key `${marker.test-file}`: one key per glob (MODEL 283)
+                  '**/test_*.py': {relaxed: true}
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  # `<list>[<field>=<value>]`: the item created at its first writer's place, holding
+                  # its field, and filled by every entry that writes it (MODEL 340), kept tagged
+                  # `keyed-item` with the key's field so the item can be told by it
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from:
+                          path: &module-place '^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))'
+                                                   # the one translation, translatePlace's (MODEL 307–309; Ambiguity 1)
+                        to:
+                          path: *module-place
+                          pathNot: ^$1             # the tool's own text, left as it stands (MODEL 310)
+                        severity: error            # the typescript entry's, into the same item
+                workspaces:
+                  ignore: []                       # ${unit.members} of a unit holding none: the list
+                                                   # stays, empty (MODEL 356)
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text                           # a whole text: `!copy` (MODEL 343)
+            body:
+              kind: copy
+              copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}   # named relative
+                                                   # to the preset file (MODEL 333, 341)
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/resolve.json}
+            format: json
+            body:
+              kind: settings
+              settings: {tsConfig: tsconfig.json}  # `${unit.top}/${constitution.presets}/…`, start set aside
+          - key: {kind: path, path: .jtoolrc}
+            format: json                           # `!json` on a name with no extension (MODEL 343)
+            body:
+              kind: settings
+              settings: {nested: false}            # `${unit.leaf}/`: the root is its own innermost unit here
+          - key: {kind: path, path: .ttoolignore}
+            format: lines                          # a list under a name with no extension (MODEL 343)
+            body:
+              kind: settings
+              settings:
+                - /.venv/**                        # lint-covers-production-code's, first by rule id (GD step 8)
+                - .droneey/constitution/presets.gen/**
+                # unit-checked-by-its-own-tools: '/${unit.members}/**' gives no item, and its
+                # /.venv/** is written once (MODEL 343 "each item once")
+          - key: {kind: path, path: AGENTS.md}
+            format: text                           # `!default` of a text
+            body:
+              kind: default                        # the file key's whole value is `!default` (MODEL 341)
+              settings: "Follow the rules this project declares.\n"
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]   # the root file imports
+                                                   # the generated one by a plain key (MODEL 333)
+          - key: {kind: path, path: pyproject.toml}
+            format: toml
+            body:
+              kind: settings
+              settings:
+                # `${unit.leaf}/pyproject.toml` and the plain `pyproject.toml` name one file where the
+                # entry's units do not nest (MODEL 351); manifest-… before production-… by rule id
+                project:
+                  requires-python: {tag: default, value: '>=3.12'}   # a leaf `!default` is kept (GD 7e)
+                tool:
+                  ttool: {max-args: 2}
+        declined: *one-root
+        findings: []
+
+  # ---------------------------------------------------------------------------------------------
+  # nested: root ⊃ apps/a ⊃ apps/a/lib, and apps/b. The root declares only jtool; the three
+  # others typescript and jtool; apps/b turns production-code-avoids-banned-names off.
+  nested:
+    units:
+      - folder: ''
+        files: &nested-root
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo, bar, foo]
+                  max-params: 3                    # no typescript here: the default (MODEL 138)
+                  max-params-message: at most 3 parameters
+                  max-params-level: warn           # the typescript entry does not apply: no rival
+                # no `languages`, `files`, `overrides`: their entries need typescript (MODEL 279)
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                    # no severity: that entry needs typescript
+                workspaces:
+                  ignore: [apps/a, apps/a/lib, apps/b]   # every held unit, any depth (MODEL 355; Ambiguity 5)
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          # no resolve.json and no .jtoolrc: their entry needs typescript, which the root lacks
+          - key: {kind: path, path: AGENTS.md}     # ${unit.top}/: core's entry applies in every unit,
+            format: text                           # the root the outermost (MODEL 348)
+            body: {kind: default, settings: "Follow the rules this project declares.\n"}
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        declined: *nested-root
+        findings: []
+      - folder: apps/a
+        files: &nested-a
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo, bar, foo]
+                  max-params: 2
+                  max-params-message: at most 2 parameters
+                  max-params-level: error
+                languages:
+                  typescript: {quotes: single}
+                files:
+                  includes:                        # no python declared: typescript's markers alone
+                    - '**/*.ts'
+                    - '!**/*.test.ts'
+                    - '!.droneey/constitution/presets.gen/**'
+                overrides:
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                        severity: error
+                workspaces:
+                  ignore: [lib]                    # relative to the unit (MODEL 355)
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/resolve.json}
+            format: json                           # ${unit.top}/: the entry's units are a, lib and b; none
+            body:                                  # holds a, the root not being one of them (MODEL 348)
+              kind: settings
+              settings: {tsConfig: tsconfig.json}
+          # no .jtoolrc: ${unit.leaf}/, and a holds lib, another of the entry's units (MODEL 349)
+          # no AGENTS.md: ${unit.top}/ names the root's (MODEL 353 "A unit not at the start writes nothing")
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        declined: *nested-a
+        findings: []
+      - folder: apps/a/lib
+        files: &nested-a-lib
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo, bar, foo]
+                  max-params: 2
+                  max-params-message: at most 2 parameters
+                  max-params-level: error
+                languages:
+                  typescript: {quotes: single}
+                files:
+                  includes:
+                    - '**/*.ts'
+                    - '!**/*.test.ts'
+                    - '!.droneey/constitution/presets.gen/**'
+                overrides:
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                        severity: error
+                workspaces:
+                  ignore: []                       # an empty ${unit.members}: written (MODEL 356)
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          # no resolve.json: apps/a, one of the entry's units, holds lib (MODEL 348)
+          - key: {kind: path, path: .jtoolrc}      # ${unit.leaf}/: lib holds none of the entry's units
+            format: json
+            body: {kind: settings, settings: {nested: false}}
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        declined: *nested-a-lib
+        findings: []
+      - folder: apps/b
+        files:
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo]             # the rule is off here, so its entry applies nowhere
+                                                   # (MODEL 370, 385); the base's item stays
+                  max-params: 2
+                  max-params-message: at most 2 parameters
+                  max-params-level: error
+                languages:
+                  typescript: {quotes: single}
+                files:
+                  includes:
+                    - '**/*.ts'
+                    - '!**/*.test.ts'
+                    - '!.droneey/constitution/presets.gen/**'
+                overrides:
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                        severity: error
+                workspaces:
+                  ignore: []
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/resolve.json}
+            format: json                           # ${unit.top}/: no unit of the entry's holds b
+            body: {kind: settings, settings: {tsConfig: tsconfig.json}}
+          - key: {kind: path, path: .jtoolrc}      # ${unit.leaf}/: b holds none; top and leaf are one unit
+            format: json
+            body: {kind: settings, settings: {nested: false}}
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        declined:                                  # as if no rule were off in any unit
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo, bar, foo]   # the declined entry's items, as in apps/a
+                  max-params: 2
+                  max-params-message: at most 2 parameters
+                  max-params-level: error
+                languages:
+                  typescript: {quotes: single}
+                files:
+                  includes:
+                    - '**/*.ts'
+                    - '!**/*.test.ts'
+                    - '!.droneey/constitution/presets.gen/**'
+                overrides:
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                        severity: error
+                workspaces:
+                  ignore: []
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/resolve.json}
+            format: json
+            body: {kind: settings, settings: {tsConfig: tsconfig.json}}
+          - key: {kind: path, path: .jtoolrc}
+            format: json
+            body: {kind: settings, settings: {nested: false}}
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        findings: []
+
+  # ---------------------------------------------------------------------------------------------
+  # polyglot: a TypeScript-only root (with gen-other plugged in too) ⊃ svc (python, ttool) ⊃
+  # svc/inner (python, typescript, jtool). MODEL 349's case: svc holds inner yet is the innermost
+  # of ttool's units, since inner declares no ttool.
+  polyglot:
+    units:
+      - folder: ''
+        files: &polyglot-root
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo, bar, foo]
+                  max-params: 2
+                  # no max-params-message: gen writes a text, gen-other a map, under the same
+                  # conditions (core, jtool): two shapes at one path are leaf-clash and the leaf
+                  # is left out (GD D4, step 9)
+                  max-params-level: error
+                  # no style: gen-other's compact and roomy clash within its book (MODEL 343)
+                languages:
+                  typescript: {quotes: double}     # gen-other's entry over gen's base: the entry holds
+                                                   # by layering, across books (MODEL 265, GD step 9)
+                files:
+                  includes:                        # the root declares no python
+                    - '**/*.ts'
+                    - '!**/*.test.ts'
+                    - '!.droneey/constitution/presets.gen/**'
+                overrides:
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                        severity: error
+                workspaces:
+                  ignore: [svc, svc/inner]         # every held unit, whatever it declares (MODEL 355)
+                  # no mode: gen's isolated and gen-other's shared under the same conditions,
+                  # two books neither requiring the other (MODEL 343; GD §4)
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/resolve.json}
+            format: json                           # ${unit.top}/: the entry's units are the root and inner
+            body: {kind: settings, settings: {tsConfig: tsconfig.json}}
+          # no .jtoolrc: ${unit.leaf}/, and the root holds inner
+          - key: {kind: path, path: AGENTS.md}
+            format: text
+            body: {kind: default, settings: "Follow the rules this project declares.\n"}
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        declined: *polyglot-root
+        findings:                                  # Ambiguities 3 and 4
+          - [T5, leaf-clash, config-follows-the-team-style]   # rules.max-params-message: a text and a map
+          - [T5, leaf-clash, config-follows-the-team-style]   # rules.style: within gen-other, as its own check gives it
+          - [T5, leaf-clash, config-follows-the-team-style]   # workspaces.mode: across books
+      - folder: svc
+        files: &polyglot-svc
+          - key: {kind: path, path: .ttoolignore}
+            format: lines
+            body:
+              kind: settings
+              settings:
+                - /.venv/**
+                - .droneey/constitution/presets.gen/**
+                - /inner/**                        # '/${unit.members}/**': the item with its text (MODEL 355)
+                # /.venv/** again: written once
+          - key: {kind: path, path: pyproject.toml}
+            format: toml
+            body:
+              kind: settings
+              settings:
+                project:                           # ${unit.leaf}/: svc holds inner, yet inner is none of
+                  requires-python: {tag: default, value: '>=3.12'}   # ttool's units (MODEL 349)
+                tool:
+                  ttool: {max-args: 3}             # no typescript here: the default
+        # no AGENTS.md (the root's) and no jtool files: nothing here writes one
+        declined: *polyglot-svc
+        findings: []
+      - folder: svc/inner
+        files: &polyglot-svc-inner
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings:
+                rules:
+                  recommended: true
+                  banned-names: [todo, bar, foo]
+                  max-params: 2
+                  max-params-message: at most 2 parameters   # gen-other is not plugged in here
+                  max-params-level: error
+                languages:
+                  typescript: {quotes: single}
+                files:
+                  # python is declared: its production-code marker joins, though the entry's own
+                  # conditions (core, jtool, typescript) do not hold python (MODEL 283, GD D3)
+                  includes:
+                    - '**/*.ts'
+                    - '!**/test_*.py'
+                    - '!**/*.test.ts'
+                    - src/**/*.py
+                    - '!.droneey/constitution/presets.gen/**'
+                overrides:
+                  '**/test_*.py': {relaxed: true}
+                  '**/*.test.ts': {relaxed: true}
+                forbidden:
+                  - tag: keyed-item
+                    value:
+                      field: name
+                      item:
+                        name: module-never-imports-another-module
+                        from: {path: *module-place}
+                        to: {path: *module-place, pathNot: ^$1}
+                        severity: error
+                workspaces:
+                  ignore: []
+                  mode: isolated
+          - key: {kind: path, path: .droneey/constitution/presets.gen/jtool/plugin.js}
+            format: text
+            body: {kind: copy, copy: {book: gen, path: implementations/@jtool/presets/copied/plugin.js}}
+          # no resolve.json: the root, one of the entry's units, holds inner
+          - key: {kind: path, path: .jtoolrc}
+            format: json
+            body: {kind: settings, settings: {nested: false}}
+          - key: {kind: path, path: jtool.json}
+            format: json
+            body:
+              kind: settings
+              settings: {extends: [./.droneey/constitution/presets.gen/jtool/jtool.json]}
+        # no .ttoolignore or pyproject.toml: inner declares no ttool
+        declined: *polyglot-svc-inner
+        findings: []

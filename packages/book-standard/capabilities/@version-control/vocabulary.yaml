@@ -1,0 +1,18 @@
+concepts:
+- id: repository-history
+  preferred: repository history
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: The **repository history** is an artefact, the record of the repository's version-control commits that its clones share.
+- id: local-environment-file
+  preferred: local environment file
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: A **local environment file** is a **configuration file** of one machine's environment variables that the project's tools
+    load, its secrets often among them.
+fact-types: []
+parameters: []

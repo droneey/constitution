@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'bun:test';
+
+import { runYamlReaderSuite } from '../../../application/contracts/__tests__/yaml-reader.suite';
+import type { YamlRead } from '../../../domain/document/value-objects';
+import { YamlRefusal } from '../../../domain/document/value-objects';
+import type { Draw } from '../../../domain/shared/utils/__tests__/draws.fixtures';
+import {
+  findCounterexamples,
+  propertySeed,
+} from '../../../domain/shared/utils/__tests__/draws.fixtures';
+import { createYamlReader } from '../yaml-reader.adapter';
+
+runYamlReaderSuite({
+  name: 'the yaml package adapter',
+  readerOf: createYamlReader,
+});
+
+const writeDoublingAliases = (links: number): string =>
+  [
+    'a0: &a0 [x]',
+    ...Array.from(
+      {
+        length: links - 1,
+      },
+      (_link, index) => `a${index + 1}: &a${index + 1} [*a${index}, *a${index}]`,
+    ),
+  ].join('\n');
+
+// Why: each alias expands its anchor's list and every member of it, so `aliases` aliases of `members` members expand
+// `aliases * (members + 1)` nodes.
+const writeAliasedList = (members: number, aliases: number): string =>
+  [
+    `a: &a [${'x, '.repeat(members - 1)}x]`,
+    ...Array.from(
+      {
+        length: aliases,
+      },
+      (_alias, index) => `b${index}: *a`,
+    ),
+  ].join('\n');
+
+describe('createYamlReader', () => {
+  it.each<{
+    readonly condition: string;
+    readonly read: YamlRead;
+    readonly text: string;
+  }>([
+    {
+      condition: 'when it fails to parse, at its first error',
+      read: {
+        at: {
+          column: 4,
+          line: 1,
+        },
+        cause: YamlRefusal.Unparsable,
+        isRead: false,
+      },
+      text: 'a: b: c\nd: [\n',
+    },
+    {
+      condition: 'when its aliases expand past the bound',
+      read: {
+        cause: YamlRefusal.TooManyNodes,
+        isRead: false,
+      },
+      text: writeDoublingAliases(20),
+    },
+    {
+      condition: 'when an alias holds itself',
+      read: {
+        cause: YamlRefusal.AliasCycle,
+        isRead: false,
+      },
+      text: 'a: &x [1, *x]\n',
+    },
+    {
+      condition: 'when its collections nest past the bound',
+      read: {
+        cause: YamlRefusal.TooDeep,
+        isRead: false,
+      },
+      text: `${'['.repeat(102)}${']'.repeat(102)}`,
+    },
+    {
+      condition: 'when a key nests past the bound',
+      read: {
+        cause: YamlRefusal.TooDeep,
+        isRead: false,
+      },
+      text: `? ${'['.repeat(101)}${']'.repeat(101)}\n: x\n`,
+    },
+    {
+      condition: 'when its maps nest past the bound',
+      read: {
+        cause: YamlRefusal.TooDeep,
+        isRead: false,
+      },
+      text: `${'{a: '.repeat(102)}1${'}'.repeat(102)}`,
+    },
+    {
+      condition: 'when a key is no scalar',
+      read: {
+        cause: YamlRefusal.KeyNotScalar,
+        isRead: false,
+      },
+      text: '? [a]\n: x\n',
+    },
+  ])('should refuse a text, saying why, $condition', ({ read, text }) => {
+    // Arrange
+    const reader = createYamlReader();
+
+    // Act
+    const refused = reader.read(text);
+
+    // Assert
+    expect(refused).toStrictEqual(read);
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly text: string;
+  }>([
+    {
+      condition: 'its collections nest to the bound',
+      text: `${'['.repeat(101)}${']'.repeat(101)}`,
+    },
+    {
+      condition: 'its aliases expand to the bound',
+      text: writeAliasedList(999, 100),
+    },
+    {
+      condition: 'it holds more nodes than the bound outside any alias',
+      text: `a: [${'0, '.repeat(100_000)}0]`,
+    },
+    {
+      condition: 'it is as long as the bound',
+      text: `a: ${'x'.repeat(1_048_573)}`,
+    },
+  ])('should read a text when $condition', ({ text }) => {
+    // Arrange
+    const reader = createYamlReader();
+
+    // Act
+    const read = reader.read(text);
+
+    // Assert
+    expect(read.isRead).toBe(true);
+  });
+});
+
+const yamlRefusals: ReadonlySet<string> = new Set(Object.values(YamlRefusal));
+
+const drawYamlText = (draw: Draw): string => draw.text('a0: -[]{}&*!#\'"?|>,~\n', 24);
+
+const checkReadsOrRefuses = (text: string): boolean => {
+  const read = createYamlReader().read(text);
+
+  return read.isRead || yamlRefusals.has(read.cause);
+};
+
+describe('createYamlReader, for any text', () => {
+  it(`should read a tree or refuse with a declared cause (seed ${propertySeed})`, () => {
+    // Act
+    const counterexamples = findCounterexamples(drawYamlText, checkReadsOrRefuses);
+
+    // Assert
+    expect(counterexamples).toStrictEqual([]);
+  });
+});

@@ -15,14 +15,16 @@ enabled = false
 # workspace
 [files]
 exclude = [
+  "apps/cli/**",
   "apps/docs/**",
   "packages/@design/browser/**",
   "packages/@design/cli/**",
   "packages/@design/tokens/**",
-  "packages/@mutation-check/python/**",
-  "packages/@mutation-check/typescript/**",
+  "packages/book-standard/**",
   "packages/brand/**",
-  "packages/constitution/**"
+  "packages/constitution/**",
+  "packages/model/**",
+  "packages/stryker-bun/**"
 ]
 
 # mise

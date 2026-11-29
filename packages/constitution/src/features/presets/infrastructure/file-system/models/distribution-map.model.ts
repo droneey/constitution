@@ -7,7 +7,4 @@ const distributionEntryModel = z.strictObject({
 
 const distributionMapModel = z.record(z.string(), distributionEntryModel);
 
-type DistributionMapWire = z.infer<typeof distributionMapModel>;
-
-export type { DistributionMapWire };
 export { distributionMapModel };

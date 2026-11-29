@@ -99,5 +99,4 @@ const unitComputedOf = (input: UnitComputedInput): UnitComputed => {
   };
 };
 
-export type { UnitComputedInput, UnitFilesInput };
 export { unitComputedOf, unitFilesOf };

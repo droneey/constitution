@@ -1,0 +1,18 @@
+{
+  "name": "@droneey/constitution-book-standard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Constitution's standard book: its rules in chapters and slices, and the vocabulary, markers and presets they use.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": {
+    "name": "Dmytro Kurovskyi",
+    "email": "me@kurovskyi.dev",
+    "url": "https://kurovskyi.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/droneey/constitution.git",
+    "directory": "packages/book-standard"
+  },
+  "type": "module"
+}

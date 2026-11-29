@@ -1,0 +1,31 @@
+concepts:
+- id: accepts-contributions
+  preferred: accepts contributions
+  admitted: []
+  kind-of: public-repository
+  part-of: []
+  with: []
+  definition: A public repository that **accepts contributions** is a public repository that invites changes from people outside its project; a readme that says it takes none withdraws the invitation.
+- id: notice-file
+  preferred: notice file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: The **notice file** is the file named `NOTICE`.
+- id: public-repository
+  preferred: public repository
+  admitted: []
+  kind-of: repository
+  part-of: []
+  with: []
+  definition: A **public repository** is a repository published for anyone to read.
+- id: security-policy
+  preferred: security policy
+  admitted: []
+  kind-of: document
+  part-of: []
+  with: []
+  definition: A repository's **security policy** is the document for whoever finds a vulnerability in it.
+fact-types: []
+parameters: []

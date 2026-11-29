@@ -1,0 +1,64 @@
+'*':
+- biome.jsonc:
+    extends:
+    - ./${constitution.presets}/biome/biome.jsonc
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        recommended: true
+    markdown:
+      linter:
+        enabled: false
+      formatter:
+        enabled: false
+    formatter:
+      lineEnding: lf
+      attributePosition: multiline
+      expand: always
+- with: [git]
+  ${constitution.presets}/biome/biome.jsonc:
+    vcs:
+      enabled: true
+      clientKind: git
+      useIgnoreFile: true
+- with: [typescript]
+  ${constitution.presets}/biome/biome.jsonc:
+    javascript:
+      formatter:
+        quoteStyle: single
+        jsxQuoteStyle: single
+        semicolons: always
+        trailingCommas: all
+        arrowParentheses: always
+        bracketSpacing: true
+        bracketSameLine: false
+        attributePosition: multiline
+    assist:
+      actions:
+        source:
+          useSortedAttributes:
+            level: 'on'
+            options: {}
+          noDuplicateClasses:
+            level: 'on'
+            options: {}
+- with: [nestjs, typescript]
+  ${constitution.presets}/biome/biome.jsonc:
+    javascript:
+      parser:
+        unsafeParameterDecoratorsEnabled: true
+- with: [css]
+  ${constitution.presets}/biome/biome.jsonc:
+    css:
+      formatter:
+        quoteStyle: single
+- with: [css, tailwind]
+  ${constitution.presets}/biome/biome.jsonc:
+    css:
+      parser:
+        tailwindDirectives: true
+- with: [yaml]
+  ${constitution.presets}/biome/biome.jsonc:
+    yaml:
+      formatter:
+        quoteStyle: single

@@ -34,6 +34,5 @@ export {
   reportLinesOf,
   stepsSection,
   textOf,
-  unitText,
   warningTextOf,
 } from './utils';

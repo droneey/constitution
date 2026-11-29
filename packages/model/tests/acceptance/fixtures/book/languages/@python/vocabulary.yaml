@@ -1,0 +1,11 @@
+concepts:
+# the place python's `sets` name lies at its chapter level, where chapter.yaml sees it
+- id: py-file
+  preferred: py file
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **py file** is **code** in Python.
+fact-types: []
+parameters: []

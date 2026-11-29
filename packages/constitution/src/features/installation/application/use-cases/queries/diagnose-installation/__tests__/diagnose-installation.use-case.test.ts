@@ -17,8 +17,12 @@ import {
   InstallationPart,
   PartDiagnosis,
 } from '../../../../../domain/part-diagnosis/entities';
-import type { DiagnoseInstallationPorts } from '../diagnose-installation.use-case';
 import { diagnoseInstallation } from '../diagnose-installation.use-case';
+
+type DiagnoseInstallationPorts = Omit<
+  Parameters<typeof diagnoseInstallation>[0],
+  'executable' | 'fingerprint' | 'startFolderPath'
+>;
 
 const FINGERPRINT = 'f1';
 const onPath = AbsolutePath.create('/home/me/.local/bin/constitution');

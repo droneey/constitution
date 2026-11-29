@@ -1,0 +1,3 @@
+# B unknown-file: no entry copies it; a seam is an entry's `with`
+r-name-1:
+  - biome.json: {}

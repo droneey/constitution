@@ -70,5 +70,4 @@ const recordOf = (input: RecordInput): SettingsRecord => {
   };
 };
 
-export type { RecordInput, RemoveStaleInput, StaleRemoved };
 export { recordOf, removeStale };

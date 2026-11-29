@@ -145,5 +145,5 @@ const isAdvice = (finding: BlockFinding, severity: Severity): boolean => {
   return (severity.lowered.get(held.rule) ?? held.level) !== Level.Must;
 };
 
-export type { Held, Severity };
+export type { Severity };
 export { heldRuleOf, isAdvice };

@@ -1,0 +1,26 @@
+- id: listener.holds
+  concept: listener
+  host: program-file
+  regex: \.listen\(\s*[\w{]|\bcreateServer\(|\bserve\(\s*\{|\buvicorn\.run\(
+  pos: ['server.listen(port, host);', const server = http.createServer(handler);, 'Bun.serve({ port, fetch: handler });',
+    'uvicorn.run(app, host="0.0.0.0", port=8080)']
+  neg: ['emitter.on("listen", onListen);', const listeners = new Set<Listener>();]
+- id: probe.holds
+  concept: probe
+  host: program-file
+  regex: '["''`]/(healthz?|livez?|readyz?|liveness|readiness)\b'
+  pos: ['app.get("/healthz", (_request, reply) => reply.code(200).send());', '@app.get("/readyz")', 'router.get(`/livez`,
+      live);']
+  neg: [const healthy = await store.ping();, 'app.get("/orders/:id", showOrder);']
+- id: readiness-check.holds
+  concept: readiness-check
+  host: program-file
+  regex: '["''`]/(readyz?|readiness)\b|\breadinessProbe\b'
+  pos: ['app.get("/readyz", ready);', '  readinessProbe:']
+  neg: ['app.get("/livez", live);', const alreadyPaid = order.isPaid();]
+- id: readiness-check.holds.2
+  concept: readiness-check
+  host: config-file
+  regex: '\breadinessProbe\b'
+  pos: ['  readinessProbe:']
+  neg: ['  livenessProbe:']

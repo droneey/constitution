@@ -1,0 +1,16 @@
+- id: screen.in
+  concept: screen
+  glob: ['**/${parameter.screen-folder}/**']
+  pos: [src/screens/a.ts]
+  neg: [src/screen/a.ts, src/screens.ts, src/splash-screens/a.ts]
+- id: component-primitive.in
+  concept: component-primitive
+  glob: ['**/${parameter.libs}/${parameter.ui-kit-folder}/**']
+  pos: [src/libs/ui/button/button.tsx]
+  neg: [src/libs/clock/clock.ts, src/features/orders/presentation/order-card.tsx]
+- id: screen-address.holds
+  concept: screen-address
+  host: program-file
+  regex: '\b[rR]oute\s*\(\s*(?:path\s*[:=]\s*)?["''](?:/|\*)|\b(?:address|navigation)\.(?:query|params|setQuery|setParams)\b|\bNotFoundScreen\b|\bdeep_?[lL]ink\w*'
+  pos: ['Route(path: "/orders/:orderId", screen: OrderScreen)', 'route("/invoices/:invoiceId/pay", InvoiceAddress, open)', 'const page = toNumber(address.query.page);', 'const deepLink = parseDeepLink(url);']
+  neg: ['const path = "src/order.ts";', 'const address = customer.address;', 'const total = 3;']

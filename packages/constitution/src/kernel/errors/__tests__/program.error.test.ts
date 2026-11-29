@@ -1,38 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { InvalidValueError, ValueFailure } from '../invalid-value.error';
-import { isProgramError, ProgramError } from '../program.error';
-
-describe('isProgramError', () => {
-  it.each([
-    {
-      condition: 'the program declares the error',
-      error: new InvalidValueError({
-        code: ValueFailure.BlockId,
-        details: {
-          text: 'Bad',
-        },
-      }),
-      isDeclared: true,
-    },
-    {
-      condition: 'the runtime threw it',
-      error: new TypeError('x is undefined'),
-      isDeclared: false,
-    },
-    {
-      condition: 'it is no error',
-      error: 'id-not-kebab-case',
-      isDeclared: false,
-    },
-  ])('should say $isDeclared when $condition', ({ error, isDeclared }) => {
-    // Act
-    const answer = isProgramError(error);
-
-    // Assert
-    expect(answer).toBe(isDeclared);
-  });
-});
+import { ProgramError } from '../program.error';
 
 describe('ProgramError', () => {
   it('should word its message as its code, a colon and the JSON of its details when it is made', () => {

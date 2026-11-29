@@ -70,5 +70,4 @@ const loadPresetSets = (input: LoadPresetSetsInput): PresetSetsLoaded => {
   };
 };
 
-export type { LoadPresetSetsInput };
 export { loadPresetSets };

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'bun:test';
 
 import { python } from './python-project.fixtures';
-import { createTaskBatch, isFoundIn, mutationCodesOf } from './python-template.fixtures';
+import { createTaskBatch, isFoundIn } from './python-template.fixtures';
 
 const { runOf, runRegistered, taskCase, taskCases } = createTaskBatch();
 
@@ -108,15 +108,7 @@ describe('the files apply writes for a unit of Python', () => {
     const run = runOf(checked);
 
     // Assert
-    expect({
-      isClean: run.isClean,
-      mutation: mutationCodesOf(run.output),
-    }).toStrictEqual({
-      isClean: true,
-      mutation: [
-        'killed',
-      ],
-    });
+    expect(run.isClean).toBe(true);
   });
 
   it.each(
@@ -612,11 +604,9 @@ describe('the files apply writes for a unit of Python', () => {
           'src/shop/orders.py': ordersWithLabel(''),
         },
         finding: [
-          'mutation: not-killed: ',
-          'shop.orders.x_label__mutmut_1',
-          'no tests',
+          'shop.orders.x_label__mutmut_1: no tests',
         ],
-        task: 'mutate:branch',
+        task: 'mutate',
       },
       {
         condition: "an integration spec fails, which each mutant's run collects",
@@ -627,7 +617,7 @@ describe('the files apply writes for a unit of Python', () => {
         finding: [
           'tests/integration/test_engine.py',
         ],
-        task: 'mutate:branch',
+        task: 'mutate',
       },
     ]),
   )('should fail $task when $condition', ({ changes, finding, task }) => {
@@ -746,7 +736,7 @@ describe('the files apply writes for a unit of Python', () => {
         task: 'check:architecture',
       },
       {
-        condition: "a changed function's log call is left unmutated",
+        condition: "a function's log call is left unmutated",
         changes: {
           'src/shop/orders.py': python(
             'import logging',
@@ -763,23 +753,16 @@ describe('the files apply writes for a unit of Python', () => {
             '  return [total(basket, discount=0) for basket in baskets]',
           ),
         },
-        task: 'mutate:branch',
+        task: 'mutate',
       },
       {
-        condition: 'only a spec changes',
-        changes: {
-          'tests/test_orders.py': specOfOneCase,
-        },
-        task: 'mutate:branch',
-      },
-      {
-        condition: 'the only mutants of a new line are marked equivalent',
+        condition: 'the only mutants of a new function are marked equivalent',
         changes: {
           'src/shop/orders.py': ordersWithLabel(
             '  # pragma: no mutate  # Why: a name no spec reads',
           ),
         },
-        task: 'mutate:branch',
+        task: 'mutate',
       },
     ]),
   )('should pass $task when $condition', ({ changes, task }) => {

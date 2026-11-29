@@ -1,0 +1,40 @@
+concepts:
+- id: base-image
+  preferred: base image
+  admitted: []
+  kind-of: download
+  part-of: []
+  with: []
+  definition: A **base image** is a download, an image that a `FROM` names for its build stage to start from.
+- id: build-context
+  preferred: build context
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A **build context** is information, the files a build sends its builder, which its steps copy from.
+- id: build-context-filter
+  preferred: build context filter
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: The **build context filter** is the **configuration file** that names what a build keeps out of the context it sends
+    the builder, spelled `.dockerignore`.
+- id: build-stage
+  preferred: build stage
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **build stage** is an artefact, one `FROM` of the file with the instructions after it, up to the next `FROM`.
+- id: system-package
+  preferred: system package
+  admitted: []
+  kind-of: shipped-artefact
+  part-of: []
+  with: []
+  definition: A **system package** is a shipped artefact, software that an image's operating system installs through its own
+    package manager, such as `apt-get` or `apk`.
+fact-types: []
+parameters: []

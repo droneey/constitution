@@ -1,0 +1,2 @@
+requires: [javascript]
+sets: {max-lines: {value: 80, in: []}}

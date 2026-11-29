@@ -3,8 +3,8 @@ import { describe, expect, it } from 'bun:test';
 import { BlockId } from '#/kernel/value-objects';
 
 import { validFiles } from '../../../../__tests__/valid-files.fixtures';
-import { checkInputOf } from '../../../../application/use-cases/queries/check/__tests__/check.fixtures';
 import { TreePath } from '../../../shared/value-objects';
+import { checkInputOf } from '../../../validate-constitution/services/validate-constitution/__tests__/check-input.fixtures';
 import type { BlockPlace } from '../block.entity';
 import { Block, BlockLoadCode, BlockLoadStatus } from '../block.entity';
 import type { BlockGroup } from '../block-file.entity';

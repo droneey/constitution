@@ -1,0 +1,17 @@
+concepts:
+- id: react-hook
+  preferred: React hook
+  admitted: []
+  kind-of: function
+  part-of: []
+  with: []
+  definition: A **React hook** is a function, its name opening with `use`, through which a component reaches React's state, React contexts or React effects, such as `useState`, `useEffect` or a hook the program writes on them.
+- id: react-context
+  preferred: React context
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **React context** is a value that a provider hands to every component below it that reads it, made by `createContext`.
+fact-types: []
+parameters: []

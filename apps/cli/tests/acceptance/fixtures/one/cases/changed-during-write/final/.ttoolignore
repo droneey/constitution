@@ -1,0 +1,4 @@
+# the project's own
+/.venv/**
+.droneey/constitution/presets.gen/**
+/node_modules/**

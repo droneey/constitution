@@ -1,10 +1,8 @@
-export type { FencedBlock } from './code-fences.utils';
 export { fencedBlocksOf, fencedLinesOf, withoutCodeFences } from './code-fences.utils';
 export { compareText } from './compare-text.utils';
 export { dayOf } from './days.utils';
 export {
   attempted,
-  isRangeError,
   isSyntaxError,
   recognisedFailure,
 } from './failures.utils';

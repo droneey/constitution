@@ -1,0 +1,6 @@
+knip-root-ignores-the-workspaces:
+- with: [typescript]
+  whole: true
+  knip.jsonc:
+    ignoreWorkspaces:
+    - ${unit.members}

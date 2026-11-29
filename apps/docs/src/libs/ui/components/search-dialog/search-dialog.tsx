@@ -35,5 +35,4 @@ const SearchDialog: typeof SearchDialogRoot & {
   Overlay: SearchDialogOverlay,
 });
 
-export type { SearchDialogProps };
 export { SearchDialog };

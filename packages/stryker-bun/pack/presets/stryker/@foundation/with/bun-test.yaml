@@ -1,0 +1,15 @@
+# Why: this repository's units run their mutants by the package's own bun-specs runner, which runs
+# only the specs that import a mutant's file, and leave out the text only a person reads by its
+# diagnostics ignorer; the package runs them from its own source.
+stryker:
+  '*':
+    typescript:
+      stryker.${role.config-file}.json:
+        testRunner: !replace bun-specs
+        plugins:
+          - ./${role.source}/${role.host-integration}/stryker/${role.entry}.ts
+        ignorers:
+          - diagnostics
+        diagnosticsTextArguments:
+          new *Error: 0
+          super: 0

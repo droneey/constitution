@@ -67,5 +67,4 @@ const checkPresets = (input: CheckPresetsInput): readonly PresetsFinding[] => {
   ];
 };
 
-export type { CheckPresetsInput };
 export { checkPresets };

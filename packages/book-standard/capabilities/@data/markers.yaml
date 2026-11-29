@@ -1,0 +1,22 @@
+- id: event-outbox.holds
+  concept: event-outbox
+  host: program-file
+  regex: (?i:\boutbox)
+  pos: ['INSERT INTO outbox (id, payload) VALUES ($1, $2);', CREATE TABLE outbox (]
+  neg: [INSERT INTO orders (id) VALUES ($1);, CREATE TABLE orders (]
+- id: outbox-relay.is
+  concept: outbox-relay
+  glob: ['**/*outbox-relay*']
+  pos: [src/aoutbox-relaya]
+  neg: [src/outbox/relay.ts, src/outbox.ts, src/inbox-relay.ts]
+- id: schema-migration.in
+  concept: schema-migration
+  glob: ['**/migrations/**']
+  pos: [src/migrations/a.ts]
+  neg: [src/migration.ts, src/migrations.ts, src/data-migrations/a.sql]
+- id: stored-change-event.holds
+  concept: stored-change-event
+  host: program-file
+  regex: (?i:\b(?:domain|integration|stored_?change)_?events?\b|\b(?:pull|record|raise|hand_?on|relay|publish)_?(?:all_?)?events?\b|\boutbox_?(?:entry|entries|event|message|row|record)s?\b|\bevents?\.(?:map|for_?each)\s*\(|\bevent_?(?:port|bus|publisher)\b)
+  pos: ['await outbox.add(order.pullEvents());', 'class DomainEvent:', 'outbox_entries.insert(entry)']
+  neg: ['button.addEventListener("click", save);', 'const total = 3;']

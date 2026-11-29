@@ -1,0 +1,14 @@
+# The project's files, paths from the project's root (QUERIES-DESIGN §1, §8). Each unit is
+# handed the paths under its folder, relative to it, without those of the units it holds.
+- path: AGENTS.md
+- path: README.md
+- path: tools/test_lint.py
+- path: apps/a/package.json
+  text: |
+    {"name": "a"}
+- path: apps/a/src/index.test.ts
+- path: apps/a/src/index.ts
+- path: apps/a/lib/README.md
+- path: apps/a/lib/index.ts
+- path: apps/b/README.md
+- path: apps/b/vendor/x.ts

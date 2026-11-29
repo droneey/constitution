@@ -1,0 +1,11 @@
+concepts:
+- id: mcp-tool
+  preferred: MCP tool
+  admitted: []
+  kind-of: operation
+  part-of: []
+  with: []
+  definition: An **MCP tool** is an operation that a program serves over the Model Context Protocol, for a language model
+    to call through its client; core's tools chapter counts it as no tool.
+fact-types: []
+parameters: []

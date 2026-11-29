@@ -1,0 +1,8 @@
+# Why: knip names the package of Stryker's test runner after `testRunner`, and the bun-specs runner
+# comes from packages/stryker-bun, not from a package of that name.
+knip:
+  '*':
+    typescript:
+      knip.jsonc:
+        ignoreDependencies:
+          - '@stryker-mutator/bun-specs-runner'

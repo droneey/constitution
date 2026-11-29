@@ -1,0 +1,4 @@
+books: [fixture/_foundation]
+chapters: [ghost-trait, _foundation]
+data: []
+overrides: []

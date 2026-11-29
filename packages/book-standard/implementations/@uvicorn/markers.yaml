@@ -1,0 +1,20 @@
+- id: server.holds.uvicorn
+  concept: server
+  host: python-module
+  regex: \buvicorn\.(?:Server|Config|run)\(
+  pos: ['config = uvicorn.Config(app, host=settings.host, port=settings.port, log_config=None)
+
+      ', 'uvicorn.run(app, host=settings.host, port=settings.port)
+
+      ']
+  neg: ['import uvicorn
+
+      ', 'server = build_server(context)
+
+      ']
+- id: dependency.uvicorn.uvicorn
+  concept: dependency
+  host: manifest
+  regex: '["'']uvicorn(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["uvicorn>=1"]']
+  neg: ['dependencies = ["uvicornx>=1"]']

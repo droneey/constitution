@@ -1,0 +1,15 @@
+concepts:
+- id: config
+  preferred: config
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **config** is a file that sets a tool's options.
+fact-types:
+- id: config-keeps-a-style
+  roles:
+  - {id: config, concept: config}
+  reading: <config> keeps a style
+  with: []
+parameters: []

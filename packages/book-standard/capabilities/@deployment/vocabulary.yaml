@@ -1,0 +1,10 @@
+concepts:
+- id: host-setting
+  preferred: setting its host hands
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: 'A **setting its host hands** the program is information, wherever it is held, that names one value of the configuration the program reads and that its host hands it; a value a run''s user hands it to choose how it behaves, such as one among its arguments, one in a file the user keeps for the folder the run works in or for all their runs, or a preference the program keeps for them, is none, and neither is what a run works on, such as a file whose content it processes or applies, or a value such a file refers to.'
+fact-types: []
+parameters: []

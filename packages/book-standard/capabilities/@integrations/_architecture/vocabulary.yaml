@@ -1,0 +1,74 @@
+concepts:
+- id: access-error
+  preferred: access error
+  admitted: []
+  kind-of: error
+  part-of: []
+  with: []
+  definition: A remote system's **access errors** are the two errors of the kernel that stand for its unauthenticated failure and its forbidden failure in the program's own words.
+- id: deferred-call
+  preferred: deferred call
+  admitted: []
+  kind-of: saga-call
+  part-of: []
+  with: []
+  definition: A **deferred call** is a saga's call whose answer says that its remote system decides its outcome later, where the port through which its participant reaches that system declares that the system may, as for a charge awaiting the cardholder's check or a booking a webhook confirms; one that raises no failure is only accepted and has not landed, and one whose outcome notice has not come within the time that port declares, counted from when the call was made, is a call that had no answer.
+- id: failure-mapper
+  preferred: mapper
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A remote transport's **mapper** is code that maps that remote transport's failures to errors of the program's own.
+- id: in-doubt
+  preferred: in doubt
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: '**In doubt** is a quality of the outcome of a saga''s step or compensation while a call of it that had no answer may have taken effect: for a step, while its outcome is unknown; for a compensation, from a call of it that had no answer until a later call of it lands or is refused.'
+- id: key-retention
+  preferred: key retention
+  admitted: []
+  kind-of: duration
+  part-of: []
+  with: []
+  definition: A step key's **key retention** is a duration, how long the remote system that a call reaches under that key keeps it.
+- id: outcome-notice
+  preferred: outcome notice
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A deferred call's **outcome notice** is a value that gives the call's outcome, the remote system's message of its own or the answer of a read of that system that shows it, and is the call's answer.
+- id: port-event
+  preferred: port event
+  admitted: []
+  kind-of: event
+  part-of: []
+  with: []
+  definition: A **port event** is an event that an operation of a port yields as an item of a sequence.
+- id: step-key
+  preferred: step key
+  admitted: []
+  kind-of: idempotency-key
+  part-of: []
+  with: []
+  definition: A **step key** is an idempotency key under which a call of a saga's step or compensation reaches a remote system.
+- id: unauthenticated-failure
+  preferred: unauthenticated failure
+  admitted: []
+  kind-of: failure
+  part-of: []
+  with: []
+  definition: A remote system's **unauthenticated failure** is a failure in which it refuses a call whose caller it knows by no valid credential, as for an expired session.
+fact-types:
+- id: notice-gives-outcome-of-call
+  roles:
+  - id: notice
+    concept: outcome-notice
+  - id: call
+    concept: saga-call
+  reading: <notice> gives the outcome of <call>
+  with: []
+parameters: []

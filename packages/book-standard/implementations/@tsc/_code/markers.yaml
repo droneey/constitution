@@ -1,0 +1,5 @@
+- id: declaration-cache.path
+  concept: declaration-cache
+  glob: ['**/tsc-cache.${parameter.generated-file-folder}/**']
+  pos: [src/tsc-cache.gen/a.ts]
+  neg: [src/tsc-cache/a.ts, src/tsc-cache.gen.ts, src/a.gen/a.ts]

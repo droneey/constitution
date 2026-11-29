@@ -1,0 +1,5 @@
+unit-checked-by-its-own-tools:
+- tombi.toml:
+    files:
+      exclude:
+      - ${unit.members}/**

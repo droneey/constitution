@@ -42,5 +42,5 @@ const computeChanges = (input: ComputeChangesInput): ChangesComputed => {
   };
 };
 
-export type { ChangesComputed, ComputeChangesInput };
+export type { ComputeChangesInput };
 export { computeChanges };

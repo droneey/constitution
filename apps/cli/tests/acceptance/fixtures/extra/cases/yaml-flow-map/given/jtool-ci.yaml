@@ -1,0 +1,3 @@
+# CI settings, the project's
+lint: {level: loose, paths: [src]}
+cache: true

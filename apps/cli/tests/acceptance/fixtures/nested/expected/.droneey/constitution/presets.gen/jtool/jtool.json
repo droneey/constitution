@@ -1,0 +1,33 @@
+{
+  "rules": {
+    "recommended": true,
+    "banned-names": [
+      "todo",
+      "bar",
+      "foo"
+    ],
+    "max-params": 3,
+    "max-params-message": "at most 3 parameters",
+    "max-params-level": "warn"
+  },
+  "forbidden": [
+    {
+      "name": "module-never-imports-another-module",
+      "from": {
+        "path": "^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))(?=((?:.*/|)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))",
+        "pathNot": "^$1"
+      }
+    }
+  ],
+  "workspaces": {
+    "ignore": [
+      "apps/a",
+      "apps/a/lib",
+      "apps/b"
+    ],
+    "mode": "isolated"
+  }
+}

@@ -1,6 +1,6 @@
 export { agentInSessionOf } from './agent-in-session.utils';
 export { moreFilesText } from './bounded-list.messages';
-export { countedNoteOf, entriesWithin, listFirst } from './bounded-list.utils';
+export { listFirst } from './bounded-list.utils';
 export type { CountedText } from './counted-text.utils';
 export { countedTextOf } from './counted-text.utils';
 export { digestTextOf } from './digest.utils';

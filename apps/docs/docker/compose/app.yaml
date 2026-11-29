@@ -51,7 +51,7 @@ services:
       - node-modules:/usr/src/app/node_modules
       - node-modules-docs:/usr/src/app/apps/docs/node_modules
       - node-modules-constitution:/usr/src/app/packages/constitution/node_modules
-      - node-modules-mutation-check:/usr/src/app/packages/@mutation-check/typescript/node_modules
+      - node-modules-stryker-bun:/usr/src/app/packages/stryker-bun/node_modules
     environment:
       NODE_ENV: development
 
@@ -80,6 +80,6 @@ volumes:
   node-modules-constitution:
     name: droneey-constitution-docs-node-modules-constitution
     driver: local
-  node-modules-mutation-check:
-    name: droneey-constitution-docs-node-modules-mutation-check
+  node-modules-stryker-bun:
+    name: droneey-constitution-docs-node-modules-stryker-bun
     driver: local

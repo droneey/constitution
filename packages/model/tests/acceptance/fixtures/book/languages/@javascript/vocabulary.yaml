@@ -1,0 +1,18 @@
+concepts:
+# the places javascript's `sets` name lie at its chapter level, where chapter.yaml sees them
+- id: js-file
+  preferred: js file
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **js file** is **code** in JavaScript.
+- id: js-word
+  preferred: js word
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **js word** is **code** no path shows.
+fact-types: []
+parameters: []

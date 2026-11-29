@@ -413,5 +413,5 @@ const finishFile = (pending: FilePending, written: string): FileComputed => {
   };
 };
 
-export type { ComputeFileInput, FileAsked, FileBegun, FilePending, FileSettled, SettleFileInput };
+export type { FileAsked };
 export { beginFile, FileStepKind, finishFile, settleFile };

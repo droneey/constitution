@@ -1,0 +1,4 @@
+# core's level holds chapter.yaml as every chapter level does: it requires nothing, and its `sets`
+# reach every reader
+requires: []
+sets: {}

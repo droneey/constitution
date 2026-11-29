@@ -1,0 +1,45 @@
+- id: adapter.path.typescript
+  concept: adapter
+  glob: ['**/*.${parameter.adapter}.*']
+  pos: [src/orders/a.adapter.ts]
+  neg: [src/orders/a.ts, src/shop/a_adapter.py]
+- id: aggregate.path.typescript
+  concept: aggregate
+  glob: ['**/*.${parameter.aggregate}.*']
+  pos: [src/orders/a.aggregate.ts]
+  neg: [src/orders/a.ts, src/shop/a_aggregate.py]
+- id: aggregate-transition-name.path.typescript
+  concept: aggregate-transition
+  glob: ['**/*.${parameter.aggregate-transition-name}.*']
+  pos: [src/orders/a.transitions.ts]
+  neg: [src/orders/a.ts, src/shop/a_transitions.py]
+- id: domain-event-name.path.typescript
+  concept: domain-event
+  glob: ['**/*.${parameter.domain-event-name}.*']
+  pos: [src/orders/a.event.ts]
+  neg: [src/orders/a.ts, src/shop/a_event.py]
+- id: domain-service-name.path.typescript
+  concept: domain-service
+  glob: ['**/*.${parameter.domain-service-name}.*']
+  pos: [src/orders/a.service.ts]
+  neg: [src/orders/a.ts, src/shop/a_service.py]
+- id: inner-entity.path.typescript
+  concept: inner-entity
+  glob: ['**/*.${parameter.inner-entity}.*']
+  pos: [src/orders/a.entity.ts]
+  neg: [src/orders/a.ts, src/shop/a_entity.py]
+- id: port-name.path.typescript
+  concept: port
+  glob: ['**/*.${parameter.port-name}.*']
+  pos: [src/orders/a.port.ts]
+  neg: [src/orders/a.ts, src/shop/a_port.py]
+- id: use-case-name.path.typescript
+  concept: use-case
+  glob: ['**/*.${parameter.use-case-name}.*']
+  pos: [src/orders/a.use-case.ts]
+  neg: [src/orders/a.ts, src/shop/a_use_case.py]
+- id: wire-model-name.path.typescript
+  concept: wire-model
+  glob: ['**/*.${parameter.wire-model-name}.*']
+  pos: [src/orders/a.dto.ts]
+  neg: [src/orders/a.ts, src/shop/a_dto.py]

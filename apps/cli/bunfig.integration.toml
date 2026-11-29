@@ -1,0 +1,14 @@
+[test]
+coveragePathIgnorePatterns = ["**/root/**", "**/__tests__/**", "**/main.*", "**/*.gen.*", "../**"]
+
+# bun-test
+preload = []
+randomize = true
+pathIgnorePatterns = ["tests/**", "**/*.proof.test.*"]
+coverage = true
+coverageReporter = ["text"]
+coverageSkipTestFiles = true
+
+[test.coverageThreshold]
+functions = 1
+lines = 1

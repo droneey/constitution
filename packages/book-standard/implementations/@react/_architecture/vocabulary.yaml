@@ -1,0 +1,17 @@
+concepts:
+- id: caller-outside-react
+  preferred: caller outside React
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **caller outside React** is code that calls a binding unit and that React does not render, such as a loader or a guard.
+- id: effect-hook
+  preferred: effect hook
+  admitted: []
+  kind-of: react-hook
+  part-of: []
+  with: []
+  definition: An **effect hook** is a React hook that runs a React effect, one of `useEffect`, `useLayoutEffect` and `useInsertionEffect`.
+fact-types: []
+parameters: []

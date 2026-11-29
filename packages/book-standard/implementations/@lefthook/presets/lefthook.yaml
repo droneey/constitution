@@ -1,0 +1,7 @@
+'*':
+- lefthook.yaml:
+    extends:
+    - ${constitution.presets}/lefthook/lefthook.yaml
+  ${constitution.presets}/lefthook/lefthook.yaml:
+    pre-commit:
+      parallel: true

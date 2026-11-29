@@ -1,0 +1,64 @@
+{
+  "name": "@droneey/constitution-cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Constitution's command line: it writes and checks the files a project's books set.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "author": {
+    "name": "Dmytro Kurovskyi",
+    "email": "me@kurovskyi.dev",
+    "url": "https://kurovskyi.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/droneey/constitution.git",
+    "directory": "apps/cli"
+  },
+  "type": "module",
+  "bin": {
+    "constitution": "./src/main.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "check": "bun run --sequential 'check:*' test",
+    "check:architecture": "depcruise src --config .dependency-cruiser.jsonc",
+    "check:format": "biome format && rumdl fmt --check .",
+    "check:lint": "ast-grep scan && biome check --formatter-enabled=false --error-on-warnings && rumdl check . && ../../.droneey/constitution/presets/plugins/shell/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict --",
+    "check:types": "tsc -b",
+    "check:unused": "knip --no-config-hints && knip --strict --no-config-hints",
+    "fix": "bun run --sequential 'fix:*'",
+    "fix:format": "biome format --write && rumdl fmt .",
+    "fix:lint": "biome check --write && rumdl check --fix .",
+    "mutate": "stryker run",
+    "test": "bun run --parallel 'test:*'",
+    "test:integration": "CI=1 bun --config=./bunfig.integration.toml test",
+    "test:proofs": "CI=1 bun --config=./bunfig.proofs.toml test tests/proofs .proof.test.",
+    "test:spec": "quint typecheck tests/quint/mbt_presets.qnt && quint test tests/quint/presets.test.qnt",
+    "test:unit": "CI=1 bun test"
+  },
+  "dependencies": {
+    "@droneey/constitution-model": "workspace:*",
+    "commander": "^15.0.0",
+    "jsonc-parser": "^3.3.1",
+    "smol-toml": "^1.9.1",
+    "toml-eslint-parser": "^1.0.3",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@droneey/stryker-bun": "workspace:*",
+    "@informalsystems/quint": "0.33.1",
+    "@stryker-mutator/core": "10.1.1",
+    "@swc/core": "1.16.20",
+    "@types/bun": "1.4.4",
+    "dependency-cruiser": "18.7.0",
+    "knip": "6.43.0",
+    "typescript": "7.0.2"
+  },
+  "trustedDependencies": []
+}

@@ -1,0 +1,26 @@
+text-for-a-person-left-out-by-configuration:
+- pyproject.toml:
+    tool:
+      mutmut:
+        do_not_mutate_patterns: ['^\s*logger\.(debug|info|warning|error|exception|critical)\(']
+- with: [localization]
+  pyproject.toml:
+    tool:
+      mutmut:
+        do_not_mutate: ['${marker.message-file}']
+mutants-run-the-specs-the-gate-counts:
+- whole: true
+  pyproject.toml:
+    tool:
+      mutmut:
+        pytest_add_cli_args: [-o, 'norecursedirs=.* ${parameter.end-to-end-spec-folder}']
+every-mutant-killed:
+- pyproject.toml:
+    tool:
+      mutmut:
+        do_not_mutate: ['${marker.generated-file}', '${marker.test-code}']
+- with: [ty]
+  pyproject.toml:
+    tool:
+      mutmut:
+        type_check_command: [ty, check, --output-format, gitlab]

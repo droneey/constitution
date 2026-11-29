@@ -1,0 +1,2 @@
+# The fixtures are byte-exact: CRLF in pyproject.toml must survive a commit (the root sets eol=lf).
+fixtures/** -text

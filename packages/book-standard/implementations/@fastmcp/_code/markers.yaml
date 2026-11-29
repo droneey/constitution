@@ -1,0 +1,7 @@
+- id: log.holds.fastmcp
+  concept: log
+  host: python-module
+  regex: '\bFASTMCP_LOG_ENABLED\b'
+  pos: ['os.environ["FASTMCP_LOG_ENABLED"] = "false"']
+  neg: ['total = sum(lines)']
+  with: [observability]

@@ -118,5 +118,4 @@ const indexDiagnostics = (input: IndexDiagnosticsInput): ReadonlyMap<UnitPath, D
   );
 };
 
-export type { IndexDiagnosticsInput };
 export { indexDiagnostics };

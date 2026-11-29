@@ -131,5 +131,4 @@ const createRulesSource = (input: RulesSourceInput): RulesSource => {
   };
 };
 
-export type { PresetsPorts };
 export { createRulesSource };

@@ -3,7 +3,7 @@ import { AXES, AXIS_FOLDER_NAME, Axis } from '#/kernel/constants';
 import { AbsolutePath } from '#/kernel/value-objects';
 
 import type { FileTree, FrontMatterParser, ManifestParser } from '../application/contracts';
-import type { CheckBlocksInput } from '../application/use-cases/queries/check';
+import type { checkBlocks } from '../application/use-cases/queries/check';
 import { createJsonManifestParser } from '../infrastructure/json';
 import { createYamlFrontMatterParser } from '../infrastructure/yaml';
 import { createFakeFileTree } from './file-tree.fake';
@@ -131,7 +131,7 @@ interface CheckSourceInput {
   readonly files: Readonly<Files>;
 }
 
-const checkSourceOf = (input: CheckSourceInput): CheckBlocksInput => ({
+const checkSourceOf = (input: CheckSourceInput): Parameters<typeof checkBlocks>[0] => ({
   ...sourceOf(input.files),
   ...(input.base === undefined
     ? {}

@@ -77,5 +77,4 @@ const computeFiles = (input: ComputeFilesInput): readonly UnitComputed[] =>
     });
   });
 
-export type { ComputeFilesInput };
 export { computeFiles };

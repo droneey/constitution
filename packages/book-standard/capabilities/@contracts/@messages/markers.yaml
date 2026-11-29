@@ -1,0 +1,25 @@
+- id: dead-letter.holds
+  concept: dead-letter
+  host: program-file
+  regex: (?i:dead[-_ ]?letter)
+  pos: ['return message.deadLetter(error)
+
+      ']
+  neg: ['return message.ack()
+
+      ']
+- id: dead-letter.holds.2
+  concept: dead-letter
+  host: config-file
+  regex: (?i:dead[-_ ]?letter)
+  pos: ['orders.dead-letters      retention: 30 days
+
+      ']
+  neg: ['orders.retry      retention: 30 days
+
+      ']
+- id: message-consumer.path
+  concept: message-consumer
+  glob: ['**/${parameter.message-consumer}/**']
+  pos: [src/consumers/a.ts]
+  neg: [src/consumer/a.ts, src/consumers.ts, src/kafka-consumers/a.ts]

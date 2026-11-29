@@ -1,0 +1,7 @@
+expansion-double-quoted:
+- .shellcheckrc:
+  - enable=quote-safe-variables
+script-stops-on-a-failed-shell-command:
+- .shellcheckrc:
+  - enable=check-set-e-suppressed
+  - enable=check-extra-masked-returns

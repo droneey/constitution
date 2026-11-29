@@ -26,12 +26,7 @@ import {
 import type { BlockSetSource, SourceFile } from '../domain/block-set/entities';
 import { SourceStatus } from '../domain/block-set/entities';
 import type { DeclaredUnit, ProjectConfig } from '../domain/project-config/entities';
-import type {
-  BlockListing,
-  ListedBlock,
-  UnitBlock,
-  UnitListing,
-} from '../domain/resolution/entities';
+import type { BlockListing, ListedBlock, UnitListing } from '../domain/resolution/entities';
 import type { BlockSetBlockFixture, BlockSetRuleFixture } from './block-set.fixtures';
 import { blockSetBlockOf, blockSetRuleOf } from './block-set.fixtures';
 import type { BlockFixture } from './project.fixtures';
@@ -252,7 +247,7 @@ interface UnitBlockFixture {
   readonly pack?: string;
 }
 
-const unitBlockOf = (input: UnitBlockFixture): UnitBlock => ({
+const unitBlockOf = (input: UnitBlockFixture): UnitListing['own'][number] => ({
   id: BlockId.create(input.id),
   source: BlockSource.create(input.pack === undefined ? undefined : PackPath.create(input.pack)),
 });

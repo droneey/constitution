@@ -1,0 +1,27 @@
+- id: config-file.osv-scanner.osv-scanner-toml
+  concept: config-file
+  glob: ['**/osv-scanner.toml']
+  pos: [a/osv-scanner.toml]
+  neg: [a/osv-scanner.toml.bak, a/osv-scanner.json]
+- id: suppression.holds.osv-scanner
+  concept: suppression
+  host: config-file
+  regex: ^\s*\[\[(IgnoredVulns|PackageOverrides)\]\]
+  pos: ['[[IgnoredVulns]]
+
+      id = "GHSA-xxxx-xxxx-xxxx"
+
+      ', '[[PackageOverrides]]
+
+      name = "esbuild"
+
+      ecosystem = "npm"
+
+      license.ignore = true
+
+      ']
+  neg: ['[tool.poe.tasks]
+
+      check = "ruff check"
+
+      ']

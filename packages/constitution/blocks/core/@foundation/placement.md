@@ -1225,7 +1225,7 @@ core:
     typescript:
       knip.jsonc:
         entry:
-          - src/**/index.{ts,tsx}!
+          - src/index.{ts,tsx}!
 ```
 
 ```yaml title="Prefer"
@@ -1235,12 +1235,12 @@ core:
     typescript:
       knip.jsonc:
         entry:
-          - ${role.source}/**/${role.surface}.{ts,tsx}!
+          - ${role.source}/${role.surface}.{ts,tsx}!
 ```
 
 ### setting-spells-a-name-no-term-gives · MUST
 
-Every setting spells itself each name that no term reference gives, never through a term it only coincides with. Such a name, of a file or a word, is a placeholder its language does not spell, or a name a tool, a framework or a shipped build fixes, such as a built tool's own `main.js`.
+Every setting spells itself each name that no term reference gives, never through a term it only coincides with. Such a name, of a file or a word, is a placeholder its language does not spell, or a name a tool, a framework or a shipped build fixes, such as the `__main__.py` an interpreter runs.
 
 #### Why
 
@@ -1249,23 +1249,15 @@ A name written through the reference of a term it only coincides with moves when
 #### Examples
 
 ```yaml title="Avoid"
-# presets/js-runtime/bun/@foundation/with/stryker.yaml
-stryker:
-  '*':
-    typescript:
-      package.json:
-        scripts:
-          mutate:branch: >-
-            bun --no-env-file ${constitution.path}/tools/mutation-check/dist/${role.entry}.js
+# presets/ast-grep/plugins/python/effects-held-only-by-the-edge.yaml
+ignores:
+  - '**/${role.source}/*/${role.entry}.py'
+  - '**/${role.source}/*/__${role.entry}__.py'
 ```
 
 ```yaml title="Prefer"
-# presets/js-runtime/bun/@foundation/with/stryker.yaml
-stryker:
-  '*':
-    typescript:
-      package.json:
-        scripts:
-          mutate:branch: >-
-            bun --no-env-file ${constitution.path}/tools/mutation-check/dist/main.js
+# presets/ast-grep/plugins/python/effects-held-only-by-the-edge.yaml
+ignores:
+  - '**/${role.source}/*/${role.entry}.py'
+  - '**/${role.source}/*/__main__.py'
 ```

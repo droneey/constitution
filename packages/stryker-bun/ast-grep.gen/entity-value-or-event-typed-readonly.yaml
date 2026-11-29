@@ -1,0 +1,14 @@
+# typescript
+id: entity-value-or-event-typed-readonly@typescript
+language: Tsx
+severity: error
+message: >-
+  A field of a business type that is not readonly: the value is shared, and a change made in place
+  goes unseen
+files:
+  - '**/domain/**'
+  - '**/kernel/**'
+ignores:
+  - '**/__tests__/**'
+rule:
+  matches: entity-value-or-event-typed-readonly@typescript

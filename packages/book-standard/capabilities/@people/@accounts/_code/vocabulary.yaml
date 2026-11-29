@@ -1,0 +1,132 @@
+concepts:
+- id: access-token
+  preferred: access token
+  admitted: []
+  kind-of: credential
+  part-of: []
+  with: []
+  definition: An **access token** is a credential, a token the program or its identity provider issues, that a caller presents to call the program's operations.
+- id: account
+  preferred: account
+  admitted: []
+  kind-of: entity
+  part-of: []
+  with: []
+  definition: An **account** is an entity the program keeps for a user, under which that user signs in or holds issued keys.
+- id: account-recovery
+  preferred: account recovery
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: An **account recovery** is an occurrence in which a person who cannot sign in regains their account, such as by a reset link sent to their email.
+- id: change-to-an-account
+  preferred: change to an account
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **change to an account** is an occurrence that alters an account or what it holds, such as its email, its password, its factors or its issued keys, wherever they are kept.
+- id: factor
+  preferred: factor
+  admitted: []
+  kind-of: null
+  part-of: []
+  with: []
+  definition: A **factor** is a means by which a person proves who they are, such as a password, a passkey, a security key, a code from an authenticator app or a push they approve.
+- id: id-token
+  preferred: ID token
+  admitted: []
+  kind-of: token
+  part-of: []
+  with: []
+  definition: An **ID token** is a token in which an OpenID Connect provider asserts to the program the identity of the person it signed in.
+- id: issued-key
+  preferred: issued key
+  admitted: []
+  kind-of: credential
+  part-of: []
+  with: []
+  definition: An **issued key** is a credential, a key or a token, that the program issues for another program to call it.
+- id: outside-identity-provider
+  preferred: outside provider
+  admitted:
+  - outside identity provider
+  kind-of: outside-system
+  part-of: []
+  with: []
+  definition: An **outside provider** is an outside system that signs a person in for the program and asserts their identity to it.
+- id: phishing-resistant-factor
+  preferred: phishing-resistant factor
+  admitted: []
+  kind-of: factor
+  part-of: []
+  with: []
+  definition: A **phishing-resistant factor** is a factor bound to the origin it signs in to, so a fake page can neither take it nor pass it on, such as a passkey or a hardware security key; a code the person types and a push they approve are none.
+- id: privileged-account
+  preferred: privileged account
+  admitted: []
+  kind-of: account
+  part-of: []
+  with: []
+  definition: A **privileged account** is an account that holds privileges over other accounts, the program's settings or other people's data.
+- id: recovery-token
+  preferred: recovery token
+  admitted: []
+  kind-of: token
+  part-of: []
+  with: []
+  definition: A **recovery token** is a token by which its holder starts an account recovery, such as the token of a reset link.
+- id: refresh-token
+  preferred: refresh token
+  admitted: []
+  kind-of: token
+  part-of: []
+  with: []
+  definition: A **refresh token** is a token its holder presents to the program or its identity provider to be issued a new access token.
+- id: session-cookie
+  preferred: session cookie
+  admitted: []
+  kind-of: cookie
+  part-of: []
+  with: []
+  definition: A **session cookie** is the cookie in which the server keeps the session of a caller signed in from a browser.
+- id: sign-in
+  preferred: sign-in
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **sign-in** is an occurrence in which a person presents the program with proof of the account they act as, to begin acting as it, such as a password and a second factor, a passkey or an outside identity provider's assertion; a proof given again within a session, such as a re-authentication before a sensitive change, is none.
+- id: sign-in-password
+  preferred: sign-in password
+  admitted: []
+  kind-of: password
+  part-of: []
+  with: []
+  definition: A **sign-in password** is a password a person signs in to the program with.
+- id: sign-out
+  preferred: sign-out
+  admitted: []
+  kind-of: occurrence
+  part-of: []
+  with: []
+  definition: A **sign-out** is an occurrence in which a person's signed-in session with the program is ended, by the person or by an act that ends it for them, such as a sign-out from another device or a forced sign-out; a session that only runs out of time is none.
+fact-types:
+- id: account-signs-in-with-factor
+  roles:
+  - id: account
+    concept: account
+  - id: factor
+    concept: factor
+  reading: <account> signs in with <factor>
+  with: []
+- id: occurrence-takes-factor
+  roles:
+  - id: occurrence
+    concept: occurrence
+  - id: factor
+    concept: factor
+  reading: <occurrence> takes <factor>
+  with: []
+parameters: []

@@ -93,5 +93,4 @@ const checkPresetSets = (input: CheckPresetSetsInput): readonly PresetsFinding[]
   ]);
 };
 
-export type { CheckPresetSetsInput };
 export { checkPresetSets, isReleaseChecked, PackRoleNaming };

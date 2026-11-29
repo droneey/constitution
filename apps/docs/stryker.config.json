@@ -26,8 +26,7 @@
     ".output"
   ],
   "plugins": [
-    "../../packages/@mutation-check/typescript/src/integrations/stryker/index.ts",
-    "../../packages/@mutation-check/typescript/src/integrations/stryker/ignorers.ts"
+    "./node_modules/@droneey/stryker-bun/src/integrations/stryker/main.ts"
   ],
   "ignorers": [
     "diagnostics"
@@ -49,5 +48,8 @@
     "new *Error": 0,
     "super": 0
   },
-  "incremental": false
+  "incremental": false,
+  "commandRunner": {
+    "command": "bun --config=./bunfig.mutation.toml test --bail"
+  }
 }

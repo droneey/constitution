@@ -1,0 +1,6 @@
+- id: dependency.deptry.deptry
+  concept: dependency
+  host: manifest
+  regex: '["'']deptry(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["deptry>=1"]']
+  neg: ['dependencies = ["deptryx>=1"]']

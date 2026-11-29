@@ -1,0 +1,18 @@
+# The project's files, paths from the project's root, handed to checkEvidence as data
+# (QUERIES-DESIGN §1, §8). `text` is the text the caller has already read; without it the
+# text is undefined until a query asks for it.
+- path: .droneey/constitution/presets.gen/jtool/jtool.json
+- path: AGENTS.md
+- path: package.json
+  text: |
+    {"name": "one", "private": true}
+- path: pyproject.toml
+  text: |
+    [project]
+    name = "one"
+    dependencies = ["ttool>=1"]
+- path: src/a.py
+- path: src/a.test.ts
+- path: src/a.ts
+- path: src/mods/cart/index.ts
+- path: tests/test_a.py

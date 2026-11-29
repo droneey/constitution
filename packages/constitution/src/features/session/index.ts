@@ -36,7 +36,7 @@ export { judgeStop } from './application/use-cases/queries/judge-stop';
 export type { GoverningRules } from './application/use-cases/queries/read-rules';
 export { readRules } from './application/use-cases/queries/read-rules';
 export { remindOfFile } from './application/use-cases/queries/remind-of-file';
-export type { GateVerdict, OwedReading } from './domain/gate/entities';
+export type { GateVerdict } from './domain/gate/entities';
 export type { Reminder } from './domain/reminder/entities';
 export type { SessionId } from './domain/session/value-objects';
 export type { ConfigurationsReport, SessionDigest } from './domain/session-digest/entities';

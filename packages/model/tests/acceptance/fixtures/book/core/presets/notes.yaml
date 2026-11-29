@@ -1,0 +1,5 @@
+# B misplaced: a base of core whose `with` names python, more specific than its reader's
+# chapter, core (a base is a record as an entry is)
+'*':
+  - with: [python]
+    NOTES.md: ['@AGENTS.md']

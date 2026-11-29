@@ -1,0 +1,281 @@
+concepts:
+- id: agent-attribution
+  preferred: agent attribution
+  admitted: []
+  kind-of: word
+  part-of: []
+  with: []
+  definition: An **agent attribution** is a word or a line that names an agent or a language model as an author of a change,
+    such as a co-author line or a note that it was generated.
+- id: agents-person
+  preferred: agent's person
+  admitted: []
+  kind-of: person
+  part-of: []
+  with: []
+  definition: An **agent's person** is a person whom an agent works for and who answers for what it does.
+- id: consequential-change
+  preferred: consequential change
+  admitted: []
+  kind-of: change
+  part-of: []
+  with: []
+  definition: 'A **consequential change** is a change to the repository that reaches beyond its task: it adds a dependency
+    or a package, changes a published entry or a stored format, or brings back what a recorded choice rejected.'
+- id: design
+  preferred: design
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **design** is an artefact, the way a change will build something, with its structures, dependencies and interfaces,
+    as settled before the code.
+- id: submission
+  preferred: submission
+  admitted: []
+  kind-of: activity
+  part-of: []
+  with: []
+  definition: A **submission** is an activity in which an agent's work is offered for acceptance into the project, to become
+    an accepted change, or for sharing or for shipping.
+- id: active-rule
+  preferred: active rule
+  admitted: []
+  kind-of: rule
+  part-of: []
+  with: []
+  definition: 'An **active rule** is a **rule** that binds the project: it lies in a slice the project plugs in, every **chapter**
+    it needs is one the project declares, and no **override** turns it off.'
+- id: uncovered-case
+  preferred: uncovered case
+  admitted: []
+  kind-of: activity
+  part-of: []
+  with: []
+  definition: An **uncovered case** is an **activity** of choosing what a **change** has to settle and no **active rule**
+    decides, such as where a kind of **file** lies that no **active rule** places.
+- id: override
+  preferred: override
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: An **override** is an **artefact**, an entry of the project's declaration that sets one **rule**'s **level**
+    to SHOULD or turns the **rule** off.
+- id: rule-clash
+  preferred: clash of rules
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A **clash of rules** is a **quality** of two **active rules** that demand of one case what cannot both be done.
+- id: agent-limit
+  preferred: limit the project sets on its agents
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **limit the project sets on its agents** is an artefact that bounds what an agent may do, such as a permission,
+    a hook, an instruction file, a standing grant or an automation.
+- id: agents-consent
+  preferred: agent's consent
+  admitted: [consent]
+  kind-of: activity
+  part-of: []
+  with: []
+  definition: An **agent's consent** is an activity in which a person gives the go-ahead to an action of an agent, in reply
+    where the agent asks, in the request that names the action, or in advance by a standing grant.
+- id: agents-context
+  preferred: agent's context
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: An **agent's context** is the runtime entity holding everything the agent's language model reads in one run,
+    such as its instructions, the files it reads and what its tools return.
+- id: assumption
+  preferred: assumption
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: An **assumption** is text in which an agent states the reading of a request it decided on, where two readings
+    lead to the same work.
+- id: delegating-agent
+  preferred: delegating agent
+  admitted: []
+  kind-of: agent
+  part-of: []
+  with: []
+  definition: A **delegating agent** is an agent that has delegated a task to a sub-agent.
+- id: extension-of-an-agent
+  preferred: extension of an agent
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: An **extension of an agent** is an artefact, such as a server, an add-on or a set of instructions, that adds
+    actions or knowledge to an agent and runs with its rights.
+- id: found-problem
+  preferred: problem a change finds outside its task
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: A **problem a change finds outside its task** is a quality of the repository, a flaw such as a bug, a breach
+    of a rule or a stale document, that the work on a change meets outside its task.
+- id: hand-back
+  preferred: hand-back
+  admitted: []
+  kind-of: activity
+  part-of: []
+  with: []
+  definition: A **hand-back** is an activity in which whoever made a change reports it done to whoever asked for it.
+- id: instruction
+  preferred: instruction
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: An **instruction** is text meant to tell the agent or the language model reading it what to do.
+- id: irreversible-operation
+  preferred: irreversible operation
+  admitted: []
+  kind-of: activity
+  part-of: []
+  with: []
+  definition: An **irreversible operation** is an **activity** run outside the product's own flow, such as by hand, by a script,
+    by a data fix or by a migration, that destroys data, spends money, changes a system or sends something outward; an operation
+    of the product that its user invokes for that very effect is none.
+- id: leaked-secret
+  preferred: leaked secret
+  admitted: []
+  kind-of: secret
+  part-of: []
+  with: []
+  definition: A **leaked secret** is a secret that has reached a place with weaker access than its own, such as the repository,
+    a log or a message.
+- id: live-system
+  preferred: live system
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **live system** is a runtime entity that others use or whose data outlives the task at hand, such as a shared
+    service, a production database or a user's account, and never the repository's files that a change edits.
+- id: reported-outcome
+  preferred: reported outcome
+  admitted: []
+  kind-of: text
+  part-of: [hand-back]
+  with: []
+  definition: A **reported outcome** is text in which an agent reports what came of its work, such as a check that passed
+    or failed or a step it skipped.
+- id: required-build-tool
+  preferred: build tool a package's manifest requires
+  admitted: [build tool a manifest requires]
+  kind-of: tool
+  part-of: []
+  with: []
+  definition: A **build tool a package's manifest requires** is a tool that a package's manifest requires to build it, which
+    whoever builds the package installs and resolves.
+- id: standing-grant
+  preferred: standing grant
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **standing grant** is an artefact in the project's files, the same for every person, that gives an agent's
+    consent in advance by naming a task, the actions the agent may take for it and their bounds.
+- id: sub-agent
+  preferred: sub-agent
+  admitted: []
+  kind-of: agent
+  part-of: []
+  with: []
+  definition: A **sub-agent** is an agent another agent delegates a task to, whose person is the delegating agent's person.
+- id: threat
+  preferred: threat
+  admitted: []
+  kind-of: knowledge
+  part-of: []
+  with: []
+  definition: A **threat** is knowledge of one way a party could abuse a trust boundary, with how the change meets it.
+- id: tree-folder
+  preferred: folder of the tree
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: 'A **folder of the tree** is a folder the architecture''s tree names at its place: a layer, a concept folder,
+    a shared folder, a role folder or a folder module.'
+- id: trust-boundary
+  preferred: trust boundary
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **trust boundary** is an artefact, a place where data or a call passes between parties the program trusts
+    differently, such as where outside input enters, where the program acts with rights its caller lacks, or where it hands
+    data to another system.
+- id: unpinnable-agent-extension
+  preferred: unpinnable extension of an agent
+  admitted: []
+  kind-of: extension-of-an-agent
+  part-of: []
+  with: []
+  definition: An **unpinnable extension of an agent** is an extension of an agent that runs remotely, at a version its user
+    cannot pin.
+- id: untrusted-content
+  preferred: untrusted content
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: '**Untrusted content** is text an agent reads that its person neither wrote nor set up as an instruction, outside
+    input among it.'
+fact-types:
+- id: activity-gives-knowledge
+  roles:
+  - {id: activity, concept: activity}
+  - {id: knowledge, concept: knowledge}
+  reading: <activity> gives <knowledge>
+  with: []
+- id: activity-follows-rule
+  roles:
+  - {id: activity, concept: activity}
+  - {id: rule, concept: rule}
+  reading: <activity> follows <rule>
+  with: []
+- id: activity-acts-on-runtime-entity
+  roles:
+  - {id: activity, concept: activity}
+  - {id: target, concept: runtime-entity}
+  reading: <activity> acts on <target>
+  with: []
+- id: activity-precedes-activity
+  roles:
+  - {id: earlier, concept: activity}
+  - {id: later, concept: activity}
+  reading: <earlier> happens before <later>
+  with: []
+- id: change-adopts-release
+  roles:
+  - {id: change, concept: change}
+  - {id: release, concept: release}
+  reading: <change> adopts <release>
+  with: []
+- id: confirmation-covers-activity
+  roles:
+  - {id: confirmation, concept: confirmation}
+  - {id: activity, concept: activity}
+  reading: <confirmation> covers <activity>
+  with: []
+- id: consent-covers-activity
+  roles:
+  - {id: consent, concept: agents-consent}
+  - {id: activity, concept: activity}
+  reading: <consent> covers <activity>
+  with: []
+parameters:
+- {id: release-cooldown-days, type: number, default: 3, tighten: higher}

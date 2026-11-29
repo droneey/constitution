@@ -1,0 +1,5 @@
+books: [fixture/_foundation]
+chapters: []
+data: []
+overrides:
+- {rule: fixture/r-must-p, level: should, reason: ''}

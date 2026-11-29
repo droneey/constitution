@@ -1,4 +1,4 @@
-export type { CheckPresetSetsInput, NamedFilesInput, ReleaseFiles } from './check-preset-sets';
+export type { ReleaseFiles } from './check-preset-sets';
 export {
   checkPresetSets,
   isPluginPath,

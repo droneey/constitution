@@ -1,0 +1,10 @@
+concepts:
+- id: invoice
+  preferred: invoice
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: An **invoice** is code that bills.
+fact-types: []
+parameters: []

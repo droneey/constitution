@@ -1,0 +1,3 @@
+# a company pack of values
+id: corp
+requires: [fixture/_foundation]

@@ -1,0 +1,99 @@
+concepts:
+- id: alert
+  preferred: alert
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: An **alert** is information, a condition over the program's telemetry signals that calls its operator when it holds.
+- id: histogram
+  preferred: histogram
+  admitted: []
+  kind-of: metric
+  part-of: []
+  with: []
+  definition: A **histogram** is a metric that counts the values it records into buckets by their bounds.
+- id: log
+  preferred: log
+  admitted: []
+  kind-of: diagnostic
+  part-of: []
+  with: []
+  definition: A **log** is a diagnostic, a sequence of entries that the program, a library it uses or
+    the server running it writes for its operators or developers.
+- id: log-record
+  preferred: log record
+  admitted: []
+  kind-of: diagnostic
+  part-of: []
+  with: []
+  definition: A **log record** is a diagnostic, one entry the logging facade writes, with its level, its
+    message and its fields.
+- id: metric
+  preferred: metric
+  admitted: []
+  kind-of: telemetry-signal
+  part-of: []
+  with: []
+  definition: A **metric** is a telemetry signal, a measure the program records as numbers over time,
+    such as a count, a gauge or a histogram.
+- id: service-level-objective
+  preferred: service level objective
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: A kind of work item's **service level objective** is information, a target for an indicator measured where its users feel it, over a window of time. Such an indicator is the share of good answers or the share served within a duration.
+- id: trace
+  preferred: trace
+  admitted: []
+  kind-of: diagnostic
+  part-of: []
+  with: []
+  definition: A **trace** is a diagnostic, the tree of spans that records one work item's path across
+    the functions, libraries and systems it passes.
+- id: trusted-caller
+  preferred: trusted caller
+  admitted: []
+  kind-of: participant
+  part-of: []
+  with: []
+  definition: A **trusted caller** of a work item is a participant, a system the project runs that the
+    program's configuration lists as one.
+fact-types:
+- id: alert-fires-on-quality
+  roles:
+  - id: alert
+    concept: alert
+  - id: quality
+    concept: quality
+  reading: <alert> fires on <quality>
+  with: []
+- id: diagnostic-written-in-format
+  roles:
+  - id: diagnostic
+    concept: diagnostic
+  - id: format
+    concept: format
+  reading: <diagnostic> is written in <format>
+  with: []
+- id: objective-kept-in-artefact
+  roles:
+  - id: objective
+    concept: service-level-objective
+  - id: artefact
+    concept: artefact
+  reading: <objective> is kept in <artefact>
+  with: []
+parameters:
+- id: secret-words
+  type: list
+  default:
+  - password
+  - token
+  - api key
+  - private key
+  - authorization
+  - cookie
+  - secret
+  tighten: superset

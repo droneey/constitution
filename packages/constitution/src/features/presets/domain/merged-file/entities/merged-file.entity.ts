@@ -192,5 +192,5 @@ const MergedFile = {
   merge,
 } as const;
 
-export type { Contribution, DefaultSetting };
+export type { Contribution };
 export { MergedFile };

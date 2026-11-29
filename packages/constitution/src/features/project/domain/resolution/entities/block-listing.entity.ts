@@ -22,4 +22,4 @@ interface BlockListing {
   readonly units: readonly UnitListing[];
 }
 
-export type { BlockListing, ListedBlock, UnitBlock, UnitListing };
+export type { BlockListing, ListedBlock, UnitListing };

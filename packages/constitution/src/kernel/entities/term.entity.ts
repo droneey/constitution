@@ -238,5 +238,5 @@ const Term = {
   spellingOf,
 } as const;
 
-export type { Bold, RoleKind, SpelledKind, TermsRead };
+export type { Bold, RoleKind, SpelledKind };
 export { Term, TermKind };

@@ -1,0 +1,45 @@
+concepts:
+- id: common-token
+  preferred: common token
+  admitted: []
+  kind-of: design-token
+  part-of: []
+  with: []
+  definition: A **common token** is a design token, of the common token tier, that holds a constant of the program's shell, such as the space below its header.
+- id: design-system
+  preferred: design system
+  admitted: []
+  kind-of: source
+  part-of: []
+  with: []
+  definition: 'The **design system** is the product''s own source of its look: its design tokens, the scales they are named on, its theme and the component primitives built on them.'
+- id: primitive-token
+  preferred: primitive token
+  admitted: []
+  kind-of: design-token
+  part-of: []
+  with: []
+  definition: A **primitive token** is a design token, of the primitive token tier, that holds a raw value.
+- id: semantic-token
+  preferred: semantic token
+  admitted: []
+  kind-of: design-token
+  part-of: []
+  with: []
+  definition: A **semantic token** is a design token, of the semantic token tier, that names a purpose and refers to a primitive token, or to a value a declared rule derives from primitive tokens.
+- id: token-grammar
+  preferred: token grammar
+  admitted: []
+  kind-of: information
+  part-of: []
+  with: []
+  definition: The **token grammar** is information, the scheme that names a semantic or a common token `<category>.<concept>.<role>[.<step>]`. Its category is its family, one of `color`, `space`, `size`, `font`, `radius`, `shadow`, `motion` and `layer`, a stacking order, one for each kind of appearance `tokens-single-source-of-appearance` names; its concept is what it styles, such as `surface`, `text`, `border` or `action` for a colour, `inset` or `gap` for a space, `icon` or `target` for a visual size and `control` for a radius; its role is its purpose or tone, such as `muted`, `danger` or `level-1`; and its step is a place on a closed scale the design system declares once, such as `sm`, `md` and `lg`. A concept whose tokens differ only by a step takes the step in place of its role, such as `space.inset.md`, `radius.control.sm` or `size.icon.lg`. A semantic `font` token takes the kind of text it sets as its concept and a step in place of its role, `font.<kind of text>.<step>`, such as `font.heading.lg`, and a semantic `motion` token takes the kind of motion it times, `motion.<kind of motion>.<step>`, such as `motion.enter.standard` or `motion.exit.quick`. The grammar names a primitive token by its category, its scale and its step.
+- id: token-tier
+  preferred: token tier
+  admitted: []
+  kind-of: quality
+  part-of: []
+  with: []
+  definition: 'A **token tier** is a quality, one of the kinds a design token of the design system sits in: primitive, semantic or common.'
+fact-types: []
+parameters: []

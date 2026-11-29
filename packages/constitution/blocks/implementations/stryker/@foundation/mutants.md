@@ -4,30 +4,34 @@
 
 ## General
 
-### diagnostic-mutants-left-out-by-the-ignorer → every-mutant-killed · MUST
+### text-for-a-person-left-out-on-its-line → every-mutant-killed · MUST
 
-Stryker's ignorer leaves out the mutants of text only a person reads, and no other. `ignorers` holds the Constitution's `diagnostics` ignorer, which leaves out the string and template mutants of a `.messages` file and the text a call takes. `diagnosticsTextArguments` names each such call by its shape — the function, the method or the constructor it calls, `super` among them, `*` standing for any letters — and the indexes of its text arguments; no other mutant is left out by the configuration.
+A mutant of text only a person reads is left out on its line by `// Stryker disable next-line StringLiteral: <reason>`. Such text is the message a call to an error's constructor or a log call takes. No mutator is left out of the whole run by `excludedMutations`.
 
 #### Why
 
-A caller relies on no text only a person reads, so a case written to kill such a mutant proves no plausible bug; a file's kind and a block's contract tell the text, never a name the ignorer guesses, and a call no block names keeps its mutants, so a missing entry shows in the run instead of hiding a case.
+A caller relies on no text only a person reads, so a case written to kill such a mutant proves no plausible bug; Stryker leaves out no kind of mutant narrower than a mutator, a file or a line, and a mutator left out of the run drops the mutants of every string a caller does rely on, such as a key or a path, so the gate passes them unmeasured.
 
 #### Examples
 
 ```json title="Avoid"
 {
-  "mutate": ["src/**/*.ts", "!src/**/*.messages.ts", "!src/**/errors/**"],
+  "mutate": ["src/**/*.ts"],
   "mutator": { "excludedMutations": ["StringLiteral"] }
 }
 ```
 
-```json title="Prefer"
-{
-  "mutate": ["src/**/*.ts"],
-  "plugins": ["./node_modules/@droneey/constitution/tools/mutation-check/dist/ignorers.js"],
-  "ignorers": ["diagnostics"],
-  "diagnosticsTextArguments": { "new *Error": 0, "super": 0 }
-}
+```ts title="Prefer"
+export const findOrder = (orders: OrderStore, id: OrderId): Order => {
+  const order = orders.get(id);
+
+  if (order === undefined) {
+    // Stryker disable next-line StringLiteral: the text only a person reads
+    throw new OrderNotFoundError(`no order ${id}`);
+  }
+
+  return order;
+};
 ```
 
 ### logic-kept-out-of-as-const → every-mutant-killed · MUST
@@ -70,7 +74,7 @@ With no spec reported per mutant, a result cached from an earlier run can hide a
 
 ```json title="Avoid"
 {
-  "testRunner": "bun-specs",
+  "testRunner": "command",
   "incremental": true,
   "incrementalFile": ".stryker-tmp/incremental.json"
 }
@@ -78,7 +82,7 @@ With no spec reported per mutant, a result cached from an earlier run can hide a
 
 ```json title="Prefer"
 {
-  "testRunner": "bun-specs"
+  "testRunner": "command"
 }
 ```
 

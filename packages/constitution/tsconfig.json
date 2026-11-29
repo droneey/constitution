@@ -75,9 +75,6 @@
   ],
   "references": [
     {
-      "path": "../@mutation-check/typescript"
-    },
-    {
       "path": "../@design/cli"
     }
   ]

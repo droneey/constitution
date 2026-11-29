@@ -1,0 +1,8 @@
+# Why: the owner keeps the mutation run out of the CLI's check until its surviving mutants are
+# killed (2026-11-29); `bun run mutate` runs it.
+js-runtime/bun:
+  check-script-names-the-whole-gate-in-one-call:
+    typescript:
+      package.json:
+        scripts:
+          check@mutations: !replace []

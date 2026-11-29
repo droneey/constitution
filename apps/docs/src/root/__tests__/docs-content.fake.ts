@@ -2,7 +2,7 @@ import { notFound } from '@tanstack/react-router';
 
 import type { SerializedPageTree } from 'fumadocs-core/source/client';
 
-import type { Page, PageLocation, PageSlugs } from '#/features/content';
+import type { Page, PageSlugs } from '#/features/content';
 import type { PageBody } from '#/features/content/infrastructure/fumadocs-browser';
 import { trackedForUse } from '#/libs/ui';
 
@@ -107,7 +107,10 @@ const docsContentFake = (): DocsContentFake => {
 
         return Promise.resolve(page);
       },
-      getPageBody: ({ collection, path }: PageLocation): PageBody | undefined =>
+      getPageBody: ({
+        collection,
+        path,
+      }: Parameters<DocsContent['getPageBody']>[0]): PageBody | undefined =>
         withBodies.some((page) => page.collection === collection && page.path === path)
           ? {
               body: (): undefined => undefined,

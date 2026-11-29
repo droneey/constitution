@@ -43,10 +43,6 @@ id_rsa
 # rumdl
 .rumdl_cache/
 
-# stryker
-.stryker-tmp/
-reports/mutation/
-
 # tsc
 *.tsbuildinfo
 tsc-cache.gen/

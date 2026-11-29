@@ -1,0 +1,4 @@
+# a second company pack beside corp: its Flaw and corp's Fault would clash on error-suffix, and acme,
+# which requires both, settles it
+id: guild
+requires: [fixture/_foundation]

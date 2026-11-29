@@ -11,5 +11,4 @@ const applyChanges = (input: ApplyChangesInput): void => {
   input.appliedFilesRepository.write(input.changes);
 };
 
-export type { ApplyChangesInput };
 export { applyChanges };

@@ -1,0 +1,26 @@
+- id: class-list.holds
+  concept: class-list
+  host: program-file
+  regex: \bclassName\s*=|\b(?:cn|cva|clsx|twMerge)\s*\(
+  pos: ['<p className="mt-stack-sm text-on-surface-muted">{t`Free shipping over $50`}</p>', '  <div className={cn(''rounded-lg
+      bg-surface p-inset-md'', className)} {...props} />', 'const badgeVariants = cva(''inline-flex rounded-full px-inset-sm
+      text-label-sm'', {']
+  neg: ['export const Card = ({ className, ...props }: ComponentProps<''div''>): ReactElement => (', const total = sum(order.lines.map((line)
+      => line.amount));]
+- id: class-merger.holds
+  concept: class-merger
+  host: program-file
+  regex: \bextendTailwindMerge\s*[(<]|\btwMerge\s*\(|from\s+['"]tailwind-merge['"]
+  pos: ['const merge = extendTailwindMerge({', 'import { twMerge } from ''tailwind-merge'';']
+  neg: ['export const cn = (...inputs: ClassValue[]): string => merge(clsx(inputs));', '  <div className={cn(''rounded-lg
+      bg-surface p-inset-md'', className)} {...props} />']
+- id: theme-block.holds
+  concept: theme-block
+  host: stylesheet
+  regex: '@theme\b'
+  pos: ["@theme inline {\n  --spacing-inset-md: var(--space-inset-md);\n}\n", "@theme {\n  --*: initial;\n}\n"]
+  neg: ['@import ''tailwindcss'';
+
+      ', '@layer theme, base, tokens, components, utilities;
+
+      ']

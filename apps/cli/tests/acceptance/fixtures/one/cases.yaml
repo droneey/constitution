@@ -1,0 +1,229 @@
+# one: the model's projects/one (a root unit alone, every chapter of gen) with project-owned root files.
+# Seeded: pyproject.toml with a comment, CRLF, a 4-space indent, project keys and `max-args = 5`;
+# .ttoolignore (the gen book's lines file, as .gitignore is book-standard's) with project lines and a
+# doubled owned item; a stale generated jtool.json, an equal-tree resolve.json in other bytes, an
+# old.json no unit generates; an ignored .DS_Store inside presets.gen/. See ../../README.md.
+
+setup:
+  books:
+    - {name: gen, at: .droneey/constitution/vendor/books/gen, layers: [gen]}
+  create:
+    - {path: .droneey/constitution/presets.gen/.DS_Store, text: "Bud1"}   # git ignores it (.gitignore)
+
+cases:
+  - id: write
+    invariants: [inv1NoDifferenceIsNoOp, inv4Converges, inv6ByteExact, inv7OwnedLeavesHold, inv8MissingItemsFirst, inv10SpliceOnly, inv11OverwriteReported, inv13DefaultsOnce, inv15TailsAreTheProjects]
+    start: project
+    steps:
+      - check:
+          exit: 1
+          differences:
+            - path: .droneey/constitution/presets.gen/jtool/jtool.json
+              kind: changed
+              leaves: [[{k: rules}, {k: max-params}], [{k: rules}, {k: max-params-message}], [{k: rules}, {k: max-params-level}]]
+            - {path: .droneey/constitution/presets.gen/jtool/old.json, kind: extra, leaves: []}
+            - {path: .droneey/constitution/presets.gen/jtool/plugin.js, kind: missing, leaves: []}
+            - {path: .droneey/constitution/presets.gen/jtool/resolve.json, kind: changed, leaves: []}   # equal trees, other bytes
+            - {path: .jtoolrc, kind: missing, leaves: [[{k: nested}]]}
+            - {path: .ttoolignore, kind: missing, leaves: [[{i: '.droneey/constitution/presets.gen/**'}]]}
+            - {path: .ttoolignore, kind: order, leaves: [[{i: '/.venv/**'}]]}   # doubled
+            - {path: jtool.json, kind: missing, leaves: [[{k: extends}, {i: ./.droneey/constitution/presets.gen/jtool/jtool.json}]]}
+            - {path: pyproject.toml, kind: overwrite, leaves: [[{k: tool}, {k: ttool}, {k: max-args}]]}
+            - {path: pyproject.toml, kind: default, leaves: [[{k: project}, {k: requires-python}]]}
+            # no AGENTS.md: the project's file is present, so its `!default` is the project's (inv13DefaultsOnce)
+            # no .DS_Store: git ignores it (inv6ByteExact)
+      - write:
+          exit: 0
+          written:
+            - .droneey/constitution/presets.gen/jtool/jtool.json
+            - .droneey/constitution/presets.gen/jtool/plugin.js
+            - .droneey/constitution/presets.gen/jtool/resolve.json
+            - .jtoolrc
+            - .ttoolignore
+            - jtool.json
+            - pyproject.toml
+          removed: [.droneey/constitution/presets.gen/jtool/old.json]
+          overwritten: [{path: pyproject.toml, leaf: [{k: tool}, {k: ttool}, {k: max-args}]}]   # 5, the project's
+          left: []
+      - check: {exit: 0, differences: []}
+    final: {tree: expected}
+
+  - id: rewrite
+    invariants: [inv1NoDifferenceIsNoOp, inv2ExitZeroIsNoOp, inv3Idempotent, inv5CheckIsPure]
+    start: expected
+    steps:
+      - check: {exit: 0, differences: []}
+      - write: {exit: 0, written: [], removed: [], overwritten: [], left: []}
+      - check: {exit: 0, differences: []}
+    final: {tree: start}
+
+  - id: book-bump                              # gen-bump: .jtoolrc nested true, the base's quotes double
+    invariants: [inv1NoDifferenceIsNoOp, inv4Converges, inv7OwnedLeavesHold, inv11OverwriteReported]
+    start: expected
+    given: {books: {gen: [gen, gen-bump]}}
+    steps:
+      - check:
+          exit: 1
+          differences:
+            - {path: .droneey/constitution/presets.gen/jtool/jtool.json, kind: changed, leaves: [[{k: languages}, {k: typescript}, {k: quotes}]]}
+            - {path: .jtoolrc, kind: overwrite, leaves: [[{k: nested}]]}   # a book bump is overwritten like any other value (§2)
+      - write:
+          exit: 0
+          written: [.droneey/constitution/presets.gen/jtool/jtool.json, .jtoolrc]
+          removed: []
+          overwritten: [{path: .jtoolrc, leaf: [{k: nested}]}]
+          left: []
+      - check: {exit: 0, differences: []}
+    final: {tree: start, put: cases/book-bump/final}
+
+  - id: rules-off                              # production-code-takes-few-parameters and lint-covers-production-code off
+    invariants: [inv4Converges, inv9OnlyOwnedChange, inv10SpliceOnly, inv12DeclinedOnlyIfUnchanged]
+    start: expected
+    given: {put: cases/rules-off/given}
+    steps:
+      - check:
+          exit: 1
+          differences:
+            - path: .droneey/constitution/presets.gen/jtool/jtool.json
+              kind: changed
+              leaves:
+                - [{k: rules}, {k: max-params}]
+                - [{k: rules}, {k: max-params-message}]
+                - [{k: rules}, {k: max-params-level}]
+                - [{k: files}]
+                - [{k: overrides}]
+            - {path: .jtoolrc, kind: declined, leaves: [[{k: nested}]]}
+            - {path: .ttoolignore, kind: declined, leaves: [[{i: '.droneey/constitution/presets.gen/**'}]]}
+            - {path: pyproject.toml, kind: declined, leaves: [[{k: tool}, {k: ttool}, {k: max-args}]]}
+      - write:
+          exit: 0
+          written:
+            - .droneey/constitution/presets.gen/jtool/jtool.json
+            - .jtoolrc                             # emptied of its one owned leaf: stays, as `{\n}\n`
+            - .ttoolignore
+            - pyproject.toml                       # the max-args line goes, comment and all; exclude stays
+          removed: []
+          overwritten: []
+          left: []
+      - check: {exit: 0, differences: []}
+    final: {tree: start, put: cases/rules-off/final}
+
+  - id: rules-off-edited                       # as rules-off, after the project set max-args = 7 by hand
+    invariants: [inv9OnlyOwnedChange, inv12DeclinedOnlyIfUnchanged]
+    start: expected
+    given: {put: cases/rules-off-edited/given}
+    steps:
+      - check:
+          exit: 1
+          differences:                         # pyproject.toml has none: 7 is no value the CLI wrote
+            - path: .droneey/constitution/presets.gen/jtool/jtool.json
+              kind: changed
+              leaves:
+                - [{k: rules}, {k: max-params}]
+                - [{k: rules}, {k: max-params-message}]
+                - [{k: rules}, {k: max-params-level}]
+                - [{k: files}]
+                - [{k: overrides}]
+            - {path: .jtoolrc, kind: declined, leaves: [[{k: nested}]]}
+            - {path: .ttoolignore, kind: declined, leaves: [[{i: '.droneey/constitution/presets.gen/**'}]]}
+      - write:
+          exit: 0
+          written:
+            - .droneey/constitution/presets.gen/jtool/jtool.json
+            - .jtoolrc
+            - .ttoolignore
+          removed: []
+          overwritten: []
+          left: [{path: pyproject.toml, leaf: [{k: tool}, {k: ttool}, {k: max-args}]}]
+      - write:                                 # never touched again; ownership is computed, so it is reported each run
+          exit: 0
+          written: []
+          removed: []
+          overwritten: []
+          left: [{path: pyproject.toml, leaf: [{k: tool}, {k: ttool}, {k: max-args}]}]
+      - check: {exit: 0, differences: []}
+    final: {tree: start, put: cases/rules-off-edited/final}
+
+  - id: crash                                  # a write under gen-bump crashes after step k, for every k;
+    invariants: [inv4Converges, inv12DeclinedOnlyIfUnchanged, inv22HistoryFree, inv24Crash]   # then lint-covers-production-code is turned off
+    start: expected
+    given: {books: {gen: [gen, gen-bump]}}
+    steps:
+      - write: {crash-after: each}             # one run per k, each from a fresh copy (README)
+      - check:
+          exit: either                         # 0 only when k is the last step
+          differences-within:                  # every difference names one of these, or a .tmp/ leftover
+            - .droneey/constitution/presets.gen/jtool/jtool.json
+            - .jtoolrc
+            - .droneey/constitution/presets.gen/.tmp/**
+      - given: {put: cases/crash/input-change}
+      - write:                                 # every crash comes before .jtoolrc's rename: it still holds the old false,
+          exit: 0                              # which is not X(nested) = true under gen-bump, so it stays, `left` (§2)
+          overwritten: []
+          left: [{path: .jtoolrc, leaf: [{k: nested}]}]
+      - check: {exit: 0, differences: []}
+    final: {tree: start, put: cases/crash/final}   # .tmp/ gone
+
+  - id: project-value-overwritten              # .jtoolrc holds true where the books write false
+    invariants: [inv4Converges, inv7OwnedLeavesHold, inv11OverwriteReported, inv22HistoryFree]
+    start: expected
+    given: {put: cases/project-value-overwritten/given}
+    steps:
+      - check:
+          exit: 1
+          differences:
+            - {path: .jtoolrc, kind: overwrite, leaves: [[{k: nested}]]}   # nothing records that the CLI wrote true
+      - write:
+          exit: 0
+          written: [.jtoolrc]
+          removed: []
+          overwritten: [{path: .jtoolrc, leaf: [{k: nested}]}]
+          left: []
+      - check: {exit: 0, differences: []}
+    final: {tree: start, put: cases/project-value-overwritten/final}   # = expected
+
+  - id: changed-during-write                   # pyproject.toml is edited between its read and its rename
+    invariants: [inv4Converges, inv11OverwriteReported, inv23NoLostUpdate]
+    start: project
+    steps:
+      - write:
+          hook: {before-rename: pyproject.toml, put: cases/changed-during-write/concurrent/pyproject.toml}
+          exit: 1
+          refusal: {code: changed-during-write, paths: [pyproject.toml], leaves: [], findings: []}
+          holds: {pyproject.toml: cases/changed-during-write/concurrent/pyproject.toml}   # the concurrent text is kept
+      - write:
+          exit: 0
+          overwritten: [{path: pyproject.toml, leaf: [{k: tool}, {k: ttool}, {k: max-args}]}]
+          left: []
+      - check: {exit: 0, differences: []}
+    final: {tree: start, put: cases/changed-during-write/final, remove: [.droneey/constitution/presets.gen/jtool/old.json]}
+
+  - id: symlink                                # pyproject.toml is a link to pyproject.real.toml
+    invariants: [inv17Confinement, inv21RefusalWritesNothing]
+    start: project
+    given:
+      put: cases/symlink/given
+      remove: [pyproject.toml]
+      links: {pyproject.toml: pyproject.real.toml}
+    steps:
+      - check: {exit: 1, refusal: {code: path-outside, paths: [pyproject.toml], leaves: [], findings: []}}
+      - write: {exit: 1, refusal: {code: path-outside, paths: [pyproject.toml], leaves: [], findings: []}}
+    final: {tree: start}
+
+  - id: root-under-data                        # data: [.jtoolrc], a root path the books write
+    invariants: [inv17Confinement, inv21RefusalWritesNothing]
+    start: project
+    given: {put: cases/root-under-data/given}
+    steps:
+      - check: {exit: 1, refusal: {code: path-outside, paths: [.jtoolrc], leaves: [], findings: []}}
+      - write: {exit: 1, refusal: {code: path-outside, paths: [.jtoolrc], leaves: [], findings: []}}
+    final: {tree: start}
+
+  - id: book-bump-keeps-tail                   # gen-bump-drop: ttool's chapter stops writing max-args
+    invariants: [inv1NoDifferenceIsNoOp, inv3Idempotent, inv15TailsAreTheProjects]
+    start: expected
+    given: {books: {gen: [gen, gen-bump-drop]}}
+    steps:
+      - check: {exit: 0, differences: []}      # max-args = 2 is a tail: nothing explains it, so it is the project's
+      - write: {exit: 0, written: [], removed: [], overwritten: [], left: []}
+    final: {tree: start}

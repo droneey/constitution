@@ -1,0 +1,5 @@
+- id: mapping-key.holds.json
+  concept: mapping-key
+  glob: ['**/*.json', '**/*.jsonc']
+  pos: [src/a.json]
+  neg: [src/a.json5, src/a.jsonl, src/a.json.bak]

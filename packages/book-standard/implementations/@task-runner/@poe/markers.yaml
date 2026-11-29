@@ -1,0 +1,6 @@
+- id: dependency.poe.poethepoet
+  concept: dependency
+  host: manifest
+  regex: '["'']poethepoet(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
+  pos: ['dependencies = ["poethepoet>=1"]']
+  neg: ['dependencies = ["poethepoetx>=1"]']
