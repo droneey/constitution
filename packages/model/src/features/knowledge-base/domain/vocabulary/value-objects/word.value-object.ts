@@ -27,7 +27,7 @@ const pluralEndings: readonly (readonly [
   ],
 ];
 
-const listSingulars = (text: string): readonly string[] => {
+const listSingularForms = (text: string): readonly string[] => {
   const word = normalizeWord(text);
 
   return [
@@ -59,4 +59,4 @@ const createWordPattern = (word: string): RegExp => {
 const createWholePattern = (text: string): RegExp =>
   new RegExp(String.raw`(?<![\w-])${joinParts(normalizeWord(text).split(' '))}(?![\w-])`, 'i');
 
-export { createWholePattern, createWordPattern, listSingulars, normalizeWord };
+export { createWholePattern, createWordPattern, listSingularForms, normalizeWord };

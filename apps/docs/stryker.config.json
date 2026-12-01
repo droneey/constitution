@@ -1,5 +1,23 @@
 {
   "mutate": [
+    "{src,lib}/**/!(*.+(s|S)pec|*.+(t|T)est).+(cjs|mjs|js|ts|cts|mts|jsx|tsx|html|vue|svelte)",
+    "!**/*.suite.*",
+    "!**/*.e2e.test.*",
+    "!**/*.fake.*",
+    "!**/*.fixtures.*",
+    "!**/*.golden.*",
+    "!**/*.integration.test.*",
+    "!**/__snapshots__/*.snap",
+    "!**/*.test.*",
+    "!**/*.gen/**",
+    "!**/*.gen.*",
+    "!.droneey/constitution/presets.gen/**",
+    "!**/main.ts",
+    "!src/client.tsx",
+    "!src/server.ts",
+    "!**/entrypoints/**",
+    "!**/integrations/**",
+    "!**/*.messages.*",
     "src/**/*.{ts,tsx}",
     "!src/**/__tests__/**",
     "!src/main.{ts,tsx}",
@@ -20,16 +38,13 @@
     "low": 100
   },
   "ignorePatterns": [
-    "/.droneey",
+    "/.droneey/constitution/vendor/program",
     "*/worktrees",
     ".tanstack",
     ".output"
   ],
   "plugins": [
     "./node_modules/@droneey/stryker-bun/src/integrations/stryker/main.ts"
-  ],
-  "ignorers": [
-    "diagnostics"
   ],
   "reporters": [
     "clear-text"
@@ -44,10 +59,6 @@
   "concurrency": "50%",
   "testRunner": "bun-specs",
   "coverageAnalysis": "off",
-  "diagnosticsTextArguments": {
-    "new *Error": 0,
-    "super": 0
-  },
   "incremental": false,
   "commandRunner": {
     "command": "bun --config=./bunfig.mutation.toml test --bail"

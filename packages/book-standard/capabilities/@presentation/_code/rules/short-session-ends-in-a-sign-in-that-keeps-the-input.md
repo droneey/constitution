@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: time-limit}
-with: [accounts]
+about:
+  role: value
+  concept: time-limit
+with:
+- accounts
 tightens: null
 ---
 

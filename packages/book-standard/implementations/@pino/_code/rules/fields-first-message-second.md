@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: value}
+about:
+  role: value
+  concept: value
 with: []
 tightens: null
 ---
@@ -12,7 +14,7 @@ Every record's fields come first and its fixed message second. The fields object
 
 Pino puts a value after a message into the message only through a placeholder, and drops every value no placeholder takes, so a record written message first carries its values in its text, where no filter of fields finds them, or loses them without a warning.
 
-It builds on `log-record-is-an-event-with-fields`.
+It builds on `diagnostics-written-through-a-logger`.
 
 ## Examples
 

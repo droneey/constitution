@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { ReadBook } from '../../../book/value-objects';
-import { conceptOf, mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { readStdWith, vocabularyOf } from '../../../book/value-objects/__tests__/std-book.fixtures';
+import { buildConcept, buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import {
+  buildVocabulary,
+  readStdWith,
+} from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues, RecordKind, ReferenceVia } from '../../../contents/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { BookWords } from '../../../vocabulary/value-objects';
@@ -75,9 +78,9 @@ describe('listWordingFindings', () => {
     // Act
     const wording = listWording(
       readStdWith({
-        'core/_code/vocabulary.yaml': vocabularyOf({
+        'core/_code/vocabulary.yaml': buildVocabulary({
           concepts: [
-            conceptOf({
+            buildConcept({
               id: 'function',
               kindOf: 'code',
               definition: 'A **function** is code that a **phantom** calls.',
@@ -107,8 +110,8 @@ describe('listWordingFindings', () => {
         'core/_code/rules/keep-vague.md': {
           rule: {
             body: 'Every **function** is kept.\n\n## Why\n\nIt reads better.\n\n## Examples\n\n```text title="Prefer"\na fixture\n```\n',
-            front: mapOf({
-              about: mapOf({
+            front: buildMap({
+              about: buildMap({
                 role: 'code',
               }),
               'fact-type': 'code-does-thing',
@@ -138,8 +141,8 @@ describe('listWordingFindings', () => {
         'core/_code/rules/keep-kept.md': {
           rule: {
             body: 'Every **function** is kept.\n\n## Why\n\nPython reads it better.\n\n## Examples\n\n```text title="Prefer"\na fixture\n```\n',
-            front: mapOf({
-              about: mapOf({
+            front: buildMap({
+              about: buildMap({
                 concept: 'function',
                 role: 'code',
               }),
@@ -171,13 +174,13 @@ describe('listWordingFindings', () => {
     // Act
     const wording = listWording(
       readStdWith({
-        'core/_code/vocabulary.yaml': vocabularyOf({
+        'core/_code/vocabulary.yaml': buildVocabulary({
           concepts: [
-            conceptOf({
+            buildConcept({
               id: 'function',
               kindOf: 'code',
             }),
-            conceptOf({
+            buildConcept({
               id: 'widget',
               definition: 'A **widget** is a thing of the Core.',
               with: [

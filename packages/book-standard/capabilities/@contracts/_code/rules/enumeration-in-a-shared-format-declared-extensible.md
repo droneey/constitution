@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: enumeration}
+about:
+  role: artefact
+  concept: enumeration
 with: []
 tightens: null
 ---
@@ -17,13 +19,19 @@ A reader that fails on a new value breaks on the first one its writer adds, thou
 ```text title="Avoid"
 OrderPlaced:
   status:
-    enumeration: [draft, paid, shipped]
+    enumeration:
+    - draft
+    - paid
+    - shipped
 ```
 
 ```text title="Prefer"
 OrderPlaced:
   status:
-    enumeration: [draft, paid, shipped]
+    enumeration:
+    - draft
+    - paid
+    - shipped
     extensible: true
     description: Readers expect values not listed here.
 ```

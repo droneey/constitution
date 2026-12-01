@@ -1,38 +1,108 @@
 # nested: the model's projects/nested, root ⊃ apps/a ⊃ apps/a/lib, and apps/b, with:
 # apps/a/jtool.json holding `"extends": "x"` (a shape clash); apps/b/jtool.json a JSONC file with its own
 # extends entries and comments (the import goes first); a root .gitattributes with a project line; the
-# project's own AGENTS.md; and under apps/b's data (vendor/**) a declaration that would refuse if read,
+# project's own AGENTS.md; and under apps/b's exclude (vendor/**) a declaration that would refuse if read,
 # beside a presets.gen nothing may touch. See ../../README.md.
 
 setup:
+  # each unit finds its books in its own folder: the root and apps/a/lib by id in their own
+  # .droneey/constitution/vendor/books, apps/a and apps/b by the path of their own node_modules
   books:
-    - {name: gen, at: .droneey/constitution/vendor/books/gen, layers: [gen]}
+    - name: gen
+      at: .droneey/constitution/vendor/books/gen
+      layers:
+        - gen
+    - name: gen
+      at: apps/a/node_modules/gen
+      layers:
+        - gen
+    - name: gen
+      at: apps/a/lib/.droneey/constitution/vendor/books/gen
+      layers:
+        - gen
+    - name: gen
+      at: apps/b/node_modules/gen
+      layers:
+        - gen
 
 cases:
   - id: write
-    invariants: [inv1NoDifferenceIsNoOp, inv4Converges, inv6ByteExact, inv7OwnedLeavesHold, inv8MissingItemsFirst, inv10SpliceOnly, inv11OverwriteReported, inv15TailsAreTheProjects, inv18Units, inv19DataBelongsToItsUnit]
+    invariants:
+      - inv1NoDifferenceIsNoOp
+      - inv4Converges
+      - inv6ByteExact
+      - inv7OwnedLeavesHold
+      - inv8MissingItemsFirst
+      - inv10SpliceOnly
+      - inv11OverwriteReported
+      - inv15TailsAreTheProjects
+      - inv18Units
+      - inv19ExcludeBelongsToItsUnit
     start: project
     steps:
       - check:
-          exit: 1
+          exit: 3
           differences:
-            - {path: .droneey/constitution/presets.gen/jtool/jtool.json, kind: missing, leaves: []}
-            - {path: .droneey/constitution/presets.gen/jtool/plugin.js, kind: missing, leaves: []}
-            - {path: jtool.json, kind: missing, leaves: [[{k: extends}, {i: ./.droneey/constitution/presets.gen/jtool/jtool.json}]]}
-            - {path: apps/a/.droneey/constitution/presets.gen/jtool/jtool.json, kind: missing, leaves: []}
-            - {path: apps/a/.droneey/constitution/presets.gen/jtool/plugin.js, kind: missing, leaves: []}
-            - {path: apps/a/.droneey/constitution/presets.gen/jtool/resolve.json, kind: missing, leaves: []}
-            - {path: apps/a/jtool.json, kind: overwrite, leaves: [[{k: extends}, {i: ./.droneey/constitution/presets.gen/jtool/jtool.json}]]}   # "x": another shape
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json, kind: missing, leaves: []}
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js, kind: missing, leaves: []}
-            - {path: apps/a/lib/.jtoolrc, kind: missing, leaves: [[{k: nested}]]}
-            - {path: apps/a/lib/jtool.json, kind: missing, leaves: [[{k: extends}, {i: ./.droneey/constitution/presets.gen/jtool/jtool.json}]]}
-            - {path: apps/b/.droneey/constitution/presets.gen/jtool/jtool.json, kind: missing, leaves: []}
-            - {path: apps/b/.droneey/constitution/presets.gen/jtool/plugin.js, kind: missing, leaves: []}
-            - {path: apps/b/.droneey/constitution/presets.gen/jtool/resolve.json, kind: missing, leaves: []}
-            - {path: apps/b/.jtoolrc, kind: missing, leaves: [[{k: nested}]]}
-            - {path: apps/b/jtool.json, kind: missing, leaves: [[{k: extends}, {i: ./.droneey/constitution/presets.gen/jtool/jtool.json}]]}
-            # nothing under apps/b/vendor/: it is apps/b's data (inv18Units, inv19DataBelongsToItsUnit)
+            - path: .droneey/constitution/presets.gen/jtool/jtool.json
+              kind: missing
+              leaves: []
+            - path: .droneey/constitution/presets.gen/jtool/plugin.js
+              kind: missing
+              leaves: []
+            - path: jtool.json
+              kind: missing
+              leaves:
+                - - k: extends
+                  - i: ./.droneey/constitution/presets.gen/jtool/jtool.json
+            - path: apps/a/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: missing
+              leaves: []
+            - path: apps/a/.droneey/constitution/presets.gen/jtool/plugin.js
+              kind: missing
+              leaves: []
+            - path: apps/a/.droneey/constitution/presets.gen/jtool/resolve.json
+              kind: missing
+              leaves: []
+            - path: apps/a/jtool.json
+              kind: overwrite
+              leaves:
+                - - k: extends
+                  - i: ./.droneey/constitution/presets.gen/jtool/jtool.json
+              # "x": another shape
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: missing
+              leaves: []
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
+              kind: missing
+              leaves: []
+            - path: apps/a/lib/.jtoolrc
+              kind: missing
+              leaves:
+                - - k: nested
+            - path: apps/a/lib/jtool.json
+              kind: missing
+              leaves:
+                - - k: extends
+                  - i: ./.droneey/constitution/presets.gen/jtool/jtool.json
+            - path: apps/b/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: missing
+              leaves: []
+            - path: apps/b/.droneey/constitution/presets.gen/jtool/plugin.js
+              kind: missing
+              leaves: []
+            - path: apps/b/.droneey/constitution/presets.gen/jtool/resolve.json
+              kind: missing
+              leaves: []
+            - path: apps/b/.jtoolrc
+              kind: missing
+              leaves:
+                - - k: nested
+            - path: apps/b/jtool.json
+              kind: missing
+              leaves:
+                - - k: extends
+                  - i: ./.droneey/constitution/presets.gen/jtool/jtool.json
+            # nothing under apps/b/vendor/: it is apps/b's exclude (inv18Units, inv19ExcludeBelongsToItsUnit)
       - write:
           exit: 0
           written:
@@ -51,32 +121,64 @@ cases:
             - apps/b/.droneey/constitution/presets.gen/jtool/plugin.js
             - apps/b/.droneey/constitution/presets.gen/jtool/resolve.json
             - apps/b/.jtoolrc
-            - apps/b/jtool.json                    # the import line goes before the project's entries (inv8MissingItemsFirst)
+            - apps/b/jtool.json # the import line goes before the project's entries (inv8MissingItemsFirst)
           removed: []
-          overwritten: [{path: apps/a/jtool.json, leaf: [{k: extends}, {i: ./.droneey/constitution/presets.gen/jtool/jtool.json}]}]
+          overwritten:
+            - path: apps/a/jtool.json
+              leaf:
+                - k: extends
+                - i: ./.droneey/constitution/presets.gen/jtool/jtool.json
           left: []
-      - check: {exit: 0, differences: []}
-    final: {tree: expected}
+      - check:
+          exit: 0
+          differences: []
+    final:
+      tree: expected
 
   - id: rewrite
-    invariants: [inv1NoDifferenceIsNoOp, inv2ExitZeroIsNoOp, inv3Idempotent, inv5CheckIsPure]
+    invariants:
+      - inv1NoDifferenceIsNoOp
+      - inv2ExitZeroIsNoOp
+      - inv3Idempotent
+      - inv5CheckIsPure
     start: expected
     steps:
-      - write: {exit: 0, written: [], removed: [], overwritten: [], left: []}
-      - check: {exit: 0, differences: []}
-    final: {tree: start}
+      - write:
+          exit: 0
+          written: []
+          removed: []
+          overwritten: []
+          left: []
+      - check:
+          exit: 0
+          differences: []
+    final:
+      tree: start
 
-  - id: unit-stops-naming                      # apps/a/lib drops jtool: it stops naming jtool.json and .jtoolrc
-    invariants: [inv4Converges, inv6ByteExact, inv15TailsAreTheProjects, inv18Units]
+  - id: unit-stops-naming # apps/a/lib drops jtool: it stops naming jtool.json and .jtoolrc
+    invariants:
+      - inv4Converges
+      - inv6ByteExact
+      - inv15TailsAreTheProjects
+      - inv18Units
     start: expected
-    given: {put: cases/unit-stops-naming/given}
+    given:
+      put: cases/unit-stops-naming/given
     steps:
       - check:
-          exit: 1
+          exit: 3
           differences:
-            - {path: apps/a/.jtoolrc, kind: missing, leaves: [[{k: nested}]]}   # apps/a is now the innermost of the entry's units
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json, kind: extra, leaves: []}
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js, kind: extra, leaves: []}
+            - path: apps/a/.jtoolrc
+              kind: missing
+              leaves:
+                - - k: nested
+              # apps/a is now the innermost of the entry's units
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: extra
+              leaves: []
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
+              kind: extra
+              leaves: []
             # apps/a/lib's .jtoolrc and jtool.json are tails now: kept and never reported (§2, inv15TailsAreTheProjects)
       - write:
           exit: 0
@@ -87,7 +189,9 @@ cases:
             - apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
           overwritten: []
           left: []
-      - check: {exit: 0, differences: []}
+      - check:
+          exit: 0
+          differences: []
     final:
       tree: start
       put: cases/unit-stops-naming/final
@@ -95,17 +199,29 @@ cases:
         - apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
         - apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
 
-  - id: unit-stops-naming-edited               # as unit-stops-naming, after the project set lib's nested to true
-    invariants: [inv4Converges, inv6ByteExact, inv15TailsAreTheProjects, inv18Units]
+  - id: unit-stops-naming-edited # as unit-stops-naming, after the project set lib's nested to true
+    invariants:
+      - inv4Converges
+      - inv6ByteExact
+      - inv15TailsAreTheProjects
+      - inv18Units
     start: expected
-    given: {put: cases/unit-stops-naming-edited/given}
+    given:
+      put: cases/unit-stops-naming-edited/given
     steps:
       - check:
-          exit: 1
+          exit: 3
           differences:
-            - {path: apps/a/.jtoolrc, kind: missing, leaves: [[{k: nested}]]}
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json, kind: extra, leaves: []}
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js, kind: extra, leaves: []}
+            - path: apps/a/.jtoolrc
+              kind: missing
+              leaves:
+                - - k: nested
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: extra
+              leaves: []
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
+              kind: extra
+              leaves: []
             # apps/a/lib's .jtoolrc and jtool.json are tails now: kept and never reported (§2, inv15TailsAreTheProjects)
       - write:
           exit: 0
@@ -115,9 +231,16 @@ cases:
             - apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
             - apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
           overwritten: []
-          left: []                             # a tail is no declined leaf: never reported
-      - write: {exit: 0, written: [], removed: [], overwritten: [], left: []}
-      - check: {exit: 0, differences: []}
+          left: [] # a tail is no declined leaf: never reported
+      - write:
+          exit: 0
+          written: []
+          removed: []
+          overwritten: []
+          left: []
+      - check:
+          exit: 0
+          differences: []
     final:
       tree: start
       put: cases/unit-stops-naming-edited/final
@@ -125,19 +248,40 @@ cases:
         - apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
         - apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
 
-  - id: unit-removed                           # apps/a/lib's declaration goes: its presets.gen is a former unit's
-    invariants: [inv4Converges, inv6ByteExact, inv15TailsAreTheProjects, inv18Units]
+  - id: unit-removed # apps/a/lib's declaration goes: its presets.gen is a former unit's
+    invariants:
+      - inv4Converges
+      - inv6ByteExact
+      - inv15TailsAreTheProjects
+      - inv18Units
     start: expected
-    given: {remove: [apps/a/lib/constitution.yaml]}
+    given:
+      remove:
+        - apps/a/lib/constitution.yaml
     steps:
       - check:
-          exit: 1
+          exit: 3
           differences:
-            - {path: .droneey/constitution/presets.gen/jtool/jtool.json, kind: changed, leaves: [[{k: workspaces}, {k: ignore}]]}
-            - {path: apps/a/.droneey/constitution/presets.gen/jtool/jtool.json, kind: changed, leaves: [[{k: workspaces}, {k: ignore}]]}
-            - {path: apps/a/.jtoolrc, kind: missing, leaves: [[{k: nested}]]}
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json, kind: extra, leaves: []}
-            - {path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js, kind: extra, leaves: []}
+            - path: .droneey/constitution/presets.gen/jtool/jtool.json
+              kind: changed
+              leaves:
+                - - k: workspaces
+                  - k: ignore
+            - path: apps/a/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: changed
+              leaves:
+                - - k: workspaces
+                  - k: ignore
+            - path: apps/a/.jtoolrc
+              kind: missing
+              leaves:
+                - - k: nested
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json
+              kind: extra
+              leaves: []
+            - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
+              kind: extra
+              leaves: []
             # apps/a/lib's .jtoolrc and jtool.json are tails now: kept and never reported (§2, inv15TailsAreTheProjects)
       - write:
           exit: 0
@@ -150,7 +294,9 @@ cases:
             - apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
           overwritten: []
           left: []
-      - check: {exit: 0, differences: []}
+      - check:
+          exit: 0
+          differences: []
     final:
       tree: start
       put: cases/unit-removed/final

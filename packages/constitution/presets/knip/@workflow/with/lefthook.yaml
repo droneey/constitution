@@ -1,6 +1,0 @@
-lefthook:
-  '*':
-    typescript:
-      knip.jsonc:
-        ignoreBinaries:
-          - lefthook

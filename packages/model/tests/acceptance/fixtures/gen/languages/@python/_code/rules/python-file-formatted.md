@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: python-file-meets-its-demand
-about: {role: file, concept: python-file}
+about:
+  role: file
+  concept: python-file
 with: []
 tightens: null
 ---

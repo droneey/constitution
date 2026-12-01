@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-reached-through-artefact
-about: {role: through, concept: pydantic-model}
-with: [deployment]
+about:
+  role: through
+  concept: pydantic-model
+with:
+- deployment
 tightens: null
 ---
 

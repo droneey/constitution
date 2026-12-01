@@ -3,17 +3,10 @@ concepts:
   preferred: import package
   admitted: []
   kind-of: folder
-  part-of: [package]
+  part-of:
+  - package
   with: []
   definition: A package's **import package** is the folder of its modules that code imports the package by.
-- id: dataclass
-  preferred: dataclass
-  admitted: []
-  kind-of: class
-  part-of: []
-  with: []
-  definition: A **dataclass** is a class declared by `@dataclasses.dataclass`, whose fields the decorator turns into its constructor,
-    its equality and its representation.
 - id: python-module
   preferred: Python module
   admitted: []

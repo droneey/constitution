@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: term-defined-in-artefact
-about: {role: term, concept: role-word}
+about:
+  role: term
+  concept: role-word
 with: []
 tightens: null
 ---
@@ -17,11 +19,17 @@ A word a book coins is one no tool, framework or newcomer knows, so it costs eve
 ```yaml title="Avoid"
 # core/_architecture/vocabulary.yaml
 parameters:
-- {id: domain-service-name, type: text, default: '*.brain.*', tighten: null}
+- id: domain-service-name
+  type: text
+  default: '*.brain.*'
+  tighten: null
 ```
 
 ```yaml title="Prefer"
 # core/_architecture/vocabulary.yaml: the word domain-driven design gives the role
 parameters:
-- {id: domain-service-name, type: text, default: '*.service.*', tighten: null}
+- id: domain-service-name
+  type: text
+  default: '*.service.*'
+  tighten: null
 ```

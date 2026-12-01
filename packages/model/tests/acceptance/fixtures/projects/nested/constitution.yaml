@@ -1,5 +1,7 @@
 # root ⊃ apps/a ⊃ apps/a/lib, and apps/b: the root declares only the JSON tool's chapter
-books: [gen/_code]
-chapters: [jtool]
-data: []
+books:
+  - gen:code
+chapters:
+  - jtool
+exclude: []
 overrides: []

@@ -4,9 +4,9 @@ import type { RuleRecord } from '../../rule/value-objects';
 import { createSight } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import {
-  blankMarks,
-  blankSpans,
   listBoldTerms,
+  maskMarks,
+  maskSpans,
   removeCode,
   removeParameterReads,
   splitExempt,
@@ -16,7 +16,6 @@ import { normalizeWord } from './word.value-object';
 import type { SeesConcept } from './word-index.value-object';
 import { WordIndex, WordKind } from './word-index.value-object';
 
-/** A bold term of a statement: where it lies in the statement, and the concepts it names in the rule's scope. */
 interface TermHit {
   readonly concepts: ReadonlySet<string>;
   readonly end: number;
@@ -37,7 +36,7 @@ interface RuleTerms {
   readonly uses: ReadonlySet<string>;
 }
 
-const seesAll: SeesConcept = () => true;
+const checkSeesAll: SeesConcept = () => true;
 
 interface StatementPart {
   readonly offset: number;
@@ -54,7 +53,7 @@ const readPart = (
   readonly concepts: ReadonlySet<string>;
   readonly terms: readonly TermHit[];
 } => {
-  const plain = blankMarks(part.text);
+  const plain = maskMarks(part.text);
   const read = listBoldTerms(plain).map((term) => ({
     hit: WordIndex.resolveBoldTerm(words.index, term.words, sees),
     term,
@@ -116,7 +115,7 @@ const readRuleTerms = (words: BookWords, rule: RuleRecord): RuleTerms => {
   );
   const elsewhere = unresolved.map((term) => ({
     term,
-    hit: WordIndex.resolveBoldTerm(words.index, term.words, seesAll),
+    hit: WordIndex.resolveBoldTerm(words.index, term.words, checkSeesAll),
   }));
   const prose = removeParameterReads(removeCode(rule.statement));
   const parts = splitExempt(rule.statement);
@@ -163,7 +162,7 @@ const readRuleTerms = (words: BookWords, rule: RuleRecord): RuleTerms => {
     ],
     unmarked: [
       ...new Set(
-        WordIndex.findWords(words.index, blankSpans(prose, listBoldTerms(prose)), sees)
+        WordIndex.findWords(words.index, maskSpans(prose, listBoldTerms(prose)), sees)
           .map((found) => found.word)
           .filter((word) => word.includes(' ')),
       ),

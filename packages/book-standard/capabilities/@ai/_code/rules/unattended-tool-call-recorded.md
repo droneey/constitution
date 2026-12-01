@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-makes-artefact
-about: {role: occurrence, concept: consequential-tool-call}
+about:
+  role: occurrence
+  concept: consequential-tool-call
 with: []
 tightens: null
 ---

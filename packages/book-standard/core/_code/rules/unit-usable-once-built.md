@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-built-by-code
-about: {role: builder, concept: code}
+about:
+  role: builder
+  concept: code
 with: []
 tightens: null
 ---

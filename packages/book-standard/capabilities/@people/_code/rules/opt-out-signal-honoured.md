@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: value, concept: opt-out-preference-signal}
+about:
+  role: value
+  concept: opt-out-preference-signal
 with: []
 tightens: null
 ---

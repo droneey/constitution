@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: failure, concept: defect}
+about:
+  role: failure
+  concept: defect
 with: []
 tightens: failure-is-expected-or-defect
 ---

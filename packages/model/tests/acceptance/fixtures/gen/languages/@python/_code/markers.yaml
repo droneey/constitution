@@ -1,22 +1,35 @@
 - id: test-file.py
   concept: test-file
-  glob: ['**/test_*.py']
-  pos: [tests/test_a.py]
-  neg: [src/a.py]
+  glob:
+  - '**/test_*.py'
+  pos:
+  - tests/test_a.py
+  neg:
+  - src/a.py
 - id: production-code.py
   concept: production-code
-  glob: ['src/**/*.py']
-  pos: [src/a.py]
-  neg: [tests/a.py]
+  glob:
+  - 'src/**/*.py'
+  pos:
+  - src/a.py
+  neg:
+  - tests/a.py
 - id: manifest.py
   concept: manifest
-  glob: ['**/pyproject.toml']
-  pos: [pyproject.toml]
-  neg: [setup.cfg]
+  glob:
+  - '**/pyproject.toml'
+  pos:
+  - pyproject.toml
+  neg:
+  - setup.cfg
 # a marker with `with`: it applies only where typescript is declared beside python (MODEL 233)
 - id: dependency.vendored-node
   concept: dependency
-  with: [typescript]
-  glob: ['**/node_modules/**']
-  pos: [node_modules/ttool/index.js]
-  neg: [src/a.py]
+  with:
+  - typescript
+  glob:
+  - '**/node_modules/**'
+  pos:
+  - node_modules/ttool/index.js
+  neg:
+  - src/a.py

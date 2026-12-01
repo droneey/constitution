@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: name-contains-word
-about: {role: name, concept: type-name}
+about:
+  role: name
+  concept: type-name
 with: []
 tightens: null
 ---
 
-Every **type name** says what its thing is, never marked with a **construct mark**. Exempt: an **imposed name**.
+Every **type name** says what its thing is, never marked with a **construct mark**. No **type name** ends in a **collection suffix**, which ends only a **file**'s **name**, as `OrderTypes` or `DateUtils` would. Exempt: an **imposed name**.
 
 ## Why
 

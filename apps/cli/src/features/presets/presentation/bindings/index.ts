@@ -1,4 +1,5 @@
-export type { WriteCommandContext } from './commands/write';
-export { createPresetsWriteCommand } from './commands/write';
-export type { CheckCommandContext } from './queries/check';
-export { createPresetsCheckCommand } from './queries/check';
+export type { WriteCommandContext } from './commands/write-presets';
+export { createWritePresetsCommand } from './commands/write-presets';
+export { createPresetsCommand } from './presets.cli';
+export type { CheckCommandContext } from './queries/check-presets';
+export { createCheckPresetsCommand } from './queries/check-presets';

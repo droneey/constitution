@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-has-measure
-about: {role: occurrence, concept: outside-sized-work}
+about:
+  role: occurrence
+  concept: outside-sized-work
 with: []
 tightens: null
 ---

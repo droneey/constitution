@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: knowledge-recorded-in-artefact
-about: {role: artefact, concept: tool-directive}
+about:
+  role: artefact
+  concept: tool-directive
 with: []
 tightens: null
 ---

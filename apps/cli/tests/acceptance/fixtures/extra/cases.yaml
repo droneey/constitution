@@ -1,30 +1,56 @@
 # extra: one unit (typescript, jtool) over gen with the overlay gen-extra, which adds a keyed item at a
 # root path (deps.json: forbidden[name=module-never-imports-another-module]) and a YAML root file
 # (jtool-ci.yaml: lint.level). Seeded: deps.json whose book item holds a project field and a project
-# severity beside a project item; jtool-ci.yaml with comments; jtool.json already equal to the books';
-# no AGENTS.md. See ../../README.md.
+# severity beside a project item; jtool-ci.yaml with comments; jtool.json already equal to the books'.
+# See ../../README.md.
 
 setup:
   books:
-    - {name: gen, at: .droneey/constitution/vendor/books/gen, layers: [gen, gen-extra]}
+    - name: gen
+      at: .droneey/constitution/vendor/books/gen
+      layers:
+        - gen
+        - gen-extra
 
 cases:
   - id: write
-    invariants: [inv1NoDifferenceIsNoOp, inv4Converges, inv10SpliceOnly, inv11OverwriteReported, inv13DefaultsOnce, inv14KeyedItems, inv15TailsAreTheProjects]
+    invariants:
+      - inv1NoDifferenceIsNoOp
+      - inv4Converges
+      - inv10SpliceOnly
+      - inv11OverwriteReported
+      - inv14KeyedItems
+      - inv15TailsAreTheProjects
     start: project
     steps:
       - check:
-          exit: 1
+          exit: 3
           differences:
-            - {path: .droneey/constitution/presets.gen/jtool/jtool.json, kind: missing, leaves: []}
-            - {path: .droneey/constitution/presets.gen/jtool/plugin.js, kind: missing, leaves: []}
-            - {path: .droneey/constitution/presets.gen/jtool/resolve.json, kind: missing, leaves: []}
-            - {path: .jtoolrc, kind: missing, leaves: [[{k: nested}]]}
-            - {path: AGENTS.md, kind: default, leaves: [[]]}   # a whole text: the empty path
+            - path: .droneey/constitution/presets.gen/jtool/jtool.json
+              kind: missing
+              leaves: []
+            - path: .droneey/constitution/presets.gen/jtool/plugin.js
+              kind: missing
+              leaves: []
+            - path: .droneey/constitution/presets.gen/jtool/resolve.json
+              kind: missing
+              leaves: []
+            - path: .jtoolrc
+              kind: missing
+              leaves:
+                - - k: nested
             - path: deps.json
               kind: overwrite
-              leaves: [[{k: forbidden}, {f: name, v: module-never-imports-another-module}, {k: severity}]]
-            - {path: jtool-ci.yaml, kind: overwrite, leaves: [[{k: lint}, {k: level}]]}
+              leaves:
+                - - k: forbidden
+                  - f: name
+                    v: module-never-imports-another-module
+                  - k: severity
+            - path: jtool-ci.yaml
+              kind: overwrite
+              leaves:
+                - - k: lint
+                  - k: level
             # no jtool.json: equal to the books' on a first run, it simply becomes owned
       - write:
           exit: 0
@@ -33,39 +59,105 @@ cases:
             - .droneey/constitution/presets.gen/jtool/plugin.js
             - .droneey/constitution/presets.gen/jtool/resolve.json
             - .jtoolrc
-            - AGENTS.md
-            - deps.json                            # severity only: the comment field and the other item stay, no second item
-            - jtool-ci.yaml                        # the scalar's span only: its comment stays
+            - deps.json # severity only: the comment field and the other item stay, no second item
+            - jtool-ci.yaml # the scalar's span only: its comment stays
           removed: []
           overwritten:
-            - {path: deps.json, leaf: [{k: forbidden}, {f: name, v: module-never-imports-another-module}, {k: severity}]}
-            - {path: jtool-ci.yaml, leaf: [{k: lint}, {k: level}]}
+            - path: deps.json
+              leaf:
+                - k: forbidden
+                - f: name
+                  v: module-never-imports-another-module
+                - k: severity
+            - path: jtool-ci.yaml
+              leaf:
+                - k: lint
+                - k: level
           left: []
-      - check: {exit: 0, differences: []}
-    final: {tree: expected}
+      - check:
+          exit: 0
+          differences: []
+    final:
+      tree: expected
 
   - id: rewrite
-    invariants: [inv1NoDifferenceIsNoOp, inv3Idempotent, inv14KeyedItems]
+    invariants:
+      - inv1NoDifferenceIsNoOp
+      - inv3Idempotent
+      - inv14KeyedItems
     start: expected
     steps:
-      - write: {exit: 0, written: [], removed: [], overwritten: [], left: []}
-      - check: {exit: 0, differences: []}
-    final: {tree: start}
+      - write:
+          exit: 0
+          written: []
+          removed: []
+          overwritten: []
+          left: []
+      - check:
+          exit: 0
+          differences: []
+    final:
+      tree: start
 
-  - id: yaml-alias                             # lint is an alias of an anchored map: the owned path runs through it
-    invariants: [inv10SpliceOnly, inv21RefusalWritesNothing]
+  - id: yaml-alias # lint is an alias of an anchored map: the owned path runs through it
+    invariants:
+      - inv10SpliceOnly
+      - inv21RefusalWritesNothing
     start: project
-    given: {put: cases/yaml-alias/given}
+    given:
+      put: cases/yaml-alias/given
     steps:
-      - check: {exit: 1, refusal: {code: root-file-uneditable, paths: [jtool-ci.yaml], leaves: [[{k: lint}, {k: level}]], findings: []}}
-      - write: {exit: 1, refusal: {code: root-file-uneditable, paths: [jtool-ci.yaml], leaves: [[{k: lint}, {k: level}]], findings: []}}
-    final: {tree: start}                       # nothing written, deps.json and the generated files included
+      - check:
+          exit: 1
+          refusal:
+            code: root-file-uneditable
+            paths:
+              - jtool-ci.yaml
+            leaves:
+              - - k: lint
+                - k: level
+            findings: []
+      - write:
+          exit: 1
+          refusal:
+            code: root-file-uneditable
+            paths:
+              - jtool-ci.yaml
+            leaves:
+              - - k: lint
+                - k: level
+            findings: []
+    final:
+      tree: start
+      # nothing written, deps.json and the generated files included
 
-  - id: yaml-flow-map                          # lint is a flow map the write would change
-    invariants: [inv10SpliceOnly, inv21RefusalWritesNothing]
+  - id: yaml-flow-map # lint is a flow map the write would change
+    invariants:
+      - inv10SpliceOnly
+      - inv21RefusalWritesNothing
     start: project
-    given: {put: cases/yaml-flow-map/given}
+    given:
+      put: cases/yaml-flow-map/given
     steps:
-      - check: {exit: 1, refusal: {code: root-file-uneditable, paths: [jtool-ci.yaml], leaves: [[{k: lint}, {k: level}]], findings: []}}
-      - write: {exit: 1, refusal: {code: root-file-uneditable, paths: [jtool-ci.yaml], leaves: [[{k: lint}, {k: level}]], findings: []}}
-    final: {tree: start}
+      - check:
+          exit: 1
+          refusal:
+            code: root-file-uneditable
+            paths:
+              - jtool-ci.yaml
+            leaves:
+              - - k: lint
+                - k: level
+            findings: []
+      - write:
+          exit: 1
+          refusal:
+            code: root-file-uneditable
+            paths:
+              - jtool-ci.yaml
+            leaves:
+              - - k: lint
+                - k: level
+            findings: []
+    final:
+      tree: start

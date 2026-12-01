@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: rest-resource}
+about:
+  role: changed
+  concept: rest-resource
 with: []
 tightens: null
 ---
 
-Every `PUT`, `PATCH` or `DELETE` of an existing **REST resource** several callers may change is answered `428` when it carries no `If-Match`. Exempt: one its key decides before any other check: a repeat of an `Idempotency-Key` or of a creation's own **identifier**, answered from that key's record or refused as a reused key.
+Every `PUT`, `PATCH` or `DELETE` of an existing **REST resource** several callers may change is answered `428` when it carries no `If-Match`. Exempt: one its key decides before any other check: a repeat of an `Idempotency-Key` or of a creation's own **identifier**, answered from that key's record, or refused, never run, when it comes with other input.
 
 ## Why
 

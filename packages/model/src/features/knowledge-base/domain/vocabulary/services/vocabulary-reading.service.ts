@@ -33,12 +33,12 @@ const buildConcept = (entry: KeptEntry): Built<ConceptRecord> => ({
   }),
   record: {
     admitted: YamlValue.listTexts(entry.fields.get(RecordField.Admitted)),
-    definition: YamlValue.asText(entry.fields.get(RecordField.Definition)),
+    definition: YamlValue.readAsText(entry.fields.get(RecordField.Definition)),
     id: entry.id,
-    kindOf: YamlValue.asText(entry.fields.get(RecordField.KindOf)),
+    kindOf: YamlValue.readAsText(entry.fields.get(RecordField.KindOf)),
     partOf: YamlValue.listTexts(entry.fields.get(RecordField.PartOf)),
     place: entry.place,
-    preferred: YamlValue.asText(entry.fields.get(RecordField.Preferred)),
+    preferred: YamlValue.readAsText(entry.fields.get(RecordField.Preferred)),
     with: YamlValue.listTexts(entry.fields.get(RecordField.With)),
   },
 });
@@ -74,7 +74,7 @@ const buildFactType = (entry: KeptEntry): Built<FactTypeRecord> => {
     }
   });
 
-  const reading = YamlValue.asText(entry.fields.get(RecordField.Reading));
+  const reading = YamlValue.readAsText(entry.fields.get(RecordField.Reading));
 
   for (const [named] of reading === undefined ? [] : reading.matchAll(READING_ROLE)) {
     if (!roleIds.has(named)) {
@@ -98,13 +98,12 @@ const buildFactType = (entry: KeptEntry): Built<FactTypeRecord> => {
   };
 };
 
-// Why: each ordered tightening compares the values of one type.
-const tightenedTypes: Readonly<Partial<Record<Tighten, ParameterType>>> = {
+const tightenedTypes = {
   [Tighten.Higher]: ParameterType.Number,
   [Tighten.Lower]: ParameterType.Number,
   [Tighten.Subset]: ParameterType.List,
   [Tighten.Superset]: ParameterType.List,
-};
+} satisfies Readonly<Partial<Record<Tighten, ParameterType>>>;
 
 const buildParameter = (entry: KeptEntry): Built<ParameterRecord> => {
   const type = YamlValue.findEnum(entry.fields.get(RecordField.Type), Object.values(ParameterType));

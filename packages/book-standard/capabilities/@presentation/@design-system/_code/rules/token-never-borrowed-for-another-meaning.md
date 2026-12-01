@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: code, concept: component}
+about:
+  role: code
+  concept: component
 with: []
 tightens: tokens-single-source-of-appearance
 ---

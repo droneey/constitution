@@ -1,8 +1,0 @@
-css:
-  stylesheet-capability-beyond-the-target-behind-supports:
-    css:
-      biome.jsonc:
-        linter:
-          rules:
-            suspicious:
-              useBaseline: error

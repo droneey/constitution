@@ -2,39 +2,64 @@ production-code-takes-few-parameters:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
       rules:
-        max-params: '${parameter.max-parameters}'                       # typed: a number
-        max-params-message: 'at most ${parameter.max-parameters} parameters'   # embedded: text
+        max-params: '${parameter.max-parameters}' # typed: a number
+        max-params-message: 'at most ${parameter.max-parameters} parameters' # embedded: text
         max-params-level: warn
-  - with: [typescript]                       # conditions strictly including the entry above: its level holds
+  - with:
+      - typescript
+      # conditions strictly including the entry above: its level holds
     ${constitution.presets}/jtool/jtool.json:
-      rules: {max-params-level: error}
+      rules:
+        max-params-level: error
 production-code-avoids-banned-names:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
-      rules: {banned-names: ['${parameter.banned-words}']}               # a list item: the list's items
+      rules:
+        banned-names:
+          - '${parameter.banned-words}'
+        # a list item: the list's items
 module-never-imports-another-module:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
       forbidden[name=module-never-imports-another-module]:
-        from: {path: !regex '${marker.module}'}
-        to: {path: !regex '${marker.module}', pathNot: '^$1'}
-  - with: [typescript]                       # fills the same item of the list
+        from:
+          path: !regex '${marker.module}'
+        to:
+          path: !regex '${marker.module}'
+          pathNot: '^$1'
+  - with:
+      - typescript
+      # fills the same item of the list
     ${constitution.presets}/jtool/jtool.json:
-      forbidden[name=module-never-imports-another-module]: {severity: error}
-    ${unit.top}/${constitution.presets}/jtool/resolve.json: {tsConfig: tsconfig.json}
-    deps.json:                               # the acceptance overlay: a keyed item at a root path
-      forbidden[name=module-never-imports-another-module]: {severity: error}
+      forbidden[name=module-never-imports-another-module]:
+        severity: error
+    ${unit.top}/${constitution.presets}/jtool/resolve.json:
+      tsConfig: tsconfig.json
+    deps.json:
+      # the acceptance overlay: a keyed item at a root path
+      forbidden[name=module-never-imports-another-module]:
+        severity: error
 lint-covers-production-code:
-  - with: [typescript]
+  - with:
+      - typescript
     ${constitution.presets}/jtool/jtool.json:
       files:
-        includes: ['${marker.production-code}', '!${marker.generated-file}']
+        includes:
+          - '${marker.production-code}'
+          - '!${marker.generated-file}'
       overrides:
-        '${marker.test-file}': {relaxed: true}
-    ${unit.leaf}/.jtoolrc: !json {nested: false}
-    jtool-ci.yaml:                           # the acceptance overlay: a YAML root file
-      lint: {level: strict}
+        '${marker.test-file}':
+          relaxed: true
+    ${unit.leaf}/.jtoolrc: !json
+      nested: false
+    jtool-ci.yaml:
+      # the acceptance overlay: a YAML root file
+      lint:
+        level: strict
 unit-checked-by-its-own-tools:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
-      workspaces: {ignore: ['${unit.members}'], mode: isolated}
+      workspaces:
+        ignore:
+          - '${unit.members}'
+        mode: isolated

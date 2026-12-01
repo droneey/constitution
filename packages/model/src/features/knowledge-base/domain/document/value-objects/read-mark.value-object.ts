@@ -40,6 +40,19 @@ const readMark = new RegExp(
 
 const referenceItem = new RegExp(`^(?<negated>!?)${writeMarkPattern(MarkNamespace.Marker)}$`);
 
+enum SplitPart {
+  Exclude = 'exclude',
+  Include = 'include',
+}
+
+const splitName = String.raw`(?<id>${recordId})\.(?<part>${SplitPart.Include}|${SplitPart.Exclude})`;
+
+const splitMark = new RegExp(String.raw`\$\{${MarkNamespace.Marker}\.${splitName}\}`, 'g');
+
+const splitItem = new RegExp(`^${splitMark.source}$`);
+
+const splitVariable = new RegExp(`^${splitName}$`);
+
 const placeItemMark = new RegExp(
   String.raw`^${writeMarkPattern(MarkNamespace.Marker, recordId, 'whole')}(?:\/${writeMarkPattern(MarkNamespace.Marker, recordId, 'part')})?$`,
 );
@@ -57,6 +70,10 @@ export {
   placeItemMark,
   readMark,
   referenceItem,
+  SplitPart,
+  splitItem,
+  splitMark,
+  splitVariable,
   variableMark,
   writeMark,
   writeMarkOpening,

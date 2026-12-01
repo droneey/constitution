@@ -60,7 +60,13 @@ const listParameterSubjects = (
 ): ReadonlyMap<string, ReadonlySet<string>> => {
   const subjects = new Map<string, Set<string>>();
 
-  const add = (parameter: string, concept: string): void => {
+  const add = ({
+    concept,
+    parameter,
+  }: {
+    readonly concept: string;
+    readonly parameter: string;
+  }): void => {
     subjects.set(parameter, (subjects.get(parameter) ?? new Set()).add(concept));
   };
 
@@ -70,7 +76,10 @@ const listParameterSubjects = (
   } of literals.rules) {
     if (concept !== undefined) {
       for (const parameter of listParameterReads(statement)) {
-        add(parameter, concept);
+        add({
+          parameter,
+          concept,
+        });
       }
     }
   }
@@ -78,7 +87,10 @@ const listParameterSubjects = (
   for (const { concept, pattern } of literals.markers) {
     if (concept !== undefined) {
       for (const parameter of MarkerPattern.listParameterReads(pattern)) {
-        add(parameter, concept);
+        add({
+          parameter,
+          concept,
+        });
       }
     }
   }

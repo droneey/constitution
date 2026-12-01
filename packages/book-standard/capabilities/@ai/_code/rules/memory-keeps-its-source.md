@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-derived-from-value
-about: {role: derived, concept: model-memory}
+about:
+  role: derived
+  concept: model-memory
 with: []
 tightens: null
 ---

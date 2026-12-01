@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: change-includes-artefact
-about: {role: artefact, concept: native-project-file}
-with: [git]
+about:
+  role: artefact
+  concept: native-project-file
+with:
+- git
 tightens: null
 ---
 

@@ -16,7 +16,8 @@ concepts:
 fact-types:
 - id: gear-spins
   roles:
-  - {id: gear, concept: gear}
+  - id: gear
+    concept: gear
   reading: <gear> spins
   with: []
 parameters: []

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import type { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { keepById, listEntries } from '../record-entries.value-object';
+import { keepById, listRecordEntries } from '../record-entries.value-object';
 import { YamlKind } from '../yaml-value.value-object';
 
 const place: Place = {
-  chapter: ChapterId.of('core'),
+  chapter: ChapterId.create('core'),
   slice: '_code',
 };
 
@@ -17,10 +17,10 @@ const at = {
   where: 'core/_code/markers.yaml',
 };
 
-describe('listEntries', () => {
+describe('listRecordEntries', () => {
   it('should list no entry and no finding when the file holds nothing', () => {
     // Act
-    const listed = listEntries(undefined, at);
+    const listed = listRecordEntries(undefined, at);
 
     // Assert
     expect(listed).toStrictEqual({
@@ -31,7 +31,7 @@ describe('listEntries', () => {
 
   it('should find a file that holds no list, naming what it holds', () => {
     // Act
-    const listed = listEntries(mapOf({}), at);
+    const listed = listRecordEntries(buildMap({}), at);
 
     // Assert
     expect(listed).toStrictEqual({
@@ -51,12 +51,12 @@ describe('listEntries', () => {
 
   it('should keep each record of the list by its position, and find each member that is no record', () => {
     // Arrange
-    const record = mapOf({
+    const record = buildMap({
       id: 'spoon.path',
     });
 
     // Act
-    const listed = listEntries(
+    const listed = listRecordEntries(
       [
         record,
         'spoon',
@@ -94,7 +94,7 @@ describe('listEntries', () => {
 describe('keepById', () => {
   it('should keep the first entry of each id, finding an entry with no id and a repeated id', () => {
     // Arrange
-    const fields = mapOf({});
+    const fields = buildMap({});
 
     // Act
     const kept = keepById([

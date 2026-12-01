@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-compares-value
-about: {role: value, concept: answer}
+about:
+  role: value
+  concept: answer
 with: []
 tightens: null
 ---
 
-Every citation an **answer** shows is checked by the **program** against what a **search that finds documents for a language model** returned for that **answer**.
+Every **answer** drawn from what a **search that finds documents for a language model** returned shows its **person** what it drew on. Every citation it shows is checked by the **program** against what that search returned for that **answer**.
 
 ## Why
 
-A citation the language model invented sends the person nowhere, or to a document that never said what the answer claims.
+An answer without its sources cannot be checked by the person who acts on it, and a citation the model invented sends them nowhere, or to a document that never said what the answer claims.
 
 ## Examples
 

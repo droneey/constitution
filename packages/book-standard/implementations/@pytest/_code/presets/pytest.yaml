@@ -1,54 +1,46 @@
-pytest-runs-strict:
-- whole: true
-  pyproject.toml:
-    tool:
-      pytest:
-        strict: true
-        filterwarnings: [error]
 specs-in-a-separate-spec-folder-beside-the-source-folder:
 - pyproject.toml:
     tool:
       pytest:
-        testpaths: ['${parameter.separate-spec-folder}']
-        pythonpath: ['${parameter.separate-spec-folder}']
-integration-folders-not-collected:
-- whole: true
-  pyproject.toml:
-    tool:
-      pytest:
-        norecursedirs: ['.*', '${parameter.integration-spec}', '${parameter.end-to-end-spec-folder}']
-async-specs-by-anyio:
-- pyproject.toml:
-    tool:
-      pytest:
-        anyio_mode: auto
+        testpaths:
+        - '${parameter.separate-spec-folder}'
+        pythonpath:
+        - '${parameter.separate-spec-folder}'
 coverage-gate-with-branches:
 - pyproject.toml:
     tool:
       coverage:
         run:
-          source: ['${parameter.source-folder}']
+          source:
+          - '${parameter.source-folder}'
           branch: true
-          omit: ['${marker.generated-file}', '${marker.entry-file}', '${marker.test-code}']
+          omit:
+          - '${marker.generated-file}'
+          - '${marker.entry-file}'
+          - '${marker.test-code}'
         report:
           fail_under: 100
-          exclude_also: ['if TYPE_CHECKING:', '@overload', 'assert_never\(']
-network-refused-by-the-conftest:
-- tests/conftest.py: !default |
-    # Why: no unit spec reaches the network; ${parameter.separate-spec-folder}/${parameter.integration-spec}/conftest.py overrides
-    # network_refused for the integration run.
-    import socket
-
-    import pytest
-
-
-    def _refuse_network(*_args: object, **_kwargs: object) -> None:
-      message = 'a spec reached the network: give it the fake of its transport'
-      raise ConnectionRefusedError(message)
-
-
-    @pytest.fixture(autouse=True)
-    def network_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-      monkeypatch.setattr(socket, 'getaddrinfo', _refuse_network)
-      monkeypatch.setattr(socket.socket, 'connect', _refuse_network)
-      monkeypatch.setattr(socket.socket, 'connect_ex', _refuse_network)
+          exclude_also:
+          - 'if TYPE_CHECKING:'
+          - '@overload'
+          - 'assert_never\('
+- pyproject.toml:
+    tool:
+      pytest:
+        norecursedirs:
+        - '.*'
+        - '${parameter.integration-spec}'
+        - '${parameter.end-to-end-spec-folder}'
+- pyproject.toml:
+    tool:
+      pytest:
+        anyio_mode: auto
+test-runs-in-a-sandbox:
+- pyproject.toml:
+    tool:
+      pytest:
+        addopts:
+        - -pnetwork_refused
+        pythonpath:
+        - '${constitution.presets}/pytest'
+  ${constitution.presets}/pytest/network_refused.py: !copy plugins/python/test-runs-in-a-sandbox.network.py

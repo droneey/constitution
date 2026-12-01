@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: knowledge-recorded-in-artefact
-about: {role: artefact, concept: suppression}
+about:
+  role: artefact
+  concept: suppression
 with: []
 tightens: suppression-states-its-reason
 ---

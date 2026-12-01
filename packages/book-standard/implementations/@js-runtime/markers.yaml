@@ -1,12 +1,24 @@
 - id: manifest.js-runtime
   concept: manifest
-  glob: ['**/package.json']
-  pos: [package.json, svc/package.json]
-  neg: [package-lock.json, svc/package.json.bak, notpackage.json]
+  glob:
+  - '**/package.json'
+  pos:
+  - package.json
+  - svc/package.json
+  neg:
+  - package-lock.json
+  - svc/package.json.bak
+  - notpackage.json
 - id: distributed-package.holds.js-runtime
   concept: distributed-package
   host: manifest
   regex: '"(?:publishConfig|peerDependencies|exports|files|bin)"\s*:'
-  pos: ['{"name": "@shop/money", "publishConfig": {"access": "public"}}', '  "exports": {".": "./dist/main.js"},', '  "bin": {"shop": "dist/main.js"}']
-  neg: ['{"name": "shop", "private": true}', '{"scripts": {"build": "tsc"}}']
-  with: [distribution]
+  pos:
+  - '{"name": "@shop/money", "publishConfig": {"access": "public"}}'
+  - '  "exports": {".": "./dist/main.js"},'
+  - '  "bin": {"shop": "dist/main.js"}'
+  neg:
+  - '{"name": "shop", "private": true}'
+  - '{"scripts": {"build": "tsc"}}'
+  with:
+  - distribution

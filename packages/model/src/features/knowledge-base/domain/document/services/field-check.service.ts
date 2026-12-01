@@ -4,15 +4,16 @@ import { checkIsMember, compareCodePoints } from '../../shared/utils';
 import { Requirement } from '../../shelf/value-objects';
 import {
   createRecordFinding,
+  DECLARATION_OPTIONAL_FIELDS,
   Fields,
+  fieldsHoldingLists,
+  fieldsHoldingMaps,
   fieldsOfForm,
   fieldsOfShape,
   GlobItem,
-  listFields,
   MARKER_FORMS,
   MarkerForm,
   MarkNamespace,
-  mapFields,
   nullableFields,
   RecordField,
   RecordShape,
@@ -26,7 +27,6 @@ import { listOutsideCore } from './regex-core.service';
 
 type FieldName = RecordField | MarkerForm;
 
-// Why: a field whose name starts with this mark is the author's own, which the format ignores.
 const IGNORED_FIELD_MARK = '_';
 
 const sortWords = <TWord extends string>(words: Iterable<TWord>): TWord[] =>
@@ -60,11 +60,11 @@ const listNotAllowed = (
       ];
 
 const findExpectedKind = (field: RecordField, given: YamlValue): FindingReason | undefined => {
-  if (listFields.has(field) && !Array.isArray(given)) {
+  if (fieldsHoldingLists.has(field) && !Array.isArray(given)) {
     return FindingReason.ListExpected;
   }
 
-  if (mapFields.has(field) && !YamlValue.checkIsMap(given)) {
+  if (fieldsHoldingMaps.has(field) && !YamlValue.checkIsMap(given)) {
     return FindingReason.MapExpected;
   }
 
@@ -262,7 +262,7 @@ const readRequirements = (list: YamlValue): readonly (Requirement | undefined)[]
 const listRequirementFindings = (
   subject: string,
   field: RecordField,
-  requirements: readonly (Requirement | undefined)[],
+  requirements: readonly (object | undefined)[],
 ): readonly Finding[] =>
   requirements.flatMap((requirement, index) =>
     requirement === undefined
@@ -354,7 +354,8 @@ const getFieldSets = (
 } => {
   if (shape !== RecordShape.Marker) {
     return {
-      optional: new Set(),
+      optional:
+        shape === RecordShape.Declaration ? new Set(DECLARATION_OPTIONAL_FIELDS) : new Set(),
       required: fieldsOfShape[shape],
     };
   }
@@ -393,7 +394,7 @@ interface CheckedRecord {
 const checkFields = (shape: RecordShape, record: CheckedRecord): readonly Finding[] => {
   const { fields, subject } = record;
   const { optional, required } = getFieldSets(shape, fields);
-  const present = [
+  const presentFields = [
     ...required,
     ...sortWords(
       [
@@ -401,7 +402,7 @@ const checkFields = (shape: RecordShape, record: CheckedRecord): readonly Findin
       ].filter((field) => fields.has(field)),
     ),
   ];
-  const valueFindings = present.flatMap((field) => {
+  const valueFindings = presentFields.flatMap((field) => {
     if (!fields.has(field)) {
       return [
         createRecordFinding(FindingCode.MissingField, subject, [
@@ -435,4 +436,4 @@ const checkFields = (shape: RecordShape, record: CheckedRecord): readonly Findin
   ];
 };
 
-export { checkFields, listRequirementFindings, readRequirements };
+export { checkFields, listRequirementFindings };

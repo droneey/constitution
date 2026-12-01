@@ -1,9 +1,6 @@
 service-image-checked-against-its-digest:
 - with: []
   ${constitution.presets}/ast-grep/rules/service-image-checked-against-its-digest.yaml: !copy plugins/yaml/service-image-checked-against-its-digest.yaml
-dclint-disable-line-comment:
-- with: []
-  ${constitution.presets}/ast-grep/rules/dclint-disable-line-comment.yaml: !copy plugins/yaml/dclint-disable-line-comment.yaml
-shared-preset-pinned-to-its-release-tag:
-- with: [json]
-  ${constitution.presets}/ast-grep/rules/shared-preset-pinned-to-its-release-tag.yaml: !copy plugins/json/shared-preset-pinned-to-its-release-tag.yaml
+one-check-runs-every-tool:
+- .ignore:
+  - ${unit.exclude}

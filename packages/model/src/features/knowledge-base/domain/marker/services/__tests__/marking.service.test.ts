@@ -3,7 +3,6 @@ import { describe, expect, it } from 'bun:test';
 import type { DeclarationRecord } from '../../../declaration/value-objects';
 import { MarkerForm } from '../../../document/value-objects';
 import { Level } from '../../../rule/value-objects';
-import { requireDefined } from '../../../shared/utils';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { TreeRun } from '../../value-objects';
 import { FixtureOutcome } from '../../value-objects';
@@ -15,7 +14,7 @@ import {
   SubjectKind,
 } from '../marking.service';
 import type { UnitMarking } from '../unit-marking.service';
-import { pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
+import { findApplying, pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
 
 const COMMENTED = '# a';
 
@@ -32,7 +31,7 @@ const trees = new Map<string, TreeRun>([
   ],
 ]);
 
-const pathOf = (path: string, text: string | undefined): MarkingSubject => ({
+const buildPath = (path: string, text: string | undefined): MarkingSubject => ({
   kind: SubjectKind.Path,
   path,
   text,
@@ -46,12 +45,12 @@ describe('findConceptsMarking', () => {
     readonly subject: MarkingSubject;
   }>([
     {
-      condition: "the declaration's `data` holds the file",
+      condition: "the declaration's `exclude` holds the file",
       marking: {
         status: MarkingStatus.LeftOut,
       },
       record: pythonUnit,
-      subject: pathOf('vendor/a.py', undefined),
+      subject: buildPath('vendor/a.py', undefined),
     },
     {
       condition: "a content marker's host holds the file and its text is not given",
@@ -59,7 +58,7 @@ describe('findConceptsMarking', () => {
         status: MarkingStatus.TextNeeded,
       },
       record: pythonUnit,
-      subject: pathOf('pyproject.toml', undefined),
+      subject: buildPath('pyproject.toml', undefined),
     },
     {
       condition: 'a glob and a tree-sitter marker mark the file, a genus taking its kind',
@@ -95,7 +94,7 @@ describe('findConceptsMarking', () => {
         status: MarkingStatus.Marked,
       },
       record: pythonUnit,
-      subject: pathOf('src/a.py', COMMENTED),
+      subject: buildPath('src/a.py', COMMENTED),
     },
     {
       condition: "a regex marks a manifest's text, a part marked by its own marker alone",
@@ -136,7 +135,7 @@ describe('findConceptsMarking', () => {
         status: MarkingStatus.Marked,
       },
       record: pythonUnit,
-      subject: pathOf('pyproject.toml', 'dep = 1'),
+      subject: buildPath('pyproject.toml', 'dep = 1'),
     },
     {
       condition: "an event marker of the tool's chapter names the event",
@@ -160,7 +159,7 @@ describe('findConceptsMarking', () => {
       },
       record: toolUnit,
       subject: {
-        chapter: ChapterId.of('tool'),
+        chapter: ChapterId.create('tool'),
         kind: SubjectKind.Event,
         name: 'Stop',
       },
@@ -173,7 +172,7 @@ describe('findConceptsMarking', () => {
         status: MarkingStatus.Marked,
       },
       record: pythonUnit,
-      subject: pathOf('notes.txt', undefined),
+      subject: buildPath('notes.txt', undefined),
     },
   ])('should answer $marking.status when $condition', ({ marking, record, subject }) => {
     // Arrange
@@ -189,10 +188,7 @@ describe('findConceptsMarking', () => {
   it("should mark an event by the tool's marker of its name alone when markers of another name, chapter or no form apply", () => {
     // Arrange
     const unit = readMarking(toolUnit);
-    const stop = requireDefined(
-      unit.applying.find(({ id }) => id === 'mark/stop.tool'),
-      'a fixture marker is in the book',
-    );
+    const stop = findApplying(unit, 'mark/stop.tool');
     const marking: UnitMarking = {
       ...unit,
       applying: [
@@ -214,14 +210,14 @@ describe('findConceptsMarking', () => {
           id: 'mark/stop.python',
           place: {
             ...stop.place,
-            chapter: ChapterId.of('python'),
+            chapter: ChapterId.create('python'),
           },
         },
         ...unit.applying,
       ],
     };
     const subject: MarkingSubject = {
-      chapter: ChapterId.of('tool'),
+      chapter: ChapterId.create('tool'),
       kind: SubjectKind.Event,
       name: 'Stop',
     };
@@ -268,7 +264,7 @@ describe('findConceptsMarking', () => {
     // Act
     const answer = findConceptsMarking(
       marking,
-      readMarkingRun(marking, pathOf('src/a.py', COMMENTED)),
+      readMarkingRun(marking, buildPath('src/a.py', COMMENTED)),
       trees,
     );
 
@@ -311,7 +307,7 @@ describe('readMarkingRun', () => {
   it('should read no file when the subject is an event', () => {
     // Act
     const run = readMarkingRun(readMarking(toolUnit), {
-      chapter: ChapterId.of('tool'),
+      chapter: ChapterId.create('tool'),
       kind: SubjectKind.Event,
       name: 'Stop',
     });
@@ -332,13 +328,13 @@ describe('readMarkingRun', () => {
           COMMENTED,
         ],
       ],
-      subject: pathOf('src/a.py', COMMENTED),
+      subject: buildPath('src/a.py', COMMENTED),
     },
     {
       condition: 'the subject is an event',
       positives: [],
       subject: {
-        chapter: ChapterId.of('tool'),
+        chapter: ChapterId.create('tool'),
         kind: SubjectKind.Event,
         name: 'Stop',
       },

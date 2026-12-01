@@ -13,6 +13,13 @@ concepts:
   part-of: []
   with: []
   definition: A **multi-step process** is an occurrence, a sequence of steps the business runs as one, that spans several programs or transactions.
+- id: program-release
+  preferred: release of the program
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **release of the program** is an artefact, one version of the program built and shipped, that runs in a deployment environment, an older release beside a newer one during a rolling deploy.
 - id: record-version
   preferred: record's version
   admitted: []
@@ -27,6 +34,13 @@ concepts:
   part-of: []
   with: []
   definition: A **restore** is an occurrence in which a store's data is brought back from a backup.
+- id: schema-migration
+  preferred: schema migration
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **schema migration** is code that takes a store's schema one step, kept in the project's files and applied in its place in one order.
 - id: store-schema
   preferred: store's schema
   admitted: []

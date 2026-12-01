@@ -2,46 +2,76 @@
   concept: link
   host: program-file
   tree-sitter:
-    grammars: [html]
+    grammars:
+    - html
     query: (element (start_tag (tag_name) @tag (attribute (attribute_name) @name) (#eq? @tag "a") (#eq? @name "href")))
-  pos: ['<a href="/cart">Cart</a>
+  pos:
+  - '<a href="/cart">Cart</a>
 
-      ']
-  neg: ['<button type="button">Add to cart</button>
+    '
+  neg:
+  - '<button type="button">Add to cart</button>
 
-      ', '<a name="top"></a>
+    '
+  - '<a name="top"></a>
 
-      ', '<link rel="stylesheet" href="/app.css">
+    '
+  - '<link rel="stylesheet" href="/app.css">
 
-      ']
+    '
 - id: program-file.html.kind
   concept: program-file
-  glob: ['**/*.html', '**/*.htm', '**/*.svg']
-  pos: [index.html, public/logo.svg]
-  neg: [docs/html.md, src/html.ts]
+  glob:
+  - '**/*.html'
+  - '**/*.htm'
+  - '**/*.svg'
+  pos:
+  - index.html
+  - public/logo.svg
+  neg:
+  - docs/html.md
+  - src/html.ts
 - id: comment.holds.html
   concept: comment
   host: program-file
   tree-sitter:
-    grammars: [html]
+    grammars:
+    - html
     query: (comment)
-  pos: ['<!-- the cart''s summary -->
+  pos:
+  - '<!-- the cart''s summary -->
 
-      <section class="cart-summary"></section>
+    <section class="cart-summary"></section>
 
-      ']
-  neg: ['<section class="cart-summary"></section>
+    '
+  neg:
+  - '<section class="cart-summary"></section>
 
-      ']
+    '
 - id: element.holds.html
   concept: element
   host: program-file
   regex: '<(?:a|abbr|address|area|article|aside|audio|b|blockquote|body|br|button|canvas|caption|code|col|colgroup|dd|details|dialog|div|dl|dt|em|embed|fieldset|figcaption|figure|footer|form|h[1-6]|head|header|hgroup|hr|html|i|iframe|img|input|kbd|label|legend|li|link|main|map|mark|menu|meta|meter|nav|noscript|object|ol|optgroup|option|output|p|picture|pre|progress|s|search|section|select|small|source|span|strong|sub|summary|sup|svg|table|tbody|td|template|textarea|tfoot|th|thead|time|tr|track|u|ul|video)(?=[\s/>])'
-  pos: ['<button type="button">Add to cart</button>', '<img src="/logo.svg" width="120" height="40">', 'return <section className="cart">{lines}</section>;']
-  neg: ['const ids = new Map<string, number>();', 'const isSmall = a < b;', '<OrderCard order={order} />']
-  with: [presentation]
+  pos:
+  - '<button type="button">Add to cart</button>'
+  - '<img src="/logo.svg" width="120" height="40">'
+  - 'return <section className="cart">{lines}</section>;'
+  neg:
+  - 'const ids = new Map<string, number>();'
+  - 'const isSmall = a < b;'
+  - '<OrderCard order={order} />'
+  with:
+  - presentation
 - id: page.path.html
   concept: page
-  glob: ['**/*.html', '**/*.htm', '!${marker.test-code}']
-  pos: [index.html, public/offline.htm]
-  neg: [public/logo.svg, src/html.ts, docs/html.md]
+  glob:
+  - '**/*.html'
+  - '**/*.htm'
+  - '!${marker.test-code}'
+  pos:
+  - index.html
+  - public/offline.htm
+  neg:
+  - public/logo.svg
+  - src/html.ts
+  - docs/html.md

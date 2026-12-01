@@ -50,7 +50,7 @@ services:
       - ../../../../:/usr/src/app
       - node-modules:/usr/src/app/node_modules
       - node-modules-docs:/usr/src/app/apps/docs/node_modules
-      - node-modules-constitution:/usr/src/app/packages/constitution/node_modules
+      - node-modules-model:/usr/src/app/packages/model/node_modules
       - node-modules-stryker-bun:/usr/src/app/packages/stryker-bun/node_modules
     environment:
       NODE_ENV: development
@@ -77,8 +77,8 @@ volumes:
   node-modules-docs:
     name: droneey-constitution-docs-node-modules-docs
     driver: local
-  node-modules-constitution:
-    name: droneey-constitution-docs-node-modules-constitution
+  node-modules-model:
+    name: droneey-constitution-docs-node-modules-model
     driver: local
   node-modules-stryker-bun:
     name: droneey-constitution-docs-node-modules-stryker-bun

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: test-code-proves-artefact
-about: {role: proved, concept: constant}
+about:
+  role: proved
+  concept: constant
 with: []
 tightens: null
 ---

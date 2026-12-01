@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: account-signs-in-with-factor
-about: {role: account, concept: privileged-account}
+about:
+  role: account
+  concept: privileged-account
 with: []
 tightens: null
 ---

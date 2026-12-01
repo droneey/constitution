@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: spec-proves-boundary
-about: {role: spec, concept: spec}
+about:
+  role: spec
+  concept: spec
 with: []
 tightens: spec-proves-one-boundary
 ---

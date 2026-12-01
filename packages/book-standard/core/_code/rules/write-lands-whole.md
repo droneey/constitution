@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: occurrence, concept: write}
+about:
+  role: occurrence
+  concept: write
 with: []
 tightens: null
 ---
 
-Every **write** that changes several things lands whole or not at all. It goes through one **transaction** or a **temporary file** renamed into place once whole. Exempt: a **write** that can go through neither one **transaction** nor a **temporary file** renamed into place, such as a **write** to systems outside.
+Every **write** that changes several things lands whole or not at all. It goes through one **transaction** or a **temporary file** renamed into place once whole. A **write** that can go through neither, such as a **write** to systems outside, is idempotent, so a rerun completes what a stop left half done. Exempt: from the first two sentences, a **write** that can go through neither one **transaction** nor a **temporary file** renamed into place.
 
 ## Why
 

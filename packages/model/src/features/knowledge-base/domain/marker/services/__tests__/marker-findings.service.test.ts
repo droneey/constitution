@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { MarkerForm, writeVariable } from '../../../document/value-objects';
 import { FindingCode, FindingReason } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { listMarkerFindings } from '../marker-findings.service';
-import { markerOf, readMarkerBook } from './marker-book.fixtures';
+import { buildMarker, readMarkerBook } from './marker-book.fixtures';
 
 const extWord = writeVariable('parameter.ext-word');
 
@@ -15,7 +15,7 @@ describe('listMarkerFindings', () => {
     const { read, values } = readMarkerBook({
       markers: {
         core: [
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               glob: [
@@ -30,7 +30,7 @@ describe('listMarkerFindings', () => {
               'a.spn',
             ],
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               event: 'stop',
@@ -39,7 +39,7 @@ describe('listMarkerFindings', () => {
           }),
         ],
         python: [
-          markerOf({
+          buildMarker({
             concept: 'py-file',
             form: {
               glob: [
@@ -57,8 +57,8 @@ describe('listMarkerFindings', () => {
         ],
       },
       sets: {
-        ruff: mapOf({
-          'ext-word': mapOf({
+        ruff: buildMap({
+          'ext-word': buildMap({
             in: [
               'py-file',
             ],

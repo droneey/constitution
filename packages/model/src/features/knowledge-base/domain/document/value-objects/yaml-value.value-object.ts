@@ -4,7 +4,7 @@ interface YamlTagged {
   readonly value: YamlValue;
 }
 
-/** A YAML map, its keys texts. */
+/** A YAML map as the model reads it. */
 type YamlMap = ReadonlyMap<string, YamlValue>;
 
 /**
@@ -37,10 +37,16 @@ interface YamlPosition {
   readonly line: number;
 }
 
+/** Which side of {@link YamlRead} an answer is. */
+enum YamlReadStatus {
+  Read = 'read',
+  Refused = 'refused',
+}
+
 interface YamlRefused {
   readonly at?: YamlPosition;
   readonly cause: YamlRefusal;
-  readonly isRead: false;
+  readonly status: YamlReadStatus.Refused;
 }
 
 /**
@@ -50,7 +56,7 @@ interface YamlRefused {
 type YamlRead =
   | YamlRefused
   | {
-      readonly isRead: true;
+      readonly status: YamlReadStatus.Read;
       readonly value: YamlValue;
     };
 
@@ -68,10 +74,10 @@ enum YamlKind {
 const checkIsTagged = (node: YamlValue): node is YamlTagged =>
   typeof node === 'object' && !Array.isArray(node) && !(node instanceof Map);
 
-const asList = (node: YamlValue): readonly YamlValue[] | undefined =>
+const readAsList = (node: YamlValue): readonly YamlValue[] | undefined =>
   Array.isArray(node) ? node : undefined;
 
-const listItems = (node: YamlValue): readonly YamlValue[] => asList(node) ?? [];
+const listItems = (node: YamlValue): readonly YamlValue[] => readAsList(node) ?? [];
 
 const getKind = (node: YamlValue): YamlKind => {
   if (node === undefined) {
@@ -98,15 +104,16 @@ const getKind = (node: YamlValue): YamlKind => {
 };
 
 const YamlValue = {
-  asList,
-  asMap: (node: YamlValue): YamlMap | undefined => (node instanceof Map ? node : undefined),
+  readAsList,
+  readAsMap: (node: YamlValue): YamlMap | undefined => (node instanceof Map ? node : undefined),
   checkIsMap: (node: YamlValue): node is YamlMap => node instanceof Map,
-  asTagged: (node: YamlValue): YamlTagged | undefined => (checkIsTagged(node) ? node : undefined),
-  asText: (node: YamlValue): string | undefined => (typeof node === 'string' ? node : undefined),
+  readAsTagged: (node: YamlValue): YamlTagged | undefined =>
+    checkIsTagged(node) ? node : undefined,
+  readAsText: (node: YamlValue): string | undefined =>
+    typeof node === 'string' ? node : undefined,
   findEnum: <T extends string>(node: YamlValue, known: readonly T[]): T | undefined =>
     known.find((member) => member === node),
   getKind,
-  // Why: a tagged node is told apart by its tag, so its kind is followed by the tag as a finding's detail names it.
   listKind: (node: YamlValue): readonly string[] => [
     getKind(node),
     ...(checkIsTagged(node)
@@ -121,7 +128,6 @@ const YamlValue = {
   untag: (node: YamlValue): YamlValue => (checkIsTagged(node) ? node.value : node),
 };
 
-// Why: an `unreadable` finding names why a text was refused and, where the library places it, its line and column.
 const YamlRead = {
   listRefusal: (refused: YamlRefused): readonly string[] => [
     refused.cause,
@@ -135,4 +141,4 @@ const YamlRead = {
 };
 
 export type { YamlMap, YamlPosition, YamlTagged };
-export { YamlKind, YamlRead, YamlRefusal, YamlValue };
+export { YamlKind, YamlRead, YamlReadStatus, YamlRefusal, YamlValue };

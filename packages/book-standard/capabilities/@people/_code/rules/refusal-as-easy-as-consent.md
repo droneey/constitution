@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-has-measure
-about: {role: occurrence, concept: refusal}
+about:
+  role: occurrence
+  concept: refusal
 with: []
 tightens: null
 ---

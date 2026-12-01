@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: ft-bad-reading
-about: {role: x, concept: give-up}
+about:
+  role: x
+  concept: give-up
 with: []
 tightens: null
 ---

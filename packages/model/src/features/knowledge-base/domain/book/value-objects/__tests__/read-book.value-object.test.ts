@@ -15,7 +15,7 @@ import { ChapterId } from '../../../shelf/value-objects';
 import { ReadBook } from '../read-book.value-object';
 
 const slicePlace = {
-  chapter: ChapterId.of('core'),
+  chapter: ChapterId.create('core'),
   slice: '_code',
 };
 
@@ -26,7 +26,7 @@ const library = [
   ownBook,
 ];
 
-const markerOf = (pattern: MarkerPattern): MarkerRecord => ({
+const buildMarker = (pattern: MarkerPattern): MarkerRecord => ({
   concept: undefined,
   fixtureCounts: {
     negatives: 0,
@@ -41,7 +41,7 @@ const markerOf = (pattern: MarkerPattern): MarkerRecord => ({
   with: [],
 });
 
-const findingOf = (subject: string): Finding => ({
+const createFinding = (subject: string): Finding => ({
   code: FindingCode.RecordUnused,
   detail: [],
   family: LawFamily.Books,
@@ -231,7 +231,7 @@ describe('ReadBook.qualify', () => {
     const read = ReadBook.qualify({
       ...baseBook,
       markers: [
-        markerOf(pattern),
+        buildMarker(pattern),
       ],
     });
 
@@ -329,7 +329,7 @@ describe('ReadBook.createContextCheck', () => {
     const checkIsContext = ReadBook.createContextCheck(read);
 
     // Act
-    const answer = checkIsContext(findingOf(subject));
+    const answer = checkIsContext(createFinding(subject));
 
     // Assert
     expect(answer).toBe(isContext);

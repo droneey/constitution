@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: artefact-reached-through-artefact
-about: {role: reached, concept: cross-origin-script}
+about:
+  role: reached
+  concept: cross-origin-script
 with: []
-tightens: changing-code-loaded-from-one-origin-through-one-loader
+tightens: null
 ---
 
 Every **cross-origin script** its maker changes by design, such as a tag manager's or a payment provider's script, is loaded by the **page** only from the one **origin** it allows that **code**, through one loader that its **CSP** allows by its nonce.

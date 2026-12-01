@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: function, concept: rebuild-from-storage}
+about:
+  role: function
+  concept: rebuild-from-storage
 with: []
 tightens: null
 ---

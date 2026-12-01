@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: code, concept: component}
+about:
+  role: code
+  concept: component
 with: []
 tightens: null
 ---
@@ -11,8 +13,6 @@ Every **value** of a **component**'s appearance comes from a **design token**, n
 ## Why
 
 A literal value is a look no change of token reaches, so a theme changes every component but the ones that wrote it in place — a single source of truth.
-
-It builds on `literal-with-a-meaning-is-named`.
 
 ## Examples
 

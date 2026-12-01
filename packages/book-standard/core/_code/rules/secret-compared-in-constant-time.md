@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-compares-value
-about: {role: value, concept: secret}
+about:
+  role: value
+  concept: secret
 with: []
 tightens: null
 ---
 
-Every **secret** is compared in **constant** time.
+Every **secret** is compared in **constant** time, over **digests** of both sides where their lengths may differ.
 
 ## Why
 

@@ -2,6 +2,9 @@ dead-code-deleted:
 - pyproject.toml:
     tool:
       vulture:
-        paths: [.]
-        exclude: ['${marker.test-code}', .venv]
+        paths:
+        - .
+        exclude:
+        - '${marker.test-code}'
+        - .venv
         min_confidence: 60

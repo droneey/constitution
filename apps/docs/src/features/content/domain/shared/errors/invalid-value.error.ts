@@ -2,10 +2,8 @@ import type { ProgramErrorInput } from '#/kernel/errors';
 import { ProgramError } from '#/kernel/errors';
 
 enum ValueFailure {
-  TermNameEmpty = 'term-name-empty',
   PathNotAbsolute = 'path-not-absolute',
   PathOutsideRepository = 'path-outside-repository',
-  BlockPathInvalid = 'block-path-invalid',
   PageSlugsInvalid = 'page-slugs-invalid',
   SiteBasePathInvalid = 'site-base-path-invalid',
 }

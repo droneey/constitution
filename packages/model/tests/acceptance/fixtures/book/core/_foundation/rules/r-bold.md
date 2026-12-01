@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-does-thing
-about: {role: code, concept: shed}
+about:
+  role: code
+  concept: shed
 with: []
 tightens: null
 ---

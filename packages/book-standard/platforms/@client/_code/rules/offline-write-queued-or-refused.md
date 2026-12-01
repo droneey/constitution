@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: occurrence, concept: write}
-with: [remote-data]
+about:
+  role: occurrence
+  concept: write
+with:
+- remote-data
 tightens: null
 ---
 

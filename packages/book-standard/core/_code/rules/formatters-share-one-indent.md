@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: formatter-uses-setting
-about: {role: formatter, concept: formatter}
+about:
+  role: formatter
+  concept: formatter
 with: []
 tightens: null
 ---
 
-While neither its **language** nor the **formatter** fixes the **indent**, every **formatter** indents by ${parameter.indent-width}.
+While neither its **language** nor the **formatter** fixes the **indent**, every **formatter** indents by ${parameter.indent-width} spaces.
 
 ## Why
 

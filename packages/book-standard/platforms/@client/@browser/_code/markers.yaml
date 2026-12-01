@@ -2,43 +2,69 @@
   concept: bearer-token
   host: program-file
   regex: \bBearer\s|\baccess_?[Tt]oken\b|\baccessToken\b
-  pos: ['headers: { Authorization: `Bearer ${token}` },', 'const { accessToken } = await signIn(credentials);', 'return {"access_token":
-      token}']
-  neg: ['Set-Cookie: __Host-session=7f3a9c1e0b; Secure; HttpOnly', const csrfToken = readCsrfToken(form);]
+  pos:
+  - 'headers: { Authorization: `Bearer ${token}` },'
+  - 'const { accessToken } = await signIn(credentials);'
+  - 'return {"access_token": token}'
+  neg:
+  - 'Set-Cookie: __Host-session=7f3a9c1e0b; Secure; HttpOnly'
+  - const csrfToken = readCsrfToken(form);
 - id: cross-origin-script.holds
   concept: cross-origin-script
   host: program-file
   regex: <script\b[^>]*\bsrc=["']?(https?:)?//
-  pos: ['<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>', <script async src=//www.googletagmanager.com/gtag/js></script>]
-  neg: [<script type="module" src="/assets/main-4f9c2a1b.js"></script>, '<link rel="stylesheet" href="https://fonts.example/a.css"
-      />']
+  pos:
+  - '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>'
+  - <script async src=//www.googletagmanager.com/gtag/js></script>
+  neg:
+  - <script type="module" src="/assets/main-4f9c2a1b.js"></script>
+  - '<link rel="stylesheet" href="https://fonts.example/a.css" />'
 - id: csp.holds
   concept: csp
   host: program-file
   regex: \bContent-Security-Policy\b(?!-)
-  pos: ['Content-Security-Policy: script-src ''nonce-r4nd0m'' ''strict-dynamic''; object-src ''none''', 'headers.set("Content-Security-Policy",
-      policy);']
-  neg: ['Content-Security-Policy-Report-Only: default-src ''self''', 'headers.set("Cross-Origin-Opener-Policy", "same-origin");']
+  pos:
+  - 'Content-Security-Policy: script-src ''nonce-r4nd0m'' ''strict-dynamic''; object-src ''none'''
+  - 'headers.set("Content-Security-Policy", policy);'
+  neg:
+  - 'Content-Security-Policy-Report-Only: default-src ''self'''
+  - 'headers.set("Cross-Origin-Opener-Policy", "same-origin");'
 - id: service-worker.holds
   concept: service-worker
   host: program-file
   regex: \bnavigator\.serviceWorker\b|\bskipWaiting\(|\bclients\.claim\(
-  pos: [await navigator.serviceWorker.register("/sw.js");, event.waitUntil(self.skipWaiting());]
-  neg: [await navigator.storage.persist();, 'const worker = new Worker(new URL("./sort.ts", import.meta.url));']
+  pos:
+  - await navigator.serviceWorker.register("/sw.js");
+  - event.waitUntil(self.skipWaiting());
+  neg:
+  - await navigator.storage.persist();
+  - 'const worker = new Worker(new URL("./sort.ts", import.meta.url));'
 - id: service-worker.is
   concept: service-worker
   host: program-file
   regex: \bself\.addEventListener\(\s*["'](install|activate|fetch)["']
-  pos: ['self.addEventListener("activate", (event) => {', 'self.addEventListener(''fetch'', onFetch);']
-  neg: ['window.addEventListener("load", start);', 'self.addEventListener("message", onMessage);']
+  pos:
+  - 'self.addEventListener("activate", (event) => {'
+  - 'self.addEventListener(''fetch'', onFetch);'
+  neg:
+  - 'window.addEventListener("load", start);'
+  - 'self.addEventListener("message", onMessage);'
 - id: support-target.holds
   concept: support-target
   host: config-file
   regex: '["'']browserslist["'']\s*:'
-  pos: ['  "browserslist": ["baseline widely available"]']
-  neg: ['  "browser": "./dist/browser.js"', '  "engines": { "node": ">=22" }']
+  pos:
+  - '  "browserslist": ["baseline widely available"]'
+  neg:
+  - '  "browser": "./dist/browser.js"'
+  - '  "engines": { "node": ">=22" }'
 - id: support-target.is
   concept: support-target
-  glob: ['**/.browserslistrc']
-  pos: [.browserslistrc, web/.browserslistrc]
-  neg: [package.json, .browserslistrc.bak]
+  glob:
+  - '**/.browserslistrc'
+  pos:
+  - .browserslistrc
+  - web/.browserslistrc
+  neg:
+  - package.json
+  - .browserslistrc.bak

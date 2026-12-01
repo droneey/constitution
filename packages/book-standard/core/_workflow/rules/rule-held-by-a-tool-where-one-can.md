@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-holds-rule
-about: {role: rule, concept: rule}
+about:
+  role: rule
+  concept: rule
 with: []
 tightens: null
 ---

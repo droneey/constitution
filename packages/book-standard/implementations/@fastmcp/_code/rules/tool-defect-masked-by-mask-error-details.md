@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: failure-carried-by-value
-about: {role: failure, concept: defect}
+about:
+  role: failure
+  concept: defect
 with: []
 tightens: defect-answered-masked
 ---

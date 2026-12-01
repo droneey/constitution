@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-has-measure
-about: {role: value, concept: theme-mode}
+about:
+  role: value
+  concept: theme-mode
 with: []
 tightens: null
 ---

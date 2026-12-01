@@ -15,7 +15,8 @@ concepts:
   definition: A **document file** is a **file** of text written for people to read.
 - id: absence
   preferred: absence
-  admitted: [absent value]
+  admitted:
+  - absent value
   kind-of: value
   part-of: []
   with: []
@@ -105,7 +106,8 @@ concepts:
   definition: A **branch** is code that one case of a condition, a switch or a match runs.
 - id: business-rule
   preferred: rule of the business
-  admitted: [business rule]
+  admitted:
+  - business rule
   kind-of: decision
   part-of: []
   with: []
@@ -130,7 +132,8 @@ concepts:
   preferred: cancellation
   admitted: []
   kind-of: runtime-entity
-  part-of: [call-context]
+  part-of:
+  - call-context
   with: []
   definition: A call's **cancellation** is a runtime entity, a signal that its caller no longer needs its answer, carried
     by its call context.
@@ -145,7 +148,8 @@ concepts:
     or submitting work.
 - id: change
   preferred: change
-  admitted: [change to the repository]
+  admitted:
+  - change to the repository
   kind-of: activity
   part-of: []
   with: []
@@ -161,20 +165,13 @@ concepts:
     and the **chapters** under it, such as a capability's, a **platform**'s, a **language**'s or a **tool**'s.
 - id: check
   preferred: check
-  admitted: [project's check]
+  admitted:
+  - project's check
   kind-of: run
   part-of: []
   with: []
   definition: The project's **check** is the run that starts the project's tools on a change and gives one verdict, pass or
     fail.
-- id: checked-constructor
-  preferred: checked constructor
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **checked constructor** is a function that takes a value's own representation and fails only on its invariant,
-    spelled `<Type>.<create>` until a language's chapter names its form.
 - id: class
   preferred: class
   admitted: []
@@ -311,13 +308,6 @@ concepts:
   with: []
   definition: A **credential** is a secret an identity presents to a system to gain access, a password the program presents
     included; a password the program verifies is one its users present to it.
-- id: dash
-  preferred: dash
-  admitted: []
-  kind-of: punctuation-mark
-  part-of: []
-  with: []
-  definition: A **dash** is a punctuation mark, `—`, that sets one part of a sentence off from the rest.
 - id: data-change
   preferred: change of the program's data
   admitted: []
@@ -380,14 +370,6 @@ concepts:
   part-of: []
   with: []
   definition: A change's **description** is the text that says what the change does and why, kept with the change.
-- id: design-question
-  preferred: question of design
-  admitted: []
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **question of design** is an activity of choosing between ways to build something, such as a structure, a
-    dependency or an interface, that a change has to settle.
 - id: diagnostic
   preferred: diagnostic
   admitted: []
@@ -455,7 +437,8 @@ concepts:
   preferred: environment variable
   admitted: []
   kind-of: value
-  part-of: [process]
+  part-of:
+  - process
   with: []
   definition: A process's **environment variable** is a value it receives by name from whoever starts it.
 - id: error
@@ -485,7 +468,8 @@ concepts:
   preferred: example
   admitted: []
   kind-of: text
-  part-of: [rule]
+  part-of:
+  - rule
   with: []
   definition: A rule's **example** is text, a titled block of code or prose, that shows what the rule demands without adding
     to it.
@@ -493,7 +477,8 @@ concepts:
   preferred: exemption
   admitted: []
   kind-of: text
-  part-of: [statement]
+  part-of:
+  - statement
   with: []
   definition: An **exemption** is text of a rule's statement that names what the rule does not bind, opened by `Exempt:`.
 - id: exit-code
@@ -557,13 +542,6 @@ concepts:
   with: []
   definition: A **finding** is knowledge that a tool's run reports of one problem at one place, such as a breach of a lint
     rule, a type error or a surviving mutant.
-- id: fixture
-  preferred: fixture
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **fixture** is test code that builds the data and the objects cases start from, marked `.fixtures`.
 - id: folder
   preferred: folder
   admitted: []
@@ -587,14 +565,6 @@ concepts:
   with: []
   definition: A **framework** is a package that calls the program's code rather than being called by it, such as a web framework
     or a framework of user interfaces.
-- id: from-outside
-  preferred: value from outside
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **value from outside** is a value that a party outside the program controls, or that the program itself wrote
-    in an earlier run or version, such as text, a response, a file, a message, a stored record or another program's output.
 - id: function
   preferred: function
   admitted: []
@@ -699,13 +669,6 @@ concepts:
   part-of: []
   with: []
   definition: An **instant** is a time that names one exact point on the timeline, the same everywhere.
-- id: integration
-  preferred: integration
-  admitted: []
-  kind-of: entry-file
-  part-of: []
-  with: []
-  definition: A package's **integration** is an entry file through which a framework that loads the package reaches it.
 - id: intent
   preferred: intent
   admitted: []
@@ -718,7 +681,8 @@ concepts:
   preferred: interface
   admitted: []
   kind-of: code
-  part-of: [presentation]
+  part-of:
+  - presentation
   with: []
   definition: A program's **interface** is code through which its users reach it, such as a command line, a server's API,
     a user interface or a consumer of messages.
@@ -775,7 +739,8 @@ concepts:
   definition: A rule's **level** is the **quality** that says how strongly it binds, `MUST` or `SHOULD`.
 - id: library
   preferred: library
-  admitted: [library package]
+  admitted:
+  - library package
   kind-of: package
   part-of: []
   with: []
@@ -789,21 +754,6 @@ concepts:
   with: []
   definition: A **link** is text that leads its reader to another place, such as another document, a section of one or an
     address.
-- id: literal
-  preferred: literal
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **literal** is code that writes a value out as it is, such as a number, a string or a list.
-- id: locale
-  preferred: locale
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **locale** is an artefact, a natural language with its region, whose words, punctuation and forms of address
-    copy takes.
 - id: manifest
   preferred: manifest
   admitted: []
@@ -917,23 +867,6 @@ concepts:
   with: []
   definition: '**Output** is a runtime entity that the program writes for someone outside it to read, such as a line of its
     log, an error, an answer, a URL or a crash report.'
-- id: outside-format
-  preferred: outside format
-  admitted: []
-  kind-of: format
-  part-of: []
-  with: []
-  definition: An **outside format** is a format that a party outside the program defines and fixes, such as an API's, a protocol's
-    or that of a file another program reads.
-- id: outside-input
-  preferred: outside input
-  admitted: []
-  kind-of: from-outside
-  part-of: []
-  with: []
-  definition: '**Outside input** is a value from outside, as the data chapter defines it, that a party other than the program
-    controls, such as a request''s body, an uploaded file, a message, or another program''s output, a language model''s or
-    a scraped page''s.'
 - id: outside-system
   preferred: outside system
   admitted: []
@@ -949,13 +882,6 @@ concepts:
   part-of: []
   with: []
   definition: A **package** is the unit a manifest declares and ships.
-- id: package-manager
-  preferred: package manager
-  admitted: []
-  kind-of: tool
-  part-of: []
-  with: []
-  definition: A **package manager** is a tool that installs a package's dependencies and keeps its lockfile.
 - id: page
   preferred: page
   admitted: []
@@ -967,7 +893,8 @@ concepts:
   preferred: parameter
   admitted: []
   kind-of: declaration
-  part-of: [signature]
+  part-of:
+  - signature
   with: []
   definition: A **parameter** is a declaration in a function's signature that names one input the function takes.
 - id: parse
@@ -1025,7 +952,8 @@ concepts:
   preferred: pipeline's step
   admitted: []
   kind-of: function
-  part-of: [pipeline]
+  part-of:
+  - pipeline
   with: []
   definition: A **pipeline's step** is a function that a pipeline's runner runs in its turn.
 - id: planned
@@ -1097,6 +1025,13 @@ concepts:
   with: []
   definition: The **product** is the artefact the project makes for its users, as `PROJECT.md` describes it, made of one program
     or several.
+- id: production-code
+  preferred: production code
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: '**Production code** is the code in a **source folder** that is no **test code** and no **generated file**.'
 - id: program
   preferred: program
   admitted: []
@@ -1109,18 +1044,11 @@ concepts:
   preferred: published entry
   admitted: []
   kind-of: code
-  part-of: [package]
+  part-of:
+  - package
   with: []
   definition: 'A package''s **published entry** is code it lets other packages import: its surface, or a further entry its
     manifest declares.'
-- id: punctuation-mark
-  preferred: punctuation mark
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **punctuation mark** is a mark that text sets between its words, such as a quotation mark, an apostrophe,
-    a dash or an ellipsis.
 - id: quality
   preferred: quality
   admitted: []
@@ -1170,7 +1098,8 @@ concepts:
     call or build it.
 - id: registry
   preferred: registry
-  admitted: [package registry]
+  admitted:
+  - package registry
   kind-of: runtime-entity
   part-of: []
   with: []
@@ -1191,7 +1120,8 @@ concepts:
   definition: A **renderer** is a function that turns a value into text or a screen for its reader.
 - id: repository
   preferred: repository
-  admitted: [repository of files]
+  admitted:
+  - repository of files
   kind-of: artefact
   part-of: []
   with: []
@@ -1239,9 +1169,18 @@ concepts:
   with: []
   definition: A unit's **role word** is the word that names the role the unit plays in the program, such as `Port`, `Adapter`,
     `Service`, `Widget`, `Fake`, `Dto`, `Config` or `Schema`, spelled as a suffix by the file of its one unit.
+- id: route-file
+  preferred: route file
+  admitted: []
+  kind-of: file
+  part-of: []
+  with: []
+  definition: A **route file** is a file that a router reads, by its name and its place in a folder of routes, as a route
+    or a layout of the program, such as a screen's route or an endpoint's.
 - id: rule
   preferred: rule
-  admitted: [rule of the Constitution]
+  admitted:
+  - rule of the Constitution
   kind-of: artefact
   part-of: []
   with: []
@@ -1251,7 +1190,8 @@ concepts:
   preferred: rule's Why
   admitted: []
   kind-of: text
-  part-of: [rule]
+  part-of:
+  - rule
   with: []
   definition: A **rule's Why** is the text that gives the rule's reason, after its statement and before its examples.
 - id: run
@@ -1265,7 +1205,8 @@ concepts:
   preferred: runner
   admitted: []
   kind-of: function
-  part-of: [pipeline]
+  part-of:
+  - pipeline
   with: []
   definition: A pipeline's **runner** is the function that runs its steps, one for the pipeline.
 - id: runtime-entity
@@ -1311,9 +1252,11 @@ concepts:
     enumeration, the vendors it supports or the formats it reads.
 - id: set-member
   preferred: member
-  admitted: [member of a set]
+  admitted:
+  - member of a set
   kind-of: artefact
-  part-of: [set]
+  part-of:
+  - set
   with: []
   definition: A **member** of a set is an artefact that is one of the alternatives a set holds, such as an enumeration's member,
     a vendor or a format.
@@ -1321,7 +1264,8 @@ concepts:
   preferred: setting
   admitted: []
   kind-of: artefact
-  part-of: [configuration]
+  part-of:
+  - configuration
   with: []
   definition: A **setting** is an artefact that names one value of the configuration a program or a tool reads.
 - id: shape
@@ -1344,17 +1288,11 @@ concepts:
   preferred: signature
   admitted: []
   kind-of: code
-  part-of: [function]
+  part-of:
+  - function
   with: []
   definition: A **signature** is code that declares a function's name, its parameters, its result and the failures it may
     raise.
-- id: slug
-  preferred: slug
-  admitted: []
-  kind-of: name
-  part-of: []
-  with: []
-  definition: A rule's **slug** is the name that identifies it, its words joined by hyphens.
 - id: source
   preferred: source
   admitted: []
@@ -1367,7 +1305,8 @@ concepts:
   preferred: source folder
   admitted: []
   kind-of: folder
-  part-of: [package]
+  part-of:
+  - package
   with: []
   definition: A package's **source folder** is the folder of the code it is built from and ships.
 - id: spec
@@ -1389,7 +1328,8 @@ concepts:
   preferred: stage
   admitted: []
   kind-of: value
-  part-of: [state]
+  part-of:
+  - state
   with: []
   definition: A value's **stage** is a value, part of its state, that decides which moves it may make next, such as placed,
     paid or shipped for an order.
@@ -1421,7 +1361,8 @@ concepts:
   preferred: statement
   admitted: []
   kind-of: text
-  part-of: [rule]
+  part-of:
+  - rule
   with: []
   definition: A rule's **statement** is the text made of its slogan and the sentences under it, up to its Why.
 - id: store
@@ -1450,7 +1391,8 @@ concepts:
   preferred: surface
   admitted: []
   kind-of: code
-  part-of: [folder]
+  part-of:
+  - folder
   with: []
   definition: A folder's **surface** is code that the folder lets code outside it import, in its language's form, such as
     the file its import resolves to or the names its package exports.
@@ -1622,7 +1564,8 @@ concepts:
   preferred: writing
   admitted: []
   kind-of: artefact
-  part-of: [package]
+  part-of:
+  - package
   with: []
   definition: A package's **writing** is the artefact made of its documents for readers outside the code, such as users, integrators
     and operators.
@@ -1651,19 +1594,13 @@ concepts:
   definition: A **change of behaviour** is a change to the repository that alters the behaviour of code, as against a tidying.
 - id: case
   preferred: case
-  admitted: [test case]
+  admitted:
+  - test case
   kind-of: test-code
-  part-of: [spec]
+  part-of:
+  - spec
   with: []
   definition: A **case** is test code that checks one behaviour under one condition, one test in a spec.
-- id: claim
-  preferred: claim
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **claim** is text that states something about the code or the work as true, such as what a function does or
-    that a test passes.
 - id: comment
   preferred: comment
   admitted: []
@@ -1742,21 +1679,6 @@ concepts:
   part-of: []
   with: []
   definition: A **generated file** is a file a tool writes from its source.
-- id: instruction-file
-  preferred: instruction file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: An **instruction file** is a file an agent reads as instructions at the start of every run, such as `AGENTS.md`.
-- id: interpreter
-  preferred: interpreter
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: An **interpreter** is a program that runs a language it is handed as text, such as a database's query language,
-    a shell or a template engine.
 - id: licence
   preferred: licence
   admitted: []
@@ -1764,14 +1686,6 @@ concepts:
   part-of: []
   with: []
   definition: A **licence** is an artefact, the terms on which a dependency's maker lets others use, change and ship it.
-- id: lint-rule
-  preferred: lint rule
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **lint rule** is an artefact, one check of the files it reads, code or not, that a linter or another tool
-    applies by its name.
 - id: linter
   preferred: linter
   admitted: []
@@ -1791,7 +1705,8 @@ concepts:
   preferred: own setting
   admitted: []
   kind-of: setting
-  part-of: [configuration]
+  part-of:
+  - configuration
   with: []
   definition: An **own setting** is a setting the project writes itself, beside those its chapters compute.
 - id: private-data
@@ -1836,539 +1751,708 @@ concepts:
 fact-types:
 - id: activity-changes-artefact
   roles:
-  - {id: activity, concept: activity}
-  - {id: artefact, concept: information}
+  - id: activity
+    concept: activity
+  - id: artefact
+    concept: information
   reading: <activity> changes <artefact>
   with: []
 - id: artefact-carries-mark
   roles:
-  - {id: artefact, concept: information}
-  - {id: mark, concept: mark}
+  - id: artefact
+    concept: information
+  - id: mark
+    concept: mark
   reading: <artefact> carries <mark>
   with: []
 - id: artefact-conveys-meaning
   roles:
-  - {id: artefact, concept: information}
-  - {id: meaning, concept: meaning}
+  - id: artefact
+    concept: information
+  - id: meaning
+    concept: meaning
   reading: <artefact> conveys <meaning>
   with: []
 - id: artefact-copies-artefact
   roles:
-  - {id: copy, concept: information}
-  - {id: original, concept: information}
+  - id: copy
+    concept: information
+  - id: original
+    concept: information
   reading: <copy> copies <original>
   with: []
 - id: artefact-has-artefact
   roles:
-  - {id: artefact, concept: information}
-  - {id: counterpart, concept: information}
+  - id: artefact
+    concept: information
+  - id: counterpart
+    concept: information
   reading: <artefact> has <counterpart>
   with: []
 - id: artefact-has-concern
   roles:
-  - {id: artefact, concept: information}
-  - {id: concern, concept: concern}
+  - id: artefact
+    concept: information
+  - id: concern
+    concept: concern
   reading: <artefact> serves <concern>
   with: []
 - id: artefact-has-measure
   roles:
-  - {id: artefact, concept: information}
-  - {id: measure, concept: quality}
+  - id: artefact
+    concept: information
+  - id: measure
+    concept: quality
   reading: <artefact> measures within a bound in <measure>
   with: []
 - id: artefact-has-name
   roles:
-  - {id: artefact, concept: information}
-  - {id: name, concept: name}
+  - id: artefact
+    concept: information
+  - id: name
+    concept: name
   reading: <artefact> is named <name>
   with: []
 - id: artefact-holds-rule
   roles:
-  - {id: holder, concept: information}
-  - {id: rule, concept: rule}
+  - id: holder
+    concept: information
+  - id: rule
+    concept: rule
   reading: <holder> holds <rule>
   with: []
 - id: artefact-imports-artefact
   roles:
-  - {id: importer, concept: information}
-  - {id: imported, concept: information}
+  - id: importer
+    concept: information
+  - id: imported
+    concept: information
   reading: <importer> imports <imported>
   with: []
 - id: artefact-justified-by-need
   roles:
-  - {id: artefact, concept: information}
-  - {id: need, concept: present-need}
+  - id: artefact
+    concept: information
+  - id: need
+    concept: present-need
   reading: <artefact> is earned by <need>
   with: []
 - id: artefact-lies-beside-artefact
   roles:
-  - {id: artefact, concept: information}
-  - {id: neighbour, concept: information}
+  - id: artefact
+    concept: information
+  - id: neighbour
+    concept: information
   reading: <artefact> lies beside <neighbour>
   with: []
 - id: artefact-lies-in-artefact
   roles:
-  - {id: artefact, concept: information}
-  - {id: container, concept: information}
+  - id: artefact
+    concept: information
+  - id: container
+    concept: information
   reading: <artefact> lies in <container>
   with: []
 - id: artefact-named-after-artefact
   roles:
-  - {id: named, concept: information}
-  - {id: namesake, concept: information}
+  - id: named
+    concept: information
+  - id: namesake
+    concept: information
   reading: <named> is named after <namesake>
   with: []
 - id: artefact-reached-through-artefact
   roles:
-  - {id: reacher, concept: information}
-  - {id: reached, concept: information}
-  - {id: through, concept: information}
+  - id: reacher
+    concept: information
+  - id: reached
+    concept: information
+  - id: through
+    concept: information
   reading: <reacher> reaches <reached> through <through>
   with: []
 - id: artefact-reaches-artefact
   roles:
-  - {id: reacher, concept: information}
-  - {id: reached, concept: information}
+  - id: reacher
+    concept: information
+  - id: reached
+    concept: information
   reading: <reacher> reaches <reached>
   with: []
 - id: artefact-refers-to-artefact
   roles:
-  - {id: referrer, concept: information}
-  - {id: referent, concept: information}
+  - id: referrer
+    concept: information
+  - id: referent
+    concept: information
   reading: <referrer> refers to <referent>
   with: []
 - id: call-carries-value
   roles:
-  - {id: call, concept: occurrence}
-  - {id: value, concept: value}
+  - id: call
+    concept: occurrence
+  - id: value
+    concept: value
   reading: <call> carries <value>
   with: []
 - id: change-includes-artefact
   roles:
-  - {id: change, concept: change}
-  - {id: artefact, concept: information}
+  - id: change
+    concept: change
+  - id: artefact
+    concept: information
   reading: <change> includes <artefact>
   with: []
 - id: code-calls-code
   roles:
-  - {id: caller, concept: information}
-  - {id: callee, concept: code}
+  - id: caller
+    concept: information
+  - id: callee
+    concept: code
   reading: <caller> calls <callee>
   with: []
 - id: code-declares-declaration
   roles:
-  - {id: code, concept: code}
-  - {id: declaration, concept: declaration}
+  - id: code
+    concept: code
+  - id: declaration
+    concept: declaration
   reading: <code> declares <declaration>
   with: []
 - id: code-declares-failure
   roles:
-  - {id: code, concept: code}
-  - {id: failure, concept: expected-failure}
+  - id: code
+    concept: code
+  - id: failure
+    concept: expected-failure
   reading: <code> declares <failure>
   with: []
 - id: code-delivers-event
   roles:
-  - {id: sender, concept: information}
-  - {id: event, concept: event}
-  - {id: receiver, concept: information}
+  - id: sender
+    concept: information
+  - id: event
+    concept: event
+  - id: receiver
+    concept: information
   reading: <sender> hands <event> to <receiver>
   with: []
 - id: code-extends-code
   roles:
-  - {id: extending, concept: code}
-  - {id: base, concept: code}
+  - id: extending
+    concept: code
+  - id: base
+    concept: code
   reading: <extending> extends <base>
   with: []
 - id: code-holds-occurrence-for-participant
   roles:
-  - {id: holder, concept: code}
-  - {id: held, concept: occurrence}
-  - {id: participant, concept: participant}
+  - id: holder
+    concept: code
+  - id: held
+    concept: occurrence
+  - id: participant
+    concept: participant
   reading: <holder> holds <held> for <participant>
   with: []
 - id: code-imports-dependency
   roles:
-  - {id: importer, concept: information}
-  - {id: dependency, concept: dependency}
+  - id: importer
+    concept: information
+  - id: dependency
+    concept: dependency
   reading: <importer> imports <dependency>
   with: []
 - id: code-lies-in-artefact
   roles:
-  - {id: code, concept: code}
-  - {id: container, concept: information}
+  - id: code
+    concept: code
+  - id: container
+    concept: information
   reading: <code> lies in <container>
   with: []
 - id: code-lies-in-code
   roles:
-  - {id: part, concept: code}
-  - {id: whole, concept: code}
+  - id: part
+    concept: code
+  - id: whole
+    concept: code
   reading: <whole> contains <part>
-  with: []
-- id: code-makes-call
-  roles:
-  - {id: code, concept: code}
-  - {id: call, concept: call}
-  reading: <code> makes <call>
   with: []
 - id: code-makes-decision
   roles:
-  - {id: code, concept: code}
-  - {id: decision, concept: decision}
+  - id: code
+    concept: code
+  - id: decision
+    concept: decision
   reading: <code> makes <decision>
   with: []
 - id: code-maps-value
   roles:
-  - {id: mapper, concept: information}
-  - {id: from, concept: value}
-  - {id: to, concept: value}
+  - id: mapper
+    concept: information
+  - id: from
+    concept: value
+  - id: to
+    concept: value
   reading: <mapper> maps <from> to <to>
   with: []
 - id: code-offers-code
   roles:
-  - {id: offerer, concept: code}
-  - {id: offered, concept: code}
+  - id: offerer
+    concept: code
+  - id: offered
+    concept: code
   reading: <offerer> offers <offered>
   with: []
 - id: code-performs-effect
   roles:
-  - {id: code, concept: information}
-  - {id: effect, concept: effect}
+  - id: code
+    concept: information
+  - id: effect
+    concept: effect
   reading: <code> performs <effect>
   with: []
 - id: code-reaches-outside-system
   roles:
-  - {id: code, concept: code}
-  - {id: system, concept: outside-system}
+  - id: code
+    concept: code
+  - id: system
+    concept: outside-system
   reading: <code> reaches <system>
   with: []
 - id: code-receives-dependency
   roles:
-  - {id: code, concept: code}
-  - {id: contract, concept: contract}
+  - id: code
+    concept: code
+  - id: contract
+    concept: contract
   reading: <code> is handed an implementation of <contract>
   with: []
 - id: code-registers-code
   roles:
-  - {id: registrar, concept: information}
-  - {id: registered, concept: code}
+  - id: registrar
+    concept: information
+  - id: registered
+    concept: code
   reading: <registrar> registers <registered>
   with: []
 - id: code-releases-resource
   roles:
-  - {id: releaser, concept: code}
-  - {id: resource, concept: resource}
+  - id: releaser
+    concept: code
+  - id: resource
+    concept: resource
   reading: <releaser> releases <resource>
-  with: []
-- id: code-retries-occurrence
-  roles:
-  - {id: retrier, concept: code}
-  - {id: retried, concept: occurrence}
-  reading: <retrier> retries <retried>
   with: []
 - id: code-runs-work
   roles:
-  - {id: runner, concept: information}
-  - {id: work, concept: work}
+  - id: runner
+    concept: information
+  - id: work
+    concept: work
   reading: <runner> runs <work>
   with: []
 - id: code-uses-value
   roles:
-  - {id: code, concept: code}
-  - {id: value, concept: value}
+  - id: code
+    concept: code
+  - id: value
+    concept: value
   reading: <code> uses <value>
   with: []
 - id: credential-carries-permission
   roles:
-  - {id: credential, concept: credential}
-  - {id: permission, concept: permission}
+  - id: credential
+    concept: credential
+  - id: permission
+    concept: permission
   reading: <credential> carries <permission>
   with: []
 - id: failure-handled-by-code
   roles:
-  - {id: failure, concept: failure}
-  - {id: code, concept: code}
+  - id: failure
+    concept: failure
+  - id: code
+    concept: code
   reading: <failure> is handled by <code>
   with: []
 - id: failure-reaches-code
   roles:
-  - {id: failure, concept: failure}
-  - {id: code, concept: code}
+  - id: failure
+    concept: failure
+  - id: code
+    concept: code
   reading: <failure> reaches <code>
   with: []
 - id: function-changes-runtime-entity
   roles:
-  - {id: function, concept: function}
-  - {id: changed, concept: runtime-entity}
+  - id: function
+    concept: function
+  - id: changed
+    concept: runtime-entity
   reading: <function> changes <changed>
   with: []
 - id: function-decides-on-value
   roles:
-  - {id: function, concept: function}
-  - {id: value, concept: value}
+  - id: function
+    concept: function
+  - id: value
+    concept: value
   reading: <function> decides on <value>
   with: []
 - id: function-fails-with-failure
   roles:
-  - {id: function, concept: function}
-  - {id: failure, concept: failure}
+  - id: function
+    concept: function
+  - id: failure
+    concept: failure
   reading: <function> fails with <failure>
   with: []
 - id: function-returns-value
   roles:
-  - {id: function, concept: function}
-  - {id: value, concept: value}
+  - id: function
+    concept: function
+  - id: value
+    concept: value
   reading: <function> returns <value>
   with: []
 - id: function-takes-parameter
   roles:
-  - {id: function, concept: function}
-  - {id: parameter, concept: parameter}
-  - {id: value, concept: value}
+  - id: function
+    concept: function
+  - id: parameter
+    concept: parameter
+  - id: value
+    concept: value
   reading: <function> takes <value> as <parameter>
   with: []
 - id: implementation-implements-contract
   roles:
-  - {id: implementation, concept: implementation}
-  - {id: contract, concept: contract}
+  - id: implementation
+    concept: implementation
+  - id: contract
+    concept: contract
   reading: <implementation> implements <contract>
   with: []
 - id: knowledge-recorded-in-artefact
   roles:
-  - {id: knowledge, concept: knowledge}
-  - {id: artefact, concept: information}
+  - id: knowledge
+    concept: knowledge
+  - id: artefact
+    concept: information
   reading: <knowledge> is recorded in <artefact>
   with: []
 - id: name-contains-word
   roles:
-  - {id: name, concept: name}
-  - {id: word, concept: word}
+  - id: name
+    concept: name
+  - id: word
+    concept: word
   reading: <name> contains <word>
-  with: []
-- id: occurrence-causes-occurrence
-  roles:
-  - {id: cause, concept: occurrence}
-  - {id: consequence, concept: occurrence}
-  reading: <cause> brings about <consequence>
   with: []
 - id: occurrence-changes-runtime-entity
   roles:
-  - {id: occurrence, concept: occurrence}
-  - {id: changed, concept: runtime-entity}
+  - id: occurrence
+    concept: occurrence
+  - id: changed
+    concept: runtime-entity
   reading: <occurrence> changes <changed>
   with: []
 - id: occurrence-has-quality
   roles:
-  - {id: occurrence, concept: occurrence}
-  - {id: quality, concept: quality}
+  - id: occurrence
+    concept: occurrence
+  - id: quality
+    concept: quality
   reading: <occurrence> is <quality>
   with: []
 - id: occurrence-makes-artefact
   roles:
-  - {id: occurrence, concept: occurrence}
-  - {id: artefact, concept: information}
+  - id: occurrence
+    concept: occurrence
+  - id: artefact
+    concept: information
   reading: <occurrence> makes <artefact>
   with: []
 - id: occurrence-precedes-occurrence
   roles:
-  - {id: earlier, concept: occurrence}
-  - {id: later, concept: occurrence}
+  - id: earlier
+    concept: occurrence
+  - id: later
+    concept: occurrence
   reading: <earlier> happens before <later>
-  with: []
-- id: parse-parses-value
-  roles:
-  - {id: parse, concept: parse}
-  - {id: from, concept: value}
-  - {id: to, concept: value}
-  reading: <parse> parses <from> into <to>
   with: []
 - id: participant-checks-artefact
   roles:
-  - {id: checker, concept: participant}
-  - {id: checked, concept: information}
+  - id: checker
+    concept: participant
+  - id: checked
+    concept: information
   reading: <checker> checks <checked>
   with: []
 - id: participant-holds-capability
   roles:
-  - {id: participant, concept: participant}
-  - {id: capability, concept: capability}
+  - id: participant
+    concept: participant
+  - id: capability
+    concept: capability
   reading: <participant> holds <capability>
   with: []
 - id: participant-reads-artefact
   roles:
-  - {id: participant, concept: participant}
-  - {id: artefact, concept: information}
+  - id: participant
+    concept: participant
+  - id: artefact
+    concept: information
   reading: <participant> reads <artefact>
   with: []
 - id: participant-tells-participant
   roles:
-  - {id: teller, concept: participant}
-  - {id: told, concept: participant}
-  - {id: knowledge, concept: information}
+  - id: teller
+    concept: participant
+  - id: told
+    concept: participant
+  - id: knowledge
+    concept: information
   reading: <teller> tells <told> <knowledge>
   with: []
 - id: run-executes-artefact
   roles:
-  - {id: run, concept: run}
-  - {id: artefact, concept: information}
+  - id: run
+    concept: run
+  - id: artefact
+    concept: information
   reading: <run> executes <artefact>
-  with: []
-- id: setting-lies-in-file
-  roles:
-  - {id: setting, concept: setting}
-  - {id: file, concept: file}
-  reading: <setting> lies in <file>
   with: []
 - id: spec-proves-boundary
   roles:
-  - {id: spec, concept: spec}
-  - {id: boundary, concept: boundary}
+  - id: spec
+    concept: spec
+  - id: boundary
+    concept: boundary
   reading: <spec> proves <boundary>
   with: []
 - id: term-defined-in-artefact
   roles:
-  - {id: term, concept: word}
-  - {id: artefact, concept: information}
+  - id: term
+    concept: word
+  - id: artefact
+    concept: information
   reading: <term> is defined in <artefact>
   with: []
 - id: text-contains-word
   roles:
-  - {id: text, concept: text}
-  - {id: word, concept: word}
+  - id: text
+    concept: text
+  - id: word
+    concept: word
   reading: <text> contains <word>
   with: []
 - id: value-built-by-code
   roles:
-  - {id: value, concept: value}
-  - {id: builder, concept: code}
+  - id: value
+    concept: value
+  - id: builder
+    concept: code
   reading: <value> is built by <builder>
-  with: []
-- id: value-derived-from-value
-  roles:
-  - {id: derived, concept: value}
-  - {id: origin, concept: value}
-  reading: <derived> is derived from <origin>
   with: []
 - id: value-has-type
   roles:
-  - {id: value, concept: value}
-  - {id: type, concept: type}
+  - id: value
+    concept: value
+  - id: type
+    concept: type
   reading: <value> has <type>
   with: []
 - id: value-held-in-runtime-entity
   roles:
-  - {id: value, concept: value}
-  - {id: holder, concept: runtime-entity}
+  - id: value
+    concept: value
+  - id: holder
+    concept: runtime-entity
   reading: <value> is held in <holder>
   with: []
 - id: value-holds-value
   roles:
-  - {id: part, concept: value}
-  - {id: whole, concept: value}
+  - id: part
+    concept: value
+  - id: whole
+    concept: value
   reading: <whole> holds <part>
   with: []
 - id: value-written-in-artefact
   roles:
-  - {id: value, concept: value}
-  - {id: artefact, concept: information}
+  - id: value
+    concept: value
+  - id: artefact
+    concept: information
   reading: <value> is written in <artefact>
-  with: []
-- id: activity-examines-occurrence
-  roles:
-  - {id: activity, concept: activity}
-  - {id: occurrence, concept: occurrence}
-  reading: <activity> examines <occurrence>
-  with: []
-- id: activity-reports-quality
-  roles:
-  - {id: activity, concept: activity}
-  - {id: quality, concept: quality}
-  reading: <activity> reports <quality>
   with: []
 - id: artefact-pinned-to-release
   roles:
-  - {id: artefact, concept: information}
-  - {id: release, concept: release}
+  - id: artefact
+    concept: information
+  - id: release
+    concept: release
   reading: <artefact> is pinned to <release>
   with: []
 - id: credential-grants-access
   roles:
-  - {id: credential, concept: credential}
-  - {id: identity, concept: participant}
-  - {id: environment, concept: deployment-environment}
+  - id: credential
+    concept: credential
+  - id: identity
+    concept: participant
+  - id: environment
+    concept: deployment-environment
   reading: <credential> grants <identity> access in <environment>
-  with: []
-- id: package-manager-installs-package
-  roles:
-  - {id: package-manager, concept: package-manager}
-  - {id: package, concept: package}
-  - {id: registry, concept: registry}
-  reading: <package-manager> installs <package> from <registry>
   with: []
 - id: participant-writes-artefact
   roles:
-  - {id: writer, concept: participant}
-  - {id: written, concept: information}
+  - id: writer
+    concept: participant
+  - id: written
+    concept: information
   reading: <writer> writes <written>
-  with: []
-- id: process-receives-value
-  roles:
-  - {id: process, concept: process}
-  - {id: value, concept: value}
-  reading: <process> receives <value>
   with: []
 - id: program-holds-capability
   roles:
-  - {id: program, concept: program}
-  - {id: capability, concept: capability}
+  - id: program
+    concept: program
+  - id: capability
+    concept: capability
   reading: <program> holds <capability>
   with: []
 - id: run-reports-knowledge
   roles:
-  - {id: run, concept: run}
-  - {id: knowledge, concept: knowledge}
+  - id: run
+    concept: run
+  - id: knowledge
+    concept: knowledge
   reading: <run> reports <knowledge>
-  with: []
-- id: suppression-silences-finding
-  roles:
-  - {id: suppression, concept: suppression}
-  - {id: finding, concept: finding}
-  reading: <suppression> silences <finding>
   with: []
 parameters:
 - id: effect-barred-imports
   type: list
   default: []
   tighten: superset
-- {id: command, type: text, default: commands, tighten: null}
-- {id: composition-root, type: text, default: root, tighten: null}
-- {id: config-file, type: text, default: config, tighten: null}
-- {id: constant-folder, type: text, default: constants, tighten: null}
-- {id: constant-name, type: text, default: constants, tighten: null}
-- {id: contract, type: text, default: contracts, tighten: null}
-- {id: contract-suite, type: text, default: suite, tighten: null}
-- {id: entity, type: text, default: entities, tighten: null}
-- {id: error, type: text, default: error, tighten: null}
-- {id: expected-failure, type: text, default: errors, tighten: null}
-- {id: fake, type: text, default: fake, tighten: null}
-- {id: fixture, type: text, default: fixtures, tighten: null}
-- {id: helper-folder, type: text, default: utils, tighten: null}
-- {id: helper-name, type: text, default: utils, tighten: null}
-- {id: integration, type: text, default: integrations, tighten: null}
-- {id: pipeline-step, type: text, default: steps, tighten: null}
-- {id: query, type: text, default: queries, tighten: null}
-- {id: source-folder, type: text, default: src, tighten: null}
-- {id: spec, type: text, default: test, tighten: null}
-- {id: type-folder, type: text, default: types, tighten: null}
-- {id: type-name, type: text, default: types, tighten: null}
-- {id: value-object-folder, type: text, default: value-objects, tighten: null}
-- {id: value-object-name, type: text, default: value-object, tighten: null}
-- {id: use-case-folder, type: text, default: use-cases, tighten: null}
-- {id: use-case-name, type: text, default: use-case, tighten: null}
-- {id: generated-file-folder, type: text, default: gen, tighten: null}
-- {id: generated-file-name, type: text, default: gen, tighten: null}
-- {id: max-file-lines, type: number, default: 500, tighten: lower}
-- {id: infrastructure-folder, type: text, default: infrastructure, tighten: null}
-- {id: presentation-folder, type: text, default: presentation, tighten: null}
-- {id: entry-name, type: text, default: main, tighten: null}
-- {id: libs, type: text, default: libs, tighten: null}
+- id: command
+  type: text
+  default: commands
+  tighten: null
+- id: composition-root
+  type: text
+  default: root
+  tighten: null
+- id: config-file
+  type: text
+  default: config
+  tighten: null
+- id: constant-folder
+  type: text
+  default: constants
+  tighten: null
+- id: constant-name
+  type: text
+  default: constants
+  tighten: null
+- id: contract
+  type: text
+  default: contracts
+  tighten: null
+- id: contract-suite
+  type: text
+  default: suite
+  tighten: null
+- id: entity
+  type: text
+  default: entities
+  tighten: null
+- id: error
+  type: text
+  default: error
+  tighten: null
+- id: expected-failure
+  type: text
+  default: errors
+  tighten: null
+- id: fake
+  type: text
+  default: fake
+  tighten: null
+- id: helper-folder
+  type: text
+  default: utils
+  tighten: null
+- id: helper-name
+  type: text
+  default: utils
+  tighten: null
+- id: pipeline-step
+  type: text
+  default: steps
+  tighten: null
+- id: query
+  type: text
+  default: queries
+  tighten: null
+- id: source-folder
+  type: text
+  default: src
+  tighten: null
+- id: spec
+  type: text
+  default: test
+  tighten: null
+- id: type-folder
+  type: text
+  default: types
+  tighten: null
+- id: type-name
+  type: text
+  default: types
+  tighten: null
+- id: value-object-folder
+  type: text
+  default: value-objects
+  tighten: null
+- id: value-object-name
+  type: text
+  default: value-object
+  tighten: null
+- id: use-case-folder
+  type: text
+  default: use-cases
+  tighten: null
+- id: use-case-name
+  type: text
+  default: use-case
+  tighten: null
+- id: generated-file-folder
+  type: text
+  default: gen
+  tighten: null
+- id: generated-file-name
+  type: text
+  default: gen
+  tighten: null
+- id: max-file-lines
+  type: number
+  default: 500
+  tighten: lower
+- id: infrastructure-folder
+  type: text
+  default: infrastructure
+  tighten: null
+- id: presentation-folder
+  type: text
+  default: presentation
+  tighten: null
+- id: entry-name
+  type: text
+  default: main
+  tighten: null
+- id: libs
+  type: text
+  default: libs
+  tighten: null

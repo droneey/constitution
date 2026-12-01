@@ -8,22 +8,21 @@ import {
 } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { FindingCode, FindingReason } from '../../finding/value-objects';
-import { compareCodePoints } from '../../shared/utils';
+import { compareCodePoints, requireGroup } from '../../shared/utils';
 import {
   checkIsFormatTag,
   checkIsPresetTag,
+  excludeVariable,
   getFilePath,
   KEY_TAG,
   modelNamespaces,
   PresetTag,
-  presetsVariable,
   readFileFormat,
   retiredTags,
 } from '../value-objects';
-import { badValue, checkText, TextPlace } from './preset-text-check.service';
+import { checkPresetText, createBadValueFinding, TextPlace } from './preset-text-check.service';
 
 interface EntryAt {
-  readonly holdsWhole: boolean;
   readonly isBase: boolean;
   readonly presetFile: string;
   readonly reader: string;
@@ -36,7 +35,7 @@ interface Checked {
   readonly findings: readonly Finding[];
 }
 
-const checkedOf = (findings: readonly Finding[]): Checked => ({
+const createChecked = (findings: readonly Finding[]): Checked => ({
   copied: [],
   findings,
 });
@@ -46,7 +45,12 @@ const joinChecked = (checks: readonly Checked[]): Checked => ({
   findings: checks.flatMap((each) => each.findings),
 });
 
-const resolveCopy = (presetFile: string, target: string): string | undefined => {
+interface CopyTarget {
+  readonly presetFile: string;
+  readonly target: string;
+}
+
+const resolveCopy = ({ presetFile, target }: CopyTarget): string | undefined => {
   const parts: string[] = presetFile.split('/').slice(0, -1);
 
   for (const part of target.trim().split('/')) {
@@ -74,15 +78,15 @@ const checkCopy = (
   const path = copy.value;
 
   if (copy.depth > 0) {
-    return checkedOf([
-      badValue(subject, [
+    return createChecked([
+      createBadValueFinding(subject, [
         FindingReason.CopyNotWhole,
       ]),
     ]);
   }
 
   if (typeof path !== 'string' || path.trim() === '') {
-    return checkedOf([
+    return createChecked([
       createRecordFinding(FindingCode.WrongType, subject, [
         FindingReason.CopyPathExpected,
       ]),
@@ -90,22 +94,25 @@ const checkCopy = (
   }
 
   if (checkHoldsMark(path)) {
-    return checkedOf([
-      badValue(subject, [
+    return createChecked([
+      createBadValueFinding(subject, [
         FindingReason.CopyPathReadsVariable,
         path.trim(),
       ]),
     ]);
   }
 
-  const target = resolveCopy(at.presetFile, path);
+  const target = resolveCopy({
+    presetFile: at.presetFile,
+    target: path,
+  });
   const copied = [
     ...copy.texts,
   ].find(([kept]) => kept === target);
 
   if (copied === undefined) {
-    return checkedOf([
-      badValue(subject, [
+    return createChecked([
+      createBadValueFinding(subject, [
         FindingReason.CopyTargetMissing,
         path.trim(),
       ]),
@@ -123,8 +130,8 @@ const checkCopy = (
         [
           ...text.matchAll(variableMark),
         ].flatMap((match) => {
-          // Stryker disable next-line StringLiteral: a match of variableMark always holds its name and namespace groups
-          const { name = '', namespace = '' } = match.groups ?? {};
+          const name = requireGroup(match, 'name');
+          const namespace = requireGroup(match, 'namespace');
 
           return modelNamespaces.has(namespace)
             ? [
@@ -148,24 +155,22 @@ const checkTag = (
   at: EntryAt,
   node: {
     readonly depth: number;
-    readonly fileKey: string;
     readonly raw: YamlValue;
     readonly texts: ReadonlyMap<string, string>;
   },
 ): Checked => {
-  const tagged = YamlValue.asTagged(node.raw);
+  const tagged = YamlValue.readAsTagged(node.raw);
   const { subject } = at;
 
   if (tagged === undefined) {
-    return checkedOf([]);
+    return createChecked([]);
   }
 
   const { tag } = tagged;
 
-  // Why: a retired tag is no preset tag, so it is found as an unknown one is, by its own reason.
   if (!checkIsPresetTag(tag)) {
-    return checkedOf([
-      badValue(subject, [
+    return createChecked([
+      createBadValueFinding(subject, [
         retiredTags.get(tag) ?? FindingReason.TagUnknown,
         tag,
       ]),
@@ -173,8 +178,8 @@ const checkTag = (
   }
 
   if (checkIsFormatTag(tag) && node.depth > 0) {
-    return checkedOf([
-      badValue(subject, [
+    return createChecked([
+      createBadValueFinding(subject, [
         FindingReason.FormatTagNotWhole,
         tag,
       ]),
@@ -189,39 +194,19 @@ const checkTag = (
     });
   }
 
-  return checkedOf(
-    tag === PresetTag.Default
-      ? [
-          ...(getFilePath(node.fileKey).startsWith(presetsVariable)
-            ? [
-                badValue(subject, [
-                  FindingReason.DefaultUnderPresets,
-                ]),
-              ]
-            : []),
-          ...(at.holdsWhole
-            ? [
-                badValue(subject, [
-                  FindingReason.DefaultWithWhole,
-                ]),
-              ]
-            : []),
-        ]
-      : [],
-  );
+  return createChecked([]);
 };
 
 const checkValue = (
   at: EntryAt,
   node: {
     readonly depth: number;
-    readonly fileKey: string;
     readonly isItem: boolean;
     readonly raw: YamlValue;
     readonly texts: ReadonlyMap<string, string>;
   },
 ): Checked => {
-  const tagged = YamlValue.asTagged(node.raw);
+  const tagged = YamlValue.readAsTagged(node.raw);
   const built = YamlValue.untag(node.raw);
   const inner = {
     ...node,
@@ -230,8 +215,20 @@ const checkValue = (
   };
   const tag = checkTag(at, node);
 
+  // Why: `!regex '${unit.exclude}'` gives one regex for each glob, so it stands only as a whole list item.
   if (tagged?.tag === PresetTag.Regex) {
-    return tag;
+    return tagged.value === excludeVariable && !node.isItem
+      ? joinChecked([
+          tag,
+          createChecked(
+            checkPresetText({
+              subject: at.subject,
+              text: excludeVariable,
+              where: TextPlace.Value,
+            }),
+          ),
+        ])
+      : tag;
   }
 
   if (Array.isArray(built)) {
@@ -253,7 +250,13 @@ const checkValue = (
       ...[
         ...built,
       ].flatMap(([key, setting]) => [
-        checkedOf(checkText(at.subject, key, TextPlace.Key)),
+        createChecked(
+          checkPresetText({
+            subject: at.subject,
+            text: key,
+            where: TextPlace.Key,
+          }),
+        ),
         checkValue(at, {
           ...inner,
           raw: setting,
@@ -265,12 +268,26 @@ const checkValue = (
   return typeof built === 'string'
     ? joinChecked([
         tag,
-        checkedOf(checkText(at.subject, built, node.isItem ? TextPlace.Item : TextPlace.Value)),
+        createChecked(
+          checkPresetText({
+            subject: at.subject,
+            text: built,
+            where: node.isItem ? TextPlace.Item : TextPlace.Value,
+          }),
+        ),
       ])
     : tag;
 };
 
-const checkFormat = (subject: string, key: string, raw: YamlValue): readonly Finding[] =>
+const checkFormat = ({
+  key,
+  raw,
+  subject,
+}: {
+  readonly key: string;
+  readonly raw: YamlValue;
+  readonly subject: string;
+}): readonly Finding[] =>
   readFileFormat(key, raw) === undefined
     ? [
         createRecordFinding(FindingCode.FormatUnknown, subject, [
@@ -285,22 +302,25 @@ interface EntryFiles {
   readonly texts: ReadonlyMap<string, string>;
 }
 
-const checkFiles = (at: EntryAt, files: EntryFiles): Checked =>
+const checkEntryFiles = (at: EntryAt, files: EntryFiles): Checked =>
   joinChecked(
     [
       ...files.raw,
     ].flatMap(([fileKey, setting]) => [
-      checkedOf([
-        ...checkText(at.subject, fileKey, TextPlace.File),
-        ...checkFormat(
-          at.isBase ? at.shown : at.subject,
-          getFilePath(fileKey).replace(KEY_TAG, ''),
-          setting,
-        ),
+      createChecked([
+        ...checkPresetText({
+          subject: at.subject,
+          text: fileKey,
+          where: TextPlace.File,
+        }),
+        ...checkFormat({
+          subject: at.isBase ? at.shown : at.subject,
+          key: getFilePath(fileKey).replace(KEY_TAG, ''),
+          raw: setting,
+        }),
       ]),
       checkValue(at, {
         depth: 0,
-        fileKey,
         isItem: false,
         raw: setting,
         texts: files.texts,
@@ -308,4 +328,4 @@ const checkFiles = (at: EntryAt, files: EntryFiles): Checked =>
     ]),
   );
 
-export { checkFiles, resolveCopy };
+export { checkEntryFiles, resolveCopy };

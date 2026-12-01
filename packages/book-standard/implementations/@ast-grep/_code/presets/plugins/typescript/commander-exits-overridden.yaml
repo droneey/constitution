@@ -27,8 +27,8 @@ utils:
         field: property
         regex: ^exitOverride$
   # Why: the presets refuse a shared file named for no rule (plugin-names-no-rule), so
-  # settings-copied-in-its-chain and program-built are twinned in
-  # commander-output-through-the-programs-writers.yaml, which changes with this plugin.
+  # settings-copied-in-its-chain, returned-by-its-builder and program-built are twinned in
+  # commander-exits-overridden.output-writers.yaml, which changes with this plugin.
   # Why: a command that copies its parent's settings is a subcommand, which takes the program's
   # exit override and writers from it.
   settings-copied-in-its-chain:
@@ -45,6 +45,19 @@ utils:
         has:
           field: property
           regex: ^copyInheritedSettings$
+  # Why: a command a function hands back is a subcommand its builder makes for addCommand, which
+  # copies the program's settings where it is added, in another file.
+  returned-by-its-builder:
+    inside:
+      stopBy:
+        not:
+          any:
+            - kind: call_expression
+            - kind: member_expression
+            - kind: parenthesized_expression
+      any:
+        - kind: return_statement
+        - kind: arrow_function
   program-built:
     any:
       - all:
@@ -59,6 +72,8 @@ utils:
                   regex: ^createCommand$
           - not:
               matches: settings-copied-in-its-chain
+          - not:
+              matches: returned-by-its-builder
       - kind: import_specifier
         has:
           field: name

@@ -2,98 +2,168 @@
   concept: delivery-unit
   host: python-module
   regex: (\.add_typer\(|\.add_parser\(|\.include_router\(|@\w+\.(command|get|post|put|delete|route)\()
-  pos: ['@router.post("/orders")
+  pos:
+  - '@router.post("/orders")
 
-      async def create(body: Body): ...', app.include_router(orders_router)]
-  neg: [orders = store.list(), 'def create(body): ...']
+    async def create(body: Body): ...'
+  - app.include_router(orders_router)
+  neg:
+  - orders = store.list()
+  - 'def create(body): ...'
 - id: interface-check.holds.python
   concept: interface-check
   host: python-module
   regex: (\bBaseModel\b|\bmodel_validate(_json)?\(|\bfield_validator\b|\bTypeAdapter\(|\bmsgspec\.Struct\b|\bvalidat\w*)
-  pos: ["class Body(BaseModel):\n    qty: int", Body.model_validate(payload)]
-  neg: [total = 3, import json]
+  pos:
+  - "class Body(BaseModel):\n    qty: int"
+  - Body.model_validate(payload)
+  neg:
+  - total = 3
+  - import json
 - id: port-call.holds.python
   concept: port-call
   host: python-module
   regex: \bself\._\w+\.\w+\(
-  pos: [order = self._orders.find(order_id)]
-  neg: [total = sum(lines), order = orders.find(order_id)]
+  pos:
+  - order = self._orders.find(order_id)
+  neg:
+  - total = sum(lines)
+  - order = orders.find(order_id)
 - id: translation-table.holds.python
   concept: translation-table
   host: python-module
   regex: (:\s*(Final\[)?(Mapping|dict)\[[^\]]+\]\]?\s*=\s*(\{|MappingProxyType\()|\bMappingProxyType\(\{)
-  pos: ['TO_BILLING: dict[str, str] = {"placed": "open"}', 'TO_BILLING: Final[Mapping[str, str]] = MappingProxyType({"placed":
-      "open"})']
-  neg: ['names: list[str] = []', total = 3]
+  pos:
+  - 'TO_BILLING: dict[str, str] = {"placed": "open"}'
+  - 'TO_BILLING: Final[Mapping[str, str]] = MappingProxyType({"placed": "open"})'
+  neg:
+  - 'names: list[str] = []'
+  - total = 3
 - id: adapter.path.python
   concept: adapter
-  glob: ['**/*_${parameter.adapter}.py']
-  pos: [src/shop/a_adapter.py]
-  neg: [src/shop/a.py, src/orders/a.adapter.ts]
+  glob:
+  - '**/*_${parameter.adapter}.py'
+  pos:
+  - src/shop/a_adapter.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.adapter.ts
 - id: aggregate.path.python
   concept: aggregate
-  glob: ['**/*_${parameter.aggregate}.py']
-  pos: [src/shop/a_aggregate.py]
-  neg: [src/shop/a.py, src/orders/a.aggregate.ts]
+  glob:
+  - '**/*_${parameter.aggregate}.py'
+  pos:
+  - src/shop/a_aggregate.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.aggregate.ts
 - id: aggregate-transition-name.path.python
   concept: aggregate-transition
-  glob: ['**/*_${parameter.aggregate-transition-name}.py']
-  pos: [src/shop/a_transitions.py]
-  neg: [src/shop/a.py, src/orders/a.transitions.ts]
+  glob:
+  - '**/*_${parameter.aggregate-transition-name}.py'
+  pos:
+  - src/shop/a_transitions.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.transitions.ts
 - id: domain-event-name.path.python
   concept: domain-event
-  glob: ['**/*_${parameter.domain-event-name}.py']
-  pos: [src/shop/a_event.py]
-  neg: [src/shop/a.py, src/orders/a.event.ts]
+  glob:
+  - '**/*_${parameter.domain-event-name}.py'
+  pos:
+  - src/shop/a_event.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.event.ts
 - id: domain-service-name.path.python
   concept: domain-service
-  glob: ['**/*_${parameter.domain-service-name}.py']
-  pos: [src/shop/a_service.py]
-  neg: [src/shop/a.py, src/orders/a.service.ts]
+  glob:
+  - '**/*_${parameter.domain-service-name}.py'
+  pos:
+  - src/shop/a_service.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.service.ts
 - id: program-presentation.in.python
   concept: program-presentation
-  glob: ['**/${parameter.source-folder}/*/${parameter.presentation-folder}/**']
-  pos: [src/shop/presentation/app.py]
-  neg: [src/shop/features/orders/presentation/a.py, src/shop/presentations/a.py, shop/presentation/a.py]
+  glob:
+  - '**/${parameter.source-folder}/*/${parameter.presentation-folder}/**'
+  pos:
+  - src/shop/presentation/app.py
+  neg:
+  - src/shop/features/orders/presentation/a.py
+  - src/shop/presentations/a.py
+  - shop/presentation/a.py
 - id: inner-entity.path.python
   concept: inner-entity
-  glob: ['**/*_${parameter.inner-entity}.py']
-  pos: [src/shop/a_entity.py]
-  neg: [src/shop/a.py, src/orders/a.entity.ts]
+  glob:
+  - '**/*_${parameter.inner-entity}.py'
+  - '!${marker.test-code}'
+  pos:
+  - src/shop/a_entity.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.entity.ts
+  - src/shop/test_a_entity.py
 - id: port-name.path.python
   concept: port
-  glob: ['**/*_${parameter.port-name}.py']
-  pos: [src/shop/a_port.py]
-  neg: [src/shop/a.py, src/orders/a.port.ts]
+  glob:
+  - '**/*_${parameter.port-name}.py'
+  pos:
+  - src/shop/a_port.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.port.ts
 - id: aggregate-repository.is.python
   concept: aggregate-repository
-  glob: ['**/*_repository_${parameter.port-name}.py']
-  pos: [src/shop/features/orders/application/contracts/order_repository_port.py]
-  neg: [src/shop/order_repository.py, src/shop/order_repository_adapter.py, src/shop/repository_port.py, src/shop/order_queries_port.py]
-  with: [data]
+  glob:
+  - '**/*_repository_${parameter.port-name}.py'
+  pos:
+  - src/shop/features/orders/application/contracts/order_repository_port.py
+  neg:
+  - src/shop/order_repository.py
+  - src/shop/order_repository_adapter.py
+  - src/shop/repository_port.py
+  - src/shop/order_queries_port.py
+  with:
+  - data
 - id: use-case-folder.path.python
   concept: use-case
-  glob: ['**/${parameter.use-case-folder}/**']
-  pos: [src/shop/use_cases/a.py]
-  neg: [src/shop/use-cases/a.py, src/shop/use_case/a.py, src/shop/use_cases.py]
+  glob:
+  - '**/${parameter.use-case-folder}/**'
+  pos:
+  - src/shop/use_cases/a.py
+  neg:
+  - src/shop/use-cases/a.py
+  - src/shop/use_case/a.py
+  - src/shop/use_cases.py
 - id: use-case-name.path.python
   concept: use-case
-  glob: ['**/*_${parameter.use-case-name}.py']
-  pos: [src/shop/a_use_case.py]
-  neg: [src/shop/a.py, src/orders/a.use-case.ts]
+  glob:
+  - '**/*_${parameter.use-case-name}.py'
+  pos:
+  - src/shop/a_use_case.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.use-case.ts
 - id: queries-port.is.python
   concept: queries-port
-  glob: ['**/*_queries_${parameter.port-name}.py']
-  pos: [src/shop/features/orders/application/contracts/order_queries_port.py]
-  neg: [src/shop/order_queries.py, src/shop/order_queries_adapter.py, src/shop/order_repository_port.py]
-  with: [data]
+  glob:
+  - '**/*_queries_${parameter.port-name}.py'
+  pos:
+  - src/shop/features/orders/application/contracts/order_queries_port.py
+  neg:
+  - src/shop/order_queries.py
+  - src/shop/order_queries_adapter.py
+  - src/shop/order_repository_port.py
+  with:
+  - data
 - id: wire-model-name.path.python
   concept: wire-model
-  glob: ['**/*_${parameter.wire-model-name}.py']
-  pos: [src/shop/a_dto.py]
-  neg: [src/shop/a.py, src/orders/a.dto.ts]
-- id: top-level-shared.in.python
-  concept: top-level-shared
-  glob: ['**/${parameter.source-folder}/*/${parameter.piece}/**']
-  pos: [src/shop/shared/clock.py, packages/shop/src/shop/shared/a.py]
-  neg: [src/shop/features/orders/shared/a.py, src/shop/shared.py, shop/shared/a.py]
+  glob:
+  - '**/*_${parameter.wire-model-name}.py'
+  pos:
+  - src/shop/a_dto.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.dto.ts

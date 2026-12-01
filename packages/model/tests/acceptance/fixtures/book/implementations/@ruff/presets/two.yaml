@@ -1,13 +1,25 @@
 # a base of two entries: a finding names its entry, after one that writes a list
 '*':
-  - with: [python]
-    ruff.toml: {inc: ['**/third']}
-  - with: [python]
+  - with:
+      - python
+    ruff.toml:
+      inc:
+        - '**/third'
+  - with:
+      - python
     whole: true                                  # T4 base-holds-whole, #2
-    two.toml: {x: 1}
-  - with: [payments]                             # T4 base-clash: y differs from the next entry's,
-    two.toml: {y: tabs}                          # and neither's conditions strictly include the other's
-  - with: [toml]
-    two.toml: {y: spaces}
-  - with: [payments, toml]                       # passes: its conditions strictly include both, so its y holds
-    two.toml: {y: mixed}
+    two.toml:
+      x: 1
+  - with: # T4 base-clash: y differs from the next entry's,
+      - payments
+    two.toml: # and neither's conditions strictly include the other's
+      y: tabs
+  - with:
+      - toml
+    two.toml:
+      y: spaces
+  - with: # passes: its conditions strictly include both, so its y holds
+      - payments
+      - toml
+    two.toml:
+      y: mixed

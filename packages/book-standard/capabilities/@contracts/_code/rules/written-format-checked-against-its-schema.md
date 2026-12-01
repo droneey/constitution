@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: test-code-proves-artefact
-about: {role: proved, concept: shared-format}
+about:
+  role: proved
+  concept: shared-format
 with: []
 tightens: null
 ---

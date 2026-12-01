@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: parse-reads-shape
-about: {role: shape, concept: shape}
+about:
+  role: shape
+  concept: shape
 with: []
 tightens: null
 ---
 
-Every **shape** the **program** owns is parsed strictly. Exempt: a **shape written across versions**, such as a stored record or a message between the **program**'s instances.
+Every **shape** the **program** owns is parsed strictly, a **configuration file** its **user** writes included. Exempt: a **shape written across versions**, such as a stored record or a message between the **program**'s instances.
 
 ## Why
 

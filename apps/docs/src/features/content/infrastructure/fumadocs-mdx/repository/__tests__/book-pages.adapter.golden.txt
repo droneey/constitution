@@ -1,0 +1,921 @@
+<!-- the book as the model reads it -->
+<!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
+# Capabilities
+
+> The chapters of the capabilities layer.
+
+- [`cache`](/docs/capabilities/cache): 0 rules
+- [`data`](/docs/capabilities/data): 0 rules
+  - [`kv`](/docs/capabilities/data/kv): 0 rules
+  - [`sql`](/docs/capabilities/data/sql): 2 rules
+
+<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
+# cache
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
+# data
+
+> 0 rules of the capabilities layer.
+
+## Chapters
+
+- [`kv`](/docs/capabilities/data/kv): 0 rules
+- [`sql`](/docs/capabilities/data/sql): 2 rules
+
+## Vocabulary
+
+### record [#record]
+
+A **record** is data kept.
+
+<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
+# kv
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
+# sql
+
+> 2 rules of the capabilities layer.
+
+Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
+
+## Slices
+
+- [Code](/docs/capabilities/data/sql:code): 1 rule
+- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+
+<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
+# Code
+
+> The code slice of sql: 1 rule.
+
+### query-short
+
+**MUST** · tightens [`function-kept-short`](/docs/core:code#function-kept-short)
+
+Every [**function**](/docs/core:code#function) that queries a [**record**](/docs/capabilities/data#record) is short.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### query [#query]
+
+A **query** is a function that reads records.
+
+Kind of [function](/docs/core:code#function).
+
+<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
+# Workflow
+
+> The workflow slice of sql: 1 rule.
+
+### query-reviewed
+
+**MUST**
+
+Every **function** that queries is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+# Core
+
+> The chapter every program holds: 3 rules.
+
+## Slices
+
+- [Code](/docs/core:code): 2 rules
+- [Workflow](/docs/core:workflow): 1 rule
+
+## Vocabulary
+
+### code [#code]
+
+**Code** is an artefact written for a machine.
+
+Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
+
+### repository artefact [#artefact]
+
+An **artefact** is what lies in the repository.
+
+<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
+# Code
+
+> The code slice of core: 2 rules.
+
+### function-documented
+
+**MUST**
+
+Every [**function**](/docs/core:code#function) is documented.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+### function-kept-short
+
+**MUST** · held by check, lint
+
+Every [**function**](/docs/core:code#function) holds at most `100` lines, as `max 100` says. Exempt: [**code**](/docs/core#code) written by a machine.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### function [#function]
+
+A **function** is code that takes inputs.
+
+Kind of [code](/docs/core#code).
+
+<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
+# Workflow
+
+> The workflow slice of core: 1 rule.
+
+### code-reviewed
+
+**MUST**
+
+All [**code**](/docs/core#code) is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- its chapters and rules read in reverse, laid out as the book reads them -->
+<!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
+# Capabilities
+
+> The chapters of the capabilities layer.
+
+- [`cache`](/docs/capabilities/cache): 0 rules
+- [`data`](/docs/capabilities/data): 0 rules
+  - [`kv`](/docs/capabilities/data/kv): 0 rules
+  - [`sql`](/docs/capabilities/data/sql): 2 rules
+
+<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+# Core
+
+> The chapter every program holds: 3 rules.
+
+## Slices
+
+- [Code](/docs/core:code): 2 rules
+- [Workflow](/docs/core:workflow): 1 rule
+
+## Vocabulary
+
+### code [#code]
+
+**Code** is an artefact written for a machine.
+
+Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
+
+### repository artefact [#artefact]
+
+An **artefact** is what lies in the repository.
+
+<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
+# Code
+
+> The code slice of core: 2 rules.
+
+### function-documented
+
+**MUST**
+
+Every [**function**](/docs/core:code#function) is documented.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+### function-kept-short
+
+**MUST** · held by check, lint
+
+Every [**function**](/docs/core:code#function) holds at most `100` lines, as `max 100` says. Exempt: [**code**](/docs/core#code) written by a machine.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### function [#function]
+
+A **function** is code that takes inputs.
+
+Kind of [code](/docs/core#code).
+
+<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
+# Workflow
+
+> The workflow slice of core: 1 rule.
+
+### code-reviewed
+
+**MUST**
+
+All [**code**](/docs/core#code) is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
+# sql
+
+> 2 rules of the capabilities layer.
+
+Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
+
+## Slices
+
+- [Code](/docs/capabilities/data/sql:code): 1 rule
+- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+
+<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
+# Code
+
+> The code slice of sql: 1 rule.
+
+### query-short
+
+**MUST** · tightens [`function-kept-short`](/docs/core:code#function-kept-short)
+
+Every [**function**](/docs/core:code#function) that queries a [**record**](/docs/capabilities/data#record) is short.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### query [#query]
+
+A **query** is a function that reads records.
+
+Kind of [function](/docs/core:code#function).
+
+<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
+# Workflow
+
+> The workflow slice of sql: 1 rule.
+
+### query-reviewed
+
+**MUST**
+
+Every **function** that queries is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
+# kv
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
+# data
+
+> 0 rules of the capabilities layer.
+
+## Chapters
+
+- [`kv`](/docs/capabilities/data/kv): 0 rules
+- [`sql`](/docs/capabilities/data/sql): 2 rules
+
+## Vocabulary
+
+### record [#record]
+
+A **record** is data kept.
+
+<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
+# cache
+
+> 0 rules of the capabilities layer.
+
+<!-- no statement read -->
+<!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
+# Capabilities
+
+> The chapters of the capabilities layer.
+
+- [`cache`](/docs/capabilities/cache): 0 rules
+- [`data`](/docs/capabilities/data): 0 rules
+  - [`kv`](/docs/capabilities/data/kv): 0 rules
+  - [`sql`](/docs/capabilities/data/sql): 2 rules
+
+<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
+# cache
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
+# data
+
+> 0 rules of the capabilities layer.
+
+## Chapters
+
+- [`kv`](/docs/capabilities/data/kv): 0 rules
+- [`sql`](/docs/capabilities/data/sql): 2 rules
+
+## Vocabulary
+
+### record [#record]
+
+A **record** is data kept.
+
+<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
+# kv
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
+# sql
+
+> 2 rules of the capabilities layer.
+
+Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
+
+## Slices
+
+- [Code](/docs/capabilities/data/sql:code): 1 rule
+- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+
+<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
+# Code
+
+> The code slice of sql: 1 rule.
+
+### query-short
+
+**MUST** · tightens [`function-kept-short`](/docs/core:code#function-kept-short)
+
+Every **function** that queries a **record** is short.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### query [#query]
+
+A **query** is a function that reads records.
+
+Kind of [function](/docs/core:code#function).
+
+<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
+# Workflow
+
+> The workflow slice of sql: 1 rule.
+
+### query-reviewed
+
+**MUST**
+
+Every **function** that queries is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+# Core
+
+> The chapter every program holds: 3 rules.
+
+## Slices
+
+- [Code](/docs/core:code): 2 rules
+- [Workflow](/docs/core:workflow): 1 rule
+
+## Vocabulary
+
+### code [#code]
+
+**Code** is an artefact written for a machine.
+
+Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
+
+### repository artefact [#artefact]
+
+An **artefact** is what lies in the repository.
+
+<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
+# Code
+
+> The code slice of core: 2 rules.
+
+### function-documented
+
+**MUST**
+
+Every **function** is documented.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+### function-kept-short
+
+**MUST** · held by check, lint
+
+Every **function** holds at most ${parameter.max-lines} lines, as `max ${parameter.max-lines}` says. Exempt: **code** written by a machine.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### function [#function]
+
+A **function** is code that takes inputs.
+
+Kind of [code](/docs/core#code).
+
+<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
+# Workflow
+
+> The workflow slice of core: 1 rule.
+
+### code-reviewed
+
+**MUST**
+
+All **code** is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- statements of loose terms and of values unknown, unset and listed -->
+<!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
+# Capabilities
+
+> The chapters of the capabilities layer.
+
+- [`cache`](/docs/capabilities/cache): 0 rules
+- [`data`](/docs/capabilities/data): 0 rules
+  - [`kv`](/docs/capabilities/data/kv): 0 rules
+  - [`sql`](/docs/capabilities/data/sql): 2 rules
+
+<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
+# cache
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
+# data
+
+> 0 rules of the capabilities layer.
+
+## Chapters
+
+- [`kv`](/docs/capabilities/data/kv): 0 rules
+- [`sql`](/docs/capabilities/data/sql): 2 rules
+
+## Vocabulary
+
+### record [#record]
+
+A **record** is data kept.
+
+<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
+# kv
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
+# sql
+
+> 2 rules of the capabilities layer.
+
+Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
+
+## Slices
+
+- [Code](/docs/capabilities/data/sql:code): 1 rule
+- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+
+<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
+# Code
+
+> The code slice of sql: 1 rule.
+
+### query-short
+
+**MUST** · tightens [`function-kept-short`](/docs/core:code#function-kept-short)
+
+**loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### query [#query]
+
+A **query** is a function that reads records.
+
+Kind of [function](/docs/core:code#function).
+
+<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
+# Workflow
+
+> The workflow slice of sql: 1 rule.
+
+### query-reviewed
+
+**MUST**
+
+**loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+# Core
+
+> The chapter every program holds: 3 rules.
+
+## Slices
+
+- [Code](/docs/core:code): 2 rules
+- [Workflow](/docs/core:workflow): 1 rule
+
+## Vocabulary
+
+### code [#code]
+
+**Code** is an artefact written for a machine.
+
+Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
+
+### repository artefact [#artefact]
+
+An **artefact** is what lies in the repository.
+
+<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
+# Code
+
+> The code slice of core: 2 rules.
+
+### function-documented
+
+**MUST**
+
+**loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+### function-kept-short
+
+**MUST** · held by check, lint
+
+**loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### function [#function]
+
+A **function** is code that takes inputs.
+
+Kind of [code](/docs/core#code).
+
+<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
+# Workflow
+
+> The workflow slice of core: 1 rule.
+
+### code-reviewed
+
+**MUST**
+
+**loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- records naming what the book does not hold -->
+<!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
+# Capabilities
+
+> The chapters of the capabilities layer.
+
+- [`cache`](/docs/capabilities/cache): 0 rules
+- [`data`](/docs/capabilities/data): 0 rules
+  - [`kv`](/docs/capabilities/data/kv): 0 rules
+  - [`sql`](/docs/capabilities/data/sql): 2 rules
+
+<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
+# cache
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
+# data
+
+> 0 rules of the capabilities layer.
+
+## Chapters
+
+- [`kv`](/docs/capabilities/data/kv): 0 rules
+- [`sql`](/docs/capabilities/data/sql): 2 rules
+
+## Vocabulary
+
+### record [#record]
+
+<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
+# kv
+
+> 0 rules of the capabilities layer.
+
+<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
+# sql
+
+> 2 rules of the capabilities layer.
+
+Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
+
+## Slices
+
+- [Code](/docs/capabilities/data/sql:code): 1 rule
+- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+
+<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
+# Code
+
+> The code slice of sql: 1 rule.
+
+### query-short
+
+**SHOULD** · tightens `other/rule`
+
+Every [**function**](/docs/core:code#function) that queries a [**record**](/docs/capabilities/data#record) is short.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### query [#query]
+
+<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
+# Workflow
+
+> The workflow slice of sql: 1 rule.
+
+### query-reviewed
+
+**SHOULD** · tightens `other/rule`
+
+Every **function** that queries is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+# Core
+
+> The chapter every program holds: 3 rules.
+
+## Slices
+
+- [Code](/docs/core:code): 2 rules
+- [Workflow](/docs/core:workflow): 1 rule
+
+## Vocabulary
+
+### artefact [#artefact]
+
+### code [#code]
+
+Also: source, program text.
+
+<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
+# Code
+
+> The code slice of core: 2 rules.
+
+### function-documented
+
+**SHOULD** · tightens `other/rule`
+
+Every [**function**](/docs/core:code#function) is documented.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+### function-kept-short
+
+**SHOULD** · tightens `other/rule` · held by check, lint
+
+Every [**function**](/docs/core:code#function) holds at most `100` lines, as `max 100` says. Exempt: [**code**](/docs/core#code) written by a machine.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+## Vocabulary
+
+### function [#function]
+
+<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
+# Workflow
+
+> The workflow slice of core: 1 rule.
+
+### code-reviewed
+
+**SHOULD** · tightens `other/rule`
+
+All [**code**](/docs/core#code) is reviewed.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+

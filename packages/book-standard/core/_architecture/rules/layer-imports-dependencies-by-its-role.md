@@ -1,31 +1,33 @@
 ---
 level: must
 fact-type: code-imports-dependency
-about: {role: importer, concept: code}
+about:
+  role: importer
+  concept: code
 with: []
 tightens: null
 ---
 
-All **code** imports only the installed **dependencies** its **folder**'s role admits: the **edge** any, the **application layer** none, the **domain layer** and the **kernel** none but a **format library**, and every other **folder** only a **dependency** whose **chapter** gives it a home there. A **dependency** with no home is imported only at the **edge**. Exempt: **test code**.
+All **production code** of the **kernel**, a **domain layer** or an **application layer** imports neither a **framework** nor an effectful **dependency**. The **production code** of a **domain layer** or of the **kernel** imports no **format library** either.
 
 ## Why
 
-A dependency imported wherever it is handy spreads its volatility into layers that should not change with it, while one table by role holds every dependency, those nobody wrote a rule for included.
+A framework or an effectful dependency imported wherever it is handy spreads its volatility into layers that should change only with the business, and a format library in the domain ties the business to one encoding — the dependency rule.
 
 ## Examples
 
 ```text title="Tree"
 src/
-├── <entry>                 any dependency: the edge
-├── root/                   any dependency: the edge
-├── composition/            only one whose chapter gives it a home here
+├── <entry>                 any
+├── root/                   any
+├── composition/            any
 ├── features/orders/
-│   ├── presentation/       only one whose chapter gives it a home here
-│   ├── application/        none
-│   ├── domain/             none but a format library
-│   └── infrastructure/     any dependency: the edge
-├── kernel/                 none but a format library
-├── shared/                 only one whose chapter gives it a home here
-├── infrastructure/         any dependency: the edge
-└── libs/                   any dependency: the edge
+│   ├── presentation/       any
+│   ├── application/        no framework, no effectful dependency
+│   ├── domain/             no framework, no effectful dependency, no format library
+│   └── infrastructure/     any
+├── kernel/                 no framework, no effectful dependency, no format library
+├── shared/                 any
+├── infrastructure/         any
+└── libs/                   any
 ```

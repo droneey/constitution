@@ -1,2 +1,3 @@
-requires: [toml]
+requires:
+- toml
 sets: {}

@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-runs-work
-about: {role: work, concept: work}
+about:
+  role: work
+  concept: work
 with: []
 tightens: async-work-awaited-or-held-by-a-scope
 ---
 
-All **work** started to run concurrently as an asynchronous task starts in a **task group**, `asyncio.TaskGroup` or the one of the async **library** the project uses, and none starts by a bare `asyncio.create_task`, `ensure_future` or `gather`.
+All concurrent **work** follows structured concurrency: it starts in a **task group**, never by a bare `create_task`, `ensure_future` or `gather`. A **catch clause** that catches the **cancellation** **exception** raises it again after its cleanup. A **failure** out of a **task group** is caught by `except*` naming the **types** it handles.
 
 ## Why
 
-A bare task is dropped or fails unseen, while a task group waits for its tasks, cancels the rest on the first failure and raises every failure together — structured concurrency.
+A bare task fails unseen, a swallowed cancellation breaks the scope's timeout, and a plain `except` never matches an `ExceptionGroup` — structured concurrency.
 
 ## Examples
 
@@ -25,4 +27,22 @@ async def confirm_order(order: PaidOrder) -> None:
     async with asyncio.TaskGroup() as group:
         group.create_task(send_receipt(order))
         group.create_task(reserve_stock(order))
+```
+
+```py title="Avoid"
+try:
+    async with asyncio.TaskGroup() as group:
+        group.create_task(send_receipt(order))
+        group.create_task(notify_warehouse(order))
+except WarehouseUnavailableError:  # never matches the ExceptionGroup
+    await outbox.defer_warehouse_notice(order.id)
+```
+
+```py title="Prefer"
+try:
+    async with asyncio.TaskGroup() as group:
+        group.create_task(send_receipt(order))
+        group.create_task(notify_warehouse(order))
+except* WarehouseUnavailableError:
+    await outbox.defer_warehouse_notice(order.id)
 ```

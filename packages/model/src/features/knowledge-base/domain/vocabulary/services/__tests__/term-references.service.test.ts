@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import type { Reference } from '../../../contents/value-objects';
 import { RecordKind, ReferenceVia } from '../../../contents/value-objects';
 import type { RuleTerms } from '../../value-objects';
-import { conceptRecordOf, ruleOf } from '../../value-objects/__tests__/vocabulary.fixtures';
+import { buildConceptRecord, buildRule } from '../../value-objects/__tests__/vocabulary.fixtures';
 import { listTermReferences } from '../term-references.service';
 
 const noTerms: RuleTerms = {
@@ -17,7 +17,7 @@ const noTerms: RuleTerms = {
   uses: new Set(),
 };
 
-const rule = ruleOf({
+const rule = buildRule({
   id: 'keep-short',
   statement: 'Every **function** is short.',
 });
@@ -115,7 +115,7 @@ describe('listTermReferences', () => {
     const found = listTermReferences({
       definitions: [
         {
-          concept: conceptRecordOf({
+          concept: buildConceptRecord({
             id: 'function',
           }),
           terms: {

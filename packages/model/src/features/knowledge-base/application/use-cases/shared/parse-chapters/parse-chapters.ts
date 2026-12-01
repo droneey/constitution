@@ -16,10 +16,16 @@ interface InputProblem {
   readonly problem: InputProblemCode;
 }
 
+/** Which side of {@link ParsedInput} an answer is. */
+enum InputStatus {
+  Parsed = 'parsed',
+  Refused = 'refused',
+}
+
 /** An operation's input refused, with every problem that refused it. */
 interface InputRefusal {
-  readonly isParsed: false;
   readonly problems: readonly InputProblem[];
+  readonly status: InputStatus.Refused;
 }
 
 /** An operation's input parsed, or every problem that refused it. */
@@ -27,7 +33,7 @@ type ParsedInput<TInput> =
   | InputRefusal
   | {
       readonly input: TInput;
-      readonly isParsed: true;
+      readonly status: InputStatus.Parsed;
     };
 
 interface ParsedChapters {
@@ -50,4 +56,4 @@ const parseChapters = (field: string, texts: readonly string[]): ParsedChapters 
 });
 
 export type { InputProblem, InputRefusal, ParsedInput };
-export { InputProblemCode, parseChapters };
+export { InputProblemCode, InputStatus, parseChapters };

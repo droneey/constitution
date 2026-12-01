@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-holds-occurrence-for-participant
-about: {role: held, concept: saga-step}
+about:
+  role: held
+  concept: saga-step
 with: []
 tightens: null
 ---

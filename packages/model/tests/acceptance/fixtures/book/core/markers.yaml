@@ -10,5 +10,7 @@
   concept: spoon
   host: null
   regex: \bspoon\b
-  pos: [a fork]
-  neg: [a spoon]
+  pos:
+  - a fork
+  neg:
+  - a spoon

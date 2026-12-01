@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reached, concept: control}
-with: [people]
+about:
+  role: reached
+  concept: control
+with:
+- people
 tightens: null
 ---
 

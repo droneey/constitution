@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: call-carries-value
-about: {role: value, concept: mcp-result}
-with: [accounts]
+about:
+  role: value
+  concept: mcp-result
+with:
+- accounts
 tightens: caller-shaped-result-never-served-from-a-cache-to-another
 ---
 

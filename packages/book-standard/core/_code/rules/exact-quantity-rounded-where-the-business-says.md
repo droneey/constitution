@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: rounding-applies-to-value
-about: {role: value, concept: exact-quantity}
+about:
+  role: value
+  concept: exact-quantity
 with: []
 tightens: null
 ---
 
-Every **exact quantity** is rounded only where the business says.
+Every **exact quantity** is rounded only where the business says. Each **rounding** of it takes the mode the business names.
 
 ## Why
 
-A rounding at a step nobody chose moves money in a direction nobody can account for.
+A rounding at a step nobody chose, or by a mode nobody chose such as a language's default, moves each amount in a direction the business never agreed to, and the differences add up.
 
 ## Examples
 

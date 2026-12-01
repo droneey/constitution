@@ -18,31 +18,36 @@
   "bin": {
     "constitution": "./src/main.ts"
   },
-  "exports": {
-    ".": "./src/index.ts"
-  },
   "imports": {
     "#/*": "./src/*"
   },
   "scripts": {
-    "check": "bun run --sequential 'check:*' test",
-    "check:architecture": "depcruise src --config .dependency-cruiser.jsonc",
-    "check:format": "biome format && rumdl fmt --check .",
-    "check:lint": "ast-grep scan && biome check --formatter-enabled=false --error-on-warnings && rumdl check . && ../../.droneey/constitution/presets/plugins/shell/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict --",
-    "check:types": "tsc -b",
-    "check:unused": "knip --no-config-hints && knip --strict --no-config-hints",
+    "check": "bun run --sequential 'check:*' test mutate",
+    "check:architecture:dependency-cruiser": "depcruise . --config .dependency-cruiser.jsonc",
+    "check:docs-published:tsc": "bun .droneey/constitution/presets.gen/bun/published-declaration-documented.ts @.droneey/constitution/presets.gen/bun/generated-file.globs",
+    "check:docs:tsc": "bun .droneey/constitution/presets.gen/bun/only-published-declarations-documented.ts @.droneey/constitution/presets.gen/bun/generated-file.globs",
+    "check:format:biome": "biome format",
+    "check:format:rumdl": "rumdl fmt --check .",
+    "check:lint:ast-grep": "ast-grep scan",
+    "check:lint:biome": "biome check --formatter-enabled=false --error-on-warnings",
+    "check:lint:rumdl": "rumdl check .",
+    "check:lint:yamllint": "bash .droneey/constitution/presets.gen/bun/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict",
+    "check:types:tsc": "tsc -b",
+    "check:unused:knip": "knip --no-config-hints && knip --strict --no-config-hints",
     "fix": "bun run --sequential 'fix:*'",
-    "fix:format": "biome format --write && rumdl fmt .",
-    "fix:lint": "biome check --write && rumdl check --fix .",
+    "fix:format:biome": "biome format --write",
+    "fix:format:rumdl": "rumdl fmt .",
+    "fix:lint:biome": "biome check --write",
+    "fix:lint:rumdl": "rumdl check --fix .",
     "mutate": "stryker run",
     "test": "bun run --parallel 'test:*'",
-    "test:integration": "CI=1 bun --config=./bunfig.integration.toml test",
-    "test:proofs": "CI=1 bun --config=./bunfig.proofs.toml test tests/proofs .proof.test.",
-    "test:spec": "quint typecheck tests/quint/mbt_presets.qnt && quint test tests/quint/presets.test.qnt",
-    "test:unit": "CI=1 bun test"
+    "test:e2e:bun-test": "CI=1 bun --config=./bunfig.e2e.toml test tests/e2e",
+    "test:integration:bun-test": "CI=1 bun --config=./bunfig.integration.toml test",
+    "test:spec": "for spec in quint/*.qnt; do quint typecheck \"$spec\" || exit 1; done && for spec in tests/quint/*.test.qnt; do quint test \"$spec\" || exit 1; done",
+    "test:unit:bun-test": "CI=1 bun test"
   },
   "dependencies": {
-    "@droneey/constitution-model": "workspace:*",
+    "@droneey/constitution-model": "workspace:^",
     "commander": "^15.0.0",
     "jsonc-parser": "^3.3.1",
     "smol-toml": "^1.9.1",
@@ -51,7 +56,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
-    "@droneey/stryker-bun": "workspace:*",
+    "@droneey/constitution-book-standard": "workspace:^",
+    "@droneey/constitution-book-stryker-bun": "workspace:^",
+    "@droneey/stryker-bun": "workspace:^",
     "@informalsystems/quint": "0.33.1",
     "@stryker-mutator/core": "10.1.1",
     "@swc/core": "1.16.20",

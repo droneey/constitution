@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { listReached } from '../graph.utils';
+import { listReachedNodes } from '../graph.utils';
 
 const edges: ReadonlyMap<string, readonly string[]> = new Map([
   [
@@ -34,7 +34,7 @@ const edges: ReadonlyMap<string, readonly string[]> = new Map([
   ],
 ]);
 
-describe('listReached', () => {
+describe('listReachedNodes', () => {
   it.each<{
     readonly condition: string;
     readonly reached: readonly string[];
@@ -92,7 +92,7 @@ describe('listReached', () => {
     'should give every node a step or more from the start reaches $condition',
     ({ reached, start }) => {
       // Act
-      const found = listReached(start, (node) => edges.get(node));
+      const found = listReachedNodes(start, (node) => edges.get(node));
 
       // Assert
       expect(found).toStrictEqual(new Set(reached));

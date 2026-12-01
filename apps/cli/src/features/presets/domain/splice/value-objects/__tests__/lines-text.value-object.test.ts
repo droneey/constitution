@@ -4,6 +4,7 @@ import type { YamlValue } from '@droneey/constitution-model';
 
 import type { Edit } from '../../../shared/value-objects';
 import { EditKind } from '../../../shared/value-objects';
+import { ParseStatus, RenderStatus } from '..';
 import type { Rendered } from '../file-text.value-object';
 import { LinesText } from '../lines-text.value-object';
 import { spliceAll } from './splice.fixtures';
@@ -36,14 +37,47 @@ describe('LinesText.parse', () => {
       lines: [],
       text: '',
     },
+    {
+      condition: 'when a line only opens like the marker of a merge',
+      lines: [
+        '<',
+        '=',
+        '>',
+        '|',
+        'a <<<<<<<',
+      ],
+      text: '<\n=\n>\n|\na <<<<<<<\n',
+    },
   ])('should read each line as an item $condition', ({ lines, text }) => {
     // Act
     const parsed = LinesText.parse(text);
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: true,
+      status: ParseStatus.Parsed,
       tree: lines,
+    });
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly text: string;
+  }>([
+    {
+      condition: 'when a line is a bare marker of a merge',
+      text: '=======\n',
+    },
+    {
+      condition: 'when a line is the base marker of a merge',
+      text: '||||||| base\n',
+    },
+  ])('should read no tree $condition', ({ text }) => {
+    // Act
+    const parsed = LinesText.parse(text);
+
+    // Assert
+    expect(parsed).toStrictEqual({
+      status: ParseStatus.Unparsed,
     });
   });
 });
@@ -57,7 +91,7 @@ describe('LinesText.render', () => {
     {
       condition: 'when every item is a scalar',
       rendered: {
-        isRendered: true,
+        status: RenderStatus.Rendered,
         text: 'a\n1\ntrue\n',
       },
       tree: [
@@ -69,16 +103,17 @@ describe('LinesText.render', () => {
     {
       condition: 'when an item is a map',
       rendered: {
-        isRendered: false,
+        status: RenderStatus.Unrendered,
       },
       tree: [
+        'a',
         new Map(),
       ],
     },
     {
       condition: 'when the tree is a map',
       rendered: {
-        isRendered: false,
+        status: RenderStatus.Unrendered,
       },
       tree: new Map(),
     },
@@ -131,6 +166,95 @@ describe('LinesText.splice', () => {
       ],
       spliced: 'a\nb\n',
       text: 'a',
+    },
+    {
+      condition: 'when an item goes before a last line that has no end of line',
+      edits: [
+        {
+          index: 0,
+          kind: EditKind.InsertItem,
+          leaf: [],
+          list: [],
+          value: 'z',
+        },
+      ],
+      spliced: 'z\na',
+      text: 'a',
+    },
+    {
+      condition: 'when an item goes after a last line that has an end of line',
+      edits: [
+        {
+          index: 1,
+          kind: EditKind.InsertItem,
+          leaf: [],
+          list: [],
+          value: 'b',
+        },
+      ],
+      spliced: 'a\nb\n',
+      text: 'a\n',
+    },
+    {
+      condition: 'when a middle item goes from a file whose last line has no end of line',
+      edits: [
+        {
+          index: 1,
+          kind: EditKind.RemoveItem,
+          leaf: [],
+          list: [],
+        },
+      ],
+      spliced: 'a\nc',
+      text: 'a\nb\nc',
+    },
+    {
+      condition: 'when the only item goes and has no end of line',
+      edits: [
+        {
+          index: 0,
+          kind: EditKind.RemoveItem,
+          leaf: [],
+          list: [],
+        },
+      ],
+      spliced: '',
+      text: 'a',
+    },
+    {
+      condition: 'when an item goes into a list under a key',
+      edits: [
+        {
+          index: 0,
+          kind: EditKind.InsertItem,
+          leaf: [],
+          list: [
+            {
+              k: 'a',
+            },
+          ],
+          value: 'z',
+        },
+      ],
+      spliced: undefined,
+      text: 'a\n',
+    },
+    {
+      condition: 'when an item goes from a list under a key',
+      edits: [
+        {
+          index: 0,
+          kind: EditKind.RemoveItem,
+          leaf: [],
+          list: [
+            {
+              k: 'a',
+            },
+          ],
+        },
+      ],
+      spliced: undefined,
+      text: 'a\n',
     },
     {
       condition: 'when an item goes into an empty file',

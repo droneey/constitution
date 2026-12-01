@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-returns-value
-about: {role: value, concept: answer}
+about:
+  role: value
+  concept: answer
 with: []
 tightens: null
 ---

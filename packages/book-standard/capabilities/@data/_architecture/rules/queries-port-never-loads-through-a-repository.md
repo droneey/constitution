@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-reached-through-artefact
-about: {role: reacher, concept: queries-port}
+about:
+  role: reacher
+  concept: queries-port
 with: []
 tightens: null
 ---

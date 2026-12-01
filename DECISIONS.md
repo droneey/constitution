@@ -4,7 +4,7 @@
 >
 > **What goes here.** A choice between real alternatives that a later reader would plausibly propose again, that shapes the system broadly, and whose rejected options the code and the rules cannot show. A rule's wording, level or place, a rule moved, split, merged or renamed, a term, an audit's fixes and a list of rules added do not: the pull request and the rule's Why record them.
 >
-> **How it changes.** An entry states the current decision. A later choice that changes it rewrites the entry and its date, and the pull request keeps the history; a new entry is a new decision. The numbers were reset on 2026-11-05; the table at the end gives the old numbers each entry replaces.
+> **How it changes.** An entry states the current decision. A later choice that changes it rewrites the entry and its date, and the pull request keeps the history; a new entry is a new decision. An entry whose structure the books replaced keeps its text, and its status names what holds now. The numbers were reset on 2026-11-05; the table at the end gives the old numbers each entry replaces.
 
 ## ADR-0001 — One versioned whole, written for Claude Code
 
@@ -16,7 +16,7 @@
 
 ## ADR-0002 — Four ranks order what may tighten what, and a clash is a defect
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by the five layers of [the book format](docs/reference/book.md#the-tree), where a book adds and tightens and only an [override](docs/reference/declaration.md#overrides) lowers
 
 - **Decision.** Blocks sit in four ranks, from the most general down: core, true of every program; domains, an aspect a product has or lacks whatever its technology; contexts, where the code runs (platforms: browser, mobile, server, command line) or what it is written in (languages), both one rank; implementations, a framework, library, tool or vendor's service. A rule sits in the rank whose loss voids it. A block's rules govern the files its `governs` names: every file for core, a domain or a platform, its extensions for a language, and for a tool its own settings files, widened only where a rule would otherwise never load and no tool catches it; a parent block never names its children's files. A project chooses its domains and its contexts apart; the ranks order only what may tighten what: a more specific rank tightens a more general one, never loosens it, and never the reverse. Rules of one active set never conflict: a clash between two of them, of any ranks, is a defect to fix, by narrowing a rule or moving it to a seam, and no rank settles it; until it is fixed, the rule naming the narrower case holds, and the clash is reported. Only an override (ADR-0015) lowers a rule.
 - **Rejected.**
@@ -29,7 +29,7 @@
 
 ## ADR-0003 — Blocks form a tree, and a block's folder is its one parent
 
-**Date:** 2026-11-07 · **Status:** Accepted
+**Date:** 2026-11-07 · **Status:** Superseded on 2026-12-01 by chapters and their `requires` in [the book format](docs/reference/book.md#chapteryaml), each declared by the unit in [`chapters`](docs/reference/declaration.md#chapters)
 
 - **Decision.** In every rank, a child block lives in its parent's folder, that folder is its one parent, and wherever a block is active every block above it is active too; branching is allowed, and a block with one rule is a block. `requires` lists only the blocks a block cannot work without beyond its folder: those whose rules its rules tighten or name, or whose terms they use, and those its tool runs on or is run by; the format of a tool's own settings file is never one. The project lists every block it follows, and the check warns of a required block it does not list; nothing activates a block behind its back but the folder above it. There is no `extends`, no abstract block and no `_` prefix: a base such as `contracts/api` is an ordinary block its children turn on.
 - **Rejected.**
@@ -43,7 +43,7 @@
 
 ## ADR-0004 — A block is a passport and `@` axis folders, named by its path
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by [the book format](docs/reference/book.md#the-tree): a chapter folder with its records and `_` slices
 
 - **Decision.** A block's root holds its passport `<name>.md`, its axis folders `@foundation/`, `@architecture/` and `@workflow/`, and its child blocks, a plain folder being a child. The passport holds the front matter, the title, one line of what the block is and its setup, never a rule. Every rule lives in a chapter of an axis, one file of one subject named in the block's own terms. A block's id is its path from its rank, `contracts/api/rest`, a context's leaving out its `platforms/` or `languages/` folder, in the passport, every `requires`, `constitution.yaml` and every seam's name. No part of an id is a reserved word: `with`, `plugins`, `foundation`, `architecture` or `workflow`.
 - **Rejected.**
@@ -55,7 +55,7 @@
 
 ## ADR-0005 — Three axes: foundation, architecture and workflow
 
-**Date:** 2026-09-28 · **Status:** Accepted
+**Date:** 2026-09-28 · **Status:** Superseded on 2026-12-01 by slices, which [the book format](docs/reference/book.md#the-tree) lays out and a unit lists in [`books`](docs/reference/declaration.md#books)
 
 - **Decision.** Every block lays its rules out on three axes: foundation, which every project follows, and architecture and workflow, which a project may leave out in `constitution.yaml`. Architecture is the structure of a system in the sense of Clean Architecture, DDD and hexagonal architecture; workflow is how a change travels from the idea to the release. A rule sits on one axis; a rule that bundles two is split. Across blocks an architecture or workflow rule may tighten a foundation rule, a foundation rule only a foundation rule, and the two optional axes never each other.
 - **Rejected.** Two parallel trees above the ranks, which give a block two homes; a mark on each rule, which a hook cannot drop as a whole and which drifts; one architecture block that places every other block's rules, which names every library from above.
@@ -63,7 +63,7 @@
 
 ## ADR-0006 — A seam holds what needs two blocks, in the block whose behaviour it governs
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by the `with` field of every record in [the book format](docs/reference/book.md#a-rule)
 
 - **Decision.** A rule that loses its meaning without either of two blocks lives in a seam, `@<axis>/with/<path of the other block>.md`, and applies only while both are active. A rule that keeps its meaning without one of them sits in the other. Between blocks of one rank the seam is held by the block whose behaviour it governs, so a pair may hold a seam on each side; between ranks, by the block of the more specific rank. A seam pairs a block only with an unrelated one: never core, nor a block it reaches through its folder or its `requires`, or that reaches it, whose rules join the more specific block's chapters. A seam's rule that tightens a third block's rule sits in a seam with that block.
 - **Rejected.** Conditional sections inside a block's main file; a seam as a file of the pair outside both blocks, which loses which block adapts to which; a host, the block the other plugs into, as the holder of a pair of one rank, which is undefined between two domains or two contexts; a seam named by the other block's last name alone, which two blocks of one name would share.
@@ -71,7 +71,7 @@
 
 ## ADR-0007 — A rule is placed by what it means: rank, axis and chapter, judged by an agent
 
-**Date:** 2026-10-07 · **Status:** Accepted
+**Date:** 2026-10-07 · **Status:** Superseded on 2026-12-01 by the placement rules of [the authoring slice](packages/book-standard/core/_authoring/rules), and the laws the model checks
 
 - **Decision.** Three questions place a rule: its rank, by what must disappear for it to lose its meaning; its axis, by whether a team with another architecture or process would still want it; its chapter, the one named for what its statement governs. Core's chapters are named for what their rules govern, with no chapter of laws the others carry out. The meaning is judged by the plugin's `rule-reviewer` agent, which `/constitution:review` dispatches beside the reviewer on every change to blocks or presets, its findings routed as the reviewer's are; the check catches only what the words show, such as a term used out of its place.
 - **Rejected.** Chapters by broad topic (`code`, `principles`, `anatomy`), whose rules fit two of them; a list of words per axis as the judge of placement; the agent inside the check, which must give the same answer on the same code.
@@ -79,7 +79,7 @@
 
 ## ADR-0008 — A rule is a slug, a level, a statement, a Why and its examples
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by the rule file of [the book format](docs/reference/book.md#a-rule)
 
 - **Decision.** A rule is a heading `### <slug> · <level>`, or `### <slug> → <rule> · <level>` when it tightens a rule of another block, never looser and always stating its own level; then its statement, opening with its whole rule, its exemptions last after `Exempt:`; then `#### Why`, prose that names the failure the rule prevents and may close with the principle or standard it follows; then, last, `#### Examples`, only fenced blocks, each with a title, `Avoid` and `Prefer` for a pair or one of its own for a tree or a diagram. Both sections are required on every rule. A slug is kebab-case, unique across the book, with no number and no prefix that only names its block. The gate and `constitution rules` hand a rule's statement, its Why only on `--why`, never its examples, and no check reads an example. Which tool holds a rule is the presets' fact, never the rule's. A review reads every rule.
 - **Rejected.**
@@ -93,7 +93,7 @@
 
 ## ADR-0009 — MUST and SHOULD mean one thing in every block
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by [`level-set-by-the-cost-of-a-breach`](packages/book-standard/core/_authoring/rules/level-set-by-the-cost-of-a-breach.md), and an [override](docs/reference/declaration.md#overrides) that sets `should` or `off`, never `MAY`
 
 - **Decision.** A rule's own level is MUST or SHOULD. It is MUST where a breach risks a defect, an unsafe state or a broken interoperation, and a reviewer or a tool can tell a breach from compliance; SHOULD where a breach only makes the code harder to read or to change, and it is left only with a stated reason. MAY is no rule's own level: only an override names it (ADR-0015), and the check reports a rule headed MAY.
 - **Rejected.** Every rule MUST, which fills every gate with what only advises; every rule SHOULD, which leaves nothing that fails; a third level, MAY, for a permitted choice, which one rule in more than 1500 held and which binds nothing.
@@ -109,7 +109,7 @@
 
 ## ADR-0011 — A term is defined once, where its uses place it
 
-**Date:** 2026-11-09 · **Status:** Accepted
+**Date:** 2026-11-09 · **Status:** Superseded on 2026-12-01 by concepts in `vocabulary.yaml`, named in bold ([the book format](docs/reference/book.md#vocabularyyaml))
 
 - **Decision.** A term is defined once, in bold: in its chapter's `Vocabulary` when two or more rules, a definition or another chapter use it, else in the statement of the one rule that needs it. Its block and axis are its owner's, and the check refuses a term defined twice or used out of its owner's reach. A term settings name carries a stable id after its bold, ``**`infrastructure/`**{#adapter}``; a block that spells it its own way defines its spelling under the same id, and a concept with an id lists its words in code spans, which a plugin takes (ADR-0057).
 - **Rejected.** A vocabulary file kept apart from the rules; a dictionary of brands and file names in each passport; an id that is the term's spelling on the day it was defined; a per-language case field.
@@ -117,7 +117,7 @@
 
 ## ADR-0012 — Core states the meaning, the blocks give the form
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by [`core-fixes-incidental-detail-only-as-a-default`](packages/book-standard/core/_authoring/rules/core-fixes-incidental-detail-only-as-a-default.md), with a parameter a chapter sets ([the book format](docs/reference/book.md#chapteryaml))
 
 - **Decision.** Core states what holds in every program. An incidental detail, one a language, a tool or a framework spells or chooses otherwise, such as a folder, a suffix or a file's name, core fixes only as a default under a term id, which a block respells under the same id; any other such detail sits in the block that owns it, or nowhere. Each language, platform and implementation gives core's rules their form, and a language or platform names its chapters after core's on the same axis.
 - **Rejected.** One form in core, such as a factory as the only adapter, which sets a framework's program apart from its own injector; a language's form lifted into core with the rule, which names the language from above; a layout of the languages' own.
@@ -125,7 +125,7 @@
 
 ## ADR-0013 — A rule names a tool, a vendor or a protocol only in its own block
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by [`general-chapter-names-no-more-specific-one`](packages/book-standard/core/_authoring/rules/general-chapter-names-no-more-specific-one.md)
 
 - **Decision.** No rule of core, a domain or a context names a tool or a vendor, and a domain names a protocol only in the block of that protocol; an open specification, such as Standard Webhooks, may be named where its subject is. A domain states the goal, and a platform's block its means: the accessibility scan of a rendered state is a goal of `presentation`, met by axe in the browser's test tools, by XCTest's audit in `ios` and by the Accessibility Test Framework in `android`. Which rules a tool checks is said by its presets' keys.
 - **Rejected.** A rule that names its tool or setting; a protocol's names in a general domain, which bind every program of that domain to a protocol it may not speak; a platform's means in a domain or in core, which bind every other platform to one it does not have.
@@ -141,7 +141,7 @@
 
 ## ADR-0015 — An override lowers a rule to SHOULD or MAY, with consent and a reason
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by [overrides](docs/reference/declaration.md#overrides) of a rule or a chapter, to `should` or `off`
 
 - **Decision.** An override in a unit's `constitution.yaml` names one rule, core's included, for that unit's files, and either lowers it from MUST to SHOULD or sets it to MAY, which the rule then only advises; the rules that tighten it keep their levels. It is written only with a person's consent and its `reason`, may carry an `until` date after which it lowers nothing, and goes with the change that ends it.
 - **Rejected.** Rules no override may lower; blanket waivers; an `off` that removes a rule, which the gate and the review then never show, where a rule at MAY is still handed and read as advice.
@@ -149,7 +149,7 @@
 
 ## ADR-0016 — A language block is a syntax, and a manifest belongs to its ecosystem
 
-**Date:** 2026-11-07 · **Status:** Accepted
+**Date:** 2026-11-07 · **Status:** Superseded on 2026-12-01 by markers, by which the chapter of a format marks its files ([the book format](docs/reference/book.md#markersyaml))
 
 - **Decision.** A language block governs only its files' extensions; formats such as CSS, HTML, JSON, TOML, YAML, Markdown, shell and Dockerfile are languages, and Compose is an implementation. A manifest belongs to the ecosystem that reads it, `package.json` to the JavaScript runtime block `js-runtime` and `[project]` to Python. A tool's passport names the languages it covers.
 - **Rejected.** CSS or markup rules in a domain or a platform, which give them a language they may not have; manifests in a language's `governs`; `package.json`'s rules in one runtime's block; coverage through `requires`, which counts every language as a programming language; a block that requires the language its tool's settings file is written in, and a check that asked it to, since the tool works without that language's block, the format is not the tool's subject, and a project that lists the tool may not want that block, while one that lists it has the settings file covered by the language's own patterns.
@@ -168,7 +168,7 @@
 
 ## ADR-0018 — A pack is a folder of blocks, and a project's own blocks are one
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by books, a project's own among them ([Write a book](docs/guides/write-a-book.md))
 
 - **Decision.** A pack is a folder shaped like the Constitution, `blocks/` and optionally `presets/` and `templates/`, with no manifest and nothing generated; a project lists its packs by path. The hook reads every block, the Constitution's and each pack's, from its Markdown at session start; a project's own blocks are a pack. A pack tightens as any block does, and `constitution run check` checks it with the Constitution's own check of the blocks: in a pack a finding on a MUST rule fails and one on a SHOULD rule advises, while the Constitution's release fails on every finding.
 - **Rejected.** Digests or an index generated per release or per project, a build step that buys no speed; local blocks beside packs, two mechanisms for one thing; a manifest with a version range per pack; a pack that replaces or loosens a rule; a check of the blocks for the Constitution alone, which leaves a pack's rules unchecked.
@@ -176,7 +176,7 @@
 
 ## ADR-0019 — Presets are entries keyed by the rules they hold, and they run with their tool alone
 
-**Date:** 2026-11-09 · **Status:** Accepted
+**Date:** 2026-11-09 · **Status:** Superseded on 2026-12-01 by [presets](docs/reference/presets.md) in the reader's chapter, keyed by rule, written by `presets write` with no lock
 
 - **Decision.** A tool's settings live in preset files of the release and of each pack, named by the tool that reads them, the axis of the rule they hold and the blocks they need beyond that tool's reach: `presets/<reader>/@<axis>.yaml`, `presets/<reader>/@<axis>/with/<block>.yaml` and its own `with/` below. Each entry is keyed by its block, the rule it holds (`*` for a setting the tool needs and no rule asks), the language and the file it writes. `constitution presets apply` computes each unit's files and writes them into the project's own configuration, as data files the tool reads by default, keeping the project's comments and settings; a lock per unit records what it wrote, and the check reports a setting that is missing, stale or loosened. A starter file the user owns is written once and left alone. A preset never depends on the Constitution's code: shell a tool's file holds is plain commands, and logic beyond them is a script or a plugin the release ships under `presets/<reader>/plugins/`, or a program the release ships under `tools/`, built from a package of its own that imports nothing of the Constitution; the tool runs either alone.
 - **Rejected.**
@@ -186,7 +186,7 @@
 
 ## ADR-0020 — The Constitution holds what a tool holds, never how the project runs it
 
-**Date:** 2026-10-26 · **Status:** Accepted
+**Date:** 2026-10-26 · **Status:** Superseded on 2026-12-01 by [what it does not do](PROJECT.md#boundaries--what-it-does-not-do): the Constitution runs no check of a project
 
 - **Decision.** The rules hold a program's structure, code, tests and the configuration of each tool that holds a rule; they prescribe none of the project's command lines, flags or order of runs. A tool's block writes its commands into the unit's manifest as scripts named by their action, `check:<what>`, `test:<what>`, `fix:<what>`, and `constitution run <check|test|fix>` runs each unit's.
 - **Rejected.** Commands kept as rules or as a template every project copies, which bind a project to one way of running its tools and go stale with each tool's flags; a `check:` line the user writes, a second list that drifted; a `commands:` field in a block; mise tasks, which tie every unit to mise.
@@ -202,7 +202,7 @@
 
 ## ADR-0022 — Each unit keeps its own `constitution.yaml`, every key written
 
-**Date:** 2026-10-23 · **Status:** Accepted
+**Date:** 2026-10-23 · **Status:** Superseded on 2026-12-01 by [`constitution.yaml`](docs/reference/declaration.md): `books`, `chapters`, `exclude`, `hooks` and `overrides`
 
 - **Decision.** The root and each workspace member that follows the Constitution keep a `constitution.yaml` of one schema — `axes`, the blocks by rank, `packs`, `overrides` — and the root also `PROJECT.md`, the product described. Every key is written, `[]` where empty, save `name`, the unit's package name. The members are those the package managers' workspace declares. The release is pinned in `mise.toml` alone.
 - **Rejected.** The root listing every package's blocks, which leaves a package's rules behind when it moves; a version in both files, two sources of one fact; optional keys, since a missing key cannot be told from a forgotten one.
@@ -252,13 +252,16 @@
 - **Rejected.** The service first, which puts every client behind the network; a business package shared by services deployed on their own, which ties their releases together.
 - **Why.** Business written once cannot drift between languages or services.
 
-## ADR-0028 — Generated files are not committed, and the check changes nothing tracked
+## ADR-0028 — Generated files are not committed, save each unit's presets, and the check changes nothing tracked
 
-**Date:** 2026-10-25 · **Status:** Accepted
+**Date:** 2026-12-01 · **Status:** Accepted
 
-- **Decision.** A project commits no generated file by default; an application may choose a few. A generated file is built where it is read, before each script that reads it. The check never changes a tracked file: it may write untracked build output it then reads.
-- **Rejected.** Committed generated files guarded by a drift check, including this repository's digests and design themes; a check that regenerates what it checks, which can pass by changing it; an install script that builds them, which some installs skip.
-- **Why.** No copy drifts from its source when none is kept, and a check that writes can pass by changing what it checks.
+- **Decision.** A project commits no generated file by default; an application may choose a few. The one exception every unit shares is its `.droneey/constitution/presets.gen/`, which `presets write` writes and which is committed as a lockfile is: `presets check` regenerates it in memory and names each file and leaf that differs. Every other generated file is built where it is read, before each script that reads it. The check never changes a tracked file: it may write untracked build output it then reads.
+- **Rejected.**
+  - Other committed generated files guarded by a drift check, including this repository's digests and design themes.
+  - The presets ignored and built before each script, or at install: the unit's own settings files extend them, so every tool, editor and git hook of a checkout reads them, and a change to the books or the program would change those settings unseen.
+  - A check that regenerates what it checks, which can pass by changing it; an install script that builds generated files, which some installs skip.
+- **Why.** No copy drifts from its source when none is kept, and a check that writes can pass by changing what it checks. The presets are the exception because they are a lock on the tools' settings: a review sees each change to them in the diff, and an agent cannot quiet a finding by editing a generated setting, since `presets check` names the edit.
 
 ## ADR-0029 — A feature is laid out in Evans' four layers, its domain by concept
 
@@ -493,7 +496,7 @@
 
 ## ADR-0056 — A block file holds at most 1500 lines, every line counted
 
-**Date:** 2026-11-08 · **Status:** Accepted
+**Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by [`rule-file-length-bounded`](packages/book-standard/core/_authoring/rules/rule-file-length-bounded.md), on a rule's own file
 
 - **Decision.** Every passport, chapter and seam holds at most 1500 lines, its examples included, and the check names the rule that sets it; a file that outgrows it splits by subject, as core's `tests` gave its section on writing a case to a chapter `cases`. Core's passport has no budget of its own.
 - **Rejected.**
@@ -503,7 +506,7 @@
 
 ## ADR-0057 — A plugin takes the project's words from their term, as a copy each unit holds
 
-**Date:** 2026-11-09 · **Status:** Accepted
+**Date:** 2026-11-09 · **Status:** Superseded on 2026-12-01 by [presets](docs/reference/presets.md#what-an-entry-reads) that read `${parameter.<id>}` and `${marker.<concept>}`
 
 - **Decision.** A concept that carries a term id lists its words in the code spans of the sentence that defines it, and a block that builds on its owner respells the list under the same id, as it respells a folder; core's empty names and empty verbs are such lists. A plugin names a list as `${term.<id>}` and a role as `${role.<id>}`, the entry file among them, and an entry copies the plugin into the unit with `!copy`: `presets apply` writes it whole into `ast-grep.gen/`, filled as the unit's language reads the terms, and writes it again from each release; `sgconfig.yaml` names the folder, and the formatters leave it out of what they check.
 - **Rejected.**
@@ -525,7 +528,7 @@
 
 **Date:** 2026-11-08 · **Status:** Accepted
 
-- **Decision.** A module that exports a component exports only components and their types, so Fast Refresh keeps the component's state across an edit. In the react-dom and react-native pairings the ast-grep rule `component-module-exports-only-components` holds it, and Biome's `useComponentExportOnlyModules` stays off.
+- **Decision.** A module that exports a component exports only components and their types, so Fast Refresh keeps the component's state across an edit. In the react-dom and react-native pairings an ast-grep plugin of `file-holds-one-topic` holds it, and Biome's `useComponentExportOnlyModules` stays off.
 - **Rejected.** Biome's `useComponentExportOnlyModules`, which flags a type's export, a compound component's root built with `Object.assign` and a spec's own components, each of which the React rules allow or ask for.
 - **Why.** A check that refuses what other rules require is either switched off or obeyed against them; a plugin can hold exactly what the rule says.
 
@@ -533,13 +536,32 @@
 
 **Date:** 2026-11-10 · **Status:** Accepted
 
-- **Decision.** A rule that no tool of its subject holds is held by a rule of ast-grep, one file a rule and a language, its `id` the slug and the language, `<slug>@<language>`, and one grammar, Tsx, reads every TypeScript file. GritQL keeps only `statements-grouped-by-blank-lines`, which reads the blank lines between statements that ast-grep's tree drops. The import rules of Python are contracts of import-linter, its own contract types shipped as plugins, and the package `python-check` is gone. A setting that holds its rule whole in a language is marked `!whole`, and the hand-back gate gives that rule's heading alone in a file of that language.
+- **Decision.** A rule that no tool of its subject holds is held by a rule of ast-grep, one file a rule and a language, its `id` the slug and the language, `<slug>@<language>`, and one grammar, Tsx, reads every TypeScript file. The import rules of Python are contracts of import-linter, its own contract types shipped as plugins, and the package `python-check` is gone. A setting that holds its rule whole in a language is marked `!whole`, and the hand-back gate gives that rule's heading alone in a file of that language.
 - **Rejected.**
   - Biome's GritQL for every language: it reads TypeScript, CSS and JSON alone, and a plugin of it holds no option of its own.
   - A script of our own for Python's imports, `python-check`: a tool's contract holds the same rule, reports it in the tool's own run and costs no package to keep.
   - Two ast-grep grammars for TypeScript, with and without markup: every rule would be written twice, and a rule for one would miss the files of the other.
   - The whole hold read from a setting's presence: about two settings in five hold their rule only in part, so only an explicit mark says the tool holds it all.
 - **Why.** One engine for every language keeps a rule written once where a tool can hold it, and a rule the gate hands as its heading costs an agent nothing to read where a tool already fails on its breach.
+
+## ADR-0061 — The command line conforms to the model of the rules
+
+**Date:** 2026-11-30 · **Status:** Accepted
+
+- **Decision.** The command line conforms to the model of the rules, a library the repository owns: it speaks the model's types and operations directly, with no anticorruption layer.
+- **Rejected.** An anticorruption layer, the program's ports and domain holding types of their own and adapters translating them: the model is written by the same team and released in the same commit, so the layer would only add mappers that copy its types and drift from them.
+- **Why.** Evans' conformist relation fits a model the same team owns, and keeps one language for the rules across the model and the programs that use it; a translation pays off only against a model the team does not control.
+
+## ADR-0062 — A document includes another's text by a link the site renders
+
+**Date:** 2026-12-01 · **Status:** Accepted
+
+- **Decision.** A fact has one home. Where a reader needs it in place, a paragraph holds only an include link, `[Title](path#anchor "include")`: GitHub shows a plain link to the home, and the site's `remarkInclude` puts the linked file or section in its place, its headings shifted and its relative links fixed. A missing file, a missing anchor or a cycle fails the site's build, and rumdl proves every link and anchor resolves.
+- **Rejected.**
+  - Copies between markers that a script fills: the text sits twice in git, against ADR-0028.
+  - Fumadocs `<include>` or MDX imports: GitHub shows a raw path, and rumdl bars the HTML.
+  - Generated Markdown committed in place of its source: a second copy again, read on GitHub as if it were the home.
+- **Why.** One copy cannot drift, and a link reads well on GitHub and in an editor, where no plugin runs.
 
 ## Old numbers
 

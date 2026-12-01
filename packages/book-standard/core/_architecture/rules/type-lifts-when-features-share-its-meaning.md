@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: value-written-in-artefact
-about: {role: value, concept: value-object}
+about:
+  role: value
+  concept: value-object
 with: []
 tightens: null
 ---
 
-Every **value object**, an **enumeration** and an **identifier** included, and every **constant** with a business meaning lifts to the **kernel** only when two or more **features** use it with the meaning the **glossary** gives its **word** in each, and until then belongs to the **feature** that holds it.
+Every **value object**, an **enumeration** and an **identifier** included, and every **constant** with a business meaning lifts to the **kernel** only when two or more **features** use it with the meaning the **glossary** gives its **word** in each, and until then belongs to the **feature** that holds it. Every other **feature** that reads such a **type** differently keeps a narrow view of its own, into which composition translates it.
 
 ## Why
 

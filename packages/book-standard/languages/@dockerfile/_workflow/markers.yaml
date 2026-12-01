@@ -1,33 +1,29 @@
 - id: build-context-filter.is
   concept: build-context-filter
-  glob: ['**/.dockerignore']
-  pos: [src/.dockerignore]
-  neg: [src/.gitignore, src/.dockerignore.bak, src/dockerignore]
+  glob:
+  - '**/.dockerignore'
+  pos:
+  - src/.dockerignore
+  neg:
+  - src/.gitignore
+  - src/.dockerignore.bak
+  - src/dockerignore
 - id: build-stage.holds
   concept: build-stage
-  host: config-file
+  host: dockerfile
   regex: (?i:^\s*FROM\s+\S)
-  pos: ['FROM node:22.11.0-bookworm-slim AS build
+  pos:
+  - 'FROM node:22.11.0-bookworm-slim AS build
 
-      RUN npm ci
+    RUN npm ci
 
-      ', 'from scratch
+    '
+  - 'from scratch
 
-      ']
-  neg: ['# FROM is the first instruction
+    '
+  neg:
+  - '# FROM is the first instruction
 
-      RUN echo FROM
+    RUN echo FROM
 
-      ']
-- id: system-package.holds
-  concept: system-package
-  host: config-file
-  regex: (?i:\b(apt-get|apt)\s+install\b|\bapk\s+add\b|\b(dnf|microdnf|yum)\s+install\b)
-  pos: ['RUN apt-get update && apt-get install -y --no-install-recommends curl=7.88.1-10+deb12u8
-
-      ', 'RUN apk add --no-cache tini=0.19.0-r3
-
-      ']
-  neg: ['RUN npm ci --omit=dev
-
-      ']
+    '

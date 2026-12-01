@@ -10,8 +10,8 @@ import { Shelf } from '../../shelf/value-objects';
 import type { PresetBase, PresetEntry, PresetRecords } from '../value-objects';
 import {
   LeafWrite,
-  listLeaves,
-  listNodes,
+  listSettingLeaves,
+  listSettingNodes,
   PresetTag,
   readRegex,
   readSettingList,
@@ -37,7 +37,7 @@ const listEntryWrites = (entries: readonly PresetEntry[]): EntryWrites => {
   const items = new Map<string, Map<string, Set<string>>>();
 
   for (const entry of entries) {
-    for (const leaf of listLeaves(entry.files)) {
+    for (const leaf of listSettingLeaves(entry.files)) {
       const key = writeLeafKey(leaf.path);
       const list = readSettingList(leaf.value);
 
@@ -100,7 +100,7 @@ const listParameterLiterals = (
       record,
     ]),
   );
-  const out = new Map<string, Set<string>>();
+  const givenMembers = new Map<string, Set<string>>();
 
   for (const parameter of book.read.parameters.filter(
     (record) => !RecordId.checkIsQualified(record.id) && closure.has(record.place.chapter),
@@ -119,13 +119,13 @@ const listParameterLiterals = (
         const literal = readLiteral(member);
 
         if (literal !== undefined) {
-          addTo(out, literal.key, parameter.id);
+          addTo(givenMembers, literal.key, parameter.id);
         }
       }
     }
   }
 
-  return out;
+  return givenMembers;
 };
 
 const listHolders = (writes: EntryWrites, at: string, setting: YamlValue): ReadonlySet<string> => {
@@ -166,13 +166,13 @@ const listBaseFindings = (
   const reads = listEntryReads(base.files);
   const literals = listParameterLiterals(book, base.place.chapter);
 
-  const findingOf = (code: FindingCode, detail: readonly string[]): Finding =>
+  const createBaseFinding = (code: FindingCode, detail: readonly string[]): Finding =>
     createFinding(LawFamily.Presets, code, {
       detail,
       subject: base.file,
     });
 
-  const literalFindings = listLeaves(base.files).flatMap((leaf) =>
+  const literalFindings = listSettingLeaves(base.files).flatMap((leaf) =>
     (
       readSettingList(leaf.value) ?? [
         leaf.value,
@@ -187,7 +187,7 @@ const listBaseFindings = (
           ]
             .sort(compareCodePoints)
             .map((parameter) => ({
-              finding: findingOf(
+              finding: createBaseFinding(
                 question.names.has(parameter)
                   ? FindingCode.BaseLiteralIsName
                   : FindingCode.BaseLiteralIsParameter,
@@ -209,7 +209,7 @@ const listBaseFindings = (
       ]
         .sort(compareCodePoints)
         .map((parameter) =>
-          findingOf(FindingCode.BaseReadsRecord, [
+          createBaseFinding(FindingCode.BaseReadsRecord, [
             'parameter',
             parameter,
           ]),
@@ -219,26 +219,26 @@ const listBaseFindings = (
       ]
         .sort(compareCodePoints)
         .map((concept) =>
-          findingOf(FindingCode.BaseReadsRecord, [
+          createBaseFinding(FindingCode.BaseReadsRecord, [
             'marker',
             concept,
           ]),
         ),
-      ...listNodes(base.files)
+      ...listSettingNodes(base.files)
         .filter((node) => readRegex(node) !== undefined)
         .map((node) =>
-          findingOf(FindingCode.BaseReadsRecord, [
+          createBaseFinding(FindingCode.BaseReadsRecord, [
             PresetTag.Regex,
             writeCanonical(node),
           ]),
         ),
-      ...listLeaves(base.files).flatMap((leaf) =>
+      ...listSettingLeaves(base.files).flatMap((leaf) =>
         [
           ...listHolders(question.writes, writeLeafKey(leaf.path), leaf.value),
         ]
           .sort(compareCodePoints)
           .map((rule) =>
-            findingOf(FindingCode.BaseLeafHeldByRule, [
+            createBaseFinding(FindingCode.BaseLeafHeldByRule, [
               writeLeafName(leaf.path),
               rule,
             ]),
@@ -247,7 +247,7 @@ const listBaseFindings = (
       ...literalFindings.filter((each) => !each.isNote).map((each) => each.finding),
       ...(base.hasWhole
         ? [
-            findingOf(FindingCode.BaseHoldsWhole, [
+            createBaseFinding(FindingCode.BaseHoldsWhole, [
               base.tool,
             ]),
           ]
@@ -312,7 +312,7 @@ const listBaseClashFindings = (
   for (const base of bases) {
     const conditions = PresetBook.getBaseConditionChapters(book, base);
 
-    for (const leaf of listLeaves(base.files).filter(
+    for (const leaf of listSettingLeaves(base.files).filter(
       (each) => readSettingList(each.value) === undefined,
     )) {
       const key = writeLeafKey(leaf.path);
@@ -347,7 +347,7 @@ const listBasesFindings = (
 } => {
   const bases = presets.bases.filter((base) => base.place.slice === undefined);
   const writes = listEntryWrites(presets.entries);
-  const each = bases.map((base) =>
+  const baseChecks = bases.map((base) =>
     listBaseFindings(book, base, {
       names: presets.names,
       writes,
@@ -356,11 +356,12 @@ const listBasesFindings = (
 
   return {
     findings: [
-      ...each.flatMap((one) => one.findings),
+      ...baseChecks.flatMap((one) => one.findings),
       ...listBaseClashFindings(book, bases),
     ],
-    notes: each.flatMap((one) => one.notes),
+    notes: baseChecks.flatMap((one) => one.notes),
   };
 };
 
+export type { BaseLeafWrite };
 export { listBasesFindings, listBaseWriteClashes };

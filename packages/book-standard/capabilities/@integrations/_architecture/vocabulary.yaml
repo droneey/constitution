@@ -62,13 +62,5 @@ concepts:
   part-of: []
   with: []
   definition: A remote system's **unauthenticated failure** is a failure in which it refuses a call whose caller it knows by no valid credential, as for an expired session.
-fact-types:
-- id: notice-gives-outcome-of-call
-  roles:
-  - id: notice
-    concept: outcome-notice
-  - id: call
-    concept: saga-call
-  reading: <notice> gives the outcome of <call>
-  with: []
+fact-types: []
 parameters: []

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import { conceptOf, mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildConcept, buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  chapterOf,
-  parameterOf,
+  buildChapter,
+  buildParameter,
+  buildSet,
+  buildVocabulary,
   readStdWith,
-  setOf,
   stdFiles,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import { FindingCode } from '../../../finding/value-objects';
@@ -26,24 +26,24 @@ describe('listWrongTypeFindings', () => {
   it('should find a default and settings of another type than their parameter, a list among them', () => {
     // Arrange
     const read = readStdWith({
-      'core/vocabulary.yaml': vocabularyOf({
+      'core/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'artefact',
             definition: 'An **artefact** is what lies in the repository.',
           }),
-          conceptOf({
+          buildConcept({
             id: 'code',
             kindOf: 'artefact',
             definition: '**Code** is an artefact written for a machine.',
           }),
         ],
         'fact-types': [
-          mapOf({
+          buildMap({
             id: 'code-does-thing',
             reading: '<code> does a thing',
             roles: [
-              mapOf({
+              buildMap({
                 concept: 'code',
                 id: 'code',
               }),
@@ -52,19 +52,19 @@ describe('listWrongTypeFindings', () => {
           }),
         ],
         parameters: [
-          parameterOf({
+          buildParameter({
             fallback: 'two spaces',
             id: 'max-lines',
             tighten: 'lower',
             type: 'number',
           }),
-          parameterOf({
+          buildParameter({
             fallback: 'Error',
             id: 'suffix-word',
             tighten: undefined,
             type: 'text',
           }),
-          parameterOf({
+          buildParameter({
             fallback: [
               'malloc',
             ],
@@ -74,11 +74,11 @@ describe('listWrongTypeFindings', () => {
           }),
         ],
       }),
-      'languages/@python/chapter.yaml': chapterOf({
-        allocators: setOf(4),
-        'ghost-word': setOf(true),
-        'max-lines': setOf(true),
-        'suffix-word': setOf([
+      'languages/@python/chapter.yaml': buildChapter({
+        allocators: buildSet(4),
+        'ghost-word': buildSet(true),
+        'max-lines': buildSet(true),
+        'suffix-word': buildSet([
           'Exc',
         ]),
       }),
@@ -120,24 +120,24 @@ describe('listNoPlaceFindings', () => {
   it("should find a setting that holds in a core concept or in one no marker of the chapter's places, an unknown concept skipped", () => {
     // Arrange
     const read = readStdWith({
-      'languages/@python/chapter.yaml': chapterOf({
-        'max-lines': setOf(50, [
+      'languages/@python/chapter.yaml': buildChapter({
+        'max-lines': buildSet(50, [
           'code',
           'ghost',
         ]),
-        'suffix-word': setOf('Exc', [
+        'suffix-word': buildSet('Exc', [
           'module',
           'script',
         ]),
       }),
-      'languages/@python/vocabulary.yaml': vocabularyOf({
+      'languages/@python/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'module',
             kindOf: 'code',
             definition: 'A **module** is **code** in Python.',
           }),
-          conceptOf({
+          buildConcept({
             id: 'script',
             kindOf: 'code',
             definition: 'A **script** is **code** run alone.',

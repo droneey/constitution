@@ -1,11 +1,4 @@
 concepts:
-- id: abbreviation
-  preferred: abbreviation
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: An **abbreviation** is a word that shortens another word by leaving letters out.
 - id: accepted-vulnerability
   preferred: accepted vulnerability
   admitted: []
@@ -22,18 +15,12 @@ concepts:
   with: []
   definition: An **access identifier** is an identifier that grants or refuses access, such as a user name, an email address
     or a domain name.
-- id: act
-  preferred: act
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: An **act** is a function that changes something, named by a verb and its object.
 - id: act-step
   preferred: act step
   admitted: []
   kind-of: test-code
-  part-of: [case]
+  part-of:
+  - case
   with: []
   definition: An **act step** is test code of a case that does the one thing the case checks.
 - id: ambient-value
@@ -55,14 +42,16 @@ concepts:
   preferred: arrange step
   admitted: []
   kind-of: test-code
-  part-of: [case]
+  part-of:
+  - case
   with: []
   definition: An **arrange step** is test code of a case that sets up what the case needs before it acts.
 - id: assert-step
   preferred: assert step
   admitted: []
   kind-of: test-code
-  part-of: [case]
+  part-of:
+  - case
   with: []
   definition: An **assert step** is test code of a case that checks what its act step did.
 - id: assertion
@@ -79,13 +68,6 @@ concepts:
   part-of: []
   with: []
   definition: The **behaviour word** is the word that opens the behaviour in a case's name.
-- id: blank-line-place
-  preferred: blank-line place
-  admitted: []
-  kind-of: code
-  part-of: [body]
-  with: []
-  definition: A **blank-line place** is code where a blank line belongs.
 - id: boolean
   preferred: boolean
   admitted: []
@@ -126,23 +108,17 @@ concepts:
   preferred: build-code folder
   admitted: []
   kind-of: folder
-  part-of: [package]
+  part-of:
+  - package
   with: []
   definition: A package's **build-code folder** is the folder of the code that builds or maintains the package and ships in
     none of its artefacts.
-- id: built-program
-  preferred: built program
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: The **built program** is the **program** run from its shipped artefacts and reached the way its users reach
-    it, for a library its built package called through its published entries as a consumer calls it.
 - id: business-term
   preferred: term of the business
   admitted: []
   kind-of: word
-  part-of: [ubiquitous-language]
+  part-of:
+  - ubiquitous-language
   with: []
   definition: A **term of the business** is a word of the ubiquitous language, the business's own word for one of its concepts.
 - id: calendar-date
@@ -154,7 +130,8 @@ concepts:
   definition: A **calendar date** is a time that names a day of the calendar, with no time of day and no offset.
 - id: call-across-a-process-boundary
   preferred: call across a process boundary
-  admitted: [outside call]
+  admitted:
+  - outside call
   kind-of: call
   part-of: []
   with: []
@@ -251,13 +228,6 @@ concepts:
   part-of: []
   with: []
   definition: A **copy of a fact** is a fact kept a second time and derived from its source, such as a cache or a stored total.
-- id: counterexample
-  preferred: counterexample
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **counterexample** is a value that a property case's generator found to break the property.
 - id: critical-scenario
   preferred: critical scenario
   admitted: []
@@ -312,21 +282,6 @@ concepts:
   part-of: []
   with: []
   definition: A **decorative image** is non-text content, an image, that tells nothing and is shown only for its look.
-- id: deprecation-mark
-  preferred: deprecation mark
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **deprecation mark** is a mark on code or on a release that tells its callers to leave it.
-- id: design-problem
-  preferred: problem that calls for a pattern
-  admitted: []
-  kind-of: design-question
-  part-of: []
-  with: []
-  definition: A **problem that calls for a pattern** is a question of design that a known pattern answers, such as many variants
-    of one behaviour or an object built in many steps.
 - id: documentation
   preferred: documentation
   admitted: []
@@ -350,7 +305,8 @@ concepts:
   definition: An **empty verb** is a word that names no particular action.
 - id: encoding
   preferred: encoding
-  admitted: [character encoding]
+  admitted:
+  - character encoding
   kind-of: format
   part-of: []
   with: []
@@ -400,16 +356,10 @@ concepts:
   part-of: []
   with: []
   definition: An **exit** is an effect that ends the program's process, with an exit code.
-- id: expected-value
-  preferred: expected value
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **expected value** is a value that a case's assertion compares the outcome against.
 - id: extension
   preferred: extension
-  admitted: [file extension]
+  admitted:
+  - file extension
   kind-of: mark
   part-of: []
   with: []
@@ -428,11 +378,20 @@ concepts:
   part-of: []
   with: []
   definition: A **fixed delay** is code that waits a set time rather than for a condition.
+- id: fixture
+  preferred: fixture
+  admitted: []
+  kind-of: test-code
+  part-of: []
+  with: []
+  definition: A **fixture** is test code that builds the data and the objects cases start from, marked `.fixtures`.
 - id: flaky-case
   preferred: flaky case
-  admitted: [flaky test]
+  admitted:
+  - flaky test
   kind-of: case
-  part-of: [spec]
+  part-of:
+  - spec
   with: []
   definition: A **flaky case** is a case that passes and fails on the same code.
 - id: formatter
@@ -444,7 +403,8 @@ concepts:
   definition: A **formatter** is a tool that rewrites code into one layout.
 - id: function-name
   preferred: function name
-  admitted: [function's name]
+  admitted:
+  - function's name
   kind-of: name
   part-of: []
   with: []
@@ -549,7 +509,8 @@ concepts:
   definition: A **key agreement** is cryptography by which two parties derive a shared secret key.
 - id: kind-mark
   preferred: mark of a kind
-  admitted: [kind mark]
+  admitted:
+  - kind mark
   kind-of: mark
   part-of: []
   with: []
@@ -573,7 +534,8 @@ concepts:
     entry files and the assembly while they decide nothing.
 - id: look-alike-copy
   preferred: look-alike copy
-  admitted: [look-alike copy of code]
+  admitted:
+  - look-alike copy of code
   kind-of: code
   part-of: []
   with: []
@@ -593,21 +555,14 @@ concepts:
   with: []
   definition: '**Machine text** is a string written for another program, or for a later run of the program that wrote it,
     such as an API''s answer, a message, a file''s content or a stored record.'
-- id: mapping-key
-  preferred: key of a mapping
+- id: message-file
+  preferred: messages file
   admitted: []
-  kind-of: value
-  part-of: [mapping]
-  with: []
-  definition: A **key of a mapping** is a value under which a mapping holds another.
-- id: member-name
-  preferred: member name
-  admitted: []
-  kind-of: name
+  kind-of: file
   part-of: []
   with: []
-  definition: A **member name** is a name that a member of a type or of an object bears, such as a field's, a method's or
-    a module's export.
+  definition: A **messages file** is a file that the program's copy, and the templates that fill it, are written into in their
+    source language; a locale's catalogue file, and a catalogue extracted from the code, are none.
 - id: mutant
   preferred: mutant
   admitted: []
@@ -672,13 +627,6 @@ concepts:
   part-of: []
   with: []
   definition: '**Outside-sized work** is work over input whose size an outsider chooses.'
-- id: override-mark
-  preferred: override mark
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: An **override mark** is a mark on a method that says it overrides one of its base.
 - id: parameter-object
   preferred: parameter object
   admitted: []
@@ -712,18 +660,13 @@ concepts:
     by its name.
 - id: process-argument
   preferred: command-line argument
-  admitted: [process argument]
+  admitted:
+  - process argument
   kind-of: value
-  part-of: [process]
+  part-of:
+  - process
   with: []
   definition: A **command-line argument** is a value that a process receives on its command line from whoever starts it.
-- id: production-code
-  preferred: production code
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: '**Production code** is code that is no test code.'
 - id: property-case
   preferred: property case
   admitted: []
@@ -897,13 +840,6 @@ concepts:
   with: []
   definition: A **structure** is code that adds a level of abstraction, such as an abstraction, a pattern, a shared module
     or a level of indirection.
-- id: submitting
-  preferred: submitting
-  admitted: []
-  kind-of: capability
-  part-of: []
-  with: []
-  definition: '**Submitting** is a capability of an agent to make a submission.'
 - id: table-of-cases
   preferred: table of cases
   admitted: []
@@ -935,13 +871,6 @@ concepts:
   part-of: []
   with: []
   definition: A **timeout** is a duration after which a call stops waiting for its answer.
-- id: title-heading
-  preferred: top-level heading
-  admitted: [title heading]
-  kind-of: heading
-  part-of: []
-  with: []
-  definition: A **top-level heading** is a heading at the top level of a document, its title.
 - id: tool-directive
   preferred: tool's directive
   admitted: []
@@ -965,13 +894,6 @@ concepts:
   part-of: []
   with: []
   definition: A **transition function** is a function that moves a value from one stage to another.
-- id: type-member
-  preferred: member of a type
-  admitted: []
-  kind-of: declaration
-  part-of: [type]
-  with: []
-  definition: A **member of a type** is a declaration that belongs to a type or an object, such as a field or a method.
 - id: type-name
   preferred: type name
   admitted: []
@@ -1062,15 +984,6 @@ concepts:
   part-of: []
   with: []
   definition: The **test runner** is the tool that finds the specs and runs them.
-- id: section
-  preferred: section
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **section** is the text that one heading, or a pair of comments around it, sets apart in a longer text, such
-    as a chapter's `Vocabulary` or `General`, a document's part for one subject, a docstring's `Raises:` or the part of a
-    file a tool generates.
 - id: case-name
   preferred: case name
   admitted: []
@@ -1078,265 +991,567 @@ concepts:
   part-of: []
   with: []
   definition: A **case name** is a name that a **case** bears, the text its spec gives it.
-fact-types:
-- id: assertion-compares-by
-  roles:
-  - {id: assertion, concept: assertion}
-  - {id: comparison, concept: quality}
-  reading: <assertion> compares by <comparison>
+- id: checked-constructor
+  preferred: checked constructor
+  admitted: []
+  kind-of: function
+  part-of: []
   with: []
+  definition: A **checked constructor** is a function that takes a value's own representation and fails only on its invariant,
+    spelled `<Type>.<create>` until a language's chapter names its form.
+- id: dash
+  preferred: dash
+  admitted: []
+  kind-of: punctuation-mark
+  part-of: []
+  with: []
+  definition: A **dash** is a punctuation mark, `—`, that sets one part of a sentence off from the rest.
+- id: from-outside
+  preferred: value from outside
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **value from outside** is a value that a party outside the program controls, or that the program itself wrote
+    in an earlier run or version, such as text, a response, a file, a message, a stored record or another program's output.
+- id: literal
+  preferred: literal
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: A **literal** is code that writes a value out as it is, such as a number, a string or a list.
+- id: locale
+  preferred: locale
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **locale** is an artefact, a natural language with its region, whose words, punctuation and forms of address
+    copy takes.
+- id: outside-format
+  preferred: outside format
+  admitted: []
+  kind-of: format
+  part-of: []
+  with: []
+  definition: An **outside format** is a format that a party outside the program defines and fixes, such as an API's, a protocol's
+    or that of a file another program reads.
+- id: outside-input
+  preferred: outside input
+  admitted: []
+  kind-of: from-outside
+  part-of: []
+  with: []
+  definition: '**Outside input** is a value from outside, as the data chapter defines it, that a party other than the program
+    controls, such as a request''s body, an uploaded file, a message, or another program''s output, a language model''s or
+    a scraped page''s.'
+- id: punctuation-mark
+  preferred: punctuation mark
+  admitted: []
+  kind-of: mark
+  part-of: []
+  with: []
+  definition: A **punctuation mark** is a mark that text sets between its words, such as a quotation mark, an apostrophe,
+    a dash or an ellipsis.
+- id: claim
+  preferred: claim
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: A **claim** is text that states something about the code or the work as true, such as what a function does or
+    that a test passes.
+- id: interpreter
+  preferred: interpreter
+  admitted: []
+  kind-of: program
+  part-of: []
+  with: []
+  definition: An **interpreter** is a program that runs a language it is handed as text, such as a database's query language,
+    a shell or a template engine.
+- id: lint-rule
+  preferred: lint rule
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: A **lint rule** is an artefact, one check of the files it reads, code or not, that a linter or another tool
+    applies by its name.
+- id: abbreviation
+  preferred: abbreviation
+  admitted: []
+  kind-of: word
+  part-of: []
+  with: []
+  definition: An **abbreviation** is a word that shortens another word by leaving letters out.
+- id: act
+  preferred: act
+  admitted: []
+  kind-of: function
+  part-of: []
+  with: []
+  definition: An **act** is a function that changes something, named by a verb and its object.
+- id: member-name
+  preferred: member name
+  admitted: []
+  kind-of: name
+  part-of: []
+  with: []
+  definition: A **member name** is a name that a member of a type or of an object bears, such as a field's, a method's or
+    a module's export.
+- id: mapping-key
+  preferred: key of a mapping
+  admitted: []
+  kind-of: value
+  part-of:
+  - mapping
+  with: []
+  definition: A **key of a mapping** is a value under which a mapping holds another.
+fact-types:
 - id: attempt-waits-for-duration
   roles:
-  - {id: attempt, concept: attempt}
-  - {id: wait, concept: duration}
+  - id: attempt
+    concept: attempt
+  - id: wait
+    concept: duration
   reading: <attempt> waits for <wait>
   with: []
 - id: branch-covers-member
   roles:
-  - {id: branch, concept: branch}
-  - {id: member, concept: set-member}
+  - id: branch
+    concept: branch
+  - id: member
+    concept: set-member
   reading: <branch> covers <member>
-  with: []
-- id: case-catches-defect
-  roles:
-  - {id: case, concept: case}
-  - {id: defect, concept: defect}
-  reading: <case> catches <defect>
   with: []
 - id: case-exercises-value
   roles:
-  - {id: case, concept: case}
-  - {id: value, concept: value}
+  - id: case
+    concept: case
+  - id: value
+    concept: value
   reading: <case> exercises <value>
   with: []
 - id: case-makes-assertion
   roles:
-  - {id: assertion, concept: assertion}
-  - {id: case, concept: case}
+  - id: assertion
+    concept: assertion
+  - id: case
+    concept: case
   reading: <case> makes <assertion>
   with: []
 - id: case-produces-failure
   roles:
-  - {id: case, concept: case}
-  - {id: failure, concept: failure}
+  - id: case
+    concept: case
+  - id: failure
+    concept: failure
   reading: <case> produces <failure>
   with: []
 - id: code-compares-value
   roles:
-  - {id: comparer, concept: code}
-  - {id: value, concept: value}
+  - id: comparer
+    concept: code
+  - id: value
+    concept: value
   reading: <comparer> compares <value>
   with: []
 - id: code-holds-resource
   roles:
-  - {id: holder, concept: code}
-  - {id: resource, concept: resource}
+  - id: holder
+    concept: code
+  - id: resource
+    concept: resource
   reading: <holder> holds <resource>
-  with: []
-- id: comment-explains-code
-  roles:
-  - {id: comment, concept: comment}
-  - {id: code, concept: code}
-  reading: <comment> explains <code>
   with: []
 - id: cryptography-uses-algorithm
   roles:
-  - {id: cryptography, concept: cryptography}
-  - {id: algorithm, concept: cryptographic-algorithm}
+  - id: cryptography
+    concept: cryptography
+  - id: algorithm
+    concept: cryptographic-algorithm
   reading: <cryptography> uses <algorithm>
-  with: []
-- id: formatter-formats-language
-  roles:
-  - {id: formatter, concept: formatter}
-  - {id: language, concept: language}
-  reading: <formatter> formats <language>
   with: []
 - id: formatter-uses-setting
   roles:
-  - {id: formatter, concept: formatter}
-  - {id: setting, concept: setting}
+  - id: formatter
+    concept: formatter
+  - id: setting
+    concept: setting
   reading: <formatter> uses <setting>
   with: []
 - id: function-takes-positional-parameter
   roles:
-  - {id: function, concept: function}
-  - {id: parameter, concept: positional-parameter}
-  - {id: value, concept: value}
+  - id: function
+    concept: function
+  - id: parameter
+    concept: positional-parameter
+  - id: value
+    concept: value
   reading: <function> takes <value> as <parameter> by position
-  with: []
-- id: heading-lies-in-document
-  roles:
-  - {id: heading, concept: heading}
-  - {id: document, concept: document}
-  reading: <heading> lies in <document>
   with: []
 - id: name-conveys-meaning
   roles:
-  - {id: name, concept: name}
-  - {id: meaning, concept: meaning}
+  - id: name
+    concept: name
+  - id: meaning
+    concept: meaning
   reading: <name> conveys <meaning>
   with: []
 - id: name-ends-with-word
   roles:
-  - {id: name, concept: name}
-  - {id: word, concept: word}
+  - id: name
+    concept: name
+  - id: word
+    concept: word
   reading: <name> ends with <word>
   with: []
 - id: name-is-word
   roles:
-  - {id: name, concept: name}
-  - {id: word, concept: word}
+  - id: name
+    concept: name
+  - id: word
+    concept: word
   reading: <name> is no more than <word>
   with: []
 - id: name-opens-with-word
   roles:
-  - {id: name, concept: name}
-  - {id: word, concept: word}
+  - id: name
+    concept: name
+  - id: word
+    concept: word
   reading: <name> opens with <word>
   with: []
 - id: name-written-in-case
   roles:
-  - {id: name, concept: name}
-  - {id: case, concept: name-case}
+  - id: name
+    concept: name
+  - id: case
+    concept: name-case
   reading: <name> is written in <case>
   with: []
 - id: occurrence-has-measure
   roles:
-  - {id: occurrence, concept: occurrence}
-  - {id: measure, concept: quality}
+  - id: occurrence
+    concept: occurrence
+  - id: measure
+    concept: quality
   reading: <occurrence> measures within a bound in <measure>
   with: []
 - id: operation-is-idempotent
   roles:
-  - {id: operation, concept: operation}
+  - id: operation
+    concept: operation
   reading: <operation> is idempotent
   with: []
 - id: parse-reads-shape
   roles:
-  - {id: parse, concept: parse}
-  - {id: shape, concept: shape}
+  - id: parse
+    concept: parse
+  - id: shape
+    concept: shape
   reading: <parse> reads <shape>
   with: []
 - id: rounding-applies-to-value
   roles:
-  - {id: rounding, concept: rounding}
-  - {id: value, concept: value}
+  - id: rounding
+    concept: rounding
+  - id: value
+    concept: value
   reading: <rounding> applies to <value>
   with: []
 - id: run-makes-resource
   roles:
-  - {id: run, concept: run}
-  - {id: resource, concept: resource}
+  - id: run
+    concept: run
+  - id: resource
+    concept: resource
   reading: <run> makes <resource>
   with: []
 - id: set-has-member
   roles:
-  - {id: set, concept: set}
-  - {id: member, concept: set-member}
+  - id: set
+    concept: set
+  - id: member
+    concept: set-member
   reading: <set> has <member>
   with: []
 - id: test-code-proves-artefact
   roles:
-  - {id: test-code, concept: test-code}
-  - {id: proved, concept: information}
+  - id: test-code
+    concept: test-code
+  - id: proved
+    concept: information
   reading: <test-code> proves <proved>
   with: []
 - id: text-has-encoding
   roles:
-  - {id: text, concept: text}
-  - {id: encoding, concept: encoding}
+  - id: text
+    concept: text
+  - id: encoding
+    concept: encoding
   reading: <text> has <encoding>
   with: []
 - id: value-compared-by-value
   roles:
-  - {id: value, concept: value}
-  - {id: key, concept: value}
+  - id: value
+    concept: value
+  - id: key
+    concept: value
   reading: <value> is compared by <key>
   with: []
 - id: value-has-measure
   roles:
-  - {id: value, concept: value}
-  - {id: measure, concept: quality}
+  - id: value
+    concept: value
+  - id: measure
+    concept: quality
   reading: <value> measures within a bound in <measure>
   with: []
 - id: value-interpreted-under-ambient-value
   roles:
-  - {id: value, concept: value}
-  - {id: ambient, concept: ambient-value}
+  - id: value
+    concept: value
+  - id: ambient
+    concept: ambient-value
   reading: <value> is read under <ambient>
   with: []
 - id: value-written-in-format
   roles:
-  - {id: value, concept: value}
-  - {id: format, concept: format}
+  - id: value
+    concept: value
+  - id: format
+    concept: format
   reading: <value> is written in <format>
   with: []
 - id: word-names-concept
   roles:
-  - {id: word, concept: word}
-  - {id: concept, concept: concept}
+  - id: word
+    concept: word
+  - id: concept
+    concept: concept
   reading: <word> names <concept>
   with: []
 - id: failure-carried-by-value
   roles:
-  - {id: failure, concept: failure}
-  - {id: carrier, concept: value}
+  - id: failure
+    concept: failure
+  - id: carrier
+    concept: value
   reading: <failure> is carried by <carrier>
   with: []
 - id: text-written-in-case
   roles:
-  - {id: text, concept: text}
-  - {id: case, concept: name-case}
+  - id: text
+    concept: text
+  - id: case
+    concept: name-case
   reading: <text> is written in <case>
   with: []
+- id: code-makes-call
+  roles:
+  - id: code
+    concept: code
+  - id: call
+    concept: call
+  reading: <code> makes <call>
+  with: []
+- id: occurrence-causes-occurrence
+  roles:
+  - id: cause
+    concept: occurrence
+  - id: consequence
+    concept: occurrence
+  reading: <cause> brings about <consequence>
+  with: []
+- id: parse-parses-value
+  roles:
+  - id: parse
+    concept: parse
+  - id: from
+    concept: value
+  - id: to
+    concept: value
+  reading: <parse> parses <from> into <to>
+  with: []
+- id: setting-lies-in-file
+  roles:
+  - id: setting
+    concept: setting
+  - id: file
+    concept: file
+  reading: <setting> lies in <file>
+  with: []
+- id: value-derived-from-value
+  roles:
+  - id: derived
+    concept: value
+  - id: origin
+    concept: value
+  reading: <derived> is derived from <origin>
+  with: []
+- id: process-receives-value
+  roles:
+  - id: process
+    concept: process
+  - id: value
+    concept: value
+  reading: <process> receives <value>
+  with: []
+- id: suppression-silences-finding
+  roles:
+  - id: suppression
+    concept: suppression
+  - id: finding
+    concept: finding
+  reading: <suppression> silences <finding>
+  with: []
 parameters:
-- id: blank-line-places
-  type: list
-  default: ['around a compound statement, such as a condition, a loop, a switch or a try', around a statement that deletes
-      a key or a binding, 'around a function, declared or held by a variable', 'before a statement that ends a path, such
-      as a return, a raise, a break or a continue, and after one that code follows', 'before a declaration, or a first binding
-      in a language that declares none, that follows another kind of statement', 'after the group a declaration opens, which
-      holds the calls and assignments on what it declares that directly follow it']
-  tighten: superset
 - id: boolean-prefixes
   type: list
-  default: [is, has, can, should, did]
+  default:
+  - is
+  - has
+  - can
+  - should
+  - did
   tighten: subset
-- {id: copies-before-joining, type: number, default: 3, tighten: higher}
-- {id: error-suffix, type: text, default: Error, tighten: null}
-- {id: factory-word, type: text, default: create, tighten: null}
+- id: copies-before-joining
+  type: number
+  default: 3
+  tighten: higher
+- id: error-suffix
+  type: text
+  default: Error
+  tighten: null
+- id: factory-word
+  type: text
+  default: create
+  tighten: null
+- id: fixture
+  type: text
+  default: fixtures
+  tighten: null
 - id: hollow-prefixes
   type: list
-  default: [validate, try, safe, make]
+  default:
+  - validate
+  - try
+  - safe
+  - make
   tighten: superset
-- {id: indent-width, type: text, default: 2 spaces, tighten: null}
-- {id: max-cognitive-complexity, type: number, default: 15, tighten: lower}
-- {id: max-function-lines, type: number, default: 100, tighten: lower}
-- {id: max-line-width, type: number, default: 100, tighten: lower}
-- {id: max-memory-growth, type: text, default: n, tighten: null}
-- {id: max-positional-parameters, type: number, default: 3, tighten: lower}
-- {id: max-time-growth, type: text, default: n log n, tighten: null}
-- {id: parts-word, type: text, default: of, tighten: null}
-- {id: reason-marker, type: text, default: 'Why:', tighten: null}
-- {id: end-to-end-spec, type: text, default: e2e, tighten: null}
-- {id: end-to-end-spec-folder, type: text, default: e2e, tighten: null}
-- {id: golden-file, type: text, default: golden, tighten: null}
-- {id: integration-spec, type: text, default: integration, tighten: null}
-- {id: behaviour-word, type: text, default: should, tighten: null}
-- {id: condition-word, type: text, default: when, tighten: null}
+- id: indent-width
+  type: number
+  default: 2
+  tighten: null
+- id: max-cognitive-complexity
+  type: number
+  default: 15
+  tighten: lower
+- id: max-function-lines
+  type: number
+  default: 100
+  tighten: lower
+- id: max-line-width
+  type: number
+  default: 100
+  tighten: lower
+- id: max-memory-growth
+  type: text
+  default: n
+  tighten: null
+- id: max-positional-parameters
+  type: number
+  default: 3
+  tighten: lower
+- id: max-time-growth
+  type: text
+  default: n log n
+  tighten: null
+- id: parts-word
+  type: text
+  default: of
+  tighten: null
+- id: reason-marker
+  type: text
+  default: 'Why:'
+  tighten: null
+- id: end-to-end-spec
+  type: text
+  default: e2e
+  tighten: null
+- id: end-to-end-spec-folder
+  type: text
+  default: e2e
+  tighten: null
+- id: golden-file
+  type: text
+  default: golden
+  tighten: null
+- id: integration-spec
+  type: text
+  default: integration
+  tighten: null
+- id: behaviour-word
+  type: text
+  default: should
+  tighten: null
+- id: condition-word
+  type: text
+  default: when
+  tighten: null
 - id: empty-names
   type: list
-  default: [data, result, temp, info, item, value, obj, arr, stuff, thing]
+  default:
+  - data
+  - result
+  - temp
+  - info
+  - item
+  - value
+  - obj
+  - arr
+  - stuff
+  - thing
   tighten: superset
 - id: empty-verbs
   type: list
-  default: [handle, process, manage, do, run, execute, get, set, update]
+  default:
+  - handle
+  - process
+  - manage
+  - do
+  - run
+  - execute
+  - get
+  - set
+  - update
   tighten: superset
 - id: step-comments
   type: list
-  default: [Arrange, Act, Assert]
+  default:
+  - Arrange
+  - Act
+  - Assert
   tighten: null
-- {id: name-case, type: text, default: kebab-case, tighten: null}
-- {id: build-code-folder, type: text, default: scripts, tighten: null}
-- {id: colocated-spec-folder, type: text, default: __tests__, tighten: null}
-- {id: separate-spec-folder, type: text, default: tests, tighten: null}
+- id: name-case
+  type: text
+  default: kebab-case
+  tighten: null
+- id: build-code-folder
+  type: text
+  default: scripts
+  tighten: null
+- id: colocated-spec-folder
+  type: text
+  default: __tests__
+  tighten: null
+- id: separate-spec-folder
+  type: text
+  default: tests
+  tighten: null
+- id: message-file-name
+  type: text
+  default: messages
+  tighten: null

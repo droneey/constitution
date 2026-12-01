@@ -1,5 +1,9 @@
 - id: config-file.tombi.tombi-toml
   concept: config-file
-  glob: ['**/tombi.toml']
-  pos: [a/tombi.toml]
-  neg: [a/tombi.toml.bak, a/taplo.toml]
+  glob:
+  - '**/tombi.toml'
+  pos:
+  - a/tombi.toml
+  neg:
+  - a/tombi.toml.bak
+  - a/taplo.toml

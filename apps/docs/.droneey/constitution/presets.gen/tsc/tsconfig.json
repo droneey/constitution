@@ -1,0 +1,50 @@
+{
+  "compilerOptions": {
+    "types": [
+      "bun",
+      "vite/client"
+    ],
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitReturns": true,
+    "verbatimModuleSyntax": true,
+    "strictNullChecks": true,
+    "noUncheckedIndexedAccess": true,
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "allowUnreachableCode": true,
+    "allowUnusedLabels": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "jsx": "react-jsx",
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "noEmit": false,
+    "allowJs": true,
+    "checkJs": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noUncheckedSideEffectImports": true,
+    "skipLibCheck": true,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "outDir": "${configDir}/tsc-cache.gen"
+  },
+  "include": [
+    "${configDir}/src/**/*.ts",
+    "${configDir}/src/**/*.tsx",
+    "${configDir}/scripts/**/*.ts",
+    "${configDir}/tests/**/*.ts",
+    "${configDir}/tests/**/*.tsx",
+    "${configDir}/vite.config.ts",
+    "${configDir}/source.config.ts",
+    "${configDir}/.source/*.ts"
+  ]
+}

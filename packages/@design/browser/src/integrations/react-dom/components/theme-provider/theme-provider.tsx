@@ -18,7 +18,6 @@ function ThemeProvider({ accent, children }: ThemeProviderProps): ReactElement {
       {accent !== undefined && (
         <style
           href={ACCENT_STYLESHEET}
-          // biome-ignore lint/suspicious/noUnknownAttribute: React 19 hoists a stylesheet with a precedence into the head
           precedence='default'
         >
           {accentStylesheetOf(accent)}

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: knowledge-recorded-in-artefact
-about: {role: knowledge, concept: threat}
+about:
+  role: knowledge
+  concept: threat
 with: []
 tightens: null
 ---

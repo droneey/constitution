@@ -1,15 +1,16 @@
 import {
   createCheckDeclaration,
-  createCheckIsUnderData,
+  createCheckIsExcluded,
   createListMissingBooks,
   createListUnitFiles,
   createParseProjectAndLibrary,
+  createReadBookId,
+  createReadUnitHooks,
   createYamlReader,
 } from '@droneey/constitution-model';
 
 import type { ModelQueries } from '../model-queries.port';
 
-/** The model's queries, which are pure, with any of them answered otherwise by the case. */
 const createModelQueriesFake = (overrides: Partial<ModelQueries> = {}): ModelQueries => {
   const ports = {
     yamlReader: createYamlReader(),
@@ -17,10 +18,12 @@ const createModelQueriesFake = (overrides: Partial<ModelQueries> = {}): ModelQue
 
   return {
     checkDeclaration: createCheckDeclaration(ports),
-    checkIsUnderData: createCheckIsUnderData(ports),
+    checkIsExcluded: createCheckIsExcluded(ports),
     listMissingBooks: createListMissingBooks(ports),
     listUnitFiles: createListUnitFiles(ports),
     parseProjectAndLibrary: createParseProjectAndLibrary(ports),
+    readBookId: createReadBookId(ports),
+    readUnitHooks: createReadUnitHooks(ports),
     ...overrides,
   };
 };

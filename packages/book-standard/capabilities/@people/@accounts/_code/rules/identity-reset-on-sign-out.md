@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: occurrence, concept: sign-out}
-with: [analytics]
+about:
+  role: occurrence
+  concept: sign-out
+with:
+- analytics
 tightens: null
 ---
 

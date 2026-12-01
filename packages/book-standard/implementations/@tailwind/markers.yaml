@@ -2,10 +2,17 @@
   concept: dependency
   host: manifest
   regex: '"tailwindcss"\s*:'
-  pos: ['{"dependencies": {"tailwindcss": "1.0.0"}}']
-  neg: ['{"dependencies": {"tailwindcss-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"tailwindcss": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"tailwindcss-extra": "1.0.0"}}'
 - id: config-file.tailwind.components-json
   concept: config-file
-  glob: ['**/components.json']
-  pos: [a/components.json]
-  neg: [a/components.json.bak, a/components/a.json, a/component.json]
+  glob:
+  - '**/components.json'
+  pos:
+  - a/components.json
+  neg:
+  - a/components.json.bak
+  - a/components/a.json
+  - a/component.json

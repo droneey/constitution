@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-takes-positional-parameter
-about: {role: function, concept: function}
+about:
+  role: function
+  concept: function
 with: []
 tightens: null
 ---

@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: artefact-copies-artefact
-about: {role: copy, concept: look-alike-copy}
+about:
+  role: copy
+  concept: look-alike-copy
 with: []
 tightens: null
 ---
 
-**Look-alike copies** of **code** are joined only when they change together. Exempt: two copies of one piece of **knowledge**.
+**Look-alike copies** of **code** are joined only when they change together, and once there are at least ${parameter.copies-before-joining} of them. Exempt: two copies of one piece of **knowledge**.
 
 ## Why
 
-An abstraction drawn over code that only looks alike guesses an axis the copies cannot show, and is torn apart when the copies change apart.
+An abstraction drawn over code that only looks alike, or over two cases, guesses an axis the copies cannot show, and is torn apart when the copies change apart or a third case differs — the rule of three.
 
 ## Examples
 

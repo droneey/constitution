@@ -1,6 +1,9 @@
 # at the chapter level: a declaration that lists gen bare brings it (MODEL 364)
 - id: python-file.path
   concept: python-file
-  glob: ['**/*.py']
-  pos: [src/a.py]
-  neg: [src/a.ts]
+  glob:
+  - '**/*.py'
+  pos:
+  - src/a.py
+  neg:
+  - src/a.ts

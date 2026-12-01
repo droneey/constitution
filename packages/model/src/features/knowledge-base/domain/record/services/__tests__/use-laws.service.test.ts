@@ -9,7 +9,7 @@ import { ChapterId } from '../../../shelf/value-objects';
 import { listUseFindings } from '../use-laws.service';
 import { useBook } from './use-laws.fixtures';
 
-const referenceOf = (
+const buildReference = (
   from: readonly [
     RecordKind,
     string,
@@ -32,7 +32,7 @@ const referenceOf = (
 });
 
 const references: readonly Reference[] = [
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'keep-it',
@@ -43,7 +43,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.About,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'keep-it',
@@ -54,7 +54,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.FactType,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'keep-it',
@@ -65,7 +65,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Statement,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'keep-it',
@@ -76,7 +76,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Uses,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'keep-it',
@@ -87,7 +87,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Uses,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'test-it',
@@ -98,7 +98,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.About,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.FactType,
       'calls',
@@ -109,7 +109,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Role,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Marker,
       'code.regex',
@@ -120,7 +120,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Concept,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Marker,
       'code.tree',
@@ -131,7 +131,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Concept,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Marker,
       'unused.folder',
@@ -142,7 +142,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Concept,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Marker,
       'hook.folder',
@@ -153,7 +153,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Concept,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Marker,
       'code.regex',
@@ -164,7 +164,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Pattern,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Chapter,
       'core',
@@ -175,7 +175,7 @@ const references: readonly Reference[] = [
     ],
     ReferenceVia.Sets,
   ),
-  referenceOf(
+  buildReference(
     [
       RecordKind.Rule,
       'name-it',
@@ -219,7 +219,7 @@ const misplacedMarker: Finding = {
   code: FindingCode.RecordMisplaced,
   detail: [
     RecordKind.Marker,
-    ChapterId.of('core'),
+    ChapterId.create('core'),
   ],
   family: LawFamily.Books,
   subject: 'code.tree',
@@ -248,7 +248,7 @@ describe('listUseFindings', () => {
         code: FindingCode.RecordMisplaced,
         detail: [
           RecordKind.FactType,
-          'core/_code',
+          'core:code',
         ],
         family: LawFamily.Books,
         subject: 'calls',
@@ -257,7 +257,7 @@ describe('listUseFindings', () => {
         code: FindingCode.RecordMisplaced,
         detail: [
           RecordKind.Parameter,
-          'core/_code',
+          'core:code',
         ],
         family: LawFamily.Books,
         subject: 'width',
@@ -270,7 +270,7 @@ describe('listUseFindings', () => {
     // Act
     const findings = listUseFindings(useBook, [
       ...references,
-      referenceOf(
+      buildReference(
         [
           RecordKind.Parameter,
           'width',

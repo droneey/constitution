@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: artefact-lies-in-artefact
-about: {role: container, concept: statement}
+about:
+  role: container
+  concept: statement
 with: []
 tightens: null
 ---
 
-Every **statement** runs in one order: its scope or condition first where it has one, then its subject and **obligation** with the prohibition of the contrary, then its limits.
+Every **statement** runs from its scope or condition, through its subject and **obligation** with the prohibition of the contrary, to its limits. Its **exemptions** sit in its one last sentence, opened by the word Exempt and a colon, and in no other sentence.
 
 ## Why
 
-An exception met before the rule is taken for the rule itself, and a slogan that opens with what not to do is followed less reliably by people and language models alike — the EARS templates.
+An exception met before the rule is taken for the rule itself, exceptions spread over the sentences are not found in one place, and a slogan that opens with what not to do is followed less reliably by people and language models alike — the EARS templates and the exceptions SEI CERT lists after a rule.
 
 ## Examples
 

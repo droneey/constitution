@@ -1,5 +1,5 @@
-import type { YamlValue } from '@droneey/constitution-model';
-import { createYamlReader } from '@droneey/constitution-model';
+import type { YamlReader, YamlValue } from '@droneey/constitution-model';
+import { YamlReadStatus } from '@droneey/constitution-model';
 import type { Pair, YAMLMap, YAMLSeq } from 'yaml';
 import {
   Document,
@@ -9,7 +9,6 @@ import {
   isNode,
   isScalar,
   isSeq,
-  parseAllDocuments,
   parseDocument,
 } from 'yaml';
 
@@ -26,21 +25,24 @@ import type {
 } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
 
-const INDENT_WIDTH = 2;
+const INDENT_SPACES = 2;
 
 // Why: a line is never folded, so a long text stays one scalar on one line.
 const WRITE_OPTIONS = {
-  indent: INDENT_WIDTH,
+  indent: INDENT_SPACES,
   lineWidth: 0,
 } as const;
 
-/** Whether an edit's path reached a node, or a map that lacks its last key (none: an empty document). */
 enum LocatedKind {
   Found = 'found',
   Missing = 'missing',
 }
 
-/** A node an edit's path reaches, with the pair holding it in a map, or the map that lacks its last key. */
+interface HeldPair {
+  readonly key: string;
+  readonly pair: Pair;
+}
+
 type Located =
   | {
       readonly key: string;
@@ -48,33 +50,31 @@ type Located =
       readonly map: YAMLMap | undefined;
     }
   | {
+      readonly held: HeldPair | undefined;
       readonly kind: LocatedKind.Found;
       readonly node: unknown;
-      readonly pair: Pair | undefined;
     };
 
-/** The replacements one edit makes, each over a span of the old text it owns; none when it cannot be made. */
 type Replacements = readonly Replacement[] | undefined;
 
-const reader = createYamlReader();
+interface YamlTextPorts {
+  readonly yamlReader: YamlReader;
+}
 
-// Why: an empty file, or one of comments alone, holds no setting yet, so it reads as an empty map.
-const parse = (text: string): Parsed => {
-  const read = reader.read(text);
+const parse = ({ yamlReader }: YamlTextPorts, text: string): Parsed => {
+  const read = yamlReader.read(text);
 
-  if (!read.isRead) {
+  if (read.status === YamlReadStatus.Refused) {
     return FileText.unparsed;
   }
 
-  return FileText.parsed(
-    read.value === undefined && parseDocument(text).contents === null ? new Map() : read.value,
-  );
+  return FileText.createParsed(parseDocument(text).contents === null ? new Map() : read.value);
 };
 
 // Why: the tree goes to the package as maps, never a plain object, so its key order is its own whatever the keys.
-const toNative = (node: YamlValue): unknown => {
+const convertToNative = (node: YamlValue): unknown => {
   if (Array.isArray(node)) {
-    return node.map(toNative);
+    return node.map(convertToNative);
   }
 
   if (node instanceof Map) {
@@ -83,29 +83,30 @@ const toNative = (node: YamlValue): unknown => {
         ...node,
       ].map(([key, child]) => [
         key,
-        toNative(child),
+        convertToNative(child),
       ]),
     );
   }
 
-  return typeof node === 'object' && 'tag' in node ? toNative(node.value) : node;
+  return typeof node === 'object' && 'tag' in node ? convertToNative(node.value) : node;
 };
 
 const write = (setting: YamlValue): string =>
-  new Document(toNative(setting)).toString(WRITE_OPTIONS);
+  new Document(convertToNative(setting)).toString(WRITE_OPTIONS);
 
-const render = (tree: YamlValue): Rendered => FileText.rendered(write(tree));
+const render = (tree: YamlValue): Rendered => FileText.createRendered(write(tree));
 
-// Why: an alias, an anchor or a flow collection on an edit's path cannot be spliced without writing it again (§2).
+// Why: an alias, an anchor or a flow collection on an edit's path cannot be spliced without writing it again.
 const checkIsBlocked = (node: unknown): boolean =>
   isAlias(node) ||
   (isCollection(node) && node.flow === true) ||
   (isNode(node) && typeof node.anchor === 'string');
 
+// Why: the package leaves a node's range out as `null` or `undefined`, so both read as no span.
 const readSpan = (node: unknown): Span | undefined => {
-  const range = isNode(node) ? node.range : undefined;
+  const range = (isNode(node) ? node.range : undefined) ?? undefined;
 
-  return range === undefined || range === null
+  return range === undefined
     ? undefined
     : {
         end: range[1],
@@ -113,19 +114,19 @@ const readSpan = (node: unknown): Span | undefined => {
       };
 };
 
-const foundPair = (pair: Pair): Located => ({
+const createFoundPair = (held: HeldPair): Located => ({
+  held,
   kind: LocatedKind.Found,
-  node: pair.value,
-  pair,
+  node: held.pair.value,
 });
 
-const foundNode = (node: unknown): Located => ({
+const createFoundNode = (node: unknown): Located => ({
+  held: undefined,
   kind: LocatedKind.Found,
   node,
-  pair: undefined,
 });
 
-const stepInto = (node: unknown, segment: Segment): Located | undefined => {
+const stepInto = (node: unknown, segment: Segment): Located => {
   if ('k' in segment && (isMap(node) || node === null)) {
     const pair = isMap(node)
       ? node.items.find((each) => isScalar(each.key) && String(each.key.value) === segment.k)
@@ -137,7 +138,10 @@ const stepInto = (node: unknown, segment: Segment): Located | undefined => {
           kind: LocatedKind.Missing,
           map: isMap(node) ? node : undefined,
         }
-      : foundPair(pair);
+      : createFoundPair({
+          key: segment.k,
+          pair,
+        });
   }
 
   const listed =
@@ -145,7 +149,7 @@ const stepInto = (node: unknown, segment: Segment): Located | undefined => {
       ? node.items.find((each) => isMap(each) && String(each.get(segment.f)) === segment.v)
       : undefined;
 
-  return listed === undefined ? undefined : foundNode(listed);
+  return createFoundNode(listed);
 };
 
 const locate = (document: Document, path: LeafPath): Located | undefined =>
@@ -154,7 +158,7 @@ const locate = (document: Document, path: LeafPath): Located | undefined =>
       located?.kind === LocatedKind.Found && !checkIsBlocked(located.node)
         ? stepInto(located.node, segment)
         : undefined,
-    foundNode(document.contents),
+    createFoundNode(document.contents),
   );
 
 interface Splicing {
@@ -162,7 +166,6 @@ interface Splicing {
   readonly text: string;
 }
 
-/** Where new lines go: their indent and the file's end of line. */
 interface LinePlace {
   readonly indent: string;
   readonly lineEnd: string;
@@ -185,30 +188,29 @@ const writeScalar = (setting: YamlValue): string | undefined => {
   return written?.includes('\n') === true ? undefined : written;
 };
 
-// Why: a scalar or an empty collection starts on its key's line, a block scalar's lines following it; a map or a list
-// starts below.
 const writePair = (key: string, setting: YamlValue, at: LinePlace): string => {
   const opening = `${at.indent}${write(key).trimEnd()}:`;
-  const [first = '', ...rest] = write(setting).trimEnd().split('\n');
   const isBlock =
     (setting instanceof Map && setting.size > 0) || (Array.isArray(setting) && setting.length > 0);
-  const deeper = `${at.indent}${' '.repeat(INDENT_WIDTH)}`;
+  const deeper = `${at.indent}${' '.repeat(INDENT_SPACES)}`;
 
   return isBlock
     ? `${opening}${at.lineEnd}${indentLines(write(setting), {
         indent: deeper,
         lineEnd: at.lineEnd,
       })}`
-    : `${opening} ${first}${at.lineEnd}${rest.map((line) => `${deeper}${line}${at.lineEnd}`).join('')}`;
+    : `${opening} ${write(setting).trimEnd().replaceAll('\n', `${at.lineEnd}${deeper}`)}${at.lineEnd}`;
 };
 
-// Why: a parsed pair's key always has its range, so the pair's span runs from its key to its value's end.
-const readPairSpan = (pair: Pair | undefined): Span => {
-  const key = readSpan(pair?.key);
+const readPairSpan = (pair: Pair): Span => {
+  const key = readSpan(pair.key);
+  // Stryker disable next-line OptionalChaining: a parsed pair's key always holds its range, an empty key's too
   const start = key?.start ?? 0;
+  // Stryker disable next-line OptionalChaining: a parsed pair's key always holds its range, an empty key's too
+  const keyEnd = key?.end ?? start;
 
   return {
-    end: readSpan(pair?.value)?.end ?? key?.end ?? start,
+    end: readSpan(pair.value)?.end ?? keyEnd,
     start,
   };
 };
@@ -236,7 +238,6 @@ const insertAt = (
   },
 ];
 
-// Why: a new key goes after the map's last pair, with the indent of its first key; into an empty document, at its end.
 const insertPair = (
   { text }: Splicing,
   map: YAMLMap | undefined,
@@ -245,10 +246,10 @@ const insertPair = (
     value: YamlValue;
   },
 ): Replacements => {
-  const [first] = map?.items ?? [];
+  const last = map?.items.at(-1);
   const lineEnd = TextLines.readLineEnd(text);
 
-  return map === undefined
+  return last === undefined
     ? insertAt(text, {
         lines: writePair(entry.key, entry.value, {
           indent: '',
@@ -258,28 +259,20 @@ const insertPair = (
       })
     : insertAt(text, {
         lines: writePair(entry.key, entry.value, {
-          indent: readIndent(text, readPairSpan(first).start),
+          indent: readIndent(text, readPairSpan(last).start),
           lineEnd,
         }),
-        offset: findSpanEnd(text, readPairSpan(map.items.at(-1)).end),
+        offset: findSpanEnd(text, readPairSpan(last).end),
       });
 };
 
-// Why: a pair's value is replaced by its pair's lines written again, those lines alone.
-const replacePair = (
-  text: string,
-  pair: Pair,
-  entry: {
-    key: string;
-    value: YamlValue;
-  },
-): Replacements => {
+const replacePair = (text: string, { key, pair }: HeldPair, setting: YamlValue): Replacements => {
   const lines = readLines(text, readPairSpan(pair));
 
   return [
     {
       ...lines,
-      text: writePair(entry.key, entry.value, {
+      text: writePair(key, setting, {
         indent: readIndent(text, readPairSpan(pair).start),
         lineEnd: TextLines.readLineEnd(text),
       }),
@@ -287,22 +280,23 @@ const replacePair = (
   ];
 };
 
-// Why: a scalar is replaced by its own span, so a comment after it stays; any other value replaces its pair's lines.
+// Why: a scalar is replaced by its own span, so a comment after it stays.
 const replaceFound = (
   text: string,
   located: {
+    held: HeldPair | undefined;
     node: unknown;
-    pair: Pair | undefined;
   },
-  entry: {
-    key: string | undefined;
-    value: YamlValue;
-  },
+  setting: YamlValue,
 ): Replacements => {
-  const scalar = isScalar(located.node) ? writeScalar(entry.value) : undefined;
+  const scalar = isScalar(located.node) ? writeScalar(setting) : undefined;
   const span = readSpan(located.node);
 
-  if (scalar !== undefined && span !== undefined) {
+  if (
+    scalar !== undefined &&
+    // Stryker disable next-line ConditionalExpression: a scalar the package parsed always holds its range
+    span !== undefined
+  ) {
     return [
       {
         ...span,
@@ -311,17 +305,11 @@ const replaceFound = (
     ];
   }
 
-  return located.pair === undefined || entry.key === undefined
-    ? undefined
-    : replacePair(text, located.pair, {
-        key: entry.key,
-        value: entry.value,
-      });
+  return located.held === undefined ? undefined : replacePair(text, located.held, setting);
 };
 
 const setValue = (splicing: Splicing, path: LeafPath, setting: YamlValue): Replacements => {
   const located = locate(splicing.document, path);
-  const last = path.at(-1);
 
   if (located?.kind === LocatedKind.Missing) {
     return insertPair(splicing, located.map, {
@@ -332,53 +320,45 @@ const setValue = (splicing: Splicing, path: LeafPath, setting: YamlValue): Repla
 
   return located === undefined || checkIsBlocked(located.node)
     ? undefined
-    : replaceFound(splicing.text, located, {
-        key: last !== undefined && 'k' in last ? last.k : undefined,
-        value: setting,
-      });
+    : replaceFound(splicing.text, located, setting);
 };
 
 const removeValue = (splicing: Splicing, path: LeafPath): Replacements => {
   const located = locate(splicing.document, path);
 
   return located?.kind === LocatedKind.Found &&
-    located.pair !== undefined &&
+    located.held !== undefined &&
     !checkIsBlocked(located.node)
     ? [
         {
-          ...readLines(splicing.text, readPairSpan(located.pair)),
+          ...readLines(splicing.text, readPairSpan(located.held.pair)),
           text: '',
         },
       ]
     : undefined;
 };
 
-/** A block list an edit reaches, and the pair holding it in its map. */
-interface FoundSeq {
-  readonly pair: Pair | undefined;
-  readonly seq: YAMLSeq;
+interface FoundSequence {
+  readonly held: HeldPair | undefined;
+  readonly node: YAMLSeq;
 }
 
-const findSeq = (splicing: Splicing, list: LeafPath): FoundSeq | undefined => {
+const findSequence = (splicing: Splicing, list: LeafPath): FoundSequence | undefined => {
   const located = locate(splicing.document, list);
 
   return located?.kind === LocatedKind.Found && isSeq(located.node) && !checkIsBlocked(located.node)
     ? {
-        pair: located.pair,
-        seq: located.node,
+        held: located.held,
+        node: located.node,
       }
     : undefined;
 };
 
-const writeItem = (setting: YamlValue, at: LinePlace): string => {
-  const [first = '', ...rest] = write(setting).trimEnd().split('\n');
+const writeItem = (setting: YamlValue, at: LinePlace): string =>
+  `${at.indent}- ${write(setting)
+    .trimEnd()
+    .replaceAll('\n', `${at.lineEnd}${at.indent}${' '.repeat(INDENT_SPACES)}`)}${at.lineEnd}`;
 
-  return `${at.indent}- ${first}${at.lineEnd}${rest
-    .map((line) => `${at.indent}${' '.repeat(INDENT_WIDTH)}${line}${at.lineEnd}`)
-    .join('')}`;
-};
-
-// Why: an item goes on a line of its own, before the item at its index or after the last, with the list's indent.
 const insertItem = (
   splicing: Splicing,
   edit: {
@@ -388,13 +368,20 @@ const insertItem = (
   },
 ): Replacements => {
   const { text } = splicing;
-  const found = findSeq(splicing, edit.list);
-  const items = found?.seq.items ?? [];
-  const start = readSpan(found?.seq)?.start;
+  const found = findSequence(splicing, edit.list);
+  // Stryker disable next-line ArrayDeclaration: an absent list holds no span either, so it is refused below as well
+  const items = found?.node.items ?? [];
+  const start = readSpan(found?.node)?.start;
   const next = readSpan(items[edit.index]);
   const last = readSpan(items.at(-1));
 
-  if (start === undefined || last === undefined || items.some(checkIsBlocked)) {
+  if (
+    items.some(checkIsBlocked) ||
+    // Stryker disable next-line ConditionalExpression: a parsed block list and its items hold their ranges, so its span is found with its last item's
+    start === undefined ||
+    // Stryker disable next-line ConditionalExpression: a parsed block list and its items hold their ranges, so its last item's span is found with its own
+    last === undefined
+  ) {
     return;
   }
 
@@ -408,8 +395,6 @@ const insertItem = (
   });
 };
 
-// Why: an item goes with its own lines, comment lines between items staying; the only item of a list leaves `[]`,
-// as the target keeps the list (Ambiguity 9).
 const removeItem = (
   splicing: Splicing,
   edit: {
@@ -417,22 +402,21 @@ const removeItem = (
     index: number;
   },
 ): Replacements => {
-  const found = findSeq(splicing, edit.list);
-  const listed = found?.seq.items[edit.index];
-  const span = checkIsBlocked(listed) ? undefined : readSpan(listed);
-  const last = edit.list.at(-1);
+  const found = findSequence(splicing, edit.list);
 
-  if (span === undefined || found === undefined) {
+  if (found === undefined) {
     return;
   }
 
-  if (found.seq.items.length === 1) {
-    return found.pair === undefined || last === undefined || !('k' in last)
-      ? undefined
-      : replacePair(splicing.text, found.pair, {
-          key: last.k,
-          value: [],
-        });
+  const listed = found.node.items[edit.index];
+  const span = checkIsBlocked(listed) ? undefined : readSpan(listed);
+
+  if (span === undefined) {
+    return;
+  }
+
+  if (found.node.items.length === 1) {
+    return found.held === undefined ? undefined : replacePair(splicing.text, found.held, []);
   }
 
   return [
@@ -456,11 +440,11 @@ const spliceIn = (splicing: Splicing, edit: Edit): Replacements => {
   }
 };
 
-// Why: a file of several documents, or one the package cannot read, is refused rather than written again.
+// Why: the package counts a second document as an error, so a file of several documents is refused, never written again.
 const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   const document = parseDocument(text);
   const replacements =
-    document.errors.length > 0 || parseAllDocuments(text).length > 1
+    document.errors.length > 0
       ? undefined
       : spliceIn(
           {
@@ -482,9 +466,8 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
       );
 };
 
-/** Creates the YAML format over the `yaml` package: it splices by its nodes' source ranges and never writes a file again. */
-const createYamlText = (): YamlText => ({
-  parse,
+const createYamlText = (ports: YamlTextPorts): YamlText => ({
+  parse: (text) => parse(ports, text),
   render,
   spliceEdit,
 });

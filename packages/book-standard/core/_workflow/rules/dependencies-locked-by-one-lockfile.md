@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-pinned-to-release
-about: {role: artefact, concept: dependency}
+about:
+  role: artefact
+  concept: dependency
 with: []
 tightens: null
 ---
 
-Where its ecosystem has a **lockfile**, every **language**'s **dependencies** are pinned by one.
+Where its ecosystem has a **lockfile**, every **language**'s **dependencies** are pinned by one. That **lockfile** is kept in the **repository** and always matches its **manifests**.
 
 ## Why
 

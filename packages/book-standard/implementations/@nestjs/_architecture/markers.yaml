@@ -1,10 +1,18 @@
 - id: framework-provider.path
   concept: framework-provider
-  glob: ['**/${parameter.framework-provider}/**']
-  pos: [src/providers/a.ts]
-  neg: [src/provider/a.ts, src/providers.ts, src/a.provider.ts]
+  glob:
+  - '**/${parameter.framework-provider}/**'
+  pos:
+  - src/providers/a.ts
+  neg:
+  - src/provider/a.ts
+  - src/providers.ts
+  - src/a.provider.ts
 - id: nest-module.is
   concept: nest-module
-  glob: ['**/*.module.ts']
-  pos: [src/features/orders/presentation/module/orders.module.ts]
-  neg: [src/features/orders/presentation/module/orders.ts]
+  glob:
+  - '**/*.module.ts'
+  pos:
+  - src/features/orders/presentation/module/orders.module.ts
+  neg:
+  - src/features/orders/presentation/module/orders.ts

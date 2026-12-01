@@ -29,13 +29,16 @@ const listNamedConcepts = (
 ): ReadonlyMap<string, ReadonlySet<string>> => {
   const named = new Map<string, Set<string>>();
 
-  const add = (rule: string, concept: string): void => {
+  const add = ({ concept, rule }: { readonly concept: string; readonly rule: string }): void => {
     named.set(rule, (named.get(rule) ?? new Set()).add(concept));
   };
 
   for (const reference of references) {
     if (reference.from.kind === RecordKind.Rule && reference.to.kind === RecordKind.Concept) {
-      add(reference.from.id, reference.to.id);
+      add({
+        rule: reference.from.id,
+        concept: reference.to.id,
+      });
     }
   }
 
@@ -45,7 +48,10 @@ const listNamedConcepts = (
   } of read.rules) {
     // Stryker disable next-line ConditionalExpression: a rule about no concept would add undefined, which no kind equals and no join holds
     if (concept !== undefined) {
-      add(id, concept);
+      add({
+        rule: id,
+        concept,
+      });
     }
   }
 
@@ -56,7 +62,10 @@ const listNamedConcepts = (
       ...terms.uses,
       ...terms.exempts,
     ]) {
-      add(rule.id, concept);
+      add({
+        rule: rule.id,
+        concept,
+      });
     }
   }
 
@@ -93,7 +102,7 @@ const listPresetFindings = (
       ...listFileFindings(read.presets),
       ...baseFindings.findings,
       ...listReadFindings(book, {
-        checkNames: (rule, concept) =>
+        checkNames: ({ concept, rule }) =>
           [
             ...ConceptGraph.listKinds(question.values.concepts, concept),
           ].some((kind) => named.get(rule)?.has(kind) ?? false),

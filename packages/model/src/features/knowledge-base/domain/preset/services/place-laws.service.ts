@@ -1,27 +1,42 @@
 import { PresetBook } from '../../contents/value-objects';
+import type { YamlMap, YamlValue } from '../../document/value-objects';
+import { referenceItem } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, FindingReason, LawFamily } from '../../finding/value-objects';
 import type { MarkerRecord } from '../../marker/value-objects';
-import type { Join, PlaceItem } from '../../place/value-objects';
-import { getFolder, readRegexPlace } from '../../place/value-objects';
-import { getConditions } from '../../scope/value-objects';
+import type { Join, PlaceItem, SplitList } from '../../place/value-objects';
+import {
+  checkIsGuarded,
+  getFolder,
+  readRegexPlace,
+  readSplitParts,
+} from '../../place/value-objects';
+import { getPlacedConditions } from '../../scope/value-objects';
+import { requireDefined } from '../../shared/utils';
 import type { PresetEntry } from '../value-objects';
 import {
   BACKREFERENCE,
-  listNodes,
   listPlainTexts,
-  listSplices,
+  listSettingNodes,
+  listSettingSplices,
   readRegex,
+  readSettingList,
+  readSettingMap,
   readSplice,
+  readSplitItem,
+  SpliceForm,
 } from '../value-objects';
 
-const findingOf = (code: FindingCode, subject: string, detail: readonly string[]): Finding =>
+const createPlaceFinding = (
+  code: FindingCode,
+  subject: string,
+  detail: readonly string[],
+): Finding =>
   createFinding(LawFamily.PresetEntries, code, {
     detail,
     subject,
   });
 
-/** A join an entry's places are read in, and the markers it reads, whose fixtures test a part's instance. */
 interface PlaceReader {
   readonly join: Join;
   readonly markers: readonly MarkerRecord[];
@@ -41,16 +56,25 @@ const checkIsPartTested = (
       asked.part,
     ].flatMap((concept) => join.listMembers(concept)),
   );
-  const ins = reader.markers
+  const partPathPlacements = reader.markers
     .filter((marker) => members.has(marker.id))
     .flatMap((marker) => [
       ...marker.positives,
       ...marker.negatives,
     ])
-    .filter((path) => join.decide(asked.part, path).isMarked)
+    .filter(
+      (path) =>
+        join.decide({
+          concept: asked.part,
+          path,
+        }).isMarked,
+    )
     .map((path) => {
       // Why: a path at the root lies in no folder, which no instance's chain holds.
-      const inside: ReadonlySet<string | undefined> = join.decide(asked.whole, path).chain;
+      const inside: ReadonlySet<string | undefined> = join.decide({
+        concept: asked.whole,
+        path,
+      }).chain;
 
       return {
         isInside: inside.has(getFolder(path)),
@@ -58,7 +82,10 @@ const checkIsPartTested = (
       };
     });
 
-  return ins.some((each) => each.isInside) && ins.some((each) => each.isInWhole && !each.isInside);
+  return (
+    partPathPlacements.some((each) => each.isInside) &&
+    partPathPlacements.some((each) => each.isInWhole && !each.isInside)
+  );
 };
 
 const listItemFindings = (
@@ -76,7 +103,7 @@ const listItemFindings = (
 
     if (join.checkIsEmpty(part ?? whole) || (part !== undefined && !join.checkHasInstance(whole))) {
       return [
-        findingOf(FindingCode.JoinEmpty, entry.rule, [
+        createPlaceFinding(FindingCode.JoinEmpty, entry.rule, [
           placeItem.join('/'),
           entry.file,
         ]),
@@ -90,7 +117,7 @@ const listItemFindings = (
       })
       ? []
       : [
-          findingOf(FindingCode.PartInInstanceUntested, entry.rule, [
+          createPlaceFinding(FindingCode.PartInInstanceUntested, entry.rule, [
             whole,
             part,
             entry.file,
@@ -102,29 +129,23 @@ const listItemFindings = (
 const listInstanceFindings = (
   entry: PresetEntry,
   join: Join,
-  read: {
-    readonly captured: readonly PlaceItem[];
-    readonly forms: readonly string[];
-  },
-): readonly Finding[] => {
-  const { captured, forms } = read;
-
-  return [
-    ...(captured.length === 0
-      ? [
-          findingOf(FindingCode.BackreferenceWithoutInstance, entry.rule, [
-            FindingReason.NoInstance,
-            entry.file,
-          ]),
-        ]
-      : []),
-    ...[
-      ...captured.filter((placeItem) => placeItem.length === 1).map((placeItem) => placeItem[0]),
-      ...forms,
-    ].flatMap((concept) => {
+  captured: readonly PlaceItem[],
+): readonly Finding[] => [
+  ...(captured.length === 0
+    ? [
+        createPlaceFinding(FindingCode.BackreferenceWithoutInstance, entry.rule, [
+          FindingReason.NoInstance,
+          entry.file,
+        ]),
+      ]
+    : []),
+  ...captured
+    .filter((placeItem) => placeItem.length === 1)
+    .map((placeItem) => placeItem[0])
+    .flatMap((concept) => {
       if (!join.checkHasInstance(concept) || join.checkIsMixed(concept)) {
         return [
-          findingOf(FindingCode.BackreferenceWithoutInstance, entry.rule, [
+          createPlaceFinding(FindingCode.BackreferenceWithoutInstance, entry.rule, [
             concept,
             entry.file,
           ]),
@@ -134,19 +155,18 @@ const listInstanceFindings = (
       return join.checkIsRanked(concept)
         ? []
         : [
-            findingOf(FindingCode.JoinUnwritable, entry.rule, [
+            createPlaceFinding(FindingCode.JoinUnwritable, entry.rule, [
               concept,
               FindingReason.Instance,
               entry.file,
             ]),
           ];
     }),
-  ];
-};
+];
 
 const listRegexPlaceFindings = (entry: PresetEntry, reader: PlaceReader): readonly Finding[] => {
   const { join } = reader;
-  const places = listNodes(entry.files)
+  const places = listSettingNodes(entry.files)
     .map(readRegex)
     .flatMap((regex) => {
       const place = regex === undefined ? undefined : readRegexPlace(regex.value);
@@ -162,15 +182,7 @@ const listRegexPlaceFindings = (entry: PresetEntry, reader: PlaceReader): readon
     return [];
   }
 
-  const forms = places.flatMap((place) =>
-    'of' in place
-      ? [
-          place.of,
-        ]
-      : [],
-  );
-  const itemPlaces = places.filter((place): place is readonly PlaceItem[] => !('of' in place));
-  const captured = itemPlaces.flatMap((place) => {
+  const captured = places.flatMap((place) => {
     const index = join.capture(place);
     // Stryker disable next-line ConditionalExpression: an undefined index reads no item, as the guard gives none
     const giving = index === undefined ? undefined : place[index];
@@ -181,70 +193,230 @@ const listRegexPlaceFindings = (entry: PresetEntry, reader: PlaceReader): readon
           giving,
         ];
   });
-  const findings = [
-    ...forms
-      .filter((concept) => join.checkIsEmpty(concept))
-      .map((concept) =>
-        findingOf(FindingCode.JoinEmpty, entry.rule, [
-          concept,
-          entry.file,
-        ]),
-      ),
-    ...itemPlaces.flatMap((place) =>
-      listItemFindings(reader, {
-        entry,
-        place,
-      }),
-    ),
-  ];
+  const findings = places.flatMap((place) =>
+    listItemFindings(reader, {
+      entry,
+      place,
+    }),
+  );
 
-  const readsInstance =
-    listPlainTexts(entry.files).some((text) => BACKREFERENCE.test(text)) || forms.length > 0;
-
-  return readsInstance
+  return listPlainTexts(entry.files).some((text) => BACKREFERENCE.test(text))
     ? [
         ...findings,
-        ...listInstanceFindings(entry, join, {
-          captured,
-          forms,
-        }),
+        ...listInstanceFindings(entry, join, captured),
       ]
     : findings;
 };
 
 const listSpliceFindings = (entry: PresetEntry, join: Join): readonly Finding[] =>
-  listSplices(entry.files).flatMap(({ concept, form }) => {
-    const { isUnwritable } = readSplice(join, concept, form);
+  listSettingSplices(entry.files).flatMap(({ concept, form }) => {
+    const { isWritable } = readSplice(join, concept, form);
 
     return [
       ...(join.checkIsEmpty(concept)
         ? [
-            findingOf(FindingCode.JoinEmpty, entry.rule, [
+            createPlaceFinding(FindingCode.JoinEmpty, entry.rule, [
               concept,
               entry.file,
             ]),
           ]
         : []),
-      ...(isUnwritable
-        ? [
-            findingOf(FindingCode.JoinUnwritable, entry.rule, [
+      ...(isWritable
+        ? []
+        : [
+            createPlaceFinding(FindingCode.JoinUnwritable, entry.rule, [
               concept,
               form,
               entry.file,
             ]),
-          ]
-        : []),
+          ]),
     ];
   });
+
+interface SplitWrite {
+  readonly file: string;
+  readonly files: YamlMap;
+  readonly join: Join;
+  readonly rule: string;
+}
+
+interface ListedItem {
+  readonly list: string;
+  readonly map: string;
+  readonly member: YamlValue;
+  readonly write: SplitWrite;
+}
+
+// Why: a tool reads its include list and its exclude list under one map, so a split is judged over the lists right
+// under each map, and a file that is one list over that list alone.
+const listMapItems = (
+  raw: YamlValue,
+  path: readonly string[],
+  write: SplitWrite,
+): readonly ListedItem[] => {
+  const list = readSettingList(raw);
+
+  if (list !== undefined) {
+    return list.map((member) => ({
+      member,
+      list: JSON.stringify(path),
+      map: JSON.stringify(path.length > 1 ? path.slice(0, -1) : path),
+      write,
+    }));
+  }
+
+  return [
+    ...(readSettingMap(raw) ?? []),
+  ].flatMap(([key, setting]) =>
+    listMapItems(
+      setting,
+      [
+        ...path,
+        key,
+      ],
+      write,
+    ),
+  );
+};
+
+const checkHoldsNegation = (join: Join, concept: string): boolean =>
+  readSplitParts(join.listLists(concept)).exclude.length > 0;
+
+// Why: a tool with two lists reads a `!` as a name, so an item written with one beside a split is a dead literal, as is
+// a whole place that holds a `!`.
+const checkIsMixed = ({ member, write }: ListedItem): boolean => {
+  if (typeof member !== 'string') {
+    return false;
+  }
+
+  // Stryker disable next-line OptionalChaining: the pattern always sets its groups
+  const reference = referenceItem.exec(member)?.groups;
+
+  return reference?.negated === ''
+    ? // Stryker disable next-line StringLiteral: the message only a person reads
+      checkHoldsNegation(write.join, requireDefined(reference.id, 'The pattern sets its group id'))
+    : member.startsWith('!');
+};
+
+// Why: a positive item beside `.include` is part of the include, so it meets the same rule; a
+// whole place there holds no `!` its lists could guard by, or it is mixed.
+const listIncluded = ({ member, write }: ListedItem): readonly SplitList[] => {
+  const split = readSplitItem(member);
+
+  if (split !== undefined) {
+    return split.form === SpliceForm.Include ? write.join.listLists(split.concept) : [];
+  }
+
+  return typeof member === 'string' && !member.startsWith('!')
+    ? [
+        [
+          {
+            glob: member,
+            isNegated: false,
+          },
+        ],
+      ]
+    : [];
+};
+
+const createSplitFinding = (at: ListedItem, name: string, reason: FindingReason): Finding =>
+  createPlaceFinding(FindingCode.JoinUnwritable, at.write.rule, [
+    name,
+    reason,
+    at.write.file,
+  ]);
+
+interface SplitForm extends ListedItem {
+  readonly concept: string;
+  readonly form: SpliceForm;
+}
+
+const listPartialFindings = (forms: readonly SplitForm[]): readonly Finding[] =>
+  [
+    ...new Set(forms.map((each) => each.concept)),
+  ].flatMap((concept) => {
+    const own = forms.filter((each) => each.concept === concept);
+    // Stryker disable next-line StringLiteral: the message only a person reads
+    const first = requireDefined(own[0], 'a concept is listed only where one of its forms is');
+    const isPartial =
+      own.some((one) => own.some((other) => other.list === one.list && other.form !== one.form)) ||
+      (new Set(own.map((each) => each.form)).size === 1 &&
+        checkHoldsNegation(first.write.join, concept));
+
+    return isPartial
+      ? [
+          createSplitFinding(first, concept, FindingReason.Partial),
+        ]
+      : [];
+  });
+
+const judgeSplitMap = (items: readonly ListedItem[]): readonly Finding[] => {
+  const forms = items.flatMap((at): readonly SplitForm[] => {
+    const split = readSplitItem(at.member);
+
+    return split === undefined
+      ? []
+      : [
+          {
+            ...at,
+            ...split,
+          },
+        ];
+  });
+  const includes = forms.filter((each) => each.form === SpliceForm.Include);
+  const lists = new Set(includes.map((each) => each.list));
+  const isLeaking = !checkIsGuarded(items.filter((at) => lists.has(at.list)).flatMap(listIncluded));
+
+  return forms.length === 0
+    ? []
+    : [
+        ...(isLeaking
+          ? [
+              createSplitFinding(
+                // Stryker disable next-line StringLiteral: the message only a person reads
+                requireDefined(includes[0], 'a leak reads an include part'),
+                [
+                  ...new Set(includes.map((each) => each.concept)),
+                ].join(', '),
+                FindingReason.Leak,
+              ),
+            ]
+          : []),
+        ...listPartialFindings(forms),
+        ...items
+          .filter(checkIsMixed)
+          .map((at) => createSplitFinding(at, String(at.member), FindingReason.Mixed)),
+      ];
+};
+
+const listSplitFindings = (writes: readonly SplitWrite[]): readonly Finding[] =>
+  [
+    ...Map.groupBy(
+      writes.flatMap((write) =>
+        [
+          ...write.files,
+        ].flatMap(([file, setting]) =>
+          listMapItems(
+            setting,
+            [
+              file,
+            ],
+            write,
+          ),
+        ),
+      ),
+      (at) => at.map,
+    ).values(),
+  ].flatMap(judgeSplitMap);
 
 const createEntryJoin = (book: PresetBook, entry: PresetEntry): Join => {
   const placed = PresetBook.placeEntry(book, entry);
 
-  return PresetBook.createReaderJoin(book, placed, getConditions(book.values.shelf, placed));
+  return PresetBook.createReaderJoin(book, placed, getPlacedConditions(book.values.shelf, placed));
 };
 
 // Why: a book has no project, so its check reads each entry's place in the entry's conditions; a unit reads it in its
-// declared chapters (MODEL, Presets, Values), by the same laws.
+// declared chapters, by the same laws.
 const listPlaceFindings = (
   book: PresetBook,
   entries: readonly PresetEntry[],
@@ -259,7 +431,18 @@ const listPlaceFindings = (
     return [
       ...listRegexPlaceFindings(entry, reader),
       ...listSpliceFindings(entry, reader.join),
+      ...(unit === undefined
+        ? listSplitFindings([
+            {
+              file: entry.file,
+              files: entry.files,
+              join: reader.join,
+              rule: entry.rule,
+            },
+          ])
+        : []),
     ];
   });
 
-export { listPlaceFindings };
+export type { SplitWrite };
+export { listPlaceFindings, listSplitFindings };

@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: failure-handled-by-code
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
 tightens: failure-never-dropped-unread
 ---
 
-Every **script** stops on a **shell command**'s **failure**. A Bash **script** runs under `set -e -o pipefail`, with `shopt -s inherit_errexit` where its Bash is 4.4 or later, and a POSIX sh **script** under `set -e`, with `-o pipefail` where its shells have it, each set before its first **shell command**. Exempt: a **sourced file**.
+Every **script** stops on a **shell command**'s **failure**, running in strict mode set before its first **shell command**. Bash runs under `set -euo pipefail` with `shopt -s inherit_errexit` from 4.4, and POSIX sh under `set -eu`, with `-o pipefail` where its shells have it. Every **function** it calls as a condition checks the result of each **shell command** it runs. A **script** that defines **functions** runs its logic in `main`, called on its last line as `main "$@"`. Each **temporary file** or **folder** it makes is removed by a `trap` on `EXIT` set right after it, and in POSIX sh also on `HUP`, `INT` and `TERM`. Exempt: from the first, second, fourth and fifth sentences, a **sourced file**; from the first two, an expansion that gives its own default, such as `${name:-}`.
 
 ## Why
 
-By default the shell carries on after a failed shell command or a failed program in a pipe, so the next one runs on a result that never came — fail fast.
+The shell carries on after a failure and expands an unset variable to nothing, errexit does not fire inside a condition, a script truncated in transfer runs half of itself, and only a trap removes a temporary file on failure — the unofficial Bash strict mode, and fail fast.
 
 ## Examples
 
@@ -35,4 +37,25 @@ main() {
 }
 
 main "$@"
+```
+
+```bash title="Avoid"
+main() {
+  local work_dir
+  work_dir="$(mktemp -d)"
+  render-invoices --into "$work_dir"
+  tar -czf invoices.tar.gz -C "$work_dir" .
+  rm -rf -- "$work_dir" # never reached when a step fails
+}
+```
+
+```bash title="Prefer"
+main() {
+  local work_dir
+  work_dir="$(mktemp -d)"
+  # shellcheck disable=SC2064 # Why: expanded now, since work_dir is gone once main returns
+  trap "rm -rf -- '$work_dir'" EXIT
+  render-invoices --into "$work_dir"
+  tar -czf invoices.tar.gz -C "$work_dir" .
+}
 ```

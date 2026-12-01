@@ -6,6 +6,13 @@ concepts:
   part-of: []
   with: []
   definition: An **adapter cache** is a remote-data cache that an adapter of a remote system keeps of what that system answers, in a program whose binding units keep no remote-data cache, as a server's adapter does.
+- id: cache-key
+  preferred: cache key
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **cache key** is the value under which the remote-data cache holds one entry, the key of the remote-data read that fetched it.
 - id: key-factory
   preferred: key factory
   admitted: []

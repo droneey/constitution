@@ -1,47 +1,240 @@
 layer-imports-dependencies-by-its-role:
-- with: [typescript]
+- with:
+  - bunli
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=layer-imports-dependencies-by-its-role: what is no package of a registry, the forbidden rules hold]':
-      from: {}
-      to:
-        dependencyTypesNot:
-        - npm
-        - npm-dev
-        - npm-peer
-        - npm-optional
-        - npm-bundled
-    'allowed[comment=layer-imports-dependencies-by-its-role: the edge and the test code import any package]':
-      from:
-        path:
-        - !regex '${marker.edge}'
-        - !regex '${marker.test-code}'
-      to:
-        dependencyTypes:
-        - npm
-        - npm-dev
-        - npm-peer
-        - npm-optional
-        - npm-bundled
-    allowedSeverity: error
-integration-never-imported:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=integration-never-imported]:
+    forbidden[name=inner-layers-import-no-bunli]:
       severity: error
       from:
-        pathNot:
-        - !regex '${marker.integration}'
-        - !regex '${marker.test-code}'
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/@bunli/
+- with:
+  - commander
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-commander]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/commander/
+- with:
+  - ky
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-ky]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/ky/
+- with:
+  - lingui
+  - presentation
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-lingui]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/@lingui/
+- with:
+  - nestjs
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-nestjs]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/@nestjs/
+- with:
+  - pino
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-pino]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/pino/
+- with:
+  - react
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-react]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/react/
+- with:
+  - ink
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-ink]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/ink/
+- with:
+  - react-native
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-react-native]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/react-native/
+- with:
+  - tanstack-form
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-tanstack-form]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/@tanstack/react-form/
+- with:
+  - tanstack-query
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=inner-layers-import-no-tanstack-query]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.application-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/@tanstack/react-query/
+- with:
+  - yaml-js
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=domain-and-kernel-import-no-format-library-yaml-js]:
+      severity: error
+      from:
+        path:
+        - !regex
+          - '${marker.domain-layer}'
+          - '${marker.production-code}'
+        - !regex
+          - '${marker.kernel}'
+          - '${marker.production-code}'
+      to:
+        path: node_modules/yaml/
+import-points-inward:
+- with:
+  - typescript
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=integration-reached-by-nothing]:
+      severity: error
+      from:
+        path: !regex '${marker.production-code}'
+        pathNot: !regex '${marker.integration}'
       to:
         path: !regex '${marker.integration}'
-domain-imports-only-itself-and-the-kernel:
-- with: [typescript]
+        pathNot: ^\.\./
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=domain-reaches-only-itself-and-the-kernel]:
       severity: error
       from:
-        path: !regex '${marker.domain-layer}'
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.domain-layer}'
+        - '${marker.production-code}'
       to:
         dependencyTypesNot:
         - core
@@ -60,20 +253,21 @@ domain-imports-only-itself-and-the-kernel:
     forbidden[name=domain-reaches-no-port]:
       severity: error
       from:
-        path: !regex '${marker.domain-layer}'
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.domain-layer}'
+        - '${marker.production-code}'
       to:
         path: !regex '${marker.port}'
-application-imports-only-its-domain-the-kernel-and-composed-surfaces:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=application-outside-a-feature-reaches-only-an-application-a-domain-and-the-kernel]:
       severity: error
       from:
-        path: !regex '${marker.application-layer}'
-        pathNot:
-        - !regex '${marker.feature}'
-        - !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.application-layer}'
+        - '${marker.production-code}'
+        pathNot: !regex '${marker.feature}'
       to:
         dependencyTypesNot:
         - core
@@ -93,10 +287,11 @@ application-imports-only-its-domain-the-kernel-and-composed-surfaces:
     forbidden[name=application-reaches-only-its-feature-and-the-kernel]:
       severity: error
       from:
-        path: !regex ['${marker.feature}', '${marker.application-layer}']
-        pathNot:
-        - !regex '${marker.composition-module}'
-        - !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.feature}'
+        - '${marker.application-layer}'
+        - '${marker.production-code}'
+        pathNot: !regex '${marker.composition-module}'
       to:
         dependencyTypesNot:
         - core
@@ -115,8 +310,10 @@ application-imports-only-its-domain-the-kernel-and-composed-surfaces:
     forbidden[name=composition-application-reaches-only-itself-the-kernel-and-feature-surfaces]:
       severity: error
       from:
-        path: !regex ['${marker.composition-module}', '${marker.application-layer}']
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.composition-module}'
+        - '${marker.application-layer}'
+        - '${marker.production-code}'
       to:
         dependencyTypesNot:
         - core
@@ -136,39 +333,33 @@ application-imports-only-its-domain-the-kernel-and-composed-surfaces:
     forbidden[name=composition-application-composes-no-composition-module]:
       severity: error
       from:
-        path: !regex ['${marker.composition-module}', '${marker.application-layer}']
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.composition-module}'
+        - '${marker.application-layer}'
+        - '${marker.production-code}'
       to:
         path: !regex '${marker.composition-module}'
         pathNot: ^$1
     forbidden[name=application-reaches-no-adapter-presentation-or-root]:
       severity: error
       from:
-        path: !regex '${marker.application-layer}'
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.application-layer}'
+        - '${marker.production-code}'
       to:
         path:
         - !regex '${marker.adapter}'
         - !regex '${marker.presentation}'
         - !regex '${marker.composition-root}'
-port-knows-no-vendor:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=port-imports-no-other-feature]:
-      severity: error
-      from:
-        path: !regex ['${marker.feature}', '${marker.port}']
-      to:
-        path: !regex '${marker.feature}'
-        pathNot: ^$1
-kernel-imports-only-itself:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=kernel-reaches-only-itself]:
       severity: error
       from:
-        path: !regex '${marker.kernel}'
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.kernel}'
+        - '${marker.production-code}'
       to:
         dependencyTypesNot:
         - core
@@ -184,14 +375,41 @@ kernel-imports-only-itself:
         pathNot:
         - !regex '${marker.kernel}'
         - \.(?:json|ya?ml)$
+- with:
+  - typescript
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=root-reached-only-from-entries]:
+      severity: error
+      from:
+        path: !regex '${marker.production-code}'
+        pathNot:
+        - !regex '${marker.entry-file}'
+        - !regex '${marker.composition-root}'
+      to:
+        path: !regex '${marker.composition-root}'
+port-knows-no-vendor:
+- with:
+  - typescript
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=port-imports-no-other-feature]:
+      severity: error
+      from:
+        path: !regex
+        - '${marker.feature}'
+        - '${marker.port}'
+      to:
+        path: !regex '${marker.feature}'
+        pathNot: ^$1
 libs-import-no-code-of-the-program:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=libs-know-no-application]:
       severity: error
       from:
-        path: !regex '${marker.lib}'
-        pathNot: !regex '${marker.test-code}'
+        path: !regex
+        - '${marker.lib}'
+        - '${marker.production-code}'
       to:
         dependencyTypesNot:
         - core
@@ -204,37 +422,11 @@ libs-import-no-code-of-the-program:
         - npm-unknown
         - unknown
         - undetermined
-        pathNot:
-        - !regex '${marker.lib}'
-        - !regex '${marker.test-code}'
-top-level-piece-folder-imports-no-feature-adapter-port-or-composition-root:
-- with: [typescript]
-  whole: true
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=shared-knows-no-feature-adapter-port-or-root]:
-      severity: error
-      from:
-        path: !regex '${marker.top-level-shared}'
-      to:
-        path:
-        - !regex '${marker.feature}'
-        - !regex '${marker.adapter}'
-        - !regex '${marker.port}'
-        - !regex '${marker.composition-root}'
-root-imported-only-by-entry-files:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=root-reached-only-from-entries]:
-      severity: error
-      from:
-        pathNot:
-        - !regex '${marker.entry-file}'
-        - !regex '${marker.composition-root}'
-        - !regex '${marker.spec}'
-      to:
-        path: !regex '${marker.composition-root}'
+        path: !regex '${marker.production-code}'
+        pathNot: !regex '${marker.lib}'
 entrypoint-never-imported:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=entrypoint-reached-only-from-itself]:
       severity: error
@@ -243,8 +435,8 @@ entrypoint-never-imported:
       to:
         path: !regex '${marker.entrypoint}'
 feature-never-imports-a-feature:
-- with: [typescript]
-  whole: true
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=feature-never-imports-a-feature]:
       severity: error
@@ -254,11 +446,10 @@ feature-never-imports-a-feature:
       to:
         path: !regex '${marker.feature}'
         pathNot: ^$1
-composition-module-never-imports-another:
-- with: [typescript]
-  whole: true
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=composition-module-never-imports-another]:
+    forbidden[name=composition-module-imports-no-other]:
       severity: error
       from:
         path: !regex '${marker.composition-module}'
@@ -266,15 +457,27 @@ composition-module-never-imports-another:
         path: !regex '${marker.composition-module}'
         pathNot: ^$1
 module-reached-only-through-its-surface:
-- with: [typescript]
+- with:
+  - typescript
+  - workspace
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=other-unit-reached-by-its-name]:
+      severity: error
+      from:
+        pathNot: ^\.\./
+      to:
+        path: ^\.\./
+        dependencyTypes:
+        - local
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=module-reached-through-its-surface]:
       severity: error
       from:
-        path: !regex '${marker.folder-module}'
-        pathNot:
-        - !regex '${marker.spec}'
-        - !regex '${marker.fixture}'
+        path: !regex
+        - '${marker.folder-module}'
+        - '${marker.production-code}'
       to:
         path: !regex '${marker.folder-module}'
         pathNot:
@@ -283,34 +486,17 @@ module-reached-only-through-its-surface:
     forbidden[name=module-reached-through-its-surface-from-outside-modules]:
       severity: error
       from:
-        pathNot:
-        - !regex '${marker.folder-module}'
-        - !regex '${marker.spec}'
-        - !regex '${marker.fixture}'
-        - !regex '${marker.composition-root}'
+        path: !regex '${marker.production-code}'
+        pathNot: !regex '${marker.folder-module}'
       to:
         path: !regex '${marker.folder-module}'
-        pathNot: !regex '${marker.folder-module}/${marker.surface}'
-    forbidden[name=module-reached-through-its-surface-from-the-root]:
-      severity: error
-      from:
-        path: !regex '${marker.composition-root}'
-        pathNot:
-        - !regex '${marker.folder-module}'
-        - !regex '${marker.spec}'
-        - !regex '${marker.fixture}'
-      to:
-        path: !regex '${marker.folder-module}'
-        pathNot:
-        - !regex '${marker.folder-module}/${marker.surface}'
-        - !regex '${marker.adapter-module}/${marker.surface}'
+        pathNot: !regex '${marker.surface}'
     forbidden[name=adapter-module-reached-through-its-surface]:
       severity: error
       from:
-        path: !regex '${marker.adapter-module}'
-        pathNot:
-        - !regex '${marker.spec}'
-        - !regex '${marker.fixture}'
+        path: !regex
+        - '${marker.adapter-module}'
+        - '${marker.production-code}'
       to:
         path: !regex '${marker.adapter-module}'
         pathNot:
@@ -319,50 +505,53 @@ module-reached-only-through-its-surface:
     forbidden[name=adapter-module-reached-through-its-surface-from-outside]:
       severity: error
       from:
-        pathNot:
-        - !regex '${marker.adapter-module}'
-        - !regex '${marker.spec}'
-        - !regex '${marker.fixture}'
+        path: !regex '${marker.production-code}'
+        pathNot: !regex '${marker.adapter-module}'
       to:
         path: !regex '${marker.adapter-module}'
         pathNot: !regex '${marker.adapter-module}/${marker.surface}'
     forbidden[name=kernel-reached-through-a-surface]:
       severity: error
       from:
-        pathNot:
-        - !regex '${marker.kernel}'
-        - !regex '${marker.spec}'
-        - !regex '${marker.fixture}'
+        path: !regex '${marker.production-code}'
+        pathNot: !regex '${marker.kernel}'
       to:
         path: !regex '${marker.kernel}'
         pathNot: !regex '${marker.surface}'
-file-never-imports-its-own-modules-surface:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=module-never-imports-its-own-surface]:
-      severity: error
-      from:
-        path: !regex '${marker.folder-module}'
-      to:
-        path: !regex '${marker.folder-module}/${marker.surface}'
-        pathNot: ^(?!$1)
 effects-held-only-by-the-edge:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=effects-reached-only-from-the-edge]:
       severity: error
       from:
+        path: !regex '${marker.production-code}'
         pathNot: !regex '${marker.edge}'
       to:
         path: ^(?:node:)?(?:child_process|cluster|dgram|dns|fs|http|http2|https|inspector|module|net|os|perf_hooks|process|quic|readline|repl|sqlite|tls|trace_events|tty|v8|vm|wasi|worker_threads)(?:/|$)
         reachable: true
+- with:
+  - bun
+  - typescript
+  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+    forbidden[name=bun-effects-reached-only-from-the-edge]:
+      severity: error
+      from:
+        path: !regex '${marker.production-code}'
+        pathNot: !regex '${marker.edge}'
+      to:
+        path: ^bun(?:$|:(?!test$))
+        reachable: true
 adapter-imports-only-its-owners-domain-ports-or-shared-layers:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=adapters-blind-to-each-other]:
       severity: error
       from:
-        path: !regex ['${marker.adapter}', '${marker.adapter-module}']
+        path: !regex
+        - '${marker.adapter}'
+        - '${marker.adapter-module}'
       to:
         path: !regex '${marker.adapter-module}'
         pathNot: ^$1
@@ -374,71 +563,23 @@ adapter-imports-only-its-owners-domain-ports-or-shared-layers:
         path:
         - !regex '${marker.use-case}'
         - !regex '${marker.presentation}'
-    forbidden[name=feature-adapters-know-no-other-feature]:
-      severity: error
-      from:
-        path: !regex ['${marker.adapter}', '${marker.feature}']
-      to:
-        path: !regex '${marker.feature}'
-        pathNot:
-        - ^$1
-        - !regex '${marker.feature}/${marker.surface}'
-    forbidden[name=adapters-outside-features-know-no-feature]:
-      severity: error
-      from:
-        path: !regex '${marker.adapter}'
-        pathNot: !regex '${marker.feature}'
-      to:
-        path: !regex '${marker.feature}'
-        pathNot: !regex '${marker.feature}/${marker.surface}'
-adapter-imported-only-by-the-root:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=adapters-reached-only-from-the-root]:
-      severity: error
-      from:
-        pathNot:
         - !regex '${marker.composition-root}'
-        - !regex '${marker.spec}'
-        - !regex '${marker.surface}'
-      to:
-        path: !regex '${marker.adapter}'
-    forbidden[name=adapters-reached-by-the-root-through-their-module-surface]:
-      severity: error
-      from:
-        path: !regex '${marker.composition-root}'
-      to:
-        path: !regex '${marker.adapter}'
-    forbidden[name=adapter-module-surface-reached-only-from-the-root]:
-      severity: error
-      from:
-        pathNot:
-        - !regex '${marker.composition-root}'
-        - !regex '${marker.spec}'
-        - !regex '${marker.surface}'
-        - !regex '${marker.adapter-module}'
-      to:
-        path: !regex '${marker.adapter-module}/${marker.surface}'
-    forbidden[name=adapter-module-surface-reached-from-no-other-adapter-module]:
-      severity: error
-      from:
-        path: !regex '${marker.adapter-module}'
-        pathNot: !regex '${marker.spec}'
-      to:
-        path: !regex '${marker.adapter-module}/${marker.surface}'
-        pathNot: ^$1
 binding-unit-calls-only-use-cases:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=binding-units-reach-no-port-of-their-feature]:
       severity: error
       from:
-        path: !regex ['${marker.binding-unit}', '${marker.feature}']
+        path: !regex
+        - '${marker.binding-unit}'
+        - '${marker.feature}'
       to:
         path: !regex '${marker.port}'
         pathNot: ^(?!$1)
 side-imports-nothing-of-the-other-side:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=reads-never-reach-writes]:
       severity: error
@@ -452,69 +593,24 @@ side-imports-nothing-of-the-other-side:
         path: !regex '${marker.command}'
       to:
         path: !regex '${marker.read-side}'
-command-line-parser-imported-only-by-binding-units:
-- with: [typescript, bunli]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=command-line-parser-imported-only-by-binding-units: bunli]':
-      from:
-        path: !regex '${marker.binding-unit}'
-      to:
-        path: node_modules/@bunli/
-- with: [commander]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=command-line-parser-imported-only-by-binding-units: commander]':
-      from:
-        path: !regex '${marker.binding-unit}'
-      to:
-        path: node_modules/commander/
-transport-library-home-is-its-systems-client:
-- with: [ky]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=transport-library-home-is-its-systems-client: ky]':
-      from:
-        path: !regex '${marker.adapter}'
-      to:
-        path: node_modules/ky/
-lingui-only-where-text-is-rendered:
-- with: []
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    allowed[comment=lingui-only-where-text-is-rendered]:
-      from:
-        path:
-        - !regex '${marker.component}'
-        - !regex '${marker.adapter}'
-      to:
-        path: node_modules/@lingui/
-server-framework-imported-by-the-presentation:
-- with: [nestjs]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=server-framework-imported-by-the-presentation: nestjs]':
-      from:
-        path: !regex '${marker.presentation}'
-      to:
-        path: node_modules/@nestjs/
 feature-module-imports-no-other-features-module:
 - with: []
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=feature-module-imports-no-other-features-module]:
       severity: error
       from:
-        path: !regex ['${marker.nest-module}', '${marker.feature}']
+        path: !regex
+        - '${marker.nest-module}'
+        - '${marker.feature}'
       to:
-        path: !regex ['${marker.nest-module}', '${marker.feature}']
+        path: !regex
+        - '${marker.nest-module}'
+        - '${marker.feature}'
         pathNot: ^$1
         reachable: true
-logging-library-imported-only-by-the-root:
-- with: [pino]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=logging-library-imported-only-by-the-root-pino]:
-      severity: error
-      from:
-        pathNot: !regex '${marker.composition-root}'
-      to:
-        path: node_modules/pino/
-binding-unit-consumed-only-by-screens-or-widgets:
-- with: [typescript]
+presentational-component-reaches-no-binding-unit-or-widget:
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=components-take-data-and-callbacks]:
       severity: error
@@ -522,9 +618,8 @@ binding-unit-consumed-only-by-screens-or-widgets:
         path: !regex '${marker.presentational-component}'
       to:
         path: !regex '${marker.binding-unit}'
-component-never-imports-a-widget:
-- with: [typescript]
-  whole: true
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=components-never-import-widgets]:
       severity: error
@@ -532,80 +627,46 @@ component-never-imports-a-widget:
         path: !regex '${marker.presentational-component}'
       to:
         path: !regex '${marker.widget}'
-binding-unit-imports-nothing-of-the-ui:
-- with: [typescript]
-  whole: true
+feature-ui-imports-nothing-of-its-workings:
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=binding-units-reach-no-ui]:
+    forbidden[name=feature-ui-imports-no-kernel-port]:
       severity: error
       from:
-        path: !regex '${marker.binding-unit}'
+        path: !regex
+        - '${marker.component}'
+        - '${marker.feature}'
       to:
-        path: !regex '${marker.component}'
-feature-ui-imports-nothing-of-its-workings:
-- with: [typescript]
+        path: !regex
+        - '${marker.kernel}'
+        - '${marker.port}'
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=feature-ui-reaches-no-port-of-its-feature]:
       severity: error
       from:
-        path: !regex ['${marker.component}', '${marker.feature}']
+        path: !regex
+        - '${marker.component}'
+        - '${marker.feature}'
       to:
         path: !regex '${marker.port}'
         pathNot: ^(?!$1)
     forbidden[name=feature-ui-takes-only-read-model-types-of-its-use-cases]:
       severity: error
       from:
-        path: !regex ['${marker.component}', '${marker.feature}']
+        path: !regex
+        - '${marker.component}'
+        - '${marker.feature}'
       to:
         path: !regex '${marker.use-case}'
         pathNot: ^(?!$1)
         dependencyTypesNot:
         - type-only
-feature-ui-imports-only-ui-shared-layers:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=feature-ui-imports-no-kernel-port]:
-      severity: error
-      from:
-        path: !regex ['${marker.component}', '${marker.feature}']
-      to:
-        path: !regex ['${marker.kernel}', '${marker.port}']
-rendering-library-imported-by-the-presentation:
-- with: [react]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=rendering-library-imported-by-the-presentation: react]':
-      from:
-        path:
-        - !regex '${marker.presentation}'
-        - !regex '${marker.component}'
-        - !regex '${marker.binding-unit}'
-        - (^|/)${parameter.source-folder}/${parameter.piece}/${parameter.ui-kit-folder}/
-      to:
-        path: node_modules/react/
-- with: [ink]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=rendering-library-imported-by-the-presentation: ink]':
-      from:
-        path:
-        - !regex '${marker.presentation}'
-        - !regex '${marker.component}'
-        - !regex '${marker.binding-unit}'
-        - (^|/)${parameter.source-folder}/${parameter.piece}/${parameter.ui-kit-folder}/
-      to:
-        path: node_modules/ink/
-- with: [react-native]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=rendering-library-imported-by-the-presentation: react-native]':
-      from:
-        path:
-        - !regex '${marker.presentation}'
-        - !regex '${marker.component}'
-        - !regex '${marker.binding-unit}'
-        - (^|/)${parameter.source-folder}/${parameter.piece}/${parameter.ui-kit-folder}/
-      to:
-        path: node_modules/react-native/
 subcommand-renders-through-a-renderer-the-root-hands:
-- with: [ink]
+- with:
+  - ink
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=subcommand-renders-through-a-renderer-the-root-hands-ink]:
       severity: error
@@ -615,8 +676,9 @@ subcommand-renders-through-a-renderer-the-root-hands:
         path: node_modules/ink/
         dependencyTypesNot:
         - type-only
-ui-never-touches-navigation:
-- with: [expo]
+navigation-passed-by-slot:
+- with:
+  - expo
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=ui-imports-no-expo-router]:
       severity: error
@@ -624,7 +686,8 @@ ui-never-touches-navigation:
         path: !regex '${marker.component}'
       to:
         path: node_modules/expo-router/
-- with: [tanstack-router]
+- with:
+  - tanstack-router
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=ui-imports-no-tanstack-router]:
       severity: error
@@ -632,32 +695,6 @@ ui-never-touches-navigation:
         path: !regex '${marker.component}'
       to:
         path: node_modules/@tanstack/react-router/
-schema-library-home-is-where-input-is-parsed:
-- with: [zod]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=schema-library-home-is-where-input-is-parsed: zod]':
-      from:
-        path:
-        - !regex '${marker.presentation}'
-        - !regex '${marker.top-level-shared}'
-      to:
-        path: node_modules/zod/
-form-library-imported-by-the-ui:
-- with: [tanstack-form]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=form-library-imported-by-the-ui: tanstack-form]':
-      from:
-        path: !regex '${marker.component}'
-      to:
-        path: node_modules/@tanstack/react-form/
-query-library-home-is-the-binding-units:
-- with: [tanstack-query]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    'allowed[comment=query-library-home-is-the-binding-units: tanstack-query]':
-      from:
-        path: !regex '${marker.binding-unit}'
-      to:
-        path: node_modules/@tanstack/react-query/
 router-primitives-only-in-the-composition-root:
 - with: []
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
@@ -669,32 +706,3 @@ router-primitives-only-in-the-composition-root:
         - !regex '${marker.binding-unit}'
       to:
         path: node_modules/@tanstack/react-router/
-yaml-package-home-is-where-yaml-is-read-or-written:
-- with: []
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    allowed[comment=yaml-package-home-is-where-yaml-is-read-or-written]:
-      from:
-        path: !regex '${marker.adapter}'
-      to:
-        path: node_modules/yaml/
-unit-reached-only-through-its-published-entries:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=other-unit-reached-by-its-name]:
-      severity: error
-      from:
-        pathNot: ^\.\./
-      to:
-        path: ^\.\./
-        dependencyTypes:
-        - local
-bun-module-with-an-effect-imported-only-by-the-edge:
-- with: [typescript]
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=bun-effects-reached-only-from-the-edge]:
-      severity: error
-      from:
-        pathNot: !regex '${marker.edge}'
-      to:
-        path: ^bun(?:$|:(?!test$))
-        reachable: true

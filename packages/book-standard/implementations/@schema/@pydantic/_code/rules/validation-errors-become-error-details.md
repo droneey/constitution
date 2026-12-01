@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: function, concept: parse}
+about:
+  role: function
+  concept: parse
 with: []
 tightens: parse-failure-never-repeats-the-rejected-value
 ---

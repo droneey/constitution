@@ -1,19 +1,25 @@
 - id: config-file.shellcheck.shellcheckrc
   concept: config-file
-  glob: ['**/.shellcheckrc']
-  pos: [a/.shellcheckrc]
-  neg: [a/.shellcheckrc.bak, a/.shellcheck.yaml]
+  glob:
+  - '**/.shellcheckrc'
+  pos:
+  - a/.shellcheckrc
+  neg:
+  - a/.shellcheckrc.bak
+  - a/.shellcheck.yaml
 - id: suppression.holds.shellcheck
   concept: suppression
   host: shell-script
   regex: '#\s*shellcheck\s+disable='
-  pos: ['# shellcheck disable=SC2086 # Why: the flags are split on purpose
+  pos:
+  - '# shellcheck disable=SC2086 # Why: the flags are split on purpose
 
-      exec tool $FLAGS
+    exec tool $FLAGS
 
-      ']
-  neg: ['# shellcheck source=lib/log.sh
+    '
+  neg:
+  - '# shellcheck source=lib/log.sh
 
-      . "$(dirname "$0")/lib/log.sh"
+    . "$(dirname "$0")/lib/log.sh"
 
-      ']
+    '

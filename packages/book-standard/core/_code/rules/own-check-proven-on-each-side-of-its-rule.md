@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: test-code-proves-artefact
-about: {role: proved, concept: lint-rule}
+about:
+  role: proved
+  concept: lint-rule
 with: []
 tightens: null
 ---

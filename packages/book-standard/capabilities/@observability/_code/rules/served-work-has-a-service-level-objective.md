@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: occurrence-has-measure
-about: {role: occurrence, concept: work-item}
+about:
+  role: occurrence
+  concept: work-item
 with: []
 tightens: null
 ---
 
-Every kind of **work item** the **program**'s **users** depend on has a **service level objective**.
+Every kind of **work item** the **program**'s **users** depend on has a **service level objective**. It is kept in the **repository** beside the **code** it holds to account, and its **alerts** fire on the rate at which its error budget burns. A scheduled job's runs are such work: a tick whose run fails or never comes counts as failed, unless it was skipped because the last run still works, as the job declares.
 
 ## Why
 
-Without a target and its window nobody knows how much failure users can bear, so shipping and fixing are weighed by guess, and no alert can tell a budget burning from a passing blip.
+Without a target and its window nobody can weigh shipping against fixing, and an alert on causes or fixed bounds wakes people for blips and misses slow burns — the Google SRE book.
 
 ## Examples
 

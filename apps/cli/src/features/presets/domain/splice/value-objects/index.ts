@@ -6,7 +6,12 @@ export type {
   Rendered,
   Span,
 } from './file-text.value-object';
-export { FileText } from './file-text.value-object';
+export {
+  FileText,
+  ParseStatus,
+  RenderStatus,
+  SpliceStatus,
+} from './file-text.value-object';
 export { IniText } from './ini-text.value-object';
 export { LinesText } from './lines-text.value-object';
 export { Splice } from './splice.value-object';

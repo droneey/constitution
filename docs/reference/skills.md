@@ -16,15 +16,15 @@ Puts a repository under the Constitution. It takes no arguments.
 
 1. Installs the release first when the project has none, as [the quick start](../../README.md#-quick-start) does: the tool in `mise.toml`, the link to `.droneey/constitution`, `/.droneey` in `.gitignore`. Then you call it again.
 2. Shows the blocks the installed release offers, by rank.
-3. Asks which [axes](../how-it-works.md#three-axes) the repository follows: `architecture`, `workflow`, both or neither.
+3. Asks which [axes](https://github.com/droneey/constitution/blob/v0.95.0/docs/how-it-works.md#three-axes) the repository follows: `architecture`, `workflow`, both or neither.
 4. Reads the manifests, lock files, tool configurations, folders and CI, and proposes each block with the evidence that picked it, then the blocks those require.
 5. Offers a block of the project's own pack for a library the release has no block for.
 6. Proposes the runner of each unit, and each check the repository runs that no block writes as a `check:` script of its own.
-7. Asks which blocks each [member of a workspace](constitution-yaml.md#members-of-a-workspace) follows, for a `constitution.yaml` of its own.
+7. Asks which blocks each [member of a workspace](https://github.com/droneey/constitution/blob/v0.95.0/docs/reference/constitution-yaml.md#members-of-a-workspace) follows, for a `constitution.yaml` of its own.
 8. Interviews you for `PROJECT.md`, a question or two at a time.
 9. Runs `constitution presets apply`, which writes each tool's configuration from [the presets](presets.md) of the unit's blocks, and shows the diff and the findings, grouped by rule; each finding is fixed in the code or offered as an override through `/constitution:override`.
 
-[Choose the blocks](../guides/choose-blocks.md) shows how to check its proposal and change the list later.
+[Choose the blocks](https://github.com/droneey/constitution/blob/v0.95.0/docs/guides/choose-blocks.md) shows how to check its proposal and change the list later.
 
 ## /constitution:override
 
@@ -36,7 +36,7 @@ Adds, changes or removes one override: a Constitution rule lowered for the whole
   - your reason, one line in your words; there is no override without one;
   - until when it holds, if ever;
   - its scope: the repository, or one member of its workspace, whose own `constitution.yaml` takes the override.
-- Shows the exact lines of [the entry](constitution-yaml.md#overrides) and writes them once you agree.
+- Shows the exact lines of [the entry](https://github.com/droneey/constitution/blob/v0.95.0/docs/reference/constitution-yaml.md#overrides) and writes them once you agree.
 
 [Override a rule](../guides/override-a-rule.md) explains what an override does.
 

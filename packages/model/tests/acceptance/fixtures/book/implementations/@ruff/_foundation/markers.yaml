@@ -11,5 +11,7 @@
 - id: error.stop-sampled
   concept: error
   event: PreCompact
-  pos: [PreCompact]
-  neg: [Notification]
+  pos:
+  - PreCompact
+  neg:
+  - Notification

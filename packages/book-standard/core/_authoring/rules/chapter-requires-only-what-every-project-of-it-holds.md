@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: chapter}
+about:
+  role: referrer
+  concept: chapter
 with: []
 tightens: null
 ---
@@ -16,16 +18,26 @@ A chapter required for a convenience of words turns on, in every project that ho
 
 ```yaml title="Avoid"
 # implementations/@js-runtime/@bun/@bun-test/chapter.yaml
-requires: [toml]                              # toml: the format of bunfig.toml
+requires: # toml: the format of bunfig.toml
+- toml
 # implementations/@fastapi/chapter.yaml
-requires: [pydantic, uvicorn, http, api, rest]   # rest: words its rules use
+requires: # rest: words its rules use
+- pydantic
+- uvicorn
+- http
+- api
+- rest
 ```
 
 ```yaml title="Prefer"
 # implementations/@js-runtime/@bun/@bun-test/chapter.yaml: bun is its folder parent
 requires: []
 # implementations/@fastapi/chapter.yaml: an API framework, on its runtime and its imported library
-requires: [pydantic, uvicorn, http, api]
+requires:
+- pydantic
+- uvicorn
+- http
+- api
 # implementations/@fastapi/_code/rules/refused-input-answered-as-a-problem.md
 #   with: [rest]
 ```

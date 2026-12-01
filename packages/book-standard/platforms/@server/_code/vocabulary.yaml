@@ -1,4 +1,12 @@
 concepts:
+- id: instance
+  preferred: instance
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: An **instance** of a server is a runtime entity, one copy of the server that its host starts, restarts and stops
+    alone.
 - id: liveness-check
   preferred: liveness check
   admitted: []
@@ -6,6 +14,13 @@ concepts:
   part-of: []
   with: []
   definition: A server's **liveness check** is a probe its host calls, on whose failure its host restarts it.
+- id: one-off-process
+  preferred: one-off process
+  admitted: []
+  kind-of: process
+  part-of: []
+  with: []
+  definition: A **one-off process** is a process that does one-off work.
 - id: one-off-work
   preferred: one-off work
   admitted: []

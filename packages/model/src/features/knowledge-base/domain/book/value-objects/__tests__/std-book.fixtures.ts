@@ -3,7 +3,13 @@ import type { YamlValue } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
 import type { ReadBook } from '../read-book.value-object';
 import type { BookFilesOf, FileOf } from './read-book.fixtures';
-import { chapterFileOf, conceptOf, mapOf, readBookOf, ruleFileOf } from './read-book.fixtures';
+import {
+  buildChapterFile,
+  buildConcept,
+  buildMap,
+  buildReadBook,
+  buildRuleFile,
+} from './read-book.fixtures';
 
 interface ParameterOf {
   readonly fallback: YamlValue;
@@ -19,8 +25,8 @@ interface RuleOf {
   readonly tightens?: string;
 }
 
-const vocabularyOf = (entries: Readonly<Record<string, YamlValue>>): FileOf => ({
-  yaml: mapOf({
+const buildVocabulary = (entries: Readonly<Record<string, YamlValue>>): FileOf => ({
+  yaml: buildMap({
     concepts: [],
     'fact-types': [],
     parameters: [],
@@ -28,39 +34,39 @@ const vocabularyOf = (entries: Readonly<Record<string, YamlValue>>): FileOf => (
   }),
 });
 
-const chapterOf = (
+const buildChapter = (
   sets: Readonly<Record<string, YamlValue>>,
   requires: readonly string[] = [],
 ): FileOf =>
-  chapterFileOf({
+  buildChapterFile({
     requires,
-    sets: mapOf(sets),
+    sets: buildMap(sets),
   });
 
-const setOf = (
+const buildSet = (
   setting: YamlValue,
   holdsIn: readonly string[] = [],
 ): ReadonlyMap<string, YamlValue> =>
-  mapOf({
+  buildMap({
     in: [
       ...holdsIn,
     ],
     value: setting,
   });
 
-const parameterOf = (parameter: ParameterOf): ReadonlyMap<string, YamlValue> =>
-  mapOf({
+const buildParameter = (parameter: ParameterOf): ReadonlyMap<string, YamlValue> =>
+  buildMap({
     default: parameter.fallback,
     id: parameter.id,
     tighten: parameter.tighten,
     type: parameter.type,
   });
 
-const ruleOf = (rule: RuleOf): FileOf =>
-  ruleFileOf({
+const buildRule = (rule: RuleOf): FileOf =>
+  buildRuleFile({
     examples: 'a fixture',
     front: {
-      about: mapOf({
+      about: buildMap({
         concept: rule.concept,
         role: 'code',
       }),
@@ -73,7 +79,7 @@ const ruleOf = (rule: RuleOf): FileOf =>
     why: 'It reads better.',
   });
 
-const markersOf = (markers: readonly YamlValue[] = []): FileOf => ({
+const buildMarkers = (markers: readonly YamlValue[] = []): FileOf => ({
   yaml: [
     ...markers,
   ],
@@ -81,31 +87,31 @@ const markersOf = (markers: readonly YamlValue[] = []): FileOf => ({
 
 const stdFiles: BookFilesOf = {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [],
     }),
   },
-  'core/chapter.yaml': chapterOf({}),
-  'core/markers.yaml': markersOf(),
-  'core/vocabulary.yaml': vocabularyOf({
+  'core/chapter.yaml': buildChapter({}),
+  'core/markers.yaml': buildMarkers(),
+  'core/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'artefact',
         definition: 'An **artefact** is what lies in the repository.',
       }),
-      conceptOf({
+      buildConcept({
         id: 'code',
         kindOf: 'artefact',
         definition: '**Code** is an artefact written for a machine.',
       }),
     ],
     'fact-types': [
-      mapOf({
+      buildMap({
         id: 'code-does-thing',
         reading: '<code> does a thing',
         roles: [
-          mapOf({
+          buildMap({
             concept: 'code',
             id: 'code',
           }),
@@ -114,13 +120,13 @@ const stdFiles: BookFilesOf = {
       }),
     ],
     parameters: [
-      parameterOf({
+      buildParameter({
         fallback: 100,
         id: 'max-lines',
         tighten: 'lower',
         type: 'number',
       }),
-      parameterOf({
+      buildParameter({
         fallback: 'Error',
         id: 'suffix-word',
         tighten: undefined,
@@ -128,29 +134,29 @@ const stdFiles: BookFilesOf = {
       }),
     ],
   }),
-  'core/_code/markers.yaml': markersOf(),
-  'core/_code/vocabulary.yaml': vocabularyOf({
+  'core/_code/markers.yaml': buildMarkers(),
+  'core/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'function',
         kindOf: 'code',
         definition: 'A **function** is code that takes inputs.',
       }),
     ],
   }),
-  'core/_code/rules/keep-short.md': ruleOf({
+  'core/_code/rules/keep-short.md': buildRule({
     concept: 'function',
     level: 'must',
     statement: `Every **function** holds at most ${writeVariable('parameter.max-lines')} lines.`,
   }),
-  'languages/@python/chapter.yaml': chapterOf({
-    'max-lines': setOf(50),
-    'suffix-word': setOf('Exc', [
+  'languages/@python/chapter.yaml': buildChapter({
+    'max-lines': buildSet(50),
+    'suffix-word': buildSet('Exc', [
       'module',
     ]),
   }),
-  'languages/@python/markers.yaml': markersOf([
-    mapOf({
+  'languages/@python/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'module',
       glob: [
         '**/*.py',
@@ -164,19 +170,19 @@ const stdFiles: BookFilesOf = {
       ],
     }),
   ]),
-  'languages/@python/vocabulary.yaml': vocabularyOf({
+  'languages/@python/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'module',
         kindOf: 'code',
         definition: 'A **module** is **code** in Python.',
       }),
     ],
   }),
-  'languages/@python/_style/markers.yaml': markersOf(),
-  'languages/@python/_style/vocabulary.yaml': vocabularyOf({
+  'languages/@python/_style/markers.yaml': buildMarkers(),
+  'languages/@python/_style/vocabulary.yaml': buildVocabulary({
     parameters: [
-      parameterOf({
+      buildParameter({
         fallback: undefined,
         id: 'owed-limit',
         tighten: 'lower',
@@ -184,12 +190,12 @@ const stdFiles: BookFilesOf = {
       }),
     ],
   }),
-  'languages/@python/_style/rules/keep-named.md': ruleOf({
+  'languages/@python/_style/rules/keep-named.md': buildRule({
     concept: 'module',
     level: 'should',
     statement: `Every **module** ends its name in ${writeVariable('parameter.suffix-word')}.`,
   }),
-  'languages/@python/_style/rules/keep-retrying.md': ruleOf({
+  'languages/@python/_style/rules/keep-retrying.md': buildRule({
     concept: 'code',
     level: 'must',
     statement: `Every **code** in Python retries at most ${writeVariable('parameter.owed-limit')} times.`,
@@ -197,17 +203,17 @@ const stdFiles: BookFilesOf = {
 };
 
 const readStdWith = (files: BookFilesOf = {}): ReadBook =>
-  readBookOf('std', {
+  buildReadBook('std', {
     ...stdFiles,
     ...files,
   });
 
 type DeclarationFields = Partial<DeclarationRecord>;
 
-const declarationOf = (record: DeclarationFields): DeclarationRecord => ({
+const buildDeclaration = (record: DeclarationFields): DeclarationRecord => ({
   books: [],
   chapters: [],
-  data: [],
+  exclude: [],
   name: 'd',
   overrides: [],
   ...record,
@@ -215,13 +221,13 @@ const declarationOf = (record: DeclarationFields): DeclarationRecord => ({
 
 export type { DeclarationFields };
 export {
-  chapterOf,
-  declarationOf,
-  markersOf,
-  parameterOf,
+  buildChapter,
+  buildDeclaration,
+  buildMarkers,
+  buildParameter,
+  buildRule,
+  buildSet,
+  buildVocabulary,
   readStdWith,
-  ruleOf,
-  setOf,
   stdFiles,
-  vocabularyOf,
 };

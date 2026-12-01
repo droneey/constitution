@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-follows-rule
-about: {role: activity, concept: uncovered-case}
+about:
+  role: activity
+  concept: uncovered-case
 with: []
 tightens: null
 ---

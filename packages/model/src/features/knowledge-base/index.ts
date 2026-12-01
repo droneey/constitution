@@ -25,21 +25,26 @@ export {
 } from './application/use-cases/queries/find-value-in-force';
 export { createListBoundRules } from './application/use-cases/queries/list-bound-rules';
 export type {
-  DataQuestion,
+  ExcludeQuestion,
+  MissingBooks,
   ProjectAndLibrary,
   UnitDeclaration,
   UnvalidatedProjectAndLibrary,
 } from './application/use-cases/queries/list-unit-files';
 export {
-  createCheckIsUnderData,
+  createCheckIsExcluded,
   createListMissingBooks,
   createListUnitFiles,
   createParseProjectAndLibrary,
 } from './application/use-cases/queries/list-unit-files';
 export type { ReadingDependencies } from './application/use-cases/queries/read-book';
 export { createReadBook } from './application/use-cases/queries/read-book';
+export { createReadBookId } from './application/use-cases/queries/read-book-id';
 export type { StatementQuestion } from './application/use-cases/queries/read-statement';
 export { createReadStatement } from './application/use-cases/queries/read-statement';
+export type { StatementsQuestion } from './application/use-cases/queries/read-statements';
+export { createReadStatements } from './application/use-cases/queries/read-statements';
+export { createReadUnitHooks } from './application/use-cases/queries/read-unit-hooks';
 export type {
   PlaceQuestion,
   UnvalidatedPlaceQuestion,
@@ -54,7 +59,7 @@ export type {
   InputRefusal,
   ParsedInput,
 } from './application/use-cases/shared/parse-chapters';
-export { InputProblemCode } from './application/use-cases/shared/parse-chapters';
+export { InputProblemCode, InputStatus } from './application/use-cases/shared/parse-chapters';
 export type { BookAndLibrary } from './application/use-cases/shared/read-joined-book';
 export type {
   BookAnswers,
@@ -69,7 +74,7 @@ export type { BookChapter, ChapterRecord, SetItem } from './domain/chapter/value
 export { Layer } from './domain/chapter/value-objects';
 export type { CheckFindings } from './domain/check/value-objects';
 export type { ConceptRecord } from './domain/concept/value-objects';
-export type { Binding } from './domain/declaration/value-objects';
+export type { Binding, UnitHooks } from './domain/declaration/value-objects';
 export type {
   YamlMap,
   YamlPosition,
@@ -77,7 +82,7 @@ export type {
   YamlTagged,
   YamlValue,
 } from './domain/document/value-objects';
-export { MarkerForm, YamlKind, YamlRefusal } from './domain/document/value-objects';
+export { MarkerForm, YamlKind, YamlReadStatus, YamlRefusal } from './domain/document/value-objects';
 export type { FactTypeRecord, Role } from './domain/fact-type/value-objects';
 export type { Finding } from './domain/finding/value-objects';
 export { FindingCode, FindingReason, LawFamily } from './domain/finding/value-objects';

@@ -29,7 +29,7 @@ const findBookValueInForce = (read: ReadBook, reading: ValueReading): ValuesInFo
   const inForce = findValuesInForce(values.shelf, {
     concepts: {
       homes: values.homes.homes,
-      places: ConceptPlaces.atPath(setters, join, path),
+      places: ConceptPlaces.listPlacesAtPath(setters, join, path),
     },
     conditions: Shelf.closeChapters(values.shelf, reading.conditions),
     declared,
@@ -44,7 +44,6 @@ const findBookValueInForce = (read: ReadBook, reading: ValueReading): ValuesInFo
   };
 };
 
-/** A reading of a parameter in a unit: the reader's conditions, the unit's places, the parameter and the file or none. */
 interface UnitValueReading {
   readonly conditions: ReadonlySet<ChapterId>;
   readonly join: Pick<Join, 'decide'>;
@@ -76,7 +75,7 @@ const findUnitValueInForce = (
     values: findValuesInForce(values.shelf, {
       concepts: {
         homes: values.homes.homes,
-        places: ConceptPlaces.atPath(setters, reading.join, path),
+        places: ConceptPlaces.listPlacesAtPath(setters, reading.join, path),
       },
       conditions: reading.conditions,
       declared: getHeldChapters(values.shelf, declaration),

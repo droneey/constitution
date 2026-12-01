@@ -8,7 +8,6 @@ message: >-
 files:
   - '**/*.ts'
   - '**/*.tsx'
-# Why: a spec's local connection to an engine it started on the loopback is the exempt one.
 utils:
   verification-switch:
     regex: ^["'`]?NODE_TLS_REJECT_UNAUTHORIZED["'`]?$

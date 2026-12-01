@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: value, concept: domain-event}
+about:
+  role: value
+  concept: domain-event
 with: []
 tightens: null
 ---
 
-Every **domain event** is made only by the transition that decided it, never by other **code**, a **use case** among them.
+Every **domain event** is made only by the transition that decided it, never by other **code**, a **use case** among them. Every **aggregate transition** whose move the business announces returns the **domain event** it decided beside the **state** it reaches.
 
 ## Why
 

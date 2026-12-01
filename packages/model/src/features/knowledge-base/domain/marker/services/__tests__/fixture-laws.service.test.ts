@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { writeVariable } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode } from '../../../finding/value-objects';
@@ -10,7 +10,7 @@ import type { TreeRun } from '../../value-objects';
 import { FixtureOutcome } from '../../value-objects';
 import { listFixtureFindings, listTreeQueries } from '../fixture-laws.service';
 import type { MarkerOf } from './marker-book.fixtures';
-import { markerOf, readMarkerBook } from './marker-book.fixtures';
+import { buildMarker, readMarkerBook } from './marker-book.fixtures';
 
 const extWord = writeVariable('parameter.ext-word');
 const ghostWord = writeVariable('parameter.ghost-word');
@@ -22,7 +22,7 @@ const findFixtures = (
   const { read, values } = readMarkerBook({
     markers: {
       core: [
-        markerOf(marker),
+        buildMarker(marker),
       ],
     },
   });
@@ -206,7 +206,7 @@ describe('listFixtureFindings', () => {
     const { read, values } = readMarkerBook({
       markers: {
         core: [
-          markerOf({
+          buildMarker({
             concept: 'fork',
             form: {
               glob: [
@@ -221,7 +221,7 @@ describe('listFixtureFindings', () => {
               'a.frk',
             ],
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               glob: [
@@ -331,7 +331,7 @@ describe('listFixtureFindings', () => {
       condition: 'the marker has a tree-sitter query no grammar ran',
       form: {
         host: undefined,
-        'tree-sitter': mapOf({
+        'tree-sitter': buildMap({
           grammars: [
             'python',
           ],
@@ -442,12 +442,12 @@ describe('listFixtureFindings', () => {
       const { read, values } = readMarkerBook({
         markers: {
           ruff: [
-            markerOf(marker),
+            buildMarker(marker),
           ],
         },
         sets: {
-          ruff: mapOf({
-            'ext-word': mapOf({
+          ruff: buildMap({
+            'ext-word': buildMap({
               in: [],
               value: [
                 'a',
@@ -493,7 +493,7 @@ describe('listFixtureFindings', () => {
         concept: 'spoon',
         form: {
           host: undefined,
-          'tree-sitter': mapOf({
+          'tree-sitter': buildMap({
             grammars: [
               'python',
             ],
@@ -552,7 +552,7 @@ describe('listFixtureFindings', () => {
         concept: 'spoon',
         form: {
           host: undefined,
-          'tree-sitter': mapOf({
+          'tree-sitter': buildMap({
             grammars: [
               'ghost',
             ],
@@ -591,11 +591,11 @@ describe('listTreeQueries', () => {
     const { read, values } = readMarkerBook({
       markers: {
         core: [
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               host: undefined,
-              'tree-sitter': mapOf({
+              'tree-sitter': buildMap({
                 grammars: [
                   'python',
                 ],
@@ -610,7 +610,7 @@ describe('listTreeQueries', () => {
               'txt',
             ],
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               glob: [
@@ -619,7 +619,7 @@ describe('listTreeQueries', () => {
             },
             id: 'spoon.path',
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               host: undefined,
@@ -627,11 +627,11 @@ describe('listTreeQueries', () => {
             },
             id: 'spoon.bare',
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               host: undefined,
-              'tree-sitter': mapOf({
+              'tree-sitter': buildMap({
                 grammars: [
                   'python',
                 ],
@@ -640,11 +640,11 @@ describe('listTreeQueries', () => {
             },
             id: 'spoon.blank',
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               host: undefined,
-              'tree-sitter': mapOf({
+              'tree-sitter': buildMap({
                 grammars: [
                   'python',
                 ],
@@ -653,27 +653,27 @@ describe('listTreeQueries', () => {
             },
             id: 'spoon.ghost',
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {},
             id: 'spoon.unformed',
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               host: undefined,
-              'tree-sitter': mapOf({
+              'tree-sitter': buildMap({
                 grammars: [],
                 query: '(call)',
               }),
             },
             id: 'spoon.grammarless',
           }),
-          markerOf({
+          buildMarker({
             concept: 'spoon',
             form: {
               host: undefined,
-              'tree-sitter': mapOf({
+              'tree-sitter': buildMap({
                 grammars: [
                   'python',
                 ],

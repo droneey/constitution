@@ -1,7 +1,7 @@
 import type { YamlValue } from '@droneey/constitution-model';
 import { stringify } from 'smol-toml';
 import type { AST } from 'toml-eslint-parser';
-import { getStaticTOMLValue, parseTOML } from 'toml-eslint-parser';
+import { getStaticTOMLValue, ParseError, parseTOML } from 'toml-eslint-parser';
 
 import type { TomlText } from '../../application/contracts';
 import type { Edit, LeafPath } from '../../domain/shared/value-objects';
@@ -14,6 +14,16 @@ import type {
   Replacement,
 } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
+import type { KeyValue } from './toml-lines.utils';
+import {
+  ITEM_INDENT,
+  listKeyValues,
+  listTableKeys,
+  listTables,
+  placeLines,
+  readLineIndent,
+  spreadArrays,
+} from './toml-lines.utils';
 
 const BARE_KEY = /^[\w-]+$/;
 
@@ -26,24 +36,31 @@ const readPrograms = (text: string): readonly AST.TOMLProgram[] => {
     return [
       parseTOML(text),
     ];
-  } catch {
-    return [];
+  } catch (error) {
+    if (error instanceof ParseError) {
+      return [];
+    }
+
+    throw error;
   }
 };
 
 const writeTexts = (plain: unknown): readonly string[] => {
   try {
-    return typeof plain === 'object' && plain !== null && !Array.isArray(plain)
-      ? [
-          stringify(plain),
-        ]
-      : [];
-  } catch {
-    return [];
+    return [
+      stringify(plain),
+    ];
+  } catch (error) {
+    // Why: smol-toml refuses a value TOML cannot hold, a tree that is no map or a none in a list among them, by a
+    // TypeError from its writer.
+    if (error instanceof TypeError) {
+      return [];
+    }
+
+    throw error;
   }
 };
 
-// Why: a text TOML cannot read gives no program, so its file is unreadable or its edit refused.
 const parseText = (text: string): AST.TOMLProgram | undefined => {
   const [program] = readPrograms(text);
 
@@ -55,10 +72,9 @@ const parse = (text: string): Parsed => {
 
   return program === undefined
     ? FileText.unparsed
-    : FileText.parsed(Tree.fromPlain(getStaticTOMLValue(program)));
+    : FileText.createParsed(Tree.convertFromPlain(getStaticTOMLValue(program)));
 };
 
-// Why: smol-toml throws on a value TOML cannot hold, a none among them, so a tree it refuses gives no text.
 const stringifyPlain = (plain: unknown): string | undefined => {
   const [text] = writeTexts(plain);
 
@@ -66,64 +82,28 @@ const stringifyPlain = (plain: unknown): string | undefined => {
 };
 
 const render = (tree: YamlValue): Rendered => {
-  const text = stringifyPlain(Tree.toPlain(tree));
+  const written = stringifyPlain(Tree.convertToPlain(tree));
+  const text = written === undefined ? undefined : spreadArrays(written);
 
   if (text === undefined) {
     return FileText.unrendered;
   }
 
-  return FileText.rendered(text.endsWith('\n') ? text : `${text}\n`);
+  // Why: smol-toml ends every text it writes with an end of line, which spreading the lists keeps.
+  return FileText.createRendered(text);
 };
 
-// Why: a value is written as smol-toml writes it inline, the one writer of TOML the CLI takes.
 const writeInline = (setting: YamlValue): string | undefined => {
   const written = stringifyPlain({
-    [INLINE_KEY]: Tree.toPlain(setting),
+    [INLINE_KEY]: Tree.convertToPlain(setting),
   });
 
   return written?.startsWith(INLINE_START) === true
-    ? written.slice(INLINE_START.length).trimEnd()
+    ? spreadArrays(written).slice(INLINE_START.length).trimEnd()
     : undefined;
 };
 
 const writeKey = (key: string): string => (BARE_KEY.test(key) ? key : JSON.stringify(key));
-
-const readKeyName = (key: AST.TOMLBare | AST.TOMLQuoted): string =>
-  key.type === 'TOMLBare' ? key.name : key.value;
-
-/** A key and its value as the file holds it: its whole key from the top, its node, and the table holding it. */
-interface KeyValue {
-  readonly keys: readonly string[];
-  readonly node: AST.TOMLKeyValue;
-  readonly table: AST.TOMLTable | AST.TOMLTopLevelTable;
-}
-
-const listTableKeys = (table: AST.TOMLTable | AST.TOMLTopLevelTable): readonly string[] =>
-  table.type === 'TOMLTable' ? table.resolvedKey.map(String) : [];
-
-const listTables = (program: AST.TOMLProgram): readonly (AST.TOMLTable | AST.TOMLTopLevelTable)[] =>
-  program.body.flatMap((top) => [
-    top,
-    ...top.body.filter((node): node is AST.TOMLTable => node.type === 'TOMLTable'),
-  ]);
-
-const listKeyValues = (program: AST.TOMLProgram): readonly KeyValue[] =>
-  listTables(program).flatMap((table) =>
-    table.body.flatMap((node) =>
-      node.type === 'TOMLKeyValue'
-        ? [
-            {
-              keys: [
-                ...listTableKeys(table),
-                ...node.key.keys.map(readKeyName),
-              ],
-              node,
-              table,
-            },
-          ]
-        : [],
-    ),
-  );
 
 const checkIsSame = (keys: readonly string[], path: readonly string[]): boolean =>
   keys.length === path.length && keys.every((key, index) => key === path[index]);
@@ -160,10 +140,9 @@ interface Splicing {
   readonly text: string;
 }
 
-/** The replacements one edit makes, each over a span of the old text it owns; none when it cannot be made. */
 type Replacements = readonly Replacement[] | undefined;
 
-const replaceValue = (found: KeyValue, setting: YamlValue): Replacements => {
+const replaceValue = ({ text }: Splicing, found: KeyValue, setting: YamlValue): Replacements => {
   const written = setting instanceof Map ? undefined : writeInline(setting);
 
   return written === undefined || found.node.value.type === 'TOMLInlineTable'
@@ -172,7 +151,10 @@ const replaceValue = (found: KeyValue, setting: YamlValue): Replacements => {
         {
           end: found.node.value.range[1],
           start: found.node.value.range[0],
-          text: written,
+          text: placeLines(written, {
+            indent: readLineIndent(text, found.node.range[0]),
+            lineEnd: TextLines.readLineEnd(text),
+          }),
         },
       ];
 };
@@ -194,7 +176,6 @@ const insertAt = (
   },
 ];
 
-// Why: a new key's line goes right after the last key of its table, with the indent of that table's keys (Ambiguity 11).
 const insertKey = (
   { text }: Splicing,
   table: AST.TOMLTable | AST.TOMLTopLevelTable,
@@ -224,21 +205,23 @@ const insertKey = (
   return written === undefined
     ? undefined
     : insertAt(text, {
-        lines: `${readIndent(text, keys[0])}${writeKey(key)} = ${written}${TextLines.readLineEnd(text)}`,
+        lines: `${readIndent(text, keys[0])}${writeKey(key)} = ${placeLines(written, {
+          indent: readIndent(text, keys[0]),
+          lineEnd: TextLines.readLineEnd(text),
+        })}${TextLines.readLineEnd(text)}`,
         offset,
       });
 };
 
-// Why: a new table is written whole by smol-toml under its keys, so its own tables follow it in smol-toml's order.
 const writeTable = (keys: readonly string[], table: YamlValue): string | undefined =>
   stringifyPlain(
     keys.reduceRight<unknown>(
       (inner, key) => ({
         [key]: inner,
       }),
-      Tree.toPlain(table),
+      Tree.convertToPlain(table),
     ),
-  )?.trimStart();
+  );
 
 // Why: a table no header names yet, the parent only of sub-tables or of an array of tables, gets its own header at
 // the end, which TOML allows after its sub-tables (`[tool.pytest]` after `[tool.pytest.ini_options]`).
@@ -248,7 +231,7 @@ const appendTable = (
   table: YamlValue,
 ): Replacements => {
   const lineEnd = TextLines.readLineEnd(text);
-  const written = keys.length > 0 ? writeTable(keys, table) : undefined;
+  const written = writeTable(keys, table);
 
   return written === undefined
     ? undefined
@@ -261,11 +244,12 @@ const appendTable = (
 const setKey = (splicing: Splicing, keys: readonly string[], setting: YamlValue): Replacements => {
   const found = findKeyValue(splicing.program, keys);
   const parent = keys.slice(0, -1);
+  // Stryker disable next-line StringLiteral: an empty path is refused before it gets here, so the path ends in a key
   const key = keys.at(-1) ?? '';
   const table = findTable(splicing.program, parent);
 
   if (found !== undefined) {
-    return replaceValue(found, setting);
+    return replaceValue(splicing, found, setting);
   }
 
   if (setting instanceof Map) {
@@ -318,8 +302,6 @@ const checkIsAloneOnLine = (text: string, start: number): boolean =>
 const readLeading = (text: string, start: number): string =>
   text.slice(TextLines.findLineStart(text, start), start);
 
-// Why: an item goes before the item at its index, on a line of its own where that item is on its own, else after the
-// last item; the project's items and comments stay where they are.
 const insertItem = (
   { text }: Splicing,
   array: AST.TOMLArray,
@@ -328,10 +310,18 @@ const insertItem = (
     value: YamlValue;
   },
 ): Replacements => {
-  const written = writeInline(added.value);
+  const lineEnd = TextLines.readLineEnd(text);
+  const indent = readLineIndent(text, array.range[0]);
+  const inline = writeInline(added.value);
+  const written =
+    inline === undefined
+      ? undefined
+      : placeLines(inline, {
+          indent: `${indent}${ITEM_INDENT}`,
+          lineEnd,
+        });
   const next = array.elements[added.index];
   const last = array.elements.at(-1);
-  const lineEnd = TextLines.readLineEnd(text);
 
   if (written === undefined) {
     return;
@@ -351,12 +341,22 @@ const insertItem = (
     ];
   }
 
-  return last === undefined
+  if (last === undefined) {
+    return [
+      {
+        end: array.range[1] - 1,
+        start: array.range[0] + 1,
+        text: `${lineEnd}${indent}${ITEM_INDENT}${written},${lineEnd}${indent}`,
+      },
+    ];
+  }
+
+  return checkIsAloneOnLine(text, last.range[0])
     ? [
         {
-          end: array.range[1] - 1,
-          start: array.range[0] + 1,
-          text: written,
+          end: last.range[1],
+          start: last.range[1],
+          text: `,${lineEnd}${readLeading(text, last.range[0])}${written}`,
         },
       ]
     : [
@@ -368,8 +368,6 @@ const insertItem = (
       ];
 };
 
-// Why: an item goes with its own token, its comma and the blanks after it on its line, or with its line where it is
-// alone there; a project's comment on another line, or after another item, stays.
 const removeItem = ({ text }: Splicing, array: AST.TOMLArray, index: number): Replacements => {
   const listed = array.elements[index];
 
@@ -379,7 +377,7 @@ const removeItem = ({ text }: Splicing, array: AST.TOMLArray, index: number): Re
 
   const after = text.slice(listed.range[1]);
   const comma = /^\s*,/.exec(after)?.[0].length ?? 0;
-  const blanks = /^[ \t]*/.exec(text.slice(listed.range[1] + comma))?.[0].length ?? 0;
+  const blanks = /^[ \t]+/.exec(text.slice(listed.range[1] + comma))?.[0].length ?? 0;
   const end = listed.range[1] + comma + blanks;
   const lineEnd = TextLines.findLineEnd(text, end);
   const isOwnLine =
@@ -468,10 +466,6 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
       );
 };
 
-/**
- * Creates the TOML format over `toml-eslint-parser`, which reads a text with its nodes' ranges, and `smol-toml`, which
- * writes a value: it splices by those ranges and never writes a file again.
- */
 const createTomlText = (): TomlText => ({
   parse,
   render,

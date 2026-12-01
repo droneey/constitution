@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-written-in-artefact
-about: {role: artefact, concept: control}
-with: [integrations]
+about:
+  role: artefact
+  concept: control
+with:
+- integrations
 tightens: null
 ---
 

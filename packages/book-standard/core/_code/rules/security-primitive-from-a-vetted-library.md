@@ -1,16 +1,18 @@
 ---
-level: should
+level: must
 fact-type: code-lies-in-artefact
-about: {role: code, concept: security-primitive}
+about:
+  role: code
+  concept: security-primitive
 with: []
 tightens: null
 ---
 
-Every **security primitive** comes from the **platform** or a vetted **library**.
+Every **security primitive** comes from the **platform** or a vetted **library**, never from the project's own **code**.
 
 ## Why
 
-A primitive from a library nobody vetted fails as silently as a home-made one, and an attacker finds it first.
+A home-made primitive, or one from a library nobody vetted, fails silently, and an attacker finds it first.
 
 ## Examples
 

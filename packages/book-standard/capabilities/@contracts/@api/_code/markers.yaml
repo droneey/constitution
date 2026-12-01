@@ -2,18 +2,35 @@
   concept: cursor
   host: program-file
   regex: \b(next|prev|previous)Cursor\b|\b(next|prev|previous)_cursor\b
-  pos: ['return { items, nextCursor }', 'next_cursor = encode_cursor(items[-1])']
-  neg: [cursor = connection.cursor(), let nextPage = 2]
+  pos:
+  - 'return { items, nextCursor }'
+  - 'next_cursor = encode_cursor(items[-1])'
+  neg:
+  - cursor = connection.cursor()
+  - let nextPage = 2
 - id: api-request.holds
   concept: api-request
   host: program-file
   regex: (?i:\b(?:req|request|ctx\.req)\.(?:body|query|params|json|headers|signal)\b|\bidempotency[-_]?key\w*|\brate_?limit\w*|\bretry[-_]?after\w*|\bhttp/1\.1
     429\b)
-  pos: ['const input = CreateOrder.parse(await request.json());', 'body = await request.json()', 'headers["Idempotency-Key"]', 'rateLimit(caller)']
-  neg: ['const total = 3;', 'const requested = order.requestedAt;']
+  pos:
+  - 'const input = CreateOrder.parse(await request.json());'
+  - 'body = await request.json()'
+  - 'headers["Idempotency-Key"]'
+  - 'rateLimit(caller)'
+  neg:
+  - 'const total = 3;'
+  - 'const requested = order.requestedAt;'
 - id: list.holds
   concept: list
   host: program-file
   regex: (?i:\b(?:next|prev|previous|end|start)_?cursor\b|\b(?:min_?|max_?|default_?)?page_?(?:size|token|info|limit|order)\b|\bper_?page\b|\bhas_?(?:more|next(?:_?page)?)\b|\boffset["']?\s*[:=(].*\b(?:limit|query|page)\b|\b(?:limit|query|page)\b.*\boffset["']?\s*[:=(]|\bsort_?by\b|\blist_?after\s*\()
-  pos: ['return { items, nextCursor };', 'page_size = min(page_size, MAX_PAGE_SIZE)', 'const { offset = 0 } = query;', 'return orderQueries.list({ sortBy: sort }, context)']
-  neg: ['const total = 3;', 'const page = document.title;', '  offset: 2,']
+  pos:
+  - 'return { items, nextCursor };'
+  - 'page_size = min(page_size, MAX_PAGE_SIZE)'
+  - 'const { offset = 0 } = query;'
+  - 'return orderQueries.list({ sortBy: sort }, context)'
+  neg:
+  - 'const total = 3;'
+  - 'const page = document.title;'
+  - '  offset: 2,'

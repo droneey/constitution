@@ -89,7 +89,7 @@ const readTextMap = <T>(
 
 // Why: a seed the failure names repeats the traces: QUINT_SEED=<seed> bun run test:proofs
 const drawSeed = (): string =>
-  process.env['QUINT_SEED'] ?? `0x${crypto.getRandomValues(new Uint32Array(1))[0]?.toString(16)}`;
+  process.env.QUINT_SEED ?? `0x${crypto.getRandomValues(new Uint32Array(1))[0]?.toString(16)}`;
 
 const drawTraces = (spec: string, seed: string): readonly unknown[] => {
   const folder = mkdtempSync(join(tmpdir(), 'model-traces-'));
@@ -122,7 +122,7 @@ const drawTraces = (spec: string, seed: string): readonly unknown[] => {
     );
 
     if (run.exitCode !== 0) {
-      throw new Error(`quint run failed: ${run.stderr.toString()}`);
+      throw new Error(`quint run failed: ${run.stderr.toString('utf8')}`);
     }
 
     const traces = readdirSync(folder);
@@ -149,7 +149,7 @@ const drawTraces = (spec: string, seed: string): readonly unknown[] => {
 const sortKeys = (keys: Iterable<string>): string[] =>
   [
     ...keys,
-  ].sort((a, b) => a.localeCompare(b));
+  ].sort();
 
 type AnswerPair = readonly [
   unknown,
@@ -158,7 +158,7 @@ type AnswerPair = readonly [
 
 const findMismatches = <T>(
   states: readonly T[],
-  pairOf: (state: T) => AnswerPair,
+  buildPair: (state: T) => AnswerPair,
 ): readonly {
   readonly code: unknown;
   readonly index: number;
@@ -167,9 +167,9 @@ const findMismatches = <T>(
   states
     .map((state, index) => ({
       index,
-      pair: pairOf(state),
+      pair: buildPair(state),
     }))
-    .filter(({ pair }) => !Bun.deepEquals(pair[0], pair[1]))
+    .filter(({ pair }) => !Bun.deepEquals(pair[0], pair[1], true))
     .slice(0, 3)
     .map(({ index, pair }) => ({
       code: pair[1],

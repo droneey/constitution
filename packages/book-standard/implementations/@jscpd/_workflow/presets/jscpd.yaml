@@ -1,0 +1,4 @@
+one-check-runs-every-tool:
+- .jscpd.json:
+    ignore:
+    - ${unit.exclude}

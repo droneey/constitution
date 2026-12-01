@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-concern
-about: {role: artefact, concept: standard-library-extension}
+about:
+  role: artefact
+  concept: standard-library-extension
 with: []
 tightens: null
 ---

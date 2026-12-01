@@ -1,16 +1,28 @@
 - id: config-file.tsc.tsconfig-src-json
   concept: config-file
-  glob: ['**/tsconfig.src.json']
-  pos: [a/tsconfig.src.json]
-  neg: [a/tsconfig.json, a/tsconfig.test.json, a/tsconfig.src.tsbuildinfo]
+  glob:
+  - '**/tsconfig.src.json'
+  pos:
+  - a/tsconfig.src.json
+  neg:
+  - a/tsconfig.json
+  - a/tsconfig.test.json
+  - a/tsconfig.src.tsbuildinfo
 - id: config-file.tsc.tsconfig-test-json
   concept: config-file
-  glob: ['**/tsconfig.test.json']
-  pos: [a/tsconfig.test.json]
-  neg: [a/tsconfig.json, a/tsconfig.src.json, a/tsconfig.test.tsbuildinfo]
+  glob:
+  - '**/tsconfig.test.json'
+  pos:
+  - a/tsconfig.test.json
+  neg:
+  - a/tsconfig.json
+  - a/tsconfig.src.json
+  - a/tsconfig.test.tsbuildinfo
 - id: dependency.tsc.typescript
   concept: dependency
   host: manifest
   regex: '"typescript"\s*:'
-  pos: ['{"dependencies": {"typescript": "1.0.0"}}']
-  neg: ['{"dependencies": {"typescript-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"typescript": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"typescript-extra": "1.0.0"}}'

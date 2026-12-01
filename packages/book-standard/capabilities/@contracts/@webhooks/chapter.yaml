@@ -1,2 +1,3 @@
-requires: [transports]
+requires:
+- transports
 sets: {}

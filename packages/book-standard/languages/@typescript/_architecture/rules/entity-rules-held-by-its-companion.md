@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: rule-of-one-thing}
+about:
+  role: artefact
+  concept: rule-of-one-thing
 with: []
 tightens: rule-of-one-thing-lives-beside-its-data
 ---

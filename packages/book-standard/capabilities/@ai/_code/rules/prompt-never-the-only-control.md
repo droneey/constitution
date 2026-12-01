@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: value, concept: model-prompt}
+about:
+  role: value
+  concept: model-prompt
 with: []
 tightens: null
 ---

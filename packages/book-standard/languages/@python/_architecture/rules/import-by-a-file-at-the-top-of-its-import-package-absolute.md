@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-imports-artefact
-about: {role: importer, concept: import}
+about:
+  role: importer
+  concept: import
 with: []
 tightens: null
 ---

@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { Setter } from '../parameter.value-object';
 import { ConceptPlaces } from '../parameter.value-object';
 import { ValueKind } from '../value.value-object';
 
 const setter: Setter = {
-  book: bookIdOf('std'),
-  chapter: ChapterId.of('python'),
+  book: buildBookId('std'),
+  chapter: ChapterId.create('python'),
   holdsIn: new Set([
     'python-file',
     'test-file',
@@ -20,13 +20,13 @@ const setter: Setter = {
 };
 
 const join = {
-  decide: (concept: string, path: string) => ({
+  decide: ({ concept, path }: { readonly concept: string; readonly path: string }) => ({
     chain: new Set<string>(),
     isMarked: concept === 'python-file' && path.endsWith('.py'),
   }),
 };
 
-describe('ConceptPlaces.atPath', () => {
+describe('ConceptPlaces.listPlacesAtPath', () => {
   it.each<{
     readonly condition: string;
     readonly path: string | undefined;
@@ -66,7 +66,7 @@ describe('ConceptPlaces.atPath', () => {
     'should give each concept a setter names the file its place holds when $condition',
     ({ path, places }) => {
       // Act
-      const found = ConceptPlaces.atPath(
+      const found = ConceptPlaces.listPlacesAtPath(
         [
           setter,
         ],

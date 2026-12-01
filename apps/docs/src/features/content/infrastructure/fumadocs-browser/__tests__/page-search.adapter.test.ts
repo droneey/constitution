@@ -29,8 +29,8 @@ const searchIndex = createSearchAPI('advanced', {
           },
         ],
       },
-      title: 'Write a pack',
-      url: '/docs/guides/write-a-pack',
+      title: 'Write a book',
+      url: '/docs/guides/write-a-book',
     },
   ],
 });
@@ -88,24 +88,24 @@ describe('createStaticPageSearch', () => {
         breadcrumbs: [
           'Guides',
         ],
-        content: 'Write a pack',
+        content: 'Write a book',
         id: 'pack',
         kind: SearchResultKind.Page,
-        url: '/docs/guides/write-a-pack',
+        url: '/docs/guides/write-a-book',
       },
       {
         breadcrumbs: [],
         content: 'Pack layout',
         id: 'pack-1',
         kind: SearchResultKind.Heading,
-        url: '/docs/guides/write-a-pack#layout',
+        url: '/docs/guides/write-a-book#layout',
       },
       {
         breadcrumbs: [],
         content: 'A pack holds blocks.',
         id: 'pack-0',
         kind: SearchResultKind.Text,
-        url: '/docs/guides/write-a-pack',
+        url: '/docs/guides/write-a-book',
       },
       {
         breadcrumbs: [],
@@ -113,7 +113,7 @@ describe('createStaticPageSearch', () => {
         id: 'pack-2',
         kind: SearchResultKind.Text,
         table: 'parts',
-        url: '/docs/guides/write-a-pack#layout',
+        url: '/docs/guides/write-a-book#layout',
       },
     ]);
   });

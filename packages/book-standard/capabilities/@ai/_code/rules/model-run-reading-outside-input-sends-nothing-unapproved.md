@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: person-approves-occurrence
-about: {role: occurrence, concept: model-run}
+about:
+  role: occurrence
+  concept: model-run
 with: []
 tightens: null
 ---

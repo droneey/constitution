@@ -5,7 +5,7 @@ import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-ob
 import { listOfCode } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
 import { FileRole } from '../../value-objects';
-import { readTree } from '../tree-reading.service';
+import { readBookTree } from '../tree-reading.service';
 
 // Why: the paths come out of name order, so the tree is read in name order whatever order its paths come in.
 const wellLaidPaths: readonly string[] = [
@@ -54,16 +54,16 @@ const misplacedPaths: readonly string[] = [
   'notes/sub/chapter.yaml',
 ];
 
-describe('readTree', () => {
+describe('readBookTree', () => {
   it("should read a well-laid book's chapters in their layers, nested under their parents", () => {
     // Act
-    const tree = readTree('std', wellLaidPaths);
+    const tree = readBookTree('std', wellLaidPaths);
 
     // Assert
     expect(tree.chapters).toStrictEqual(
       new Map([
         [
-          ChapterId.of('python'),
+          ChapterId.create('python'),
           {
             folder: 'languages/@python',
             layer: Layer.Languages,
@@ -71,11 +71,11 @@ describe('readTree', () => {
           },
         ],
         [
-          ChapterId.of('django'),
+          ChapterId.create('django'),
           {
             folder: 'languages/@python/@django',
             layer: Layer.Languages,
-            parent: ChapterId.of('python'),
+            parent: ChapterId.create('python'),
           },
         ],
       ]),
@@ -84,14 +84,14 @@ describe('readTree', () => {
 
   it('should read each file of a well-laid book by its role, at its chapter and slice, hidden files skipped', () => {
     // Act
-    const tree = readTree('std', wellLaidPaths);
+    const tree = readBookTree('std', wellLaidPaths);
 
     // Assert
     expect(tree.files).toStrictEqual([
       {
         path: 'book.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         role: FileRole.Book,
@@ -99,7 +99,7 @@ describe('readTree', () => {
       {
         path: 'core/vocabulary.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         role: FileRole.Vocabulary,
@@ -107,7 +107,7 @@ describe('readTree', () => {
       {
         path: 'core/markers.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         role: FileRole.Markers,
@@ -115,7 +115,7 @@ describe('readTree', () => {
       {
         path: 'core/chapter.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         role: FileRole.Chapter,
@@ -123,7 +123,7 @@ describe('readTree', () => {
       {
         path: 'core/_code/vocabulary.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: '_code',
         },
         role: FileRole.Vocabulary,
@@ -131,7 +131,7 @@ describe('readTree', () => {
       {
         path: 'core/_code/markers.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: '_code',
         },
         role: FileRole.Markers,
@@ -139,7 +139,7 @@ describe('readTree', () => {
       {
         path: 'core/_code/presets/strict.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: '_code',
         },
         role: FileRole.Preset,
@@ -147,7 +147,7 @@ describe('readTree', () => {
       {
         path: 'core/_code/rules/keep-it.md',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: '_code',
         },
         role: FileRole.Rule,
@@ -155,7 +155,7 @@ describe('readTree', () => {
       {
         path: 'core/presets/a.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         role: FileRole.Preset,
@@ -163,7 +163,7 @@ describe('readTree', () => {
       {
         path: 'core/presets/nested/b.yaml',
         place: {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         role: FileRole.Preset,
@@ -171,7 +171,7 @@ describe('readTree', () => {
       {
         path: 'languages/@python/vocabulary.yaml',
         place: {
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           slice: undefined,
         },
         role: FileRole.Vocabulary,
@@ -179,7 +179,7 @@ describe('readTree', () => {
       {
         path: 'languages/@python/markers.yaml',
         place: {
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           slice: undefined,
         },
         role: FileRole.Markers,
@@ -187,7 +187,7 @@ describe('readTree', () => {
       {
         path: 'languages/@python/chapter.yaml',
         place: {
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           slice: undefined,
         },
         role: FileRole.Chapter,
@@ -195,7 +195,7 @@ describe('readTree', () => {
       {
         path: 'languages/@python/@django/vocabulary.yaml',
         place: {
-          chapter: ChapterId.of('django'),
+          chapter: ChapterId.create('django'),
           slice: undefined,
         },
         role: FileRole.Vocabulary,
@@ -203,7 +203,7 @@ describe('readTree', () => {
       {
         path: 'languages/@python/@django/markers.yaml',
         place: {
-          chapter: ChapterId.of('django'),
+          chapter: ChapterId.create('django'),
           slice: undefined,
         },
         role: FileRole.Markers,
@@ -211,7 +211,7 @@ describe('readTree', () => {
       {
         path: 'languages/@python/@django/chapter.yaml',
         place: {
-          chapter: ChapterId.of('django'),
+          chapter: ChapterId.create('django'),
           slice: undefined,
         },
         role: FileRole.Chapter,
@@ -221,7 +221,7 @@ describe('readTree', () => {
 
   it('should find nothing in a well-laid book', () => {
     // Act
-    const tree = readTree('std', wellLaidPaths);
+    const tree = readBookTree('std', wellLaidPaths);
 
     // Assert
     expect(tree.findings).toStrictEqual([]);
@@ -230,7 +230,7 @@ describe('readTree', () => {
   it.each<{
     readonly code: FindingCode;
     readonly condition: string;
-    readonly findings: ReturnType<typeof readTree>['findings'];
+    readonly findings: ReturnType<typeof readBookTree>['findings'];
   }>([
     {
       code: FindingCode.BookRecordMissing,
@@ -276,7 +276,7 @@ describe('readTree', () => {
             'markers.yaml',
           ],
           family: LawFamily.Books,
-          subject: 'core/_code',
+          subject: 'core:code',
         },
       ],
     },
@@ -414,7 +414,7 @@ describe('readTree', () => {
     'should find every file and folder that lies out of the layout $condition',
     ({ code, findings }) => {
       // Act
-      const tree = readTree('std', misplacedPaths);
+      const tree = readBookTree('std', misplacedPaths);
 
       // Assert
       expect(listOfCode(tree.findings, code)).toStrictEqual(findings);
@@ -423,7 +423,7 @@ describe('readTree', () => {
 
   it('should find a chapter written in two layers', () => {
     // Act
-    const tree = readTree('std', misplacedPaths);
+    const tree = readBookTree('std', misplacedPaths);
 
     // Assert
     expect(listOfCode(tree.findings, FindingCode.DuplicateId)).toStrictEqual([
@@ -441,7 +441,7 @@ describe('readTree', () => {
 
   it('should read only the files that lie where the layout puts them', () => {
     // Act
-    const tree = readTree('std', misplacedPaths);
+    const tree = readBookTree('std', misplacedPaths);
 
     // Assert
     expect([
@@ -451,7 +451,7 @@ describe('readTree', () => {
       tree.files.map((file) => file.path),
     ]).toStrictEqual([
       [
-        ChapterId.of('python'),
+        ChapterId.create('python'),
       ],
       [
         'core/vocabulary.yaml',
@@ -465,7 +465,7 @@ describe('readTree', () => {
 
   it('should read core whole when a layer read before it holds a chapter of its name', () => {
     // Act
-    const tree = readTree('std', [
+    const tree = readBookTree('std', [
       'capabilities/@core/chapter.yaml',
       'capabilities/@core/markers.yaml',
       'capabilities/@core/vocabulary.yaml',
@@ -487,7 +487,7 @@ describe('readTree', () => {
 
   it('should find only the missing book record of a book of no file', () => {
     // Act
-    const tree = readTree('std', []);
+    const tree = readBookTree('std', []);
 
     // Assert
     expect(tree).toStrictEqual({

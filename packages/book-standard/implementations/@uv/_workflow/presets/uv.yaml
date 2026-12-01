@@ -8,15 +8,9 @@ sdists-never-built:
     tool:
       uv:
         no-build: true
-python-never-downloaded-by-uv:
-- whole: true
-  ${unit.top}/pyproject.toml:
-    tool:
-      uv:
-        python-downloads: never
-        python-preference: only-system
 packages-built-by-uv-build:
 - ${unit.leaf}/pyproject.toml:
     build-system:
-      requires: ['uv_build>=0.13,<0.14']
+      requires:
+      - 'uv_build>=0.13,<0.14'
       build-backend: uv_build

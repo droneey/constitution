@@ -1,0 +1,41 @@
+id: effects-held-only-by-the-edge.set-timeout@typescript
+language: Tsx
+severity: error
+message: "A timer outside the edge and the binding units: the clock reaches this code through a port"
+files:
+  - src/**
+ignores:
+  - "**/*.suite.*"
+  - "**/*.e2e.test.*"
+  - "**/*.fake.*"
+  - "**/*.fixtures.*"
+  - "**/*.golden.*"
+  - "**/*.integration.test.*"
+  - "**/__snapshots__/*.snap"
+  - "**/*.test.*"
+  - "**/*.gen/**"
+  - "**/*.gen.*"
+  - .droneey/constitution/presets.gen/**
+  - "**/infrastructure/**"
+  - "**/libs/**"
+  - "**/root/**"
+  - "**/main.ts"
+  - "**/entrypoints/**"
+  - "**/integrations/**"
+  - "**/bindings/**"
+rule:
+  kind: call_expression
+  has:
+    field: function
+    any:
+      - regex: ^(?:setTimeout|setInterval|setImmediate)$
+        kind: identifier
+      - kind: member_expression
+        all:
+          - has:
+              field: object
+              kind: identifier
+              regex: ^(?:globalThis|window|self|global)$
+          - has:
+              field: property
+              regex: ^(?:setTimeout|setInterval|setImmediate)$

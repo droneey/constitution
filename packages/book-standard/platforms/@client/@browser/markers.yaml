@@ -2,6 +2,12 @@
   concept: screen-address
   host: program-file
   regex: '\bURLSearchParams\b|\bsearchParams\b|\b(?:window\.)?location\.(?:href|search|hash|pathname|assign|replace)\b|\bhistory\.(?:pushState|replaceState)\s*\('
-  pos: ['const page = new URLSearchParams(location.search).get("page");', 'history.replaceState(null, "", next);', 'url.searchParams.set("q", query);']
-  neg: ['const location = warehouse.location;', 'const total = 3;']
-  with: [presentation]
+  pos:
+  - 'const page = new URLSearchParams(location.search).get("page");'
+  - 'history.replaceState(null, "", next);'
+  - 'url.searchParams.set("q", query);'
+  neg:
+  - 'const location = warehouse.location;'
+  - 'const total = 3;'
+  with:
+  - presentation

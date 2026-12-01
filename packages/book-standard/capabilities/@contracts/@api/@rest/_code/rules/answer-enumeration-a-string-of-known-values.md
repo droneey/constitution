@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: enumeration}
+about:
+  role: artefact
+  concept: enumeration
 with: []
 tightens: enumeration-in-a-shared-format-declared-extensible
 ---
@@ -17,12 +19,20 @@ A generator and a validator read a JSON Schema `enum` as closed, so the first va
 ```text title="Avoid"
 OrderStatus:
   type: string
-  enum: [open, paid, shipped, cancelled]
+  enum:
+  - open
+  - paid
+  - shipped
+  - cancelled
 ```
 
 ```text title="Prefer"
 OrderStatus:
   type: string
   description: Clients expect values not listed here.
-  examples: [open, paid, shipped, cancelled]
+  examples:
+  - open
+  - paid
+  - shipped
+  - cancelled
 ```

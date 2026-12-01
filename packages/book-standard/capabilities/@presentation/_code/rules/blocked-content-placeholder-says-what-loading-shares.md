@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: third-party-content}
-with: [people]
+about:
+  role: value
+  concept: third-party-content
+with:
+- people
 tightens: null
 ---
 

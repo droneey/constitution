@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: data-port-serves-value
-about: {role: value, concept: aggregate}
+about:
+  role: value
+  concept: aggregate
 with: []
 tightens: null
 ---

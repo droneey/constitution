@@ -4,8 +4,13 @@ import { MarkingStatus, SubjectKind } from '../../../../../domain/marker/service
 import { Level } from '../../../../../domain/rule/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
 import { createSyntaxTreesFake } from '../../../../contracts/__tests__/syntax-trees.fake';
-import { bookIn, declarationOf, markLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode } from '../../../shared/parse-chapters';
+import {
+  buildBookAt,
+  buildDeclaration,
+  markLibrary,
+  requireBook,
+} from '../../../__tests__/books.fixtures';
+import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
 import { createFindConceptsMarking, parseMarkingQuestion } from '../find-concepts-marking.use-case';
 
 const findConceptsMarking = createFindConceptsMarking({
@@ -27,9 +32,9 @@ const findConceptsMarking = createFindConceptsMarking({
 });
 
 const question = {
-  declaration: declarationOf('python'),
+  declaration: buildDeclaration('python'),
   library: [
-    bookIn(markLibrary, 'mark'),
+    requireBook(markLibrary, 'mark'),
   ],
 };
 
@@ -40,7 +45,7 @@ describe('createFindConceptsMarking', () => {
       ...question,
       declaration: {
         name: 'constitution.yaml',
-        text: 'books: [mark/_code',
+        text: 'books: [mark:code',
       },
       subject: {
         kind: SubjectKind.Path,
@@ -51,7 +56,7 @@ describe('createFindConceptsMarking', () => {
 
     // Assert
     expect(answer).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path: 'declaration',
@@ -61,50 +66,67 @@ describe('createFindConceptsMarking', () => {
     });
   });
 
-  it("should mark a file by its text through the port's syntax trees", () => {
-    // Act
-    const marking = findConceptsMarking({
-      ...question,
-      subject: {
-        kind: SubjectKind.Path,
-        path: 'src/a.py',
-        text: '# a',
+  it.each([
+    {
+      condition: 'its books by their ids',
+      named: question,
+    },
+    {
+      condition: 'its books by their paths',
+      named: {
+        declaration: buildDeclaration('python-at'),
+        library: [
+          buildBookAt('mark', './node_modules/mark', markLibrary),
+        ],
       },
-    });
+    },
+  ])(
+    "should mark a file by its text through the port's syntax trees, naming $condition",
+    ({ named }) => {
+      // Act
+      const marking = findConceptsMarking({
+        ...named,
+        subject: {
+          kind: SubjectKind.Path,
+          path: 'src/a.py',
+          text: '# a',
+        },
+      });
 
-    // Assert
-    expect(marking).toStrictEqual({
-      concepts: [
-        {
-          concept: 'mark/artefact',
-          markers: [
-            'mark/code.header',
-            'mark/code.py',
-          ],
-        },
-        {
-          concept: 'mark/code',
-          markers: [
-            'mark/code.header',
-            'mark/code.py',
-          ],
-        },
-      ],
-      rules: [
-        {
-          about: 'mark/artefact',
-          level: Level.Should,
-          rule: 'mark/artefact-owned',
-        },
-        {
-          about: 'mark/code',
-          level: Level.Must,
-          rule: 'mark/code-kept',
-        },
-      ],
-      status: MarkingStatus.Marked,
-    });
-  });
+      // Assert
+      expect(marking).toStrictEqual({
+        concepts: [
+          {
+            concept: 'mark/artefact',
+            markers: [
+              'mark/code.header',
+              'mark/code.py',
+            ],
+          },
+          {
+            concept: 'mark/code',
+            markers: [
+              'mark/code.header',
+              'mark/code.py',
+            ],
+          },
+        ],
+        rules: [
+          {
+            about: 'mark/artefact',
+            level: Level.Should,
+            rule: 'mark/artefact-owned',
+          },
+          {
+            about: 'mark/code',
+            level: Level.Must,
+            rule: 'mark/code-kept',
+          },
+        ],
+        status: MarkingStatus.Marked,
+      });
+    },
+  );
 });
 
 describe('parseMarkingQuestion', () => {
@@ -120,7 +142,7 @@ describe('parseMarkingQuestion', () => {
     {
       condition: "an event, its chapter's id read",
       subject: {
-        chapter: ChapterId.of('tool'),
+        chapter: ChapterId.create('tool'),
         kind: SubjectKind.Event,
         name: 'Stop',
       } as const,
@@ -138,7 +160,7 @@ describe('parseMarkingQuestion', () => {
         ...question,
         subject,
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     });
   });
 
@@ -155,7 +177,7 @@ describe('parseMarkingQuestion', () => {
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path: 'subject.chapter',

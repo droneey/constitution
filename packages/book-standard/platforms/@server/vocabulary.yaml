@@ -35,20 +35,5 @@ concepts:
   part-of: []
   with: []
   definition: A server's **required system** is an outside system the server cannot serve any request without.
-- id: instance
-  preferred: instance
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: An **instance** of a server is a runtime entity, one copy of the server that its host starts, restarts and stops
-    alone.
-- id: one-off-process
-  preferred: one-off process
-  admitted: []
-  kind-of: process
-  part-of: []
-  with: []
-  definition: A **one-off process** is a process that does one-off work.
 fact-types: []
 parameters: []

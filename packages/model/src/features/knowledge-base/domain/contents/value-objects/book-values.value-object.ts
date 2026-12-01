@@ -142,10 +142,6 @@ const getMarkerConditions = (values: BookValues, marker: MarkerRecord): Readonly
     ),
   ]);
 
-/**
- * Writes a value inside a pattern: a number or a text as it is, a list as the alternation of its items, escaped; none
- * for none, or for a list in a glob, which reads only an atom.
- */
 const writePatternValue = (inForce: Value | undefined, isGlob: boolean): string | undefined => {
   switch (inForce?.kind) {
     case undefined:
@@ -159,10 +155,6 @@ const writePatternValue = (inForce: Value | undefined, isGlob: boolean): string 
   }
 };
 
-/**
- * How a pattern is read: its reader's conditions, the chapters it declares, which are those conditions and, in a unit,
- * every chapter the unit holds, and whether it is a glob.
- */
 interface PatternReading {
   readonly conditions: ReadonlySet<ChapterId>;
   readonly declared: ReadonlySet<ChapterId>;
@@ -217,22 +209,16 @@ const renderPattern = (
   return rendered;
 };
 
-/** Where glob markers are read: the chapters the unit holds, none in a book's check, and the presets' folder. */
 interface GlobReading {
   readonly held: ReadonlySet<ChapterId>;
   readonly presetsFolder: string;
 }
 
-const bookReading: GlobReading = {
+const bookReading = {
   held: new Set(),
   presetsFolder: PRESETS_FOLDER,
-};
+} satisfies GlobReading;
 
-/**
- * Lists the glob markers as a join reads them, each glob's parameters filled for the marker as their reader: in a unit,
- * by the `sets` of every chapter it holds, as were the marker's own declared too; in a book's check, which has no unit,
- * by those of the marker's own conditions alone.
- */
 const listGlobMarkers = (
   values: BookValues,
   markers: readonly MarkerRecord[],
@@ -267,7 +253,6 @@ const listGlobMarkers = (
             chapter: marker.place.chapter,
             concept: marker.concept,
             globs: rendered,
-            // Why: a required book's marker lies at `<book>:<place>`, a place of that book.
             place: Place.getQualifiedName(marker.place, RecordId.getBook(marker.id, undefined)),
             with: marker.with,
           },
@@ -295,7 +280,6 @@ const createHeldJoin = (values: BookValues, held: HeldMarkers): Join => {
     ...book.requires,
   ]);
 
-  // Why: a required book's marker holds at its chapter level or in a slice a book on the shelf requires (MODEL, Scope).
   const checkIsRequired = (id: string, marker: GlobMarker): boolean => {
     const book = RecordId.getBook(id, undefined);
 
@@ -327,7 +311,6 @@ const createHeldJoin = (values: BookValues, held: HeldMarkers): Join => {
         ...held.globMarkers,
       ].filter(
         ([id, marker]) =>
-          // Why: a marker applies only where every chapter its `with` names is held too (MODEL, Marker).
           held.chapters.has(marker.chapter) &&
           marker.with.every((chapter) => ChapterId.checkIsAmong(chapter, held.chapters)) &&
           checkIsRequired(id, marker),

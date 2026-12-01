@@ -1,11 +1,4 @@
 concepts:
-- id: schedule
-  preferred: schedule
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: 'A scheduled job''s **schedule** is the text that names when the job runs, such as a cron expression or an interval, wherever it is held: in the job''s code, in its host''s manifest or settings, or in a store.'
 - id: tick
   preferred: tick
   admitted: []

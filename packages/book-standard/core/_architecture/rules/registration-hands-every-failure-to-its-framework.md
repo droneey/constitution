@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: failure-reaches-code
-about: {role: code, concept: registration}
+about:
+  role: code
+  concept: registration
 with: []
 tightens: null
 ---

@@ -1,28 +1,9 @@
-type-ignore-silences-nothing:
-- whole: true
-  pyproject.toml:
-    tool:
-      ty:
-        analysis:
-          respect-type-ignore-comments: false
 suppression-silences-one-finding:
 - pyproject.toml:
     tool:
       ty:
         rules:
           blanket-ignore-comment: error
-suppression-names-the-rule-it-silences:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          blanket-ignore-comment: error
-unused-suppression-removed:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          unused-ignore-comment: error
 async-work-awaited-or-held-by-a-scope:
 - pyproject.toml:
     tool:
@@ -55,7 +36,7 @@ deprecated-form-never-used:
       ty:
         rules:
           deprecated: error
-parameter-return-and-type-argument-annotated:
+unchecked-type-never-used:
 - pyproject.toml:
     tool:
       ty:

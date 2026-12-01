@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: activity-precedes-activity
-about: {role: later, concept: change}
+about:
+  role: later
+  concept: change
 with: []
 tightens: null
 ---
 
-Every **agent**'s **change** is submitted only once a **person** has read it and can explain it. Exempt: a **change** an **agent** submits under a **standing grant** with no **person** present.
+Every **agent**'s **change** is submitted only once a **person** has read it and can explain it. When an **agent** submits a **change** under a **standing grant** with no **person** present, the **change** is accepted only once a **person** has read it and can explain it. Exempt: from the first sentence, a **change** an **agent** submits under a **standing grant** with no **person** present.
 
 ## Why
 

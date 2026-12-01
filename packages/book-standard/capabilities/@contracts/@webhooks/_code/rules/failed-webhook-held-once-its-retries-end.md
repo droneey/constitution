@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-holds-occurrence-for-participant
-about: {role: held, concept: webhook}
+about:
+  role: held
+  concept: webhook
 with: []
 tightens: null
 ---

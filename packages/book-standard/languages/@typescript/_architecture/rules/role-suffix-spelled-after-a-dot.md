@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: role-file}
+about:
+  role: artefact
+  concept: role-file
 with: []
 tightens: file-carries-its-role-suffix
 ---

@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-has-measure
-about: {role: artefact, concept: file}
+about:
+  role: artefact
+  concept: file
 with: []
 tightens: null
 ---
 
-Every **file** of **code** the project writes holds at most ${parameter.max-file-lines} lines. Exempt: **test code**, a **generated file**, a **document** and data.
+Every **file** of **production code** holds at most ${parameter.max-file-lines} lines. Exempt: a **document** and data.
 
 ## Why
 

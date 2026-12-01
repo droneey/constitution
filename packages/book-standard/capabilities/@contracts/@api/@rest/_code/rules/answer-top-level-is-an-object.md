@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-written-in-format
-about: {role: value, concept: answer}
+about:
+  role: value
+  concept: answer
 with: []
 tightens: null
 ---

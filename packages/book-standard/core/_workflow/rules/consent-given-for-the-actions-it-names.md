@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: consent-covers-activity
-about: {role: consent, concept: agents-consent}
+about:
+  role: consent
+  concept: agents-consent
 with: []
 tightens: null
 ---

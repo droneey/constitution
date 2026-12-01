@@ -1,23 +1,38 @@
 - id: config-file.knip.knip-jsonc
   concept: config-file
-  glob: ['**/knip.jsonc']
-  pos: [a/knip.jsonc]
-  neg: [a/knip.json, a/knip.jsonc.bak]
+  glob:
+  - '**/knip.jsonc'
+  pos:
+  - a/knip.jsonc
+  neg:
+  - a/knip.json
+  - a/knip.jsonc.bak
 - id: config-file.knip.knip-json
   concept: config-file
-  glob: ['**/knip.json']
-  pos: [a/knip.json]
-  neg: [a/knip.jsonc, a/knip.json.bak]
+  glob:
+  - '**/knip.json'
+  pos:
+  - a/knip.json
+  neg:
+  - a/knip.jsonc
+  - a/knip.json.bak
 - id: dependency.knip.knip
   concept: dependency
   host: manifest
   regex: '"knip"\s*:'
-  pos: ['{"dependencies": {"knip": "1.0.0"}}']
-  neg: ['{"dependencies": {"knip-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"knip": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"knip-extra": "1.0.0"}}'
 - id: suppression.holds.knip
   concept: suppression
   host: config-file
   regex: '"ignore(Files|Dependencies|Binaries|Members|Unresolved|Issues)?"\s*:'
-  pos: ["{\n  // the CLI's shebang entry, run by Bun and imported by nothing\n  \"ignoreDependencies\": [\"@types/bun\"]\n\
-      }\n", '{"ignore": ["src/legacy/**"]}']
-  neg: ['{"entry": ["src/main.ts!"], "project": ["src/**/*.ts!"]}', '{"ignoreExportsUsedInFile": true}', '{"ignoreWorkspaces": ["packages/*"]}']
+  pos:
+  - "{\n  // the CLI's shebang entry, run by Bun and imported by nothing\n  \"ignoreDependencies\": [\"@types/bun\"]\n\
+    }\n"
+  - '{"ignore": ["src/legacy/**"]}'
+  neg:
+  - '{"entry": ["src/main.ts!"], "project": ["src/**/*.ts!"]}'
+  - '{"ignoreExportsUsedInFile": true}'
+  - '{"ignoreWorkspaces": ["packages/*"]}'

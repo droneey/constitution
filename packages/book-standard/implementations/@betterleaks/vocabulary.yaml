@@ -1,3 +1,11 @@
-concepts: []
+concepts:
+- id: betterleaks-ignore-file
+  preferred: betterleaks ignore file
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: The **betterleaks ignore file** is the configuration file that lists, one fingerprint a line, the findings betterleaks
+    lets pass, spelled `.betterleaksignore`.
 fact-types: []
 parameters: []

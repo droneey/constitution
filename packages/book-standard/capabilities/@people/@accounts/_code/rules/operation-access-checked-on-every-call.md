@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-makes-decision
-about: {role: code, concept: operation}
+about:
+  role: code
+  concept: operation
 with: []
 tightens: null
 ---

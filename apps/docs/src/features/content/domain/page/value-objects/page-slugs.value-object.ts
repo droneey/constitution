@@ -8,7 +8,8 @@ type PageSlugs = Brand<readonly string[], 'PageSlugs'>;
 
 const MAX_DEPTH = 9;
 
-const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// Why: a slice's page names its chapter and the slice after a colon, as a declaration names a slice.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*(?::[a-z0-9]+(?:-[a-z0-9]+)*)?$/;
 
 const OVERVIEW_NAME = 'index';
 

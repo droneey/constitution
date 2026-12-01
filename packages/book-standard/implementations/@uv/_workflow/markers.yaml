@@ -2,6 +2,11 @@
   concept: version-of-a-distributed-package
   host: config-file
   regex: '\buv\s+publish\b|\bpypa/gh-action-pypi-publish\b|\battest-build-provenance\b'
-  pos: ['- run: uv publish', '- uses: pypa/gh-action-pypi-publish@v1']
-  neg: ['- run: uv sync --locked', '- uses: actions/checkout@v4']
-  with: [distribution]
+  pos:
+  - '- run: uv publish'
+  - '- uses: pypa/gh-action-pypi-publish@v1'
+  neg:
+  - '- run: uv sync --locked'
+  - '- uses: actions/checkout@v4'
+  with:
+  - distribution

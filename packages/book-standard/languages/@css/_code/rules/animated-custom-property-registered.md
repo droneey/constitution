@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-registers-code
-about: {role: registered, concept: custom-property}
+about:
+  role: registered
+  concept: custom-property
 with: []
 tightens: null
 ---

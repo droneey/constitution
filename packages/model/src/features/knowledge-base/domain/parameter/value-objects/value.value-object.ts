@@ -1,6 +1,6 @@
 import { compareCodePoints } from '../../shared/utils';
 
-/** The kind of a parameter's value, which tells a `Value` apart: a list, a number or a text. */
+/** The kind of a parameter's value, which tells a `Value` apart. */
 enum ValueKind {
   List = 'list',
   Number = 'number',

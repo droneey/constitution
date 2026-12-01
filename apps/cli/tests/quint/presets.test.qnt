@@ -1,25 +1,19 @@
-// Runs for mbt_presets.qnt: each action of the machine on a fixed project, with what `check` and `write` must
-// give after it, and every invariant after every run.
 module presets_test {
-  import presets.* from "./presets"
-  import mbt_presets.* from "./mbt_presets"
+  import presets.* from "../../quint/presets"
+  import mbt_presets.* from "../../quint/mbt_presets"
 
-  pure def decl(c: Content, data: Set[Loc], books: Set[str], paths: Set[str], offs: Set[str]): Declaration =
-    { content: c, data: data, books: books, paths: paths, offs: offs }
+  pure def decl(c: Content, excluded: Set[Loc], books: Set[str], paths: Set[str], offs: Set[str]): Declaration =
+    { content: c, exclude: excluded, books: books, paths: paths, offs: offs, hook: NoHook }
   pure def file(m: str -> int, l: List[int]): RootFile = NO_ROOT.with("exists", true).with("m", m).with("l", l)
   pure val MLX: Set[str] = Set("m", "l", "x")
 
-  // The root unit, a nested unit `a`, and a fixture `fx` under the root's `data` with a golden `presets.gen`, a
-  // declaration that would refuse and a book nobody has. Every rule is on.
-  // The root's `B` (book 1): `m` `{k1, core.f, k4, k3: 1}` with the import list `[1, 9]`; `l` `[1, 2, 5]`; `x` `1`.
-  // `a`'s `B` adds `k2: 1`. `D` of `m`: `{s: 0, k2: 5}`.
   pure val P: Project = {
     decls: Map(
       "" -> decl(Good(1), Set("fx"), Set("std"), MLX, Set()),
       "a" -> decl(Good(2), Set(), Set("std", "x"), MLX, Set()),
       "fx" -> decl(Failing, Set(), Set("y"), Set("m"), Set()),
     ),
-    library: Map("std" -> 1, "x" -> 1),
+    library: LOCS.mapBy(l => Map("std" -> 1, "x" -> 1)),
     gen: LOCS.mapBy(l => if (l == "fx") GOLDEN else Map()),
     roots: ROOT_KEYS.mapBy(k =>
       if (k == ("", "m")) file(Map("k1" -> 1, "p" -> 9), [7])
@@ -49,8 +43,11 @@ module presets_test {
   action doDropChapter(l: Loc, rel: str): bool =
     become(project.with("decls", project.decls.put(l, project.decls.get(l).with("paths", project.decls.get(l).paths.exclude(Set(rel))))),
            DropChapter((l, rel)), Set(), answer, report)
+  // A book bumped or added in every unit's own folder, as one release reaches each unit's install.
   action doEditLibrary(b: str, v: int): bool =
-    become(project.with("library", project.library.put(b, v)), EditLibrary(b), Set(), answer, report)
+    become(project.with("library", LOCS.mapBy(l => libraryOf(project, l).put(b, v))), EditLibrary((ROOT, b)), Set(), answer, report)
+  action doEditLibraryAt(l: Loc, b: str, v: int): bool =
+    become(project.with("library", project.library.put(l, libraryOf(project, l).put(b, v))), EditLibrary((l, b)), Set(), answer, report)
   action doEditGen(l: Loc, n: Name, t: Text): bool =
     become(project.with("gen", project.gen.put(l, project.gen.get(l).put(n, t))), EditGen({ loc: l, name: n }), Set(), answer, report)
   action doAddGen(l: Loc, n: Name, t: Text): bool =
@@ -79,17 +76,14 @@ module presets_test {
   val rootL: RootFile = project.roots.get(("", "l"))
   val aM: RootFile = project.roots.get(("a", "m"))
 
-  // `write` owns exactly `B` in every root file: overwrites and reports the project's value, writes the absent
-  // defaults, puts a missing import item first, keeps a project field inside a book item, creates a text file, and
-  // orders the owned lines.
   run writeOwnsTheBooksLeavesTest =
     start(P).then(write)
       .expect(and {
-        rootM.m == Map("k1" -> 1, "p" -> 9, "core.f" -> 1, "k4" -> 1, "k3" -> 1, "s" -> 0, "k2" -> 5),
+        rootM.m == Map("k1" -> 1, "p" -> 9, "core.f" -> 1, "k4" -> 1, "k3" -> 1),
         rootM.l == [1, 9, 7],
         rootL.l == [7, 1, 2, 5],
         project.roots.get(("", "x")).m == Map("" -> 1),
-        aM.m == Map("k1" -> 1, "p" -> 3, "core.p" -> 4, "core.f" -> 1, "k4" -> 1, "k2" -> 1, "k3" -> 1, "s" -> 0),
+        aM.m == Map("k1" -> 1, "p" -> 3, "core.p" -> 4, "core.f" -> 1, "k4" -> 1, "k2" -> 1, "k3" -> 1),
         aM.l == [8, 1, 9],
         project.roots.get(("a", "l")).l == [1, 2, 5, 7],
         project.roots.get(("a", "x")).m == Map("" -> 1),
@@ -98,6 +92,37 @@ module presets_test {
         invariants,
       })
       .then(check).expect(and { answer.differences == Set(), exitCode(answer) == 0, invariants })
+
+  run unitReadsItsOwnBooksTest =
+    start(P.with("library", P.library.put("a", Map("std" -> 1))))
+      .then(write).expect(and { gPrev.refusal == Set(BookNotFound), project == prev, invariants })
+      .then(doEditLibraryAt("a", "x", 1)).then(write).expect(and { not(isRefused(gPrev)), project != prev, invariants })
+
+  run ownLibraryBumpTest =
+    start(P).then(write).then(doEditLibraryAt("a", "std", 2))
+      .expect(and {
+        kinds(differencesOf(project)).exists(d => d._1 == "a"),
+        not(kinds(differencesOf(project)).exists(d => d._1 == ROOT)),
+        invariants,
+      })
+
+  run hooksRunAfterWriteTest =
+    start(P.with("decls", P.decls.put("", P.decls.get("").with("hook", Fails)).put("a", P.decls.get("a").with("hook", Passes))))
+      .then(write)
+      .expect(and {
+        report.ran == Set("", "a"),
+        report.failed == Set(""),
+        writeExitOf(prev) == 1,
+        project != prev,
+        invariants,
+      })
+      .then(write).expect(and { report.ran == Set(), writeExitOf(prev) == 0, project == prev, invariants })
+      .then(doEditLibraryAt("a", "std", 2))
+      .then(write).expect(and { report.ran == Set("a"), report.failed == Set(), project != prev, invariants })
+
+  run refusedWriteRunsNoHookTest =
+    start(P.with("decls", P.decls.put("a", decl(Failing, Set(), Set("std"), MLX, Set()).with("hook", Passes))))
+      .then(write).expect(and { report.ran == Set(), writeExitOf(prev) == 1, invariants })
 
   run secondWriteDoesNothingTest =
     start(P).then(write).then(write).expect(and { project == prev, report == NO_REPORT, invariants })
@@ -109,12 +134,10 @@ module presets_test {
         leavesAt(answer.differences, ("a", "m"), Overwrite) == Set("k1"),
         leavesAt(answer.differences, ("a", "m"), Missing) == Set("k2", "k3", "k4", "core.f", "[]"),
         leavesAt(answer.differences, ("", "m"), Missing) == Set("core.f", "k3", "k4", "[]"),
-        leavesAt(answer.differences, ("", "m"), Default) == Set("s", "k2"),
         leavesAt(answer.differences, ("a", "l"), Missing) == Set("[]"),
         invariants,
       })
 
-  // 12, 16. A rule turned `off`: its unchanged leaf and item go; back on, they are owned again.
   run declineRoundTripTest =
     start(P).then(write).then(doToggle("", "r3"))
       .expect(and {
@@ -125,20 +148,16 @@ module presets_test {
       .then(doToggle("", "r3")).then(write)
       .expect(and { rootM.m.get("k3") == 1, rootM.l == [1, 9, 7], report.overwritten == Set(), invariants })
 
-  // 12. An edited declined leaf stays and is reported `left`; turned back on, it is overwritten and reported.
   run declinedEditedLeafIsLeftTest =
     start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("k3", 2)), "k3")).then(doToggle("", "r3")).then(write)
       .expect(and { rootM.m.get("k3") == 2, report.left == Set((("", "m"), "k3")), invariants })
       .then(doToggle("", "r3")).then(write)
       .expect(and { rootM.m.get("k3") == 1, report.overwritten == Set((("", "m"), "k3")), invariants })
 
-  // A whole text only a declined rule writes: removed while unchanged; the file stays.
   run declinedTextTest =
     start(P).then(write).then(doToggle("", "rx")).then(write)
       .expect(and { project.roots.get(("", "x")).exists, project.roots.get(("", "x")).m == Map(), invariants })
 
-  // 11, 15. A book bump: changed values are overwritten and reported; what the new book no longer writes (`k4`,
-  // line 1, import item 1) is a tail, kept and never reported; new items go after their predecessors or first.
   run bookBumpTest =
     start(P).then(write).then(doEditLibrary("std", 2))
       .expect(and { not(leavesAt(differencesOf(project), ("", "m"), Overwrite).contains("k4")), invariants })
@@ -153,15 +172,20 @@ module presets_test {
       })
       .then(check).expect(and { answer.differences == Set(), invariants })
 
-  // 15. A removed unit's root files are tails: untouched; its folder is emptied.
   run removedUnitLeavesTailsTest =
     start(P).then(write).then(doRemoveUnit("a")).then(write)
       .expect(and { aM == prev.roots.get(("a", "m")), project.gen.get("a") == Map(), invariants })
 
-  // 15. A chapter removed: its root file is a tail.
   run removedChapterLeavesTailsTest =
     start(P).then(write).then(doDropChapter("", "l")).then(write)
       .expect(and { rootL.l == [7, 1, 2, 5], differencesOf(project) == Set(), invariants })
+
+  run shadowedLeafTest =
+    start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("c", 4)), "c"))
+      .expect(and { kinds(differencesOf(project)) == Set(("", "m", Shadowed)), leavesAt(differencesOf(project), ("", "m"), Shadowed) == Set("c"), invariants })
+      .then(write).expect(and { project == prev, exitCode(checkOf(project)) == 1, invariants })
+      .then(doSetRoot(("", "x"), project.roots.get(("", "x")).with("m", project.roots.get(("", "x")).m.put("c", 4)), "c"))
+      .expect(and { leavesAt(differencesOf(project), ("", "x"), Shadowed) == Set(), invariants })
 
   run shapeClashTest =
     start(P).then(write).then(doSetRoot(("", "m"), rootM.with("isList", false), "shape"))
@@ -171,12 +195,6 @@ module presets_test {
   run keyedItemTest =
     start(P).then(write).then(doEditLibrary("std", 2)).then(write)
       .expect(and { aM.m.get("core.f") == 2, aM.m.get("core.p") == 4, invariants })
-
-  run defaultsOnceTest =
-    start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", without(rootM.m, Set("s"))), "s"))
-      .expect(and { leavesAt(differencesOf(project), ("", "m"), Default) == Set("s"), invariants })
-      .then(write).expect(and { rootM.m.get("s") == 0, invariants })
-      .then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("s", 2)), "s")).expect(and { differencesOf(project) == Set(), invariants })
 
   run rootPathBelowTheFolderTest =
     start(P.with("decls", P.decls.put("", decl(Good(1), Set("fx"), Set("std"), RELS, Set())))).then(write)
@@ -194,7 +212,6 @@ module presets_test {
       .then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("k1", 2)), "k1"))
       .then(write).expect(and { g.refusal == Set(RootFileUneditable), project == prev, invariants })
 
-  // V#11, D1, D4: other ignored files are kept; the CLI's own names count whatever git ignores.
   run ignoredFilesTest =
     start(P).then(write).then(doIgnore("", ".DS_Store")).then(doIgnore("", "t1"))
       .expect(and { differencesOf(project) == Set(), invariants })
@@ -205,22 +222,17 @@ module presets_test {
       .expect(and { kinds(differencesOf(project)).contains(("", TEMP, Extra)), invariants })
       .then(write).expect(and { not(project.gen.get("").keys().contains(TEMP)), invariants })
 
-  // 23. An edit between a root file's read and its rename stops the run; the edit stands, and the next `write`
-  // converges.
   run changedDuringWriteTest =
     start(P).then(write).then(doEditLibrary("std", 2))
       .then(doConcurrent(2, Root({ unit: "a", key: ("a", "m"), f: NO_ROOT })))
       .expect(and { aM.m.get("p") == 9, aM.m.get("k1") == 1, invariants })
       .then(write).expect(and { differencesOf(project) == Set(), aM.m.get("p") == 9, aM.m.get("k1") == 2, invariants })
 
-  // 24. A crash in the root-file step: each file old or new; the next `write` gives what one without the crash
-  // gives.
   run crashIsInvisibleAfterTheNextWriteTest =
     start(P).then(write).then(doEditLibrary("std", 2)).then(doCrash(2, half, every))
       .expect(and { rootM.m.get("k1") == 2, aM.m.get("k1") == 1, writeOf(project) == writeOf(prev), invariants })
       .then(write).expect(and { differencesOf(project) == Set(), not(project.gen.get("a").keys().contains(TEMP)), invariants })
 
-  // 24. A crash, then the inputs change, then another crash: the next `write` converges from the files as they are.
   run crashesAndInputChangesTest =
     start(P).then(write).then(doEditLibrary("std", 2)).then(doCrash(2, half, none))
       .then(doToggle("", "r3")).then(doCrash(1, every, every))
@@ -234,10 +246,10 @@ module presets_test {
     start(P).then(write)
       .expect(and {
         refusesWith(withA(project, Failing), Findings),
+        refusesWith(project.with("decls", project.decls.put("a", decl(Misspelled, Set(), Set("std", "y"), MLX, Set()))), Findings),
         refusesWith(withA(project, Escaping), PathOutside),
         refusesWith(withA(project, RootInside), PathOutside),
         refusesWith(withA(project, TempNamed), PathWrittenTwice),
-        refusesWith(withA(project, DefaultTagged), DefaultUnderPresets),
         refusesWith(withA(project, NullInToml), Unrenderable),
         refusesWith(project.with("decls", project.decls.put("a", decl(Good(1), Set(), Set("std", "y"), MLX, Set()))), BookNotFound),
         refusesWith(project.with("links", Set("a")), PathOutside),
@@ -250,7 +262,7 @@ module presets_test {
     start(P).then(write).then(doEditDecl("fx", decl(RootInside, Set(), Set("y"), RELS, Set()))).then(write)
       .expect(and { not(isRefused(g)), project.gen.get("fx") == GOLDEN, project.roots.get(("fx", "m")) == P.roots.get(("fx", "m")), invariants })
 
-  run narrowedDataMakesAUnitTest =
+  run narrowedExcludeMakesAUnitTest =
     start(P.with("decls", P.decls.put("a", decl(Good(1), Set("a/b"), Set("std"), MLX, Set())).put("a/b", decl(Good(1), Set(), Set("std"), Set("m"), Set())))
           .with("gen", P.gen.put("a/b", GOLDEN)))
       .then(write).expect(and { project.gen.get("a/b") == GOLDEN, invariants })

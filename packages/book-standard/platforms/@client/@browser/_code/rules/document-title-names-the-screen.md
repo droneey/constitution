@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-has-name
-about: {role: artefact, concept: screen}
-with: [presentation]
+about:
+  role: artefact
+  concept: screen
+with:
+- presentation
 tightens: null
 ---
 

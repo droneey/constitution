@@ -14,13 +14,5 @@ concepts:
   with: []
   definition: A package's **declaration cache** is the folder into which its compiler emits its declarations and its build
     information, and which carries the generated folder's mark.
-- id: compiler-configuration
-  preferred: compiler configuration
-  admitted: []
-  kind-of: configuration
-  part-of: []
-  with: []
-  definition: A **compiler configuration** is a configuration that the compiler reads, such as `tsconfig.json`, `tsconfig.src.json`
-    or `tsconfig.test.json`.
 fact-types: []
 parameters: []

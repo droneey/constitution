@@ -1,3 +1,6 @@
+// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
+// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
@@ -5,7 +8,6 @@ import { describe, expect, it } from 'bun:test';
 
 import type {
   BookFiles,
-  Evidence,
   Finding,
   InputRefusal,
   Marking,
@@ -23,6 +25,7 @@ import {
   createReadStatement,
   createYamlReader,
   EvidenceStatus,
+  InputStatus,
   MarkingStatus,
   ParameterStatus,
   PartKind,
@@ -118,7 +121,6 @@ const readDeclaration = (
 const checkIsUnder = (folder: string, path: string): boolean =>
   folder === '' || path.startsWith(`${folder}/`);
 
-// Why: a unit is handed the paths under its folder, from it, leaving out those of each unit it holds (MODEL 365).
 const listUnitFiles = (unit: Unit, texts: ReadonlyMap<string, string>): readonly ProjectFile[] => {
   const root = join(projectsFolder, unit.project);
   const held = listFolders(root)
@@ -173,10 +175,10 @@ const readSubject = (node: unknown, text: string | undefined): MarkingSubject | 
           },
   });
 
-  return parsed.isParsed ? parsed.input.subject : undefined;
+  return parsed.status === InputStatus.Parsed ? parsed.input.subject : undefined;
 };
 
-const markIn = (
+const markInUnit = (
   unit: Unit,
   subject: MarkingSubject | undefined,
 ): InputRefusal | Marking | undefined =>
@@ -222,7 +224,7 @@ const writePart = (part: StatementPart): unknown => {
 
 // Why: the golden writes a value in force by its values alone.
 const writeStatement = (statement: InputRefusal | Statement): unknown =>
-  !('status' in statement) || statement.status === StatementStatus.Unknown
+  statement.status === InputStatus.Refused || statement.status === StatementStatus.Unknown
     ? statement
     : {
         demand: statement.demand.map(writePart),
@@ -340,7 +342,7 @@ describe('finding the concepts marking against queries.expected.yaml', () => {
     ]),
   )('should mark %s as the golden writes', (_name, node) => {
     // Act
-    const answer: unknown = markIn(
+    const answer: unknown = markInUnit(
       readUnit(readField(node, 'unit')),
       readSubject(readField(node, 'subject'), undefined),
     );
@@ -361,7 +363,7 @@ describe('finding the concepts marking against queries.expected.yaml', () => {
     const then = readField(node, 'then');
 
     // Act
-    const answer: unknown = markIn(
+    const answer: unknown = markInUnit(
       readUnit(readField(node, 'unit')),
       readSubject(readField(node, 'subject'), readText(readField(then, 'text'))),
     );
@@ -395,10 +397,16 @@ describe('reading statements against queries.expected.yaml', () => {
       const { findings } = readBookReports(join(FIXTURES, name));
 
       // Assert
-      expect(findings.map(writeFinding).sort((a, b) => a.localeCompare(b))).toStrictEqual(
+      expect(findings.map(writeFinding).sort()).toStrictEqual(
         readList(readField(readField(golden, 'books'), name))
-          .map((finding) => readList(finding).map(String).join('|'))
-          .sort((a, b) => a.localeCompare(b)),
+          .map((finding) =>
+            [
+              readField(finding, 'family'),
+              readField(finding, 'code'),
+              readField(finding, 'subject'),
+            ].join('|'),
+          )
+          .sort(),
       );
     },
   );
@@ -411,7 +419,7 @@ const checkIsMarked = (
   {
     readonly status: MarkingStatus.Marked;
   }
-> => marking !== undefined && 'status' in marking && marking.status === MarkingStatus.Marked;
+> => marking !== undefined && marking.status === MarkingStatus.Marked;
 
 const listConcepts = (marking: InputRefusal | Marking | undefined): readonly string[] =>
   checkIsMarked(marking) ? marking.concepts.map(({ concept }) => concept) : [];
@@ -451,7 +459,6 @@ const listGlobFixtures = (): readonly GlobFixture[] =>
       ];
     });
 
-// Why: each path the golden marks with a text, in its subject or in its second call, and that text.
 const listGivenTexts = (): readonly {
   readonly node: unknown;
   readonly text: string;
@@ -481,7 +488,7 @@ const readRuleChapter = (rule: string): string => {
 };
 
 const listBookParameters = (statement: InputRefusal | Statement): readonly StatementPart[] =>
-  'status' in statement && statement.status === StatementStatus.Read
+  statement.status === StatementStatus.Read
     ? [
         ...statement.demand,
         ...(statement.exempt ?? []),
@@ -508,7 +515,7 @@ const findBookValue = (rule: string, parameter: string): unknown => {
     },
   });
 
-  return question.isParsed
+  return question.status === InputStatus.Parsed
     ? writeInForce(createFindValueInForce(ports)(question.input))
     : question.problems;
 };
@@ -533,7 +540,7 @@ const writeBack = (parts: readonly StatementPart[]): string =>
     .join('');
 
 const writeStatementBack = (statement: InputRefusal | Statement): string =>
-  'status' in statement && statement.status === StatementStatus.Read
+  statement.status === StatementStatus.Read
     ? [
         writeBack(statement.demand),
         ...(statement.exempt === undefined
@@ -583,6 +590,9 @@ const listRules = (): readonly {
     }),
   );
 
+const listLost = (concepts: readonly string[], kept: readonly string[]): readonly string[] =>
+  concepts.filter((concept) => !kept.includes(concept));
+
 describe('the invariants of the three queries', () => {
   it.each(
     listGivenTexts().map(({ node, text }) => [
@@ -598,11 +608,11 @@ describe('the invariants of the three queries', () => {
       const subject = readField(node, 'subject');
 
       // Act
-      const withText = listConcepts(markIn(unit, readSubject(subject, String(text))));
-      const withoutText = listConcepts(markIn(unit, readSubject(subject, '')));
+      const withText = listConcepts(markInUnit(unit, readSubject(subject, String(text))));
+      const withoutText = listConcepts(markInUnit(unit, readSubject(subject, '')));
 
       // Assert
-      expect(withoutText.filter((concept) => !withText.includes(concept))).toStrictEqual([]);
+      expect(listLost(withoutText, withText)).toStrictEqual([]);
     },
   );
 
@@ -617,7 +627,7 @@ describe('the invariants of the three queries', () => {
     (_marker, _path, fixture) => {
       // Act
       const markers = listMarkers(
-        markIn(oneUnit, {
+        markInUnit(oneUnit, {
           kind: SubjectKind.Path,
           path: fixture.path,
           text: '',
@@ -668,44 +678,64 @@ describe('the invariants of the three queries', () => {
 
 const REPOSITORY = '../..';
 
-const countTextsAsked = (evidence: Evidence | InputRefusal): number =>
-  'status' in evidence && evidence.status === EvidenceStatus.TextsNeeded
-    ? evidence.paths.length
-    : 0;
+const listTrackedPaths = (): readonly string[] =>
+  Bun.spawnSync({
+    cmd: [
+      Bun.which('git') ?? 'git',
+      'ls-files',
+    ],
+    cwd: REPOSITORY,
+    env: {},
+  })
+    .stdout.toString('utf8')
+    .split('\n')
+    .filter((path) => path !== '');
+
+const readStandardDeclaration = (): {
+  readonly name: string;
+  readonly text: string;
+} => {
+  const [first] = readStandardUnits().declarations;
+
+  if (first === undefined) {
+    throw new Error('The standard book has a declaration');
+  }
+
+  return {
+    name: DECLARATION,
+    text: first.text,
+  };
+};
 
 describe('checking evidence over the standard book', () => {
-  it('should decide or ask for texts over this repository, and say how long it took', () => {
+  it('should ask for the texts its content markers need when every path of this repository is given', () => {
     // Arrange
-    const { declarations, standard } = readStandardUnits();
-    const listed = Bun.spawnSync({
-      cmd: [
-        Bun.which('git') ?? 'git',
-        'ls-files',
-      ],
-      cwd: REPOSITORY,
-      env: {},
-    })
-      .stdout.toString()
-      .split('\n')
-      .filter((path) => path !== '');
-    const declaration = {
-      name: DECLARATION,
-      text: declarations[0]?.text ?? '',
-    };
-    const started = performance.now();
+    const { standard } = readStandardUnits();
+    const declaration = readStandardDeclaration();
+    const files = listTrackedPaths().map((path) => ({
+      path,
+      text: undefined,
+    }));
 
     // Act
     const answer = checkEvidence({
       declaration,
-      files: listed.map((path) => ({
-        path,
-        text: undefined,
-      })),
+      files,
       library: [
         standard,
       ],
     });
-    const checked = performance.now();
+
+    // Assert
+    expect(answer.status).toBe(EvidenceStatus.TextsNeeded);
+  }, 120_000);
+
+  it('should mark a file of this repository when its text is given', () => {
+    // Arrange
+    const { standard } = readStandardUnits();
+    const declaration = readStandardDeclaration();
+
+    // Act
     const marked = findConceptsMarking({
       declaration,
       library: [
@@ -717,13 +747,6 @@ describe('checking evidence over the standard book', () => {
         text: readFileSync('tests/proofs/queries.test.ts', 'utf8'),
       },
     });
-    const done = performance.now();
-
-    process.stdout.write(
-      `checkEvidence over ${listed.length} paths of book-standard: ${Math.round(checked - started)} ms, ` +
-        `${countTextsAsked(answer)} texts asked for; ` +
-        `findConceptsMarking on one file: ${Math.round(done - checked)} ms\n`,
-    );
 
     // Assert
     expect(checkIsMarked(marked)).toBe(true);

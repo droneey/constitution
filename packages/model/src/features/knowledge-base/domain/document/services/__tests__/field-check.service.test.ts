@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { conceptOf, mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildConcept, buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { FindingCode, FindingReason } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { Fields, YamlValue } from '../../value-objects';
@@ -27,8 +27,8 @@ const levels: ReadonlyMap<RecordField, ReadonlySet<string>> = new Map([
   ],
 ]);
 
-const markerOf = (form: Readonly<Record<string, YamlValue>>): Fields =>
-  mapOf({
+const buildMarker = (form: Readonly<Record<string, YamlValue>>): Fields =>
+  buildMap({
     concept: 'spoon',
     id: SUBJECT,
     ...form,
@@ -53,9 +53,9 @@ describe('checkFields', () => {
       // Act
       const findings = checkFields(RecordShape.Rule, {
         enums: levels,
-        fields: mapOf({
+        fields: buildMap({
           _note: 'kept aside',
-          about: mapOf({
+          about: buildMap({
             concept: 'spoon',
             role: 'tool',
           }),
@@ -77,12 +77,12 @@ describe('checkFields', () => {
   it("should find a marker's form in a chapter as an extra field", () => {
     // Act
     const findings = checkFields(RecordShape.Chapter, {
-      fields: mapOf({
+      fields: buildMap({
         glob: [
           '**/*.spn',
         ],
         requires: [],
-        sets: mapOf({}),
+        sets: buildMap({}),
       }),
       subject: SUBJECT,
     });
@@ -101,7 +101,7 @@ describe('checkFields', () => {
     // Act
     const findings = checkFields(RecordShape.Rule, {
       enums: levels,
-      fields: mapOf({
+      fields: buildMap({
         about: 'spoon',
         colour: 'red',
         level: 'may',
@@ -151,8 +151,8 @@ describe('checkFields', () => {
   it("should find each member of a rule's with that names no chapter's id", () => {
     // Act
     const findings = checkFields(RecordShape.Rule, {
-      fields: mapOf({
-        about: mapOf({
+      fields: buildMap({
+        about: buildMap({
           concept: 'spoon',
           role: 'tool',
         }),
@@ -190,13 +190,13 @@ describe('checkFields', () => {
     readonly condition: string;
   }>([
     {
-      about: mapOf({
+      about: buildMap({
         concept: 'spoon',
       }),
       condition: 'it names no role',
     },
     {
-      about: mapOf({
+      about: buildMap({
         concept: 'spoon',
         role: 3,
       }),
@@ -205,7 +205,7 @@ describe('checkFields', () => {
   ])("should find a rule's about that is no {role, concept} when $condition", ({ about }) => {
     // Act
     const findings = checkFields(RecordShape.Rule, {
-      fields: mapOf({
+      fields: buildMap({
         about,
         'fact-type': 'holds',
         level: 'must',
@@ -229,7 +229,7 @@ describe('checkFields', () => {
   it('should find a nullable field that holds no text', () => {
     // Act
     const findings = checkFields(RecordShape.Concept, {
-      fields: conceptOf({
+      fields: buildConcept({
         id: 'spoon',
         definition: 3,
       }),
@@ -251,7 +251,7 @@ describe('checkFields', () => {
     // Act
     const findings = checkFields(RecordShape.Concept, {
       fields: new Map<string, YamlValue>([
-        ...conceptOf({
+        ...buildConcept({
           id: 'spoon',
         }),
         [
@@ -276,9 +276,9 @@ describe('checkFields', () => {
   it('should find a list field that holds no list', () => {
     // Act
     const findings = checkFields(RecordShape.Chapter, {
-      fields: mapOf({
+      fields: buildMap({
         requires: 'python',
-        sets: mapOf({}),
+        sets: buildMap({}),
       }),
       subject: SUBJECT,
     });
@@ -297,7 +297,7 @@ describe('checkFields', () => {
   it('should find a chapter whose sets is no map', () => {
     // Act
     const findings = checkFields(RecordShape.Chapter, {
-      fields: mapOf({
+      fields: buildMap({
         requires: [],
         sets: [],
       }),
@@ -315,15 +315,53 @@ describe('checkFields', () => {
     ]);
   });
 
-  it('should find each required book that is no book or slice of one', () => {
+  it('should find a `hooks` field outside a declaration, the one record that may name it', () => {
     // Act
     const findings = checkFields(RecordShape.Book, {
-      fields: mapOf({
+      fields: buildMap({
+        hooks: buildMap({}),
+        id: 'fixture',
+        requires: [],
+      }),
+      subject: SUBJECT,
+    });
+
+    // Assert
+    expect(readMeanings(findings)).toStrictEqual([
+      [
+        FindingCode.ExtraField,
+        SUBJECT,
+        'hooks',
+      ],
+    ]);
+  });
+
+  it('should find no field missing in a declaration that leaves `hooks` out', () => {
+    // Act
+    const findings = checkFields(RecordShape.Declaration, {
+      fields: buildMap({
+        books: [],
+        chapters: [],
+        exclude: [],
+        overrides: [],
+      }),
+      subject: SUBJECT,
+    });
+
+    // Assert
+    expect(findings).toStrictEqual([]);
+  });
+
+  it('should find each required book that is no book or slice of one, a slice named by its folder among them', () => {
+    // Act
+    const findings = checkFields(RecordShape.Book, {
+      fields: buildMap({
         id: 'fixture',
         requires: [
-          'base/_foundation',
+          'base:foundation',
           'base/nope',
           3,
+          'base/_foundation',
         ],
       }),
       subject: SUBJECT,
@@ -343,13 +381,19 @@ describe('checkFields', () => {
         FindingReason.BookPartExpected,
         'requires[3]',
       ],
+      [
+        FindingCode.WrongType,
+        SUBJECT,
+        FindingReason.BookPartExpected,
+        'requires[4]',
+      ],
     ]);
   });
 
   it('should find a marker that writes no form, its fixtures and host allowed, its fixtures each a text', () => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: markerOf({
+      fields: buildMarker({
         host: undefined,
         neg: [
           'a.txt',
@@ -383,7 +427,7 @@ describe('checkFields', () => {
   it('should find each mistyped field a marker of no form may write, in the order of their names', () => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: markerOf({
+      fields: buildMarker({
         host: 3,
         with: 'python',
       }),
@@ -418,7 +462,7 @@ describe('checkFields', () => {
   it('should find a marker that writes two forms', () => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: markerOf({
+      fields: buildMarker({
         event: 'stop',
         glob: [
           '**/*.spn',
@@ -442,7 +486,7 @@ describe('checkFields', () => {
   it('should find the fixtures a glob marker owes, and its host as an extra field', () => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: markerOf({
+      fields: buildMarker({
         glob: [
           '**/*.spn',
         ],
@@ -570,10 +614,24 @@ describe('checkFields', () => {
         `${spoonReference}/**`,
       ],
     },
+    {
+      condition: 'a part of a place, which only a preset writes',
+      meanings: [
+        [
+          FindingCode.BadValue,
+          SUBJECT,
+          FindingReason.ReferenceNotWhole,
+          MarkerForm.Glob,
+        ],
+      ],
+      glob: [
+        writeVariable('marker.spoon.include'),
+      ],
+    },
   ])('should find what a glob breaks when it holds $condition', ({ glob, meanings }) => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: markerOf({
+      fields: buildMarker({
         glob,
         neg: [],
         pos: [],
@@ -593,7 +651,7 @@ describe('checkFields', () => {
     {
       condition: 'grammars and a query',
       meanings: [],
-      query: mapOf({
+      query: buildMap({
         grammars: [
           'python',
         ],
@@ -622,7 +680,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammar: 'python',
         query: '(call)',
       }),
@@ -637,7 +695,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammars: 'python',
         query: '(call)',
       }),
@@ -652,7 +710,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammars: [],
         query: '(call)',
       }),
@@ -667,7 +725,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammars: [
           'python',
           '',
@@ -685,7 +743,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammars: [
           3,
         ],
@@ -702,7 +760,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammars: [
           'python',
         ],
@@ -719,7 +777,7 @@ describe('checkFields', () => {
           MarkerForm.TreeSitter,
         ],
       ],
-      query: mapOf({
+      query: buildMap({
         grammars: [
           'python',
         ],
@@ -731,7 +789,7 @@ describe('checkFields', () => {
     ({ meanings, query }) => {
       // Act
       const findings = checkFields(RecordShape.Marker, {
-        fields: markerOf({
+        fields: buildMarker({
           host: undefined,
           neg: [],
           pos: [],
@@ -836,7 +894,7 @@ describe('checkFields', () => {
   ])('should find what a marker breaks when it writes $condition', ({ form, meanings }) => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: markerOf(form),
+      fields: buildMarker(form),
       subject: SUBJECT,
     });
 

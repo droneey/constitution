@@ -1,9 +1,10 @@
-import type { Declaration, RuleReference } from '../../declaration/value-objects';
+import type { RuleReference } from '../../declaration/value-objects';
+import { Declaration } from '../../declaration/value-objects';
 import type { Setter } from '../../parameter/value-objects';
 import type { Placed } from '../../record/value-objects';
 import type { BookId, ChapterId, Requirement } from '../../shelf/value-objects';
 import { Shelf } from '../../shelf/value-objects';
-import { getConditions } from '../value-objects';
+import { getPlacedConditions } from '../value-objects';
 
 const getHeldChapters = (shelf: Shelf, declaration: Declaration): ReadonlySet<ChapterId> =>
   Shelf.closeChapters(shelf, declaration.chapters);
@@ -44,14 +45,14 @@ const checkHoldsConditions = (shelf: Shelf, declaration: Declaration, placed: Pl
   const held = getHeldChapters(shelf, declaration);
 
   return [
-    ...getConditions(shelf, placed),
+    ...getPlacedConditions(shelf, placed),
   ].every((chapter) => held.has(chapter));
 };
 
 const checkIsSliceOf = (requirement: Requirement, placed: Placed): boolean =>
   requirement.book === placed.book && requirement.slice === placed.slice;
 
-const checkIsBound = (shelf: Shelf, declaration: Declaration, rule: PlacedRule): boolean => {
+const checkIsRuleBound = (shelf: Shelf, declaration: Declaration, rule: PlacedRule): boolean => {
   const { placed } = rule;
 
   return (
@@ -61,11 +62,14 @@ const checkIsBound = (shelf: Shelf, declaration: Declaration, rule: PlacedRule):
     !checkIsNamed(declaration.off, {
       book: placed.book,
       rule: rule.id,
+    }) &&
+    !Declaration.checkIsAmong(declaration.offChapters, {
+      book: placed.book,
+      chapter: placed.home,
     })
   );
 };
 
-// Why: a marker comes with its book's chapter levels, and from a slice its declaration lists or a listed book requires.
 const checkMarkerApplies = (shelf: Shelf, declaration: Declaration, placed: Placed): boolean =>
   checkHoldsConditions(shelf, declaration, placed) &&
   (placed.slice === undefined ||
@@ -76,4 +80,4 @@ const checkMarkerApplies = (shelf: Shelf, declaration: Declaration, placed: Plac
       ].some((requirement) => checkIsSliceOf(requirement, placed)),
     ));
 
-export { checkIsBound, checkMarkerApplies, createDeclaredSetterCheck, getHeldChapters };
+export { checkIsRuleBound, checkMarkerApplies, createDeclaredSetterCheck, getHeldChapters };

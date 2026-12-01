@@ -1,31 +1,33 @@
-name: '@droneey/docs'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+  - docs:workflow
+chapters:
   - version-control
   - workspace
-  - presentation/design-system
-platforms:
-  - client/browser
-languages:
   - typescript
   - json
-  - toml
   - yaml
-  - shell
   - markdown
+  - js-runtime
+  - bun
+  - task-runner
+  - git
+  - presentation
+  - design-system
+  - client
+  - browser
+  - toml
+  - shell
   - html
   - css
   - dockerfile
-implementations:
-  - js-runtime/bun
-  - task-runner
   - tsc
   - ast-grep
   - biome
   - dependency-cruiser
-  - git
   - knip
   - jscpd
   - mise
@@ -38,9 +40,11 @@ implementations:
   - tombi
   - bun-test
   - stryker
-  - schema/zod
+  - schema
+  - zod
   - yaml-js
-  - react/react-dom
+  - react
+  - react-dom
   - tailwind
   - tanstack-router
   - tanstack-start
@@ -49,16 +53,15 @@ implementations:
   - compose
   - hadolint
   - dclint
-packs:
-  - pack
+  - stryker-bun
+  - stryker-bun-installed
+  - docs-app
+exclude: []
+hooks:
+  presets-written: bun run fix
 overrides:
-  - rule: selector-never-targets-an-id
-    level: MAY
-    # Why: the program reads an override's reason from its one line.
-    # yamllint disable-line rule:line-length
-    reason: "Fumadocs exposes the parts of its layout only by their ids, so the site's styles reach them there"
-  - rule: utilities-only-from-tokens
-    level: SHOULD
-    # Why: the program reads an override's reason from its one line.
-    # yamllint disable-line rule:line-length
-    reason: "Fumadocs styles its own components with Tailwind's default scales, so the theme cannot reset them"
+  - rule: book-standard/utilities-only-from-tokens
+    level: should
+    reason: >-
+      Fumadocs styles its own components with Tailwind's default scales, so the theme cannot reset
+      them

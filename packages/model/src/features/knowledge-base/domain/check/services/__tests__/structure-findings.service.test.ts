@@ -2,10 +2,10 @@ import { describe, expect, it } from 'bun:test';
 
 import type { ReadBook } from '../../../book/value-objects';
 import {
-  chapterOf,
+  buildChapter,
+  buildRule,
+  buildSet,
   readStdWith,
-  ruleOf,
-  setOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import { writeVariable } from '../../../document/value-objects';
@@ -37,17 +37,17 @@ describe('listStructureFindings', () => {
     // Act
     const findings = listStructure(
       readStdWith({
-        'core/_code/rules/keep-ghostly.md': ruleOf({
+        'core/_code/rules/keep-ghostly.md': buildRule({
           concept: 'ghost',
           level: 'should',
           statement: `Every **function** reads ${writeVariable('parameter.ghost-limit')}.`,
           tightens: 'ghost-rule',
         }),
-        'languages/@python/chapter.yaml': chapterOf(
+        'languages/@python/chapter.yaml': buildChapter(
           {
-            'ghost-word': setOf('Boo'),
-            'max-lines': setOf(50),
-            'suffix-word': setOf('Exc', [
+            'ghost-word': buildSet('Boo'),
+            'max-lines': buildSet(50),
+            'suffix-word': buildSet('Exc', [
               'module',
             ]),
           },
@@ -117,9 +117,9 @@ describe('listStructureFindings', () => {
     // Act
     const findings = listStructure(
       readStdWith({
-        'languages/@python/chapter.yaml': chapterOf({
-          'max-lines': setOf(150),
-          'suffix-word': setOf('Exc', [
+        'languages/@python/chapter.yaml': buildChapter({
+          'max-lines': buildSet(150),
+          'suffix-word': buildSet('Exc', [
             'module',
           ]),
         }),

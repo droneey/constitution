@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: activity-changes-artefact
-about: {role: activity, concept: change}
+about:
+  role: activity
+  concept: change
 with: []
 tightens: null
 ---

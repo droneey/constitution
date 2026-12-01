@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: occurrence, concept: partial-update}
+about:
+  role: occurrence
+  concept: partial-update
 with: []
 tightens: null
 ---

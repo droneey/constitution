@@ -49,9 +49,9 @@ const stepsOf = (brandFile: unknown): readonly Step[] | undefined => {
 
 const isColourStep = (step: Step): step is ColourStep => {
   const [, token] = step;
-  const colour = isRecord(token) ? token['$value'] : undefined;
+  const colour = isRecord(token) ? token.$value : undefined;
 
-  return isRecord(colour) && (colour['hex'] === undefined || isHexColour(colour['hex']));
+  return isRecord(colour) && (colour.hex === undefined || isHexColour(colour.hex));
 };
 
 // Why: no prototype, since the step names are the file's own.

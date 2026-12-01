@@ -1,4 +1,7 @@
 # a project's own book that only sets values: it requires the fixture's slice whose
 # parameters it sets, and corp and guild, so its values outrank theirs
 id: acme
-requires: [fixture/_foundation, corp, guild]
+requires:
+- fixture:foundation
+- corp
+- guild

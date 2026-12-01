@@ -1,1 +1,10 @@
-[]
+- id: loader.holds
+  concept: loader
+  host: program-file
+  regex: '\bloader\s*:'
+  pos:
+  - '  loader: ({ context, deps }) =>'
+  - '  loader: () => queryClient.ensureQueryData(buildOrdersQueryOptions(useCases.listOrders)),'
+  neg:
+  - '  loaderDeps: ({ search: { page, status } }) => ({ page, status }),'
+  - '  pendingComponent: OrderScreenPending,'

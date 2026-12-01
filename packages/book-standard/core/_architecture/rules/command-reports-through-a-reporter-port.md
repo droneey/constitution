@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-reports-through-port
-about: {role: reporter, concept: command}
+about:
+  role: reporter
+  concept: command
 with: []
 tightens: null
 ---

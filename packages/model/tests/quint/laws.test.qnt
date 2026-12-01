@@ -1,8 +1,7 @@
-// Cases for laws.qnt: for each law, a shelf that breaks it and one that keeps it.
 module laws_test {
-  import structure.* from "./structure"
-  import values.* from "./values"
-  import laws.* from "./laws"
+  import structure.* from "../../quint/structure"
+  import values.* from "../../quint/values"
+  import laws.* from "../../quint/laws"
 
   pure val SHELF: Shelf = {
     books: Map("std" -> { requires: Set() }, "acme" -> { requires: Set({ book: "std", slice: "_code" }) }),
@@ -47,7 +46,7 @@ module laws_test {
     assert(lawsD(nested) == Set(finding("D", "requires-redundant", "react-dom", ["javascript", "react"])))
 
   run declarationHoldsWhatItsChaptersRequireTest =
-    val d = { books: Set(), chapters: Set("react", "typescript", "javascript"), offs: Set(), lowers: Set() }
+    val d = { books: Set(), chapters: Set("react", "typescript", "javascript"), offs: Set(), lowers: Set(), offChapters: Set() }
     all {
     assert(requiresUnmet(SHELF, "app", d) == Set()),
     assert(requiresUnmet(SHELF, "app", d.with("chapters", Set("react"))) ==
@@ -65,32 +64,35 @@ module laws_test {
     assert(lawsV3(EMPTY.with("partOf", Map("folder-module" -> Set("folder-module")))) == Set()),
     }
 
-  run referenceOutsideScopeTest =
-    val m = EMPTY.with("records", Map(
-      key("rule", "r") -> rec("std", "typescript", "_code", Set()),
-      key("concept", "component") -> rec("std", "react", "", Set()),
-      key("concept", "module") -> rec("std", "javascript", "", Set()),
-      key("concept", "page") -> rec("std", "javascript", "", Set("web")),
-    ))
-    all {
-    assert(lawS(m.with("refs", Set({ from: key("rule", "r"), to: key("concept", "module"), via: "about" }))) == Set()),
-    assert(lawS(m.with("refs", Set({ from: key("rule", "r"), to: key("concept", "component"), via: "bold" })))
+  pure val SCOPED_RECORDS: Model = EMPTY.with("records", Map(
+    key("rule", "r") -> rec("std", "typescript", "_code", Set()),
+    key("concept", "component") -> rec("std", "react", "", Set()),
+    key("concept", "module") -> rec("std", "javascript", "", Set()),
+    key("concept", "page") -> rec("std", "javascript", "", Set("web")),
+  ))
+
+  run referenceOutsideScopeTest = all {
+    assert(lawS(SCOPED_RECORDS.with("refs", Set({ from: key("rule", "r"), to: key("concept", "module"), via: "about" })))
+           == Set()),
+    assert(lawS(SCOPED_RECORDS.with("refs", Set({ from: key("rule", "r"), to: key("concept", "component"), via: "bold" })))
            == Set(finding("S", "refers-outside-scope", "r", ["bold", "component"])
                     .with("place", Some({ book: "", chapter: "react", slice: "" })))),
-    // a field outside the law
-    assert(lawS(m.with("refs", Set({ from: key("rule", "r"), to: key("concept", "component"), via: "tightens" }))) == Set()),
-    // the named record's `with` must be held by the reader's conditions
-    assert(lawS(m.with("refs", Set({ from: key("rule", "r"), to: key("concept", "page"), via: "about" })))
-           == Set(finding("S", "refers-outside-scope", "r", ["about", "page", "web"]))),
-    }
+  }
+
+  run tighteningLiesOutsideTheScopeLawTest =
+    assert(lawS(SCOPED_RECORDS.with("refs", Set({ from: key("rule", "r"), to: key("concept", "component"), via: "tightens" })))
+           == Set())
+
+  run namedRecordsWithMustBeHeldByTheReaderTest =
+    assert(lawS(SCOPED_RECORDS.with("refs", Set({ from: key("rule", "r"), to: key("concept", "page"), via: "about" })))
+           == Set(finding("S", "refers-outside-scope", "r", ["about", "page", "web"])))
 
   run recordLiesInTheMostSpecificOfItsChaptersTest =
     val m = EMPTY.with("records", Map(
       key("concept", "ok") -> rec("std", "react", "", Set("web")),
       key("concept", "up") -> rec("std", "web", "", Set("react")),
       key("fact-type", "deeper") -> rec("std", "web", "", Set("web-http")),
-      // a rule is placed by the placement law, never by this one
-      key("rule", "placed") -> rec("std", "web", "_code", Set("react")),
+      key("rule", "left-to-the-placement-law") -> rec("std", "web", "_code", Set("react")),
     ))
     all {
     assert(lawMisplaced(m).map(f => f.subject) == Set("up", "deeper")),
@@ -129,27 +131,27 @@ module laws_test {
     assert(codes(lawsP3(m).filter(f => f.subject == "loop")) == Set("cycle")),
     }
 
+  pure val ROLE_RECORDS: Model = EMPTY.with("records", Map(
+    key("rule", "parent") -> rec("std", "typescript", "_code", Set()),
+    key("rule", "child") -> rec("std", "react", "_code", Set()),
+  ))
+  pure val ROLE_PARENT: Rule = rule(Must, "class", "f", Set(), Set()).with("role", Some("caller")).with("rolePos", Some(0))
+  pure val ROLE_CHILD: Rule = rule(Must, "class", "f", Set("parent"), Set())
+
   run tightensKeepsTheRoleTest =
-    val m = EMPTY
-      .with("records", Map(
-        key("rule", "parent") -> rec("std", "typescript", "_code", Set()),
-        key("rule", "child") -> rec("std", "react", "_code", Set()),
-      ))
-    val parent = rule(Must, "class", "f", Set(), Set()).with("role", Some("caller")).with("rolePos", Some(0))
-    val child = rule(Must, "class", "f", Set("parent"), Set())
-    all {
-    // another name in the same position of its fact type
-    assert(lawsP3(m.with("rules", Map("parent" -> parent,
-                                      "child" -> child.with("role", Some("callee")).with("rolePos", Some(0))))) == Set()),
-    assert(lawsP3(m.with("rules", Map("parent" -> parent,
-                                      "child" -> child.with("role", Some("callee")).with("rolePos", Some(1)))))
-           == Set(finding("P3", "role-differs", "child", ["parent", "callee", "caller"]))),
-    // a rule with no role keeps any
-    assert(lawsP3(m.with("rules", Map("parent" -> parent, "child" -> child))) == Set()),
-    }
+    assert(lawsP3(ROLE_RECORDS.with("rules", Map("parent" -> ROLE_PARENT,
+                                                 "child" -> ROLE_CHILD.with("role", Some("callee")).with("rolePos", Some(1)))))
+           == Set(finding("P3", "role-differs", "child", ["parent", "callee", "caller"])))
+
+  run tightensMayRenameTheRoleInItsPositionTest =
+    assert(lawsP3(ROLE_RECORDS.with("rules", Map("parent" -> ROLE_PARENT,
+                                                 "child" -> ROLE_CHILD.with("role", Some("callee")).with("rolePos", Some(0)))))
+           == Set())
+
+  run ruleWithNoRoleKeepsAnyTest =
+    assert(lawsP3(ROLE_RECORDS.with("rules", Map("parent" -> ROLE_PARENT, "child" -> ROLE_CHILD))) == Set())
 
   run whenWiderReadsTheTargetsOwnChaptersTest =
-    // the target lies in react, which requires typescript: the rule holds react, so nothing is wider
     val m = EMPTY
       .with("records", Map(
         key("rule", "target") -> rec("std", "react", "_code", Set()),
@@ -172,47 +174,54 @@ module laws_test {
   pure def s(book: BookId, ch: ChapterId, v: Value, ins: Set[ConceptId]): Setter =
     { book: book, chapter: ch, value: v, holdsIn: ins }
 
-  run setWithoutEffectTest =
-    val m = EMPTY.with("parameters", Map("max" -> MAXP))
-    all {
-    assert(setWithoutEffect(m.with("sets", Map("max" -> Set(s("std", "typescript", Num(2), Set())))), "max") == Set()),
-    // looser than the default: never holds
-    assert(setWithoutEffect(m.with("sets", Map("max" -> Set(s("std", "typescript", Num(6), Set())))), "max").size() == 1),
-    // looser than a value of a chapter it requires
-    assert(setWithoutEffect(m.with("sets", Map("max" -> Set(s("std", "javascript", Num(2), Set()),
-                                                            s("std", "typescript", Num(3), Set())))), "max")
-           == Set(finding("P4", "set-without-effect", "typescript", ["max", "javascript"]))),
-    // looser than the default alone: it adds nothing to the default
-    assert(setWithoutEffect(m.with("sets", Map("max" -> Set(s("std", "typescript", Num(6), Set())))), "max")
-           == Set(finding("P4", "set-without-effect", "typescript", ["max", "default"]))),
-    // equal to the value in force: restates it, no finding
-    assert(setWithoutEffect(m.with("sets", Map("max" -> Set(s("std", "javascript", Num(2), Set()),
-                                                            s("std", "typescript", Num(2), Set())))), "max") == Set()),
-    }
+  pure val MAX_MODEL: Model = EMPTY.with("parameters", Map("max" -> MAXP))
 
-  run setClashOnlyWhereNothingRanksAndPlacesMeetTest =
-    val d = { books: Set({ book: "std", slice: "_code" }), chapters: Set("typescript", "python"), offs: Set(), lowers: Set() }
-    val m = EMPTY.with("parameters", Map("word" -> WORD))
-                 .with("concepts", { home: Map("ts-file" -> "typescript", "py-file" -> "python"),
-                                     place: Map("ts-file" -> Set("a.ts"), "py-file" -> Set("b.py")) })
-    val readers = Set(Set("core"))
-    all {
-    assert(setClash(m.with("sets", Map("word" -> Set(s("std", "typescript", Text("a"), Set()),
-                                                     s("std", "python", Text("b"), Set())))), "app", d, "word", readers).size() == 1),
-    // places that never meet
-    assert(setClash(m.with("sets", Map("word" -> Set(s("std", "typescript", Text("a"), Set("ts-file")),
-                                                     s("std", "python", Text("b"), Set("py-file"))))), "app", d, "word", readers) == Set()),
-    // ranked by layer
-    assert(setClash(m.with("sets", Map("word" -> Set(s("std", "web", Text("a"), Set()),
-                                                     s("std", "python", Text("b"), Set())))),
-                    "app", d.with("chapters", Set("web", "python")), "word", readers) == Set()),
-    // no reader binds under the declaration
-    assert(setClash(m.with("sets", Map("word" -> Set(s("std", "typescript", Text("a"), Set()),
-                                                     s("std", "python", Text("b"), Set())))), "app", d, "word", Set(Set("react"))) == Set()),
-    }
+  run setWithoutEffectTest =
+    assert(setWithoutEffect(MAX_MODEL.with("sets", Map("max" -> Set(s("std", "typescript", Num(2), Set())))), "max") == Set())
+
+  run valueLooserThanTheDefaultAddsNothingToItTest =
+    assert(setWithoutEffect(MAX_MODEL.with("sets", Map("max" -> Set(s("std", "typescript", Num(6), Set())))), "max")
+           == Set(finding("P4", "set-without-effect", "typescript", ["max", "default"])))
+
+  run valueLooserThanARequiredChaptersAddsNothingToItTest =
+    assert(setWithoutEffect(MAX_MODEL.with("sets", Map("max" -> Set(s("std", "javascript", Num(2), Set()),
+                                                                    s("std", "typescript", Num(3), Set())))), "max")
+           == Set(finding("P4", "set-without-effect", "typescript", ["max", "javascript"])))
+
+  run valueEqualToTheValueInForceRestatesItTest =
+    assert(setWithoutEffect(MAX_MODEL.with("sets", Map("max" -> Set(s("std", "javascript", Num(2), Set()),
+                                                                    s("std", "typescript", Num(2), Set())))), "max") == Set())
+
+  pure val CLASH_DECLARATION: Declaration = {
+    books: Set({ book: "std", slice: "_code" }), chapters: Set("typescript", "python"), offs: Set(), lowers: Set(), offChapters: Set(),
+  }
+  pure val CLASH_MODEL: Model = EMPTY.with("parameters", Map("word" -> WORD))
+    .with("concepts", { home: Map("ts-file" -> "typescript", "py-file" -> "python"),
+                        place: Map("ts-file" -> Set("a.ts"), "py-file" -> Set("b.py")) })
+  pure val CORE_READERS: Set[Set[ChapterId]] = Set(Set("core"))
+
+  run setClashWhereNothingRanksAndPlacesMeetTest =
+    assert(setClash(CLASH_MODEL.with("sets", Map("word" -> Set(s("std", "typescript", Text("a"), Set()),
+                                                               s("std", "python", Text("b"), Set())))),
+                    "app", CLASH_DECLARATION, "word", CORE_READERS).size() == 1)
+
+  run noSetClashWherePlacesNeverMeetTest =
+    assert(setClash(CLASH_MODEL.with("sets", Map("word" -> Set(s("std", "typescript", Text("a"), Set("ts-file")),
+                                                               s("std", "python", Text("b"), Set("py-file"))))),
+                    "app", CLASH_DECLARATION, "word", CORE_READERS) == Set())
+
+  run noSetClashBetweenSettersRankedByLayerTest =
+    assert(setClash(CLASH_MODEL.with("sets", Map("word" -> Set(s("std", "web", Text("a"), Set()),
+                                                               s("std", "python", Text("b"), Set())))),
+                    "app", CLASH_DECLARATION.with("chapters", Set("web", "python")), "word", CORE_READERS) == Set())
+
+  run noSetClashWhereNoReaderBindsTest =
+    assert(setClash(CLASH_MODEL.with("sets", Map("word" -> Set(s("std", "typescript", Text("a"), Set()),
+                                                               s("std", "python", Text("b"), Set())))),
+                    "app", CLASH_DECLARATION, "word", Set(Set("react"))) == Set())
 
   run valueUnsetWhereABindingRuleReadsANullParameterTest =
-    val d = { books: Set({ book: "std", slice: "_code" }), chapters: Set("typescript"), offs: Set(), lowers: Set() }
+    val d = { books: Set({ book: "std", slice: "_code" }), chapters: Set("typescript"), offs: Set(), lowers: Set(), offChapters: Set() }
     val m = EMPTY
       .with("parameters", Map("budget" -> { tighten: Lower, default: Set() }))
       .with("records", Map(key("rule", "r") -> rec("std", "typescript", "_code", Set())))
@@ -223,22 +232,38 @@ module laws_test {
     assert(valueUnset(m, "app", d.with("offs", Set(("std", "r")))) == Set()),
     }
 
-  run tightensTargetSeenAndOverrideThatBindsTest =
-    val m = EMPTY
-      .with("records", Map(
-        key("rule", "r") -> rec("std", "typescript", "_code", Set()),
-        key("rule", "other-slice") -> rec("std", "javascript", "_workflow", Set()),
-        key("rule", "p") -> rec("std", "react", "_code", Set()),
-      ))
-      .with("rules", Map(
-        "r" -> rule(Must, "c", "f", Set("other-slice"), Set()),
-        "other-slice" -> rule(Must, "c", "f", Set(), Set()),
-        "p" -> rule(Must, "c", "f", Set(), Set()),
-      ))
-    val d = { books: Set({ book: "std", slice: "_code" }), chapters: Set("typescript"), offs: Set(("std", "r"), ("std", "p")), lowers: Set() }
-    all {
-    assert(tightensOutsideScope(m) == Set(finding("A2", "tightens-outside-scope", "r", ["other-slice"])
+  pure val OVERRIDE_MODEL: Model = EMPTY
+    .with("records", Map(
+      key("rule", "r") -> rec("std", "typescript", "_code", Set()),
+      key("rule", "other-slice") -> rec("std", "javascript", "_workflow", Set()),
+      key("rule", "p") -> rec("std", "react", "_code", Set()),
+    ))
+    .with("rules", Map(
+      "r" -> rule(Must, "c", "f", Set("other-slice"), Set()),
+      "other-slice" -> rule(Must, "c", "f", Set(), Set()),
+      "p" -> rule(Must, "c", "f", Set(), Set()),
+    ))
+  pure val OVERRIDE_DECLARATION: Declaration = {
+    books: Set({ book: "std", slice: "_code" }), chapters: Set("typescript"), offs: Set(("std", "r"), ("std", "p")),
+    lowers: Set(), offChapters: Set(),
+  }
+  pure val TYPESCRIPT_TURNED_OFF: Declaration = OVERRIDE_DECLARATION.with("offChapters", Set(("std", "typescript")))
+
+  run tightensTargetSeenAndOverrideThatBindsTest = all {
+    assert(tightensOutsideScope(OVERRIDE_MODEL) == Set(finding("A2", "tightens-outside-scope", "r", ["other-slice"])
                                             .with("place", Some({ book: "", chapter: "javascript", slice: "_workflow" })))),
-    assert(overrideBindsNothing(m, "app", d) == Set(finding("A2", "override-binds-nothing", "app", ["p"]))),
-    }
+    assert(overrideBindsNothing(OVERRIDE_MODEL, "app", OVERRIDE_DECLARATION)
+           == Set(finding("A2", "override-binds-nothing", "app", ["p"]))),
+  }
+
+  run overrideOfARuleInATurnedOffChapterIsAFindingTest =
+    assert(overrideInOffChapter(OVERRIDE_MODEL, "app", TYPESCRIPT_TURNED_OFF)
+           == Set(finding("R0", "override-in-off-chapter", "app", ["r"])))
+
+  run chapterAnotherBookTurnsOffLeavesTheOverrideTest =
+    assert(overrideInOffChapter(OVERRIDE_MODEL, "app", OVERRIDE_DECLARATION.with("offChapters", Set(("acme", "typescript")))) == Set())
+
+  run turnedOffChapterMakesNoOverrideBindNothingTest =
+    assert(overrideBindsNothing(OVERRIDE_MODEL, "app", TYPESCRIPT_TURNED_OFF)
+           == Set(finding("A2", "override-binds-nothing", "app", ["p"])))
 }

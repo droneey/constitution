@@ -1,17 +1,8 @@
-- id: mcp-tool.holds.fastmcp
-  concept: mcp-tool
-  host: python-module
-  regex: '@\w+\.tool\b'
-  pos: ["@orders_server.tool\nasync def find_orders(customer_id: CustomerId) -> tuple[OrderSummary, ...]:\n    ...\n", "@server.tool(name=\"\
-      cancel_order\")\nasync def cancel_order(order_id: OrderId) -> CancelledOrder:\n    ...\n"]
-  neg: ['server.mount(build_orders_server(context.orders))
-
-      ', 'tool = registry.find("orders")
-
-      ']
 - id: dependency.fastmcp.fastmcp
   concept: dependency
   host: manifest
   regex: '["'']fastmcp(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
-  pos: ['dependencies = ["fastmcp>=1"]']
-  neg: ['dependencies = ["fastmcpx>=1"]']
+  pos:
+  - 'dependencies = ["fastmcp>=1"]'
+  neg:
+  - 'dependencies = ["fastmcpx>=1"]'

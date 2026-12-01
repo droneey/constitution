@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: port-callback}
+about:
+  role: reacher
+  concept: port-callback
 with: []
 tightens: null
 ---

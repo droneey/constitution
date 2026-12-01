@@ -1,3 +1,7 @@
+**/*.gen/**
+**/*.gen.*
+.droneey/constitution/presets.gen/**
+tests/acceptance/fixtures/**
 # the acceptance books: records written wrong on purpose, read as data
 tests/acceptance/fixtures/
 

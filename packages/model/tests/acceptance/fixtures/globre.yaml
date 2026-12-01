@@ -1,70 +1,186 @@
 # The glob suite: each place below, read as a join and as its translation in
 # globre.translations.golden.json, must give one answer on every path: marked
-# or not, and both ends of its chain, `$1` the outermost and `$2` the nearest. A place in
-# `unranked` is pinned on its marks only. The same-instance form `{of, instance: '$2'}` is pinned over
-# every pair of paths, the importer's nearest instance written in for `$2`. It runs with the
-# parameters' defaults, with each name parameter renamed (`zq<n>`, the paths moved with it) and
-# with a name holding a regex character (`f.x`, beside `fXx` paths it must not mark).
+# or not, and `$1`, the outermost instance of its chain. A place in `unranked` is pinned on its
+# marks only. It runs with the parameters' defaults, with each name parameter renamed (`zq<n>`,
+# the paths moved with it) and with a name holding a regex character (`f.x`, beside `fXx` paths it
+# must not mark).
 parameters:
   feature-folder: features
   composition-folder: composition
   shared-folder: shared
-  surface-files: [index.ts, __init__.py]       # a list: its values are alternatives
+  surface-files: # a list: its values are alternatives
+    - index.ts
+    - __init__.py
 genus:                                         # concept: its genera
-  feature: [folder-module]
-  composition-module: [folder-module]
+  feature:
+    - folder-module
+  composition-module:
+    - folder-module
 markers:
-  feature.in: {concept: feature, glob: ['**/${parameter.feature-folder}/*/']}
-  composition.in: {concept: composition-module, glob: ['**/${parameter.composition-folder}/*/']}
-  surface.files: {concept: surface, glob: ['**/${parameter.surface-files}']}
-  shared.path: {concept: shared, glob: ['**/${parameter.shared-folder}/**']}
-  program.files: {concept: program-file, glob: ['**/*.ts', '**/*.py']}
-  test.code: {concept: test-code, glob: ['**/*.spec.ts', '**/tests/**', '!**/tests/data/**']}
+  feature.in:
+    concept: feature
+    glob:
+      - '**/${parameter.feature-folder}/*/'
+  composition.in:
+    concept: composition-module
+    glob:
+      - '**/${parameter.composition-folder}/*/'
+  surface.files:
+    concept: surface
+    glob:
+      - '**/${parameter.surface-files}'
+  shared.path:
+    concept: shared
+    glob:
+      - '**/${parameter.shared-folder}/**'
+  program.files:
+    concept: program-file
+    glob:
+      - '**/*.ts'
+      - '**/*.py'
+  test.code:
+    concept: test-code
+    glob:
+      - '**/*.spec.ts'
+      - '**/tests/**'
+      - '!**/tests/data/**'
   # `!` by reference: a complement
-  production.path: {concept: production-code, glob: ['${marker.program-file}', '!${marker.test-code}']}
+  production.path:
+    concept: production-code
+    glob:
+      - '${marker.program-file}'
+      - '!${marker.test-code}'
   # references to a place with an instance and to one without
-  edge.path: {concept: edge, glob: ['${marker.shared}', '${marker.composition-module}']}
+  edge.path:
+    concept: edge
+    glob:
+      - '${marker.shared}'
+      - '${marker.composition-module}'
   # last match wins, back and forth
-  env.file: {concept: env-file, glob: ['**/.env', '**/.env.*', '!**/.env.example', '**/keep/.env.example']}
+  env.file:
+    concept: env-file
+    glob:
+      - '**/.env'
+      - '**/.env.*'
+      - '!**/.env.example'
+      - '**/keep/.env.example'
   # two markers, one with an instance and one without: a mixed join
-  layer.domain: {concept: domain-layer, glob: ['**/domain/']}
-  layer.core: {concept: domain-layer, glob: ['**/core/**', '!**/core/gen/**']}
+  layer.domain:
+    concept: domain-layer
+    glob:
+      - '**/domain/'
+  layer.core:
+    concept: domain-layer
+    glob:
+      - '**/core/**'
+      - '!**/core/gen/**'
   # a glob ending in `**/`: every folder under pkg, each an instance
-  package.any: {concept: package, glob: ['**/pkg/**/']}
+  package.any:
+    concept: package
+    glob:
+      - '**/pkg/**/'
   # a negated reference to an instance place, then a glob taking some of it back
-  wrapped.src: {concept: wrapped, glob: ['**/src/**', '!${marker.feature}', '**/src/features/keep/**']}
+  wrapped.src:
+    concept: wrapped
+    glob:
+      - '**/src/**'
+      - '!${marker.feature}'
+      - '**/src/features/keep/**'
   # an instance through a reference, a later `!` cutting it
-  inst.ref: {concept: module-but-specs, glob: ['${marker.folder-module}', '!**/*.spec.ts']}
+  inst.ref:
+    concept: module-but-specs
+    glob:
+      - '${marker.folder-module}'
+      - '!**/*.spec.ts'
   # an instance through a reference after a plain glob: a later item takes the instance
-  late.ref: {concept: late, glob: ['**/*.md', '${marker.feature}']}
+  late.ref:
+    concept: late
+    glob:
+      - '**/*.md'
+      - '${marker.feature}'
   # a cycle through two places, and one through itself: the cycle holds nothing
-  loop.a: {concept: loop-a, glob: ['**/a/**', '${marker.loop-b}']}
-  loop.b: {concept: loop-b, glob: ['!**/b/**', '${marker.loop-a}']}
-  self.ref: {concept: self-ref, glob: ['**/*.self', '${marker.self-ref}']}
+  loop.a:
+    concept: loop-a
+    glob:
+      - '**/a/**'
+      - '${marker.loop-b}'
+  loop.b:
+    concept: loop-b
+    glob:
+      - '!**/b/**'
+      - '${marker.loop-a}'
+  self.ref:
+    concept: self-ref
+    glob:
+      - '**/*.self'
+      - '${marker.self-ref}'
   # a later plain glob takes the instance away from the folder glob before it
-  mods.in: {concept: mods, glob: ['**/mods/*/', '**/mods/flat/**']}
+  mods.in:
+    concept: mods
+    glob:
+      - '**/mods/*/'
+      - '**/mods/flat/**'
   # only `!`: marks nothing
-  none.only: {concept: nothing, glob: ['!**/*']}
+  none.only:
+    concept: nothing
+    glob:
+      - '!**/*'
   # regex characters in globs are literal
-  odd.chars: {concept: odd, glob: ['**/a+b/(x)/*.[t]s', '**/$y^/']}
+  odd.chars:
+    concept: odd
+    glob:
+      - '**/a+b/(x)/*.[t]s'
+      - '**/$y^/'
   # `!` removes the nested folder's paths, as `.gitignore` reads it; it never
   # hands them to the outer instance
-  part.in: {concept: part-feature, glob: ['**/${parameter.feature-folder}/*/', '!**/${parameter.feature-folder}/*/**/${parameter.feature-folder}/*/']}
+  part.in:
+    concept: part-feature
+    glob:
+      - '**/${parameter.feature-folder}/*/'
+      - '!**/${parameter.feature-folder}/*/**/${parameter.feature-folder}/*/'
   # every folder under a source root one instance (Java-style packages)
-  java.in: {concept: java-package, glob: ['src/main/java/**/']}
+  java.in:
+    concept: java-package
+    glob:
+      - 'src/main/java/**/'
   # two members whose guards differ: one branch per set of guards that hold
-  ft2.a: {concept: ft2, glob: ['**/${parameter.feature-folder}/*/', '!**/${parameter.feature-folder}/old/']}
-  ft2.b: {concept: ft2, glob: ['**/${parameter.composition-folder}/*/', '!**/*.spec.ts']}
+  ft2.a:
+    concept: ft2
+    glob:
+      - '**/${parameter.feature-folder}/*/'
+      - '!**/${parameter.feature-folder}/old/'
+  ft2.b:
+    concept: ft2
+    glob:
+      - '**/${parameter.composition-folder}/*/'
+      - '!**/*.spec.ts'
   # two instance places by reference, a later cut
-  unit.any: {concept: unit-any, glob: ['${marker.package}', '${marker.feature}', '!**/*.spec.ts']}
+  unit.any:
+    concept: unit-any
+    glob:
+      - '${marker.package}'
+      - '${marker.feature}'
+      - '!**/*.spec.ts'
   # joins no lead ranks (T5 join-unwritable, instance clause): tails two folders apart; an unled glob
-  deep.a: {concept: deep, glob: ['**/a/*/']}
-  deep.b: {concept: deep, glob: ['**/b/*/*/*/']}
-  tents.in: {concept: tent, glob: ['**/tents/*/']}
-  camp.in: {concept: tent, glob: ['camp/**/']}
+  deep.a:
+    concept: deep
+    glob:
+      - '**/a/*/'
+  deep.b:
+    concept: deep
+    glob:
+      - '**/b/*/*/*/'
+  tents.in:
+    concept: tent
+    glob:
+      - '**/tents/*/'
+  camp.in:
+    concept: tent
+    glob:
+      - 'camp/**/'
 places:
   - '${marker.feature}'
-  - '${marker.folder-module}'                  # a kind's instances in its genus's place: both ends
+  - '${marker.folder-module}'                  # a kind's instances in its genus's place
   - '${marker.surface}'
   - '${marker.production-code}'
   - '${marker.edge}'
@@ -86,83 +202,239 @@ places:
   - '${marker.unit-any}'
   - '${marker.deep}'
   - '${marker.tent}'
-  - ['${marker.program-file}', '${marker.ft2}']
+  - - '${marker.program-file}'
+    - '${marker.ft2}'
   - '${marker.ft2}/${marker.surface}'
   - '${marker.unit-any}/${marker.surface}'
   - '${marker.java-package}/${marker.program-file}'
-  - {of: '${marker.feature}', instance: '$2'}            # the same nearest instance
-  - {of: '${marker.folder-module}', instance: '$2'}
-  - {of: '${marker.package}', instance: '$2'}
-  - {of: '${marker.ft2}', instance: '$2'}
-  - {of: '${marker.unit-any}', instance: '$2'}
-  - {of: '${marker.mods}', instance: '$2'}
-  - ['${marker.feature}', '${marker.surface}']
-  - ['${marker.surface}', '${marker.feature}']
-  - ['${marker.domain-layer}', '${marker.feature}']     # both have instances: the first listed's
-  - ['${marker.production-code}', '${marker.edge}']
+  - - '${marker.feature}'
+    - '${marker.surface}'
+  - - '${marker.surface}'
+    - '${marker.feature}'
+  # both have instances: the first listed's
+  - - '${marker.domain-layer}'
+    - '${marker.feature}'
+  - - '${marker.production-code}'
+    - '${marker.edge}'
   - '${marker.folder-module}/${marker.surface}'          # a module's own surface
   - '${marker.feature}/${marker.test-code}'
   - '${marker.domain-layer}/${marker.program-file}'
   - '${marker.package}/${marker.program-file}'
-  - ['${marker.program-file}', '${marker.folder-module}/${marker.surface}']
+  - - '${marker.program-file}'
+    - '${marker.folder-module}/${marker.surface}'
   - '${marker.shared}/${marker.surface}'                 # a whole with no instance: marks nothing
 # paths no short combination reaches: nested instances, deep packages, cuts deeper down
-paths: [src/features/a/features/b/x.ts, src/features/a/composition/b/index.ts, composition/a/features/b/index.ts,
-        features/a/index.ts, features/a/domain/index.ts, features/a/tests/x.spec.ts, features/a/b/tests/data/x.ts,
-        pkg/a/b/c/x.ts, pkg/a/x.ts, x/pkg/a/b/index.ts, src/domain/core/x.py, src/core/gen/x.py, a/b/core/x.ts,
-        src/features/keep/x.ts, src/features/a/x.ts, keep/.env.example, a/keep/.env.example, a/.env.example,
-        shared/composition/a/x.ts, 'a+b/(x)/q.[t]s', 'a+b/(x)/q.ts', 'a+b/(x)/qX[t]s', a/$y^/x, x.self/a, a/b/c/d/e.ts,
-        mods/a/x.ts, mods/flat/x.ts, src/mods/flat/a/x.ts, src/features/a/features/b/y.ts,
-        src/features/a/features/b/features/c/index.ts, src/features/a/features/b/index.ts, src/features/old/x.ts,
-        src/features/a/features/old/x.ts, src/composition/a/x.spec.ts, src/features/a/composition/b/x.spec.ts,
-        pkg/a/features/b/x.ts, src/main/java/com/acme/X.java, src/main/java/com/acme/a/Y.java, src/main/java/X.java,
-        camp/a/b/x.ts, a/tents/b/camp/c/x.ts, camp/tents/a/x.ts, a/x/b/y/z/w.ts, b/x/y/z/a/c/w.ts]
+paths:
+  - src/features/a/features/b/x.ts
+  - src/features/a/composition/b/index.ts
+  - composition/a/features/b/index.ts
+  - features/a/index.ts
+  - features/a/domain/index.ts
+  - features/a/tests/x.spec.ts
+  - features/a/b/tests/data/x.ts
+  - pkg/a/b/c/x.ts
+  - pkg/a/x.ts
+  - x/pkg/a/b/index.ts
+  - src/domain/core/x.py
+  - src/core/gen/x.py
+  - a/b/core/x.ts
+  - src/features/keep/x.ts
+  - src/features/a/x.ts
+  - keep/.env.example
+  - a/keep/.env.example
+  - a/.env.example
+  - shared/composition/a/x.ts
+  - 'a+b/(x)/q.[t]s'
+  - 'a+b/(x)/q.ts'
+  - 'a+b/(x)/qX[t]s'
+  - a/$y^/x
+  - x.self/a
+  - a/b/c/d/e.ts
+  - mods/a/x.ts
+  - mods/flat/x.ts
+  - src/mods/flat/a/x.ts
+  - src/features/a/features/b/y.ts
+  - src/features/a/features/b/features/c/index.ts
+  - src/features/a/features/b/index.ts
+  - src/features/old/x.ts
+  - src/features/a/features/old/x.ts
+  - src/composition/a/x.spec.ts
+  - src/features/a/composition/b/x.spec.ts
+  - pkg/a/features/b/x.ts
+  - src/main/java/com/acme/X.java
+  - src/main/java/com/acme/a/Y.java
+  - src/main/java/X.java
+  - camp/a/b/x.ts
+  - a/tents/b/camp/c/x.ts
+  - camp/tents/a/x.ts
+  - a/x/b/y/z/w.ts
+  - b/x/y/z/a/c/w.ts
 # answers pinned by hand, so a defect the join and its translation share still shows: [place,
-# path, marked, [outermost, nearest]], null where the path lies in no instance
+# path, marked, outermost], null where the path lies in no instance
 checks:
-  - ['${marker.odd}', 'a+b/(x)/q.[t]s', true, null]
-  - ['${marker.odd}', 'a+b/(x)/q.ts', false, null]    # `[t]` is literal: a glob has no classes
-  - ['${marker.odd}', 'aab/(x)/q.[t]s', false, null]  # `+` is literal
-  - ['${marker.odd}', 'a+b/x/q.[t]s', false, null]    # so are the parentheses
-  - ['${marker.odd}', 'a+b/(x)/qX[t]s', false, null]  # and the dot
-  - ['${marker.odd}', a/$y^/x, true, [a/$y^/, a/$y^/]]
-  - ['${marker.feature}', src/features/a/x.ts, true, [src/features/a/, src/features/a/]]   # nothing nests: one folder
-  - ['${marker.feature}', src/features/a/features/b/x.ts, true, [src/features/a/, src/features/a/features/b/]]
-  - ['${marker.folder-module}', src/features/a/composition/b/index.ts, true, [src/features/a/, src/features/a/composition/b/]]
-  - ['${marker.package}', pkg/a/b/x.ts, true, [pkg/a/, pkg/a/b/]]  # `**/`-ending: every folder under pkg
-  - ['${marker.package}', pkg/x.ts, false, null]
-  - ['${marker.java-package}', src/main/java/com/acme/X.java, true, [src/main/java/com/, src/main/java/com/acme/]]
-  - ['${marker.mods}', mods/flat/x.ts, true, null]    # the later plain glob decides
-  - ['${marker.mods}', mods/a/x.ts, true, [mods/a/, mods/a/]]
-  - ['${marker.part-feature}', src/features/a/features/b/y.ts, false, null]   # `!` removes the paths
-  - ['${marker.part-feature}', src/features/a/y.ts, true, [src/features/a/, src/features/a/]]
-  - ['${marker.ft2}', src/features/old/x.ts, false, null]
-  - ['${marker.ft2}', src/features/a/composition/b/x.spec.ts, true, [src/features/a/, src/features/a/]]   # b's guard fails
-  - ['${marker.ft2}', src/features/a/composition/b/x.ts, true, [src/features/a/, src/features/a/composition/b/]]
-  - ['${marker.unit-any}', pkg/a/b/x.ts, true, [pkg/a/, pkg/a/b/]]
-  - ['${marker.unit-any}', pkg/a/features/b/x.ts, true, [pkg/a/features/b/, pkg/a/features/b/]]   # the deciding item's chain
-  - ['${marker.folder-module}/${marker.surface}', src/features/a/index.ts, true, [src/features/a/, src/features/a/]]
-  - ['${marker.folder-module}/${marker.surface}', src/features/a/domain/index.ts, false, null]
+  - - '${marker.odd}'
+    - 'a+b/(x)/q.[t]s'
+    - true
+    - null
+  # `[t]` is literal: a glob has no classes
+  - - '${marker.odd}'
+    - 'a+b/(x)/q.ts'
+    - false
+    - null
+  # `+` is literal
+  - - '${marker.odd}'
+    - 'aab/(x)/q.[t]s'
+    - false
+    - null
+  # so are the parentheses
+  - - '${marker.odd}'
+    - 'a+b/x/q.[t]s'
+    - false
+    - null
+  # and the dot
+  - - '${marker.odd}'
+    - 'a+b/(x)/qX[t]s'
+    - false
+    - null
+  - - '${marker.odd}'
+    - a/$y^/x
+    - true
+    - a/$y^/
+  # nothing nests: one folder
+  - - '${marker.feature}'
+    - src/features/a/x.ts
+    - true
+    - src/features/a/
+  - - '${marker.feature}'
+    - src/features/a/features/b/x.ts
+    - true
+    - src/features/a/
+  - - '${marker.folder-module}'
+    - src/features/a/composition/b/index.ts
+    - true
+    - src/features/a/
+  # `**/`-ending: every folder under pkg
+  - - '${marker.package}'
+    - pkg/a/b/x.ts
+    - true
+    - pkg/a/
+  - - '${marker.package}'
+    - pkg/x.ts
+    - false
+    - null
+  - - '${marker.java-package}'
+    - src/main/java/com/acme/X.java
+    - true
+    - src/main/java/com/
+  # the later plain glob decides
+  - - '${marker.mods}'
+    - mods/flat/x.ts
+    - true
+    - null
+  - - '${marker.mods}'
+    - mods/a/x.ts
+    - true
+    - mods/a/
+  # `!` removes the paths
+  - - '${marker.part-feature}'
+    - src/features/a/features/b/y.ts
+    - false
+    - null
+  - - '${marker.part-feature}'
+    - src/features/a/y.ts
+    - true
+    - src/features/a/
+  - - '${marker.ft2}'
+    - src/features/old/x.ts
+    - false
+    - null
+  # b's guard fails
+  - - '${marker.ft2}'
+    - src/features/a/composition/b/x.spec.ts
+    - true
+    - src/features/a/
+  - - '${marker.ft2}'
+    - src/features/a/composition/b/x.ts
+    - true
+    - src/features/a/
+  - - '${marker.unit-any}'
+    - pkg/a/b/x.ts
+    - true
+    - pkg/a/
+  # the deciding item's chain
+  - - '${marker.unit-any}'
+    - pkg/a/features/b/x.ts
+    - true
+    - pkg/a/features/b/
+  - - '${marker.folder-module}/${marker.surface}'
+    - src/features/a/index.ts
+    - true
+    - src/features/a/
+  - - '${marker.folder-module}/${marker.surface}'
+    - src/features/a/domain/index.ts
+    - false
+    - null
   # a part within an instance (`<whole>/<part>`) reads any instance, so the nearest of a path right in
-  # it, and names no end: a nested instance's own surface is one, its folder both groups
-  - ['${marker.folder-module}/${marker.surface}', src/features/a/features/b/index.ts, true, [src/features/a/features/b/, src/features/a/features/b/]]
-  - ['${marker.folder-module}/${marker.surface}', src/features/a/composition/b/index.ts, true, [src/features/a/composition/b/, src/features/a/composition/b/]]
-  - ['${marker.folder-module}/${marker.surface}', src/features/a/features/b/x/index.ts, false, null]   # deeper in one: none
-  - ['${marker.loop-b}', a/x, true, null]             # through loop-a, whose `**/a/**` holds it
-  - ['${marker.loop-b}', c/x, false, null]            # loop-a's reference back to loop-b holds nothing
-# the same-instance form: [place, importer, target, the target's nearest instance is the importer's]
-same:
-  - [{of: '${marker.feature}', instance: '$2'}, src/features/a/x.ts, src/features/a/domain/y.ts, true]
-  - [{of: '${marker.feature}', instance: '$2'}, src/features/a/x.ts, src/features/a/features/b/y.ts, false]  # parent into a nested child
-  - [{of: '${marker.feature}', instance: '$2'}, src/features/a/features/b/x.ts, src/features/a/y.ts, false]  # child into its parent
-  - [{of: '${marker.feature}', instance: '$2'}, src/features/a/features/b/x.ts, src/features/a/features/b/c/y.ts, true]
-  - [{of: '${marker.package}', instance: '$2'}, pkg/a/b/x.ts, pkg/a/b/y.ts, true]
-  - [{of: '${marker.package}', instance: '$2'}, pkg/a/b/x.ts, pkg/a/y.ts, false]
-# joins whose groups are not their chain's ends: T5 join-unwritable's instance clause reports an entry that
-# writes `$1`, `$2` or the form over them
-unranked: ['${marker.deep}', '${marker.tent}']
+  # it, and names no end: a nested instance's own surface is one, its folder the group
+  - - '${marker.folder-module}/${marker.surface}'
+    - src/features/a/features/b/index.ts
+    - true
+    - src/features/a/features/b/
+  - - '${marker.folder-module}/${marker.surface}'
+    - src/features/a/composition/b/index.ts
+    - true
+    - src/features/a/composition/b/
+  # deeper in one: none
+  - - '${marker.folder-module}/${marker.surface}'
+    - src/features/a/features/b/x/index.ts
+    - false
+    - null
+  # through loop-a, whose `**/a/**` holds it
+  - - '${marker.loop-b}'
+    - a/x
+    - true
+    - null
+  # loop-a's reference back to loop-b holds nothing
+  - - '${marker.loop-b}'
+    - c/x
+    - false
+    - null
+# joins whose group is not their chain's outermost end: T5 join-unwritable's instance clause reports an
+# entry that writes `$1` over them
+unranked:
+  - '${marker.deep}'
+  - '${marker.tent}'
 # path segments: every path of one or two, and a fixed sample of deeper ones
-segments: [src, apps, features, composition, a, b, keep, shared, tests, data, domain, core, gen, pkg,
-           index.ts, __init__.py, x.ts, x.spec.ts, x.py, x.md, .env, .env.local, .env.example, y.self,
-           a+b, (x), q.ts, $y^, old, camp, tents]
+segments:
+  - src
+  - apps
+  - features
+  - composition
+  - a
+  - b
+  - keep
+  - shared
+  - tests
+  - data
+  - domain
+  - core
+  - gen
+  - pkg
+  - index.ts
+  - __init__.py
+  - x.ts
+  - x.spec.ts
+  - x.py
+  - x.md
+  - .env
+  - .env.local
+  - .env.example
+  - y.self
+  - a+b
+  - (x)
+  - q.ts
+  - $y^
+  - old
+  - camp
+  - tents
 sample: 1500

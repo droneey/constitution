@@ -1,41 +1,41 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
+  buildConcept,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { BookValues, RecordKind, ReferenceVia } from '../../../contents/value-objects';
 import { writeVariable } from '../../../document/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { BookWords } from '../../../vocabulary/value-objects';
-import { markerOf } from '../../value-objects/__tests__/preset-settings.fixtures';
+import { buildMarker } from '../../value-objects/__tests__/preset-settings.fixtures';
 import { listPresetFindings } from '../preset-findings.service';
 import {
   baseFiles,
-  chapterOf,
+  buildChapter,
+  buildGlobMarker,
+  buildRule,
   emptyVocabularyFile,
-  globMarkerOf,
   noMarkers,
-  ruleOf,
 } from './preset-laws.fixtures';
 
 const ENTRY_FILE = 'core/_code/presets/tool.yaml';
 
-const own = readBookOf('std', {
+const own = buildReadBook('std', {
   ...baseFiles,
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [
-        'lib/_code',
+        'lib:code',
       ],
     }),
   },
   'core/_code/markers.yaml': {
     yaml: [
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'src-file',
         globs: [
           `${writeVariable('parameter.folder-name')}/**`,
@@ -47,29 +47,29 @@ const own = readBookOf('std', {
     ],
   },
   'core/_code/presets/tool.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       'lib/r-lib': [
-        mapOf({
-          'b.json': mapOf({
-            k: markerOf('lib/thing'),
+        buildMap({
+          'b.json': buildMap({
+            k: buildMarker('lib/thing'),
           }),
         }),
       ],
       'r-a': [
-        mapOf({
-          'a.json': mapOf({
-            k: markerOf('artefact'),
-            l: markerOf('lib/thing'),
-            m: markerOf('src-file'),
+        buildMap({
+          'a.json': buildMap({
+            k: buildMarker('artefact'),
+            l: buildMarker('lib/thing'),
+            m: buildMarker('src-file'),
           }),
         }),
       ],
     }),
   },
   'core/presets/tool.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       '*': [
-        mapOf({
+        buildMap({
           'NOTES.txt': [
             'shared',
             'shared',
@@ -80,26 +80,26 @@ const own = readBookOf('std', {
   },
 });
 
-const lib = readBookOf('lib', {
+const lib = buildReadBook('lib', {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'lib',
       requires: [],
     }),
   },
   'core/_code/markers.yaml': noMarkers,
-  'core/_code/rules/r-lib.md': ruleOf({
+  'core/_code/rules/r-lib.md': buildRule({
     about: undefined,
     statement: 'Keep every **thing** short.',
     with: [],
   }),
   'core/_code/vocabulary.yaml': emptyVocabularyFile,
-  'core/chapter.yaml': chapterOf([]),
+  'core/chapter.yaml': buildChapter([]),
   'core/markers.yaml': noMarkers,
   'core/vocabulary.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       concepts: [
-        conceptOf({
+        buildConcept({
           id: 'thing',
         }),
       ],
@@ -109,28 +109,28 @@ const lib = readBookOf('lib', {
   },
 });
 
-const about = readBookOf('std', {
+const about = buildReadBook('std', {
   ...baseFiles,
   'core/_code/presets/tool.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       'r-a': [
-        mapOf({
-          'a.json': mapOf({
-            k: markerOf('src-file'),
-            l: markerOf('artefact'),
+        buildMap({
+          'a.json': buildMap({
+            k: buildMarker('src-file'),
+            l: buildMarker('artefact'),
           }),
         }),
       ],
       'r-b': [
-        mapOf({
-          'b.json': mapOf({
-            k: markerOf('artefact'),
+        buildMap({
+          'b.json': buildMap({
+            k: buildMarker('artefact'),
           }),
         }),
       ],
     }),
   },
-  'core/_code/rules/r-b.md': ruleOf({
+  'core/_code/rules/r-b.md': buildRule({
     about: undefined,
     statement: 'Keep it short.',
     with: [],
@@ -140,7 +140,7 @@ const about = readBookOf('std', {
 describe('listPresetFindings', () => {
   it('should find what the entries break, a concept named by a reference, a genus or a term never foreign, each finding once', () => {
     // Arrange
-    const { read } = readJoinedBookOf(own, [
+    const { read } = buildJoinedBook(own, [
       lib,
     ]);
     const values = BookValues.create(read);
@@ -224,7 +224,7 @@ describe('listPresetFindings', () => {
 
   it('should find a marker of no kind its rule is about or names, a reference from or to another kind of record left out', () => {
     // Arrange
-    const { read } = readJoinedBookOf(about, []);
+    const { read } = buildJoinedBook(about, []);
     const values = BookValues.create(read);
     const words = BookWords.create(read, values);
 

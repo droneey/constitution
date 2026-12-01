@@ -2,9 +2,9 @@ const TERMS_LANGUAGE = 'terms';
 
 const TERMS_HEADER = [
   'Term',
-  'Kind',
-  'Block',
-  'Axis',
+  'Also',
+  'Kind of',
+  'Place',
   'Definition',
 ] as const;
 

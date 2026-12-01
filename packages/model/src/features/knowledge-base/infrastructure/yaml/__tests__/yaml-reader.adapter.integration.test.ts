@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { runYamlReaderSuite } from '../../../application/contracts/__tests__/yaml-reader.suite';
 import type { YamlRead } from '../../../domain/document/value-objects';
-import { YamlRefusal } from '../../../domain/document/value-objects';
+import { YamlReadStatus, YamlRefusal } from '../../../domain/document/value-objects';
 import type { Draw } from '../../../domain/shared/utils/__tests__/draws.fixtures';
 import {
   findCounterexamples,
@@ -12,7 +12,7 @@ import { createYamlReader } from '../yaml-reader.adapter';
 
 runYamlReaderSuite({
   name: 'the yaml package adapter',
-  readerOf: createYamlReader,
+  buildReader: createYamlReader,
 });
 
 const writeDoublingAliases = (links: number): string =>
@@ -53,7 +53,7 @@ describe('createYamlReader', () => {
           line: 1,
         },
         cause: YamlRefusal.Unparsable,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: 'a: b: c\nd: [\n',
     },
@@ -61,7 +61,7 @@ describe('createYamlReader', () => {
       condition: 'when its aliases expand past the bound',
       read: {
         cause: YamlRefusal.TooManyNodes,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: writeDoublingAliases(20),
     },
@@ -69,7 +69,7 @@ describe('createYamlReader', () => {
       condition: 'when an alias holds itself',
       read: {
         cause: YamlRefusal.AliasCycle,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: 'a: &x [1, *x]\n',
     },
@@ -77,7 +77,7 @@ describe('createYamlReader', () => {
       condition: 'when its collections nest past the bound',
       read: {
         cause: YamlRefusal.TooDeep,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: `${'['.repeat(102)}${']'.repeat(102)}`,
     },
@@ -85,7 +85,7 @@ describe('createYamlReader', () => {
       condition: 'when a key nests past the bound',
       read: {
         cause: YamlRefusal.TooDeep,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: `? ${'['.repeat(101)}${']'.repeat(101)}\n: x\n`,
     },
@@ -93,7 +93,7 @@ describe('createYamlReader', () => {
       condition: 'when its maps nest past the bound',
       read: {
         cause: YamlRefusal.TooDeep,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: `${'{a: '.repeat(102)}1${'}'.repeat(102)}`,
     },
@@ -101,7 +101,7 @@ describe('createYamlReader', () => {
       condition: 'when a key is no scalar',
       read: {
         cause: YamlRefusal.KeyNotScalar,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       text: '? [a]\n: x\n',
     },
@@ -144,7 +144,7 @@ describe('createYamlReader', () => {
     const read = reader.read(text);
 
     // Assert
-    expect(read.isRead).toBe(true);
+    expect(read.status).toBe(YamlReadStatus.Read);
   });
 });
 
@@ -155,7 +155,7 @@ const drawYamlText = (draw: Draw): string => draw.text('a0: -[]{}&*!#\'"?|>,~\n'
 const checkReadsOrRefuses = (text: string): boolean => {
   const read = createYamlReader().read(text);
 
-  return read.isRead || yamlRefusals.has(read.cause);
+  return read.status === YamlReadStatus.Read || yamlRefusals.has(read.cause);
 };
 
 describe('createYamlReader, for any text', () => {

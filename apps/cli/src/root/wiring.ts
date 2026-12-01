@@ -1,45 +1,84 @@
+import {
+  createCheckDeclaration,
+  createCheckIsExcluded,
+  createListMissingBooks,
+  createListUnitFiles,
+  createParseProjectAndLibrary,
+  createReadBookId,
+  createReadUnitHooks,
+  createYamlReader,
+} from '@droneey/constitution-model';
+
+import type { ExitCode } from '#/features/presets';
 import { createCheckPresets, createWritePresets } from '#/features/presets';
 import {
+  createHookRunner,
   createProjectFiles,
   createStepRunner,
 } from '#/features/presets/infrastructure/file-system';
 import { createVersionControl } from '#/features/presets/infrastructure/git';
 import { createJsoncText } from '#/features/presets/infrastructure/jsonc-text';
-import { createModelQueries } from '#/features/presets/infrastructure/model';
 import { createTomlText } from '#/features/presets/infrastructure/toml-text';
 import { createYamlText } from '#/features/presets/infrastructure/yaml-text';
 
 import type { ProgramDependencies } from './program';
+import { createProgram } from './program';
 
-/** What the wiring takes from the process: the working folder, the environment git runs with, and the writers. */
-interface ProcessPlaces {
+type Environment = Readonly<Record<string, string | undefined>>;
+
+interface ProcessContext {
+  readonly ask?: NonNullable<ProgramDependencies['ask']>;
   readonly cwd: string;
-  readonly env: Readonly<Record<string, string>>;
+  readonly env: Environment;
   readonly write: (text: string) => void;
   readonly writeError: (text: string) => void;
 }
 
-/** Wires the program's use cases to their adapters: git, the disk, the format libraries and the model. */
-const createWiring = (places: ProcessPlaces): ProgramDependencies => {
-  const dependencies = {
+interface ProcessRun extends ProcessContext {
+  readonly argv: readonly string[];
+}
+
+const createPresetsDependencies = (env: Environment) => {
+  const yamlReader = createYamlReader();
+  const modelPorts = {
+    yamlReader,
+  };
+
+  return {
     jsonText: createJsoncText(),
-    modelQueries: createModelQueries(),
+    modelQueries: {
+      checkDeclaration: createCheckDeclaration(modelPorts),
+      checkIsExcluded: createCheckIsExcluded(modelPorts),
+      listMissingBooks: createListMissingBooks(modelPorts),
+      listUnitFiles: createListUnitFiles(modelPorts),
+      parseProjectAndLibrary: createParseProjectAndLibrary(modelPorts),
+      readBookId: createReadBookId(modelPorts),
+      readUnitHooks: createReadUnitHooks(modelPorts),
+    },
+    hookRunner: createHookRunner(),
     projectFiles: createProjectFiles(),
     stepRunner: createStepRunner(),
     tomlText: createTomlText(),
     versionControl: createVersionControl({
-      env: places.env,
+      env,
     }),
-    yamlText: createYamlText(),
+    yamlText: createYamlText({
+      yamlReader,
+    }),
   };
+};
+
+const createWiring = ({ env, ...places }: ProcessContext): ProgramDependencies => {
+  const dependencies = createPresetsDependencies(env);
 
   return {
+    ...places,
     checkPresets: createCheckPresets(dependencies),
-    cwd: places.cwd,
-    write: places.write,
-    writeError: places.writeError,
     writePresets: createWritePresets(dependencies),
   };
 };
 
-export { createWiring };
+const runProgram = ({ argv, ...places }: ProcessRun): Promise<ExitCode> =>
+  createProgram(createWiring(places)).run(argv);
+
+export { createPresetsDependencies, runProgram };

@@ -1,4 +1,6 @@
-books: [gen/_code]
-chapters: [typescript]
-data: []
+books:
+  - gen:code
+chapters:
+  - typescript
+exclude: []
 overrides: []

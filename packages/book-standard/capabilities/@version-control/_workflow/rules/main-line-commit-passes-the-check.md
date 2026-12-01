@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-reports-quality
-about: {role: activity, concept: version-control-commit}
+about:
+  role: activity
+  concept: version-control-commit
 with: []
 tightens: null
 ---

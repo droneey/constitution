@@ -15,21 +15,9 @@ concepts:
   with: []
   definition: A **route** is a registration, a node of the router's tree, that the router matches against a screen address,
     such as the root route, a layout route or the route of one screen.
-- id: file-routes
-  preferred: route file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **route file** is a file in a `routes/` folder that TanStack Router builds the program's tree of routes from.
-- id: loader
-  preferred: loader
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **loader** is a function that a route declares as its `loader`, which the router runs when it matches or preloads
-    the route.
 fact-types: []
 parameters:
-- {id: route-folder, type: text, default: routes, tighten: null}
+- id: route-folder
+  type: text
+  default: routes
+  tighten: null

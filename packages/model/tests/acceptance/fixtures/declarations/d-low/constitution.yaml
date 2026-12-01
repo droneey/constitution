@@ -1,5 +1,10 @@
-books: [fixture/_foundation]
+books:
+- fixture:foundation
 chapters: []
-data: []
+exclude: # R0 bad-value: an `exclude` glob never starts with `!`
+- 'vendor/**'
+- '!vendor/ours/**'
 overrides:
-- {rule: fixture/r-must-p, level: should, reason: ''}
+- rule: fixture/r-must-p
+  level: should
+  reason: ''

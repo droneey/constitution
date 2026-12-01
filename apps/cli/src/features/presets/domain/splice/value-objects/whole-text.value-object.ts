@@ -10,12 +10,11 @@ import type {
 } from './file-text.value-object';
 import { FileText } from './file-text.value-object';
 
-const parse = (text: string): Parsed => FileText.parsed(text);
+const parse = (text: string): Parsed => FileText.createParsed(text);
 
 const render = (tree: YamlValue): Rendered =>
-  typeof tree === 'string' ? FileText.rendered(tree) : FileText.unrendered;
+  typeof tree === 'string' ? FileText.createRendered(tree) : FileText.unrendered;
 
-// Why: a whole text is one leaf, the empty path, owning every byte: it is set whole, or emptied when dropped.
 const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   const whole = [
     {
@@ -33,10 +32,10 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
     : FileText.notSpliced;
 };
 
-const WholeText: FormatText = {
+const WholeText = {
   parse,
   render,
   spliceEdit,
-};
+} satisfies FormatText;
 
 export { WholeText };

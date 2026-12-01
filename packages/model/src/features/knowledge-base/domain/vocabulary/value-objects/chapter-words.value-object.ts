@@ -1,11 +1,6 @@
 import type { RuleRecord } from '../../rule/value-objects';
 import { escapeRegex } from '../../shared/utils';
-import {
-  blankSpans,
-  listBoldTerms,
-  listCodeSpans,
-  removeCode,
-} from '../../statement/value-objects';
+import { listBoldTerms, listCodeSpans, maskSpans, removeCode } from '../../statement/value-objects';
 import { createWholePattern } from './word.value-object';
 import { WordIndex } from './word-index.value-object';
 
@@ -53,12 +48,14 @@ const createChapterWords = (
 
 const listMentionedChapters = (words: ChapterWords, text: string): readonly string[] => {
   const prose = removeCode(text);
-  const low = text.toLowerCase();
+  const lowered = text.toLowerCase();
 
   return [
     ...words.patterns,
   ]
-    .filter(([chapter, pattern]) => low.includes(chapter.replace(/-.*/, '')) && pattern.test(prose))
+    .filter(
+      ([chapter, pattern]) => lowered.includes(chapter.replace(/-.*/, '')) && pattern.test(prose),
+    )
     .map(([chapter]) => chapter);
 };
 
@@ -69,7 +66,12 @@ const checkOpensSentence = (before: string): boolean =>
   OPENERS.includes(before.trimEnd().at(-1) ?? '');
 
 // Why: a chapter's id written as a word of English ("the rest") is no name, so only a code span or a capital letter names it.
-const checkNamesChapter = (words: ChapterWords, chapter: string, text: string): boolean => {
+interface ChapterNaming {
+  readonly chapter: string;
+  readonly text: string;
+}
+
+const checkNamesChapter = (words: ChapterWords, { chapter, text }: ChapterNaming): boolean => {
   const spelled = spellChapter(chapter);
 
   if (
@@ -81,7 +83,7 @@ const checkNamesChapter = (words: ChapterWords, chapter: string, text: string): 
   }
 
   const code = removeCode(text);
-  const prose = blankSpans(code, listBoldTerms(code));
+  const prose = maskSpans(code, listBoldTerms(code));
 
   return [
     ...prose.matchAll(new RegExp(String.raw`(?<![\w-])${escapeRegex(spelled)}(?![\w-])`, 'gi')),

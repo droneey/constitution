@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: answer}
+about:
+  role: value
+  concept: answer
 with: []
 tightens: answer-bounded-in-size
 ---

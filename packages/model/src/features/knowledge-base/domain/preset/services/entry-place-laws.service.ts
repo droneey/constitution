@@ -7,7 +7,7 @@ import {
   FindingReason,
   LawFamily,
   listDistinctFindings,
-  SHOWN_LENGTH,
+  SHOWN_UTF16_UNITS,
 } from '../../finding/value-objects';
 import { Place, Placed, RecordId } from '../../record/value-objects';
 import { checkIsPlaceSeen } from '../../scope/value-objects';
@@ -22,7 +22,7 @@ import {
   presetsVariable,
 } from '../value-objects';
 
-const findingOf =
+const prepareFinding =
   (family: LawFamily, code: FindingCode) =>
   (subject: string, detail: readonly string[]): Finding =>
     createFinding(family, code, {
@@ -36,7 +36,7 @@ const listSliceFindings = (book: PresetBook, presets: PresetRecords): readonly F
 
     if (entry.place.slice === undefined) {
       return [
-        findingOf(LawFamily.Books, FindingCode.RecordMisplaced)(entry.file, [
+        prepareFinding(LawFamily.Books, FindingCode.RecordMisplaced)(entry.file, [
           entry.rule,
           FindingReason.ChapterLevel,
         ]),
@@ -47,7 +47,7 @@ const listSliceFindings = (book: PresetBook, presets: PresetRecords): readonly F
       !RecordId.checkIsQualified(rule.id) &&
       rule.place.slice !== entry.place.slice
       ? [
-          findingOf(LawFamily.Books, FindingCode.RecordMisplaced)(entry.file, [
+          prepareFinding(LawFamily.Books, FindingCode.RecordMisplaced)(entry.file, [
             entry.rule,
             Place.writeSlice(rule.place),
           ]),
@@ -58,9 +58,9 @@ const listSliceFindings = (book: PresetBook, presets: PresetRecords): readonly F
     place.slice === undefined
       ? []
       : [
-          findingOf(LawFamily.Books, FindingCode.RecordMisplaced)(file, [
+          prepareFinding(LawFamily.Books, FindingCode.RecordMisplaced)(file, [
             BASE_KEY,
-            place.slice,
+            Place.writeSlice(place),
           ]),
         ],
   ),
@@ -69,9 +69,12 @@ const listSliceFindings = (book: PresetBook, presets: PresetRecords): readonly F
 const listMisplacedFindings = (book: PresetBook, presets: PresetRecords): readonly Finding[] => {
   const { shelf } = book.values;
 
-  const isMoreSpecific = (chapter: string, home: ChapterId): boolean =>
+  const checkIsMoreSpecific = (chapter: string, home: ChapterId): boolean =>
     ChapterId.checkIsAmong(chapter, shelf.chapters) &&
-    Shelf.checkIsMoreSpecific(shelf, chapter, home);
+    Shelf.checkIsMoreSpecific(shelf, {
+      chapter,
+      than: home,
+    });
 
   return [
     ...presets.entries.flatMap((entry) =>
@@ -81,9 +84,9 @@ const listMisplacedFindings = (book: PresetBook, presets: PresetRecords): readon
           ...PresetBook.listEntryHeads(book, entry),
         ]),
       ]
-        .filter((chapter) => isMoreSpecific(chapter, entry.place.chapter))
+        .filter((chapter) => checkIsMoreSpecific(chapter, entry.place.chapter))
         .map((chapter) =>
-          findingOf(LawFamily.Books, FindingCode.Misplaced)(entry.file, [
+          prepareFinding(LawFamily.Books, FindingCode.Misplaced)(entry.file, [
             entry.rule,
             entry.place.chapter,
             chapter,
@@ -94,9 +97,9 @@ const listMisplacedFindings = (book: PresetBook, presets: PresetRecords): readon
       .filter((base) => base.place.slice === undefined)
       .flatMap((base) =>
         base.with
-          .filter((chapter) => isMoreSpecific(chapter, base.place.chapter))
+          .filter((chapter) => checkIsMoreSpecific(chapter, base.place.chapter))
           .map((chapter) =>
-            findingOf(LawFamily.Books, FindingCode.Misplaced)(base.file, [
+            prepareFinding(LawFamily.Books, FindingCode.Misplaced)(base.file, [
               BASE_KEY,
               base.place.chapter,
               chapter,
@@ -112,20 +115,19 @@ const listWithImpliedFindings = (
 ): readonly Finding[] => {
   const { shelf } = book.values;
 
-  // Why: an item may be implied for more than one reason, and the finding names the item once.
   return listDistinctFindings(
     entries.flatMap((entry) => {
       const heads = PresetBook.listEntryHeads(book, entry);
 
-      const implied = (
+      const listImpliedFindings = (
         by: readonly string[],
-        each: (chapter: string) => ReadonlySet<string>,
+        readChapters: (chapter: string) => ReadonlySet<string>,
       ): readonly Finding[] =>
         entry.with.flatMap((chapter) =>
           by
-            .filter((other) => other !== chapter && each(other).has(chapter))
+            .filter((other) => other !== chapter && readChapters(other).has(chapter))
             .map((other) =>
-              findingOf(LawFamily.With, FindingCode.WithImplied)(entry.file, [
+              prepareFinding(LawFamily.With, FindingCode.WithImplied)(entry.file, [
                 entry.rule,
                 chapter,
                 other,
@@ -145,14 +147,14 @@ const listWithImpliedFindings = (
               ),
             )
             .map((head) =>
-              findingOf(LawFamily.With, FindingCode.WithImplied)(entry.file, [
+              prepareFinding(LawFamily.With, FindingCode.WithImplied)(entry.file, [
                 entry.rule,
                 chapter,
                 head,
               ]),
             ),
         ),
-        ...implied(entry.with, (other) =>
+        ...listImpliedFindings(entry.with, (other) =>
           Shelf.closeChapters(
             shelf,
             ChapterId.readAll([
@@ -264,26 +266,25 @@ const listEntryNameFindings = (book: PresetBook, presets: PresetRecords): readon
 
       return rule === undefined ||
         !RecordId.checkIsQualified(rule.id) ||
-        checkIsPlaceSeen(
-          shelf,
-          PresetBook.placeEntry(book, entry),
-          Placed.create(own, {
+        checkIsPlaceSeen(shelf, {
+          reader: PresetBook.placeEntry(book, entry),
+          named: Placed.create(own, {
             id: rule.id,
             place: rule.place,
             // Stryker disable next-line ArrayDeclaration: a place's sight reads no condition of the record it names
             with: [],
           }),
-        )
+        })
         ? []
         : [
-            findingOf(LawFamily.Names, FindingCode.EntryOutsideScope)(entry.file, [
+            prepareFinding(LawFamily.Names, FindingCode.EntryOutsideScope)(entry.file, [
               entry.rule,
               Place.getQualifiedName(rule.place, RecordId.getBook(rule.id, own)),
             ]),
           ];
     }),
     ...listMissingNames(book, presets).map(({ family, named: [tool, via, target] }) =>
-      findingOf(family, FindingCode.NamesNothing)(tool, [
+      prepareFinding(family, FindingCode.NamesNothing)(tool, [
         'tool',
         via,
         target,
@@ -320,7 +321,7 @@ const listFileFindings = (presets: PresetRecords): readonly Finding[] =>
           key.startsWith(presetsVariable) && !key.startsWith(`${presetsVariable}/${reader}/`),
       )
       .map((key) =>
-        findingOf(LawFamily.Books, FindingCode.PresetFileMisplaced)(shown, [
+        prepareFinding(LawFamily.Books, FindingCode.PresetFileMisplaced)(shown, [
           subject,
           key,
         ]),
@@ -328,9 +329,9 @@ const listFileFindings = (presets: PresetRecords): readonly Finding[] =>
     ...listPlainTexts(files)
       .filter((text) => presetsLayout.test(text))
       .map((text) =>
-        findingOf(LawFamily.Lints, FindingCode.LayoutRestated)(subject, [
+        prepareFinding(LawFamily.Lints, FindingCode.LayoutRestated)(subject, [
           kind,
-          text.slice(0, SHOWN_LENGTH),
+          text.slice(0, SHOWN_UTF16_UNITS),
           shown,
         ]),
       ),

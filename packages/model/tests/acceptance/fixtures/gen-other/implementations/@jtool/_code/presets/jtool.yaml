@@ -1,16 +1,24 @@
 config-follows-the-team-style:
   - with: []                                 # across books: gen's unit-checked-by-its-own-tools writes
     ${constitution.presets}/jtool/jtool.json: # mode isolated under the same conditions (core, jtool)
-      workspaces: {mode: shared}
+      workspaces:
+        mode: shared
   - with: []                                 # across books, two shapes: gen writes a text here
     ${constitution.presets}/jtool/jtool.json:
-      rules: {max-params-message: {text: keep it short}}
+      rules:
+        max-params-message:
+          text: keep it short
   - with: []                                 # T5 leaf-clash within this book: style, compact or roomy,
     ${constitution.presets}/jtool/jtool.json: # under the same conditions
-      rules: {style: compact}
+      rules:
+        style: compact
   - with: []
     ${constitution.presets}/jtool/jtool.json:
-      rules: {style: roomy}
-  - with: [typescript]                       # over gen's base, which writes single: the entry holds
+      rules:
+        style: roomy
+  - with: # over gen's base, which writes single: the entry holds
+      - typescript
     ${constitution.presets}/jtool/jtool.json:
-      languages: {typescript: {quotes: double}}
+      languages:
+        typescript:
+          quotes: double

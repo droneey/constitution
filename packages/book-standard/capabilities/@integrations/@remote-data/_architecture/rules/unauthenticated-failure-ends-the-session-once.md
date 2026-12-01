@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: failure-handled-by-code
-about: {role: failure, concept: unauthenticated-failure}
-with: [accounts]
+about:
+  role: failure
+  concept: unauthenticated-failure
+with:
+- accounts
 tightens: null
 ---
 

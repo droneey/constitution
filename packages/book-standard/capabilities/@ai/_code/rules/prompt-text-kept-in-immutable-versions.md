@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: prompts-fixed-text}
+about:
+  role: value
+  concept: prompts-fixed-text
 with: []
 tightens: null
 ---
 
-Every **prompt's fixed text** is an unchanging version, kept in the **repository** or in one **prompt registry**. It is never built from stored data.
+Every **prompt's fixed text** is an unchanging version, kept in the **repository** or in one **prompt registry**, never built from stored data. A **prompt** taken from a **prompt registry** is read by a label, never as the newest version saved.
 
 ## Why
 
-The language model obeys this text as it would the program's code, and a prompt edited in place escapes the evals and the history that explains a regression.
+The language model obeys this text as it would the program's code, so a prompt edited in place, or read as whatever was saved last, runs text no eval measured.
 
 ## Examples
 

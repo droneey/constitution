@@ -1,6 +1,5 @@
-// Cases for structure.qnt, each named after the behaviour it proves.
 module structure_test {
-  import structure.* from "./structure"
+  import structure.* from "../../quint/structure"
 
   pure val SHELF: Shelf = {
     books: Map(
@@ -57,6 +56,7 @@ module structure_test {
     chapters: Set("react", "web-http"),
     offs: Set(("std", "off-rule")),
     lowers: Set(),
+    offChapters: Set(("std", "web-http"), ("acme", "react")),
   }
 
   run ruleBindsWhereItsSliceAndConditionsAreHeldTest = all {
@@ -67,4 +67,10 @@ module structure_test {
     assert(not(binds(SHELF, DECL, "r", rec("std", "typescript", "_code", Set("python"))))),
     assert(not(binds(SHELF, DECL, "r", rec("std", "typescript", "", Set())))),
   }
+
+  run ruleOfAChapterItsBookTurnsOffBindsNothingTest =
+    assert(not(binds(SHELF, DECL, "r", rec("std", "web-http", "_code", Set()))))
+
+  run chapterAnotherBookTurnsOffStillBindsTest =
+    assert(binds(SHELF, DECL, "r", rec("std", "react", "_code", Set())))
 }

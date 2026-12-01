@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-derived-from-value
-about: {role: derived, concept: answer}
+about:
+  role: derived
+  concept: answer
 with: []
 tightens: null
 ---

@@ -1,12 +1,41 @@
 [test]
-coveragePathIgnorePatterns = ["**/root/**", "**/__tests__/**", "**/main.*", "**/*.gen.*", "../**"]
+coveragePathIgnorePatterns = [
+  "**/*.suite.*",
+  "**/*.e2e.test.*",
+  "**/*.fake.*",
+  "**/*.fixtures.*",
+  "**/*.golden.*",
+  "**/*.integration.test.*",
+  "**/__snapshots__/*.snap",
+  "**/*.test.*",
+  "**/*.gen/**",
+  "**/*.gen.*",
+  ".droneey/constitution/presets.gen/**",
+  "**/main.ts",
+  "**/entrypoints/**",
+  "**/integrations/**",
+  "tests/acceptance/books/**",
+  "tests/acceptance/fixtures/**",
+  # Why: the model's own files, which its own coverage holds, are reached through the workspace link.
+  "../**",
+]
 
 # bun-test
-preload = []
+# Why: the coverage run takes every unit spec too, so it refuses the network as the unit run does.
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+]
 randomize = true
-pathIgnorePatterns = ["tests/**", "**/*.proof.test.*"]
+pathIgnorePatterns = [
+  "**/tests/**",
+  "tests/acceptance/books/**",
+  "tests/acceptance/fixtures/**",
+  "tests/**",
+]
 coverage = true
-coverageReporter = ["text"]
+coverageReporter = [
+  "text",
+]
 coverageSkipTestFiles = true
 
 [test.coverageThreshold]

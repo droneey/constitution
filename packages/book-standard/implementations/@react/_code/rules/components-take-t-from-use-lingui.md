@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: code, concept: component}
-with: [lingui]
+about:
+  role: code
+  concept: component
+with:
+- lingui
 tightens: null
 ---
 

@@ -1,6 +1,6 @@
 import type { Placed } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { Contents, PlacedRecord } from '../contents.value-object';
 import { RecordKey, RecordKind } from '../contents.value-object';
 
@@ -17,15 +17,15 @@ interface RecordOf extends PlacedOf {
   readonly kind?: RecordKind;
 }
 
-const placedOf = (at: PlacedOf): Placed => ({
-  book: bookIdOf(at.book ?? 'std'),
-  home: ChapterId.of(at.home),
-  ruleConditions: new Set((at.ruleConditions ?? []).map(ChapterId.of)),
+const buildPlaced = (at: PlacedOf): Placed => ({
+  book: buildBookId(at.book ?? 'std'),
+  home: ChapterId.create(at.home),
+  ruleConditions: new Set((at.ruleConditions ?? []).map(ChapterId.create)),
   slice: at.slice,
-  with: new Set((at.with ?? []).map(ChapterId.of)),
+  with: new Set((at.with ?? []).map(ChapterId.create)),
 });
 
-const recordsOf = (...records: readonly RecordOf[]): ReadonlyMap<string, PlacedRecord> =>
+const buildRecords = (...records: readonly RecordOf[]): ReadonlyMap<string, PlacedRecord> =>
   new Map(
     records.map((record) => {
       const key = {
@@ -37,14 +37,14 @@ const recordsOf = (...records: readonly RecordOf[]): ReadonlyMap<string, PlacedR
         RecordKey.getName(key),
         {
           key,
-          placed: placedOf(record),
+          placed: buildPlaced(record),
         },
       ];
     }),
   );
 
 // Why: the empty model of tests/quint/laws.test.qnt, so a case ported from there reads as it does there.
-const contentsOf = (given: Partial<Contents>): Contents => ({
+const buildContents = (given: Partial<Contents>): Contents => ({
   concepts: {
     genera: new Map(),
     wholes: new Map(),
@@ -63,4 +63,4 @@ const contentsOf = (given: Partial<Contents>): Contents => ({
 });
 
 export type { RecordOf };
-export { contentsOf, recordsOf };
+export { buildContents, buildRecords };

@@ -1,30 +1,34 @@
-name: '@droneey/constitution-model'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+chapters:
   - version-control
   - workspace
-platforms: []
-languages:
   - typescript
   - json
   - yaml
   - markdown
-implementations:
-  - js-runtime/bun
+  - js-runtime
+  - bun
   - task-runner
+  - git
+  - toml
   - tsc
   - ast-grep
   - biome
   - dependency-cruiser
-  - git
   - knip
   - rumdl
   - yamllint
   - yaml-js
   - bun-test
   - stryker
-packs:
-  - pack
+  - stryker-bun
+  - stryker-bun-installed
+exclude:
+  - 'tests/acceptance/fixtures/**'
+hooks:
+  presets-written: bun run fix
 overrides: []

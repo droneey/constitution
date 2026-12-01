@@ -3,41 +3,38 @@ import { existsSync, lstatSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 
 import type { BookFiles } from '@droneey/constitution-model';
+import { BookFileTooLargeError, readBookFolder } from '@droneey/constitution-model/book-folder';
 
 import type { ProjectFiles } from '../../application/contracts';
+import { FileTooLargeError } from '../../domain/generation/errors';
 import type { Inspection } from '../../domain/generation/value-objects';
 import { PathKind } from '../../domain/generation/value-objects';
+import type { ProjectFolder } from '../../domain/shared/value-objects';
 import { ProjectPath } from '../../domain/shared/value-objects';
 import { checkIsAbsent, readDiskText } from './disk-text.utils';
 
-// Why: a project's own book comes before a vendored one of its name (§1 #8).
-const BOOK_FOLDERS = [
-  '.droneey/constitution/books',
-  '.droneey/constitution/vendor/books',
-] as const;
-
-// Why: a text holding a NUL byte is a binary file, which no book copies (§1 #7).
-const NUL = '\0';
-
-const listFiles = (folder: string): readonly string[] => {
-  if (!existsSync(folder)) {
-    return [];
-  }
-
-  return readdirSync(folder, {
-    recursive: true,
-    withFileTypes: true,
-  }).flatMap((entry) =>
+const listFiles = (folder: string): readonly string[] =>
+  (existsSync(folder)
+    ? readdirSync(folder, {
+        recursive: true,
+        withFileTypes: true,
+      })
+    : []
+  ).flatMap((entry) =>
     entry.isDirectory()
       ? []
       : [
           join(entry.parentPath, entry.name),
         ],
   );
-};
 
-const readProjectPath = (project: string, path: string): ProjectPath | undefined =>
-  ProjectPath.read(relative(project, path).split(sep).join('/'));
+interface PathUnder {
+  readonly folder: string;
+  readonly path: string;
+}
+
+const readProjectPath = ({ folder, path }: PathUnder): ProjectPath | undefined =>
+  ProjectPath.read(relative(folder, path).split(sep).join('/'));
 
 // Why: an absent file lies where its nearest present folder really lies, so a link on the way is followed too.
 const findRealPath = (path: string): string => {
@@ -47,6 +44,7 @@ const findRealPath = (path: string): string => {
 
   const parent = dirname(path);
 
+  // Stryker disable next-line ConditionalExpression: the root always exists, so the walk returns at it before it would climb past it
   return parent === path ? path : join(findRealPath(parent), relative(parent, path));
 };
 
@@ -75,48 +73,45 @@ const readKind = (stats: Stats | undefined): PathKind => {
 };
 
 // Why: a link is no text of the project's, so it reads as none: one lies in a synced folder only to be removed.
-const readText = (project: string, path: string): string | undefined =>
+const readText = (project: ProjectFolder, path: ProjectPath): string | undefined =>
   readStats(join(project, path))?.isSymbolicLink() === true
     ? undefined
     : readDiskText(project, path);
 
-const readBook = (project: string, folder: string, name: string): BookFiles => ({
-  files: listFiles(folder).flatMap((path) => {
-    const text = readText(project, relative(project, path).split(sep).join('/'));
+const toProjectPath = (project: ProjectFolder, path: string): string =>
+  relative(project, path).split(sep).join('/');
 
-    return text === undefined || text.includes(NUL)
-      ? []
-      : [
-          {
-            path: relative(folder, path).split(sep).join('/'),
-            text,
-          },
-        ];
-  }),
-  name,
-});
+/** @throws {FileTooLargeError} when a file of the book holds more than the model's bound */
+const findBook = (
+  project: ProjectFolder,
+  folder: ProjectPath,
+  name: string,
+): BookFiles | undefined => {
+  try {
+    return readBookFolder(join(project, folder), name);
+  } catch (error) {
+    throw error instanceof BookFileTooLargeError
+      ? new FileTooLargeError(toProjectPath(project, error.path))
+      : error;
+  }
+};
 
-/** Creates the project files port over the disk, every path read from the project's root. */
 const createProjectFiles = (): ProjectFiles => ({
-  findBook: (project, name): BookFiles | undefined => {
-    const folder = BOOK_FOLDERS.map((books) => join(project, books, name)).find((each) =>
-      existsSync(each),
-    );
-
-    return folder === undefined ? undefined : readBook(project, folder, name);
-  },
+  findBook,
   inspect: (project, path): Inspection => {
     const full = join(project, path);
 
     return {
       kind: readKind(readStats(full)),
-      realPath: readProjectPath(findRealPath(project), findRealPath(full)),
+      realPath: readProjectPath({
+        folder: findRealPath(project),
+        path: findRealPath(full),
+      }),
     };
   },
   listFolder: (project, folder): readonly ProjectPath[] =>
     listFiles(join(project, folder))
-      .map((path) => readProjectPath(project, path))
-      .filter((path) => path !== undefined)
+      .map((path) => ProjectPath.require(toProjectPath(project, path)))
       .toSorted(ProjectPath.compare),
   readText: (project, path): string | undefined => readText(project, path),
 });

@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: device-program}
-with: [integrations]
+about:
+  role: code
+  concept: device-program
+with:
+- integrations
 tightens: null
 ---
 

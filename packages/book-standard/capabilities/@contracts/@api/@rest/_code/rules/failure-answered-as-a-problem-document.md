@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: failure-carried-by-value
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
 tightens: null
 ---
 
-Every REST **failure** is answered as an RFC 9457 **problem document**, with the **status** its code or kind maps to.
+Every REST **failure** is answered as an RFC 9457 **problem document**, with the **status** its code or kind maps to. Every **problem document** of an **expected failure** names the **failure**'s code in its `type`. A **problem document** that names its **failure**'s **occurrence** names it in its `instance`. Every **defect** is answered `500`.
 
 ## Why
 

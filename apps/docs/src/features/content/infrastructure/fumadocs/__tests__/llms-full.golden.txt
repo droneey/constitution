@@ -2,7 +2,7 @@
 
 rules
 
-# Code (/docs/core/foundation/code)
+# Code (/docs/core:code)
 
 read
 

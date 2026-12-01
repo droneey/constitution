@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-conveys-meaning
-about: {role: artefact, concept: text}
+about:
+  role: artefact
+  concept: text
 with: []
 tightens: null
 ---

@@ -1,14 +1,11 @@
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-
 import type { RehypeCodeOptions } from 'fumadocs-core/mdx-plugins';
+import type { MDXPresetOptions } from 'fumadocs-mdx/config';
 import { applyMdxPreset, defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import type { PluggableList } from 'unified';
 import { z } from 'zod';
 
-import { AbsolutePath, BlockLayer } from '#/features/content';
 import {
-  blocksOptionsOf,
+  bookTermsOf,
   DOCUMENTATION_SECTION,
   documentIconOf,
   GLOSSARY,
@@ -17,30 +14,23 @@ import {
   markdownSchema,
   PSEUDO,
   QUICK_START,
+  readStandardBook,
   releaseOf,
-  remarkBlocks,
   remarkDiagrams,
   remarkDropHtml,
   remarkDropSummary,
   remarkDropTitle,
+  remarkInclude,
   remarkRelease,
   remarkRepoLinks,
+  remarkRuleCards,
   remarkSections,
-  remarkTermIds,
   remarkTerms,
   sectionSummaryOf,
   sidebarOf,
   taglineOf,
-  termsOf,
 } from '#/features/content/infrastructure/fumadocs-mdx';
 import { DOCS_ROUTE } from '#/shared/constants';
-
-const constitutionBlocksPath = AbsolutePath.create(
-  join(
-    dirname(createRequire(import.meta.url).resolve('@droneey/constitution/package.json')),
-    'blocks',
-  ),
-);
 
 const QUICK_START_SECTION = 'Quick start';
 
@@ -61,29 +51,40 @@ const CODE_OPTIONS: RehypeCodeOptions = {
   },
 } as const;
 
+const markdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions => ({
+  rehypeCodeOptions: CODE_OPTIONS,
+  /**
+   * @throws {SourceError} when the standard book's package names no release version, or an included file or anchor
+   * is missing
+   */
+  remarkPlugins: (plugins) => [
+    remarkDropTitle,
+    ...remarkPlugins,
+    [
+      remarkRelease,
+      {
+        version: releaseOf(),
+      },
+    ],
+    remarkDiagrams,
+    ...plugins,
+  ],
+});
+
+// Why: a file of the repository includes others and links them by their paths, which its page turns into addresses.
 const markdownOptions = (remarkPlugins: PluggableList): ReturnType<typeof applyMdxPreset> =>
-  applyMdxPreset({
-    rehypeCodeOptions: CODE_OPTIONS,
-    /** @throws {SourceError} when the Constitution's package names no release version */
-    remarkPlugins: (plugins) => [
-      remarkDropTitle,
+  applyMdxPreset(
+    markdownPreset([
       ...remarkPlugins,
-      [
-        remarkRelease,
-        {
-          version: releaseOf(),
-        },
-      ],
+      remarkInclude,
       [
         remarkRepoLinks,
         {
           baseUrl: DOCS_ROUTE,
         },
       ],
-      remarkDiagrams,
-      ...plugins,
-    ],
-  });
+    ]),
+  );
 
 const guide = defineDocs({
   dir: '../../docs',
@@ -100,7 +101,7 @@ const guide = defineDocs({
       [
         remarkTerms,
         {
-          terms: termsOf(DOCS_ROUTE),
+          terms: bookTermsOf(readStandardBook(), DOCS_ROUTE),
         },
       ],
     ]),
@@ -230,48 +231,12 @@ const documents = defineDocs({
   },
 });
 
-const blocks = defineDocs({
-  dir: constitutionBlocksPath,
-  docs: {
-    async: true,
-    files: [
-      '**/*.md',
-    ],
-    postprocess: {
-      includeProcessedMarkdown: true,
-    },
-    schema: markdownSchema(() => undefined),
-    mdxOptions: async (environment) => {
-      const options = blocksOptionsOf({
-        baseUrl: DOCS_ROUTE,
-        blocksFolderPath: constitutionBlocksPath,
-        layers: Object.values(BlockLayer),
-      });
+export { documents, glossary, guide, overview, quickStart };
 
-      return await applyMdxPreset({
-        rehypeCodeOptions: CODE_OPTIONS,
-        remarkPlugins: (plugins) => [
-          // Why: first, so the ids leave the summary the next step drops, whose source the page's
-          // Markdown keeps.
-          remarkTermIds,
-          [
-            remarkBlocks,
-            options,
-          ],
-          [
-            remarkRepoLinks,
-            {
-              baseUrl: DOCS_ROUTE,
-            },
-          ],
-          remarkDiagrams,
-          ...plugins,
-        ],
-      })(environment);
-    },
-  },
+// Why: only the book's pages, which the `bookModules` Vite plugin serves from memory, are compiled with no collection;
+// they hold no file to include or link by path, since the model writes the site's addresses into them.
+export default defineConfig({
+  mdxOptions: markdownPreset([
+    remarkRuleCards,
+  ]),
 });
-
-export { blocks, documents, glossary, guide, overview, quickStart };
-
-export default defineConfig();

@@ -1,10 +1,6 @@
 import type { YamlMap, YamlTagged, YamlValue } from '@droneey/constitution-model';
 import { KEYED_ITEM_TAG } from '@droneey/constitution-model';
 
-/** The tag the model keeps on a leaf, or a whole file, a book writes `!default`. */
-const DEFAULT_TAG = 'default';
-
-/** A list item a setting key `<list>[<field>=<equals>]` made: its key's field, the value it equals, and the item. */
 interface KeyedItem {
   readonly equals: string;
   readonly field: string;
@@ -14,17 +10,11 @@ interface KeyedItem {
 const checkIsTagged = (node: YamlValue): node is YamlTagged =>
   typeof node === 'object' && !Array.isArray(node) && !(node instanceof Map);
 
-const asTagged = (node: YamlValue): YamlTagged | undefined =>
+const readAsTagged = (node: YamlValue): YamlTagged | undefined =>
   checkIsTagged(node) ? node : undefined;
 
-const readDefault = (node: YamlValue): YamlTagged | undefined => {
-  const tagged = asTagged(node);
-
-  return tagged?.tag === DEFAULT_TAG ? tagged : undefined;
-};
-
 const readKeyedItem = (node: YamlValue): KeyedItem | undefined => {
-  const tagged = asTagged(node);
+  const tagged = readAsTagged(node);
 
   if (tagged?.tag !== KEYED_ITEM_TAG || !(tagged.value instanceof Map)) {
     return;
@@ -42,7 +32,6 @@ const readKeyedItem = (node: YamlValue): KeyedItem | undefined => {
     : undefined;
 };
 
-// Why: a file holds what the books set with every `!default` written as its value and every keyed item as its item.
 const materialize = (node: YamlValue): YamlValue => {
   const keyed = readKeyedItem(node);
 
@@ -54,20 +43,16 @@ const materialize = (node: YamlValue): YamlValue => {
     return node.map(materialize);
   }
 
-  if (node instanceof Map) {
-    return new Map(
-      [
-        ...node,
-      ].map(([key, child]) => [
-        key,
-        materialize(child),
-      ]),
-    );
-  }
-
-  const tagged = asTagged(node);
-
-  return tagged?.tag === DEFAULT_TAG ? materialize(tagged.value) : node;
+  return node instanceof Map
+    ? new Map(
+        [
+          ...node,
+        ].map(([key, child]) => [
+          key,
+          materialize(child),
+        ]),
+      )
+    : node;
 };
 
 const checkAreListsEqual = (
@@ -80,31 +65,28 @@ const checkAreListsEqual = (
 
 // Why: a map's keys are a set, so two maps holding the same keys in another order are equal; a list keeps its order.
 const checkIsEqual = (left: YamlValue, right: YamlValue): boolean => {
-  if (Array.isArray(left) || Array.isArray(right)) {
-    return (
-      Array.isArray(left) && Array.isArray(right) && checkAreListsEqual(left, right, checkIsEqual)
-    );
+  if (Array.isArray(left)) {
+    return Array.isArray(right) && checkAreListsEqual(left, right, checkIsEqual);
   }
 
-  if (left instanceof Map || right instanceof Map) {
+  if (left instanceof Map) {
     return (
-      left instanceof Map &&
       right instanceof Map &&
-      left.size === right.size &&
       [
         ...left,
-      ].every(([key, child]) => right.has(key) && checkIsEqual(child, right.get(key)))
+      ].every(([key, child]) => right.has(key) && checkIsEqual(child, right.get(key))) &&
+      left.size === right.size
     );
   }
 
-  const leftTagged = asTagged(left);
-  const rightTagged = asTagged(right);
+  const leftTagged = readAsTagged(left);
 
-  if (leftTagged !== undefined || rightTagged !== undefined) {
+  if (leftTagged !== undefined) {
+    const rightTagged = readAsTagged(right);
+
     return (
-      leftTagged?.tag === rightTagged?.tag &&
-      leftTagged !== undefined &&
       rightTagged !== undefined &&
+      leftTagged.tag === rightTagged.tag &&
       checkIsEqual(leftTagged.value, rightTagged.value)
     );
   }
@@ -113,33 +95,33 @@ const checkIsEqual = (left: YamlValue, right: YamlValue): boolean => {
 };
 
 // Why: a plain object built with no prototype keeps every key, `__proto__` and `constructor` included.
-const toPlain = (node: YamlValue): unknown => {
+const convertToPlain = (node: YamlValue): unknown => {
   if (Array.isArray(node)) {
-    return node.map(toPlain);
+    return node.map(convertToPlain);
   }
 
   if (node instanceof Map) {
     const plain: Record<string, unknown> = Object.create(null);
 
     for (const [key, child] of node) {
-      plain[key] = toPlain(child);
+      plain[key] = convertToPlain(child);
     }
 
     return plain;
   }
 
-  const tagged = asTagged(node);
+  const tagged = readAsTagged(node);
 
   if (tagged !== undefined) {
-    return toPlain(tagged.value);
+    return convertToPlain(tagged.value);
   }
 
   return node;
 };
 
-const fromPlain = (plain: unknown): YamlValue => {
+const convertFromPlain = (plain: unknown): YamlValue => {
   if (Array.isArray(plain)) {
-    return plain.map(fromPlain);
+    return plain.map(convertFromPlain);
   }
 
   if (typeof plain === 'string' || typeof plain === 'number' || typeof plain === 'boolean') {
@@ -158,7 +140,7 @@ const fromPlain = (plain: unknown): YamlValue => {
     return new Map(
       Object.entries(plain).map(([key, child]) => [
         key,
-        fromPlain(child),
+        convertFromPlain(child),
       ]),
     );
   }
@@ -168,12 +150,11 @@ const fromPlain = (plain: unknown): YamlValue => {
 
 const Tree = {
   checkIsEqual,
-  fromPlain,
+  convertFromPlain,
   materialize,
-  readDefault,
   readKeyedItem,
-  toPlain,
+  convertToPlain,
 };
 
 export type { KeyedItem };
-export { DEFAULT_TAG, Tree };
+export { Tree };

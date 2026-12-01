@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: diagnostic-written-through-artefact
-about: {role: diagnostic, concept: log}
-with: [observability]
+about:
+  role: diagnostic
+  concept: log
+with:
+- observability
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every record of fastmcp's **log** passes the one **telemetry pipeline**. The **p
 
 At import fastmcp gives its logger handlers of its own and stops it from propagating, so its records would skip the masking and the trace id.
 
-It builds on `log-record-passes-one-pipeline`.
+It builds on `diagnostics-written-through-a-logger`.
 
 ## Examples
 

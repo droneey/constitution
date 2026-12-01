@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: container, concept: slogan}
+about:
+  role: container
+  concept: slogan
 with: []
 tightens: null
 ---

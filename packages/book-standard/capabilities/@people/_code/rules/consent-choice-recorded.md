@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-recorded-in-artefact
-about: {role: occurrence, concept: processing-consent-choice}
+about:
+  role: occurrence
+  concept: processing-consent-choice
 with: []
 tightens: null
 ---

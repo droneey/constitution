@@ -4,7 +4,7 @@ export {
   FindingCode,
   LawFamily,
   listDistinctFindings,
-  SHOWN_LENGTH,
+  SHOWN_UTF16_UNITS,
   writeFindingId,
 } from './finding.value-object';
 export { FindingReason } from './finding-reason.value-object';

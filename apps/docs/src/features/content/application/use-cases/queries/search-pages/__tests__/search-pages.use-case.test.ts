@@ -7,10 +7,10 @@ import { createSearchPages } from '../search-pages.use-case';
 
 const packPage = {
   breadcrumbs: [],
-  content: 'Write a pack',
-  id: '/docs/guides/write-a-pack',
+  content: 'Write a book',
+  id: '/docs/guides/write-a-book',
   kind: SearchResultKind.Page,
-  url: '/docs/guides/write-a-pack',
+  url: '/docs/guides/write-a-book',
 };
 
 describe('createSearchPages', () => {
@@ -22,14 +22,14 @@ describe('createSearchPages', () => {
         {
           ...packPage,
           content: 'Choose blocks',
-          id: '/docs/guides/choose-blocks',
-          url: '/docs/guides/choose-blocks',
+          id: '/docs/guides/declare-the-books',
+          url: '/docs/guides/declare-the-books',
         },
       ]),
     );
 
     // Act
-    const results = await searchPages('pack');
+    const results = await searchPages('book');
 
     // Assert
     expect(results).toStrictEqual([

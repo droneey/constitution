@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-reached-through-artefact
-about: {role: reached, concept: complex-pattern}
+about:
+  role: reached
+  concept: complex-pattern
 with: []
 tightens: null
 ---

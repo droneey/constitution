@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: case-exercises-value
-about: {role: value, concept: interface-state}
+about:
+  role: value
+  concept: interface-state
 with: []
 tightens: rendered-state-scanned-for-accessibility-once
 ---

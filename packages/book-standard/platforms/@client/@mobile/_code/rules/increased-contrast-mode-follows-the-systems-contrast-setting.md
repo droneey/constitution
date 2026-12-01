@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: app}
-with: [presentation]
+about:
+  role: code
+  concept: app
+with:
+- presentation
 tightens: null
 ---
 
@@ -11,8 +14,6 @@ Wherever an **app**'s **theme** has an increased-contrast mode, that mode follow
 ## Why
 
 A person with low vision asks every app for more contrast once, in the system, and an app whose increased-contrast mode ignores the request is one they cannot read.
-
-It builds on `theme-follows-system-until-chosen`.
 
 ## Examples
 

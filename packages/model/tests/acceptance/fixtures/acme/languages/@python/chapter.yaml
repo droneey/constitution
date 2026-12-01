@@ -1,3 +1,6 @@
 # a later layer of the same book: 50 replaces acme core's 60 for Python's readers
 requires: []
-sets: {fixture/max-lines: {value: 50, in: []}}
+sets:
+  fixture/max-lines:
+    value: 50
+    in: []

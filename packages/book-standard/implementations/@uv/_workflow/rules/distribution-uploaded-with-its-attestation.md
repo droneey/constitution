@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: version-carries-artefact
-about: {role: version, concept: version-of-a-distributed-package}
-with: [distribution]
+about:
+  role: version
+  concept: version-of-a-distributed-package
+with:
+- distribution
 tightens: version-published-with-provenance
 ---
 

@@ -1,17 +1,21 @@
 import { MarkNamespace, writeMark, writeMarkPattern } from '../../document/value-objects';
 import { FindingReason } from '../../finding/value-objects';
-import { checkIsMember } from '../../shared/utils';
+import { checkIsMember, requireGroup } from '../../shared/utils';
 
 const membersVariable = writeMark(MarkNamespace.Unit, 'members');
 
+const excludeVariable = writeMark(MarkNamespace.Unit, 'exclude');
+
+const UNIT_LISTS = [
+  membersVariable,
+  excludeVariable,
+] as const;
+
 enum PresetTag {
   Copy = 'copy',
-  Default = 'default',
   Ini = 'ini',
   Json = 'json',
   Regex = 'regex',
-  Toml = 'toml',
-  Yaml = 'yaml',
 }
 
 const checkIsPresetTag = (tag: string): tag is PresetTag =>
@@ -19,15 +23,12 @@ const checkIsPresetTag = (tag: string): tag is PresetTag =>
 
 const FORMAT_TAGS = [
   PresetTag.Json,
-  PresetTag.Yaml,
-  PresetTag.Toml,
   PresetTag.Ini,
 ] as const;
 
 const VALUE_TAGS = [
   PresetTag.Regex,
   PresetTag.Copy,
-  PresetTag.Default,
 ] as const;
 
 type FormatTag = (typeof FORMAT_TAGS)[number];
@@ -93,6 +94,7 @@ const generatorValues: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       'top',
       'leaf',
       'members',
+      'exclude',
     ]),
   ],
 ]);
@@ -152,7 +154,7 @@ const goneValues: ReadonlyMap<string, FindingReason> = new Map([
   ],
 ]);
 
-const BACKREFERENCE = /\$[12](?![0-9])/;
+const BACKREFERENCE = /\$1(?![0-9])/;
 
 const WILDCARD = /[*?]/;
 
@@ -208,7 +210,6 @@ const GuardReplacement = {
   read: readGuardReplacement,
 };
 
-/** Where a file key's unit start puts its file, each member's value the start's name. */
 enum UnitStart {
   Leaf = 'leaf',
   Top = 'top',
@@ -226,8 +227,7 @@ const splitUnitStart = (
   return start !== null && path.slice(start[0].length).startsWith('/')
     ? {
         path: path.slice(start[0].length + 1),
-        // Stryker disable next-line OptionalChaining: the pattern always holds its group id, so a match sets its groups
-        start: start.groups?.id === UnitStart.Top ? UnitStart.Top : UnitStart.Leaf,
+        start: requireGroup(start, 'id') === UnitStart.Top ? UnitStart.Top : UnitStart.Leaf,
       }
     : {
         path,
@@ -241,6 +241,7 @@ export {
   BACKREFERENCE,
   checkIsFormatTag,
   checkIsPresetTag,
+  excludeVariable,
   FORMAT_TAGS,
   GUARD,
   GuardReplacement,
@@ -254,6 +255,7 @@ export {
   retiredTags,
   SLOT_KEY,
   splitUnitStart,
+  UNIT_LISTS,
   UnitStart,
   unitStart,
   VALUE_TAGS,

@@ -5,6 +5,7 @@ import { checkIsLedTail } from './glob.value-object';
 import type { Decision } from './glob-list.value-object';
 import { decideGlobList, unmarked } from './glob-list.value-object';
 import type { PlaceItem } from './place-items.value-object';
+import type { SplitItem, SplitList } from './split.value-object';
 
 interface GlobMarker {
   readonly chapter: ChapterId;
@@ -14,7 +15,6 @@ interface GlobMarker {
   readonly with: readonly string[];
 }
 
-/** The markers a join reads, their concepts' kinds, and the places a reader sees, none where it sees every marker's. */
 interface JoinSource {
   readonly kindsOf: (concept: string) => ReadonlySet<string>;
   readonly markers: ReadonlyMap<string, GlobMarker>;
@@ -229,11 +229,12 @@ const checkIsMixed = (
 interface Expansion {
   readonly globs: readonly string[];
   readonly hasNegation: boolean;
-  readonly isInexact: boolean;
+  readonly isBroken: boolean;
+  readonly isExact: boolean;
 }
 
 // Why: the one marker that holds a `!` is written first, so the joined list marks exactly the union while at most one
-// marker holds a `!` (MODEL, Presets, Writing a join).
+// marker holds a `!`.
 const listSpliced = (expansions: readonly Expansion[]): readonly string[] =>
   [
     ...expansions.filter((each) => each.hasNegation),
@@ -256,7 +257,8 @@ const expand = (
   return {
     globs: items.flatMap((each) => each.globs),
     hasNegation: items.some((each) => each.hasNegation),
-    isInexact: items.some((each) => each.isInexact),
+    isBroken: items.some((each) => each.isBroken),
+    isExact: items.every((each) => each.isExact),
   };
 };
 
@@ -276,7 +278,8 @@ const expandItem = (
         globItem.isFolder ? `${written.glob}**` : written.glob,
       ],
       hasNegation: globItem.isNegated,
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
     };
   }
 
@@ -286,7 +289,8 @@ const expandItem = (
     return {
       globs: [],
       hasNegation: false,
-      isInexact: true,
+      isBroken: true,
+      isExact: false,
     };
   }
 
@@ -298,16 +302,17 @@ const expandItem = (
   return {
     globs: listSpliced(inner).map((glob) => (isNegated ? `!${glob}` : glob)),
     hasNegation: bearing > 0 || (isNegated && inner.length > 0),
-    isInexact:
-      inner.some((each) => each.isInexact) ||
-      (bearing > 0 && (isNegated || bearing > 1 || written.index > 0)),
+    isBroken: inner.some((each) => each.isBroken) || (bearing > 0 && isNegated),
+    isExact:
+      inner.every((each) => each.isExact) &&
+      (bearing === 0 || !(isNegated || bearing > 1 || written.index > 0)),
   };
 };
 
-/** A concept's place written as one list of globs, with how many of its markers hold a `!` and whether it is inexact. */
 interface Splice {
   readonly globs: readonly string[];
-  readonly isInexact: boolean;
+  readonly isBroken: boolean;
+  readonly isExact: boolean;
   readonly negations: number;
 }
 
@@ -316,9 +321,40 @@ const splice = (state: JoinState, concept: string): Splice => {
 
   return {
     globs: listSpliced(expanded),
-    isInexact: expanded.some((each) => each.isInexact),
+    isBroken: expanded.some((each) => each.isBroken),
+    isExact: expanded.every((each) => each.isExact),
     negations: expanded.filter((each) => each.hasNegation).length,
   };
+};
+
+// Why: a split reads each list of a place alone, in its order, so it is the tree of the place's lists; a cycle gives
+// no list, as it marks nothing.
+const listLists = (
+  state: JoinState,
+  concept: string,
+  stack: ReadonlySet<string> = new Set(),
+): readonly SplitList[] => {
+  if (stack.has(concept)) {
+    return [];
+  }
+
+  const inner = extend(stack, concept);
+
+  return listMembers(state, concept).map((marker) =>
+    listGlobs(state, marker).map((glob): SplitItem => {
+      const globItem = GlobItem.read(glob);
+
+      return 'concept' in globItem
+        ? {
+            isNegated: globItem.isNegated,
+            lists: listLists(state, globItem.concept, inner),
+          }
+        : {
+            glob: globItem.isFolder ? `${globItem.glob}**` : globItem.glob,
+            isNegated: globItem.isNegated,
+          };
+    }),
+  );
 };
 
 const capture = (state: JoinState, items: readonly PlaceItem[]): number | undefined => {
@@ -333,9 +369,10 @@ interface Join {
   readonly checkIsEmpty: (concept: string) => boolean;
   readonly checkIsMixed: (concept: string) => boolean;
   readonly checkIsRanked: (concept: string) => boolean;
-  readonly decide: (concept: string, path: string) => Decision;
-  readonly decideMarker: (marker: string, path: string) => Decision;
+  readonly decide: (asked: Asked) => Decision;
+  readonly decideMarker: (asked: MarkerAsked) => Decision;
   readonly listGlobs: (marker: string) => readonly string[];
+  readonly listLists: (concept: string) => readonly SplitList[];
   readonly listMembers: (concept: string) => readonly string[];
   readonly splice: (concept: string) => Splice;
 }
@@ -352,29 +389,21 @@ const createJoin = (source: JoinSource): Join => {
     checkIsEmpty: (concept) => checkIsEmpty(state, concept),
     checkIsMixed: (concept) => checkIsMixed(state, concept),
     checkIsRanked: (concept) => checkIsRanked(state, concept),
-    decide: (concept, path) =>
-      decide(state, {
-        concept,
-        path,
-      }),
-    decideMarker: (marker, path) =>
-      decideMarker(state, {
-        marker,
-        path,
-      }),
+    decide: (asked) => decide(state, asked),
+    decideMarker: (asked) => decideMarker(state, asked),
     listGlobs: (marker) => listGlobs(state, marker),
+    listLists: (concept) => listLists(state, concept),
     listMembers: (concept) => listMembers(state, concept),
     splice: (concept) => splice(state, concept),
   };
 };
 
 // Why: a book names its own records unqualified, and a unit's join holds every declared book's records qualified, so a
-// book reads the unit's join through its own names (MODEL, Records).
+// book reads the unit's join through its own names.
 const createJoinView = (join: Join, qualify: (concept: string) => string): Join => ({
   ...join,
   capture: (items) =>
     join.capture(
-      // Why: a join captures by an item's whole alone.
       items.map(
         ([whole]): PlaceItem => [
           qualify(whole),
@@ -385,7 +414,12 @@ const createJoinView = (join: Join, qualify: (concept: string) => string): Join 
   checkIsEmpty: (concept) => join.checkIsEmpty(qualify(concept)),
   checkIsMixed: (concept) => join.checkIsMixed(qualify(concept)),
   checkIsRanked: (concept) => join.checkIsRanked(qualify(concept)),
-  decide: (concept, path) => join.decide(qualify(concept), path),
+  decide: ({ concept, path }) =>
+    join.decide({
+      concept: qualify(concept),
+      path,
+    }),
+  listLists: (concept) => join.listLists(qualify(concept)),
   listMembers: (concept) => join.listMembers(qualify(concept)),
   splice: (concept) => join.splice(qualify(concept)),
 });

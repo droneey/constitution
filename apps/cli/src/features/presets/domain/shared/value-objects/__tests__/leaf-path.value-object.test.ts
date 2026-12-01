@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import type { YamlValue } from '@droneey/constitution-model';
 
+import { FindStatus } from '..';
 import { LeafPath } from '../leaf-path.value-object';
 
 const tree = new Map<string, YamlValue>([
@@ -32,7 +33,7 @@ describe('LeafPath.find', () => {
     {
       condition: "when a keyed item's field is asked for",
       found: {
-        isFound: true,
+        status: FindStatus.Found,
         value: 1,
       },
       path: [
@@ -51,7 +52,7 @@ describe('LeafPath.find', () => {
     {
       condition: 'when a plain item is asked for',
       found: {
-        isFound: true,
+        status: FindStatus.Found,
         value: 'x',
       },
       path: [
@@ -66,7 +67,7 @@ describe('LeafPath.find', () => {
     {
       condition: 'when a key is absent',
       found: {
-        isFound: false,
+        status: FindStatus.Missing,
       },
       path: [
         {
@@ -77,7 +78,7 @@ describe('LeafPath.find', () => {
     {
       condition: 'when the item is absent',
       found: {
-        isFound: false,
+        status: FindStatus.Missing,
       },
       path: [
         {
@@ -91,7 +92,7 @@ describe('LeafPath.find', () => {
     {
       condition: 'when an item is asked of a map',
       found: {
-        isFound: false,
+        status: FindStatus.Missing,
       },
       path: [
         {
@@ -102,7 +103,7 @@ describe('LeafPath.find', () => {
     {
       condition: 'when a step follows an absent node',
       found: {
-        isFound: false,
+        status: FindStatus.Missing,
       },
       path: [
         {
@@ -177,6 +178,39 @@ describe('LeafPath.read and LeafPath.write', () => {
       read: undefined,
     },
     {
+      condition: 'when a segment is none',
+      plain: JSON.parse('[null]'),
+      read: undefined,
+    },
+    {
+      condition: 'when a segment holds a value with no field',
+      plain: [
+        {
+          v: 'x',
+        },
+      ],
+      read: undefined,
+    },
+    {
+      condition: 'when a segment holds a field with no value',
+      plain: [
+        {
+          f: 'n',
+        },
+      ],
+      read: undefined,
+    },
+    {
+      condition: 'when one segment of several is no object',
+      plain: [
+        {
+          k: 'a',
+        },
+        1,
+      ],
+      read: undefined,
+    },
+    {
       condition: 'when the path is no list',
       plain: 'a',
       read: undefined,
@@ -222,7 +256,7 @@ describe('LeafPath.read and LeafPath.write', () => {
   it.each<{
     readonly condition: string;
     readonly path: LeafPath;
-    readonly startsWith: boolean;
+    readonly isStart: boolean;
   }>([
     {
       condition: 'when the start is a prefix',
@@ -234,12 +268,12 @@ describe('LeafPath.read and LeafPath.write', () => {
           k: 'b',
         },
       ],
-      startsWith: true,
+      isStart: true,
     },
     {
       condition: 'when the start is longer',
       path: [],
-      startsWith: false,
+      isStart: false,
     },
     {
       condition: 'when a segment differs',
@@ -248,17 +282,20 @@ describe('LeafPath.read and LeafPath.write', () => {
           k: 'b',
         },
       ],
-      startsWith: false,
+      isStart: false,
     },
-  ])('should tell whether a path starts with another $condition', ({ path, startsWith }) => {
+  ])('should tell whether a path starts with another $condition', ({ path, isStart }) => {
     // Act
-    const starts = LeafPath.checkStartsWith(path, [
-      {
-        k: 'a',
-      },
-    ]);
+    const starts = LeafPath.checkStartsWith({
+      path,
+      start: [
+        {
+          k: 'a',
+        },
+      ],
+    });
 
     // Assert
-    expect(starts).toBe(startsWith);
+    expect(starts).toBe(isStart);
   });
 });

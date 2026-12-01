@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: refresh-token}
+about:
+  role: changed
+  concept: refresh-token
 with: []
 tightens: null
 ---

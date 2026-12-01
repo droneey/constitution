@@ -15,7 +15,6 @@ const listPaths = (paths: Iterable<string>): readonly ProjectPath[] =>
         ];
   });
 
-/** A git over a memory project: it lists every file it does not ignore, and none outside a repository. */
 const createVersionControlFake = (memory: MemoryProject): VersionControl => ({
   listFiles: (_project) =>
     memory.isRepository
@@ -25,6 +24,10 @@ const createVersionControlFake = (memory: MemoryProject): VersionControl => ({
         ]).filter((path) => !memory.ignored.has(path))
       : undefined,
   listIgnored: (_project, paths) => paths.filter((path) => memory.ignored.has(path)),
+  listUnrestorable: (_project, paths) =>
+    paths.filter(
+      (path) => memory.ignored.has(path) || memory.files.get(path) !== memory.committed.get(path),
+    ),
 });
 
 export { createVersionControlFake };

@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: served-configuration}
-with: [client]
+about:
+  role: artefact
+  concept: served-configuration
+with:
+- client
 tightens: null
 ---
 

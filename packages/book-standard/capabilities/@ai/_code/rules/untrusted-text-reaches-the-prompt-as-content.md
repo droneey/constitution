@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: call-carries-value
-about: {role: value, concept: outside-input}
+about:
+  role: value
+  concept: outside-input
 with: []
 tightens: outside-input-reaches-interpreters-as-parameters
 ---

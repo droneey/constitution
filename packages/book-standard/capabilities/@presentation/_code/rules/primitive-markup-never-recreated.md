@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-copies-artefact
-about: {role: copy, concept: component}
+about:
+  role: copy
+  concept: component
 with: []
 tightens: null
 ---
 
-No **component** re-creates a **component primitive**'s markup. One that needs it composes the **component primitive**.
+No **component** re-creates a **component primitive**'s markup. One that needs it composes the **component primitive**. Nor is a **component** installed as **source** where the **program**'s own **components** already hold an equivalent.
 
 ## Why
 

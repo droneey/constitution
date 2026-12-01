@@ -1,2 +1,2 @@
-export type { UnitData } from './unit-data.service';
-export { checkIsUnderData, listUnits } from './unit-data.service';
+export type { UnitExclude } from './unit-exclude.service';
+export { checkIsExcluded, listUnits } from './unit-exclude.service';

@@ -4,13 +4,13 @@ import { getRuleName } from '../../contents/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
 import { Placed } from '../../record/value-objects';
-import { checkIsPlaceSeen, getConditions } from '../../scope/value-objects';
-import { listReached } from '../../shared/utils';
+import { checkIsPlaceSeen, getPlacedConditions } from '../../scope/value-objects';
+import { listReachedNodes } from '../../shared/utils';
 import type { RuleFacts } from '../value-objects';
 import { Level } from '../value-objects';
 
 const listTightened = (contents: Contents, rule: string): ReadonlySet<string> =>
-  listReached(
+  listReachedNodes(
     [
       rule,
     ],
@@ -24,7 +24,6 @@ interface TighteningLink {
   readonly targetFacts: RuleFacts;
 }
 
-// Why: a broken link gives its code and, after the target, the values on each side a person reads to fix it.
 type Broken = readonly [
   FindingCode,
   ...string[],
@@ -65,7 +64,10 @@ const listBroken = (contents: Contents, link: TighteningLink): readonly Broken[]
         ],
     about === undefined ||
     targetFacts.about === undefined ||
-    ConceptGraph.checkIsKindOf(contents.concepts, about, targetFacts.about)
+    ConceptGraph.checkIsKindOf(contents.concepts, {
+      concept: about,
+      genus: targetFacts.about,
+    })
       ? undefined
       : [
           FindingCode.ConceptNotKind,
@@ -77,7 +79,16 @@ const listBroken = (contents: Contents, link: TighteningLink): readonly Broken[]
   return links.filter((broken) => broken !== undefined);
 };
 
-const listWiderChapters = (contents: Contents, rule: string, target: string): readonly string[] => {
+const listWiderChapters = (
+  contents: Contents,
+  {
+    rule,
+    target,
+  }: {
+    readonly rule: string;
+    readonly target: string;
+  },
+): readonly string[] => {
   const placed = contents.records.get(getRuleName(rule))?.placed;
   const targetPlaced = contents.records.get(getRuleName(target))?.placed;
 
@@ -85,7 +96,7 @@ const listWiderChapters = (contents: Contents, rule: string, target: string): re
     return [];
   }
 
-  const own = getConditions(contents.shelf, placed);
+  const own = getPlacedConditions(contents.shelf, placed);
 
   return [
     ...new Set([
@@ -115,7 +126,7 @@ const listTighteningFindings = (contents: Contents): readonly Finding[] =>
             ];
       })
       .flatMap(({ target, targetFacts }) => {
-        const findingOf = (code: FindingCode, more: readonly string[]): Finding =>
+        const createTighteningFinding = (code: FindingCode, more: readonly string[]): Finding =>
           createFinding(LawFamily.Tightening, code, {
             detail: [
               target,
@@ -130,9 +141,12 @@ const listTighteningFindings = (contents: Contents): readonly Finding[] =>
             rule,
             target,
             targetFacts,
-          }).map(([code, ...more]) => findingOf(code, more)),
-          ...listWiderChapters(contents, rule, target).map((chapter) =>
-            findingOf(FindingCode.WhenWider, [
+          }).map(([code, ...more]) => createTighteningFinding(code, more)),
+          ...listWiderChapters(contents, {
+            rule,
+            target,
+          }).map((chapter) =>
+            createTighteningFinding(FindingCode.WhenWider, [
               chapter,
             ]),
           ),
@@ -154,13 +168,19 @@ const listTightensScopeFindings = (contents: Contents): readonly Finding[] =>
           const targetPlaced = contents.records.get(getRuleName(target))?.placed;
 
           return targetPlaced === undefined ||
-            checkIsPlaceSeen(contents.shelf, placed, targetPlaced)
+            checkIsPlaceSeen(contents.shelf, {
+              reader: placed,
+              named: targetPlaced,
+            })
             ? []
             : [
                 createFinding(LawFamily.Names, FindingCode.TightensOutsideScope, {
                   detail: [
                     target,
-                    Placed.getPlaceName(placed, targetPlaced),
+                    Placed.getPlaceName({
+                      reader: placed,
+                      named: targetPlaced,
+                    }),
                   ],
                   subject: rule,
                 }),

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-performs-effect
-about: {role: effect, concept: cli-prompt}
+about:
+  role: effect
+  concept: cli-prompt
 with: []
 tightens: null
 ---

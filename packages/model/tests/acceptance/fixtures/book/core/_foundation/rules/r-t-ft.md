@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-has-name
-about: {role: owner, concept: function}
+about:
+  role: owner
+  concept: function
 with: []
 tightens: r-base
 ---

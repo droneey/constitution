@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: plugin}
+about:
+  role: artefact
+  concept: plugin
 with: []
 tightens: null
 ---
@@ -16,12 +18,12 @@ A plugin filed under another tool's chapter is missed by whoever changes the too
 
 ```text title="Avoid"
 implementations/@js-runtime/@bun/_code/presets/plugins/shell/
-└── built-image-scanned-at-its-base-stage.sh
+└── image-scanned-for-its-system-packages.sh
 ```
 
 ```text title="Prefer"
 implementations/@osv-scanner/_code/presets/plugins/shell/
-└── built-image-scanned-at-its-base-stage.sh
+└── image-scanned-for-its-system-packages.sh
 ```
 
 ```text title="Avoid"

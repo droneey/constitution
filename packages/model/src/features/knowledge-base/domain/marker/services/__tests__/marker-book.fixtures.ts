@@ -1,16 +1,16 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import type { YamlValue } from '../../../document/value-objects';
 
-const parameterOf = (id: string, fallback: YamlValue): YamlValue =>
-  mapOf({
+const buildParameter = (id: string, fallback: YamlValue): YamlValue =>
+  buildMap({
     default: fallback,
     id,
     tighten: undefined,
@@ -25,8 +25,8 @@ interface MarkerOf {
   readonly pos?: readonly string[];
 }
 
-const markerOf = ({ concept, form, id, neg = [], pos = [] }: MarkerOf): YamlValue =>
-  mapOf({
+const buildMarker = ({ concept, form, id, neg = [], pos = [] }: MarkerOf): YamlValue =>
+  buildMap({
     concept,
     id,
     ...form,
@@ -59,51 +59,51 @@ interface MarkerBook {
 const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
   const files: BookFilesOf = {
     'book.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         id: 'std',
         requires: [],
       }),
     },
     'core/chapter.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         requires: [],
-        sets: mapOf({}),
+        sets: buildMap({}),
       }),
     },
     'core/markers.yaml': {
       yaml: markers.core ?? [],
     },
     'core/vocabulary.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'code',
           }),
-          conceptOf({
+          buildConcept({
             id: 'file',
             kindOf: 'code',
           }),
-          conceptOf({
+          buildConcept({
             id: 'spoon',
           }),
-          conceptOf({
+          buildConcept({
             id: 'fork',
           }),
         ],
         'fact-types': [],
         parameters: [
-          parameterOf('ext-word', 'txt'),
-          parameterOf('folder-word', 'src'),
-          parameterOf('ghost-word', undefined),
+          buildParameter('ext-word', 'txt'),
+          buildParameter('folder-word', 'src'),
+          buildParameter('ghost-word', undefined),
         ],
       }),
     },
     'implementations/@ruff/chapter.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         requires: [
           'python',
         ],
-        sets: sets.ruff ?? mapOf({}),
+        sets: sets.ruff ?? buildMap({}),
       }),
     },
     'implementations/@ruff/markers.yaml': {
@@ -113,9 +113,9 @@ const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
       yaml: emptyVocabulary,
     },
     'languages/@js/chapter.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         requires: [],
-        sets: mapOf({}),
+        sets: buildMap({}),
       }),
     },
     'languages/@js/markers.yaml': {
@@ -125,18 +125,18 @@ const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
       yaml: emptyVocabulary,
     },
     'languages/@python/chapter.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         requires: [],
-        sets: sets.python ?? mapOf({}),
+        sets: sets.python ?? buildMap({}),
       }),
     },
     'languages/@python/markers.yaml': {
       yaml: markers.python ?? [],
     },
     'languages/@python/vocabulary.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'py-file',
             kindOf: 'file',
           }),
@@ -146,7 +146,7 @@ const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
       }),
     },
   };
-  const read = readBookOf('std', files);
+  const read = buildReadBook('std', files);
 
   return {
     read,
@@ -155,4 +155,4 @@ const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
 };
 
 export type { MarkerBookOf, MarkerOf };
-export { markerOf, readMarkerBook };
+export { buildMarker, readMarkerBook };

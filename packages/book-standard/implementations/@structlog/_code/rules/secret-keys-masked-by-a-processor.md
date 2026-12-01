@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-code
-about: {role: part, concept: telemetry-pipelines-mask}
+about:
+  role: part
+  concept: telemetry-pipelines-mask
 with: []
 tightens: null
 ---

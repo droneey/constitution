@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-declares-declaration
-about: {role: code, concept: binding-unit}
+about:
+  role: code
+  concept: binding-unit
 with: []
 tightens: null
 ---

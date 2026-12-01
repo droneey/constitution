@@ -2,11 +2,18 @@
   concept: dependency
   host: manifest
   regex: '"commander"\s*:'
-  pos: ['{"dependencies": {"commander": "1.0.0"}}']
-  neg: ['{"dependencies": {"commander-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"commander": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"commander-extra": "1.0.0"}}'
 - id: subcommand.holds.commander
   concept: subcommand
   host: typed-file
   regex: '\bnew\s+Command\s*\(|\.(?:addCommand|command|copyInheritedSettings)\s*\('
-  pos: ['program.addCommand(createExportCommand(deps));', 'const exportOrders = new Command("export");', 'command.copyInheritedSettings(program);']
-  neg: ['const command = input.command;', 'await commands.run(order);']
+  pos:
+  - 'program.addCommand(createExportCommand(deps));'
+  - 'const exportOrders = new Command("export");'
+  - 'command.copyInheritedSettings(program);'
+  neg:
+  - 'const command = input.command;'
+  - 'await commands.run(order);'

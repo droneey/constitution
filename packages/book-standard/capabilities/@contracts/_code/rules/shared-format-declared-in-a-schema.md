@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: shared-format}
+about:
+  role: artefact
+  concept: shared-format
 with: []
 tightens: null
 ---
 
-Where its form has a **schema** language, every **shared format** is declared in a **schema** a machine reads.
+Where its form has a **schema** language, every **shared format** is declared in a **schema** a machine reads. That **schema** is kept in the **repository**, or generated from **code** kept there.
 
 ## Why
 

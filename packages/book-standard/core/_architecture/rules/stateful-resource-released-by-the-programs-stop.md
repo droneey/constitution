@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-releases-resource
-about: {role: resource, concept: resource}
+about:
+  role: resource
+  concept: resource
 with: []
 tightens: null
 ---

@@ -1,4 +1,6 @@
 # a value for every reader of the unit: an ordered value, the strictest holds
 requires: []
 sets:
-  max-parameters: {value: 2, in: []}
+  max-parameters:
+    value: 2
+    in: []

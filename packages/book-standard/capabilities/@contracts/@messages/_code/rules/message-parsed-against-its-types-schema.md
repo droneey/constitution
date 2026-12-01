@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: parse-parses-value
-about: {role: from, concept: message}
+about:
+  role: from
+  concept: message
 with: []
 tightens: null
 ---
 
-Every **message consumer** parses each **message** by the **schema** that the **message**'s own **message type** and version declare.
+Every **message consumer** parses each **message** by the **schema** that the **message**'s own **message type** and version declare. Every **message** another **program** sends or reads, one it only consumes included, is declared in a **contract** a machine reads, with its **message channel**, its **message type** and the **schema** of each of its versions.
 
 ## Why
 

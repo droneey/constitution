@@ -15,7 +15,7 @@ beforeEach(() => {
     files: {
       'bare.md': 'Only a body.\n',
       'fenced.md': '```md\n# In code\n\n> In code.\n```\n\n# Names\n\n> Governs names.\n',
-      'names.md': '# Names\n\n> Governs **names**{#name} and `code`.\n> And more.\n\nBody.\n',
+      'names.md': '# Names\n\n> Governs **names** and `code`.\n> And more.\n\nBody.\n',
     },
   });
 

@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: artefact-has-measure
-about: {role: artefact, concept: interface}
+about:
+  role: artefact
+  concept: interface
 with: []
 tightens: null
 ---
 
-The **interface**'s felt speed, the wait for its main content, the **answer** to the **person**'s input and the stillness of what it shows, stays within the project's budget, measured in the field at the 75th percentile of real uses.
+The **interface**'s felt speed stays within the project's budget, measured in the field at the 75th percentile of real uses. It is measured as Core Web Vitals measures the wait for main content, the answer to input and the stillness of what is shown. An **overlay** the **person** opens many times a session, such as a menu or a command palette, opens without an entrance animation. No **motion** holds back the result of an action. Each of its vitals on a mobile device, its cold start, its slow and frozen frames and its rate of the system's not-responding reports, also stays below its app store's threshold where that store sets one stricter than the project's budget.
 
 ## Why
 
-A fast developer's machine hides the slow devices and networks people use, and the 75th percentile counts the slow quarter an average smooths away.
+A fast developer's machine hides the slow devices and networks people use, and a press that shows nothing, swallows the next input or waits on an animation reads as missed or frozen — Core Web Vitals.
 
 ## Examples
 

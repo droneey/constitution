@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: participant-tells-participant
-about: {role: knowledge, concept: active-rule}
+about:
+  role: knowledge
+  concept: active-rule
 with: []
 tightens: null
 ---

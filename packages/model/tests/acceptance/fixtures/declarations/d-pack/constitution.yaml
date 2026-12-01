@@ -1,10 +1,20 @@
-# a project over this book and base; A2 names-nothing, twice (no book `ghost`, no slice `_nope`
+# a project over this book and base; A2 names-nothing, twice (no book `ghost`, no slice `nope`
 # of base); R0 bad-value: a bare override; a required book's rule overridden passes; the note A2
-# override-binds-nothing: r-arch is _architecture's, which d-pack does not declare
-books: [fixture/_foundation, base/_foundation, ghost, base/_nope]
+# override-binds-nothing: r-arch is architecture's, which d-pack does not declare
+books:
+- fixture:foundation
+- base:foundation
+- ghost
+- base:nope
 chapters: []
-data: []
+exclude: []
 overrides:
-- {rule: r-must-p, level: should, reason: a bare id}
-- {rule: base/r-spin, level: should, reason: a required book's rule}
-- {rule: fixture/r-arch, level: 'off', reason: binds nothing here}
+- rule: r-must-p
+  level: should
+  reason: a bare id
+- rule: base/r-spin
+  level: should
+  reason: a required book's rule
+- rule: fixture/r-arch
+  level: 'off'
+  reason: binds nothing here

@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-has-type
-about: {role: value, concept: value}
+about:
+  role: value
+  concept: value
 with: []
 tightens: null
 ---
 
-Every **value** with distinct **stages** is a union keyed by its **stage**, never a bag of optional fields and flags that allows combinations no **stage** has.
+Every **value** with distinct **stages** is a union keyed by its **stage**, in its **language**'s form for a union, never a bag of optional fields and flags that allows combinations no **stage** has. So is every **value** that takes one of several forms, keyed by a field that names its form.
 
 ## Why
 

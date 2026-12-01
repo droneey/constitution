@@ -29,7 +29,7 @@ describe('markdown route', () => {
     {
       condition: 'it names a page',
       expected: SERVED.guide,
-      splat: 'guides/write-a-pack',
+      splat: 'guides/write-a-book',
     },
     {
       condition: 'it names no page, which is the overview',

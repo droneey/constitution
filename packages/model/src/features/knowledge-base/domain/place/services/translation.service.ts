@@ -4,9 +4,7 @@ import type { Join, PlaceItem, RegexPlace, WrittenPlace } from '../value-objects
 import {
   ANY_FOLDERS,
   checkIsLedTail,
-  GREEDY_LEAD,
   LAZY_LEAD,
-  Lead,
   NEVER,
   TranslationStatus,
   writeGlobBody,
@@ -70,32 +68,34 @@ const listCombinations = (words: readonly string[], count: number): (readonly st
 };
 
 // Why: the globs come distinct and in code-point order.
-const writeLead = (globs: readonly string[], lead: Lead): string => {
+const writeLead = (globs: readonly string[]): string => {
   if (globs.length > 1 && globs.every(checkIsLedTail)) {
-    const rank = (tail: string): number => (lead === Lead.Greedy ? -1 : 1) * tail.split('/').length;
+    const rank = (tail: string): number => tail.split('/').length;
 
     const tails = [
       ...new Set(globs.map((glob) => glob.slice(ANY_FOLDERS.length))),
     ].sort((a, b) => rank(a) - rank(b) || compareCodePoints(a, b));
 
-    return `${lead === Lead.Greedy ? GREEDY_LEAD : LAZY_LEAD}(?:${tails.map((tail) => writeGlobBody(tail)).join('|')})/`;
+    return `${LAZY_LEAD}(?:${tails.map((tail) => writeGlobBody(tail)).join('|')})/`;
   }
 
-  const bodies = globs.map((glob) => writeGlobBody(glob, lead)).join('|');
+  const bodies = globs.map((glob) => writeGlobBody(glob)).join('|');
 
   return globs.length === 1 ? `${bodies}/` : `(?:${bodies})/`;
 };
 
+// Why: a glob holds a path or one of its folders; a folder glob `G/` holds only what lies in such a folder.
+const writeGlobHold = (glob: string): string =>
+  GlobItem.checkIsFolder(glob)
+    ? `${writeGlobBody(GlobItem.removeFolderEnd(glob))}/.`
+    : `${writeGlobBody(glob)}(?:/|$)`;
+
 const writeHold = (writer: Writer, written: string, stack: ReadonlySet<string>): string => {
   const globItem = GlobItem.read(written);
 
-  if ('concept' in globItem) {
-    return writeEvery(writer, globItem.concept, stack);
-  }
-
-  return globItem.isFolder
-    ? `${writeGlobBody(GlobItem.removeFolderEnd(globItem.glob))}/.`
-    : `${writeGlobBody(globItem.glob)}(?:/|$)`;
+  return 'concept' in globItem
+    ? writeEvery(writer, globItem.concept, stack)
+    : writeGlobHold(globItem.glob);
 };
 
 // Why: a concept a marker names is written again for every glob before it, so its text is kept by the concept and the
@@ -230,11 +230,11 @@ const listGuards = (alternatives: readonly Alternative[]): readonly string[] => 
   ...new Set(alternatives.flatMap((alternative) => alternative.guards)),
 ];
 
-const writeGroup = (alternatives: readonly Alternative[], lead: Lead): string => {
+const writeGroup = (alternatives: readonly Alternative[]): string => {
   const guards = listGuards(alternatives);
 
   if (guards.length === 0) {
-    return writeLead(sortCodePoints(alternatives.map((alternative) => alternative.glob)), lead);
+    return writeLead(sortCodePoints(alternatives.map((alternative) => alternative.glob)));
   }
 
   // Why: a stable sort, so sets that apply as widely keep the order they were found in.
@@ -245,7 +245,7 @@ const writeGroup = (alternatives: readonly Alternative[], lead: Lead): string =>
         applies.some((alternative) => alternative.guards.includes(guard)),
       );
 
-      return `${asserted.join('')}${writeLead(sortCodePoints(applies.map((alternative) => alternative.glob)), lead)}`;
+      return `${asserted.join('')}${writeLead(sortCodePoints(applies.map((alternative) => alternative.glob)))}`;
     });
 
   return `(?:${branches.join('|')})`;
@@ -272,7 +272,7 @@ const writePlaceItem = (
       return NEVER;
     }
 
-    return isCapturing ? `${head}(?=(${folder})[^/]+$)(${folder})[^/]+$` : `${head}${folder}[^/]+$`;
+    return isCapturing ? `${head}(${folder})[^/]+$` : `${head}${folder}[^/]+$`;
   }
 
   const alternatives = isCapturing ? listAlternatives(writer, placeItem[0]) : [];
@@ -281,23 +281,11 @@ const writePlaceItem = (
     return writeEvery(writer, placeItem[0]);
   }
 
-  const groups = `(?=(${writeGroup(alternatives, Lead.Lazy)})(?=.))(?=(${writeGroup(alternatives, Lead.Greedy)})(?=.))`;
-
-  return `(?:${groups}|${writeEvery(writer, placeItem[0])})`;
+  return `(?:(?=(${writeGroup(alternatives)})(?=.))|${writeEvery(writer, placeItem[0])})`;
 };
 
 const writePlace = (writer: Writer, place: RegexPlace): string => {
-  const { join } = writer;
-
-  if ('of' in place) {
-    const alternatives = listAlternatives(writer, place.of);
-
-    return alternatives.length === 0
-      ? `^${NEVER}`
-      : String.raw`^(?=${writeEvery(writer, place.of)})(?=(${writeGroup(alternatives, Lead.Greedy)})(?=.)(.*)$)$2\2$`;
-  }
-
-  const capturing = join.capture(place);
+  const capturing = writer.join.capture(place);
   const parts = place.map((placeItem, index) =>
     writePlaceItem(writer, {
       isCapturing: index === capturing,
@@ -313,4 +301,6 @@ const translatePlace = (place: RegexPlace, join: Join): WrittenPlace => ({
   status: TranslationStatus.Translated,
 });
 
-export { translatePlace };
+const translateGlob = (glob: string): string => `^${writeGlobHold(glob)}`;
+
+export { translateGlob, translatePlace };

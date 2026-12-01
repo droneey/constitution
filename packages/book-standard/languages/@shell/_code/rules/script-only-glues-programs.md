@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-runs-work
-about: {role: runner, concept: shell-script}
+about:
+  role: runner
+  concept: shell-script
 with: []
 tightens: null
 ---

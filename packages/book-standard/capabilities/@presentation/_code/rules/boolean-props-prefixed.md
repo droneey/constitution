@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: name-opens-with-word
-about: {role: name, concept: boolean-name}
+about:
+  role: name
+  concept: boolean-name
 with: []
 tightens: boolean-name-opens-with-a-boolean-prefix
 ---

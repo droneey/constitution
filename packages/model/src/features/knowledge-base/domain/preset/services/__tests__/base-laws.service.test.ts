@@ -1,34 +1,34 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { writeVariable } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import {
-  markerOf,
-  parameterOf,
-  regexOf,
+  buildMarker,
+  buildParameter,
+  buildRegex,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
 import { listBasesFindings } from '../base-laws.service';
 import {
-  baseOf,
-  chapterOf,
+  buildBase,
+  buildChapter,
+  buildEntry,
+  buildJoinedPresetBook,
+  buildPresetBook,
   emptyVocabularyFile,
-  entryOf,
-  joinedPresetBookOf,
   noMarkers,
-  presetBookOf,
 } from './preset-laws.fixtures';
 
 const RUFF_BASE = 'ruff/presets/tool.yaml#python';
 
 const ruffChapter = {
-  yaml: mapOf({
+  yaml: buildMap({
     requires: [
       'python',
     ],
-    sets: mapOf({
-      'max-lines': mapOf({
+    sets: buildMap({
+      'max-lines': buildMap({
         in: [],
         value: 120,
       }),
@@ -36,38 +36,38 @@ const ruffChapter = {
   }),
 };
 
-const book = presetBookOf({
+const book = buildPresetBook({
   'implementations/@ruff/chapter.yaml': ruffChapter,
 });
 
-const literalBook = joinedPresetBookOf(
+const literalBook = buildJoinedPresetBook(
   {
     'book.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         id: 'std',
         requires: [
-          'lib/_code',
+          'lib:code',
         ],
       }),
     },
     'core/_code/vocabulary.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         concepts: [],
         'fact-types': [],
         parameters: [
-          mapOf({
+          buildMap({
             default: 77,
             id: 'z-width',
             tighten: 'lower',
             type: 'number',
           }),
-          mapOf({
+          buildMap({
             default: 77,
             id: 'a-width',
             tighten: 'lower',
             type: 'number',
           }),
-          mapOf({
+          buildMap({
             default: 'true',
             id: 'flag-word',
             tighten: undefined,
@@ -78,11 +78,11 @@ const literalBook = joinedPresetBookOf(
     },
     'implementations/@ruff/chapter.yaml': ruffChapter,
     'languages/@toml/vocabulary.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         concepts: [],
         'fact-types': [],
         parameters: [
-          mapOf({
+          buildMap({
             default: 99,
             id: 'toml-width',
             tighten: 'lower',
@@ -95,21 +95,21 @@ const literalBook = joinedPresetBookOf(
   {
     lib: {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'lib',
           requires: [],
         }),
       },
       'core/_code/markers.yaml': noMarkers,
       'core/_code/vocabulary.yaml': emptyVocabularyFile,
-      'core/chapter.yaml': chapterOf([]),
+      'core/chapter.yaml': buildChapter([]),
       'core/markers.yaml': noMarkers,
       'core/vocabulary.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           concepts: [],
           'fact-types': [],
           parameters: [
-            mapOf({
+            buildMap({
               default: 98,
               id: 'width',
               tighten: 'lower',
@@ -122,7 +122,7 @@ const literalBook = joinedPresetBookOf(
   },
 );
 
-const findingOf = (code: FindingCode, detail: readonly string[]): Finding => ({
+const createFinding = (code: FindingCode, detail: readonly string[]): Finding => ({
   code,
   detail,
   family: LawFamily.Presets,
@@ -134,13 +134,13 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               'line-length': 120,
-              a3: parameterOf('max-lines'),
-              inside: regexOf(markerOf('src-file')),
+              a3: buildParameter('max-lines'),
+              inside: buildRegex(buildMarker('src-file')),
               g2: 7,
               inc: [
                 '**/vendored',
@@ -164,10 +164,10 @@ describe('listBasesFindings', () => {
             'python',
           ],
         }),
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               g2: 7,
             }),
           }),
@@ -177,10 +177,10 @@ describe('listBasesFindings', () => {
         }),
       ],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               g2: 1,
               g5: 2,
               inc: [
@@ -189,7 +189,7 @@ describe('listBasesFindings', () => {
               lit: [
                 '**/*.x',
               ],
-              other: regexOf([
+              other: buildRegex([
                 'a',
               ]),
             }),
@@ -210,46 +210,46 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'parameter',
           'max-lines',
         ]),
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'marker',
           'src-file',
         ]),
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'regex',
-          JSON.stringify(markerOf('src-file')),
+          JSON.stringify(buildMarker('src-file')),
         ]),
-        findingOf(FindingCode.BaseLeafHeldByRule, [
+        createFinding(FindingCode.BaseLeafHeldByRule, [
           'ruff.toml:g2',
           'r-a',
         ]),
-        findingOf(FindingCode.BaseLeafHeldByRule, [
+        createFinding(FindingCode.BaseLeafHeldByRule, [
           'ruff.toml:lit',
           'r-a',
         ]),
-        findingOf(FindingCode.BaseLeafHeldByRule, [
+        createFinding(FindingCode.BaseLeafHeldByRule, [
           'ruff.toml:g5',
           'r-a',
         ]),
-        findingOf(FindingCode.BaseLiteralIsParameter, [
+        createFinding(FindingCode.BaseLiteralIsParameter, [
           'max-lines',
           '120',
           'ruff.toml:line-length',
         ]),
-        findingOf(FindingCode.BaseLiteralIsParameter, [
+        createFinding(FindingCode.BaseLiteralIsParameter, [
           'keep-list',
           'ka',
           'ruff.toml:keep',
         ]),
-        findingOf(FindingCode.BaseHoldsWhole, [
+        createFinding(FindingCode.BaseHoldsWhole, [
           'ruff',
         ]),
       ],
       notes: [
-        findingOf(FindingCode.BaseLiteralIsName, [
+        createFinding(FindingCode.BaseLiteralIsName, [
           'folder-name',
           'shared',
           'ruff.toml:folder',
@@ -262,10 +262,10 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               'line-length': {
                 tag: 'default',
                 value: 120,
@@ -289,7 +289,7 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        findingOf(FindingCode.BaseLiteralIsParameter, [
+        createFinding(FindingCode.BaseLiteralIsParameter, [
           'max-lines',
           '120',
           'ruff.toml:line-length',
@@ -303,10 +303,10 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'python',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'tabs',
               z: [
                 1,
@@ -317,10 +317,10 @@ describe('listBasesFindings', () => {
           slice: undefined,
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'toml',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'spaces',
               z: [
                 2,
@@ -331,10 +331,10 @@ describe('listBasesFindings', () => {
           slice: undefined,
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'python',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'mixed',
             }),
           }),
@@ -344,10 +344,10 @@ describe('listBasesFindings', () => {
             'toml',
           ],
         }),
-        baseOf({
+        buildBase({
           chapter: 'toml',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'spaces',
             }),
           }),
@@ -384,15 +384,15 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               h: 1,
-              k: `${parameterOf('keep-list')} ${parameterOf('folder-name')}`,
+              k: `${buildParameter('keep-list')} ${buildParameter('folder-name')}`,
               m: [
-                markerOf('src-file'),
-                markerOf('code'),
+                buildMarker('src-file'),
+                buildMarker('code'),
               ],
               w: 77,
             }),
@@ -405,10 +405,10 @@ describe('listBasesFindings', () => {
         }),
       ],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               h: 2,
             }),
           }),
@@ -416,10 +416,10 @@ describe('listBasesFindings', () => {
           slice: '_code',
           with: [],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               h: 3,
             }),
           }),
@@ -437,36 +437,36 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'parameter',
           'folder-name',
         ]),
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'parameter',
           'keep-list',
         ]),
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'marker',
           'code',
         ]),
-        findingOf(FindingCode.BaseReadsRecord, [
+        createFinding(FindingCode.BaseReadsRecord, [
           'marker',
           'src-file',
         ]),
-        findingOf(FindingCode.BaseLeafHeldByRule, [
+        createFinding(FindingCode.BaseLeafHeldByRule, [
           'ruff.toml:h',
           'r-a',
         ]),
-        findingOf(FindingCode.BaseLeafHeldByRule, [
+        createFinding(FindingCode.BaseLeafHeldByRule, [
           'ruff.toml:h',
           'r-b',
         ]),
-        findingOf(FindingCode.BaseLiteralIsParameter, [
+        createFinding(FindingCode.BaseLiteralIsParameter, [
           'a-width',
           '77',
           'ruff.toml:w',
         ]),
-        findingOf(FindingCode.BaseLiteralIsParameter, [
+        createFinding(FindingCode.BaseLiteralIsParameter, [
           'z-width',
           '77',
           'ruff.toml:w',
@@ -480,10 +480,10 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
-            'ruff.toml': mapOf({
+          files: buildMap({
+            'ruff.toml': buildMap({
               flag: true,
               'line-length': '120',
               lib: 98,
@@ -496,10 +496,10 @@ describe('listBasesFindings', () => {
             'python',
           ],
         }),
-        baseOf({
+        buildBase({
           chapter: 'nope',
-          files: mapOf({
-            'nope.toml': mapOf({
+          files: buildMap({
+            'nope.toml': buildMap({
               width: 99,
             }),
           }),
@@ -526,10 +526,10 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'toml',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'spaces',
             }),
           }),
@@ -537,10 +537,10 @@ describe('listBasesFindings', () => {
           slice: undefined,
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'python',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'tabs',
             }),
           }),
@@ -548,10 +548,10 @@ describe('listBasesFindings', () => {
           slice: undefined,
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'toml',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'mixed',
             }),
           }),
@@ -608,10 +608,10 @@ describe('listBasesFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'python',
-          files: mapOf({
-            [`${writeVariable('unit.top')}/two.toml`]: mapOf({
+          files: buildMap({
+            [`${writeVariable('unit.top')}/two.toml`]: buildMap({
               y: 'tabs',
             }),
           }),
@@ -619,10 +619,10 @@ describe('listBasesFindings', () => {
           slice: undefined,
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'toml',
-          files: mapOf({
-            'two.toml': mapOf({
+          files: buildMap({
+            'two.toml': buildMap({
               y: 'spaces',
             }),
           }),

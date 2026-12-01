@@ -1,9 +1,11 @@
 ---
 level: should
 fact-type: name-conveys-meaning
-about: {role: name, concept: css-class}
+about:
+  role: name
+  concept: css-class
 with: []
-tightens: name-reveals-intent
+tightens: null
 ---
 
 Every **CSS class** the project declares names what its element is, never how it looks.

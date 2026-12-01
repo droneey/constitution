@@ -59,8 +59,8 @@ const pageTreeFixture = (): PageTreeRoot => ({
     },
     {
       type: 'page',
-      name: 'Write a pack',
-      url: '/docs/guides/write-a-pack',
+      name: 'Write a book',
+      url: '/docs/guides/write-a-book',
     },
   ],
 });
@@ -139,8 +139,6 @@ const docsWrapperOf = (
       >
         <RootProvider
           search={{
-            // Why: Fumadocs' root provider names the search dialog's slot SearchDialog.
-            // ast-grep-ignore: compound-part-keyed-in-pascal-case@typescript
             SearchDialog: DocsSearchWidget,
           }}
           theme={{

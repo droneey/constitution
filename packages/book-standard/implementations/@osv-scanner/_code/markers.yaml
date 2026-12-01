@@ -2,19 +2,21 @@
   concept: accepted-vulnerability
   host: config-file
   regex: ^\s*\[\[IgnoredVulns\]\]
-  pos: ['[[IgnoredVulns]]
+  pos:
+  - '[[IgnoredVulns]]
 
-      id = "GHSA-xxxx-xxxx-xxxx"
+    id = "GHSA-xxxx-xxxx-xxxx"
 
-      ignoreUntil = 2026-12-31
+    ignoreUntil = 2026-12-31
 
-      reason = "the vulnerable parser is never called"
+    reason = "the vulnerable parser is never called"
 
-      ']
-  neg: ['[[PackageOverrides]]
+    '
+  neg:
+  - '[[PackageOverrides]]
 
-      name = "left-pad"
+    name = "left-pad"
 
-      license.override = ["MIT"]
+    license.override = ["MIT"]
 
-      ']
+    '

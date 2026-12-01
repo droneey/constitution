@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import type { DeclarationRecord } from '../../../declaration/value-objects';
 import { MarkerForm, writeVariable } from '../../../document/value-objects';
+import { PRESETS_FOLDER } from '../../../preset/value-objects';
 import { requireDefined } from '../../../shared/utils';
 import type { MarkerPattern, TreeRun } from '../../value-objects';
 import { FixtureOutcome } from '../../value-objects';
@@ -11,7 +12,7 @@ import { pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
 
 const python = readMarking(pythonUnit);
 
-const caseOf = (marker: string, path: string, text: string): ContentRun['cases'][number] => ({
+const buildCase = (marker: string, path: string, text: string): ContentRun['cases'][number] => ({
   marker: requireDefined(
     python.markers.find(({ id }) => id === marker),
     'a fixture marker is in the book',
@@ -61,28 +62,58 @@ describe('UnitMarking.read', () => {
   });
 });
 
-describe('UnitMarking.checkIsData', () => {
+describe('UnitMarking.checkIsExcluded', () => {
   it.each<{
     readonly condition: string;
-    readonly isData: boolean;
+    readonly isExcluded: boolean;
     readonly path: string;
   }>([
     {
-      condition: 'the declaration names its folder in `data`',
-      isData: true,
+      condition: 'the declaration names its folder in `exclude`',
+      isExcluded: true,
       path: 'vendor/a.py',
     },
     {
-      condition: 'no `data` glob holds it',
-      isData: false,
+      condition: 'no `exclude` glob holds it',
+      isExcluded: false,
       path: 'src/a.py',
     },
-  ])('should answer $isData for $path when $condition', ({ isData, path }) => {
+  ])('should answer $isExcluded for $path when $condition', ({ isExcluded, path }) => {
     // Act
-    const answer = UnitMarking.checkIsData(python, path);
+    const answer = UnitMarking.checkIsExcluded(python, path);
 
     // Assert
-    expect(answer).toBe(isData);
+    expect(answer).toBe(isExcluded);
+  });
+});
+
+describe('UnitMarking.checkIsGenerated', () => {
+  it.each<{
+    readonly condition: string;
+    readonly isGenerated: boolean;
+    readonly path: string;
+  }>([
+    {
+      condition: 'it lies in the folder the generator writes',
+      isGenerated: true,
+      path: `${PRESETS_FOLDER}/tool/a.json`,
+    },
+    {
+      condition: "it only shares the start of its name with the generator's folder",
+      isGenerated: false,
+      path: `${PRESETS_FOLDER}.json`,
+    },
+    {
+      condition: 'it lies elsewhere',
+      isGenerated: false,
+      path: 'src/a.py',
+    },
+  ])('should answer $isGenerated for $path when $condition', ({ isGenerated, path }) => {
+    // Act
+    const answer = UnitMarking.checkIsGenerated(path);
+
+    // Assert
+    expect(answer).toBe(isGenerated);
   });
 });
 
@@ -114,8 +145,8 @@ describe('UnitMarking.readContentRun', () => {
 
     // Assert
     expect(run.cases).toStrictEqual([
-      caseOf('mark/code.header', 'src/a.py', '# a'),
-      caseOf('mark/code.header', 'src/b.py', 'b = 1'),
+      buildCase('mark/code.header', 'src/a.py', '# a'),
+      buildCase('mark/code.header', 'src/b.py', 'b = 1'),
     ]);
   });
 
@@ -202,18 +233,18 @@ describe('UnitMarking.listMarkedCases', () => {
     const marked = UnitMarking.listMarkedCases(
       python.contents,
       [
-        caseOf('mark/code.header', 'src/b.py', 'b = 1'),
-        caseOf('mark/dependency.py', 'pyproject.toml', 'dep = 1'),
-        caseOf('mark/dependency.py', 'setup.toml', 'name = 1'),
-        caseOf('mark/code.header', 'src/a.py', '# a'),
+        buildCase('mark/code.header', 'src/b.py', 'b = 1'),
+        buildCase('mark/dependency.py', 'pyproject.toml', 'dep = 1'),
+        buildCase('mark/dependency.py', 'setup.toml', 'name = 1'),
+        buildCase('mark/code.header', 'src/a.py', '# a'),
       ],
       trees,
     );
 
     // Assert
     expect(marked).toStrictEqual([
-      caseOf('mark/dependency.py', 'pyproject.toml', 'dep = 1'),
-      caseOf('mark/code.header', 'src/a.py', '# a'),
+      buildCase('mark/dependency.py', 'pyproject.toml', 'dep = 1'),
+      buildCase('mark/code.header', 'src/a.py', '# a'),
     ]);
   });
 
@@ -234,7 +265,7 @@ describe('UnitMarking.listMarkedCases', () => {
     },
   ])('should keep no case when $condition', ({ pattern }) => {
     // Arrange
-    const read = caseOf('mark/dependency.py', 'pyproject.toml', 'dep = 1');
+    const read = buildCase('mark/dependency.py', 'pyproject.toml', 'dep = 1');
 
     // Act
     const marked = UnitMarking.listMarkedCases(

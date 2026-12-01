@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: model-prompt}
+about:
+  role: whole
+  concept: model-prompt
 with: []
 tightens: null
 ---
 
-Every **prompt** holds only what the **person** the **language model** answers may read. Nothing that **person** may not read, such as another **person**'s record or an internal **address**, is added to it.
+Every **prompt** holds only what the **person** the **language model** answers may read. Nothing that **person** may not read, such as another **person**'s record or an internal **address**, is added to it. No **prompt** holds a **secret**, such as a key, a **password** or a connection string.
 
 ## Why
 

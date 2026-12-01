@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-maps-value
-about: {role: mapper, concept: tool-server}
-with: [accounts]
+about:
+  role: mapper
+  concept: tool-server
+with:
+- accounts
 tightens: null
 ---
 

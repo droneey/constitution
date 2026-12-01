@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: control}
+about:
+  role: artefact
+  concept: control
 with: []
 tightens: null
 ---

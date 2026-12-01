@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-runs-work
-about: {role: runner, concept: code}
+about:
+  role: runner
+  concept: code
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-pinned-to-release
-about: {role: artefact, concept: download}
+about:
+  role: artefact
+  concept: download
 with: []
 tightens: null
 ---

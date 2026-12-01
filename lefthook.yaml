@@ -1,123 +1,42 @@
+extends:
+  - .droneey/constitution/presets.gen/lefthook/lefthook.yaml
+
+# Why: the generated jobs run each tool from the root, whose configs leave the units out, so each
+# unit's own linters and formatters run in its folder on the files staged there. They are
+# commands, keyed by name, beside the generated jobs list, which a project list would replace.
 pre-commit:
-  jobs:
-    # betterleaks
-    - name: secrets
-      run: betterleaks git --pre-commit --staged --redact --no-banner
-
-    # lefthook
-    - name: validate-branch
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/branch-named-type-issue-name.sh
-        feature fix hotfix
-
-    # biome
-    - name: biome
-      run: bunx --bun biome check --write --no-errors-on-unmatched {staged_files}
-      stage_fixed: true
-
-    # rumdl
-    - name: rumdl
-      stage_fixed: true
-      glob: '*.md'
-      run: rumdl check --fix {staged_files}
-
-    # shfmt
-    - name: shfmt
-      stage_fixed: true
-      glob: '*.{sh,bash}'
-      run: shfmt -w {staged_files}
-      exclude:
-        - apps/cli/**
-        - apps/docs/**
-        - packages/@design/browser/**
-        - packages/@design/cli/**
-        - packages/@design/tokens/**
-        - packages/book-standard/**
-        - packages/brand/**
-        - packages/constitution/**
-        - packages/model/**
-        - packages/stryker-bun/**
-
-    # tombi
-    - name: tombi
-      stage_fixed: true
-      glob: '*.toml'
-      run: tombi format {staged_files}
-
-    # shellcheck
-    - name: shellcheck
-      glob: '*.{sh,bash}'
-      run: shellcheck {staged_files}
-      exclude:
-        - apps/cli/**
-        - apps/docs/**
-        - packages/@design/browser/**
-        - packages/@design/cli/**
-        - packages/@design/tokens/**
-        - packages/book-standard/**
-        - packages/brand/**
-        - packages/constitution/**
-        - packages/model/**
-        - packages/stryker-bun/**
-    - name: check apps/cli
+  commands:
+    check apps/cli:
       root: apps/cli/
       glob: '*'
-      run: &unit-check bun run check:lint && bun run check:format
-    - name: check apps/docs
+      run: &unit-check bun run --sequential 'check:lint:*' 'check:format:*'
+    check apps/docs:
       root: apps/docs/
       glob: '*'
       run: *unit-check
-    - name: check packages/constitution
-      root: packages/constitution/
-      glob: '*'
-      run: *unit-check
-    - name: check packages/@design/cli
+    check packages/@design/cli:
       root: packages/@design/cli/
       glob: '*'
       run: *unit-check
-    - name: check packages/@design/tokens
+    check packages/@design/tokens:
       root: packages/@design/tokens/
       glob: '*'
       run: *unit-check
-    - name: check packages/@design/browser
+    check packages/@design/browser:
       root: packages/@design/browser/
       glob: '*'
       run: *unit-check
-    - name: check packages/brand
+    # Why: the brand declares no workflow slice, so the book writes it no check scripts; its own
+    # combined ones stay.
+    check packages/brand:
       root: packages/brand/
       glob: '*'
+      run: bun run check:lint && bun run check:format
+    check packages/model:
+      root: packages/model/
+      glob: '*'
       run: *unit-check
-    - name: check packages/stryker-bun
+    check packages/stryker-bun:
       root: packages/stryker-bun/
       glob: '*'
       run: *unit-check
-
-  # lefthook
-  parallel: true
-
-# lefthook
-commit-msg:
-  jobs:
-    - name: commit-body
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/commit-body-left-empty.sh {1}
-    - name: commit-footer
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/commit-footer-holds-only-trailers.sh
-        {1}
-    - name: commit-header-length
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/commit-header-within-100-characters.sh
-        {1}
-    - name: commit-header-format
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/commit-header-follows-conventional-commits.sh
-        {1}
-    - name: commit-subject-capital
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/commit-subject-opens-with-a-capital.sh
-        {1}
-    - name: commit-placeholder
-      run: >-
-        .droneey/constitution/presets/lefthook/plugins/shell/commit-msg-hook-rejects-a-placeholder-subject.sh
-        {1}

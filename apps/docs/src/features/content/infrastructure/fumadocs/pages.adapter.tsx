@@ -7,9 +7,7 @@ import type { LoaderPlugin } from 'fumadocs-core/source';
 
 import { DOCS_ROUTE, MAIN_CONTENT_ID } from '#/shared/constants';
 
-import { Page } from '../../domain/page/entities';
 import type { SiteBasePath } from '../../domain/page/value-objects';
-import { BlockPath } from '../../domain/shared/value-objects';
 
 interface MarkdownPage {
   data: {
@@ -52,13 +50,6 @@ const createSitePaths = (): SitePaths => {
       }),
     }),
   };
-};
-
-/** @throws {InvalidValueError} when the path names no Markdown file of the blocks folder */
-const passportAsIndex = (collectionPath: string): string => {
-  const blockPath = BlockPath.create(collectionPath);
-
-  return `${Page.slugsOf(blockPath).join('/')}${Page.isPassportPath(blockPath) ? '/index' : ''}.md`;
 };
 
 // Why: the library places a page, for its breadcrumbs, its neighbours and the open folder, at the
@@ -129,4 +120,4 @@ const markdownOfPage = async (
 
 ${await page.data.getText('processed')}`;
 
-export { createSitePaths, crossLinks, linksUnder, markdownOfPage, passportAsIndex, textOfName };
+export { createSitePaths, crossLinks, linksUnder, markdownOfPage, textOfName };

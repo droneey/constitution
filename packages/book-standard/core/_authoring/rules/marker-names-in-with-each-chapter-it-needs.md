@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: marker}
+about:
+  role: referrer
+  concept: marker
 with: []
 tightens: null
 ---
@@ -15,17 +17,20 @@ A marker on a concept of an independent chapter names a concept its own chapter 
 ## Examples
 
 ```yaml title="Avoid"
-# languages/@python/markers.yaml
-- id: message-file.is.python
-  concept: message-file          # localization's concept, out of python's reach
+# languages/@python/_architecture/markers.yaml
+- id: aggregate-repository.is.python
+  concept: aggregate-repository  # data's concept, out of python's reach
   with: []
-  pattern: '**/*_messages.py'
+  glob:
+  - '**/*_repository_port.py'
 ```
 
 ```yaml title="Prefer"
-# languages/@python/markers.yaml
-- id: message-file.is.python
-  concept: message-file
-  with: [localization]
-  pattern: '**/*_messages.py'
+# languages/@python/_architecture/markers.yaml
+- id: aggregate-repository.is.python
+  concept: aggregate-repository
+  with:
+  - data
+  glob:
+  - '**/*_repository_port.py'
 ```

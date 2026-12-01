@@ -1,0 +1,5 @@
+# Why: vendor/ is what the install links or unpacks, sessions/ is local, and .tmp/ is the
+# generator's scratch.
+vendor/
+sessions/
+presets.gen/.tmp/

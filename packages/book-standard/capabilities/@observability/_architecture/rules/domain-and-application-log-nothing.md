@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-logs-occurrence
-about: {role: writer, concept: layer}
+about:
+  role: writer
+  concept: layer
 with: []
 tightens: null
 ---
 
-The **domain layer** and the **application layer** leave logging to their callers and log nothing.
+The **domain layer** and the **application layer** leave logging to their callers and log nothing. Only the **composition root** decides where the **program**'s log records go.
 
 ## Why
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: text-contains-word
-about: {role: word, concept: agent-attribution}
+about:
+  role: word
+  concept: agent-attribution
 with: []
 tightens: null
 ---

@@ -6,13 +6,6 @@ concepts:
   part-of: []
   with: []
   definition: An **app manifest** is the **configuration file** the system reads an app's capabilities from.
-- id: app-store
-  preferred: app store
-  admitted: []
-  kind-of: outside-system
-  part-of: []
-  with: []
-  definition: An **app store** is an outside system from which people install apps on their phones and tablets, such as Apple's App Store or Google Play.
 - id: per-app-language
   preferred: per-app language
   admitted: []

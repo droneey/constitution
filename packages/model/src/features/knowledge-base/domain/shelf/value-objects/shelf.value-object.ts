@@ -1,4 +1,4 @@
-import { listReached } from '../../shared/utils';
+import { listReachedNodes } from '../../shared/utils';
 
 declare const brand: unique symbol;
 
@@ -27,8 +27,9 @@ interface ChapterLookup {
 
 const ChapterId = {
   // Why: a folder's name or a name the model spells is never empty, so an empty one is a defect.
-  of: (text: string): ChapterId => {
+  create: (text: string): ChapterId => {
     if (!checkIsChapterId(text)) {
+      // Stryker disable next-line StringLiteral: the message only a person reads
       throw new RangeError('A chapter id is never empty');
     }
 
@@ -38,10 +39,10 @@ const ChapterId = {
     checkIsChapterId(text) && chapters.has(text),
   listCoreFirst: <TChaptered>(
     chaptered: readonly TChaptered[],
-    idOf: (each: TChaptered) => ChapterId,
+    readId: (each: TChaptered) => ChapterId,
   ): readonly TChaptered[] => [
-    ...chaptered.filter((each) => idOf(each) === coreChapter),
-    ...chaptered.filter((each) => idOf(each) !== coreChapter),
+    ...chaptered.filter((each) => readId(each) === coreChapter),
+    ...chaptered.filter((each) => readId(each) !== coreChapter),
   ],
   read: (text: string): ChapterId | undefined => (checkIsChapterId(text) ? text : undefined),
   readAll: (texts: Iterable<string>): readonly ChapterId[] =>
@@ -50,15 +51,29 @@ const ChapterId = {
     ].filter(checkIsChapterId),
 };
 
-const coreChapter: ChapterId = ChapterId.of('core');
+const coreChapter: ChapterId = ChapterId.create('core');
+
+const SLICE_MARK = '_';
+// Why: a person names a slice bare after a colon (`book-standard:code`); only its folder holds the `_` mark.
+const SLICE_SEPARATOR = ':';
+
+const SliceName = {
+  read: (bare: string): SliceName => `${SLICE_MARK}${bare}`,
+  write: (slice: SliceName): string => slice.slice(SLICE_MARK.length),
+};
+
+const writeSliced = (named: string, slice: SliceName | undefined): string =>
+  slice === undefined ? named : `${named}${SLICE_SEPARATOR}${SliceName.write(slice)}`;
 
 const writeRequirement = (requirement: Requirement): string =>
-  requirement.slice === undefined ? requirement.book : `${requirement.book}/${requirement.slice}`;
+  writeSliced(requirement.book, requirement.slice);
 
 // Why: a book's id, a slice's name past its mark and a record's id share one grammar.
 const ID_PART = '[a-z0-9][a-z0-9-]*';
 
-const requirementForm = new RegExp(String.raw`^(?<book>${ID_PART})(?:\/(?<slice>_${ID_PART}))?$`);
+const requirementForm = new RegExp(
+  String.raw`^(?<book>${ID_PART})(?:${SLICE_SEPARATOR}(?<slice>${ID_PART}))?$`,
+);
 
 const Requirement = {
   read: (text: string): Requirement | undefined => {
@@ -69,7 +84,7 @@ const Requirement = {
       ? undefined
       : {
           book,
-          slice,
+          slice: slice === undefined ? undefined : SliceName.read(slice),
         };
   },
   write: writeRequirement,
@@ -80,6 +95,54 @@ interface Requirement {
   readonly book: BookId;
   readonly slice: SliceName | undefined;
 }
+
+// Why: a declaration names a book by the folder its project's package manager installed it in, from the unit's folder
+// (`./node_modules/acme-book`, `.` for the unit's own folder), so the Constitution knows the path and no manager.
+interface BookPath {
+  readonly path: string;
+  readonly slice: SliceName | undefined;
+}
+
+type BookItem = BookPath | Requirement;
+
+const PATH_START = '.';
+
+const sliceForm = new RegExp(String.raw`^${ID_PART}$`);
+
+// Why: a path stays inside its unit, so it starts at the unit's folder and never climbs out of it; it ends at a
+// book's folder, never a slice's, since a slice is named after the colon.
+const readBookPath = (text: string): BookPath | undefined => {
+  const cut = text.lastIndexOf(SLICE_SEPARATOR);
+  const path = cut === -1 ? text : text.slice(0, cut);
+  const slice = cut === -1 ? undefined : text.slice(cut + SLICE_SEPARATOR.length);
+  const [start, ...names] = path.split('/');
+
+  if (
+    start !== PATH_START ||
+    (names.length === 0 && slice === undefined) ||
+    names.some((name) => name === '' || name === '.' || name === '..') ||
+    names.at(-1)?.startsWith(SLICE_MARK) === true ||
+    (slice !== undefined && !sliceForm.test(slice))
+  ) {
+    return;
+  }
+
+  return {
+    path,
+    slice: slice === undefined ? undefined : SliceName.read(slice),
+  };
+};
+
+const checkIsBookPath = (listed: BookItem): listed is BookPath => 'path' in listed;
+
+const BookItem = {
+  checkIsPath: checkIsBookPath,
+  listRequirements: (listing: readonly BookItem[]): readonly Requirement[] =>
+    listing.filter((listed): listed is Requirement => !checkIsBookPath(listed)),
+  read: (text: string): BookItem | undefined => Requirement.read(text) ?? readBookPath(text),
+  write: (listed: BookItem): string =>
+    checkIsBookPath(listed) ? writeSliced(listed.path, listed.slice) : writeRequirement(listed),
+};
 
 interface Chapter {
   readonly parents: ReadonlySet<ChapterId>;
@@ -103,10 +166,10 @@ const getRank = (shelf: Shelf, chapter: ChapterId): number =>
   shelf.chapters.get(chapter)?.rank ?? 0;
 
 const closeChapters = (shelf: Shelf, start: Iterable<ChapterId>): ReadonlySet<ChapterId> => {
-  const first = [
+  const startChapters = [
     ...start,
   ];
-  const reached = listReached(first, (chapter) => {
+  const reached = listReachedNodes(startChapters, (chapter) => {
     const found = shelf.chapters.get(chapter);
 
     return found === undefined
@@ -119,13 +182,13 @@ const closeChapters = (shelf: Shelf, start: Iterable<ChapterId>): ReadonlySet<Ch
 
   return new Set([
     coreChapter,
-    ...first,
+    ...startChapters,
     ...reached,
   ]);
 };
 
 const closeRequires = (shelf: Shelf, chapter: ChapterId): ReadonlySet<ChapterId> =>
-  listReached(
+  listReachedNodes(
     [
       chapter,
     ],
@@ -133,7 +196,7 @@ const closeRequires = (shelf: Shelf, chapter: ChapterId): ReadonlySet<ChapterId>
   );
 
 const getAncestors = (shelf: Shelf, chapter: ChapterId): ReadonlySet<ChapterId> =>
-  listReached(
+  listReachedNodes(
     [
       chapter,
     ],
@@ -150,7 +213,7 @@ const listRequirements = (shelf: Shelf, book: BookId | undefined): ReadonlySet<R
   ].filter((each) => each !== undefined);
   const books = [
     ...start,
-    ...listReached(start, (each) => listOwn(each).map((requirement) => requirement.book)),
+    ...listReachedNodes(start, (each) => listOwn(each).map((requirement) => requirement.book)),
   ];
 
   return new Set(
@@ -172,7 +235,12 @@ const listRequiredBooks = (shelf: Shelf, book: BookId | undefined): ReadonlySet<
       .filter((found) => found !== book),
   );
 
-const checkIsMoreSpecific = (shelf: Shelf, chapter: ChapterId, than: ChapterId): boolean =>
+interface Specificity {
+  readonly chapter: ChapterId;
+  readonly than: ChapterId;
+}
+
+const checkIsMoreSpecific = (shelf: Shelf, { chapter, than }: Specificity): boolean =>
   getRank(shelf, chapter) > getRank(shelf, than) || getAncestors(shelf, chapter).has(than);
 
 const Shelf = {
@@ -186,5 +254,15 @@ const Shelf = {
   listRequirements,
 };
 
-export type { Brand, SliceName };
-export { BookId, ChapterId, coreChapter, ID_PART, Requirement, Shelf };
+export type { BookPath, Brand };
+export {
+  BookId,
+  BookItem,
+  ChapterId,
+  coreChapter,
+  ID_PART,
+  Requirement,
+  Shelf,
+  SliceName,
+  writeSliced,
+};

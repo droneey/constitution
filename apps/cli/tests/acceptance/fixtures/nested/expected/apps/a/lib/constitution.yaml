@@ -1,4 +1,7 @@
-books: [gen/_code]
-chapters: [typescript, jtool]
-data: []
+books:
+  - gen:code
+chapters:
+  - typescript
+  - jtool
+exclude: []
 overrides: []

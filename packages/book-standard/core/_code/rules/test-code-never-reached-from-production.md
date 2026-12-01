@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-imports-artefact
-about: {role: importer, concept: production-code}
+about:
+  role: importer
+  concept: production-code
 with: []
 tightens: null
 ---
 
-All **production code** imports only **production code**, never **test code**. Exempt: a **test entry**.
+All **production code** imports only **production code**, never **test code**. No **production code** imports a **test entry**. Exempt: from the first sentence, a **test entry**.
 
 ## Why
 

@@ -1,0 +1,20 @@
+id: head-written-by-hoisted-elements@typescript
+language: Tsx
+severity: error
+message: "Render <title>, <meta> and <link> as elements React hoists, never through a library or an effect that writes the head: the two overwrite each other"
+files:
+  - src/**
+ignores:
+  - "**/*.suite.*"
+  - "**/*.e2e.test.*"
+  - "**/*.fake.*"
+  - "**/*.fixtures.*"
+  - "**/*.golden.*"
+  - "**/*.integration.test.*"
+  - "**/__snapshots__/*.snap"
+  - "**/*.test.*"
+  - "**/*.gen/**"
+  - "**/*.gen.*"
+  - .droneey/constitution/presets.gen/**
+rule:
+  matches: head-written-by-hoisted-elements@typescript

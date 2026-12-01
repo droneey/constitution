@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-holds-resource
-about: {role: resource, concept: local-connection}
+about:
+  role: resource
+  concept: local-connection
 with: []
 tightens: null
 ---

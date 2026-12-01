@@ -9,7 +9,8 @@ concepts:
 fact-types:
 - id: config-keeps-a-style
   roles:
-  - {id: config, concept: config}
+  - id: config
+    concept: config
   reading: <config> keeps a style
   with: []
 parameters: []

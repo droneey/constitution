@@ -4,7 +4,12 @@ import type { BookFiles } from '../../../../../domain/book/value-objects';
 import type { CheckFindings } from '../../../../../domain/check/value-objects';
 import { YamlRefusal } from '../../../../../domain/document/value-objects';
 import { FindingCode, LawFamily } from '../../../../../domain/finding/value-objects';
-import { bookOf, declarationOf, fakeLibrary } from '../../../__tests__/books.fixtures';
+import {
+  buildBook,
+  buildBookAt,
+  buildDeclaration,
+  fakeLibrary,
+} from '../../../__tests__/books.fixtures';
 import { createCheckDeclaration } from '../check-declaration.use-case';
 
 const checkDeclaration = createCheckDeclaration(fakeLibrary.ports);
@@ -21,11 +26,12 @@ describe('createCheckDeclaration', () => {
         findings: [],
         notes: [],
       },
-      condition: 'when it lists a book of its library and nothing else',
+      condition: 'when it lists a book of its library and nothing else, beside a book with no id',
       declaration: 'bare',
       library: [
-        bookOf('corp'),
-        bookOf('std'),
+        buildBook('broken'),
+        buildBook('corp'),
+        buildBook('std'),
       ],
     },
     {
@@ -46,8 +52,8 @@ describe('createCheckDeclaration', () => {
       condition: 'when it binds a rule that reads a parameter no book sets',
       declaration: 'python',
       library: [
-        bookOf('corp'),
-        bookOf('std'),
+        buildBook('corp'),
+        buildBook('std'),
       ],
     },
     {
@@ -58,7 +64,7 @@ describe('createCheckDeclaration', () => {
             detail: [
               'declaration',
               'books',
-              'std/_code',
+              'std:code',
             ],
             family: LawFamily.Names,
             subject: 'python',
@@ -68,7 +74,7 @@ describe('createCheckDeclaration', () => {
             detail: [
               'declaration',
               'books',
-              'std/_style',
+              'std:style',
             ],
             family: LawFamily.Names,
             subject: 'python',
@@ -89,7 +95,7 @@ describe('createCheckDeclaration', () => {
       condition: 'when its library lacks the book it lists',
       declaration: 'python',
       library: [
-        bookOf('corp'),
+        buildBook('corp'),
       ],
     },
   ])(
@@ -97,7 +103,7 @@ describe('createCheckDeclaration', () => {
     ({ checked, declaration, library }) => {
       // Act
       const found = checkDeclaration({
-        declaration: declarationOf(declaration),
+        declaration: buildDeclaration(declaration),
         library,
       });
 
@@ -109,7 +115,7 @@ describe('createCheckDeclaration', () => {
   it('should find a declaration it cannot decode unreadable, and check no more', () => {
     // Act
     const checked = checkDeclaration({
-      declaration: declarationOf('bad'),
+      declaration: buildDeclaration('bad'),
       library: [],
     });
 
@@ -127,5 +133,68 @@ describe('createCheckDeclaration', () => {
       ],
       notes: [],
     });
+  });
+
+  it('should check a unit that names its books by the paths they were found at as one that names them by id', () => {
+    // Act
+    const checked = checkDeclaration({
+      declaration: buildDeclaration('python-at'),
+      library: [
+        buildBookAt('corp', './node_modules/corp'),
+        buildBookAt('std', './node_modules/std'),
+      ],
+    });
+
+    // Assert
+    expect(checked).toStrictEqual({
+      findings: [
+        {
+          code: FindingCode.ValueUnset,
+          detail: [
+            'std/keep-retrying',
+            'std/owed-limit',
+          ],
+          family: LawFamily.Values,
+          subject: 'python-at',
+        },
+      ],
+      notes: [],
+    });
+  });
+
+  it('should find a book its library holds twice, and a path no book was found at, as the unit wrote it', () => {
+    // Act
+    const checked = checkDeclaration({
+      declaration: buildDeclaration('found'),
+      library: [
+        buildBookAt('corp', './node_modules/corp'),
+        buildBookAt('std', './node_modules/std'),
+        buildBook('std'),
+      ],
+    });
+
+    // Assert
+    expect(checked.findings.slice(0, 2)).toStrictEqual([
+      {
+        code: FindingCode.BookFoundTwice,
+        detail: [
+          'std',
+          './node_modules/std',
+          'std',
+        ],
+        family: LawFamily.Books,
+        subject: 'found',
+      },
+      {
+        code: FindingCode.NamesNothing,
+        detail: [
+          'declaration',
+          'books',
+          './vendor/nope:code',
+        ],
+        family: LawFamily.Names,
+        subject: 'found',
+      },
+    ]);
   });
 });

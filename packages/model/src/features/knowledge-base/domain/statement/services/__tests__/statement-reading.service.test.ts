@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf, readBookOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { ruleOf, vocabularyOf } from '../../../book/value-objects/__tests__/std-book.fixtures';
+import { buildMap, buildReadBook } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import {
+  buildRule,
+  buildVocabulary,
+} from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { writeVariable } from '../../../document/value-objects';
 import {
   markBook,
@@ -11,15 +14,31 @@ import {
 import type { ValuesInForce } from '../../../parameter/value-objects';
 import { ParameterStatus, ValueKind } from '../../../parameter/value-objects';
 import { PartKind } from '../../value-objects';
-import type { Statement } from '../statement-reading.service';
-import { readStatement, StatementStatus } from '../statement-reading.service';
+import type { Statement, StatementsReading } from '../statement-reading.service';
+import { readStatements, StatementStatus } from '../statement-reading.service';
+
+interface StatementReading {
+  readonly rule: string;
+  readonly unit: StatementsReading['unit'];
+}
+
+const readStatement = (
+  books: Parameters<typeof readStatements>[0],
+  { rule, unit }: StatementReading,
+): readonly Statement[] =>
+  readStatements(books, {
+    rules: [
+      rule,
+    ],
+    unit,
+  });
 
 const library = [
   markBook,
 ];
 
-const thingOf = (id: string): ReturnType<typeof mapOf> =>
-  mapOf({
+const buildThing = (id: string): ReturnType<typeof buildMap> =>
+  buildMap({
     admitted: [
       'thing',
     ],
@@ -31,23 +50,22 @@ const thingOf = (id: string): ReturnType<typeof mapOf> =>
     with: [],
   });
 
-// Why: a rule of python's chapter reads under python's conditions, and its term names two concepts, the later first.
-const pythonBook = readBookOf('mark', {
+const pythonBook = buildReadBook('mark', {
   ...markFiles,
-  'languages/@python/_code/rules/thing-kept.md': ruleOf({
+  'languages/@python/_code/rules/thing-kept.md': buildRule({
     concept: 'code',
     level: 'must',
     statement: `Every **thing** is kept by ${writeVariable('parameter.width')}.`,
   }),
-  'languages/@python/_code/vocabulary.yaml': vocabularyOf({
+  'languages/@python/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
-      thingOf('zeta'),
-      thingOf('alpha'),
+      buildThing('zeta'),
+      buildThing('alpha'),
     ],
   }),
 });
 
-const widthOf = (number: number): ValuesInForce => ({
+const buildWidth = (number: number): ValuesInForce => ({
   status: ParameterStatus.Known,
   values: [
     {
@@ -57,7 +75,7 @@ const widthOf = (number: number): ValuesInForce => ({
   ],
 });
 
-const keptOf = (width: ValuesInForce): Statement => ({
+const buildKept = (width: ValuesInForce): Statement => ({
   demand: [
     {
       kind: PartKind.Text,
@@ -118,10 +136,10 @@ const keptOf = (width: ValuesInForce): Statement => ({
   status: StatementStatus.Read,
 });
 
-describe('readStatement', () => {
+describe('readStatements', () => {
   it.each<{
     readonly condition: string;
-    readonly reading: Parameters<typeof readStatement>[1];
+    readonly reading: StatementReading;
     readonly statement: Statement;
   }>([
     {
@@ -130,7 +148,7 @@ describe('readStatement', () => {
         rule: 'mark/code-kept',
         unit: undefined,
       },
-      statement: keptOf(widthOf(8)),
+      statement: buildKept(buildWidth(8)),
     },
     {
       condition: "it is read in a unit for a file whose place python's value holds in",
@@ -141,7 +159,7 @@ describe('readStatement', () => {
           record: pythonUnit,
         },
       },
-      statement: keptOf(widthOf(4)),
+      statement: buildKept(buildWidth(4)),
     },
     {
       condition: 'it is read in a unit for no file',
@@ -152,7 +170,7 @@ describe('readStatement', () => {
           record: pythonUnit,
         },
       },
-      statement: keptOf(widthOf(8)),
+      statement: buildKept(buildWidth(8)),
     },
     {
       condition: 'the unit declares no book that holds the parameter',
@@ -163,13 +181,13 @@ describe('readStatement', () => {
           record: {
             books: [],
             chapters: [],
-            data: [],
+            exclude: [],
             name: 'constitution.yaml',
             overrides: [],
           },
         },
       },
-      statement: keptOf({
+      statement: buildKept({
         status: ParameterStatus.Unknown,
       }),
     },
@@ -178,7 +196,9 @@ describe('readStatement', () => {
     const read = readStatement(library, reading);
 
     // Assert
-    expect(read).toStrictEqual(statement);
+    expect(read).toStrictEqual([
+      statement,
+    ]);
   });
 
   it('should read a statement that states no exemption as having none', () => {
@@ -189,27 +209,29 @@ describe('readStatement', () => {
     });
 
     // Assert
-    expect(read).toStrictEqual({
-      demand: [
-        {
-          kind: PartKind.Text,
-          text: 'Every ',
-        },
-        {
-          concepts: [
-            'mark/stop',
-          ],
-          kind: PartKind.Term,
-          written: 'stop',
-        },
-        {
-          kind: PartKind.Text,
-          text: ' is checked.',
-        },
-      ],
-      exempt: undefined,
-      status: StatementStatus.Read,
-    });
+    expect(read).toStrictEqual([
+      {
+        demand: [
+          {
+            kind: PartKind.Text,
+            text: 'Every ',
+          },
+          {
+            concepts: [
+              'mark/stop',
+            ],
+            kind: PartKind.Term,
+            written: 'stop',
+          },
+          {
+            kind: PartKind.Text,
+            text: ' is checked.',
+          },
+        ],
+        exempt: undefined,
+        status: StatementStatus.Read,
+      },
+    ]);
   });
 
   it("should read a rule of a chapter under that chapter's conditions, each concept of a term in order", () => {
@@ -225,37 +247,39 @@ describe('readStatement', () => {
     );
 
     // Assert
-    expect(read).toStrictEqual({
-      demand: [
-        {
-          kind: PartKind.Text,
-          text: 'Every ',
-        },
-        {
-          concepts: [
-            'mark/alpha',
-            'mark/zeta',
-          ],
-          kind: PartKind.Term,
-          written: 'thing',
-        },
-        {
-          kind: PartKind.Text,
-          text: ' is kept by ',
-        },
-        {
-          inForce: widthOf(4),
-          kind: PartKind.Parameter,
-          parameter: 'width',
-        },
-        {
-          kind: PartKind.Text,
-          text: '.',
-        },
-      ],
-      exempt: undefined,
-      status: StatementStatus.Read,
-    });
+    expect(read).toStrictEqual([
+      {
+        demand: [
+          {
+            kind: PartKind.Text,
+            text: 'Every ',
+          },
+          {
+            concepts: [
+              'mark/alpha',
+              'mark/zeta',
+            ],
+            kind: PartKind.Term,
+            written: 'thing',
+          },
+          {
+            kind: PartKind.Text,
+            text: ' is kept by ',
+          },
+          {
+            inForce: buildWidth(4),
+            kind: PartKind.Parameter,
+            parameter: 'width',
+          },
+          {
+            kind: PartKind.Text,
+            text: '.',
+          },
+        ],
+        exempt: undefined,
+        status: StatementStatus.Read,
+      },
+    ]);
   });
 
   it('should read the statement when the library holds a book of no book record before its own', () => {
@@ -275,7 +299,9 @@ describe('readStatement', () => {
     );
 
     // Assert
-    expect(read.status).toBe(StatementStatus.Read);
+    expect(read.map(({ status }) => status)).toStrictEqual([
+      StatementStatus.Read,
+    ]);
   });
 
   it.each<{
@@ -302,8 +328,45 @@ describe('readStatement', () => {
     });
 
     // Assert
-    expect(read).toStrictEqual({
-      status: StatementStatus.Unknown,
+    expect(read).toStrictEqual([
+      {
+        status: StatementStatus.Unknown,
+      },
+    ]);
+  });
+
+  it('should read each rule asked, in its order, when one read asks several of one book', () => {
+    // Act
+    const read = readStatements(library, {
+      rules: [
+        'mark/code-kept',
+        'mark/ghost',
+        'mark/code-kept',
+      ],
+      unit: {
+        path: 'src/a.py',
+        record: pythonUnit,
+      },
     });
+
+    // Assert
+    expect(read).toStrictEqual([
+      buildKept(buildWidth(4)),
+      {
+        status: StatementStatus.Unknown,
+      },
+      buildKept(buildWidth(4)),
+    ]);
+  });
+
+  it('should read no statement when no rule is asked', () => {
+    // Act
+    const read = readStatements(library, {
+      rules: [],
+      unit: undefined,
+    });
+
+    // Assert
+    expect(read).toStrictEqual([]);
   });
 });

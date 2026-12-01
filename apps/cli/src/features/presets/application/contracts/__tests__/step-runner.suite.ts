@@ -2,53 +2,51 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Step } from '../../../domain/protocol/value-objects';
 import { StepKind } from '../../../domain/protocol/value-objects';
-import { pathOf } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import type { ProjectFolder } from '../../../domain/shared/value-objects';
+import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import { RunStatus } from '..';
 import type { StepRunner } from '../step-runner.port';
 
-/** A project laid for a case: its folder, the runner over it, and how to read a file of it. */
-interface LaidSteps {
-  readonly project: string;
+interface LaidRunner {
+  readonly project: ProjectFolder;
   readonly readText: (path: string) => string | undefined;
   readonly runner: StepRunner;
 }
 
-/** The suite's input: its name and how it lays a project of files. */
 interface StepRunnerSuiteInput {
-  readonly lay: (files: Readonly<Record<string, string>>) => LaidSteps;
+  readonly lay: (files: Readonly<Record<string, string>>) => LaidRunner;
   readonly name: string;
 }
 
-const tempFolder = pathOf('.droneey/constitution/presets.gen/.tmp');
+const temporaryFolder = buildPath('.droneey/constitution/presets.gen/.tmp');
 
 const writeStep = (path: string, expected: string | undefined, text: string): Step => ({
   expected,
   kind: StepKind.WriteFile,
-  path: pathOf(path),
-  tempFolder,
+  path: buildPath(path),
+  temporaryFolder,
   text,
 });
 
 const removeStep = (path: string, expected: string): Step => ({
   expected,
   kind: StepKind.RemoveFile,
-  path: pathOf(path),
-  tempFolder,
-  text: undefined,
+  path: buildPath(path),
+  temporaryFolder,
 });
 
-const runAndRead = (laid: LaidSteps, steps: readonly Step[]): readonly unknown[] => {
+const runAndRead = (laid: LaidRunner, steps: readonly Step[]): readonly unknown[] => {
   const run = laid.runner.run(laid.project, steps);
 
   return [
-    run.isRun ? 'run' : run.refusal.code,
-    run.run.length,
+    run.status === RunStatus.Run ? 'run' : run.refusal.code,
+    run.done.length,
     laid.readText('a.txt'),
     laid.readText('n/new.txt'),
     laid.readText('gone.txt'),
   ];
 };
 
-/** Runs the contract every StepRunner keeps, over a project the input lays. */
 const runStepRunnerSuite = ({ lay, name }: StepRunnerSuiteInput): void => {
   describe(name, () => {
     it.each<{

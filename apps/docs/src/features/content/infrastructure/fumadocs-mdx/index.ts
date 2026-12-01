@@ -1,29 +1,33 @@
+export { bookModules } from './book-modules.adapter';
 export { PSEUDO } from './pseudo-grammar.constants';
 export {
-  blocksOptionsOf,
-  remarkBlocks,
   remarkDiagrams,
   remarkDropHtml,
   remarkDropSummary,
   remarkDropTitle,
+  remarkInclude,
   remarkRelease,
   remarkRepoLinks,
+  remarkRuleCards,
   remarkSections,
-  remarkTermIds,
   remarkTerms,
 } from './remark';
+export type { BookPage, BookTerm, SiteBook } from './repository';
 export {
+  bookPagesOf,
+  bookTermsOf,
   DOCUMENTATION_SECTION,
   documentIconOf,
   GLOSSARY,
   guideIconOf,
   ICONS_BY_ADDRESS,
   QUICK_START,
+  readSiteBook,
+  readStandardBook,
   releaseOf,
   sectionSummaryOf,
   sidebarOf,
   siteLayoutOf,
   taglineOf,
-  termsOf,
 } from './repository';
 export { markdownSchema } from './schema.adapter';

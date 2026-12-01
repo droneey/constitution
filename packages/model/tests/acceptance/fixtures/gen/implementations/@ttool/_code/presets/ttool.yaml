@@ -1,14 +1,17 @@
 production-code-takes-few-parameters:
   - with: []
     pyproject.toml:
-      tool: {ttool: {max-args: '${parameter.max-parameters}'}}
+      tool:
+        ttool:
+          max-args: '${parameter.max-parameters}'
 lint-covers-production-code:
   - with: []
-    .ttoolignore: ['/.venv/**', '${marker.generated-file}']
+    .ttoolignore:
+      - '/.venv/**'
+      - '${marker.generated-file}'
 unit-checked-by-its-own-tools:
   - with: []
-    .ttoolignore: ['/${unit.members}/**', '/.venv/**']
-manifest-names-the-oldest-interpreter:
-  - with: []
-    ${unit.leaf}/pyproject.toml:
-      project: {requires-python: !default '>=3.12'}
+    .ttoolignore:
+      - '/${unit.members}/**'
+      - '/${unit.exclude}'
+      - '/.venv/**'

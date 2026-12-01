@@ -1,16 +1,20 @@
 ---
 level: must
 fact-type: code-maps-value
-about: {role: mapper, concept: tool-server}
-with: [accounts, http]
+about:
+  role: mapper
+  concept: tool-server
+with:
+- accounts
+- http
 tightens: null
 ---
 
-Wherever a **tool server** takes **access tokens** under MCP's authorization, it publishes its Protected Resource Metadata (RFC 9728). It names that metadata in the `WWW-Authenticate` of its **answers** with the **status** `401`.
+Wherever a **tool server** takes **access tokens** under MCP's authorization, its refusals tell the client what to obtain. It publishes its Protected Resource Metadata (RFC 9728) and names it in the `WWW-Authenticate` of its **answers** with the **status** `401`. Its **answer** to every **HTTP request** whose **access token** is short of a scope names the scopes required, beside `error="insufficient_scope"`.
 
 ## Why
 
-A client learns where to sign in only from these answers, so without them it cannot sign in at all — RFC 9728.
+A client learns where to sign in, and which scope to ask for, only from these answers, so without them it can neither sign in nor gain the scope it lacks — RFC 9728 and RFC 6750.
 
 ## Examples
 

@@ -2,28 +2,31 @@
   concept: loop
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: '[(for_statement) (c_style_for_statement) (while_statement)]'
-  pos: ["for file in a b; do\n  echo \"$file\"\ndone\n", "while read -r line; do\n  echo \"$line\"\ndone < list.txt\n"]
-  neg: ['echo for while
+  pos:
+  - "for file in a b; do\n  echo \"$file\"\ndone\n"
+  - "while read -r line; do\n  echo \"$line\"\ndone < list.txt\n"
+  neg:
+  - 'echo for while
 
-      ']
+    '
 - id: temporary-file.holds.shell
   concept: temporary-file
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: '(command name: (command_name) @name (#eq? @name "mktemp"))'
-  pos: ['tmp=$(mktemp -d)
+  pos:
+  - 'tmp=$(mktemp -d)
 
-      ', 'mktemp
+    '
+  - 'mktemp
 
-      ']
-  neg: ['echo mktemp
+    '
+  neg:
+  - 'echo mktemp
 
-      ']
-- id: production-code.path.shell
-  concept: production-code
-  glob: ['${marker.shell-script}', '!${marker.test-code}']
-  pos: [scripts/release.sh]
-  neg: [README.md, bin/release]
+    '

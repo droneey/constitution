@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: function-changes-runtime-entity
-about: {role: changed, concept: projection}
+about:
+  role: changed
+  concept: projection
 with: []
 tightens: null
 ---

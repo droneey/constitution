@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: parse-parses-value
-about: {role: from, concept: from-outside}
+about:
+  role: from
+  concept: from-outside
 with: []
 tightens: null
 ---
 
-Every **value from outside** is parsed where it enters.
+Every **value from outside** is parsed where it enters, once, and is trusted after.
 
 ## Why
 

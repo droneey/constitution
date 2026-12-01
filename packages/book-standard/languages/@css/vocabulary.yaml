@@ -6,12 +6,5 @@ concepts:
   part-of: []
   with: []
   definition: A **stylesheet** is a **program file** in CSS, its name ending in `.css`.
-- id: style
-  preferred: style
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **style** is code written in CSS that applies properties to elements or to the document, whatever the properties, such as a style rule or a declaration in one.
 fact-types: []
 parameters: []

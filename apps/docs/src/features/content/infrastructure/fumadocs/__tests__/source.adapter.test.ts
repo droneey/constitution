@@ -5,7 +5,7 @@ import { goldenText } from '#/__tests__/golden.fixtures';
 import type { Page } from '../../../domain/page/entities';
 import { PageSlugs, SiteBasePath } from '../../../domain/page/value-objects';
 import { createFumadocsContent } from '../source.adapter';
-import { siteCollectionsFixture, siteLayoutFixture } from './source.fixtures';
+import { bookPagesFixture, siteCollectionsFixture, siteLayoutFixture } from './source.fixtures';
 
 interface OutlineNode {
   readonly children?: readonly OutlineNode[];
@@ -20,6 +20,7 @@ const CROSS_LINK_MARK = 'data-cross-link';
 
 const contentFixture = (): ReturnType<typeof createFumadocsContent> =>
   createFumadocsContent({
+    book: bookPagesFixture(),
     collections: siteCollectionsFixture(),
     layout: siteLayoutFixture(),
     siteBasePath: SiteBasePath.create('/'),
@@ -49,7 +50,7 @@ const bodyOf = (markdown: string | undefined): string | undefined =>
 const addressesIn = (text: string | undefined): readonly string[] =>
   Array.from(
     text?.matchAll(/\((?<address>\/[^)]*)\)/gu) ?? [],
-    ({ groups }) => groups?.['address'] ?? '',
+    ({ groups }) => groups?.address ?? '',
   );
 
 const indexedIdsOf = (exported: unknown): unknown =>
@@ -72,11 +73,11 @@ describe('createFumadocsContent', () => {
       slugs: PageSlugs.create([]),
     },
     {
-      condition: "they name a block's passport, served as its folder's index",
+      condition: "they name a chapter's index page",
       expected: {
-        collection: 'blocks',
+        collection: 'book',
         description: 'About Core',
-        path: 'core/core.md',
+        path: 'core/index.md',
         title: 'Core',
       },
       slugs: PageSlugs.create([
@@ -84,17 +85,15 @@ describe('createFumadocsContent', () => {
       ]),
     },
     {
-      condition: "they name a block's chapter",
+      condition: 'they name a page of the book',
       expected: {
-        collection: 'blocks',
+        collection: 'book',
         description: 'About Code',
-        path: 'core/@foundation/code.md',
+        path: 'core/_code.md',
         title: 'Code',
       },
       slugs: PageSlugs.create([
-        'core',
-        'foundation',
-        'code',
+        'core:code',
       ]),
     },
     {
@@ -213,7 +212,7 @@ describe('createFumadocsContent', () => {
       },
       slugs: [
         'core',
-        'core/foundation/code',
+        'core:code',
         'decisions',
         'glossary',
         'guides/upgrade',
@@ -256,9 +255,9 @@ describe('createFumadocsContent', () => {
         '/v0.70.0/docs/quick-start',
         '/v0.70.0/docs/guides/upgrade',
         '/v0.70.0/docs/glossary#main',
-        '/v0.70.0/docs/core/names',
+        '/v0.70.0/docs/core:code',
         '/v0.70.0/docs/core',
-        '/v0.70.0/docs/core/foundation/code',
+        '/v0.70.0/docs/core:code',
       ],
       read: (content) => content.readIndex(),
       text: 'index',
@@ -281,6 +280,7 @@ describe('createFumadocsContent', () => {
     async ({ addresses, read }) => {
       // Arrange
       const content = createFumadocsContent({
+        book: bookPagesFixture(),
         collections: siteCollectionsFixture(),
         layout: siteLayoutFixture(),
         siteBasePath: SiteBasePath.create('/v0.70.0/'),
@@ -308,6 +308,7 @@ describe('createFumadocsContent', () => {
     async ({ siteBasePath }) => {
       // Arrange
       const content = createFumadocsContent({
+        book: bookPagesFixture(),
         collections: siteCollectionsFixture(),
         layout: siteLayoutFixture(),
         siteBasePath,
@@ -323,11 +324,10 @@ describe('createFumadocsContent', () => {
         '  page /docs/quick-start',
         '  page /docs/guides/upgrade icon',
         '  page /docs/glossary#main cross-link',
-        '  page /docs/core/names',
+        '  page /docs/core:code',
         '  folder Core',
         '    page /docs/core',
-        '    folder Foundation',
-        '      page /docs/core/foundation/code',
+        '    page /docs/core:code',
       ]);
     },
   );
@@ -344,9 +344,9 @@ describe('createFumadocsContent', () => {
       '/docs/core',
       '/docs/core-0',
       '/docs/core-1',
-      '/docs/core/foundation/code',
-      '/docs/core/foundation/code-0',
-      '/docs/core/foundation/code-1',
+      '/docs/core:code',
+      '/docs/core:code-0',
+      '/docs/core:code-1',
       '/docs/decisions',
       '/docs/decisions-0',
       '/docs/decisions-1',

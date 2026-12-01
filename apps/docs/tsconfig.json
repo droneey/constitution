@@ -1,87 +1,15 @@
 {
+  "extends": [
+    "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
+  ],
   "compilerOptions": {
     "paths": {
       "#/*": [
         "./src/*"
       ]
-    },
-
-    // js-runtime/bun
-    // bun
-    "types": [
-      "bun",
-      "vite/client"
-    ],
-
-    // biome
-    "allowUnreachableCode": true,
-    "allowUnusedLabels": true,
-
-    // tsc
-    "noUnusedLocals": true,
-
-    // biome
-    "noUnusedParameters": false,
-
-    // workspace
-    "composite": true,
-    "emitDeclarationOnly": true,
-    "outDir": "${configDir}/tsc-cache.gen",
-
-    // client/browser
-    // browser
-    "lib": [
-      "ESNext",
-      "DOM",
-      "DOM.Iterable"
-    ],
-
-    // tsc
-    "strict": true,
-    "noImplicitOverride": true,
-    "exactOptionalPropertyTypes": true,
-    "verbatimModuleSyntax": true,
-
-    // react
-    "jsx": "react-jsx",
-
-    // tsc
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "moduleDetection": "force",
-
-    // workspace
-    "noEmit": false,
-
-    // tsc
-    "allowJs": true,
-    "checkJs": true,
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "noUncheckedSideEffectImports": true,
-    "skipLibCheck": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitReturns": true,
-    "noUncheckedIndexedAccess": true,
-    "strictNullChecks": true
+    }
   },
-
-  // tsc
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "scripts/**/*.ts",
-    "tests/**/*.ts",
-    "tests/**/*.tsx",
-    "vite.config.ts",
-    "source.config.ts",
-    ".source/*.ts"
-  ],
   "references": [
-    {
-      "path": "../../packages/constitution"
-    },
     {
       "path": "../../packages/@design/browser"
     }

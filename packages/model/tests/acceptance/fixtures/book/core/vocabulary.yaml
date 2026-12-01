@@ -23,7 +23,8 @@ concepts:
 - id: old-row
   preferred: old row
   admitted: []
-  deprecated: [row]
+  deprecated:
+  - row
   kind-of: artefact
   part-of: []
   with: []
@@ -46,14 +47,17 @@ concepts:
   preferred: part a
   admitted: []
   kind-of: artefact
-  part-of: [part-b, part-a]   # V3 part-cycle through part-b; part of itself is recursion, no cycle
+  part-of: # V3 part-cycle through part-b; part of itself is recursion, no cycle
+  - part-b
+  - part-a
   with: []
   definition: A **part a** is an artefact.
 - id: part-b
   preferred: part b
   admitted: []
   kind-of: artefact
-  part-of: [part-a]
+  part-of:
+  - part-a
   with: []
   definition: A **part b** is an artefact.
 - id: gizmo
@@ -100,30 +104,66 @@ concepts:
 fact-types:
 - id: code-does-thing
   roles:
-  - {id: code, concept: code}
+  - id: code
+    concept: code
   reading: <code> does the thing
   with: []
 - id: ft-cyc-a
   roles:
-  - {id: x, concept: artefact}
+  - id: x
+    concept: artefact
   reading: <x> cycles
   kind-of: []
 - id: ft-ghost
   roles:
-  - {id: x, concept: ghost}
+  - id: x
+    concept: ghost
   reading: <x> haunts
   with: []
 - id: ft-value
   roles:
-  - {id: amount, value: integer}
+  - id: amount
+    value: integer
   reading: <amount> counts
   with: []
 parameters:
-- {id: suffix-word, type: text, default: Error, tighten: null, with: [python]}   # R0 extra-field: a parameter names nothing
-- {id: clash-word, type: text, default: Plain, tighten: null}     # corp's Fault and rival's Fiasco: P4 set-clash in d-rival
-- {id: ext-word, type: text, default: txt, tighten: null}         # python's pyx in py-file, javascript's jsx in js-file
-- {id: crate-folder, type: text, default: crates, tighten: null}  # python's py_crates in py-file, read by core's test.crate and python's own
+# R0 extra-field: a parameter names nothing
+- id: suffix-word
+  type: text
+  default: Error
+  tighten: null
+  with:
+  - python
+# corp's Fault and rival's Fiasco: P4 set-clash in d-rival
+- id: clash-word
+  type: text
+  default: Plain
+  tighten: null
+# python's pyx in py-file, javascript's jsx in js-file
+- id: ext-word
+  type: text
+  default: txt
+  tighten: null
+# python's py_crates in py-file, read by core's test.crate and python's own
+- id: crate-folder
+  type: text
+  default: crates
+  tighten: null
 # P4 set-without-effect: a decimal, and a list with what each setter adds (read by r-values)
-- {id: max-share, type: number, default: 0.05, tighten: lower}     # react 0.9 has no effect; payments 0.02 holds
-- {id: allocators, type: list, default: [malloc, free], tighten: superset}   # passes R0: a list takes superset
-- {id: width, type: number, default: 2 spaces, tighten: fixed}   # R0 bad-value: no tighten `fixed`; P4 value-of-wrong-type: text in a number
+# react 0.9 has no effect; payments 0.02 holds
+- id: max-share
+  type: number
+  default: 0.05
+  tighten: lower
+# passes R0: a list takes superset
+- id: allocators
+  type: list
+  default:
+  - malloc
+  - free
+  tighten: superset
+# R0 bad-value: no tighten `fixed`; P4 value-of-wrong-type: text in a number
+- id: width
+  type: number
+  default: 2 spaces
+  tighten: fixed

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-changes-artefact
-about: {role: artefact, concept: repository-history}
+about:
+  role: artefact
+  concept: repository-history
 with: []
 tightens: null
 ---

@@ -10,6 +10,14 @@
 credentials.json
 id_rsa
 *.secrets
+.npmrc
+**/tsc-cache.gen/**
+**/coverage/
+*.tgz
+.rumdl_cache/
+.stryker-tmp/
+reports/mutation/
+*.tsbuildinfo
 .claude/settings.local.json
 .claude/worktrees/
 .DS_Store
@@ -26,27 +34,28 @@ id_rsa
 *.bak
 *.orig
 *~
+**/.env
+**/.env.*
+**/.envrc.local
+!**/.env.example
+!**/.env.sample
+!**/.env.template
+!**/.env.dist
 .env*
 !.env.example
 /local/
 
 # js-runtime/bun
-.npmrc
 
 # bun-test
-**/coverage/
 
 # js-runtime
 **/node_modules/
-*.tgz
+**/local/**
 
 # rumdl
-.rumdl_cache/
 
 # stryker
-.stryker-tmp/
-reports/mutation/
 
 # tsc
-*.tsbuildinfo
 tsc-cache.gen/

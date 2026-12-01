@@ -28,15 +28,18 @@ concepts:
   preferred: obligation
   admitted: []
   kind-of: text
-  part-of: [rule]
+  part-of:
+  - rule
   with: []
   definition: An **obligation** is text of a rule demanding one part that what the rule governs can break while it meets everything
     else in the rule.
 - id: slogan
   preferred: slogan
-  admitted: [first sentence]
+  admitted:
+  - first sentence
   kind-of: text
-  part-of: [statement]
+  part-of:
+  - statement
   with: []
   definition: A **rule**'s **slogan** is the **text** of the first sentence of its **statement**, the line its catalogue gives
     beside the **rule**'s id and **level**.
@@ -61,7 +64,8 @@ concepts:
   preferred: slice
   admitted: []
   kind-of: artefact
-  part-of: [book]
+  part-of:
+  - book
   with: []
   definition: A **slice** is an **artefact**, a part of a **book** that a project turns on or off as one, made of the folders
     named `_<slice>` in **core** and in the **book**'s **chapters**.
@@ -69,7 +73,8 @@ concepts:
   preferred: layer
   admitted: []
   kind-of: folder
-  part-of: [book]
+  part-of:
+  - book
   with: []
   definition: A **layer** is a **folder** at a **book**'s top, one of `core`, `capabilities`, `platforms`, `languages` and
     `implementations`, in that order from the most general to the most specific.
@@ -77,7 +82,8 @@ concepts:
   preferred: chapter level
   admitted: []
   kind-of: folder
-  part-of: [chapter]
+  part-of:
+  - chapter
   with: []
   definition: 'The **chapter level** of a **chapter**, or of **core**, is the **folder** of that **chapter** or of **core**
     itself, without its **slices** and the **chapters** under it: the **files** directly in it.'
@@ -120,7 +126,8 @@ concepts:
   preferred: preset entry
   admitted: []
   kind-of: artefact
-  part-of: [preset]
+  part-of:
+  - preset
   with: []
   definition: A **preset entry** is an **artefact**, the part of a **preset** under one key, with the **settings** it gives
     its **tool** for that key.
@@ -146,7 +153,8 @@ concepts:
   preferred: code slice
   admitted: []
   kind-of: slice
-  part-of: [book]
+  part-of:
+  - book
   with: []
   definition: The **code slice** of a **book** is its **slice** of how to make a working **program**, `_code` in the Constitution's
     standard book.
@@ -154,7 +162,8 @@ concepts:
   preferred: architecture slice
   admitted: []
   kind-of: slice
-  part-of: [book]
+  part-of:
+  - book
   with: []
   definition: The **architecture slice** of a **book** is its **slice** of how to organise a **program**, `_architecture`
     in the Constitution's standard book.
@@ -162,7 +171,8 @@ concepts:
   preferred: workflow slice
   admitted: []
   kind-of: slice
-  part-of: [book]
+  part-of:
+  - book
   with: []
   definition: The **workflow slice** of a **book** is its **slice** of the harness around a **program** that does not change
     what it does, `_workflow` in the Constitution's standard book.
@@ -170,7 +180,8 @@ concepts:
   preferred: authoring slice
   admitted: []
   kind-of: slice
-  part-of: [book]
+  part-of:
+  - book
   with: []
   definition: The **authoring slice** of a **book** is its **slice** of how the **book** itself is written, `_authoring` in
     the Constitution's standard book.
@@ -182,30 +193,48 @@ concepts:
   with: []
   definition: A **block** is an **artefact**, a body of rules, terms and presets on one subject, such as core, a domain, a
     context or an implementation, that a project turns on as one.
+- id: slug
+  preferred: slug
+  admitted: []
+  kind-of: name
+  part-of: []
+  with: []
+  definition: A rule's **slug** is the name that identifies it, its words joined by hyphens.
 fact-types:
 - id: block-fixes-incidental-detail
   roles:
-  - {id: block, concept: block}
-  - {id: detail, concept: incidental-detail}
+  - id: block
+    concept: block
+  - id: detail
+    concept: incidental-detail
   reading: <block> fixes <detail>
   with: []
 - id: rule-has-level
   roles:
-  - {id: rule, concept: rule}
-  - {id: level, concept: level}
+  - id: rule
+    concept: rule
+  - id: level
+    concept: level
   reading: <rule> has <level>
   with: []
 - id: rule-lies-in-artefact
   roles:
-  - {id: rule, concept: rule}
-  - {id: container, concept: information}
+  - id: rule
+    concept: rule
+  - id: container
+    concept: information
   reading: <rule> lies in <container>
   with: []
 - id: rule-tightens-rule
   roles:
-  - {id: tightening, concept: rule}
-  - {id: tightened, concept: rule}
+  - id: tightening
+    concept: rule
+  - id: tightened
+    concept: rule
   reading: <tightening> tightens <tightened>
   with: []
 parameters:
-- {id: max-slogan-words, type: number, default: 22, tighten: lower}
+- id: max-slogan-words
+  type: number
+  default: 22
+  tighten: lower

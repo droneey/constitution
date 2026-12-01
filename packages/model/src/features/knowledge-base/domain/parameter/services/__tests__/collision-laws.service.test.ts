@@ -3,19 +3,19 @@ import { describe, expect, it } from 'bun:test';
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
+  buildConcept,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  chapterOf,
-  markersOf,
-  parameterOf,
+  buildChapter,
+  buildMarkers,
+  buildParameter,
+  buildRule,
+  buildSet,
+  buildVocabulary,
   readStdWith,
-  ruleOf,
-  setOf,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import { writeVariable } from '../../../document/value-objects';
@@ -26,22 +26,22 @@ import { BookWords } from '../../../vocabulary/value-objects';
 import { listCollisionFindings } from '../collision-laws.service';
 
 const faultWordFiles: BookFilesOf = {
-  'core/_code/vocabulary.yaml': vocabularyOf({
+  'core/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'function',
         kindOf: 'code',
         definition: 'A **function** is code that takes inputs.',
       }),
     ],
     parameters: [
-      parameterOf({
+      buildParameter({
         fallback: 'Error',
         id: 'fault-word',
         tighten: undefined,
         type: 'text',
       }),
-      parameterOf({
+      buildParameter({
         fallback: 'Error',
         id: 'max-faults',
         tighten: 'lower',
@@ -52,22 +52,22 @@ const faultWordFiles: BookFilesOf = {
 };
 
 const sameWordFiles: BookFilesOf = {
-  'core/_code/vocabulary.yaml': vocabularyOf({
+  'core/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'function',
         kindOf: 'code',
         definition: 'A **function** is code that takes inputs.',
       }),
     ],
     parameters: [
-      parameterOf({
+      buildParameter({
         fallback: 'Same',
         id: 'alpha-word',
         tighten: undefined,
         type: 'text',
       }),
-      parameterOf({
+      buildParameter({
         fallback: 'Same',
         id: 'beta-word',
         tighten: undefined,
@@ -77,8 +77,8 @@ const sameWordFiles: BookFilesOf = {
   }),
 };
 
-const readsAbout = (concept: string, parameter: string): ReturnType<typeof ruleOf> =>
-  ruleOf({
+const checkReadsAbout = (concept: string, parameter: string): ReturnType<typeof buildRule> =>
+  buildRule({
     concept,
     level: 'should',
     statement: `Every **${concept}** names ${writeVariable(`parameter.${parameter}`)}.`,
@@ -129,7 +129,7 @@ describe('listCollisionFindings', () => {
         'fault-word',
         'suffix-word',
         'error',
-        'core/_code',
+        'core:code',
       ],
     ]);
   });
@@ -149,7 +149,7 @@ describe('listCollisionFindings', () => {
           'fault-word',
           'suffix-word',
           'error',
-          'core/_code',
+          'core:code',
         ],
       ],
       path: 'core/_code/rules/keep-faulty.md',
@@ -173,7 +173,7 @@ describe('listCollisionFindings', () => {
       const findings = findCollisions(
         readStdWith({
           ...faultWordFiles,
-          [path]: ruleOf({
+          [path]: buildRule({
             concept,
             level: 'should',
             statement: `Every **${concept}** names its fault ${writeVariable('parameter.fault-word')}.`,
@@ -189,22 +189,22 @@ describe('listCollisionFindings', () => {
   it('should find each pair of text and list parameters that give one word', () => {
     // Arrange
     const read = readStdWith({
-      'core/_code/vocabulary.yaml': vocabularyOf({
+      'core/_code/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'function',
             kindOf: 'code',
             definition: 'A **function** is code that takes inputs.',
           }),
         ],
         parameters: [
-          parameterOf({
+          buildParameter({
             fallback: 'Error',
             id: 'fault-word',
             tighten: undefined,
             type: 'text',
           }),
-          parameterOf({
+          buildParameter({
             fallback: [
               'Error',
             ],
@@ -226,21 +226,21 @@ describe('listCollisionFindings', () => {
         'fault-word',
         'fault-words',
         'error',
-        'core/_code',
+        'core:code',
       ],
       [
         FindingCode.ParameterCollision,
         'fault-word',
         'suffix-word',
         'error',
-        'core/_code',
+        'core:code',
       ],
       [
         FindingCode.ParameterCollision,
         'fault-words',
         'suffix-word',
         'error',
-        'core/_code',
+        'core:code',
       ],
     ]);
   });
@@ -248,22 +248,22 @@ describe('listCollisionFindings', () => {
   it('should find two parameters that a chapter sets to one word at the first place that sees both', () => {
     // Arrange
     const read = readStdWith({
-      'languages/@python/chapter.yaml': chapterOf({
-        'suffix-word': setOf('Exc', [
+      'languages/@python/chapter.yaml': buildChapter({
+        'suffix-word': buildSet('Exc', [
           'module',
         ]),
-        'tag-word': setOf('Exc'),
+        'tag-word': buildSet('Exc'),
       }),
-      'languages/@python/vocabulary.yaml': vocabularyOf({
+      'languages/@python/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'module',
             kindOf: 'code',
             definition: 'A **module** is **code** in Python.',
           }),
         ],
         parameters: [
-          parameterOf({
+          buildParameter({
             fallback: 'Tag',
             id: 'tag-word',
             tighten: undefined,
@@ -301,13 +301,13 @@ describe('listCollisionFindings', () => {
           'alpha-word',
           'beta-word',
           'same',
-          'core/_code',
+          'core:code',
         ],
       ],
       rules: {
-        'core/_code/rules/alpha-code.md': readsAbout('code', 'alpha-word'),
-        'core/_code/rules/alpha-function.md': readsAbout('function', 'alpha-word'),
-        'languages/@python/_style/rules/beta-module.md': readsAbout('module', 'beta-word'),
+        'core/_code/rules/alpha-code.md': checkReadsAbout('code', 'alpha-word'),
+        'core/_code/rules/alpha-function.md': checkReadsAbout('function', 'alpha-word'),
+        'languages/@python/_style/rules/beta-module.md': checkReadsAbout('module', 'beta-word'),
       },
     },
     {
@@ -318,22 +318,22 @@ describe('listCollisionFindings', () => {
           'alpha-word',
           'beta-word',
           'same',
-          'core/_code',
+          'core:code',
         ],
       ],
       rules: {
-        'core/_code/rules/alpha-function.md': readsAbout('function', 'alpha-word'),
-        'core/_code/rules/beta-code.md': readsAbout('code', 'beta-word'),
-        'languages/@python/_style/rules/beta-module.md': readsAbout('module', 'beta-word'),
+        'core/_code/rules/alpha-function.md': checkReadsAbout('function', 'alpha-word'),
+        'core/_code/rules/beta-code.md': checkReadsAbout('code', 'beta-word'),
+        'languages/@python/_style/rules/beta-module.md': checkReadsAbout('module', 'beta-word'),
       },
     },
     {
       condition: 'the two share one concept and not another',
       found: [],
       rules: {
-        'core/_code/rules/alpha-function.md': readsAbout('function', 'alpha-word'),
-        'languages/@python/_style/rules/alpha-module.md': readsAbout('module', 'alpha-word'),
-        'languages/@python/_style/rules/beta-module.md': readsAbout('module', 'beta-word'),
+        'core/_code/rules/alpha-function.md': checkReadsAbout('function', 'alpha-word'),
+        'languages/@python/_style/rules/alpha-module.md': checkReadsAbout('module', 'alpha-word'),
+        'languages/@python/_style/rules/beta-module.md': checkReadsAbout('module', 'beta-word'),
       },
     },
   ])(
@@ -355,20 +355,20 @@ describe('listCollisionFindings', () => {
 
   it("should put a collision with a required book's parameter on the book's own", () => {
     // Arrange
-    const own = readBookOf('corp', {
+    const own = buildReadBook('corp', {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'corp',
           requires: [
             'std',
           ],
         }),
       },
-      'core/chapter.yaml': chapterOf({}),
-      'core/markers.yaml': markersOf(),
-      'core/vocabulary.yaml': vocabularyOf({
+      'core/chapter.yaml': buildChapter({}),
+      'core/markers.yaml': buildMarkers(),
+      'core/vocabulary.yaml': buildVocabulary({
         parameters: [
-          parameterOf({
+          buildParameter({
             fallback: 'Error',
             id: 'tag-word',
             tighten: undefined,
@@ -380,7 +380,7 @@ describe('listCollisionFindings', () => {
 
     // Act
     const findings = findCollisions(
-      readJoinedBookOf(own, [
+      buildJoinedBook(own, [
         readStdWith(),
       ]).read,
     );

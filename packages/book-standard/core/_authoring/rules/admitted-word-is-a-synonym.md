@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: term-defined-in-artefact
-about: {role: term, concept: term}
+about:
+  role: term
+  concept: term
 with: []
 tightens: null
 ---
@@ -17,11 +19,13 @@ An admitted word that names a wider or a narrower concept turns a rule written w
 ```yaml title="Avoid"
 - id: library
   preferred: library
-  admitted: [package]       # a package is wider: a program is one too
+  admitted: # a package is wider: a program is one too
+  - package
 ```
 
 ```yaml title="Prefer"
 - id: library
   preferred: library
-  admitted: [library package]
+  admitted:
+  - library package
 ```

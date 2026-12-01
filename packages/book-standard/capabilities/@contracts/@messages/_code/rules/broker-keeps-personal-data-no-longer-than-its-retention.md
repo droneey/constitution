@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: holder, concept: message-broker}
-with: [people]
+about:
+  role: holder
+  concept: message-broker
+with:
+- people
 tightens: null
 ---
 

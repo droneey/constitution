@@ -6,6 +6,7 @@ class MalformedTokenError extends Error {
   public readonly tokenName: string;
 
   public constructor(tokenName: string) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
     super(`${MALFORMED_TOKEN}: ${tokenName}`);
     this.tokenName = tokenName;
   }

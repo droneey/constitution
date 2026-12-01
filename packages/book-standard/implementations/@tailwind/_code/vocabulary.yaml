@@ -6,13 +6,6 @@ concepts:
   part-of: []
   with: []
   definition: A **class list** is code that names the classes an element takes, such as a `className` value or the strings that `cn()` or `cva` joins.
-- id: class-merger
-  preferred: class merger
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: The **class merger** is code, the `tailwind-merge` instance `cn()` calls, which keeps the last of two classes of one group.
 - id: theme-block
   preferred: theme block
   admitted: []

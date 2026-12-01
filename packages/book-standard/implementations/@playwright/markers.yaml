@@ -2,10 +2,17 @@
   concept: dependency
   host: manifest
   regex: '"@playwright/test"\s*:'
-  pos: ['{"dependencies": {"@playwright/test": "1.0.0"}}']
-  neg: ['{"dependencies": {"@playwright/test-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@playwright/test": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@playwright/test-extra": "1.0.0"}}'
 - id: config-file.playwright.playwright-config
   concept: config-file
-  glob: ['**/playwright.config.*']
-  pos: [a/playwright.config.x]
-  neg: [a/playwright-ct.config.ts, a/playwright.ts, a/vitest.config.ts]
+  glob:
+  - '**/playwright.config.*'
+  pos:
+  - a/playwright.config.x
+  neg:
+  - a/playwright-ct.config.ts
+  - a/playwright.ts
+  - a/vitest.config.ts

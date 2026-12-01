@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: change-adopts-release
-about: {role: release, concept: release}
+about:
+  role: release
+  concept: release
 with: []
 tightens: null
 ---

@@ -2,7 +2,9 @@ import type { YamlMap } from '../../document/value-objects';
 import {
   createRecordFinding,
   RecordField,
+  splitMark,
   YamlRead,
+  YamlReadStatus,
   YamlValue,
 } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
@@ -11,9 +13,16 @@ import { readRegexPlace } from '../../place/value-objects';
 import type { Place } from '../../record/value-objects';
 import { coreChapter } from '../../shelf/value-objects';
 import type { BookPresets, PresetBase, PresetEntry } from '../value-objects';
-import { BASE_KEY, checkIsPresetFile, PresetTag, readRegex } from '../value-objects';
-import { badValue } from './preset-text-check.service';
-import { checkFiles } from './preset-vocabulary-check.service';
+import {
+  BASE_KEY,
+  checkIsPresetFile,
+  excludeVariable,
+  listSettingTexts,
+  PresetTag,
+  readRegex,
+} from '../value-objects';
+import { createBadValueFinding } from './preset-text-check.service';
+import { checkEntryFiles } from './preset-vocabulary-check.service';
 
 interface PresetFileAt {
   readonly path: string;
@@ -77,7 +86,7 @@ const checkItemShape = (
     readonly shown: string;
   },
 ): readonly Finding[] => {
-  const tagged = YamlValue.asTagged(given.raw);
+  const tagged = YamlValue.readAsTagged(given.raw);
   const fields = YamlValue.untag(given.raw);
 
   if (!YamlValue.checkIsMap(fields)) {
@@ -101,7 +110,7 @@ const checkItemShape = (
           given.chapters.has(key),
       )
       .map((key) =>
-        badValue(subject, [
+        createBadValueFinding(subject, [
           FindingReason.ChapterAsKey,
           key,
         ]),
@@ -109,7 +118,7 @@ const checkItemShape = (
     ...(tagged === undefined
       ? []
       : [
-          badValue(subject, [
+          createBadValueFinding(subject, [
             FindingReason.TagOnEntry,
             tagged.tag,
           ]),
@@ -124,7 +133,17 @@ const checkRegexPlaces = (subject: string, body: YamlMap): readonly Finding[] =>
     const regex = readRegex(raw);
 
     if (regex !== undefined) {
-      if (readRegexPlace(regex.value) === undefined) {
+      // Why: a part of a place is a list's item, and `!regex` writes a whole place as one regex.
+      const part = listSettingTexts(raw).find((text) => new RegExp(splitMark.source).test(text));
+
+      if (part !== undefined) {
+        findings.push(
+          createBadValueFinding(subject, [
+            FindingReason.SplitNotWhole,
+            part,
+          ]),
+        );
+      } else if (regex.value !== excludeVariable && readRegexPlace(regex.value) === undefined) {
         findings.push(
           createRecordFinding(FindingCode.WrongType, subject, [
             FindingReason.RegexPlaceExpected,
@@ -205,12 +224,11 @@ const readPresetItem = (
 
   const withs = readWith(key, fields.get(RecordField.With));
   const body = readBody(fields);
-  const holdsWhole = fields.get(RecordField.Whole) === true;
+  const isWhole = fields.get(RecordField.Whole) === true;
   const isWholeWrong =
     !isBase && fields.has(RecordField.Whole) && typeof fields.get(RecordField.Whole) !== 'boolean';
-  const checked = checkFiles(
+  const checked = checkEntryFiles(
     {
-      holdsWhole: !isBase && holdsWhole,
       isBase,
       presetFile: file.path,
       reader: place.chapter,
@@ -263,7 +281,7 @@ const readPresetItem = (
         entries: [
           {
             ...record,
-            isWhole: holdsWhole,
+            isWhole,
             rule: key,
           },
         ],
@@ -320,7 +338,7 @@ const readPresetFile = (texts: PresetTexts, file: PresetFileAt): PresetRead => {
   const tool = place.chapter === coreChapter ? name.slice(0, name.lastIndexOf('.')) : place.chapter;
   const shown = file.path;
 
-  if (decoded === undefined || !decoded.isRead) {
+  if (decoded === undefined || decoded.status === YamlReadStatus.Refused) {
     return readFindings([
       createRecordFinding(
         FindingCode.Unreadable,

@@ -27,6 +27,22 @@ concepts:
   part-of: []
   with: []
   definition: A **direct relay** is an event outbox's relay that hands the program's events to its reactions itself, with no broker between.
+- id: event-outbox
+  preferred: event outbox
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: An **event outbox** is a runtime entity, a record of the messages a write announces, kept in the store the write
+    changes and written in its transaction, from which a later step sends them on.
+- id: held-event
+  preferred: held event
+  admitted: []
+  kind-of: stored-change-event
+  part-of: []
+  with: []
+  definition: A **held event** is an event of a stored change that waits for its operator's command to hand it on again or
+    give it up.
 - id: lost-race
   preferred: lost race
   admitted: []
@@ -34,6 +50,23 @@ concepts:
   part-of: []
   with: []
   definition: 'A **lost race** is a transient failure, the write conflict a command meets because the store changed since it read it: its aggregate version moved on since its load, or a create''s identifier or unique value was stored meanwhile.'
+- id: outbox-entry
+  preferred: outbox entry
+  admitted: []
+  kind-of: stored-record
+  part-of:
+  - event-outbox
+  with: []
+  definition: An **outbox entry** is a stored record of an event outbox that holds one of the messages it announces.
+- id: outbox-relay
+  preferred: relay
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: An event outbox's **relay** is a runtime entity that reads the event outbox's entries once their transaction
+    commits and hands each on, to what reacts within the program or to a broker, such as a unit the program starts or a connector
+    its platform runs.
 - id: projection
   preferred: projection
   admitted: []
@@ -76,6 +109,13 @@ concepts:
   part-of: []
   with: []
   definition: A store's **namespace** is a runtime entity, a part of a store that groups records under a name of their own, such as a database's schema.
+- id: stored-change-event
+  preferred: event of a stored change
+  admitted: []
+  kind-of: event
+  part-of: []
+  with: []
+  definition: An **event of a stored change** is an event that announces a **stored change**.
 - id: unit-of-work-port
   preferred: unit-of-work port
   admitted: []

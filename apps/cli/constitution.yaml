@@ -1,25 +1,26 @@
-name: '@droneey/constitution-cli'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+chapters:
   - version-control
   - workspace
-platforms:
-  - client/cli
-languages:
   - typescript
   - json
   - yaml
   - markdown
-implementations:
-  - js-runtime/bun
+  - js-runtime
+  - bun
   - task-runner
+  - git
+  - client
+  - cli
+  - toml
   - tsc
   - ast-grep
   - biome
   - dependency-cruiser
-  - git
   - knip
   - rumdl
   - yamllint
@@ -27,6 +28,11 @@ implementations:
   - bun-test
   - stryker
   - commander
-packs:
-  - pack
+  - stryker-bun
+  - stryker-bun-installed
+exclude:
+  - 'tests/acceptance/books/**'
+  - 'tests/acceptance/fixtures/**'
+hooks:
+  presets-written: bun run fix
 overrides: []

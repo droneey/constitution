@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: occurrence, concept: rights-request}
+about:
+  role: occurrence
+  concept: rights-request
 with: []
 tightens: null
 ---

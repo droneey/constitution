@@ -1,4 +1,7 @@
-const listReached = <T>(start: Iterable<T>, next: (node: T) => Iterable<T> | undefined): Set<T> => {
+const listReachedNodes = <T>(
+  start: Iterable<T>,
+  next: (node: T) => Iterable<T> | undefined,
+): Set<T> => {
   const seen = new Set(
     [
       ...start,
@@ -17,4 +20,4 @@ const listReached = <T>(start: Iterable<T>, next: (node: T) => Iterable<T> | und
   return seen;
 };
 
-export { listReached };
+export { listReachedNodes };

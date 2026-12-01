@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: confirmation-covers-activity
-about: {role: activity, concept: irreversible-operation}
+about:
+  role: activity
+  concept: irreversible-operation
 with: []
 tightens: null
 ---

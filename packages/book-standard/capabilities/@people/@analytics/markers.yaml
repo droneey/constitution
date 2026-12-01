@@ -2,5 +2,10 @@
   concept: analytics-event
   host: program-file
   regex: '\b\w*[aA]nalytics\w*\.\w+\s*\(|\btrack(?:_?[eE]vent|_?[pP]age_?[vV]iew)?\s*\('
-  pos: ['analytics.send(new OrderPlaced(order.lines.length));', 'trackEvent("checkout", "paid");', 'track_event(OrderPlaced(total))']
-  neg: ['const track = album.tracks[0];', 'const total = sum(lines);']
+  pos:
+  - 'analytics.send(new OrderPlaced(order.lines.length));'
+  - 'trackEvent("checkout", "paid");'
+  - 'track_event(OrderPlaced(total))'
+  neg:
+  - 'const track = album.tracks[0];'
+  - 'const total = sum(lines);'

@@ -21,13 +21,6 @@ concepts:
   part-of: []
   with: []
   definition: A **remote-data write** is an occurrence in which the program asks, or sets out to ask, the system that owns remote data to change it, whether or not it does.
-- id: cache-key
-  preferred: cache key
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **cache key** is the value under which the remote-data cache holds one entry, the key of the remote-data read that fetched it.
 - id: remote-data-read
   preferred: remote-data read
   admitted:

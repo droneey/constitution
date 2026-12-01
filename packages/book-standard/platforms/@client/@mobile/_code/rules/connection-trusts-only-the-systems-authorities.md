@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-holds-resource
-about: {role: resource, concept: connection}
-with: [transports]
+about:
+  role: resource
+  concept: connection
+with:
+- transports
 tightens: opened-connection-verifies-its-peer
 ---
 

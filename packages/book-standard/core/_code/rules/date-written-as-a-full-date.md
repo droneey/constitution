@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-written-in-format
-about: {role: value, concept: calendar-date}
+about:
+  role: value
+  concept: calendar-date
 with: []
 tightens: null
 ---

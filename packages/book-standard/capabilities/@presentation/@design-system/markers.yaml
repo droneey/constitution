@@ -1,5 +1,10 @@
 - id: token-source.is
   concept: token-source
-  glob: ['**/*.tokens.json']
-  pos: [src/a.tokens.json]
-  neg: [src/tokens.json, src/a.tokens.ts, src/a.tokens.json.bak]
+  glob:
+  - '**/*.tokens.json'
+  pos:
+  - src/a.tokens.json
+  neg:
+  - src/tokens.json
+  - src/a.tokens.ts
+  - src/a.tokens.json.bak

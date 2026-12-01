@@ -1,16 +1,23 @@
 - id: config-file.dclint.dclintrc-yaml
   concept: config-file
-  glob: ['**/.dclintrc.yaml']
-  pos: [a/.dclintrc.yaml]
-  neg: [a/dclintrc.yaml, a/.dclintrc.yaml.bak, a/compose.yaml]
+  glob:
+  - '**/.dclintrc.yaml'
+  pos:
+  - a/.dclintrc.yaml
+  neg:
+  - a/dclintrc.yaml
+  - a/.dclintrc.yaml.bak
+  - a/compose.yaml
 - id: suppression.holds.dclint
   concept: suppression
-  host: config-file
+  host: compose-file
   regex: '#\s*dclint\s+disable'
-  pos: ["services:\n  api:\n    image: registry.example.com/api:1.4.2 # dclint disable-line no-unbound-port-interfaces\n",
-    '# dclint disable
+  pos:
+  - "services:\n  api:\n    image: registry.example.com/api:1.4.2 # dclint disable-line no-unbound-port-interfaces\n"
+  - '# dclint disable
 
-      services: {}
+    services: {}
 
-      ']
-  neg: ["# Why: the shared network is created by the platform\nnetworks:\n  default:\n    external: true\n"]
+    '
+  neg:
+  - "# Why: the shared network is created by the platform\nnetworks:\n  default:\n    external: true\n"

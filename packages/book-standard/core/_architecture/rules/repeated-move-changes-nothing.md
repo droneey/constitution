@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-returns-value
-about: {role: function, concept: aggregate-move}
+about:
+  role: function
+  concept: aggregate-move
 with: []
 tightens: null
 ---

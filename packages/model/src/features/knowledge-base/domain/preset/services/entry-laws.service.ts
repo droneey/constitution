@@ -4,16 +4,16 @@ import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
 import type { Value } from '../../parameter/value-objects';
 import { findValuesInForce, ValueKind } from '../../parameter/value-objects';
-import { getConditions } from '../../scope/value-objects';
+import { getPlacedConditions } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import { ChapterId } from '../../shelf/value-objects';
 import { listParameterReads } from '../../statement/value-objects';
 import type { PresetEntry } from '../value-objects';
 import {
   LeafWrite,
-  listLeaves,
+  listSettingLeaves,
   listSettingLiterals,
-  listShapes,
+  listSettingShapes,
   readSettingList,
   readSettingMap,
   unwrapFormat,
@@ -23,14 +23,18 @@ import {
   writeLeafName,
 } from '../value-objects';
 
-const findingOf = (code: FindingCode, subject: string, detail: readonly string[]): Finding =>
+const createEntryFinding = (
+  code: FindingCode,
+  subject: string,
+  detail: readonly string[],
+): Finding =>
   createFinding(LawFamily.PresetEntries, code, {
     detail,
     subject,
   });
 
 interface ReadQuestion {
-  readonly checkNames: (rule: string, concept: string) => boolean;
+  readonly checkNames: (named: { readonly concept: string; readonly rule: string }) => boolean;
   readonly entries: readonly PresetEntry[];
 }
 
@@ -52,7 +56,7 @@ const listReadFindings = (book: PresetBook, question: ReadQuestion): readonly Fi
         .filter((parameter) => !own.has(parameter))
         .sort(compareCodePoints)
         .map((parameter) =>
-          findingOf(FindingCode.PresetReadsForeignParameter, entry.rule, [
+          createEntryFinding(FindingCode.PresetReadsForeignParameter, entry.rule, [
             parameter,
             entry.file,
           ]),
@@ -60,10 +64,16 @@ const listReadFindings = (book: PresetBook, question: ReadQuestion): readonly Fi
       ...[
         ...reads.concepts,
       ]
-        .filter((concept) => !question.checkNames(rule.id, concept))
+        .filter(
+          (concept) =>
+            !question.checkNames({
+              rule: rule.id,
+              concept,
+            }),
+        )
         .sort(compareCodePoints)
         .map((concept) =>
-          findingOf(FindingCode.PresetReadsForeignMarker, entry.rule, [
+          createEntryFinding(FindingCode.PresetReadsForeignMarker, entry.rule, [
             concept,
             entry.file,
           ]),
@@ -106,7 +116,7 @@ const listLeafWriteClashes = (writes: readonly EntryLeafWrite[]): readonly Findi
       seen.add(key);
 
       return [
-        findingOf(FindingCode.LeafClash, first.entry.rule, [
+        createEntryFinding(FindingCode.LeafClash, first.entry.rule, [
           second.entry.rule,
           a.name,
           first.entry.file,
@@ -125,9 +135,9 @@ const listLeafClashFindings = (
   for (const entry of entries) {
     const conditions = new Set(ChapterId.readAll(PresetBook.getConditionChapters(book, entry)));
 
-    // Why: two shapes at one place clash as two values do, as the unit's merge decides them (MODEL, Presets, Merge).
+    // Why: two shapes at one place clash as two values do, as the unit's merge decides them.
     for (const [file, setting] of entry.files) {
-      for (const place of listShapes(unwrapFormat(setting), [
+      for (const place of listSettingShapes(unwrapFormat(setting), [
         file,
       ])) {
         const key = `${writeLeafKey(place.path)}\u0001`;
@@ -144,7 +154,7 @@ const listLeafClashFindings = (
       }
     }
 
-    for (const leaf of listLeaves(entry.files)) {
+    for (const leaf of listSettingLeaves(entry.files)) {
       // Why: a regex is a tagged value, which neither reads as a list nor as a map.
       const isCollection =
         readSettingList(leaf.value) !== undefined || readSettingMap(leaf.value) !== undefined;
@@ -179,7 +189,7 @@ const writeMember = (member: YamlValue): string | undefined => {
     return String(member);
   }
 
-  return YamlValue.asText(member);
+  return YamlValue.readAsText(member);
 };
 
 const checkIsSameWords = (written: readonly YamlValue[], held: readonly string[]): boolean => {
@@ -265,7 +275,7 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
             })
               .filter((held) => values.some((literal) => checkWritesValue(literal, held)))
               .map((held) =>
-                findingOf(FindingCode.EntryLiteralIsParameter, entry.rule, [
+                createEntryFinding(FindingCode.EntryLiteralIsParameter, entry.rule, [
                   parameterId,
                   writeValue(held),
                   entry.file,
@@ -276,7 +286,7 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
     const join = PresetBook.createReaderJoin(
       book,
       placed,
-      getConditions(book.values.shelf, placed),
+      getPlacedConditions(book.values.shelf, placed),
     );
     const placeFindings = [
       // Stryker disable next-line ArrayDeclaration: a concept no book declares has no member, so it finds no literal
@@ -313,7 +323,7 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
               globs.has(GlobItem.removeNegation(literal)),
           )
           .map((literal) =>
-            findingOf(FindingCode.EntryLiteralIsPlace, entry.rule, [
+            createEntryFinding(FindingCode.EntryLiteralIsPlace, entry.rule, [
               concept,
               literal,
               entry.file,
@@ -327,4 +337,5 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
     ];
   });
 
+export type { EntryLeafWrite };
 export { listLeafClashFindings, listLeafWriteClashes, listLiteralFindings, listReadFindings };

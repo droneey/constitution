@@ -1,0 +1,14 @@
+id: test-runs-unconditionally@typescript
+language: Tsx
+severity: error
+message: "Write the case so it runs every time: no todo, conditional or expected-failure case"
+files:
+  - "**/*.e2e.test.*"
+  - "**/*.integration.test.*"
+  - "**/*.test.*"
+rule:
+  kind: member_expression
+  regex: ^(?:test|it|describe)(?:\s*\.\s*(?:concurrent|serial|each))*\s*\.\s*(?:todo|if|skipIf|todoIf|failing)(?:\s*\.\s*each)?$
+  inside:
+    kind: call_expression
+    field: function

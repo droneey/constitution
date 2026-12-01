@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlMap } from '../../../document/value-objects';
 import { writeVariable, YamlKind } from '../../../document/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { membersVariable, presetsVariable } from '../../value-objects';
+import { excludeVariable, membersVariable, presetsVariable } from '../../value-objects';
 import {
-  copyOf,
-  jsonOf,
-  markerOf,
-  parameterOf,
-  regexOf,
-  taggedOf,
+  buildCopy,
+  buildJson,
+  buildMarker,
+  buildParameter,
+  buildRegex,
+  buildTagged,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
-import { checkFiles } from '../preset-vocabulary-check.service';
+import { checkEntryFiles } from '../preset-vocabulary-check.service';
 
 const PRESET_FILE = 'core/_code/presets/tool.yaml';
 
 const entryAt = {
-  holdsWhole: false,
   isBase: false,
   presetFile: PRESET_FILE,
   reader: 'core',
@@ -27,7 +26,7 @@ const entryAt = {
   subject: 'r-a',
 };
 
-describe('checkFiles', () => {
+describe('checkEntryFiles', () => {
   it.each<{
     readonly condition: string;
     readonly found: readonly (readonly string[])[];
@@ -36,8 +35,8 @@ describe('checkFiles', () => {
     {
       condition: 'it writes a map under a known extension',
       found: [],
-      raw: mapOf({
-        'a.json': mapOf({
+      raw: buildMap({
+        'a.json': buildMap({
           k: 'v',
         }),
       }),
@@ -52,8 +51,8 @@ describe('checkFiles', () => {
           YamlKind.Map,
         ],
       ],
-      raw: mapOf({
-        makefile: mapOf({
+      raw: buildMap({
+        makefile: buildMap({
           k: 'v',
         }),
       }),
@@ -68,7 +67,7 @@ describe('checkFiles', () => {
           YamlKind.Text,
         ],
       ],
-      raw: mapOf({
+      raw: buildMap({
         readme: 'text',
       }),
     },
@@ -82,9 +81,9 @@ describe('checkFiles', () => {
           YamlKind.List,
         ],
       ],
-      raw: mapOf({
-        list: regexOf([
-          markerOf('a'),
+      raw: buildMap({
+        list: buildRegex([
+          buildMarker('a'),
         ]),
       }),
     },
@@ -98,7 +97,7 @@ describe('checkFiles', () => {
           `${writeVariable('unit.top')}/x`,
         ],
       ],
-      raw: mapOf({
+      raw: buildMap({
         lines: [
           'a',
           `${writeVariable('unit.top')}/x`,
@@ -108,9 +107,9 @@ describe('checkFiles', () => {
     {
       condition: 'it writes a format tag on a whole file',
       found: [],
-      raw: mapOf({
-        conf: jsonOf(
-          mapOf({
+      raw: buildMap({
+        conf: buildJson(
+          buildMap({
             k: 1,
           }),
         ),
@@ -126,9 +125,9 @@ describe('checkFiles', () => {
           'json',
         ],
       ],
-      raw: mapOf({
-        'a.json': mapOf({
-          k: jsonOf(mapOf({})),
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildJson(buildMap({})),
         }),
       }),
     },
@@ -142,9 +141,9 @@ describe('checkFiles', () => {
           'text',
         ],
       ],
-      raw: mapOf({
-        'a.json': mapOf({
-          k: taggedOf('text', 'x'),
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildTagged('text', 'x'),
         }),
       }),
     },
@@ -158,9 +157,9 @@ describe('checkFiles', () => {
           'zzz',
         ],
       ],
-      raw: mapOf({
-        'a.json': mapOf({
-          k: taggedOf('zzz', 'x'),
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildTagged('zzz', 'x'),
         }),
       }),
     },
@@ -173,8 +172,8 @@ describe('checkFiles', () => {
           FindingReason.CopyPathExpected,
         ],
       ],
-      raw: mapOf({
-        conf: copyOf(3),
+      raw: buildMap({
+        conf: buildCopy(3),
       }),
     },
     {
@@ -186,8 +185,8 @@ describe('checkFiles', () => {
           FindingReason.CopyPathExpected,
         ],
       ],
-      raw: mapOf({
-        conf: copyOf('  '),
+      raw: buildMap({
+        conf: buildCopy('  '),
       }),
     },
     {
@@ -200,8 +199,8 @@ describe('checkFiles', () => {
           `${presetsVariable}/x`,
         ],
       ],
-      raw: mapOf({
-        conf: copyOf(`${presetsVariable}/x`),
+      raw: buildMap({
+        conf: buildCopy(`${presetsVariable}/x`),
       }),
     },
     {
@@ -214,8 +213,8 @@ describe('checkFiles', () => {
           `${presetsVariable}/x`,
         ],
       ],
-      raw: mapOf({
-        conf: copyOf(` ${presetsVariable}/x `),
+      raw: buildMap({
+        conf: buildCopy(` ${presetsVariable}/x `),
       }),
     },
     {
@@ -228,8 +227,8 @@ describe('checkFiles', () => {
           'copied/missing.txt',
         ],
       ],
-      raw: mapOf({
-        conf: copyOf(' copied/missing.txt '),
+      raw: buildMap({
+        conf: buildCopy(' copied/missing.txt '),
       }),
     },
     {
@@ -242,8 +241,8 @@ describe('checkFiles', () => {
           '../../../../x',
         ],
       ],
-      raw: mapOf({
-        conf: copyOf('../../../../x'),
+      raw: buildMap({
+        conf: buildCopy('../../../../x'),
       }),
     },
     {
@@ -256,8 +255,8 @@ describe('checkFiles', () => {
           'copied/missing.txt',
         ],
       ],
-      raw: mapOf({
-        conf: copyOf('copied/missing.txt'),
+      raw: buildMap({
+        conf: buildCopy('copied/missing.txt'),
       }),
     },
     {
@@ -269,38 +268,18 @@ describe('checkFiles', () => {
           FindingReason.CopyNotWhole,
         ],
       ],
-      raw: mapOf({
-        'a.json': mapOf({
-          k: copyOf('x'),
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildCopy('x'),
         }),
-      }),
-    },
-    {
-      condition: 'it writes a default in a root file',
-      found: [],
-      raw: mapOf({
-        notes: taggedOf('default', 'x'),
-      }),
-    },
-    {
-      condition: 'it writes a default under the presets folder',
-      found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.DefaultUnderPresets,
-        ],
-      ],
-      raw: mapOf({
-        [`${presetsVariable}/tool/notes`]: taggedOf('default', 'x'),
       }),
     },
     {
       condition: 'it writes a format tag on a whole file under the presets folder',
       found: [],
-      raw: mapOf({
-        [`${presetsVariable}/tool/conf`]: jsonOf(
-          mapOf({
+      raw: buildMap({
+        [`${presetsVariable}/tool/conf`]: buildJson(
+          buildMap({
             k: 1,
           }),
         ),
@@ -312,29 +291,51 @@ describe('checkFiles', () => {
         [
           FindingCode.BadValue,
           'r-a',
-          FindingReason.MembersInScalar,
+          FindingReason.UnitListInScalar,
+          membersVariable,
           membersVariable,
         ],
         [
           FindingCode.BadValue,
           'r-a',
-          FindingReason.MembersInScalar,
+          FindingReason.UnitListInScalar,
+          membersVariable,
           membersVariable,
         ],
       ],
-      raw: mapOf({
-        'a.json': mapOf({
+      raw: buildMap({
+        'a.json': buildMap({
           k: membersVariable,
         }),
-        notes: taggedOf('default', membersVariable),
+        'b.json': membersVariable,
       }),
     },
     {
       condition: 'it writes a regex that reads the members',
       found: [],
-      raw: mapOf({
-        'a.json': mapOf({
-          k: regexOf(membersVariable),
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildRegex(membersVariable),
+        }),
+      }),
+    },
+    {
+      condition: "it writes a regex of the unit's exclude as a list item and as a scalar",
+      found: [
+        [
+          FindingCode.BadValue,
+          'r-a',
+          FindingReason.UnitListInScalar,
+          excludeVariable,
+          excludeVariable,
+        ],
+      ],
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildRegex(excludeVariable),
+          l: [
+            buildRegex(excludeVariable),
+          ],
         }),
       }),
     },
@@ -348,8 +349,8 @@ describe('checkFiles', () => {
           'zzz',
         ],
       ],
-      raw: mapOf({
-        'a.json !zzz': mapOf({
+      raw: buildMap({
+        'a.json !zzz': buildMap({
           k: 'v',
         }),
       }),
@@ -364,18 +365,18 @@ describe('checkFiles', () => {
           'k ? c',
         ],
       ],
-      raw: mapOf({
-        'a.json': mapOf({
+      raw: buildMap({
+        'a.json': buildMap({
           'k ? c': [
             membersVariable,
-            regexOf(markerOf('a')),
+            buildRegex(buildMarker('a')),
           ],
         }),
       }),
     },
   ])('should find what a file breaks when $condition', ({ found, raw }) => {
     // Act
-    const { findings } = checkFiles(entryAt, {
+    const { findings } = checkEntryFiles(entryAt, {
       raw,
       texts: new Map(),
     });
@@ -400,7 +401,7 @@ describe('checkFiles', () => {
           FindingCode.CopyReadsRecord,
           'r-a',
           '../shared/x.txt',
-          markerOf('x'),
+          buildMarker('x'),
         ],
       ],
       path: ' ../shared/x.txt ',
@@ -427,7 +428,7 @@ describe('checkFiles', () => {
       ],
       [
         'core/_code/shared/x.txt',
-        markerOf('x'),
+        buildMarker('x'),
       ],
       [
         'x.txt',
@@ -436,9 +437,9 @@ describe('checkFiles', () => {
     ]);
 
     // Act
-    const checked = checkFiles(entryAt, {
-      raw: mapOf({
-        'x.txt': copyOf(path),
+    const checked = checkEntryFiles(entryAt, {
+      raw: buildMap({
+        'x.txt': buildCopy(path),
       }),
       texts,
     });
@@ -459,14 +460,14 @@ describe('checkFiles', () => {
     const texts = new Map([
       [
         'core/_code/presets/copied/reads.toml',
-        `${parameterOf('y')} ${markerOf('x')} ${writeVariable('env.z')} ${markerOf('x')}`,
+        `${buildParameter('y')} ${buildMarker('x')} ${writeVariable('env.z')} ${buildMarker('x')}`,
       ],
     ]);
 
     // Act
-    const checked = checkFiles(entryAt, {
-      raw: mapOf({
-        'reads.toml': copyOf(path),
+    const checked = checkEntryFiles(entryAt, {
+      raw: buildMap({
+        'reads.toml': buildCopy(path),
       }),
       texts,
     });
@@ -481,7 +482,7 @@ describe('checkFiles', () => {
           code: FindingCode.CopyReadsRecord,
           detail: [
             path,
-            markerOf('x'),
+            buildMarker('x'),
           ],
           family: LawFamily.Records,
           subject: 'r-a',
@@ -490,7 +491,7 @@ describe('checkFiles', () => {
           code: FindingCode.CopyReadsRecord,
           detail: [
             path,
-            parameterOf('y'),
+            buildParameter('y'),
           ],
           family: LawFamily.Records,
           subject: 'r-a',
@@ -499,42 +500,17 @@ describe('checkFiles', () => {
     });
   });
 
-  it('should find a default in an entry that holds its rule wholly', () => {
-    // Act
-    const { findings } = checkFiles(
-      {
-        ...entryAt,
-        holdsWhole: true,
-      },
-      {
-        raw: mapOf({
-          notes: taggedOf('default', 'x'),
-        }),
-        texts: new Map(),
-      },
-    );
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.BadValue,
-        'r-a',
-        FindingReason.DefaultWithWhole,
-      ],
-    ]);
-  });
-
   it("should find an unknown format of a base on the base's shown name", () => {
     // Act
-    const { findings } = checkFiles(
+    const { findings } = checkEntryFiles(
       {
         ...entryAt,
         isBase: true,
         subject: '*',
       },
       {
-        raw: mapOf({
-          makefile: mapOf({}),
+        raw: buildMap({
+          makefile: buildMap({}),
         }),
         texts: new Map(),
       },

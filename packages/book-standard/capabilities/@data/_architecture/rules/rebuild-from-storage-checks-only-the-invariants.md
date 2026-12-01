@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: builder, concept: rebuild-from-storage}
+about:
+  role: builder
+  concept: rebuild-from-storage
 with: []
 tightens: null
 ---

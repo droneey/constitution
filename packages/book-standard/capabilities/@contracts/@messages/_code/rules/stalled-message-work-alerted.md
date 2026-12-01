@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: value-has-measure
-about: {role: value, concept: message}
-with: [observability]
+about:
+  role: value
+  concept: message
+with:
+- observability
 tightens: null
 ---
 

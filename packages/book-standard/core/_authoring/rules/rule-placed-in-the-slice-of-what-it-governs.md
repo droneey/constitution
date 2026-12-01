@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: rule-lies-in-artefact
-about: {role: rule, concept: rule}
+about:
+  role: rule
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,16 +17,13 @@ A project turns off a slice it does not share, so a rule in the wrong slice is l
 ## Examples
 
 ```text title="Avoid"
-capabilities/@version-control/_code/rules/
-├── commit-header-follows-conventional-commits.md     a commit's message: the harness
-└── text-stored-with-one-line-ending.md
-core/_code/rules/domain-imports-only-itself-and-the-kernel.md   where code lives: its organisation
+capabilities/@version-control/_code/rules/commit-header-follows-conventional-commits.md   a commit's message: the harness
+core/_code/rules/import-points-inward.md   where code lives: its organisation
 ```
 
 ```text title="Prefer"
-capabilities/@version-control/_code/rules/text-stored-with-one-line-ending.md
 capabilities/@version-control/_workflow/rules/commit-header-follows-conventional-commits.md
-core/_architecture/rules/domain-imports-only-itself-and-the-kernel.md
+core/_architecture/rules/import-points-inward.md
 ```
 
 ```text title="Avoid"

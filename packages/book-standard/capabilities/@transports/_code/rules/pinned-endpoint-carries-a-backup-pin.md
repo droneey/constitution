@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: value, concept: endpoint}
+about:
+  role: value
+  concept: endpoint
 with: []
 tightens: null
 ---

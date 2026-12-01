@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-reads-runtime-entity
-about: {role: read, concept: stored-record}
+about:
+  role: read
+  concept: stored-record
 with: []
 tightens: null
 ---

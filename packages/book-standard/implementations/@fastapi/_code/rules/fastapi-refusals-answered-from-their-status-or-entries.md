@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: failure-carried-by-value
-about: {role: failure, concept: failure}
-with: [rest]
+about:
+  role: failure
+  concept: failure
+with:
+- rest
 tightens: framework-refusal-answered-as-the-callers-failure
 ---
 

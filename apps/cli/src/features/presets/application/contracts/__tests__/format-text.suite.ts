@@ -5,16 +5,22 @@ import type { YamlValue } from '@droneey/constitution-model';
 import type { Edit } from '../../../domain/shared/value-objects';
 import { EditKind, Edit as Edits } from '../../../domain/shared/value-objects';
 import type { FormatText, Parsed } from '../../../domain/splice/value-objects';
-import { Splice } from '../../../domain/splice/value-objects';
+import {
+  ParseStatus,
+  RenderStatus,
+  Splice,
+  SpliceStatus,
+} from '../../../domain/splice/value-objects';
 
-/** A text a case reads, and what it reads as. */
+// Why: no property cases (property-tested-where-it-pays): each format is pinned by the cases of its own edge
+// forms, and drawing texts a format reads would need a generator of every TOML, JSON and YAML form these cases
+// already name one by one.
 interface ReadCase {
   readonly condition: string;
   readonly read: Parsed;
   readonly text: string;
 }
 
-/** The suite's input: its name, the format it checks, the format's text of the suite's tree, and its own reads. */
 interface FormatTextSuiteInput {
   readonly formatText: FormatText;
   readonly name: string;
@@ -22,7 +28,6 @@ interface FormatTextSuiteInput {
   readonly text: string;
 }
 
-/** The tree every format's text of a suite holds: a number, and a list of a text and a map. */
 const suiteTree: YamlValue = new Map<string, YamlValue>([
   [
     'a',
@@ -52,7 +57,6 @@ const edit: Edit = {
   value: 2,
 };
 
-// Why: a splice either keeps every byte it does not own and reads as the edited tree, or refuses by the edit's leaf.
 const spliceAndRead = ({ formatText, text }: FormatTextSuiteInput): unknown => {
   const spliced = Splice.run(formatText, {
     edits: [
@@ -62,27 +66,26 @@ const spliceAndRead = ({ formatText, text }: FormatTextSuiteInput): unknown => {
     text,
   });
 
-  return spliced.isSpliced ? formatText.parse(spliced.text) : spliced.leaf;
+  return spliced.status === SpliceStatus.Spliced ? formatText.parse(spliced.text) : spliced.leaf;
 };
 
-const expectedOf = ({ formatText, text }: FormatTextSuiteInput): unknown =>
+const buildExpected = ({ formatText, text }: FormatTextSuiteInput): unknown =>
   formatText.spliceEdit({
     edit,
     text,
-  }).isSpliced
+  }).status === SpliceStatus.Spliced
     ? {
-        isParsed: true,
+        status: ParseStatus.Parsed,
         tree: Edits.apply(suiteTree, edit),
       }
-    : Edits.leafOf(edit);
+    : Edits.readLeaf(edit);
 
 const roundTrip = (formatText: FormatText): unknown => {
   const rendered = formatText.render(suiteTree);
 
-  return rendered.isRendered ? formatText.parse(rendered.text) : undefined;
+  return rendered.status === RenderStatus.Rendered ? formatText.parse(rendered.text) : undefined;
 };
 
-/** Runs the contract every format behind a port keeps: YAML's, JSON's and TOML's. */
 const runFormatTextSuite = (input: FormatTextSuiteInput): void => {
   describe(input.name, () => {
     it('should read back the tree it writes when a tree is written', () => {
@@ -91,7 +94,7 @@ const runFormatTextSuite = (input: FormatTextSuiteInput): void => {
 
       // Assert
       expect(read).toStrictEqual({
-        isParsed: true,
+        status: ParseStatus.Parsed,
         tree: suiteTree,
       });
     });
@@ -102,7 +105,7 @@ const runFormatTextSuite = (input: FormatTextSuiteInput): void => {
 
       // Assert
       expect(read).toStrictEqual({
-        isParsed: true,
+        status: ParseStatus.Parsed,
         tree: suiteTree,
       });
     });
@@ -120,7 +123,7 @@ const runFormatTextSuite = (input: FormatTextSuiteInput): void => {
       const read = spliceAndRead(input);
 
       // Assert
-      expect(read).toStrictEqual(expectedOf(input));
+      expect(read).toStrictEqual(buildExpected(input));
     });
   });
 };

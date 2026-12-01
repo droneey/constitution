@@ -1,19 +1,19 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { DeclarationFields } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import {
-  chapterOf,
-  declarationOf,
-  markersOf,
-  parameterOf,
-  ruleOf,
-  setOf,
-  vocabularyOf,
+  buildChapter,
+  buildDeclaration,
+  buildMarkers,
+  buildParameter,
+  buildRule,
+  buildSet,
+  buildVocabulary,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { DeclarationRecord } from '../../../declaration/value-objects';
 import { writeVariable } from '../../../document/value-objects';
@@ -23,8 +23,8 @@ import { UnitMarking } from '../unit-marking.service';
 
 const width = writeVariable('parameter.width');
 
-const globOf = (id: string, concept: string, glob: string): ReturnType<typeof mapOf> =>
-  mapOf({
+const buildGlob = (id: string, concept: string, glob: string): ReturnType<typeof buildMap> =>
+  buildMap({
     concept,
     glob: [
       glob,
@@ -32,44 +32,41 @@ const globOf = (id: string, concept: string, glob: string): ReturnType<typeof ma
     id,
   });
 
-// Why: one book holds every form a unit marks by: python's globs at its chapter level, its content markers in a
-// slice, a marker that names no concept, a tool that requires python with an event and a content marker read on
-// every file, and a language beside.
 const markFiles: BookFilesOf = {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'mark',
       requires: [],
     }),
   },
-  'core/chapter.yaml': chapterOf({}),
-  'core/markers.yaml': markersOf(),
-  'core/vocabulary.yaml': vocabularyOf({
+  'core/chapter.yaml': buildChapter({}),
+  'core/markers.yaml': buildMarkers(),
+  'core/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'artefact',
       }),
-      conceptOf({
+      buildConcept({
         id: 'code',
         kindOf: 'artefact',
       }),
-      conceptOf({
+      buildConcept({
         id: 'manifest',
         kindOf: 'artefact',
       }),
-      conceptOf({
+      buildConcept({
         id: 'dependency',
         kindOf: 'artefact',
         partOf: [
           'manifest',
         ],
       }),
-      conceptOf({
+      buildConcept({
         id: 'stop',
       }),
     ],
     parameters: [
-      parameterOf({
+      buildParameter({
         fallback: 8,
         id: 'width',
         tighten: 'lower',
@@ -77,56 +74,56 @@ const markFiles: BookFilesOf = {
       }),
     ],
   }),
-  'core/_code/markers.yaml': markersOf(),
-  'core/_code/vocabulary.yaml': vocabularyOf({}),
-  'core/_code/rules/artefact-owned.md': ruleOf({
+  'core/_code/markers.yaml': buildMarkers(),
+  'core/_code/vocabulary.yaml': buildVocabulary({}),
+  'core/_code/rules/artefact-owned.md': buildRule({
     concept: 'artefact',
     level: 'should',
     statement: 'Every **artefact** has an owner.',
   }),
-  'core/_code/rules/code-kept.md': ruleOf({
+  'core/_code/rules/code-kept.md': buildRule({
     concept: 'code',
     level: 'must',
     statement: `Every **code** is kept under \`${width}/\` by ${width}. Exempt: **manifest**.`,
   }),
-  'core/_code/rules/dependency-pinned.md': ruleOf({
+  'core/_code/rules/dependency-pinned.md': buildRule({
     concept: 'dependency',
     level: 'should',
     statement: 'Every **dependency** is pinned.',
   }),
-  'core/_code/rules/stop-checked.md': ruleOf({
+  'core/_code/rules/stop-checked.md': buildRule({
     concept: 'stop',
     level: 'must',
     statement: 'Every **stop** is checked.',
   }),
-  'languages/@python/chapter.yaml': chapterOf({
-    width: setOf(4, [
+  'languages/@python/chapter.yaml': buildChapter({
+    width: buildSet(4, [
       'code',
     ]),
   }),
-  'languages/@python/markers.yaml': markersOf([
-    globOf('code.py', 'code', '**/*.py'),
-    globOf('manifest.py', 'manifest', '**/pyproject.toml'),
-    mapOf({
+  'languages/@python/markers.yaml': buildMarkers([
+    buildGlob('code.py', 'code', '**/*.py'),
+    buildGlob('manifest.py', 'manifest', '**/pyproject.toml'),
+    buildMap({
       glob: [
         '**/*.txt',
       ],
       id: 'orphan.txt',
     }),
   ]),
-  'languages/@python/vocabulary.yaml': vocabularyOf({}),
-  'languages/@python/_code/markers.yaml': markersOf([
-    mapOf({
+  'languages/@python/vocabulary.yaml': buildVocabulary({}),
+  'languages/@python/_code/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'dependency',
       host: 'manifest',
       id: 'dependency.py',
       regex: '^dep',
     }),
-    mapOf({
+    buildMap({
       concept: 'code',
       host: 'code',
       id: 'code.header',
-      'tree-sitter': mapOf({
+      'tree-sitter': buildMap({
         grammars: [
           'python',
         ],
@@ -134,59 +131,59 @@ const markFiles: BookFilesOf = {
       }),
     }),
   ]),
-  'languages/@python/_code/vocabulary.yaml': vocabularyOf({}),
-  'languages/@js/chapter.yaml': chapterOf({}),
-  'languages/@js/markers.yaml': markersOf([
-    globOf('code.js', 'code', '**/*.js'),
+  'languages/@python/_code/vocabulary.yaml': buildVocabulary({}),
+  'languages/@js/chapter.yaml': buildChapter({}),
+  'languages/@js/markers.yaml': buildMarkers([
+    buildGlob('code.js', 'code', '**/*.js'),
   ]),
-  'languages/@js/vocabulary.yaml': vocabularyOf({}),
-  'implementations/@tool/chapter.yaml': chapterOf({}, [
+  'languages/@js/vocabulary.yaml': buildVocabulary({}),
+  'implementations/@tool/chapter.yaml': buildChapter({}, [
     'python',
   ]),
-  'implementations/@tool/markers.yaml': markersOf([
-    mapOf({
+  'implementations/@tool/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'stop',
       event: 'Stop',
       id: 'stop.tool',
     }),
   ]),
-  'implementations/@tool/vocabulary.yaml': vocabularyOf({}),
-  'implementations/@tool/_code/markers.yaml': markersOf([
-    mapOf({
+  'implementations/@tool/vocabulary.yaml': buildVocabulary({}),
+  'implementations/@tool/_code/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'dependency',
       host: undefined,
       id: 'dependency.tool',
       regex: 'tool',
     }),
   ]),
-  'implementations/@tool/_code/vocabulary.yaml': vocabularyOf({}),
+  'implementations/@tool/_code/vocabulary.yaml': buildVocabulary({}),
 };
 
-const markBook: ReadBook = readBookOf('mark', markFiles);
+const markBook: ReadBook = buildReadBook('mark', markFiles);
 
-const unitOf = (books: readonly string[], fields: DeclarationFields): DeclarationRecord =>
-  declarationOf({
+const buildUnit = (books: readonly string[], fields: DeclarationFields): DeclarationRecord =>
+  buildDeclaration({
     books: books.map((book) => requireDefined(Requirement.read(book), 'a fixture book is written')),
     ...fields,
   });
 
-const pythonUnit = unitOf(
+const pythonUnit = buildUnit(
   [
-    'mark/_code',
+    'mark:code',
   ],
   {
     chapters: [
       'python',
     ],
-    data: [
+    exclude: [
       'vendor/**',
     ],
   },
 );
 
-const toolUnit = unitOf(
+const toolUnit = buildUnit(
   [
-    'mark/_code',
+    'mark:code',
   ],
   {
     chapters: [
@@ -196,10 +193,9 @@ const toolUnit = unitOf(
   },
 );
 
-// Why: python and js mark by globs, and zed, a chapter no book writes, by none.
-const globsUnit = unitOf(
+const globsUnit = buildUnit(
   [
-    'mark/_code',
+    'mark:code',
   ],
   {
     chapters: [
@@ -215,4 +211,10 @@ const readMarking = (record: DeclarationRecord): UnitMarking =>
     markBook,
   ]);
 
-export { globsUnit, markBook, markFiles, pythonUnit, readMarking, toolUnit };
+const findApplying = (unit: UnitMarking, id: string): UnitMarking['applying'][number] =>
+  requireDefined(
+    unit.applying.find((marker) => marker.id === id),
+    'a fixture marker is in the book',
+  );
+
+export { findApplying, globsUnit, markBook, markFiles, pythonUnit, readMarking, toolUnit };

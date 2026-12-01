@@ -1,0 +1,14 @@
+id: adapter-is-a-factory-or-module-object@typescript
+language: Tsx
+severity: error
+message: "Write the adapter as a factory function or a module object, never a class: a method handed to a hook or a handler loses its this"
+files:
+  - "**/*.adapter.*"
+rule:
+  any:
+    - kind: class_declaration
+    - kind: class
+  not:
+    has:
+      kind: class_heritage
+      regex: Error\b

@@ -14,7 +14,9 @@ FROM base AS packages-source
 COPY --chown=1000:1000 package.json bun.lock ./
 COPY --chown=1000:1000 apps/docs/package.json apps/docs/
 COPY --chown=1000:1000 packages/brand/package.json packages/brand/
-COPY --chown=1000:1000 packages/constitution/package.json packages/constitution/
+COPY --chown=1000:1000 packages/book-standard/package.json packages/book-standard/
+COPY --chown=1000:1000 packages/book-stryker-bun/package.json packages/book-stryker-bun/
+COPY --chown=1000:1000 packages/model/package.json packages/model/
 COPY --chown=1000:1000 packages/@design/browser/package.json packages/@design/browser/
 COPY --chown=1000:1000 packages/@design/cli/package.json packages/@design/cli/
 COPY --chown=1000:1000 packages/@design/tokens/package.json packages/@design/tokens/
@@ -32,11 +34,8 @@ FROM install-dependencies AS builder
 COPY --chown=1000:1000 ./ ./
 
 # Why: Bun links no bin whose file is missing, and the first install ran before the sources came:
-# this one links the design-tokens bin that each platform package's `generate` runs. The release's
-# presets are linked as mise links them on a developer's machine.
+# this one links the design-tokens bin that each platform package's `generate` runs.
 RUN bun install --frozen-lockfile --ignore-scripts && \
-  mkdir -p .droneey && \
-  ln -sfn ../packages/constitution .droneey/constitution && \
   bun run --cwd apps/docs build
 
 FROM install-dependencies AS development
@@ -58,7 +57,7 @@ USER 1000
 
 ARG KEPT_RELEASES=10
 
-COPY --chown=1000:1000 apps/docs/scripts/fetch-releases.sh packages/constitution/package.json ./
+COPY --chown=1000:1000 apps/docs/scripts/fetch-releases.sh packages/book-standard/package.json ./
 COPY --chown=1000:1000 --from=builder /usr/src/app/apps/docs/.output/public ./current
 
 RUN --mount=type=secret,id=github_token,uid=1000 \

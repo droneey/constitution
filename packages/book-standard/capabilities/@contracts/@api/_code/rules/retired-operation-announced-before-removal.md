@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: participant-tells-participant
-about: {role: knowledge, concept: retired-part}
+about:
+  role: knowledge
+  concept: retired-part
 with: []
 tightens: null
 ---
 
-Every **retired part** of a published **API contract** is announced, with its removal date, before it is removed.
+Every **retired part** of a published **API contract** is announced, with its removal date, before it is removed. It is removed no earlier than that date. The check of a published **API contract** against its last release passes a removal only of what was retired and is past its announced date, however few callers still seem to call it.
 
 ## Why
 

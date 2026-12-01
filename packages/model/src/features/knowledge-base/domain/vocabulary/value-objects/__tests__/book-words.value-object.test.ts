@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  conceptOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import type { Placed } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookWords } from '../book-words.value-object';
 import { WordIndex } from '../word-index.value-object';
-import { bookWordsOf, conceptRecordOf } from './vocabulary.fixtures';
+import { buildBookWords, buildConceptRecord } from './vocabulary.fixtures';
 
 const chapterFile = {
-  yaml: mapOf({
+  yaml: buildMap({
     requires: [],
-    sets: mapOf({}),
+    sets: buildMap({}),
   }),
 };
 
@@ -25,9 +25,9 @@ const vocabularyFile = {
   yaml: emptyVocabulary,
 };
 
-const read = readBookOf('std', {
+const read = buildReadBook('std', {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [],
     }),
@@ -37,13 +37,13 @@ const read = readBookOf('std', {
     yaml: [],
   },
   'core/vocabulary.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       concepts: [
-        conceptOf({
+        buildConcept({
           id: 'code',
           definition: '**Code** is written for a machine.',
         }),
-        conceptOf({
+        buildConcept({
           id: 'function',
           kindOf: 'code',
           with: [
@@ -64,22 +64,22 @@ const read = readBookOf('std', {
   'languages/@python/vocabulary.yaml': vocabularyFile,
 });
 
-const words = bookWordsOf([
-  conceptRecordOf({
+const words = buildBookWords([
+  buildConceptRecord({
     id: 'artefact',
     preferred: 'artefact',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'code',
     kindOf: 'artefact',
     preferred: 'code',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'function',
     kindOf: 'code',
     preferred: 'function',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'test',
     preferred: 'test',
   }),
@@ -96,8 +96,8 @@ describe('BookWords.create', () => {
         [
           'code',
           {
-            book: bookIdOf('std'),
-            home: ChapterId.of('core'),
+            book: buildBookId('std'),
+            home: ChapterId.create('core'),
             ruleConditions: new Set(),
             slice: undefined,
             with: new Set(),
@@ -106,12 +106,12 @@ describe('BookWords.create', () => {
         [
           'function',
           {
-            book: bookIdOf('std'),
-            home: ChapterId.of('core'),
+            book: buildBookId('std'),
+            home: ChapterId.create('core'),
             ruleConditions: new Set(),
             slice: undefined,
             with: new Set([
-              ChapterId.of('python'),
+              ChapterId.create('python'),
             ]),
           },
         ],
@@ -135,7 +135,7 @@ describe('BookWords.create', () => {
       created.graph,
       WordIndex.resolveWord(created.index, 'functions', () => true),
     ]).toStrictEqual([
-      bookIdOf('std'),
+      buildBookId('std'),
       [
         'code',
         'function',
@@ -168,7 +168,7 @@ describe('BookWords.createSeesConcept', () => {
     // Arrange
     const sees = BookWords.createSeesConcept(
       words,
-      (placed) => placed.home === ChapterId.of('core'),
+      (placed) => placed.home === ChapterId.create('core'),
     );
 
     // Act

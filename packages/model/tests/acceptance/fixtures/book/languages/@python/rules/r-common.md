@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: code-does-thing
-about: {role: code, concept: function}
-with: [toml]
+about:
+  role: code
+  concept: function
+with:
+- toml
 tightens: null
 ---
 

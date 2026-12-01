@@ -2,30 +2,36 @@
   concept: component
   host: program-file
   regex: \b(ReactElement|ReactNode|JSX\.Element)\b|\breturn\s*\(?\s*<[A-Za-z>]|=>\s*\(?\s*<[A-Za-z>]
-  pos: ['function Button({ label }) { return <button>{label}</button>; }', 'const Card = ({ title }: Props): JSX.Element =>
-      <section>{title}</section>;']
-  neg: ['export function total(items) { return items.length; }', 'const isSmall = (a, b) => a < b;']
+  pos:
+  - 'function Button({ label }) { return <button>{label}</button>; }'
+  - 'const Card = ({ title }: Props): JSX.Element => <section>{title}</section>;'
+  neg:
+  - 'export function total(items) { return items.length; }'
+  - 'const isSmall = (a, b) => a < b;'
 - id: prop.holds
   concept: prop
   host: program-file
   regex: \b[A-Z]\w*Props\b
-  pos: ['type ButtonProps = { label: string };']
-  neg: ['type ButtonState = { open: boolean };', const total = 3;]
+  pos:
+  - 'type ButtonProps = { label: string };'
+  neg:
+  - 'type ButtonState = { open: boolean };'
+  - const total = 3;
 - id: react-hook.holds
   concept: react-hook
   host: program-file
   regex: \buse[A-Z]\w*\s*[(<]|\buse\s*\(
-  pos: ['const [n, setN] = useState(0);', const theme = use(ThemeContext);]
-  neg: [const total = sum(lines);, 'const user = users[0];']
-- id: react-context.holds
-  concept: react-context
-  host: program-file
-  regex: \bcreateContext\s*[<(]|\buse(Context)?\s*\(\s*\w+Context\b|<\w+Context[\s.>]
-  pos: [const ThemeContext = createContext<Theme>("light");, const theme = use(ThemeContext);]
-  neg: ['const [n, setN] = useState(0);', const total = 3;]
+  pos:
+  - 'const [n, setN] = useState(0);'
+  - const theme = use(ThemeContext);
+  neg:
+  - const total = sum(lines);
+  - 'const user = users[0];'
 - id: dependency.react.react
   concept: dependency
   host: manifest
   regex: '"react"\s*:'
-  pos: ['{"dependencies": {"react": "1.0.0"}}']
-  neg: ['{"dependencies": {"react-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"react": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"react-extra": "1.0.0"}}'

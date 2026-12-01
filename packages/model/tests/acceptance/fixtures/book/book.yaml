@@ -1,5 +1,9 @@
 # The fixture book: each record passes or fails a named law, as ../expected.yaml records.
 id: fixture
-# base's _foundation is read with this book; D names-nothing three times: no book `ghost`,
-# no slice `_nope` of base, and the book itself
-requires: [base/_foundation, ghost, base/_nope, fixture]
+# base's foundation is read with this book; D names-nothing three times: no book `ghost`,
+# no slice `nope` of base, and the book itself
+requires:
+- base:foundation
+- ghost
+- base:nope
+- fixture

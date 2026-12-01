@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: chapter}
+about:
+  role: referrer
+  concept: chapter
 with: []
 tightens: null
 ---
@@ -16,10 +18,13 @@ A general chapter that requires a specific one turns that chapter on in every pr
 
 ```yaml title="Avoid"
 # capabilities/@presentation/chapter.yaml
-requires: [react]
+requires:
+- react
 ```
 
 ```yaml title="Prefer"
 # implementations/@react/chapter.yaml
-requires: [presentation, typescript]
+requires:
+- presentation
+- typescript
 ```

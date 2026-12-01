@@ -1,20 +1,21 @@
 import { describe, expect, it } from 'bun:test';
 
-import { conceptOf, mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildConcept, buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlMap } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { createJoin } from '../../../place/value-objects';
-import { markerOf, regexOf } from '../../value-objects/__tests__/preset-settings.fixtures';
-import { listPlaceFindings } from '../place-laws.service';
-import { entryOf, globMarkerOf, presetBookOf } from './preset-laws.fixtures';
+import { join as placeJoin } from '../../../place/value-objects/__tests__/join.fixtures';
+import { buildMarker, buildRegex } from '../../value-objects/__tests__/preset-settings.fixtures';
+import { listPlaceFindings, listSplitFindings } from '../place-laws.service';
+import { buildEntry, buildGlobMarker, buildPresetBook } from './preset-laws.fixtures';
 
 const FILE_A = 'core/_code/presets/tool.yaml#r-a';
 
-const book = presetBookOf({
+const book = buildPresetBook({
   'core/_code/markers.yaml': {
     yaml: [
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'pkg',
         globs: [
           'packages/*/',
@@ -23,7 +24,7 @@ const book = presetBookOf({
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'module',
         globs: [
           '**/*.ts',
@@ -35,7 +36,7 @@ const book = presetBookOf({
           'x.ts',
         ],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'deep-module',
         globs: [
           '**/*.py',
@@ -49,7 +50,7 @@ const book = presetBookOf({
           'packages/a/sub/y.py',
         ],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'mixed',
         globs: [
           'x/',
@@ -59,7 +60,7 @@ const book = presetBookOf({
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'unranked',
         globs: [
           'a/*/',
@@ -69,7 +70,7 @@ const book = presetBookOf({
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'negged',
         globs: [
           'src/**',
@@ -79,7 +80,7 @@ const book = presetBookOf({
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'twice',
         globs: [
           'a/**',
@@ -89,7 +90,7 @@ const book = presetBookOf({
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'twice',
         globs: [
           'c/**',
@@ -99,17 +100,17 @@ const book = presetBookOf({
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'inexact',
         globs: [
           'src/**',
-          markerOf('negged'),
+          buildMarker('negged'),
         ],
         id: 'inexact.path',
         negatives: [],
         positives: [],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'pack',
         globs: [
           'packs/*/',
@@ -120,7 +121,7 @@ const book = presetBookOf({
           'packs/b/c/z.txt',
         ],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'unit',
         globs: [
           '**/*.u',
@@ -133,7 +134,7 @@ const book = presetBookOf({
           'packs/a/x.u',
         ],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'lone',
         globs: [
           '**/*.l',
@@ -144,7 +145,7 @@ const book = presetBookOf({
           'packs/a/x.l',
         ],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'outer',
         globs: [
           '**/*.o',
@@ -155,7 +156,7 @@ const book = presetBookOf({
           'packs/a/sub/y.o',
         ],
       }),
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'stray',
         globs: [
           'nothing/',
@@ -169,61 +170,61 @@ const book = presetBookOf({
     ],
   },
   'core/_code/vocabulary.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       concepts: [
-        conceptOf({
+        buildConcept({
           id: 'pkg',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'module',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'deep-module',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'empty-c',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'mixed',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'unranked',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'negged',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'twice',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'inexact',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'pack',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'unit',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'lone',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'outer',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'stray',
           kindOf: 'artefact',
         }),
@@ -234,12 +235,19 @@ const book = presetBookOf({
   },
 });
 
-const findingOf = (code: FindingCode, detail: readonly string[]): Finding => ({
+const createFinding = (code: FindingCode, detail: readonly string[]): Finding => ({
   code,
   detail,
   family: LawFamily.PresetEntries,
   subject: 'r-a',
 });
+
+const buildSplit = (name: string, reason: FindingReason): Finding =>
+  createFinding(FindingCode.JoinUnwritable, [
+    name,
+    reason,
+    FILE_A,
+  ]);
 
 describe('listPlaceFindings', () => {
   it.each<{
@@ -249,26 +257,26 @@ describe('listPlaceFindings', () => {
   }>([
     {
       condition: 'it writes places that join nothing and a part never tested inside its instance',
-      files: mapOf({
-        'a.json': mapOf({
-          e: regexOf(markerOf('empty-c')),
-          p: regexOf(`${markerOf('pkg')}/${markerOf('module')}`),
-          q: regexOf(`${markerOf('pkg')}/${markerOf('deep-module')}`),
-          c: regexOf(`${markerOf('module')}/${markerOf('pkg')}`),
+      files: buildMap({
+        'a.json': buildMap({
+          e: buildRegex(buildMarker('empty-c')),
+          p: buildRegex(`${buildMarker('pkg')}/${buildMarker('module')}`),
+          q: buildRegex(`${buildMarker('pkg')}/${buildMarker('deep-module')}`),
+          c: buildRegex(`${buildMarker('module')}/${buildMarker('pkg')}`),
           n: 'plain',
         }),
       }),
       found: [
-        findingOf(FindingCode.JoinEmpty, [
+        createFinding(FindingCode.JoinEmpty, [
           'empty-c',
           FILE_A,
         ]),
-        findingOf(FindingCode.PartInInstanceUntested, [
+        createFinding(FindingCode.PartInInstanceUntested, [
           'pkg',
           'module',
           FILE_A,
         ]),
-        findingOf(FindingCode.JoinEmpty, [
+        createFinding(FindingCode.JoinEmpty, [
           'module/pkg',
           FILE_A,
         ]),
@@ -276,45 +284,39 @@ describe('listPlaceFindings', () => {
     },
     {
       condition: 'it writes instances read of concepts that have none, are mixed or are unranked',
-      files: mapOf({
-        'a.json': mapOf({
-          f: regexOf(
-            mapOf({
-              instance: '$2',
-              of: markerOf('empty-c'),
-            }),
-          ),
-          g: regexOf(markerOf('pkg')),
-          h: regexOf(markerOf('mixed')),
-          i: regexOf(markerOf('unranked')),
-          l: regexOf(`${markerOf('pkg')}/${markerOf('deep-module')}`),
+      files: buildMap({
+        'a.json': buildMap({
+          f: buildRegex(buildMarker('empty-c')),
+          g: buildRegex(buildMarker('pkg')),
+          h: buildRegex(buildMarker('mixed')),
+          i: buildRegex(buildMarker('unranked')),
+          l: buildRegex(`${buildMarker('pkg')}/${buildMarker('deep-module')}`),
+          v: [
+            '^$1',
+          ],
         }),
       }),
       found: [
-        findingOf(FindingCode.JoinEmpty, [
+        createFinding(FindingCode.JoinEmpty, [
           'empty-c',
           FILE_A,
         ]),
-        findingOf(FindingCode.BackreferenceWithoutInstance, [
+        createFinding(FindingCode.BackreferenceWithoutInstance, [
           'mixed',
           FILE_A,
         ]),
-        findingOf(FindingCode.JoinUnwritable, [
+        createFinding(FindingCode.JoinUnwritable, [
           'unranked',
           FindingReason.Instance,
-          FILE_A,
-        ]),
-        findingOf(FindingCode.BackreferenceWithoutInstance, [
-          'empty-c',
           FILE_A,
         ]),
       ],
     },
     {
       condition: 'it writes a backreference where no place captures an instance',
-      files: mapOf({
-        'a.json': mapOf({
-          k: regexOf(markerOf('module')),
+      files: buildMap({
+        'a.json': buildMap({
+          k: buildRegex(buildMarker('module')),
           n: 3,
           t: 'plain',
           v: [
@@ -323,7 +325,7 @@ describe('listPlaceFindings', () => {
         }),
       }),
       found: [
-        findingOf(FindingCode.BackreferenceWithoutInstance, [
+        createFinding(FindingCode.BackreferenceWithoutInstance, [
           FindingReason.NoInstance,
           FILE_A,
         ]),
@@ -331,37 +333,37 @@ describe('listPlaceFindings', () => {
     },
     {
       condition: 'it writes splices that join nothing or that no flat list writes',
-      files: mapOf({
-        [`${markerOf('negged')}/x`]: [
-          `!${markerOf('negged')}`,
-          markerOf('negged'),
-          markerOf('twice'),
-          markerOf('inexact'),
-          markerOf('empty-c'),
+      files: buildMap({
+        [`${buildMarker('negged')}/x`]: [
+          `!${buildMarker('negged')}`,
+          buildMarker('negged'),
+          buildMarker('twice'),
+          buildMarker('inexact'),
+          buildMarker('empty-c'),
         ],
       }),
       found: [
-        findingOf(FindingCode.JoinUnwritable, [
+        createFinding(FindingCode.JoinUnwritable, [
           'negged',
           'key',
           FILE_A,
         ]),
-        findingOf(FindingCode.JoinUnwritable, [
+        createFinding(FindingCode.JoinUnwritable, [
           'negged',
           'negated',
           FILE_A,
         ]),
-        findingOf(FindingCode.JoinUnwritable, [
+        createFinding(FindingCode.JoinUnwritable, [
           'twice',
           'plain',
           FILE_A,
         ]),
-        findingOf(FindingCode.JoinUnwritable, [
+        createFinding(FindingCode.JoinUnwritable, [
           'inexact',
           'plain',
           FILE_A,
         ]),
-        findingOf(FindingCode.JoinEmpty, [
+        createFinding(FindingCode.JoinEmpty, [
           'empty-c',
           FILE_A,
         ]),
@@ -370,9 +372,9 @@ describe('listPlaceFindings', () => {
     {
       condition:
         'it writes a part tested inside and outside its instance, a fixture it must not mark among them',
-      files: mapOf({
-        'a.json': mapOf({
-          u: regexOf(`${markerOf('pack')}/${markerOf('unit')}`),
+      files: buildMap({
+        'a.json': buildMap({
+          u: buildRegex(`${buildMarker('pack')}/${buildMarker('unit')}`),
         }),
       }),
       found: [],
@@ -380,19 +382,19 @@ describe('listPlaceFindings', () => {
     {
       condition:
         "it writes parts tested only inside or only outside their instance, whatever another marker's fixtures hold",
-      files: mapOf({
-        'a.json': mapOf({
-          l: regexOf(`${markerOf('pack')}/${markerOf('lone')}`),
-          o: regexOf(`${markerOf('pack')}/${markerOf('outer')}`),
+      files: buildMap({
+        'a.json': buildMap({
+          l: buildRegex(`${buildMarker('pack')}/${buildMarker('lone')}`),
+          o: buildRegex(`${buildMarker('pack')}/${buildMarker('outer')}`),
         }),
       }),
       found: [
-        findingOf(FindingCode.PartInInstanceUntested, [
+        createFinding(FindingCode.PartInInstanceUntested, [
           'pack',
           'lone',
           FILE_A,
         ]),
-        findingOf(FindingCode.PartInInstanceUntested, [
+        createFinding(FindingCode.PartInInstanceUntested, [
           'pack',
           'outer',
           FILE_A,
@@ -400,24 +402,9 @@ describe('listPlaceFindings', () => {
       ],
     },
     {
-      condition: 'it captures an instance and reads the same instance of a concept that has one',
-      files: mapOf({
-        'a.json': mapOf({
-          f: regexOf(
-            mapOf({
-              instance: '$2',
-              of: markerOf('pkg'),
-            }),
-          ),
-          g: regexOf(markerOf('pkg')),
-        }),
-      }),
-      found: [],
-    },
-    {
       condition: 'it writes a backreference and no place',
-      files: mapOf({
-        'a.json': mapOf({
+      files: buildMap({
+        'a.json': buildMap({
           v: [
             '$1/x',
           ],
@@ -427,26 +414,162 @@ describe('listPlaceFindings', () => {
     },
     {
       condition: "it captures an instance by a part's whole, which is mixed",
-      files: mapOf({
-        'a.json': mapOf({
-          m: regexOf(`${markerOf('mixed')}/${markerOf('module')}`),
+      files: buildMap({
+        'a.json': buildMap({
+          m: buildRegex(`${buildMarker('mixed')}/${buildMarker('module')}`),
           v: [
             '$1/x',
           ],
         }),
       }),
       found: [
-        findingOf(FindingCode.PartInInstanceUntested, [
+        createFinding(FindingCode.PartInInstanceUntested, [
           'mixed',
           'module',
           FILE_A,
         ]),
       ],
     },
+    {
+      condition: 'it splits places into two lists of a map',
+      files: buildMap({
+        'a.yml': buildMap({
+          ok: buildMap({
+            files: [
+              buildMarker('negged.include'),
+              3,
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+              buildMarker('module'),
+            ],
+          }),
+          leak: buildMap({
+            files: [
+              buildMarker('twice.include'),
+            ],
+            ignores: [
+              buildMarker('twice.exclude'),
+            ],
+          }),
+          pair: buildMap({
+            files: [
+              buildMarker('negged.include'),
+              buildMarker('module.include'),
+              buildMarker('negged.include'),
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+            ],
+          }),
+          'beside-place': buildMap({
+            files: [
+              buildMarker('negged.include'),
+              buildMarker('module'),
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+            ],
+          }),
+          'beside-glob': buildMap({
+            files: [
+              buildMarker('negged.include'),
+              'lib/**',
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+            ],
+          }),
+          half: buildMap({
+            files: [
+              buildMarker('negged.include'),
+            ],
+          }),
+          'exclude-alone': buildMap({
+            ignores: [
+              buildMarker('negged.exclude'),
+            ],
+          }),
+          free: buildMap({
+            files: [
+              buildMarker('module.include'),
+            ],
+          }),
+          mixed: buildMap({
+            files: [
+              buildMarker('negged.include'),
+              '!keep/**',
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+              buildMarker('negged'),
+              `!${buildMarker('module')}`,
+            ],
+          }),
+          'stray-exclude': buildMap({
+            files: [
+              buildMarker('negged.include'),
+              buildMarker('twice.exclude'),
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+            ],
+          }),
+          'free-beside': buildMap({
+            files: [
+              buildMarker('module.include'),
+              'lib/**',
+            ],
+          }),
+          'both-and-more': buildMap({
+            files: [
+              buildMarker('negged.include'),
+              buildMarker('negged.exclude'),
+            ],
+            ignores: [
+              buildMarker('negged.include'),
+            ],
+          }),
+          'one-half': buildMap({
+            files: [
+              buildMarker('negged.include'),
+              buildMarker('twice.include'),
+            ],
+            ignores: [
+              buildMarker('negged.exclude'),
+            ],
+          }),
+        }),
+        lines: [
+          buildMarker('negged.include'),
+          buildMarker('negged.exclude'),
+        ],
+        'lines-include': [
+          buildMarker('negged.include'),
+        ],
+      }),
+      found: [
+        buildSplit('twice', FindingReason.Leak),
+        buildSplit('negged, module', FindingReason.Leak),
+        buildSplit('negged', FindingReason.Leak),
+        buildSplit('negged', FindingReason.Leak),
+        buildSplit('negged', FindingReason.Partial),
+        buildSplit('negged', FindingReason.Partial),
+        buildSplit('!keep/**', FindingReason.Mixed),
+        buildSplit(buildMarker('negged'), FindingReason.Mixed),
+        buildSplit(`!${buildMarker('module')}`, FindingReason.Mixed),
+        buildSplit('twice', FindingReason.Partial),
+        buildSplit('negged', FindingReason.Partial),
+        buildSplit('negged, twice', FindingReason.Leak),
+        buildSplit('twice', FindingReason.Partial),
+        buildSplit('negged', FindingReason.Partial),
+        buildSplit('negged', FindingReason.Partial),
+      ],
+    },
   ])('should find what an entry breaks when $condition', ({ files, found }) => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
         files,
         rule: 'r-a',
@@ -467,11 +590,11 @@ describe('listPlaceFindings with a join of its own', () => {
   it("should read each entry's places in the join it is given, as a unit's declared chapters give it", () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
+        files: buildMap({
           'a.json': [
-            markerOf('module'),
+            buildMarker('module'),
           ],
         }),
         rule: 'r-a',
@@ -496,10 +619,104 @@ describe('listPlaceFindings with a join of its own', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.JoinEmpty, [
+      createFinding(FindingCode.JoinEmpty, [
         'module',
         FILE_A,
       ]),
+    ]);
+  });
+});
+
+describe('listPlaceFindings of a unit', () => {
+  it('should leave a split to the unit, which judges it after merge', () => {
+    // Arrange
+    const entries = [
+      buildEntry({
+        chapter: 'core',
+        files: buildMap({
+          'sg.yml': buildMap({
+            files: [
+              buildMarker('area.include'),
+            ],
+          }),
+        }),
+        rule: 'r-a',
+        slice: '_code',
+        with: [],
+      }),
+    ];
+
+    // Act
+    const findings = listPlaceFindings(book, entries, {
+      join: placeJoin,
+      markers: [],
+    });
+
+    // Assert
+    expect(findings).toStrictEqual([]);
+  });
+});
+
+describe('listSplitFindings', () => {
+  it('should judge a map once over every write that writes it, each finding on the entry that writes its item', () => {
+    // Arrange
+    const buildWrite = (rule: string, files: ReturnType<typeof buildMap>) => ({
+      file: `core/_code/presets/tool.yaml#${rule}`,
+      files,
+      join: placeJoin,
+      rule,
+    });
+
+    // Act
+    const findings = listSplitFindings([
+      buildWrite(
+        'r-a',
+        buildMap({
+          'sg.yml': buildMap({
+            files: [
+              buildMarker('area.include'),
+            ],
+          }),
+        }),
+      ),
+      buildWrite(
+        'r-b',
+        buildMap({
+          'sg.yml': buildMap({
+            files: [
+              'lib/**',
+            ],
+            ignores: [
+              buildMarker('area.exclude'),
+              '!x/**',
+            ],
+          }),
+        }),
+      ),
+    ]);
+
+    // Assert
+    expect(findings).toStrictEqual([
+      {
+        code: FindingCode.JoinUnwritable,
+        detail: [
+          'area',
+          FindingReason.Leak,
+          'core/_code/presets/tool.yaml#r-a',
+        ],
+        family: LawFamily.PresetEntries,
+        subject: 'r-a',
+      },
+      {
+        code: FindingCode.JoinUnwritable,
+        detail: [
+          '!x/**',
+          FindingReason.Mixed,
+          'core/_code/presets/tool.yaml#r-b',
+        ],
+        family: LawFamily.PresetEntries,
+        subject: 'r-b',
+      },
     ]);
   });
 });

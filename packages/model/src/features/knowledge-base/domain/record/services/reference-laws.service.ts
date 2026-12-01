@@ -36,7 +36,6 @@ const listNothingFindings = (contents: Contents): readonly Finding[] =>
       }),
     );
 
-// Why: a marker that writes no concept still names one, and names nothing.
 const listConceptlessFindings = (markers: readonly MarkerRecord[]): readonly Finding[] =>
   markers
     .filter((marker) => marker.concept === undefined)

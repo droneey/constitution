@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { LeafWrite } from '../leaf-write.value-object';
 
-const writeOf = (written: string, conditions: readonly string[]): LeafWrite => ({
+const buildWrite = (written: string, conditions: readonly string[]): LeafWrite => ({
   conditions: new Set(conditions),
   value: written,
 });
@@ -15,30 +15,30 @@ describe('LeafWrite.checkClashes', () => {
     readonly isClash: boolean;
   }>([
     {
-      a: writeOf('1', [
+      a: buildWrite('1', [
         'core',
       ]),
-      b: writeOf('2', [
+      b: buildWrite('2', [
         'core',
       ]),
       condition: 'when two values differ under the same conditions',
       isClash: true,
     },
     {
-      a: writeOf('1', [
+      a: buildWrite('1', [
         'core',
       ]),
-      b: writeOf('1', [
+      b: buildWrite('1', [
         'core',
       ]),
       condition: 'when both write one value',
       isClash: false,
     },
     {
-      a: writeOf('1', [
+      a: buildWrite('1', [
         'core',
       ]),
-      b: writeOf('2', [
+      b: buildWrite('2', [
         'core',
         'typescript',
       ]),
@@ -57,14 +57,14 @@ describe('LeafWrite.checkClashes', () => {
 describe('LeafWrite.findHolder', () => {
   it('should find the write whose conditions strictly include those of every write that differs from it', () => {
     // Arrange
-    const holder = writeOf('2', [
+    const holder = buildWrite('2', [
       'core',
       'typescript',
     ]);
 
     // Act
     const found = LeafWrite.findHolder([
-      writeOf('1', [
+      buildWrite('1', [
         'core',
       ]),
       holder,
@@ -77,11 +77,11 @@ describe('LeafWrite.findHolder', () => {
   it('should find none when two writes differ under conditions neither includes', () => {
     // Act
     const found = LeafWrite.findHolder([
-      writeOf('1', [
+      buildWrite('1', [
         'core',
         'python',
       ]),
-      writeOf('2', [
+      buildWrite('2', [
         'core',
         'typescript',
       ]),

@@ -6,13 +6,14 @@ import { useGlide } from '@droneey/design-browser/react-dom';
 import { DocsPage, mdxComponents, useSidebar } from '#/libs/ui';
 import { MAIN_CONTENT_ID } from '#/shared/constants';
 
-import { useCollapsedOnNarrowScreen } from '../../../../bindings';
 import { GLIDE_LISTS } from '../../../../constants';
 import type { DocsPageEntry } from '../../docs-page.types';
 import { pageSlots } from './docs-page-content.constants';
+import { useCollapsedOnNarrowScreen } from './docs-page-content.hooks';
 
 interface DocsPageContentProps {
   hasNavigated: boolean;
+  isScreenNarrow: (() => boolean) | undefined;
   page: DocsPageEntry;
   pageKey: string;
 }
@@ -26,6 +27,7 @@ const focusOnAttach: RefCallback<HTMLHeadingElement> = (heading) =>
 
 export function DocsPageContent({
   hasNavigated,
+  isScreenNarrow,
   page,
   pageKey,
 }: DocsPageContentProps): ReactElement {
@@ -41,6 +43,7 @@ export function DocsPageContent({
   // longer match the server's, rendered beside an open sidebar.
   useCollapsedOnNarrowScreen({
     collapse: () => setCollapsed(true),
+    isScreenNarrow,
     pageKey,
   });
 

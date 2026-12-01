@@ -2,7 +2,7 @@ import { ConceptGraph } from '../../concept/value-objects';
 import { listBoundRules } from '../../declaration/services';
 import { MarkerForm } from '../../document/value-objects';
 import type { Level } from '../../rule/value-objects';
-import { compareCodePoints } from '../../shared/utils';
+import { compareCodePoints, requireDefined } from '../../shared/utils';
 import type { ChapterId } from '../../shelf/value-objects';
 import type { MarkerRecord, TreeRun } from '../value-objects';
 import type { ContentRun } from './unit-marking.service';
@@ -30,7 +30,7 @@ type MarkingSubject =
       readonly text: string | undefined;
     };
 
-/** How a subject is marked: left out by the declaration's `data`, its text needed, or marked. */
+/** How a subject is marked: left out by the declaration's `exclude`, its text needed, or marked. */
 enum MarkingStatus {
   LeftOut = 'left-out',
   Marked = 'marked',
@@ -51,8 +51,8 @@ interface BroughtRule {
 }
 
 /**
- * What marks a subject in a unit: nothing, since the declaration's `data` leaves it out; nothing yet, since a content
- * marker that applies there needs its text; or the concepts marked and the rules they bring.
+ * What marks a subject in a unit: nothing, since the declaration's `exclude` leaves it out; nothing yet, since a
+ * content marker that applies there needs its text; or the concepts marked and the rules they bring.
  */
 type Marking =
   | {
@@ -67,7 +67,6 @@ type Marking =
       readonly status: MarkingStatus.TextNeeded;
     };
 
-/** A subject asked of, and what the content markers that apply in the unit run on its text. */
 interface MarkingRun extends ContentRun {
   readonly subject: MarkingSubject;
 }
@@ -103,8 +102,13 @@ const listMarkingMarkers = (
   }
 
   return [
-    // Why: the join holds the applying glob markers alone, so it marks no path by a marker of another form.
-    ...marking.applying.filter(({ id }) => marking.join.decideMarker(id, subject.path).isMarked),
+    ...marking.applying.filter(
+      ({ id }) =>
+        marking.join.decideMarker({
+          marker: id,
+          path: subject.path,
+        }).isMarked,
+    ),
     ...UnitMarking.listMarkedCases(marking.contents, run.cases, trees).map(({ marker }) => marker),
   ];
 };
@@ -139,10 +143,6 @@ const listMarkedConcepts = (
     }));
 };
 
-/**
- * Finds what marks a subject in a unit: the concepts its applying markers mark there, each with the markers that mark
- * it and its kinds', and the rules the unit binds that those concepts bring.
- */
 const findConceptsMarking = (
   marking: UnitMarking,
   run: MarkingRun,
@@ -151,7 +151,7 @@ const findConceptsMarking = (
   const { subject } = run;
 
   if (subject.kind === SubjectKind.Path) {
-    if (UnitMarking.checkIsData(marking, subject.path)) {
+    if (UnitMarking.checkIsExcluded(marking, subject.path)) {
       return {
         status: MarkingStatus.LeftOut,
       };
@@ -170,8 +170,11 @@ const findConceptsMarking = (
     concepts,
     rules: listBoundRules(marking.contents, marking.declaration)
       .flatMap(({ level, rule }) => {
-        // Stryker disable next-line OptionalChaining: every rule bound is one of the contents' rules
-        const about = marking.contents.rules.get(rule)?.about;
+        const { about } = requireDefined(
+          marking.contents.rules.get(rule),
+          // Stryker disable next-line StringLiteral: the message only a person reads
+          "A rule bound is one of the contents' rules",
+        );
 
         return concepts
           .filter(({ concept }) => concept === about)

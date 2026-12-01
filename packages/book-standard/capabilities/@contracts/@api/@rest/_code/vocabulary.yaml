@@ -34,12 +34,5 @@ concepts:
   part-of: []
   with: []
   definition: A **REST resource** is a runtime entity that a REST API names by a path and that its operations read or change, such as one order or the orders of one customer.
-- id: status-resource
-  preferred: status resource
-  admitted: []
-  kind-of: rest-resource
-  part-of: []
-  with: []
-  definition: A **status resource** is a REST resource by which a caller follows a long operation.
 fact-types: []
 parameters: []

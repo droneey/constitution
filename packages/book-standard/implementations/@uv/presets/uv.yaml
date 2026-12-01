@@ -1,0 +1,6 @@
+'*':
+- ${unit.top}/pyproject.toml:
+    tool:
+      uv:
+        python-downloads: never
+        python-preference: only-system

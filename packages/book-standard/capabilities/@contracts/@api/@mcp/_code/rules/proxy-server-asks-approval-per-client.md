@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: proxy-tool-server}
+about:
+  role: code
+  concept: proxy-tool-server
 with: []
 tightens: null
 ---

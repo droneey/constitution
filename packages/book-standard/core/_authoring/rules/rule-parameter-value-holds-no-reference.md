@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: rule-parameter}
+about:
+  role: referrer
+  concept: rule-parameter
 with: []
 tightens: null
 ---
@@ -16,7 +18,10 @@ A value built from another parameter takes one chapter's value at one place and 
 
 ```yaml title="Avoid"
 # core/_architecture/vocabulary.yaml
-- {id: root-module-file, type: text, default: '${parameter.composition-root}root.module.ts', tighten: null}
+- id: root-module-file
+  type: text
+  default: '${parameter.composition-root}root.module.ts'
+  tighten: null
 ```
 
 ```yaml title="Prefer"

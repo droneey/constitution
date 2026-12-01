@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-has-type
-about: {role: value, concept: identifier}
+about:
+  role: value
+  concept: identifier
 with: []
 tightens: null
 ---

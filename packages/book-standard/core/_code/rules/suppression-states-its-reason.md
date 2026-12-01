@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: knowledge-recorded-in-artefact
-about: {role: artefact, concept: suppression}
+about:
+  role: artefact
+  concept: suppression
 with: []
 tightens: null
 ---
 
-Every **suppression** states its **reason**.
+Every **suppression** states its **reason**, in the **suppression** itself where its form takes one. Exempt: a **suppression** a **preset** writes, whose **reason** is the Why of the **rule** it is keyed by.
 
 ## Why
 

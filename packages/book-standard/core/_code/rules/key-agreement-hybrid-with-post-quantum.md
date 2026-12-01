@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: cryptography-uses-algorithm
-about: {role: cryptography, concept: key-agreement}
+about:
+  role: cryptography
+  concept: key-agreement
 with: []
 tightens: null
 ---

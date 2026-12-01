@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-has-quality
-about: {role: occurrence, concept: access}
+about:
+  role: occurrence
+  concept: access
 with: []
 tightens: null
 ---

@@ -1,4 +1,4 @@
-import { checkFields, listRequirementFindings, readRequirements } from '../../document/services';
+import { checkFields, listRequirementFindings } from '../../document/services';
 import type { YamlMap } from '../../document/value-objects';
 import {
   createRecordFinding,
@@ -8,25 +8,39 @@ import {
   RecordShape,
   writeMarkOpening,
   YamlRead,
+  YamlReadStatus,
   YamlValue,
 } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { FindingCode, FindingReason } from '../../finding/value-objects';
-import type { Requirement } from '../../shelf/value-objects';
+import { BookItem } from '../../shelf/value-objects';
 import type { DeclarationRecord, OverrideRecord } from '../value-objects';
+import { getOverrideName, HookEvent, UnitHooks } from '../value-objects';
 
 const overrideFields: ReadonlySet<string> = new Set([
+  RecordField.Chapter,
   RecordField.Rule,
   RecordField.Level,
   RecordField.Reason,
 ]);
 
-const checkDataItem = (name: string, member: YamlValue, index: number): readonly Finding[] => {
+const checkExcludeItem = (name: string, member: YamlValue, index: number): readonly Finding[] => {
   if (typeof member !== 'string' || GlobItem.checkIsEmpty(member)) {
     return [
       createRecordFinding(FindingCode.BadValue, name, [
         FindingReason.GlobExpected,
-        `data[${index}]`,
+        `exclude[${index}]`,
+      ]),
+    ];
+  }
+
+  // Why: `${unit.exclude}` hands each glob to a tool as text inside the tool's own form (`'!!…'`, `'!…'`), where a `!`
+  // of the glob's own is no re-inclusion, as the model reads it, but a turned form.
+  if (GlobItem.checkIsNegated(member)) {
+    return [
+      createRecordFinding(FindingCode.BadValue, name, [
+        FindingReason.NegationInExclude,
+        `exclude[${index}]`,
       ]),
     ];
   }
@@ -35,7 +49,7 @@ const checkDataItem = (name: string, member: YamlValue, index: number): readonly
     return [
       createRecordFinding(FindingCode.BadValue, name, [
         FindingReason.BraceInGlob,
-        `data[${index}]`,
+        `exclude[${index}]`,
       ]),
     ];
   }
@@ -43,39 +57,99 @@ const checkDataItem = (name: string, member: YamlValue, index: number): readonly
   return member.includes(writeMarkOpening(MarkNamespace.Marker))
     ? [
         createRecordFinding(FindingCode.BadValue, name, [
-          FindingReason.ReferenceInData,
-          `data[${index}]`,
+          FindingReason.ReferenceInExclude,
+          `exclude[${index}]`,
         ]),
       ]
     : [];
 };
 
 const readOverride = (member: YamlValue): OverrideRecord | undefined => {
-  if (!YamlValue.checkIsMap(member)) {
+  if (
+    !(
+      YamlValue.checkIsMap(member) &&
+      [
+        ...member.keys(),
+      ].every((field) => overrideFields.has(field))
+    )
+  ) {
     return;
   }
 
-  const rule = YamlValue.asText(member.get(RecordField.Rule));
+  const rule = YamlValue.readAsText(member.get(RecordField.Rule));
+  const chapter = YamlValue.readAsText(member.get(RecordField.Chapter));
+  const fields = {
+    level: YamlValue.readAsText(member.get(RecordField.Level)),
+    reason: YamlValue.readAsText(member.get(RecordField.Reason)),
+  };
 
-  return rule !== undefined &&
-    [
-      ...member.keys(),
-    ].every((field) => overrideFields.has(field))
+  if (rule !== undefined && !member.has(RecordField.Chapter)) {
+    return {
+      ...fields,
+      rule,
+    };
+  }
+
+  return chapter !== undefined && !member.has(RecordField.Rule)
     ? {
-        level: YamlValue.asText(member.get(RecordField.Level)),
-        reason: YamlValue.asText(member.get(RecordField.Reason)),
-        rule,
+        ...fields,
+        chapter,
       }
     : undefined;
+};
+
+const readBookItems = (list: YamlValue): readonly (BookItem | undefined)[] =>
+  YamlValue.listItems(list).map((member) =>
+    typeof member === 'string' ? BookItem.read(member) : undefined,
+  );
+
+const checkHooks = (name: string, fields: YamlMap): readonly Finding[] =>
+  [
+    ...(YamlValue.readAsMap(fields.get(RecordField.Hooks)) ?? []),
+  ].flatMap(([event, command]) => {
+    const subject = `${RecordField.Hooks}.${event}`;
+
+    if (!UnitHooks.checkIsEvent(event)) {
+      return [
+        createRecordFinding(FindingCode.ExtraField, name, [
+          subject,
+        ]),
+      ];
+    }
+
+    return typeof command === 'string' && command.trim() !== ''
+      ? []
+      : [
+          createRecordFinding(FindingCode.WrongType, name, [
+            FindingReason.TextExpected,
+            subject,
+          ]),
+        ];
+  });
+
+const readHooks = (decoded: YamlRead): UnitHooks => {
+  const fields =
+    // Stryker disable next-line ConditionalExpression: a refused read holds no value, which reads as no map either
+    decoded.status === YamlReadStatus.Read ? YamlValue.readAsMap(decoded.value) : undefined;
+  const command = YamlValue.readAsMap(fields?.get(RecordField.Hooks))?.get(
+    HookEvent.PresetsWritten,
+  );
+
+  return typeof command === 'string' && command.trim() !== ''
+    ? {
+        presetsWritten: command,
+      }
+    : UnitHooks.none;
 };
 
 const checkDeclarationItems = (
   name: string,
   fields: YamlMap,
-  books: readonly (Requirement | undefined)[],
+  books: readonly (BookItem | undefined)[],
 ): readonly Finding[] => [
-  ...YamlValue.listItems(fields.get(RecordField.Data)).flatMap((member, index) =>
-    checkDataItem(name, member, index + 1),
+  ...checkHooks(name, fields),
+  ...YamlValue.listItems(fields.get(RecordField.Exclude)).flatMap((member, index) =>
+    checkExcludeItem(name, member, index + 1),
   ),
   ...listRequirementFindings(name, RecordField.Books, books),
   ...YamlValue.listItems(fields.get(RecordField.Overrides)).flatMap((member, index) => {
@@ -93,7 +167,7 @@ const checkDeclarationItems = (
     return override.reason === undefined || override.reason.trim() === ''
       ? [
           createRecordFinding(FindingCode.OverrideWithoutReason, name, [
-            override.rule,
+            getOverrideName(override),
           ]),
         ]
       : [];
@@ -107,7 +181,7 @@ const readDeclaration = (
   readonly findings: readonly Finding[];
   readonly record: DeclarationRecord | undefined;
 } => {
-  if (!decoded.isRead) {
+  if (decoded.status === YamlReadStatus.Refused) {
     return {
       findings: [
         createRecordFinding(FindingCode.Unreadable, name, YamlRead.listRefusal(decoded)),
@@ -127,7 +201,7 @@ const readDeclaration = (
     };
   }
 
-  const books = readRequirements(fields.get(RecordField.Books));
+  const books = readBookItems(fields.get(RecordField.Books));
 
   return {
     findings: [
@@ -140,7 +214,7 @@ const readDeclaration = (
     record: {
       books: books.filter((book) => book !== undefined),
       chapters: YamlValue.listTexts(fields.get(RecordField.Chapters)),
-      data: YamlValue.listTexts(fields.get(RecordField.Data)),
+      exclude: YamlValue.listTexts(fields.get(RecordField.Exclude)),
       name,
       overrides: YamlValue.listItems(fields.get(RecordField.Overrides))
         .map(readOverride)
@@ -149,4 +223,4 @@ const readDeclaration = (
   };
 };
 
-export { readDeclaration };
+export { readDeclaration, readHooks };

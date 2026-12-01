@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: diagnostic-written-through-artefact
-about: {role: diagnostic, concept: log}
-with: [observability]
+about:
+  role: diagnostic
+  concept: log
+with:
+- observability
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every record of Uvicorn's **log** passes the one **telemetry pipeline**. Uvicorn
 
 Uvicorn's default `log_config` gives `uvicorn` and `uvicorn.access` handlers of their own and stops them from propagating, so the server's records would skip the masking and the trace id.
 
-It builds on `log-record-passes-one-pipeline`.
+It builds on `diagnostics-written-through-a-logger`.
 
 ## Examples
 

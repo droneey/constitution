@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: control}
-with: [people]
+about:
+  role: artefact
+  concept: control
+with:
+- people
 tightens: null
 ---
 

@@ -1,41 +1,46 @@
-test-runner-refuses-unit-spec-connections:
-- with: [typescript]
+test-runs-in-a-sandbox:
+- with:
+  - typescript
+  bunfig.integration.toml:
+    test:
+      preload:
+      - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
   bunfig.toml:
     test:
       preload:
-      - ./${constitution.presets}/bun-test/sandbox.ts
-  ${constitution.presets}/bun-test/sandbox.ts: !copy plugins/typescript/test-runner-refuses-unit-spec-connections.ts
-- with: [stryker, typescript]
+      - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
+  ${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts: !copy plugins/typescript/test-runs-in-a-sandbox.unit-spec-connections.ts
+- with:
+  - stryker
+  - typescript
   bunfig.mutation.toml:
     test:
       preload:
-      - ./${constitution.presets}/bun-test/sandbox.ts
+      - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
 bunfig-randomizes-the-order:
-- with: [typescript]
+- with:
+  - typescript
   bunfig.integration.toml:
     test:
       randomize: true
-  bunfig.toml:
-    test:
-      randomize: true
-integration-specs-ignored-by-bunfig:
-- with: [typescript]
-  bunfig.integration.toml:
-    test:
       pathIgnorePatterns:
       - ${marker.separate-spec-folder}
   bunfig.toml:
     test:
+      randomize: true
       pathIgnorePatterns:
       - ${marker.separate-spec-folder}
       - ${marker.integration-spec}
-- with: [stryker, typescript]
+- with:
+  - stryker
+  - typescript
   bunfig.mutation.toml:
     test:
       pathIgnorePatterns:
       - ${marker.separate-spec-folder}
 logic-fully-covered:
-- with: [typescript]
+- with:
+  - typescript
   bunfig.integration.toml:
     test:
       coverage: true
@@ -53,24 +58,12 @@ logic-fully-covered:
     test:
       coverage: false
 env-file-never-loaded-automatically:
-- with: [typescript]
+- with:
+  - typescript
   bunfig.integration.toml:
     env: false
-- with: [stryker, typescript]
+- with:
+  - stryker
+  - typescript
   bunfig.mutation.toml:
     env: false
-macros-expanded-by-the-lingui-transform:
-- with: []
-  bunfig.integration.toml:
-    test:
-      preload:
-      - ./${constitution.presets}/bun-test/lingui.ts
-  bunfig.toml:
-    test:
-      preload:
-      - ./${constitution.presets}/bun-test/lingui.ts
-  bunfig.mutation.toml:
-    test:
-      preload:
-      - ./${constitution.presets}/bun-test/lingui.ts
-  ${constitution.presets}/bun-test/lingui.ts: !copy plugins/typescript/macros-expanded-by-the-lingui-transform.ts

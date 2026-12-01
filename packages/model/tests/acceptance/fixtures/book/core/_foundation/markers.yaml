@@ -1,209 +1,328 @@
 # V7: a marker whose pattern reads a parameter; its fixtures pass
 - id: shed.path
   concept: shed
-  glob: ['**/${parameter.shared-folder-name}']
-  pos: [src/shared/clock.ts, shared]
-  neg: [src/features/shared-cart.ts]
+  glob:
+  - '**/${parameter.shared-folder-name}'
+  pos:
+  - src/shared/clock.ts
+  - shared
+  neg:
+  - src/features/shared-cart.ts
 # V7: a negative fixture matched
 - id: error.content
   concept: error
   host: null
   regex: '\berror\b'
-  pos: [an error]
-  neg: [errors and an error]
+  pos:
+  - an error
+  neg:
+  - errors and an error
 # R0: two forms where a marker has one; `exact`, a field a marker does not have
 - id: error.bad
   concept: error
   host: null
-  glob: ['**/*.mod']
+  glob:
+  - '**/*.mod'
   tree-sitter: '(x)'
   exact: true
-  pos: [a.mod]
-  neg: [a.txt]
+  pos:
+  - a.mod
+  neg:
+  - a.txt
 # R0: a glob is a list, always
 - id: error.glob-text
   concept: error
   glob: '**/*.mod'
-  pos: [a.mod]
-  neg: [a.txt]
+  pos:
+  - a.mod
+  neg:
+  - a.txt
 # passes: `!` excludes a path an earlier glob marks, the last match wins
 - id: error.listed
   concept: error
-  glob: ['**/*.mod', '!**/skip.mod']
-  pos: [a.mod, b/c.mod]
-  neg: [skip.mod, b/skip.mod, a.txt]
+  glob:
+  - '**/*.mod'
+  - '!**/skip.mod'
+  pos:
+  - a.mod
+  - b/c.mod
+  neg:
+  - skip.mod
+  - b/skip.mod
+  - a.txt
 # a second marker of error holding `!`: a concept's place is the union of its markers, each list read
 # alone, so `!**/keep.log` never drops keep.log, which error.keep marks; but no flat list writes
 # error's join (T5 join-unwritable on r-bold's entry)
 - id: error.cut
   concept: error
-  glob: ['**/*.log', '!**/keep.log']
-  pos: [a.log]
-  neg: [keep.log]
+  glob:
+  - '**/*.log'
+  - '!**/keep.log'
+  pos:
+  - a.log
+  neg:
+  - keep.log
 - id: error.keep
   concept: error
-  glob: ['**/keep.log']
-  pos: [keep.log]
-  neg: [a.txt]
+  glob:
+  - '**/keep.log'
+  pos:
+  - keep.log
+  neg:
+  - a.txt
 # R0: braces in a glob; each alternative is its own glob
 - id: error.braced
   concept: error
-  glob: ['**/*.{a,b}']
-  pos: [x.a]
-  neg: [x.c]
+  glob:
+  - '**/*.{a,b}'
+  pos:
+  - x.a
+  neg:
+  - x.c
 # passes: a trailing `/` marks folders only, each one instance; a file right in mods/ is no instance
 - id: error.module
   concept: error
-  glob: ['**/mods/*/']
-  pos: [mods/a/x.mod, src/mods/b/y.mod]
-  neg: [a.txt, mods/x.mod]
+  glob:
+  - '**/mods/*/'
+  pos:
+  - mods/a/x.mod
+  - src/mods/b/y.mod
+  neg:
+  - a.txt
+  - mods/x.mod
 # passes S and V6: a place by reference, each item decided by the referenced concept's place in this
 # marker's scope; plot is the barn's hay but its wet, and the hut
 - id: plot.parts
   concept: plot
-  glob: ['${marker.barn}', '${marker.hut}']
-  pos: [farm/hay/bale.txt, src/shared/clock.ts]
-  neg: [farm/hay/wet/x.txt, src/x.ts]
+  glob:
+  - '${marker.barn}'
+  - '${marker.hut}'
+  pos:
+  - farm/hay/bale.txt
+  - src/shared/clock.ts
+  neg:
+  - farm/hay/wet/x.txt
+  - src/x.ts
 # a complement by reference: the plot but its hut, through plot's own reference
 - id: yard.rest
   concept: yard
-  glob: ['${marker.plot}', '!${marker.hut}']
-  pos: [farm/hay/bale.txt]
-  neg: [src/shared/clock.ts, farm/hay/wet/x.txt]
+  glob:
+  - '${marker.plot}'
+  - '!${marker.hut}'
+  pos:
+  - farm/hay/bale.txt
+  neg:
+  - src/shared/clock.ts
+  - farm/hay/wet/x.txt
 # a second marker of yard holding `!`: yard's join then has no flat list (T5 join-unwritable)
 - id: yard.dry
   concept: yard
-  glob: ['**/yard', '!**/yard/wet']
-  pos: [a/yard/b.txt]
-  neg: [a/yard/wet/c.txt]
+  glob:
+  - '**/yard'
+  - '!**/yard/wet'
+  pos:
+  - a/yard/b.txt
+  neg:
+  - a/yard/wet/c.txt
 # passes T5 join-empty: loft's one glob guesses, and a place reads
 # every glob marker of its concept, so r-yard's join of it marks something
 - id: loft.path
   concept: loft
-  glob: ['**/loft/**']
-  pos: [farm/loft/x.txt]
-  neg: [farm/lofty.txt]
+  glob:
+  - '**/loft/**'
+  pos:
+  - farm/loft/x.txt
+  neg:
+  - farm/lofty.txt
 - id: barn.path
   concept: barn
-  glob: ['**/hay', '!**/hay/wet']
-  pos: [farm/hay/bale.txt]
-  neg: [farm/hay/wet/x.txt, a.txt]
+  glob:
+  - '**/hay'
+  - '!**/hay/wet'
+  pos:
+  - farm/hay/bale.txt
+  neg:
+  - farm/hay/wet/x.txt
+  - a.txt
 # V6 reference-cycle: error's place holds this marker, which reads error's place
 - id: error.self
   concept: error
-  glob: ['**/*.self', '${marker.error}']
-  pos: [a.self]
-  neg: [a.txt]
+  glob:
+  - '**/*.self'
+  - '${marker.error}'
+  pos:
+  - a.self
+  neg:
+  - a.txt
 # S refers-outside-scope: React's component, which core's _foundation does not see
 - id: error.far
   concept: error
-  glob: ['**/*.far', '${marker.component}']
-  pos: [a.far]
-  neg: [a.txt]
+  glob:
+  - '**/*.far'
+  - '${marker.component}'
+  pos:
+  - a.far
+  neg:
+  - a.txt
 # a hut is a folder: each shared folder one instance; a file named shared is none. Its fixtures lie
 # right in a hut and deeper in one, for r-house's `${marker.hut}/${marker.shed}`
 - id: hut.path
   concept: hut
-  glob: ['**/${parameter.shared-folder-name}/']
-  pos: [src/shared/clock.ts, src/shared/shared, src/shared/x/shared]
-  neg: [shared, src/features/shared-cart.ts]
+  glob:
+  - '**/${parameter.shared-folder-name}/'
+  pos:
+  - src/shared/clock.ts
+  - src/shared/shared
+  - src/shared/x/shared
+  neg:
+  - shared
+  - src/features/shared-cart.ts
 # two instance markers of one place that no lead ranks: an unled one beside a `**/`-led one (r-camp, T5
 # join-unwritable's instance clause)
 - id: tent.pitched
   concept: tent
-  glob: ['**/tents/*/']
-  pos: [a/tents/b/x.ts]
-  neg: [a/tents/x.ts]
+  glob:
+  - '**/tents/*/'
+  pos:
+  - a/tents/b/x.ts
+  neg:
+  - a/tents/x.ts
 - id: tent.camp
   concept: tent
-  glob: ['camp/**/']
-  pos: [camp/a/x.ts]
-  neg: [camp/x.ts]
+  glob:
+  - 'camp/**/'
+  pos:
+  - camp/a/x.ts
+  neg:
+  - camp/x.ts
 # passes L layout-restated: the generated presets marked by reference, its fixtures through the variable,
 # run again with the folder renamed
 - id: file.presets
   concept: file
-  glob: ['${constitution.presets}/**']
-  pos: ['${constitution.presets}/biome/biome.jsonc']
-  neg: [src/presets/biome.jsonc, presets/biome/biome.jsonc]
+  glob:
+  - '${constitution.presets}/**'
+  pos:
+  - '${constitution.presets}/biome/biome.jsonc'
+  neg:
+  - src/presets/biome.jsonc
+  - presets/biome/biome.jsonc
 # L layout-restated: the folder's name as text; V7: its fixture, written through the variable, is missed once
 # the folder is renamed
 - id: file.layout
   concept: file
-  glob: ['.droneey/constitution/presets.gen/**']
-  pos: ['${constitution.presets}/ruff/ruff.toml']
-  neg: [src/x.ts]
+  glob:
+  - '.droneey/constitution/presets.gen/**'
+  pos:
+  - '${constitution.presets}/ruff/ruff.toml'
+  neg:
+  - src/x.ts
 # R0 bad-value: a glob item reads no other generator value
 - id: file.unit
   concept: file
-  glob: ['**/x.cfg', '!${unit.top}/x.cfg']
-  pos: [x.cfg]
-  neg: [y.cfg]
+  glob:
+  - '**/x.cfg'
+  - '!${unit.top}/x.cfg'
+  pos:
+  - x.cfg
+  neg:
+  - y.cfg
 # a content marker of every file: r-file is reached with ranges
 - id: file.content
   concept: file
   host: null
   regex: \S
-  pos: [x]
-  neg: ['']
+  pos:
+  - x
+  neg:
+  - ''
 # a path marker: r-test is reached only by path
 - id: test.path
   concept: test
-  glob: ['**/*.test.*', '**/tests/**']
-  pos: [a.test.ts, tests/a.ts]
-  neg: [a.ts]
+  glob:
+  - '**/*.test.*'
+  - '**/tests/**'
+  pos:
+  - a.test.ts
+  - tests/a.ts
+  neg:
+  - a.ts
 # R0: a fixture is text
 - id: error.snippet
   concept: error
   host: null
   regex: '\ban error\b'
-  pos: [{code: an error}]
-  neg: [errors]
+  pos:
+  - code: an error
+  neg:
+  - errors
 # passes S and V5: this book marks a required book's concept
 - id: sprocket.spr
   concept: base/sprocket
-  glob: ['**/*.spr']
-  pos: [a.spr]
-  neg: [a.txt]
+  glob:
+  - '**/*.spr'
+  pos:
+  - a.spr
+  neg:
+  - a.txt
 # passes S, V5 and V6: a place by reference to a required book's concept, decided in this marker's scope
 - id: cog.path
   concept: cog
-  glob: ['${marker.base/sprocket}']
-  pos: [x/a.sprocket, b.spr]
-  neg: [a.txt]
+  glob:
+  - '${marker.base/sprocket}'
+  pos:
+  - x/a.sprocket
+  - b.spr
+  neg:
+  - a.txt
 # V6 marker-restated: one path marked twice in one chapter; the later id restates the other
 - id: error.twice-a
   concept: error
-  glob: ['**/*.twice']
-  pos: [a.twice]
-  neg: [a.txt]
+  glob:
+  - '**/*.twice'
+  pos:
+  - a.twice
+  neg:
+  - a.txt
 - id: error.twice-b
   concept: error
-  glob: ['**/*.twice']
-  pos: [b/a.twice]
-  neg: [a.twice.bak]
+  glob:
+  - '**/*.twice'
+  pos:
+  - b/a.twice
+  neg:
+  - a.twice.bak
 # R0 bad-value: a flag over the rest of the pattern is outside the regex core
 - id: error.flagged
   concept: error
   host: null
   regex: (?i)oops
-  pos: [OOPS]
-  neg: [fine]
+  pos:
+  - OOPS
+  neg:
+  - fine
 # R0 bad-value: `^` and `$` are a line's already; `(?m)` is outside the core
 - id: error.multiline
   concept: error
   host: null
   regex: (?m)^x
-  pos: ["a\nx"]
-  neg: [a x]
+  pos:
+  - "a\nx"
+  neg:
+  - a x
 # passes R0: a part read without case, a look-ahead, a back-reference; `[(?]` and `\*+` are no
 # construct outside the core
 - id: error.scoped-flag
   concept: error
   host: null
   regex: (?i:oops)!(?=\s)|(['"])\w+\1|[(?]x|\*+y
-  pos: ['Oops! now', '"quoted"', '(x', '**y']
-  neg: ['oops', 'fine']
+  pos:
+  - 'Oops! now'
+  - '"quoted"'
+  - '(x'
+  - '**y'
+  neg:
+  - 'oops'
+  - 'fine'
 # an event is named by the tool that raises it, in that tool's chapter; core
 # names no tool (V6 event-in-core)
 - id: error.at-hand-back
@@ -213,52 +332,73 @@
 - id: error.glob-hosted
   concept: error
   host: null
-  glob: ['**/*.hst']
-  pos: [a.hst]
-  neg: [a.txt]
+  glob:
+  - '**/*.hst'
+  pos:
+  - a.hst
+  neg:
+  - a.txt
 # a content marker's host is a concept some glob marker marks, itself or a kind (V6 host-marks-no-file):
 # call has no marker of its own or of a kind; shed has its folder's glob; code has its kind shed's
 - id: error.in-call
   concept: error
   host: call
   regex: \bcall_error\b
-  pos: [raise call_error]
-  neg: [raise call]
+  pos:
+  - raise call_error
+  neg:
+  - raise call
 - id: error.in-shed
   concept: error
   host: shed
   regex: \bshed_error\b
-  pos: [raise shed_error]
-  neg: [raise shed]
+  pos:
+  - raise shed_error
+  neg:
+  - raise shed
 - id: error.in-code
   concept: error
   host: code
   regex: \bcode_error\b
-  pos: [raise code_error]
-  neg: [raise code]
+  pos:
+  - raise code_error
+  neg:
+  - raise code
 # a required book's glob marker gives a host its files too (base marks bolt; this book does not)
 - id: error.in-bolt
   concept: error
   host: base/bolt
   regex: \bbolt_error\b
-  pos: [raise bolt_error]
-  neg: [raise bolt]
+  pos:
+  - raise bolt_error
+  neg:
+  - raise bolt
 # R0 missing-field: a content marker owes its host (`null` for every file)
 - id: error.unhosted
   concept: error
   regex: \bunhosted_error\b
-  pos: [raise unhosted_error]
-  neg: [raise unhosted]
+  pos:
+  - raise unhosted_error
+  neg:
+  - raise unhosted
 # a glob marker reads its own conditions' values everywhere (core's: crates); python writes its own
 - id: test.crate
   concept: test
-  glob: ['**/${parameter.crate-folder}/**']
-  pos: [src/crates/a.ts]
-  neg: [src/crates.ts, src/py_crates/a.ts]
+  glob:
+  - '**/${parameter.crate-folder}/**'
+  pos:
+  - src/crates/a.ts
+  neg:
+  - src/crates.ts
+  - src/py_crates/a.ts
 # B misplaced: a marker in core whose `with` names python, more specific than its home
 - id: test.mod
   concept: test
-  glob: ['**/*.mod']
-  pos: [a.mod]
-  neg: [a.txt]
-  with: [python]
+  glob:
+  - '**/*.mod'
+  pos:
+  - a.mod
+  neg:
+  - a.txt
+  with:
+  - python

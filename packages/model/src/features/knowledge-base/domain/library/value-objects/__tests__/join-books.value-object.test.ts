@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { Layer } from '../../../chapter/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { joinRequiredBooks } from '../join-books.value-object';
 import { appBook, baseBook, extraBook, kitBook, looseBook, ownBook } from './join-books.fixtures';
 
@@ -26,7 +26,7 @@ describe('joinRequiredBooks', () => {
         detail: [
           'book',
           'requires',
-          'base/_nope',
+          'base:nope',
         ],
         family: LawFamily.Dependencies,
         subject: 'std',
@@ -70,15 +70,15 @@ describe('joinRequiredBooks', () => {
     // Assert
     expect(joined.missing).toStrictEqual([
       {
-        book: bookIdOf('base'),
+        book: buildBookId('base'),
         slice: '_nope',
       },
       {
-        book: bookIdOf('ghost'),
+        book: buildBookId('ghost'),
         slice: undefined,
       },
       {
-        book: bookIdOf('std'),
+        book: buildBookId('std'),
         slice: undefined,
       },
     ]);
@@ -90,9 +90,9 @@ describe('joinRequiredBooks', () => {
 
     // Assert
     expect(joined.absent).toStrictEqual([
-      bookIdOf('ghost'),
-      bookIdOf('std'),
-      bookIdOf('gone'),
+      buildBookId('ghost'),
+      buildBookId('std'),
+      buildBookId('gone'),
     ]);
   });
 
@@ -103,7 +103,7 @@ describe('joinRequiredBooks', () => {
     // Assert
     expect(joined.read.chapters).toStrictEqual([
       {
-        id: ChapterId.of('core'),
+        id: ChapterId.create('core'),
         layer: Layer.Core,
         parent: undefined,
         requires: [],
@@ -118,16 +118,16 @@ describe('joinRequiredBooks', () => {
         ]),
       },
       {
-        id: ChapterId.of('react'),
+        id: ChapterId.create('react'),
         layer: Layer.Implementations,
         parent: undefined,
         requires: [
-          ChapterId.of('python'),
+          ChapterId.create('python'),
         ],
         sets: new Map(),
       },
       {
-        id: ChapterId.of('python'),
+        id: ChapterId.create('python'),
         layer: Layer.Languages,
         parent: undefined,
         requires: [],
@@ -143,7 +143,7 @@ describe('joinRequiredBooks', () => {
     // Assert
     expect(joined.read.context.chapters).toStrictEqual(
       new Set([
-        ChapterId.of('python'),
+        ChapterId.create('python'),
       ]),
     );
   });
@@ -154,8 +154,8 @@ describe('joinRequiredBooks', () => {
 
     // Assert
     expect(joined.read.context.books.map((book) => book.id)).toStrictEqual([
-      bookIdOf('base'),
-      bookIdOf('extra'),
+      buildBookId('base'),
+      buildBookId('extra'),
     ]);
   });
 
@@ -202,9 +202,9 @@ describe('joinRequiredBooks', () => {
     // Assert
     expect(read.context.settings).toStrictEqual([
       {
-        book: bookIdOf('base'),
+        book: buildBookId('base'),
         chapter: {
-          id: ChapterId.of('core'),
+          id: ChapterId.create('core'),
           layer: Layer.Core,
           parent: undefined,
           requires: [],
@@ -222,9 +222,9 @@ describe('joinRequiredBooks', () => {
         },
       },
       {
-        book: bookIdOf('base'),
+        book: buildBookId('base'),
         chapter: {
-          id: ChapterId.of('python'),
+          id: ChapterId.create('python'),
           layer: Layer.Languages,
           parent: undefined,
           requires: [],
@@ -232,21 +232,21 @@ describe('joinRequiredBooks', () => {
         },
       },
       {
-        book: bookIdOf('base'),
+        book: buildBookId('base'),
         chapter: {
-          id: ChapterId.of('react'),
+          id: ChapterId.create('react'),
           layer: Layer.Platforms,
           parent: undefined,
           requires: [
-            ChapterId.of('python'),
+            ChapterId.create('python'),
           ],
           sets: new Map(),
         },
       },
       {
-        book: bookIdOf('extra'),
+        book: buildBookId('extra'),
         chapter: {
-          id: ChapterId.of('python'),
+          id: ChapterId.create('python'),
           layer: Layer.Capabilities,
           parent: undefined,
           requires: [],
@@ -254,9 +254,9 @@ describe('joinRequiredBooks', () => {
         },
       },
       {
-        book: bookIdOf('extra'),
+        book: buildBookId('extra'),
         chapter: {
-          id: ChapterId.of('core'),
+          id: ChapterId.create('core'),
           layer: Layer.Core,
           parent: undefined,
           requires: [],
@@ -274,11 +274,11 @@ describe('joinRequiredBooks', () => {
 
     // Assert
     expect(joined.read.chapters.map((chapter) => chapter.id)).toStrictEqual([
-      ChapterId.of('core'),
-      ChapterId.of('next'),
-      ChapterId.of('go'),
-      ChapterId.of('react'),
-      ChapterId.of('web'),
+      ChapterId.create('core'),
+      ChapterId.create('next'),
+      ChapterId.create('go'),
+      ChapterId.create('react'),
+      ChapterId.create('web'),
     ]);
   });
 

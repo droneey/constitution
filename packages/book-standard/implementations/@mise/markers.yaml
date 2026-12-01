@@ -1,25 +1,50 @@
 - id: config-file.mise.mise-toml
   concept: config-file
-  glob: ['**/mise.toml']
-  pos: [a/mise.toml]
-  neg: [a/mise.lock, a/mise.toml.bak, a/.tool-versions]
+  glob:
+  - '**/mise.toml'
+  pos:
+  - a/mise.toml
+  neg:
+  - a/mise.lock
+  - a/mise.toml.bak
+  - a/.tool-versions
 - id: config-file.mise.tool-versions
   concept: config-file
-  glob: ['**/.tool-versions']
-  pos: [a/.tool-versions]
-  neg: [a/.tool-versions.bak, a/tool-versions, a/.python-version]
+  glob:
+  - '**/.tool-versions'
+  pos:
+  - a/.tool-versions
+  neg:
+  - a/.tool-versions.bak
+  - a/tool-versions
+  - a/.python-version
 - id: tool.holds.mise
   concept: tool
-  glob: ['**/mise.toml']
-  pos: [src/mise.toml]
-  neg: [src/mise.lock, src/mise.toml.bak]
+  glob:
+  - '**/mise.toml'
+  pos:
+  - src/mise.toml
+  neg:
+  - src/mise.lock
+  - src/mise.toml.bak
 - id: release.holds.mise
   concept: release
-  glob: ['**/mise.toml']
-  pos: [src/mise.toml]
-  neg: [src/mise.lock, src/mise.toml.bak]
+  glob:
+  - '**/mise.toml'
+  pos:
+  - src/mise.toml
+  neg:
+  - src/mise.lock
+  - src/mise.toml.bak
 - id: lockfile.is.mise
   concept: lockfile
-  glob: ['**/mise.lock']
-  pos: [src/mise.lock, a/mise.lock]
-  neg: [src/mise.toml, src/mise.lock.bak, a/mise.toml, a/mise.lock.bak]
+  glob:
+  - '**/mise.lock'
+  pos:
+  - src/mise.lock
+  - a/mise.lock
+  neg:
+  - src/mise.toml
+  - src/mise.lock.bak
+  - a/mise.toml
+  - a/mise.lock.bak

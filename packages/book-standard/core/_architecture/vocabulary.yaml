@@ -49,15 +49,18 @@ concepts:
   preferred: aggregate version
   admitted: []
   kind-of: value
-  part-of: [aggregate]
+  part-of:
+  - aggregate
   with: []
   definition: An aggregate's **aggregate version** is the value that counts the aggregate transitions that changed it, set
     to 1 by its starting transition and raised by one by each aggregate move that changes its state.
 - id: application-layer
   preferred: application layer
-  admitted: [application]
+  admitted:
+  - application
   kind-of: layer
-  part-of: [feature]
+  part-of:
+  - feature
   with: []
   definition: A feature's **application layer** is the layer that holds its use cases and the ports they ask.
 - id: ask
@@ -186,7 +189,8 @@ concepts:
   preferred: concept folder
   admitted: []
   kind-of: layer-folder
-  part-of: [domain-layer]
+  part-of:
+  - domain-layer
   with: []
   definition: A **concept folder** is a layer folder inside a domain layer, named in the feature's language for one concept
     of its domain model.
@@ -252,14 +256,6 @@ concepts:
   with: []
   definition: The **dispatcher** is the unit of the event port's adapter module that, within the program, calls for each event
     every subscription registered with it for the event's kind.
-- id: domain-concept
-  preferred: concept of a domain layer
-  admitted: []
-  kind-of: concept
-  part-of: []
-  with: []
-  definition: A **concept of a domain layer** is a concept of a feature's domain model, usually one aggregate, that a concept
-    folder is named for.
 - id: domain-event
   preferred: domain event
   admitted: []
@@ -271,7 +267,8 @@ concepts:
   preferred: domain layer
   admitted: []
   kind-of: layer
-  part-of: [feature]
+  part-of:
+  - feature
   with: []
   definition: A feature's **domain layer** is the layer that holds its part of the domain model.
 - id: domain-model
@@ -286,42 +283,20 @@ concepts:
   preferred: domain service
   admitted: []
   kind-of: function
-  part-of: [domain-model]
+  part-of:
+  - domain-model
   with: []
   definition: A **domain service** is a function of the domain model, pure over the aggregates and values it decides on, that
     holds a rule or a computation no one aggregate, entity or value object owns.
-- id: domain-shared
-  preferred: domain layer's shared folder
-  admitted: [domain layer's shared/]
-  kind-of: shared-folder
-  part-of: [domain-layer]
-  with: []
-  definition: A **domain layer's shared folder** is the shared folder of a domain layer, holding what two or more of its concept
-    folders need, and is no shared layer and has no surface.
-- id: domain-stored-change-event
-  preferred: domain event of a stored change
-  admitted: []
-  kind-of: domain-event
-  part-of: []
-  with: []
-  definition: A **domain event of a stored change** is a domain event that announces a **stored change**.
 - id: driving-adapter
   preferred: driving adapter
   admitted: []
   kind-of: unit
-  part-of: [presentation]
+  part-of:
+  - presentation
   with: []
   definition: A **driving adapter** is a unit of the presentation through which something beyond the program calls it, a delivery
     unit or a binding unit.
-- id: durable-execution-engine
-  preferred: durable-execution engine
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **durable-execution engine** is a runtime entity that runs a saga's code as written and keeps, in a store
-    of its own, its state, the attempts it made and the compensations it registered, so that the saga goes on from where it
-    stopped after its program stops.
 - id: edge-worker
   preferred: edge worker
   admitted: []
@@ -410,7 +385,8 @@ concepts:
   definition: A **generic subdomain** is a subdomain that solves what many products solve alike.
 - id: give-up
   preferred: give-up
-  admitted: [give up]
+  admitted:
+  - give up
   kind-of: occurrence
   part-of: []
   with: []
@@ -443,7 +419,8 @@ concepts:
   preferred: inner entity
   admitted: []
   kind-of: entity
-  part-of: [aggregate]
+  part-of:
+  - aggregate
   with: []
   definition: An **inner entity** is an entity of an aggregate that is not its root.
 - id: integration-event
@@ -492,22 +469,6 @@ concepts:
   part-of: []
   with: []
   definition: 'A **kind of outcome** is a quality of an outcome of a call: a landing, a call refusal or a failed attempt.'
-- id: landed
-  preferred: landed
-  admitted: []
-  kind-of: phase
-  part-of: []
-  with: []
-  definition: '**Landed** is the phase of a step or a compensation whose call raised no failure, so that its write took effect,
-    a repeat and another call that changed nothing included, a call whose answer says its outcome comes later having landed
-    only once that outcome is recorded as a landing.'
-- id: landing
-  preferred: landing
-  admitted: []
-  kind-of: call-outcome
-  part-of: []
-  with: []
-  definition: A **landing** is an outcome of a call in which the call raised no failure, so that its write took effect.
 - id: late-outcome
   preferred: late outcome
   admitted: []
@@ -535,7 +496,8 @@ concepts:
   preferred: lib
   admitted: []
   kind-of: folder-module
-  part-of: [libs]
+  part-of:
+  - libs
   with: []
   definition: A **lib** is a folder module in libs that knows nothing of the product.
 - id: libs
@@ -545,13 +507,6 @@ concepts:
   part-of: []
   with: []
   definition: '**Libs** is the shared layer that holds code that knows nothing of the product: primitives and vendor clients.'
-- id: main-published-entry
-  preferred: main published entry
-  admitted: []
-  kind-of: published-entry
-  part-of: []
-  with: []
-  definition: A package's **main published entry** is the published entry that is its surface.
 - id: may-have-landed
   preferred: may have landed
   admitted: []
@@ -683,7 +638,8 @@ concepts:
   preferred: read side
   admitted: []
   kind-of: side
-  part-of: [feature]
+  part-of:
+  - feature
   with: []
   definition: 'A feature''s **read side** is the side made of its queries: their use cases, what binds them, and the ports
     they read through with their read models.'
@@ -691,7 +647,8 @@ concepts:
   preferred: port of the read side
   admitted: []
   kind-of: port
-  part-of: [read-side]
+  part-of:
+  - read-side
   with: []
   definition: A **port of the read side** is a port a feature's read side declares for its queries to read through.
 - id: repeated-outcome
@@ -751,7 +708,8 @@ concepts:
   preferred: role suffix
   admitted: []
   kind-of: mark
-  part-of: [role-file]
+  part-of:
+  - role-file
   with: []
   definition: A role file's **role suffix** is the mark that ends its name, a role word's suffix or a collection suffix.
 - id: rule-of-one-thing
@@ -804,18 +762,11 @@ concepts:
   preferred: saga's step
   admitted: []
   kind-of: write
-  part-of: [saga]
+  part-of:
+  - saga
   with: []
   definition: A **saga's step** is a write to a feature that a saga makes as one of its steps, apart from its compensations
     and never a pipeline's step.
-- id: shared-folder
-  preferred: shared folder
-  admitted: []
-  kind-of: folder
-  part-of: []
-  with: []
-  definition: A **shared folder** is a folder that holds what two or more folder modules of its level need where that level
-    gives them no other home.
 - id: shared-layer
   preferred: shared layer
   admitted: []
@@ -856,14 +807,6 @@ concepts:
   part-of: []
   with: []
   definition: A **supporting subdomain** is a subdomain that serves the core domain.
-- id: top-level-shared
-  preferred: top-level shared folder
-  admitted: [top-level shared/]
-  kind-of: shared-folder
-  part-of: []
-  with: []
-  definition: The **top-level shared folder** is the shared folder at the top of the source, a shared layer of plumbing without
-    business meaning that two or more features use.
 - id: translation-table
   preferred: translation table
   admitted: []
@@ -907,7 +850,8 @@ concepts:
   preferred: write side
   admitted: []
   kind-of: side
-  part-of: [feature]
+  part-of:
+  - feature
   with: []
   definition: 'A feature''s **write side** is the side made of its commands: their use cases, what binds them, and the ports
     through which they change the feature''s data.'
@@ -915,12 +859,14 @@ concepts:
   preferred: presentation layer
   admitted: []
   kind-of: layer
-  part-of: [feature]
+  part-of:
+  - feature
   with: []
   definition: A feature's **presentation layer** is the layer through which the feature is called.
 - id: use-case
   preferred: use case
-  admitted: [application service]
+  admitted:
+  - application service
   kind-of: operation
   part-of: []
   with: []
@@ -961,73 +907,155 @@ concepts:
   preferred: side
   admitted: []
   kind-of: code
-  part-of: [feature]
+  part-of:
+  - feature
   with: []
   definition: A **side** is code of a feature, its queries or its commands with what serves them, that the rules of the sides
     keep apart from the other.
+- id: integration
+  preferred: integration
+  admitted: []
+  kind-of: entry-file
+  part-of: []
+  with: []
+  definition: A package's **integration** is an entry file through which a framework that loads the package reaches it.
 fact-types:
 - id: call-outcome-recorded-by-code
   roles:
-  - {id: outcome, concept: call-outcome}
-  - {id: recorder, concept: code}
+  - id: outcome
+    concept: call-outcome
+  - id: recorder
+    concept: code
   reading: <outcome> is recorded by <recorder>
   with: []
 - id: code-lives-in-layer
   roles:
-  - {id: code, concept: code}
-  - {id: layer, concept: layer}
+  - id: code
+    concept: code
+  - id: layer
+    concept: layer
   reading: <code> lives in <layer>
   with: []
 - id: code-reports-through-port
   roles:
-  - {id: reporter, concept: code}
-  - {id: reported, concept: occurrence}
-  - {id: port, concept: reporter-port}
+  - id: reporter
+    concept: code
+  - id: reported
+    concept: occurrence
+  - id: port
+    concept: reporter-port
   reading: <reporter> reports <reported> through <port>
+  with: []
+- id: code-retries-occurrence
+  roles:
+  - id: retrier
+    concept: code
+  - id: retried
+    concept: occurrence
+  reading: <retrier> retries <retried>
   with: []
 - id: feature-serves-subdomain
   roles:
-  - {id: feature, concept: feature}
-  - {id: subdomain, concept: subdomain}
+  - id: feature
+    concept: feature
+  - id: subdomain
+    concept: subdomain
   reading: <feature> serves <subdomain>
   with: []
 - id: saga-compensates-step
   roles:
-  - {id: saga, concept: saga}
-  - {id: step, concept: saga-step}
+  - id: saga
+    concept: saga
+  - id: step
+    concept: saga-step
   reading: <saga> compensates <step>
   with: []
-- id: saga-makes-call-due
-  roles:
-  - {id: saga, concept: saga}
-  - {id: call, concept: saga-call}
-  reading: <saga> makes <call> due
-  with: []
-- id: signature-mentions-type
-  roles:
-  - {id: signature, concept: signature}
-  - {id: type, concept: type}
-  reading: <signature> mentions <type>
-  with: []
 parameters:
-- {id: aggregate, type: text, default: aggregate, tighten: null}
-- {id: aggregate-transition-folder, type: text, default: transitions, tighten: null}
-- {id: aggregate-transition-name, type: text, default: transitions, tighten: null}
-- {id: binding-unit, type: text, default: bindings, tighten: null}
-- {id: domain-event-folder, type: text, default: events, tighten: null}
-- {id: domain-event-name, type: text, default: event, tighten: null}
-- {id: domain-service-folder, type: text, default: services, tighten: null}
-- {id: domain-service-name, type: text, default: service, tighten: null}
-- {id: entrypoint, type: text, default: entrypoints, tighten: null}
-- {id: inner-entity, type: text, default: entity, tighten: null}
-- {id: piece, type: text, default: shared, tighten: null}
-- {id: port-name, type: text, default: port, tighten: null}
-- {id: port-callback, type: text, default: callbacks, tighten: null}
-- {id: composition-folder, type: text, default: composition, tighten: null}
-- {id: kernel-folder, type: text, default: kernel, tighten: null}
-- {id: domain-folder, type: text, default: domain, tighten: null}
-- {id: application-folder, type: text, default: application, tighten: null}
-- {id: adapter, type: text, default: adapter, tighten: null}
-- {id: feature-folder, type: text, default: features, tighten: null}
-- {id: wire-model-folder, type: text, default: dtos, tighten: null}
-- {id: wire-model-name, type: text, default: dto, tighten: null}
+- id: aggregate
+  type: text
+  default: aggregate
+  tighten: null
+- id: aggregate-transition-folder
+  type: text
+  default: transitions
+  tighten: null
+- id: aggregate-transition-name
+  type: text
+  default: transitions
+  tighten: null
+- id: binding-unit
+  type: text
+  default: bindings
+  tighten: null
+- id: domain-event-folder
+  type: text
+  default: events
+  tighten: null
+- id: domain-event-name
+  type: text
+  default: event
+  tighten: null
+- id: domain-service-folder
+  type: text
+  default: services
+  tighten: null
+- id: domain-service-name
+  type: text
+  default: service
+  tighten: null
+- id: entrypoint
+  type: text
+  default: entrypoints
+  tighten: null
+- id: inner-entity
+  type: text
+  default: entity
+  tighten: null
+- id: piece
+  type: text
+  default: shared
+  tighten: null
+- id: port-name
+  type: text
+  default: port
+  tighten: null
+- id: port-callback
+  type: text
+  default: callbacks
+  tighten: null
+- id: composition-folder
+  type: text
+  default: composition
+  tighten: null
+- id: kernel-folder
+  type: text
+  default: kernel
+  tighten: null
+- id: domain-folder
+  type: text
+  default: domain
+  tighten: null
+- id: application-folder
+  type: text
+  default: application
+  tighten: null
+- id: adapter
+  type: text
+  default: adapter
+  tighten: null
+- id: feature-folder
+  type: text
+  default: features
+  tighten: null
+- id: wire-model-folder
+  type: text
+  default: dtos
+  tighten: null
+- id: wire-model-name
+  type: text
+  default: dto
+  tighten: null
+- id: integration
+  type: text
+  default: integrations
+  tighten: null

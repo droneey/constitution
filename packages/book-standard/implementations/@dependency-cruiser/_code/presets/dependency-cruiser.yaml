@@ -1,5 +1,6 @@
 module-imports-form-no-cycle:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=no-circular]:
       severity: error
@@ -7,16 +8,18 @@ module-imports-form-no-cycle:
       to:
         circular: true
 test-code-never-reached-from-production:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=no-test-code-in-production]:
       severity: error
       from:
-        pathNot: !regex '${marker.test-code}'
+        path: !regex '${marker.production-code}'
       to:
         path: !regex '${marker.test-code}'
 deprecated-form-never-used:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=no-deprecated-core]:
       severity: error
@@ -26,7 +29,8 @@ deprecated-form-never-used:
         - core
         path: ^(?:punycode|domain|constants|sys|_linklist|_stream_wrap)$
 package-declares-every-dependency-it-imports:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     forbidden[name=no-undeclared-dependency]:
       severity: error
@@ -40,7 +44,9 @@ package-declares-every-dependency-it-imports:
       from: {}
       to:
         couldNotResolve: true
-- with: [typescript, bun]
+- with:
+  - typescript
+  - bun
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     options:
       builtInModules:
@@ -48,7 +54,8 @@ package-declares-every-dependency-it-imports:
         - bun
         - bun:test
 generated-file-never-edited:
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
     options:
       exclude:

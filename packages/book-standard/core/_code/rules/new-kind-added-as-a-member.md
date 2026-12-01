@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: set-has-member
-about: {role: member, concept: set-member}
+about:
+  role: member
+  concept: set-member
 with: []
 tightens: null
 ---

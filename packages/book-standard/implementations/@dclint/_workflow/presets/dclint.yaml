@@ -3,8 +3,3 @@ published-address-bound-to-its-interface:
   .dclintrc.yaml:
     rules:
       no-unbound-port-interfaces: 2
-compose-without-version-field:
-- whole: true
-  .dclintrc.yaml:
-    rules:
-      no-version-field: 2

@@ -1,0 +1,4 @@
+'*':
+- .hadolint.yaml:
+    ignored:
+    - DL3010

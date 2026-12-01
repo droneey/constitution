@@ -1,0 +1,6 @@
+bun-specs-runner-loaded-from-the-installed-package:
+  - with:
+      - typescript
+    stryker.config.json:
+      plugins:
+        - ./node_modules/@droneey/stryker-bun/src/integrations/stryker/main.ts

@@ -1,12 +1,15 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: personal-data}
-with: [people]
+about:
+  role: artefact
+  concept: personal-data
+with:
+- people
 tightens: null
 ---
 
-Every file of **personal data** the **app** keeps takes the strongest class of file protection the system offers that leaves the file open to each **read** or **write** the **app** makes of it, such as by **work** in the background while the device is locked.
+Every file of **personal data** the **app** keeps takes the strongest class of file protection the system offers that leaves the file open to each **read** or **write** the **app** makes of it, such as by **work** in the background while the device is locked. Exempt: a file its **user** asks the **app** to save to a place they choose.
 
 ## Why
 

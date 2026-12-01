@@ -2,26 +2,26 @@
   concept: toml-table
   host: config-file
   regex: (^\s*\[\[?[^\[\]\n]+\]\]?\s*$|=\s*\{|^\s*[\w"'-]+\.[\w."'-]+\s*=)
-  pos: ['[tool.ruff]
+  pos:
+  - '[tool.ruff]
 
-      line-length = 100
+    line-length = 100
 
-      ', 'point = { x = 1, y = 2 }
+    '
+  - 'point = { x = 1, y = 2 }
 
-      ', '[[bin]]
+    '
+  - '[[bin]]
 
-      name = "shop"
+    name = "shop"
 
-      ', 'urls.homepage = "https://shop.example"
+    '
+  - 'urls.homepage = "https://shop.example"
 
-      ']
-  neg: ['name = "shop"
+    '
+  neg:
+  - 'name = "shop"
 
-      items = [1, 2]
+    items = [1, 2]
 
-      ']
-- id: mapping-key.holds.toml
-  concept: mapping-key
-  glob: ['**/*.toml']
-  pos: [src/a.toml]
-  neg: [src/a.toml.bak, src/a.ini, src/a.tml]
+    '

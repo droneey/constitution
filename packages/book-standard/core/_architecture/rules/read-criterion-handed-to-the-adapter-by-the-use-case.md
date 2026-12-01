@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: call-carries-value
-about: {role: call, concept: port-call}
+about:
+  role: call
+  concept: port-call
 with: []
 tightens: null
 ---

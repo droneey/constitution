@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-registers-code
-about: {role: registrar, concept: route}
+about:
+  role: registrar
+  concept: route
 with: []
 tightens: null
 ---

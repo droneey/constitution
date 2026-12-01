@@ -1,7 +1,0 @@
-hadolint:
-  '*':
-    dockerfile:
-      package.json:
-        scripts:
-          check:lint@dockerfile: !replace
-            - hadolint docker/images/app.Dockerfile

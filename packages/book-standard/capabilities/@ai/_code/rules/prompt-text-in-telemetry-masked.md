@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: model-prompt}
-with: [people]
+about:
+  role: value
+  concept: model-prompt
+with:
+- people
 tightens: null
 ---
 

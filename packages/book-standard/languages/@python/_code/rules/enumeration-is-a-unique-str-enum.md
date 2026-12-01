@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: set-has-member
-about: {role: set, concept: closed-set}
+about:
+  role: set
+  concept: closed-set
 with: []
 tightens: closed-set-declared-as-one-enumeration
 ---

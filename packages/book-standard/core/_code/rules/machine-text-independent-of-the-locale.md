@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-interpreted-under-ambient-value
-about: {role: value, concept: machine-text}
+about:
+  role: value
+  concept: machine-text
 with: []
 tightens: null
 ---

@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: code-lives-in-layer
-about: {role: code, concept: code}
+about:
+  role: code
+  concept: code
 with: []
 tightens: null
 ---
 
-All **code** lives in the **layer** that owns its reason to change, beside its consumer. It lifts to the nearest common level only when a second consumer appears, and a **library** or a **helper** is placed the same way.
+All **production code** lives in the **layer** that owns its reason to change, beside its consumer. It lifts to the nearest common level only when a second consumer appears, and a **library** or a **helper** is placed the same way.
 
 ## Why
 

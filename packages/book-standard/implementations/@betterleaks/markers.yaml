@@ -1,38 +1,55 @@
 - id: config-file.betterleaks.betterleaks-toml
   concept: config-file
-  glob: ['**/.betterleaks.toml']
-  pos: [a/.betterleaks.toml]
-  neg: [a/betterleaks.toml, a/.betterleaks.toml.bak, a/.gitleaks.toml]
-- id: config-file.betterleaks.betterleaksignore
-  concept: config-file
-  glob: ['**/.betterleaksignore']
-  pos: [a/.betterleaksignore]
-  neg: [a/.gitleaksignore, a/.betterleaksignore.bak, a/betterleaksignore]
+  glob:
+  - '**/.betterleaks.toml'
+  pos:
+  - a/.betterleaks.toml
+  neg:
+  - a/betterleaks.toml
+  - a/.betterleaks.toml.bak
+  - a/.gitleaks.toml
+- id: betterleaks-ignore-file.path
+  concept: betterleaks-ignore-file
+  glob:
+  - '**/.betterleaksignore'
+  pos:
+  - a/.betterleaksignore
+  neg:
+  - a/.gitleaksignore
+  - a/.betterleaksignore.bak
+  - a/betterleaksignore
 - id: suppression.holds.betterleaks
   concept: suppression
   host: null
   regex: \bbetterleaks:allow\b
-  pos: ['const testKey = ''pk_test_51HxFakeKeyForSpecsOnly''; // betterleaks:allow
+  pos:
+  - 'const testKey = ''pk_test_51HxFakeKeyForSpecsOnly''; // betterleaks:allow
 
-      ']
-  neg: ['const testKey = process.env.PAYMENT_TEST_KEY;
+    '
+  neg:
+  - 'const testKey = process.env.PAYMENT_TEST_KEY;
 
-      ', '// gitleaks:allow
+    '
+  - '// gitleaks:allow
 
-      ']
+    '
 - id: suppression.holds.betterleaks-ignore-file
   concept: suppression
-  host: config-file
+  host: betterleaks-ignore-file
   regex: ^[^#\s]
-  pos: ['# Why: the provider''s published sample key, shown in the docs
+  pos:
+  - '# Why: the provider''s published sample key, shown in the docs
 
-      4e1f2a9c:docs/payments.md:generic-api-key:42
+    4e1f2a9c:docs/payments.md:generic-api-key:42
 
-      ', 'docs/payments.md:generic-api-key:42
+    '
+  - 'docs/payments.md:generic-api-key:42
 
-      ', '3f2a91c0:src/old.ts:generic-api-key:12  the sample key
+    '
+  - '3f2a91c0:src/old.ts:generic-api-key:12  the sample key
 
-      ']
-  neg: ['# Why: the provider''s published sample key, shown in the docs
+    '
+  neg:
+  - '# Why: the provider''s published sample key, shown in the docs
 
-      ']
+    '

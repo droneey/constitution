@@ -2,719 +2,1174 @@
   concept: business-rule
   host: program-file
   regex: (\bif\s*\(|\bswitch\s*\(|^\s*if\s|\?\s[^:]+\s:|\bthrow\b|\braise\b)
-  pos: ['if (order.total > MAX_ORDER_TOTAL) { throw new OrderTooLarge(); }', "if age < 18:\n    raise NotEligible()"]
-  neg: [const label = order.id;, return order.lines;]
-- id: checked-constructor.holds
-  concept: checked-constructor
-  host: program-file
-  regex: (\bstatic\s+(create|of|parse)\s*\(|^\s*create\s*:\s*\(|def\s+(create|of|parse)\s*\(\s*cls)
-  pos: ['static create(value: string): Result<Email, InvalidEmail> {', '    def create(cls, raw: str):']
-  neg: ['static fromJson(x: unknown) {', 'def create_order(items):']
+  pos:
+  - 'if (order.total > MAX_ORDER_TOTAL) { throw new OrderTooLarge(); }'
+  - "if age < 18:\n    raise NotEligible()"
+  neg:
+  - const label = order.id;
+  - return order.lines;
 - id: code.is
   concept: code
   host: program-file
   regex: \S
-  pos: [const total = 3;, 'def total(items): return sum(items)']
-  neg: ['', '   ']
+  pos:
+  - const total = 3;
+  - 'def total(items): return sum(items)'
+  neg:
+  - ''
+  - '   '
 - id: collection-suffix.holds
   concept: collection-suffix
   host: program-file
   regex: \b(class|interface|type)\s+\w+(Types|Utils|Helpers|Constants)\b
-  pos: ['export class OrderUtils {', 'interface OrderTypes {']
-  neg: ['export class Order {', const total = 3;]
+  pos:
+  - 'export class OrderUtils {'
+  - 'interface OrderTypes {'
+  neg:
+  - 'export class Order {'
+  - const total = 3;
 - id: constant.holds
   concept: constant
   host: program-file
   regex: (\bconst\s+[A-Z][A-Z0-9_]+\b|^[A-Z][A-Z0-9_]+\s*(:\s*[\w\[\], ]+)?\s*=)
-  pos: [const MAX_ORDER_LINES = 50;, 'MAX_RETRIES: int = 3']
-  neg: [const maxLines = 50;, let counter = 0;]
+  pos:
+  - const MAX_ORDER_LINES = 50;
+  - 'MAX_RETRIES: int = 3'
+  neg:
+  - const maxLines = 50;
+  - let counter = 0;
 - id: contract.holds
   concept: contract
   host: program-file
   regex: \bimplements\s+\w+|\((Protocol|ABC)\)
-  pos: ["class Clock(Protocol):\n    def read_time(self) -> datetime: ..."]
-  neg: ["class SystemClock:\n    def read_time(self): ...", 'class Order:']
+  pos:
+  - "class Clock(Protocol):\n    def read_time(self) -> datetime: ..."
+  neg:
+  - "class SystemClock:\n    def read_time(self): ..."
+  - 'class Order:'
 - id: copy.holds.1
   concept: copy
   host: document-file
   regex: \S
-  pos: ['# Placing an order', Your order has been placed.]
-  neg: ['', '   ']
+  pos:
+  - '# Placing an order'
+  - Your order has been placed.
+  neg:
+  - ''
+  - '   '
 - id: copy.holds.2
   concept: copy
   host: program-file
   regex: ^(?!\s*(//|#|\*|/\*)).*['\"`][A-Za-z][a-z']*([ ]+[a-z',.;:]+){3,}[^'\"`\n]*['\"`]
-  pos: [const hint = "Your order has been placed.";]
-  neg: [const key = "order-placed";, // "Your order has been placed here"]
+  pos:
+  - const hint = "Your order has been placed.";
+  neg:
+  - const key = "order-placed";
+  - // "Your order has been placed here"
 - id: copy.holds.3
   concept: copy
   host: config-file
   regex: ^(?!\s*(//|#)).*['\"][A-Za-z][a-z']*([ ]+[a-z',.;:]+){3,}[^'\"\n]*['\"]
-  pos: ['title: "Your order has been placed."']
-  neg: ['name: "order-placed"', '# title: "Your order has been placed."']
+  pos:
+  - 'title: "Your order has been placed."'
+  neg:
+  - 'name: "order-placed"'
+  - '# title: "Your order has been placed."'
 - id: declaration.holds
   concept: declaration
   host: program-file
   regex: (^\s*/\*\*|^\s*\"\"\"|^\s*///)
-  pos: ['/** The total of an order. */
+  pos:
+  - '/** The total of an order. */
 
-      export const total = (o: Order) => o.lines.length;', '"""A money amount."""']
-  neg: [total(order);, // not a doc comment]
+    export const total = (o: Order) => o.lines.length;'
+  - '"""A money amount."""'
+  neg:
+  - total(order);
+  - // not a doc comment
 - id: dependency.holds.1
   concept: dependency
   host: config-file
   regex: (\"(dev|peer|optional)?[dD]ependencies\"\s*:|^\[project\]|^dependencies\s*=|^\[tools\]|\[dependency-groups\]|^requires\s*=)
-  pos: ['{"dependencies": {"react": "^19.0.0"}}', '[dependency-groups]
+  pos:
+  - '{"dependencies": {"react": "^19.0.0"}}'
+  - '[dependency-groups]
 
-      dev = ["pytest"]']
-  neg: ['{"scripts": {"build": "tsc"}}', '[tool.ruff]
+    dev = ["pytest"]'
+  neg:
+  - '{"scripts": {"build": "tsc"}}'
+  - '[tool.ruff]
 
-      line-length = 100']
+    line-length = 100'
 - id: dependency.holds.2
   concept: dependency
   host: program-file
   regex: (from\s+['\"](?![./#]|node:|bun:)[@\w]|^\s*import\s+['\"](?![./#]|node:|bun:)[@\w]|require\(['\"](?![./#]|node:)[@\w]|^import\s+(?!type\b)\w+(\.\w+)*(\s+as\s+\w+)?\s*$|^from\s+(?!\.)\w+(\.\w+)*\s+import)
-  pos: ['import { useState } from "react";', from pydantic import BaseModel]
-  neg: ['import { total } from "./total";', 'import fs from "node:fs";']
+  pos:
+  - 'import { useState } from "react";'
+  - from pydantic import BaseModel
+  neg:
+  - 'import { total } from "./total";'
+  - 'import fs from "node:fs";'
 - id: document.is
   concept: document
   host: document-file
   regex: \S
-  pos: ['# Orders', How an order is placed.]
-  neg: ['', '   ']
+  pos:
+  - '# Orders'
+  - How an order is placed.
+  neg:
+  - ''
+  - '   '
 - id: fact.holds
   concept: fact
   host: document-file
   regex: \S
-  pos: [The cart holds at most 50 lines., '# Orders']
-  neg: ['', '   ']
+  pos:
+  - The cart holds at most 50 lines.
+  - '# Orders'
+  neg:
+  - ''
+  - '   '
 - id: factory.holds
   concept: factory
   host: program-file
   regex: (\bcreate[A-Z]\w*\s*\(|def\s+(create|make|build)_\w+)
-  pos: ['export function createOrder(input: Input) {', 'def make_order(items):']
-  neg: ['function getOrder(id) {', const created = 1;]
+  pos:
+  - 'export function createOrder(input: Input) {'
+  - 'def make_order(items):'
+  neg:
+  - 'function getOrder(id) {'
+  - const created = 1;
 - id: finding.holds
   concept: finding
   host: null
   regex: (?i:(osv-scanner|\bnpm audit|pip-audit|\bvulnerab\w*|\bsnyk\b|\btrivy\b|\bgrype\b))
-  pos: ['Found 1 vulnerability: lodash@4.17.20 (GHSA-35jh-r3h4-6jhm)', 'trivy image app:latest']
-  neg: [All checks passed, Compiled 120 files]
-- id: fixture.holds
-  concept: fixture
-  host: program-file
-  regex: (@pytest\.fixture|from\s+['\"][^'\"]*\.fixtures['\"]|\bfixtures?\b)
-  pos: ["@pytest.fixture\ndef order():\n    return Order(id=1)", 'import { order } from "./order.fixtures";']
-  neg: ["def test_total():\n    assert total([]) == 0", 'import { order } from "./order";']
+  pos:
+  - 'Found 1 vulnerability: lodash@4.17.20 (GHSA-35jh-r3h4-6jhm)'
+  - 'trivy image app:latest'
+  neg:
+  - All checks passed
+  - Compiled 120 files
 - id: format.holds
   concept: format
   host: program-file
   regex: (JSON\.stringify|yaml\.(dump|stringify|safe_dump)|toml\.(dumps|stringify)|\bstringify\(|\bserializ\w*)
-  pos: [const text = JSON.stringify(order);, const bytes = serialize(order);]
-  neg: [const n = Number(text);, const total = sum(lines);]
+  pos:
+  - const text = JSON.stringify(order);
+  - const bytes = serialize(order);
+  neg:
+  - const n = Number(text);
+  - const total = sum(lines);
 - id: function.holds
   concept: function
   host: program-file
   regex: (=>|\bfunction\b|^\s*(async\s+)?def\s+\w+|\bfn\s+\w+\s*[(<]|\bfunc\s+\w+\s*\()
-  pos: ['function total(items) { return items.length; }', "def run():\n    pass"]
-  neg: [const total = 3;, 'import { total } from "./total";']
+  pos:
+  - 'function total(items) { return items.length; }'
+  - "def run():\n    pass"
+  neg:
+  - const total = 3;
+  - 'import { total } from "./total";'
 - id: further-published-entry.holds
   concept: further-published-entry
   host: manifest
   regex: (\"exports\"\s*:|^\[project\.scripts\]|entry-points|\"bin\"\s*:)
-  pos: ['{"exports": {".": "./src/index.ts", "./testing": "./src/testing.ts"}}', '[project.scripts]
+  pos:
+  - '{"exports": {".": "./src/index.ts", "./testing": "./src/testing.ts"}}'
+  - '[project.scripts]
 
-      mycli = "app.cli:main"']
-  neg: ['{"name": "app", "version": "1.0.0"}', '[project]
+    mycli = "app.cli:main"'
+  neg:
+  - '{"name": "app", "version": "1.0.0"}'
+  - '[project]
 
-      name = "app"']
+    name = "app"'
 - id: implementation.holds
   concept: implementation
   host: program-file
   regex: \bimplements\s+\w+|\((Protocol|ABC)\)
-  pos: ['class PgOrderStore implements OrderStore {', 'class Impl implements Clock {']
-  neg: ['class Order {', const total = 3;]
+  pos:
+  - 'class PgOrderStore implements OrderStore {'
+  - 'class Impl implements Clock {'
+  neg:
+  - 'class Order {'
+  - const total = 3;
 - id: interface.holds
   concept: interface
   host: program-file
   regex: (\bnew Command\(|process\.argv|\bcreateServer\(|\bexpress\(\)|\bnew Hono\(|\bFastAPI\(|\bargparse\b|\bclick\.|\btyper\.|process\.on\(['\"]uncaught)
-  pos: [const server = createServer(handler);, program = new Command();]
-  neg: [const sum = a + b;, const total = 3;]
+  pos:
+  - const server = createServer(handler);
+  - program = new Command();
+  neg:
+  - const sum = a + b;
+  - const total = 3;
 - id: knowledge.holds
   concept: knowledge
   host: document-file
   regex: \S
-  pos: [We chose Postgres for its transactions., '# Why']
-  neg: ['', '   ']
+  pos:
+  - We chose Postgres for its transactions.
+  - '# Why'
+  neg:
+  - ''
+  - '   '
 - id: language.holds
   concept: language
   host: config-file
   regex: (?i:(formatter|indentWidth|lineWidth|line-length|indent-width|indentStyle|indent_style|prettier|\bshfmt\b|\brumdl\b|\bdprint\b))
-  pos: ['[tool.ruff]
+  pos:
+  - '[tool.ruff]
 
-      line-length = 100', '{"formatter": {"indentWidth": 2}}']
-  neg: ['{"name": "app", "version": "1.0.0"}', '[project]
+    line-length = 100'
+  - '{"formatter": {"indentWidth": 2}}'
+  neg:
+  - '{"name": "app", "version": "1.0.0"}'
+  - '[project]
 
-      name = "app"']
+    name = "app"'
 - id: link.holds
   concept: link
   host: document-file
   regex: (\[[^\]]*\]\([^)]+\)|<a\s+href=|^\[[^\]]+\]:\s)
-  pos: ['See the [guide](docs/guide.md).', '[guide]: docs/guide.md']
-  neg: [See the guide in docs., 'A sentence with [brackets] only.']
-- id: literal.holds
-  concept: literal
-  host: program-file
-  regex: ^(?!\s*(import|export\s.*\sfrom|from|\}\s*from)\s).*((?<![\w.])(?!0\b|1\b)\d{2,}(_\d+)*(\.\d+)?\b|['\"][^'\"\s]{2,}['\"])
-  pos: [const limit = 250;, const name = "orders";]
-  neg: ['import { total } from "./total";', const n = total + 1;]
+  pos:
+  - 'See the [guide](docs/guide.md).'
+  - '[guide]: docs/guide.md'
+  neg:
+  - See the guide in docs.
+  - 'A sentence with [brackets] only.'
 - id: name.holds
   concept: name
   host: program-file
   regex: \S
-  pos: [const orderTotal = 3;, 'def compute_order_total(): pass']
-  neg: ['', '   ']
+  pos:
+  - const orderTotal = 3;
+  - 'def compute_order_total(): pass'
+  neg:
+  - ''
+  - '   '
 - id: parse.holds
   concept: parse
   host: program-file
   regex: (\bparse([A-Z]\w*)?\s*\(|\bparse[A-Z]\w*\s*=|def\s+parse\w*|\bsafeParse\(|\.parse\()
-  pos: [const order = parseOrder(raw);, 'def parse_order(raw):']
-  neg: [const total = sum(lines);, const parsed = true;]
+  pos:
+  - const order = parseOrder(raw);
+  - 'def parse_order(raw):'
+  neg:
+  - const total = sum(lines);
+  - const parsed = true;
 - id: pipeline-step.holds
   concept: pipeline-step
   host: program-file
   regex: (?i:(\bsteps\s*[:=]\s*\[|\bpipeline\b))
-  pos: ['steps: [validate, price, save],', 'const pipeline = build(validate, price);']
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - 'steps: [validate, price, save],'
+  - 'const pipeline = build(validate, price);'
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: program.holds
   concept: program
   host: program-file
   regex: (process\.on\(['\"]SIG|if __name__ == ['\"]__main__['\"]|\.listen\(\d|\bnew Command\()
-  pos: ['process.on("SIGTERM", shutdown);', app.listen(3000);]
-  neg: [const total = 3;, export const total = (lines) => lines.length;]
+  pos:
+  - 'process.on("SIGTERM", shutdown);'
+  - app.listen(3000);
+  neg:
+  - const total = 3;
+  - export const total = (lines) => lines.length;
 - id: registration.holds
   concept: registration
   host: program-file
   regex: (\.register\(|\.addCommand\(|\.command\(|\bapp\.(get|post|use)\(|\brouter\.\w+\(|@app\.)
-  pos: ['container.register(OrderStore, PgOrderStore);', 'app.post("/orders", create);']
-  neg: [const orders = store.list();, const total = 3;]
+  pos:
+  - 'container.register(OrderStore, PgOrderStore);'
+  - 'app.post("/orders", create);'
+  neg:
+  - const orders = store.list();
+  - const total = 3;
 - id: release.holds
   concept: release
   host: config-file
   regex: (?i:(minimum_?release_?age|minimumReleaseAge|\bcooldown\b|exclude-newer))
-  pos: [minimumReleaseAge = 4320, '[tool.uv]
+  pos:
+  - minimumReleaseAge = 4320
+  - '[tool.uv]
 
-      exclude-newer = "2026-01-01"']
-  neg: ['[tool.uv]
+    exclude-newer = "2026-01-01"'
+  neg:
+  - '[tool.uv]
 
-      dev-dependencies = []', '{"name": "app"}']
+    dev-dependencies = []'
+  - '{"name": "app"}'
 - id: renderer.holds
   concept: renderer
   host: program-file
   regex: (\brender[A-Z]?\w*\s*[(=:]|def\s+render\w*|\bto(Text|Markdown|Html)\s*\()
-  pos: ['function renderOrder(order: Order): string {', 'def render_order(order):']
-  neg: ['function total(order) {', const label = order.id;]
+  pos:
+  - 'function renderOrder(order: Order): string {'
+  - 'def render_order(order):'
+  neg:
+  - 'function total(order) {'
+  - const label = order.id;
 - id: role-word.holds
   concept: role-word
   host: program-file
   regex: \b[A-Z]\w*(Adapter|UseCase|Port|Entity|Service|Repository|Command|Query|Handler|Controller)\b
-  pos: ['class PgOrderAdapter {', 'class PlaceOrderHandler:']
-  neg: ['class Order {', const total = 3;]
+  pos:
+  - 'class PgOrderAdapter {'
+  - 'class PlaceOrderHandler:'
+  neg:
+  - 'class Order {'
+  - const total = 3;
+- id: production-code.path
+  concept: production-code
+  glob:
+  - ${marker.source-folder}
+  - '!${marker.test-code}'
+  - '!${marker.generated-file}'
+  pos:
+  - src/orders/order.ts
+  - src/orders/order-card.tsx
+  - src/shop/orders/order.py
+  - src/app.css
+  neg:
+  - src/orders/__tests__/order.test.ts
+  - src/orders/__tests__/order.fixtures.ts
+  - src/ports/mailer.fake.ts
+  - src/orders/order.gen.ts
+  - scripts/build.mjs
+  - vite.config.ts
+  - tests/test_order.py
+  - tsc-cache.gen/src/a.ts
+  - README.md
 - id: rule.path
   concept: rule
-  glob: ['**/_*/rules/*.md']
-  pos: [core/_code/rules/code-as-prose.md, packages/book-acme/languages/@python/_code/rules/no-print.md]
-  neg: [.claude/rules/style.md, docs/rules/style.md, core/_code/vocabulary.yaml, core/rules/code-as-prose.md]
+  glob:
+  - '**/_*/rules/*.md'
+  pos:
+  - core/_code/rules/code-as-prose.md
+  - packages/book-acme/languages/@python/_code/rules/no-print.md
+  neg:
+  - .claude/rules/style.md
+  - docs/rules/style.md
+  - core/_code/vocabulary.yaml
+  - core/rules/code-as-prose.md
 - id: set.holds
   concept: set
   host: program-file
   regex: (\benum\s+\w+|\bLiteral\[|\(\w*Enum\)|\btype\s+\w+\s*=\s*\|?\s*['\"][^'\"]+['\"]\s*\||\bregistry\b)
-  pos: ['enum Stage { Placed, Paid, Shipped }', 'Status = Literal["placed", "paid"]']
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - 'enum Stage { Placed, Paid, Shipped }'
+  - 'Status = Literal["placed", "paid"]'
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: set-member.holds
   concept: set-member
   host: program-file
   regex: (\benum\s+\w+|\b[A-Z][a-z]\w*\.[A-Z][a-z]\w*\b(?!\())
-  pos: ['if (s === Stage.Paid) {', 'enum Stage { Placed, Paid }']
-  neg: [const total = items.length;, Order.create(input);]
+  pos:
+  - 'if (s === Stage.Paid) {'
+  - 'enum Stage { Placed, Paid }'
+  neg:
+  - const total = items.length;
+  - Order.create(input);
 - id: shape.holds
   concept: shape
   host: program-file
   regex: (JSON\.parse|yaml\.(load|parse|safe_load)|safe_load\(|toml\.(load|parse)|tomllib|parseYaml|parseToml|pickle\.load|XMLParser|DOMParser|\bstdin\b|process\.argv|sys\.argv|req(uest)?\.(body|query|params|json|form|args)|searchParams|\.json\(\)|\breadFile(Sync)?\(|\bread_text\(|\bopen\([^)]*\)\.read)
-  pos: [const row = JSON.parse(text) as Row;, data = yaml.safe_load(text)]
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - const row = JSON.parse(text) as Row;
+  - data = yaml.safe_load(text)
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: signature.holds
   concept: signature
   host: program-file
   regex: (=>|\bfunction\b|^\s*(async\s+)?def\s+\w+|\bfn\s+\w+\s*[(<]|\bfunc\s+\w+\s*\()
-  pos: ['export function total(items: Item[]): number {', 'def total(items: list[Item]) -> int:']
-  neg: [const total = 3;, 'import { total } from "./total";']
+  pos:
+  - 'export function total(items: Item[]): number {'
+  - 'def total(items: list[Item]) -> int:'
+  neg:
+  - const total = 3;
+  - 'import { total } from "./total";'
 - id: text.holds
   concept: text
   host: null
   regex: (?i:(co-authored-by|generated with \[?claude|🤖 generated))
-  pos: ['Co-Authored-By: Claude <noreply@anthropic.com>', Generated with Claude Code]
-  neg: ['Signed-off-by: Ada <ada@example.com>', Fix the order total]
+  pos:
+  - 'Co-Authored-By: Claude <noreply@anthropic.com>'
+  - Generated with Claude Code
+  neg:
+  - 'Signed-off-by: Ada <ada@example.com>'
+  - Fix the order total
 - id: tool.holds
   concept: tool
   host: null
   regex: (npm (i|install) -g|pip install|brew install|go install|cargo install|\bpipx\b|uv tool install)
-  pos: [pip install ruff, brew install shfmt]
-  neg: [ruff check ., import ruff]
+  pos:
+  - pip install ruff
+  - brew install shfmt
+  neg:
+  - ruff check .
+  - import ruff
 - id: type.holds
   concept: type
   host: program-file
   regex: (\b(type|interface|enum)\s+[A-Z]\w*|\bclass\s+[A-Z]\w*|^\s*[A-Z]\w*\s*=\s*(TypedDict|NamedTuple|Literal)\b)
-  pos: ['type Order = { id: string };', 'class Invoice:']
-  neg: [const total = 3;, const typed = 1;]
+  pos:
+  - 'type Order = { id: string };'
+  - 'class Invoice:'
+  neg:
+  - const total = 3;
+  - const typed = 1;
 - id: check.holds
   concept: check
   host: config-file
   regex: (?i:(osv-scanner|\bnpm audit|pip-audit|\bvulnerab\w*|\bsnyk\b|\btrivy\b|\bgrype\b))
-  pos: ['"check": "biome check . && osv-scanner scan ."']
-  neg: ['"check": "biome check . && tsc --noEmit"', '"build": "tsc"']
+  pos:
+  - '"check": "biome check . && osv-scanner scan ."'
+  neg:
+  - '"check": "biome check . && tsc --noEmit"'
+  - '"build": "tsc"'
 - id: defect.holds
   concept: defect
   host: program-file
   regex: (\bcatch\b|^\s*except\b|\.catch\(|\brecover\(\))|\bpanic!?\(|\bunreachable\b|assert_never
-  pos: ["match state:\n    case _:\n        assert_never(state)", 'throw new Error("unreachable: unknown state");']
-  neg: [return state.next();, const total = 3;]
+  pos:
+  - "match state:\n    case _:\n        assert_never(state)"
+  - 'throw new Error("unreachable: unknown state");'
+  neg:
+  - return state.next();
+  - const total = 3;
 - id: effect.holds
   concept: effect
   host: program-file
   regex: (\bwriteFile\w*\(|\breadFile\w*\(|\bfetch\(|console\.\w+\(|process\.(exit|stdout|stderr)|Date\.now\(|new Date\(|Math\.random\(|\bspawn(Sync)?\(|\bexecFile(Sync)?\(|\bexecSync\(|(?<![.\w])exec\(|\bsubprocess\b|child_process|Bun\.spawn|\bPopen\(|\bos\.system\(|\bprint\()
-  pos: ['await writeFile("out.txt", data);', print("done")]
-  neg: [const sum = a + b;, return items.map(double);]
+  pos:
+  - 'await writeFile("out.txt", data);'
+  - print("done")
+  neg:
+  - const sum = a + b;
+  - return items.map(double);
 - id: expected-failure.holds
   concept: expected-failure
   host: program-file
   regex: (\bthrow\s+new\s+\w+(Error|Failure)\b|\braise\s+\w+(Error|Exception)\b|Result<|Either<|\bErr\(|\bclass\s+\w+(Error|Failure)\b|@throws\b|:raises\b)
-  pos: [throw new NotFoundError(id);, raise OutOfStockError(sku)]
-  neg: [return order;, const total = sum(lines);]
+  pos:
+  - throw new NotFoundError(id);
+  - raise OutOfStockError(sku)
+  neg:
+  - return order;
+  - const total = sum(lines);
 - id: failure.holds
   concept: failure
   host: program-file
   regex: (\bthrow\b|\braise\b|\bcatch\b|^\s*except\b|\.catch\(|Result<|\bErr\(|\bpanic!?\(|reject\()
-  pos: [throw new OutOfStock(sku);, return Promise.reject(new Error("timeout"));]
-  neg: [return order;, const total = sum(lines);]
+  pos:
+  - throw new OutOfStock(sku);
+  - return Promise.reject(new Error("timeout"));
+  neg:
+  - return order;
+  - const total = sum(lines);
 - id: occurrence.holds
   concept: occurrence
   host: program-file
   regex: \S
-  pos: [await orders.save(order);, response = client.get(url)]
-  neg: ['', '   ']
+  pos:
+  - await orders.save(order);
+  - response = client.get(url)
+  neg:
+  - ''
+  - '   '
 - id: retry.holds
   concept: retry
   host: program-file
   regex: (?i:(\bretr(y|ies|ied)\w*|\bbackoff\b))
-  pos: ['await retry(() => fetchOrder(id), { retries: 3 });', backoff = 2 ** attempt]
-  neg: [const total = 3;, const entry = 1;]
+  pos:
+  - 'await retry(() => fetchOrder(id), { retries: 3 });'
+  - backoff = 2 ** attempt
+  neg:
+  - const total = 3;
+  - const entry = 1;
 - id: run.holds
   concept: run
   host: null
   regex: (?i:(SIGTERM|SIGINT|graceful\w*|\bshutdown\b|\bretries\s*[:=]|--retry|\bflaky\b|\bcron\b|\bschedule\w*))
-  pos: ['process.on("SIGTERM", () => server.close());', 'schedule: nightly cron']
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - 'process.on("SIGTERM", () => server.close());'
+  - 'schedule: nightly cron'
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: transient-failure.holds
   concept: transient-failure
   host: program-file
   regex: (?i:(\btransient\b|\bretryable\b|ETIMEDOUT|ECONNRESET|\b(503|429)\b))
-  pos: [if (err.code === "ETIMEDOUT") return retryLater();, if (res.status === 429) wait();]
-  neg: [if (err.code === "ENOENT") throw err;, const total = 5030;]
+  pos:
+  - if (err.code === "ETIMEDOUT") return retryLater();
+  - if (res.status === 429) wait();
+  neg:
+  - if (err.code === "ENOENT") throw err;
+  - const total = 5030;
 - id: work.holds
   concept: work
   host: program-file
   regex: (\basync\b|\bawait\b|\bPromise\b|\basyncio\b|\bthreading\b|\bnew Worker\(|setTimeout\(|setInterval\()
-  pos: [await Promise.all(tasks);, 'setTimeout(flush, 100);']
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - await Promise.all(tasks);
+  - 'setTimeout(flush, 100);'
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: write.holds
   concept: write
   host: program-file
   regex: (\bwriteFile\w*\(|\.write\(|\.save\(|\.insert\(|\.update\(|\.upsert\(|\bINSERT\b|\bUPDATE\b|DELETE FROM|\.put\(|\.commit\(|\brmSync\(|\bunlink\w*\(|\bmkdir\w*\()
-  pos: ['await writeFile("out.txt", data);', db.insert(order);]
-  neg: [const rows = await db.query("SELECT 1");, const total = 3;]
+  pos:
+  - 'await writeFile("out.txt", data);'
+  - db.insert(order);
+  neg:
+  - const rows = await db.query("SELECT 1");
+  - const total = 3;
 - id: meaning.holds
   concept: meaning
   host: program-file
   regex: (?i:(\bcolou?r\s*[:=]|\btext-(red|green|amber|yellow)-\d|\bfill=|\bstroke=|#[0-9a-f]{6}\b))
-  pos: [<Badge className="text-red-600">Overdue</Badge>, '.warning { color: #ff0000; }']
-  neg: [<Badge>Overdue</Badge>, '.card { padding: 8px; }']
+  pos:
+  - <Badge className="text-red-600">Overdue</Badge>
+  - '.warning { color: #ff0000; }'
+  neg:
+  - <Badge>Overdue</Badge>
+  - '.card { padding: 8px; }'
 - id: absence.holds
   concept: absence
   host: program-file
   regex: (\bundefined\b|\bnull\b|\bNone\b|Optional\[|\?:|\?\?|\?\.|\|\s*None\b)
-  pos: ['const user: User | null = find(id);', 'def find(id: int) -> Optional[User]:']
-  neg: [const total = items.length;, return count + 1]
+  pos:
+  - 'const user: User | null = find(id);'
+  - 'def find(id: int) -> Optional[User]:'
+  neg:
+  - const total = items.length;
+  - return count + 1
 - id: address.holds
   concept: address
   host: program-file
   regex: (?i:(https?://|\burl\b|\borigin\b|\bredirect\w*|\bhost(name)?\b|\b\w*address\b))
-  pos: ['const url = "https://api.example.com/v1";', 'host = "db.internal:5432"']
-  neg: [const total = 3;, const curly = 1;]
+  pos:
+  - 'const url = "https://api.example.com/v1";'
+  - 'host = "db.internal:5432"'
+  neg:
+  - const total = 3;
+  - const curly = 1;
 - id: answer.holds
   concept: answer
   host: program-file
   regex: (console\.error|\bstderr\b|toast\.error|\.status\(\s*[45]\d\d|\bshowError\w*|\berrorMessage\b)
-  pos: ['res.status(404).json({ error: "Order not found" });', toast.error("Payment failed");]
-  neg: [res.status(200).json(order);, console.log(order.id);]
+  pos:
+  - 'res.status(404).json({ error: "Order not found" });'
+  - toast.error("Payment failed");
+  neg:
+  - res.status(200).json(order);
+  - console.log(order.id);
 - id: collection.holds
   concept: collection
   host: program-file
   regex: (\bnew (Map|Set|WeakMap)\b|(?i:\bcache\b)|\bLRU)
-  pos: [const seen = new Set<string>();, const cache = new Map();]
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - const seen = new Set<string>();
+  - const cache = new Map();
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: credential.holds
   concept: credential
   host: null
   regex: (?i:(credential|api[_-]?key|access[_-]?token|\bsecrets\.\w+|private[_-]?key|client[_-]?secret|\bbearer\b))
-  pos: [const apiKey = process.env.PAYMENTS_API_KEY;, 'Authorization: Bearer abc123']
-  neg: [const username = "ada";, const total = 3;]
+  pos:
+  - const apiKey = process.env.PAYMENTS_API_KEY;
+  - 'Authorization: Bearer abc123'
+  neg:
+  - const username = "ada";
+  - const total = 3;
 - id: duration.holds
   concept: duration
   host: program-file
   regex: ((?i:timeout|\bduration|\belapsed|performance\.now|hrtime|monotonic|setTimeout|\bdelay\b)|_MS\b|[a-z]Ms\b|_SECONDS\b)
-  pos: [const requestTimeoutMs = 5000;, RETRY_DELAY_SECONDS = 30]
-  neg: [const requestCount = 5;, const price = 3;]
+  pos:
+  - const requestTimeoutMs = 5000;
+  - RETRY_DELAY_SECONDS = 30
+  neg:
+  - const requestCount = 5;
+  - const price = 3;
 - id: error.holds
   concept: error
   host: program-file
   regex: (\bcatch\b|^\s*except\b|\bthrow\b|\braise\b|\b\w+Error\b|\.catch\(|instanceof\s+\w*Error)
-  pos: [throw new Error("not found");, '    except KeyError as e:']
-  neg: [return value;, const total = 3;]
+  pos:
+  - throw new Error("not found");
+  - '    except KeyError as e:'
+  neg:
+  - return value;
+  - const total = 3;
 - id: exact-quantity.holds
   concept: exact-quantity
   host: program-file
   regex: (?i:\b(amount|price|money|currency|cents|decimal|balance|quantity)\b)
-  pos: [const price = Decimal("19.99");, cents = 1999]
-  neg: [const attempts = 3;, const lineCount = lines.length;]
-- id: from-outside.holds
-  concept: from-outside
-  host: program-file
-  regex: (JSON\.parse|yaml\.(load|parse|safe_load)|safe_load\(|toml\.(load|parse)|tomllib|parseYaml|parseToml|pickle\.load|XMLParser|DOMParser|\bstdin\b|process\.argv|sys\.argv|req(uest)?\.(body|query|params|json|form|args)|searchParams|\.json\(\)|\breadFile(Sync)?\(|\bread_text\(|\bopen\([^)]*\)\.read)|process\.env|os\.environ|getenv|\bfetch\(
-  pos: [const body = req.body;, const config = JSON.parse(await file.text());]
-  neg: [const total = sum(lines);, return items.map(double);]
+  pos:
+  - const price = Decimal("19.99");
+  - cents = 1999
+  neg:
+  - const attempts = 3;
+  - const lineCount = lines.length;
 - id: idempotency-key.holds
   concept: idempotency-key
   host: program-file
   regex: (?i:idempoten)
-  pos: ['headers: { "Idempotency-Key": crypto.randomUUID() }', idempotent = True]
-  neg: ['headers: { "Accept": "application/json" }', const total = 3;]
+  pos:
+  - 'headers: { "Idempotency-Key": crypto.randomUUID() }'
+  - idempotent = True
+  neg:
+  - 'headers: { "Accept": "application/json" }'
+  - const total = 3;
 - id: identifier.holds
   concept: identifier
   host: program-file
   regex: (\b(id|uuid)\b|\b\w+Id\b|\b\w+_id\b|randomUUID|\bIdentifier\b)
-  pos: [const orderId = crypto.randomUUID();, user_id = 7]
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - const orderId = crypto.randomUUID();
+  - user_id = 7
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: instant.holds
   concept: instant
   host: program-file
   regex: (new Date\b|Date\.now|datetime\.(now|utcnow)|Temporal\.(Instant|Now)|toISOString|\btimestamp\b|\btime\.time\()
-  pos: [const at = Date.now();, now = datetime.now()]
-  neg: [const day = Temporal.PlainDate.from(s);, const total = 3;]
+  pos:
+  - const at = Date.now();
+  - now = datetime.now()
+  neg:
+  - const day = Temporal.PlainDate.from(s);
+  - const total = 3;
 - id: intent.holds
   concept: intent
   host: program-file
   regex: (?i:(idempoten|\bintent\w*))
-  pos: ['const intent = { key, lines };', 'headers["Idempotency-Key"] = key']
-  neg: [const attempt = 1;, const total = 3;]
+  pos:
+  - 'const intent = { key, lines };'
+  - 'headers["Idempotency-Key"] = key'
+  neg:
+  - const attempt = 1;
+  - const total = 3;
 - id: matching-pattern.holds
   concept: matching-pattern
   host: program-file
   regex: (new RegExp|\bRegExp\(|\bre\.(compile|match|search|sub|fullmatch|findall)|\.(match|matchAll)\(|\.replace(All)?\(\s*/|/[^/\n ]+/[gimsuy]*\.test\(|minimatch|picomatch|fnmatch|\bglob\()
-  pos: [const re = new RegExp("^a+$");, rx = re.compile(r"^a+$")]
-  neg: [const total = 3;, text.includes("a");]
-- id: outside-input.holds
-  concept: outside-input
-  host: program-file
-  regex: (JSON\.parse|yaml\.(load|parse|safe_load)|safe_load\(|toml\.(load|parse)|tomllib|parseYaml|parseToml|pickle\.load|XMLParser|DOMParser|\bstdin\b|process\.argv|sys\.argv|req(uest)?\.(body|query|params|json|form|args)|searchParams|\.json\(\)|\breadFile(Sync)?\(|\bread_text\(|\bopen\([^)]*\)\.read)|\bspawn(Sync)?\(|\bexecFile(Sync)?\(|\bexecSync\(|(?<![.\w])exec\(|\bsubprocess\b|child_process|Bun\.spawn|\bPopen\(|\bos\.system\(|\beval\(|new Function\(
-  pos: [const body = JSON.parse(req.body);, 'argv = sys.argv[1:]']
-  neg: [const total = sum(lines);, return items.map(double);]
+  pos:
+  - const re = new RegExp("^a+$");
+  - rx = re.compile(r"^a+$")
+  neg:
+  - const total = 3;
+  - text.includes("a");
 - id: path.holds
   concept: path
   host: program-file
   regex: (\bpath\.(join|resolve|relative|normalize)|(?<![.\w])(join|resolve|dirname|basename)\(|\bPath\(|AbsolutePath|os\.path|pathlib)
-  pos: ['const file = path.join(root, "a.txt");', from pathlib import Path]
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - 'const file = path.join(root, "a.txt");'
+  - from pathlib import Path
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: process.holds
   concept: process
   host: program-file
   regex: (\bspawn(Sync)?\(|\bexecFile(Sync)?\(|\bexecSync\(|(?<![.\w])exec\(|\bsubprocess\b|child_process|Bun\.spawn|\bPopen\(|\bos\.system\()
-  pos: [const out = execSync("git status");, 'subprocess.run(["git", "status"])']
-  neg: [const total = 3;, const execution = plan();]
+  pos:
+  - const out = execSync("git status");
+  - 'subprocess.run(["git", "status"])'
+  neg:
+  - const total = 3;
+  - const execution = plan();
 - id: resource.holds
   concept: resource
   host: program-file
   regex: (mkdtemp|\btmpdir\b|tempfile|mkdirSync|\.close\(\)|\bopen\(|createReadStream|createWriteStream|new \w*(Client|Pool|Connection|Server)\b|\bconnect\(|\.acquire\(|\bwith open\b|\bfinally\b|\busing\s+\w+\s*=)
-  pos: [const stream = fs.createReadStream(file);, '    with open(path) as f:']
-  neg: [const total = 3;, const x = reopen(f);]
+  pos:
+  - const stream = fs.createReadStream(file);
+  - '    with open(path) as f:'
+  neg:
+  - const total = 3;
+  - const x = reopen(f);
 - id: secret.holds.1
   concept: secret
   host: program-file
   regex: (?i:(\bsecret|\btoken\b|password|api[_-]?key|credential|private[_-]?key))
-  pos: [const token = process.env.API_TOKEN;, const privateKey = readKey();]
-  neg: [const total = 3;, const tokens = lex(text);]
+  pos:
+  - const token = process.env.API_TOKEN;
+  - const privateKey = readKey();
+  neg:
+  - const total = 3;
+  - const tokens = lex(text);
 - id: secret.holds.2
   concept: secret
   host: config-file
   regex: (?i:(\bsecret|\btoken\b|password|api[_-]?key|credential|private[_-]?key))
-  pos: [api_key = "abc123", 'password: hunter2']
-  neg: [name = "app", 'port: 8080']
+  pos:
+  - api_key = "abc123"
+  - 'password: hunter2'
+  neg:
+  - name = "app"
+  - 'port: 8080'
 - id: stage.holds
   concept: stage
   host: program-file
   regex: (?i:\b(status|stage|phase|lifecycle)\b)
-  pos: ['type Order = { id: string; status: "placed" | "paid" };', order.stage = "paid"]
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - 'type Order = { id: string; status: "placed" | "paid" };'
+  - order.stage = "paid"
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: state.holds
   concept: state
   host: program-file
   regex: (\blet\s+\w+|\bvar\s+\w+|^\s*global\s|\bstatic\s+\w+\s*=|this\.\w+\s*=[^=]|self\.\w+\s*=[^=]|\.push\(|\b(state|status|stage)\??\s*:)
-  pos: [let counter = 0;, '        self.count = 0']
-  neg: [const total = 3;, return total;]
+  pos:
+  - let counter = 0;
+  - '        self.count = 0'
+  neg:
+  - const total = 3;
+  - return total;
 - id: time.holds
   concept: time
   host: program-file
   regex: (new Date\b|Date\.now|\bdatetime\b|\bTemporal\b|getHours|toLocale(Date|Time)?String|time\.localtime|strftime)
-  pos: [const now = new Date();, const at = Temporal.Now.instant();]
-  neg: [const total = 3;, const label = "Order";]
+  pos:
+  - const now = new Date();
+  - const at = Temporal.Now.instant();
+  neg:
+  - const total = 3;
+  - const label = "Order";
 - id: value.holds
   concept: value
   host: program-file
   regex: \S
-  pos: [const total = 3;, name = "order"]
-  neg: ['', '   ']
+  pos:
+  - const total = 3;
+  - name = "order"
+  neg:
+  - ''
+  - '   '
 - id: exit-code.holds
   concept: exit-code
   host: program-file
   regex: \bprocess\.exit(Code)?\b|\bsys\.exit\s*\(|\bexit\s+[0-9]+\b|\bExitCode\.\w+
-  pos: ['process.exitCode = await runCli(args, io);
+  pos:
+  - 'process.exitCode = await runCli(args, io);
 
-      ', 'sys.exit(2)
+    '
+  - 'sys.exit(2)
 
-      ', 'exit 64
+    '
+  - 'exit 64
 
-      ']
-  neg: ['const exitMenu = true;
+    '
+  neg:
+  - 'const exitMenu = true;
 
-      ', 'stdout.write(csv);
+    '
+  - 'stdout.write(csv);
 
-      ']
+    '
 - id: config-file.is
   concept: config-file
   host: manifest
   regex: '^\[tool\.|\"(biome|eslintConfig|prettier|jest|knip)\"\s*:'
-  pos: ['[tool.ruff]
+  pos:
+  - '[tool.ruff]
 
-      line-length = 100', '{"name": "app", "prettier": {"semi": false}}']
-  neg: ['{"name": "app", "version": "1.0.0"}', '[project]
+    line-length = 100'
+  - '{"name": "app", "prettier": {"semi": false}}'
+  neg:
+  - '{"name": "app", "version": "1.0.0"}'
+  - '[project]
 
-      name = "app"']
+    name = "app"'
 - id: chapter.is
   concept: chapter
-  glob: ['**/@*/*.md']
-  pos: [src/@a/a.md]
-  neg: [src/a/a.md, src/@a/_code/a.md, src/@a/a.yaml]
+  glob:
+  - '**/@*/*.md'
+  pos:
+  - src/@a/a.md
+  neg:
+  - src/a/a.md
+  - src/@a/_code/a.md
+  - src/@a/a.yaml
 - id: command.path
   concept: command
-  glob: ['**/${parameter.command}/**']
-  pos: [src/commands/a.ts]
-  neg: [src/command/a.ts, src/commands.ts, src/subcommands/a.ts]
+  glob:
+  - '**/${parameter.command}/**'
+  - '!${marker.test-code}'
+  pos:
+  - src/commands/a.ts
+  neg:
+  - src/command/a.ts
+  - src/commands.ts
+  - src/subcommands/a.ts
+  - src/commands/__tests__/a.test.ts
 - id: composition-root.path
   concept: composition-root
-  glob: ['**/${parameter.composition-root}/**']
-  pos: [src/root/a.ts]
-  neg: [src/roots/a.ts, src/root.ts, src/app-root/a.ts]
+  glob:
+  - '**/${parameter.composition-root}/**'
+  pos:
+  - src/root/a.ts
+  neg:
+  - src/roots/a.ts
+  - src/root.ts
+  - src/app-root/a.ts
 - id: concept.holds
   concept: concept
-  glob: ['**/PROJECT.md']
-  pos: [src/PROJECT.md]
-  neg: [src/PROJECTS.md, src/project.md, src/PROJECT.md.bak]
+  glob:
+  - '**/PROJECT.md'
+  pos:
+  - src/PROJECT.md
+  neg:
+  - src/PROJECTS.md
+  - src/project.md
+  - src/PROJECT.md.bak
 - id: constant-folder.path
   concept: constant
-  glob: ['**/${parameter.constant-folder}/**']
-  pos: [src/constants/a.ts]
-  neg: [src/constant/a.ts, src/constants.ts, src/a.constants.ts]
+  glob:
+  - '**/${parameter.constant-folder}/**'
+  pos:
+  - src/constants/a.ts
+  neg:
+  - src/constant/a.ts
+  - src/constants.ts
+  - src/a.constants.ts
 - id: contract.path
   concept: contract
-  glob: ['**/${parameter.contract}/**']
-  pos: [src/contracts/a.ts]
-  neg: [src/contract/a.ts, src/contracts.ts, src/smart-contracts/a.ts]
+  glob:
+  - '**/${parameter.contract}/**'
+  pos:
+  - src/contracts/a.ts
+  neg:
+  - src/contract/a.ts
+  - src/contracts.ts
+  - src/smart-contracts/a.ts
 - id: entity.path
   concept: entity
-  glob: ['**/${parameter.entity}/**']
-  pos: [src/entities/a.ts]
-  neg: [src/entity/a.ts, src/entities.ts, src/a.entity.ts]
+  glob:
+  - '**/${parameter.entity}/**'
+  - '!${marker.test-code}'
+  pos:
+  - src/entities/a.ts
+  neg:
+  - src/entity/a.ts
+  - src/entities.ts
+  - src/a.entity.ts
+  - src/entities/__tests__/a.fixtures.ts
 - id: expected-failure.path
   concept: expected-failure
-  glob: ['**/${parameter.expected-failure}/**']
-  pos: [src/errors/a.ts]
-  neg: [src/error/a.ts, src/errors.ts, src/a.errors.ts]
+  glob:
+  - '**/${parameter.expected-failure}/**'
+  pos:
+  - src/errors/a.ts
+  neg:
+  - src/error/a.ts
+  - src/errors.ts
+  - src/a.errors.ts
 - id: helper-folder.path
   concept: helper
-  glob: ['**/${parameter.helper-folder}/**']
-  pos: [src/utils/a.ts]
-  neg: [src/util/a.ts, src/utils.ts, src/test-utils/a.ts]
+  glob:
+  - '**/${parameter.helper-folder}/**'
+  pos:
+  - src/utils/a.ts
+  neg:
+  - src/util/a.ts
+  - src/utils.ts
+  - src/test-utils/a.ts
 - id: implementation.in
   concept: implementation
-  glob: ['**/${parameter.infrastructure-folder}/**']
-  pos: [src/infrastructure/a.ts]
-  neg: [src/infra/a.ts, src/infrastructure.ts, src/infrastructures/a.ts]
-- id: integration.path
-  concept: integration
-  glob: ['**/${parameter.integration}/**']
-  pos: [src/integrations/a.ts]
-  neg: [src/integration/a.ts, src/integrations.ts, src/tests/integration/a.ts]
+  glob:
+  - '**/${parameter.infrastructure-folder}/**'
+  pos:
+  - src/infrastructure/a.ts
+  neg:
+  - src/infra/a.ts
+  - src/infrastructure.ts
+  - src/infrastructures/a.ts
 - id: pipeline-step.path
   concept: pipeline-step
-  glob: ['**/${parameter.pipeline-step}/**']
-  pos: [src/steps/a.ts]
-  neg: [src/step/a.ts, src/steps.ts, src/build-steps/a.ts]
+  glob:
+  - '**/${parameter.pipeline-step}/**'
+  pos:
+  - src/steps/a.ts
+  neg:
+  - src/step/a.ts
+  - src/steps.ts
+  - src/build-steps/a.ts
 - id: presentation.in
   concept: presentation
-  glob: ['**/${parameter.presentation-folder}/**']
-  pos: [src/presentation/a.ts]
-  neg: [src/presentations/a.ts, src/presentation.ts, src/presenter/a.ts]
+  glob:
+  - '**/${parameter.presentation-folder}/**'
+  pos:
+  - src/presentation/a.ts
+  neg:
+  - src/presentations/a.ts
+  - src/presentation.ts
+  - src/presenter/a.ts
 - id: query.path
   concept: query
-  glob: ['**/${parameter.query}/**']
-  pos: [src/queries/a.ts]
-  neg: [src/query/a.ts, src/queries.ts, src/graphql-queries/a.ts]
+  glob:
+  - '**/${parameter.query}/**'
+  - '!${marker.test-code}'
+  pos:
+  - src/queries/a.ts
+  neg:
+  - src/query/a.ts
+  - src/queries.ts
+  - src/graphql-queries/a.ts
+  - src/queries/__tests__/a.test.ts
 - id: source-folder.path
   concept: source-folder
-  glob: ['**/${parameter.source-folder}/**']
-  pos: [src/src/a.ts]
-  neg: [lib/a.ts, source/a.ts, a/src.ts]
+  glob:
+  - ${parameter.source-folder}/**
+  pos:
+  - src/a.ts
+  - src/src/a.ts
+  neg:
+  - lib/a.ts
+  - source/a.ts
+  - a/src.ts
+  - tsc-cache.gen/src/a.ts
 - id: type-folder.path
   concept: type
-  glob: ['**/${parameter.type-folder}/**']
-  pos: [src/types/a.ts]
-  neg: [src/type/a.ts, src/types.ts, src/@types/a.d.ts]
+  glob:
+  - '**/${parameter.type-folder}/**'
+  pos:
+  - src/types/a.ts
+  neg:
+  - src/type/a.ts
+  - src/types.ts
+  - src/@types/a.d.ts
 - id: value-object-folder.path
   concept: value-object
-  glob: ['**/${parameter.value-object-folder}/**']
-  pos: [src/value-objects/a.ts]
-  neg: [src/value-object/a.ts, src/valueobjects/a.ts, src/value-objects.ts]
+  glob:
+  - '**/${parameter.value-object-folder}/**'
+  - '!${marker.test-code}'
+  pos:
+  - src/value-objects/a.ts
+  neg:
+  - src/value-object/a.ts
+  - src/valueobjects/a.ts
+  - src/value-objects.ts
+  - src/value-objects/__tests__/a.value-object.test.ts
 - id: chapter.path
   concept: chapter
-  glob: ['**/chapter.yaml']
-  pos: [chapter.yaml, languages/@python/chapter.yaml]
-  neg: [languages/@python/chapter.yml]
+  glob:
+  - '**/chapter.yaml'
+  pos:
+  - chapter.yaml
+  - languages/@python/chapter.yaml
+  neg:
+  - languages/@python/chapter.yml
 - id: case.holds
   concept: case
   host: program-file
   regex: (\b(it|test)(\.each\([^)]*\))?\(\s*['\"`]|\b(it|test)\.each\(|^\s*(async\s+)?def\s+test_\w+)
-  pos: ['it("sums the lines", () => {', 'def test_sums_lines():']
-  neg: [const submit = it;, const item = "sum";]
+  pos:
+  - 'it("sums the lines", () => {'
+  - 'def test_sums_lines():'
+  neg:
+  - const submit = it;
+  - const item = "sum";
 - id: comment.holds.1
   concept: comment
   host: program-file
   regex: ((^|\s)//|/\*|^\s*#(?!!))
-  pos: [// total in cents, '# total in cents']
-  neg: ['#!/usr/bin/env python', 'const url = "https://x.test";']
+  pos:
+  - // total in cents
+  - '# total in cents'
+  neg:
+  - '#!/usr/bin/env python'
+  - 'const url = "https://x.test";'
 - id: comment.holds.2
   concept: comment
   host: config-file
   regex: ((^|\s)//|^\s*#)
-  pos: ['# Ignore build output', '{ "a": 1 } // trailing note']
-  neg: ['url: https://x.test', 'name: app']
+  pos:
+  - '# Ignore build output'
+  - '{ "a": 1 } // trailing note'
+  neg:
+  - 'url: https://x.test'
+  - 'name: app'
 - id: comment.holds.3
   concept: comment
   host: document-file
   regex: <!--
-  pos: ['<!-- TODO: link the guide -->']
-  neg: [A paragraph., '[link](a.md)']
+  pos:
+  - '<!-- TODO: link the guide -->'
+  neg:
+  - A paragraph.
+  - '[link](a.md)'
 - id: decision-entry.holds
   concept: decision-entry
-  glob: ['**/DECISIONS.md']
-  pos: [src/DECISIONS.md]
-  neg: [src/DECISION.md, src/decisions.md, src/decisions/a.md]
+  glob:
+  - '**/DECISIONS.md'
+  pos:
+  - src/DECISIONS.md
+  neg:
+  - src/DECISION.md
+  - src/decisions.md
+  - src/decisions/a.md
 - id: decision-record.is
   concept: decision-record
-  glob: ['**/DECISIONS.md']
-  pos: [src/DECISIONS.md]
-  neg: [src/DECISION.md, src/decisions.md, src/decisions/a.md]
+  glob:
+  - '**/DECISIONS.md'
+  pos:
+  - src/DECISIONS.md
+  neg:
+  - src/DECISION.md
+  - src/decisions.md
+  - src/decisions/a.md
 - id: download.holds
   concept: download
   host: null
   regex: (\bcurl\s|\bwget\s|https?://\S+\.(tar\.gz|tgz|zip|whl|deb|rpm|dmg|exe)\b|^\s*ADD\s+https?://|sha256sum|asset_pattern)
-  pos: ['RUN curl -fsSL https://example.com/tool.tar.gz -o tool.tar.gz', 'wget https://example.com/tool.zip']
-  neg: [RUN npm install, const total = 3;]
+  pos:
+  - 'RUN curl -fsSL https://example.com/tool.tar.gz -o tool.tar.gz'
+  - 'wget https://example.com/tool.zip'
+  neg:
+  - RUN npm install
+  - const total = 3;
 - id: generated-file-folder.path
   concept: generated-file
-  glob: ['**/*.${parameter.generated-file-folder}/**']
-  pos: [src/a.gen/a.ts]
-  neg: [src/gen/a.ts, src/a.gen.ts, src/a.generated/a.ts]
+  glob:
+  - '**/*.${parameter.generated-file-folder}/**'
+  pos:
+  - src/a.gen/a.ts
+  neg:
+  - src/gen/a.ts
+  - src/a.gen.ts
+  - src/a.generated/a.ts
 - id: generated-file-name.path
   concept: generated-file
-  glob: ['**/*.${parameter.generated-file-name}.*']
-  pos: [src/a.gen.ts, tokens.gen.css, openapi.gen.yaml]
-  neg: [src/gen/a.ts, src/a.gen/a.ts, src/a-gen.ts, src/a.generated.ts]
+  glob:
+  - '**/*.${parameter.generated-file-name}.*'
+  pos:
+  - src/a.gen.ts
+  - tokens.gen.css
+  - openapi.gen.yaml
+  neg:
+  - src/gen/a.ts
+  - src/a.gen/a.ts
+  - src/a-gen.ts
+  - src/a.generated.ts
 - id: generated-file.is
   concept: generated-file
   host: null
   regex: (?i:(@generated\b|do not edit|auto-generated))
-  pos: [// @generated by protoc. Do not edit., '# auto-generated from schema.json']
-  neg: [// Hand-written order helpers., '# Order totals']
-- id: lint-rule.holds
-  concept: lint-rule
-  host: config-file
-  regex: (\"rules\"\s*:|\[tool\.ruff|\blint(er)?\b|extend-select|^\s*select\s*=|\beslint\b|\bast-grep\b|^rule:|banned-api)
-  pos: ['{"linter": {"rules": {"recommended": true}}}', '[tool.ruff.lint]
-
-      select = ["E", "F"]']
-  neg: ['{"name": "app"}', '[project]
-
-      name = "app"']
+  pos:
+  - // @generated by protoc. Do not edit.
+  - '# auto-generated from schema.json'
+  neg:
+  - // Hand-written order helpers.
+  - '# Order totals'
 - id: lockfile.holds
   concept: lockfile
   host: config-file
   regex: (?i:(\block(file)?\b|frozen-lockfile|--locked))
-  pos: [bun install --frozen-lockfile, uv sync --locked]
-  neg: [bun install, uv sync]
+  pos:
+  - bun install --frozen-lockfile
+  - uv sync --locked
+  neg:
+  - bun install
+  - uv sync
 - id: readme.is
   concept: readme
-  glob: ['**/README.md']
-  pos: [src/README.md]
-  neg: [src/README, src/readme.md, src/README.txt]
+  glob:
+  - '**/README.md'
+  pos:
+  - src/README.md
+  neg:
+  - src/README
+  - src/readme.md
+  - src/README.txt
 - id: suppression.holds.1
   concept: suppression
   host: program-file
   regex: (biome-ignore|eslint-disable|@ts-expect-error|@ts-ignore|#\s*noqa|type:\s*ignore|pragma:\s*no cover|Stryker disable|istanbul ignore|nolint)
-  pos: ['// biome-ignore lint/suspicious/noExplicitAny: legacy payload', 'x = f()  # noqa: E501']
-  neg: [// explain why this loop is bounded, const total = 3;]
+  pos:
+  - '// biome-ignore lint/suspicious/noExplicitAny: legacy payload'
+  - 'x = f()  # noqa: E501'
+  neg:
+  - // explain why this loop is bounded
+  - const total = 3;
 - id: suppression.holds.2
   concept: suppression
   host: config-file
   regex: (per-file-ignores|\"overrides\"\s*:|^\s*overrides\s*=|\"ignore\"\s*:|^\s*ignore\s*=|\bexclude\w*\s*[=:]|\bomit\s*=)
-  pos: ['[tool.ruff.lint.per-file-ignores]
+  pos:
+  - '[tool.ruff.lint.per-file-ignores]
 
-      "tests/*" = ["S101"]', '{"overrides": [{"include": ["tests/**"]}]}']
-  neg: ['[tool.ruff]
+    "tests/*" = ["S101"]'
+  - '{"overrides": [{"include": ["tests/**"]}]}'
+  neg:
+  - '[tool.ruff]
 
-      line-length = 100', '{"name": "app"}']
+    line-length = 100'
+  - '{"name": "app"}'
 - id: generated-file.constitution-presets
   concept: generated-file
-  glob: ['${constitution.presets}/**']
-  pos: ['${constitution.presets}/biome/biome.jsonc']
-  neg: [src/presets/biome.jsonc, presets/a.ts]
-- id: instruction-file.path
-  concept: instruction-file
-  glob: ['**/AGENTS.md']
-  pos: [AGENTS.md, apps/web/AGENTS.md]
-  neg: [docs/agents.md, AGENTS.md.bak, src/AGENTS.txt]
+  glob:
+  - '${constitution.presets}/**'
+  pos:
+  - '${constitution.presets}/biome/biome.jsonc'
+  neg:
+  - src/presets/biome.jsonc
+  - presets/a.ts
 - id: statement.path
   concept: statement
-  glob: ['**/_*/rules/*.md']
-  pos: [core/_code/rules/code-as-prose.md, languages/@python/_code/rules/no-print.md]
-  neg: [README.md, core/_code/vocabulary.yaml, .claude/rules/style.md]
+  glob:
+  - '**/_*/rules/*.md'
+  pos:
+  - core/_code/rules/code-as-prose.md
+  - languages/@python/_code/rules/no-print.md
+  neg:
+  - README.md
+  - core/_code/vocabulary.yaml
+  - .claude/rules/style.md
 - id: token.holds
   concept: token
   host: program-file
   regex: (?i:\b(?:access|refresh|session|csrf|xsrf|reset|id|api|bearer|invite|auth)_?tokens?\b|\bjwt\b|\bnonce\b)
-  pos: ['const resetToken = createToken();', 'refresh_token = row["refresh_token"]', 'const claims = verify(jwt, key);']
-  neg: ['const total = 3;', 'const tokens = lexer.run(source);', 'const colorToken = theme.color;']
+  pos:
+  - 'const resetToken = createToken();'
+  - 'refresh_token = row["refresh_token"]'
+  - 'const claims = verify(jwt, key);'
+  neg:
+  - 'const total = 3;'
+  - 'const tokens = lexer.run(source);'
+  - 'const colorToken = theme.color;'
 - id: term.path
   concept: term
-  glob: ['**/vocabulary.yaml', '**/markers.yaml', '**/_*/rules/*.md', '**/PROJECT.md']
-  pos: [core/vocabulary.yaml, languages/@python/_code/markers.yaml, core/_code/rules/code-as-prose.md, PROJECT.md]
-  neg: [README.md, src/order.ts, languages/@python/chapter.yaml]
+  glob:
+  - '**/vocabulary.yaml'
+  - '**/markers.yaml'
+  - '**/_*/rules/*.md'
+  - '**/PROJECT.md'
+  pos:
+  - core/vocabulary.yaml
+  - languages/@python/_code/markers.yaml
+  - core/_code/rules/code-as-prose.md
+  - PROJECT.md
+  neg:
+  - README.md
+  - src/order.ts
+  - languages/@python/chapter.yaml

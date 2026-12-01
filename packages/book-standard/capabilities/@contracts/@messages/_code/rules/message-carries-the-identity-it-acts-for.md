@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: message}
-with: [accounts]
+about:
+  role: whole
+  concept: message
+with:
+- accounts
 tightens: null
 ---
 

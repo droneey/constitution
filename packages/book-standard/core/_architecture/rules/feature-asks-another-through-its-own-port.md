@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-reached-through-artefact
-about: {role: reacher, concept: feature}
+about:
+  role: reacher
+  concept: feature
 with: []
 tightens: null
 ---
 
-Every **feature** asks another **feature** through an **asking port** of its own.
+Every **feature** asks another **feature** through an **asking port** of its own. That **port** speaks the asking **feature**'s own **words**, in its **parameters**, its results and the **failures** it acts on.
 
 ## Why
 

@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: test-code-proves-artefact
-about: {role: proved, concept: function}
+about:
+  role: proved
+  concept: function
 with: []
 tightens: null
 ---
 
-Every **checked constructor**, mapper that can be inverted, **transition function** and parser of **values** from outside has a **property case**.
+Every **checked constructor**, mapper that can be inverted, **transition function** and parser of **values** from outside has a **property case**. A parser's proves that on any input it returns a **value** or its declared **failure** and nothing else. Its **generator** is built on the **fixture**, so each draw is valid. Exempt: from the third sentence, the **generator** of a **case** about invalid input.
 
 ## Why
 
-Cases written by hand miss the inputs no author thought of — property-based testing.
+Cases written by hand miss the inputs no author thought of, and a generator with its own idea of a valid value spends its draws on input the unit refuses — property-based testing.
 
 ## Examples
 

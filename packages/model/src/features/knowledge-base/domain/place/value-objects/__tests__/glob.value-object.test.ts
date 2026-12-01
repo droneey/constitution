@@ -1,88 +1,54 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  checkIsLedTail,
-  createGlobRegex,
-  getFolder,
-  Lead,
-  writeGlobBody,
-} from '../glob.value-object';
+import { checkIsLedTail, createGlobRegex, getFolder, writeGlobBody } from '../glob.value-object';
 
 describe('writeGlobBody', () => {
   it.each<{
     readonly condition: string;
     readonly glob: string;
-    readonly lead: Lead;
     readonly written: string;
   }>([
     {
-      condition: 'any folders lead it, read lazily',
+      condition: 'any folders lead it',
       glob: '**/x',
-      lead: Lead.Lazy,
       written: '(?:|.*?/)x',
     },
     {
-      condition: 'any folders lead it, read greedily',
-      glob: '**/x',
-      lead: Lead.Greedy,
-      written: '(?:.*/|)x',
-    },
-    {
-      condition: 'any path ends it, read lazily',
+      condition: 'any path ends it',
       glob: 'a/**',
-      lead: Lead.Lazy,
       written: 'a/.*?',
-    },
-    {
-      condition: 'any path ends it, read greedily',
-      glob: 'a/**',
-      lead: Lead.Greedy,
-      written: 'a/.*',
     },
     {
       condition: 'a star stands for a name',
       glob: '*.ts',
-      lead: Lead.Lazy,
       written: String.raw`[^/]*\.ts`,
     },
     {
       condition: 'a question mark stands for a character',
       glob: 'a?c',
-      lead: Lead.Lazy,
       written: 'a[^/]c',
     },
     {
       condition: 'a brace lists alternatives',
       glob: '{a,b*}',
-      lead: Lead.Lazy,
       written: '(?:a|b[^/]*)',
     },
     {
       condition: 'a brace lists alternatives after other characters',
       glob: 'src/{a,b}/x',
-      lead: Lead.Lazy,
       written: 'src/(?:a|b)/x',
     },
     {
       condition: 'a brace is left open',
       glob: '{a',
-      lead: Lead.Lazy,
       written: String.raw`\{a`,
     },
-  ])('should write $glob as $written when $condition', ({ glob, lead, written }) => {
+  ])('should write $glob as $written when $condition', ({ glob, written }) => {
     // Act
-    const body = writeGlobBody(glob, lead);
+    const body = writeGlobBody(glob);
 
     // Assert
     expect(body).toBe(written);
-  });
-
-  it('should read a glob lazily when no lead is given', () => {
-    // Act
-    const body = writeGlobBody('**');
-
-    // Assert
-    expect(body).toBe('.*?');
   });
 });
 
@@ -119,10 +85,10 @@ describe('createGlobRegex', () => {
     },
   ])('should answer $isMatched for $path when $condition', ({ glob, isMatched, path }) => {
     // Act
-    const matched = createGlobRegex(glob).test(path);
+    const isPathMatched = createGlobRegex(glob).test(path);
 
     // Assert
-    expect(matched).toBe(isMatched);
+    expect(isPathMatched).toBe(isMatched);
   });
 });
 

@@ -1,5 +1,6 @@
 '*':
-- with: [typescript]
+- with:
+  - typescript
   .dependency-cruiser.jsonc:
     extends: ./${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc
   ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:

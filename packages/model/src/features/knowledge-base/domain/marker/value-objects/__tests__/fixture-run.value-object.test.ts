@@ -18,7 +18,7 @@ const query = {
   query: '(type_assertion)',
 };
 
-const installedOf = (
+const buildInstalled = (
   marks: readonly boolean[] | undefined,
   syntaxErrors: readonly number[],
 ): GrammarReading => ({
@@ -87,7 +87,7 @@ describe('TreeQuery.decideRuns', () => {
       behaviour: 'list the grammar missing and fail every fixture',
       condition: 'a grammar is missing',
       readings: [
-        installedOf(
+        buildInstalled(
           [
             true,
             false,
@@ -117,7 +117,7 @@ describe('TreeQuery.decideRuns', () => {
       behaviour: 'take a grammar as missing',
       condition: 'it has no reading',
       readings: [
-        installedOf(
+        buildInstalled(
           [
             true,
             false,
@@ -144,14 +144,14 @@ describe('TreeQuery.decideRuns', () => {
       behaviour: 'fail every fixture',
       condition: 'no grammar loads the query',
       readings: [
-        installedOf(
+        buildInstalled(
           undefined,
           [
             0,
             0,
           ],
         ),
-        installedOf(
+        buildInstalled(
           undefined,
           [
             0,
@@ -174,7 +174,7 @@ describe('TreeQuery.decideRuns', () => {
         'read each text in the grammar that parses it with the fewest errors, the first among equals',
       condition: 'the grammars parse the texts with different numbers of errors',
       readings: [
-        installedOf(
+        buildInstalled(
           [
             true,
             true,
@@ -184,7 +184,7 @@ describe('TreeQuery.decideRuns', () => {
             2,
           ],
         ),
-        installedOf(
+        buildInstalled(
           undefined,
           [
             0,
@@ -238,7 +238,7 @@ describe('TreeQuery.decideRuns', () => {
         },
       ]),
       [
-        installedOf(
+        buildInstalled(
           [
             true,
             false,
@@ -281,8 +281,8 @@ describe('TreeQuery.decideRuns', () => {
       asked: questions,
       condition: 'an installed grammar answers no reading of a text',
       readings: [
-        installedOf([], []),
-        installedOf([], []),
+        buildInstalled([], []),
+        buildInstalled([], []),
       ],
     },
     {
@@ -294,7 +294,7 @@ describe('TreeQuery.decideRuns', () => {
       ]),
       condition: "a grammar was asked a question that lacks one of the query's texts",
       readings: [
-        installedOf(
+        buildInstalled(
           [
             true,
             false,
@@ -304,7 +304,7 @@ describe('TreeQuery.decideRuns', () => {
             0,
           ],
         ),
-        installedOf(
+        buildInstalled(
           [
             true,
             false,
@@ -332,10 +332,10 @@ describe('TreeQuery.decideRuns', () => {
   });
 });
 
-describe('TreeQuery.withTexts', () => {
+describe('TreeQuery.replaceTexts', () => {
   it("should ask the query over a project's texts in place of its fixtures", () => {
     // Act
-    const asked = TreeQuery.withTexts(query, [
+    const asked = TreeQuery.replaceTexts(query, [
       'const total = <Total>sum;',
     ]);
 
@@ -350,7 +350,7 @@ describe('TreeQuery.withTexts', () => {
   });
 });
 
-describe('RegexMarker.marks', () => {
+describe('RegexMarker.checkMarks', () => {
   it.each<{
     readonly condition: string;
     readonly isMarked: boolean | undefined;
@@ -373,7 +373,10 @@ describe('RegexMarker.marks', () => {
     },
   ])('should answer $isMarked for $regex when $condition', ({ isMarked, regex }) => {
     // Act
-    const marked = RegexMarker.marks(regex, 'kind: rule\nid: a');
+    const marked = RegexMarker.checkMarks({
+      pattern: regex,
+      text: 'kind: rule\nid: a',
+    });
 
     // Assert
     expect(marked).toBe(isMarked);

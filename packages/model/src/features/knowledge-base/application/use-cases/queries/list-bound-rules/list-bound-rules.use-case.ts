@@ -1,8 +1,8 @@
 import { listBinding, readDeclaration } from '../../../../domain/declaration/services';
 import { Binding } from '../../../../domain/declaration/value-objects';
+import { createReadUnitBooks } from '../../shared/read-unit-books';
 import type { DeclarationAndLibrary } from '../check-declaration';
 import type { ReadingDependencies } from '../read-book';
-import { createReadBook } from '../read-book';
 
 /**
  * Lists what binds in a unit: the rules its declaration binds and at which level,
@@ -16,9 +16,13 @@ const createListBoundRules =
       ports.yamlReader.read(input.declaration.text),
     );
 
-    return record === undefined
-      ? Binding.none
-      : listBinding(record, input.library.map(createReadBook(ports)));
+    if (record === undefined) {
+      return Binding.none;
+    }
+
+    const books = createReadUnitBooks(ports)(record, input.library);
+
+    return listBinding(books.record, books.library);
   };
 
 export { createListBoundRules };

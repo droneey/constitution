@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-recorded-in-diagnostic
-about: {role: occurrence, concept: work-item}
+about:
+  role: occurrence
+  concept: work-item
 with: []
 tightens: null
 ---

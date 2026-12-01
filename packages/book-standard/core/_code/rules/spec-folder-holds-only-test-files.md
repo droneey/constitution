@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: container, concept: spec-folder}
+about:
+  role: container
+  concept: spec-folder
 with: []
 tightens: null
 ---

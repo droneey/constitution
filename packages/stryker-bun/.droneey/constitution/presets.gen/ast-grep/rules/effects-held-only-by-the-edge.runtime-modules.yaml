@@ -1,0 +1,55 @@
+id: effects-held-only-by-the-edge.runtime-modules@typescript
+language: Tsx
+severity: error
+message: "A module of the runtime that holds an effect, imported outside the edge: reach the effect through a port its adapter implements"
+files:
+  - src/**
+ignores:
+  - "**/*.suite.*"
+  - "**/*.e2e.test.*"
+  - "**/*.fake.*"
+  - "**/*.fixtures.*"
+  - "**/*.golden.*"
+  - "**/*.integration.test.*"
+  - "**/__snapshots__/*.snap"
+  - "**/*.test.*"
+  - "**/*.gen/**"
+  - "**/*.gen.*"
+  - .droneey/constitution/presets.gen/**
+  - "**/infrastructure/**"
+  - "**/libs/**"
+  - "**/root/**"
+  - "**/main.ts"
+  - "**/entrypoints/**"
+  - "**/integrations/**"
+utils:
+  effect-module:
+    kind: string
+    regex: ^["'](?:(?:node:)?(?:child_process|cluster|dgram|dns|fs|http|http2|https|inspector|module|net|os|perf_hooks|process|readline|repl|tls|trace_events|tty|v8|vm|wasi|worker_threads)|node:(?:sqlite|quic))(?:/[^"']*)?["']$
+  type-only:
+    any:
+      - regex: ^import\s+type\b
+      - regex: ^export\s+type\b
+rule:
+  matches: effect-module
+  any:
+    - inside:
+        kind: import_statement
+        field: source
+        not:
+          matches: type-only
+    - inside:
+        kind: export_statement
+        field: source
+        not:
+          matches: type-only
+    - inside:
+        kind: arguments
+        inside:
+          kind: call_expression
+          has:
+            field: function
+            any:
+              - kind: import
+              - kind: identifier
+                regex: ^require$

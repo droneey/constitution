@@ -2,7 +2,14 @@
 # own selector; passes T4 and B record-misplaced
 '*':
   - biome.jsonc:
-      extends: [./node_modules/biome-preset/biome.jsonc, '${constitution.presets}/biome/biome.jsonc']
-      formatter: {quoteStyle: double}
-      linter: {rules: {recommended: true}}
-    ${constitution.presets}/biome/biome.jsonc: {formatter: {lineEnding: lf}}   # passes B preset-file-misplaced
+      extends:
+        - ./node_modules/biome-preset/biome.jsonc
+        - '${constitution.presets}/biome/biome.jsonc'
+      formatter:
+        quoteStyle: double
+      linter:
+        rules:
+          recommended: true
+    ${constitution.presets}/biome/biome.jsonc: # passes B preset-file-misplaced
+      formatter:
+        lineEnding: lf

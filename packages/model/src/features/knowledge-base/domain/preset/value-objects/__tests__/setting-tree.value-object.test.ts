@@ -1,22 +1,23 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import { join } from '../../../place/value-objects/__tests__/join.fixtures';
 import {
   checkIsSelected,
-  listLeaves,
-  listNodes,
   listPlainTexts,
+  listSettingLeaves,
   listSettingLiterals,
+  listSettingNodes,
+  listSettingShapes,
+  listSettingSplices,
   listSettingTexts,
-  listShapes,
-  listSplices,
   readItemKey,
   readRegex,
   readSettingList,
   readSettingMap,
   readSplice,
+  readSplitItem,
   Shape,
   SpliceForm,
   unwrapFormat,
@@ -25,7 +26,7 @@ import {
   writeLeafKey,
   writeLeafName,
 } from '../setting-tree.value-object';
-import { copyOf, jsonOf, markerOf, regexOf } from './preset-settings.fixtures';
+import { buildCopy, buildJson, buildMarker, buildRegex } from './preset-settings.fixtures';
 
 describe('readRegex', () => {
   it.each<{
@@ -39,12 +40,12 @@ describe('readRegex', () => {
         tag: 'regex',
         value: 'a',
       },
-      setting: regexOf('a'),
+      setting: buildRegex('a'),
     },
     {
       condition: 'the setting is under another tag',
       read: undefined,
-      setting: copyOf('a'),
+      setting: buildCopy('a'),
     },
     {
       condition: 'the setting is plain',
@@ -68,12 +69,12 @@ describe('unwrapSetting', () => {
   }>([
     {
       condition: 'the setting is under a tag',
-      setting: copyOf('a'),
+      setting: buildCopy('a'),
       unwrapped: 'a',
     },
     {
       condition: 'the setting is tagged a regex',
-      setting: regexOf('b'),
+      setting: buildRegex('b'),
       unwrapped: {
         tag: 'regex',
         value: 'b',
@@ -101,18 +102,18 @@ describe('unwrapFormat', () => {
   }>([
     {
       condition: 'the setting is under a format tag',
-      setting: jsonOf(
-        mapOf({
+      setting: buildJson(
+        buildMap({
           a: 1,
         }),
       ),
-      unwrapped: mapOf({
+      unwrapped: buildMap({
         a: 1,
       }),
     },
     {
       condition: 'the setting is under another tag',
-      setting: copyOf('a'),
+      setting: buildCopy('a'),
       unwrapped: {
         tag: 'copy',
         value: 'a',
@@ -140,20 +141,20 @@ describe('readSettingMap', () => {
   }>([
     {
       condition: 'the setting is a plain map',
-      read: mapOf({
+      read: buildMap({
         a: 1,
       }),
-      setting: mapOf({
+      setting: buildMap({
         a: 1,
       }),
     },
     {
       condition: 'the map is under a format tag',
-      read: mapOf({
+      read: buildMap({
         a: 1,
       }),
-      setting: jsonOf(
-        mapOf({
+      setting: buildJson(
+        buildMap({
           a: 1,
         }),
       ),
@@ -192,14 +193,14 @@ describe('readSettingList', () => {
       read: [
         'b',
       ],
-      setting: jsonOf([
+      setting: buildJson([
         'b',
       ]),
     },
     {
       condition: 'the setting is a map',
       read: undefined,
-      setting: mapOf({}),
+      setting: buildMap({}),
     },
   ])('should read the list when $condition', ({ read, setting }) => {
     // Act
@@ -213,13 +214,13 @@ describe('readSettingList', () => {
 describe('writeCanonical', () => {
   it('should write a setting with its keys sorted and its tags taken off', () => {
     // Arrange
-    const setting = mapOf({
+    const setting = buildMap({
       b: [
         1,
-        regexOf('x'),
+        buildRegex('x'),
       ],
-      a: jsonOf(
-        mapOf({
+      a: buildJson(
+        buildMap({
           d: true,
           c: 'y',
         }),
@@ -234,23 +235,23 @@ describe('writeCanonical', () => {
   });
 });
 
-describe('listLeaves', () => {
+describe('listSettingLeaves', () => {
   it('should list each leaf by its path, an empty map a leaf and a list never walked', () => {
     // Arrange
-    const setting = mapOf({
-      'a.json': mapOf({
-        empty: mapOf({}),
+    const setting = buildMap({
+      'a.json': buildMap({
+        empty: buildMap({}),
         list: [
           1,
         ],
-        nested: mapOf({
+        nested: buildMap({
           deep: 'x',
         }),
       }),
     });
 
     // Act
-    const leaves = listLeaves(setting);
+    const leaves = listSettingLeaves(setting);
 
     // Assert
     expect(leaves).toStrictEqual([
@@ -259,7 +260,7 @@ describe('listLeaves', () => {
           'a.json',
           'empty',
         ],
-        value: mapOf({}),
+        value: buildMap({}),
       },
       {
         path: [
@@ -283,7 +284,7 @@ describe('listLeaves', () => {
 
   it('should list no leaf of a setting that is no map', () => {
     // Act
-    const leaves = listLeaves('a');
+    const leaves = listSettingLeaves('a');
 
     // Assert
     expect(leaves).toStrictEqual([]);
@@ -334,10 +335,10 @@ describe('writeLeafName', () => {
   });
 });
 
-const textTree = mapOf({
+const textTree = buildMap({
   'a.json': [
     'plain',
-    regexOf(markerOf('code')),
+    buildRegex(buildMarker('code')),
     3,
   ],
 });
@@ -364,19 +365,19 @@ describe('listSettingTexts', () => {
     expect(texts).toStrictEqual([
       'a.json',
       'plain',
-      markerOf('code'),
+      buildMarker('code'),
     ]);
   });
 });
 
-describe('listNodes', () => {
+describe('listSettingNodes', () => {
   it('should list every node under a tag, a regex never walked', () => {
     // Arrange
-    const inner = regexOf([
+    const inner = buildRegex([
       'r',
     ]);
-    const setting = jsonOf(
-      mapOf({
+    const setting = buildJson(
+      buildMap({
         k: [
           'v',
           inner,
@@ -385,7 +386,7 @@ describe('listNodes', () => {
     );
 
     // Act
-    const nodes = listNodes(setting);
+    const nodes = listSettingNodes(setting);
 
     // Assert
     expect(nodes).toStrictEqual([
@@ -401,21 +402,23 @@ describe('listNodes', () => {
   });
 });
 
-describe('listSplices', () => {
+describe('listSettingSplices', () => {
   it('should list each marker a setting splices, in a key, negated or plain', () => {
     // Arrange
-    const setting = mapOf({
-      [`${markerOf('a')}/x`]: [
-        `!${markerOf('b')}`,
-        `${markerOf('c')} and ${markerOf('d')}`,
-        markerOf('e'),
+    const setting = buildMap({
+      [`${buildMarker('a')}/x`]: [
+        `!${buildMarker('b')}`,
+        `${buildMarker('c')} and ${buildMarker('d')}`,
+        buildMarker('e'),
         3,
+        buildMarker('g.include'),
+        buildMarker('h.exclude'),
       ],
-      skipped: regexOf(markerOf('f')),
+      skipped: buildRegex(buildMarker('f')),
     });
 
     // Act
-    const splices = listSplices(setting);
+    const splices = listSettingSplices(setting);
 
     // Assert
     expect(splices).toStrictEqual([
@@ -439,7 +442,61 @@ describe('listSplices', () => {
         concept: 'e',
         form: SpliceForm.Plain,
       },
+      {
+        concept: 'g',
+        form: SpliceForm.Include,
+      },
+      {
+        concept: 'h',
+        form: SpliceForm.Exclude,
+      },
     ]);
+  });
+});
+
+describe('readSplitItem', () => {
+  it.each<{
+    readonly condition: string;
+    readonly raw: YamlValue;
+    readonly split: ReturnType<typeof readSplitItem>;
+  }>([
+    {
+      condition: 'it is the include part of a place',
+      raw: buildMarker('book/a.include'),
+      split: {
+        concept: 'book/a',
+        form: SpliceForm.Include,
+      },
+    },
+    {
+      condition: 'it is the exclude part of a place',
+      raw: buildMarker('a.exclude'),
+      split: {
+        concept: 'a',
+        form: SpliceForm.Exclude,
+      },
+    },
+    {
+      condition: 'text stands around the part',
+      raw: `!${buildMarker('a.include')}`,
+      split: undefined,
+    },
+    {
+      condition: 'it names no part',
+      raw: buildMarker('a'),
+      split: undefined,
+    },
+    {
+      condition: 'it is no text',
+      raw: 3,
+      split: undefined,
+    },
+  ])('should read $split when $condition', ({ raw, split }) => {
+    // Act
+    const read = readSplitItem(raw);
+
+    // Assert
+    expect(read).toStrictEqual(split);
   });
 });
 
@@ -493,7 +550,7 @@ describe('checkIsSelected', () => {
       condition: "when the item's field writes the key's value",
       equals: 'no-cycle',
       isSelected: true,
-      member: mapOf({
+      member: buildMap({
         name: 'no-cycle',
       }),
     },
@@ -501,7 +558,7 @@ describe('checkIsSelected', () => {
       condition: "when the item's field writes another value",
       equals: 'no-cycle',
       isSelected: false,
-      member: mapOf({
+      member: buildMap({
         name: 'no-orphan',
       }),
     },
@@ -515,7 +572,7 @@ describe('checkIsSelected', () => {
       condition: "when the item's field writes the key's value as a number",
       equals: '3',
       isSelected: true,
-      member: mapOf({
+      member: buildMap({
         name: 3,
       }),
     },
@@ -523,7 +580,7 @@ describe('checkIsSelected', () => {
       condition: "when the item's field writes the key's value as a boolean",
       equals: 'true',
       isSelected: true,
-      member: mapOf({
+      member: buildMap({
         name: true,
       }),
     },
@@ -531,7 +588,7 @@ describe('checkIsSelected', () => {
       condition: "when the item's field is a list that holds the key's value",
       equals: 'no-cycle',
       isSelected: false,
-      member: mapOf({
+      member: buildMap({
         name: [
           'no-cycle',
         ],
@@ -556,12 +613,12 @@ describe('checkIsSelected', () => {
   );
 });
 
-describe('listShapes', () => {
+describe('listSettingShapes', () => {
   it('should give each place a setting writes its shape, a key that selects an item giving its list a list', () => {
     // Act
-    const shapes = listShapes(
-      mapOf({
-        'forbidden[name=no-cycle]': mapOf({
+    const shapes = listSettingShapes(
+      buildMap({
+        'forbidden[name=no-cycle]': buildMap({
           severity: 'error',
         }),
         n: 1,
@@ -612,42 +669,100 @@ describe('readSplice', () => {
     readonly concept: string;
     readonly condition: string;
     readonly form: SpliceForm;
-    readonly isUnwritable: boolean;
+    readonly isWritable: boolean;
   }>([
     {
       concept: 'area',
       condition: 'when a plain list holds the one marker that holds a `!`',
       form: SpliceForm.Plain,
-      isUnwritable: false,
+      isWritable: true,
     },
     {
       concept: 'area',
       condition: 'when a negated item reads a place that holds a `!`',
       form: SpliceForm.Negated,
-      isUnwritable: true,
+      isWritable: false,
     },
     {
       concept: 'loop',
       condition: 'when a reference has no flat form',
       form: SpliceForm.Key,
-      isUnwritable: true,
+      isWritable: false,
     },
     {
       concept: 'feature',
       condition: 'when keys read a place that holds no `!`',
       form: SpliceForm.Key,
-      isUnwritable: false,
+      isWritable: true,
     },
   ])(
-    'should read whether the splice of $concept is unwritable: $isUnwritable $condition',
-    ({ concept, form, isUnwritable }) => {
+    'should read whether the splice of $concept is writable: $isWritable $condition',
+    ({ concept, form, isWritable }) => {
       // Act
       const spliced = readSplice(join, concept, form);
 
       // Assert
       expect(spliced).toStrictEqual({
         globs: join.splice(concept).globs,
-        isUnwritable,
+        isWritable,
+      });
+    },
+  );
+});
+
+describe('readSplice of a part', () => {
+  it.each<{
+    readonly concept: string;
+    readonly condition: string;
+    readonly form: SpliceForm;
+    readonly globs: readonly string[];
+    readonly isWritable: boolean;
+  }>([
+    {
+      concept: 'area',
+      condition: 'the include part of a place that holds a `!`',
+      form: SpliceForm.Include,
+      globs: [
+        'src/features/*/**',
+      ],
+      isWritable: true,
+    },
+    {
+      concept: 'area',
+      condition: 'the exclude part of a place that holds a `!`',
+      form: SpliceForm.Exclude,
+      globs: [
+        'src/features/old/**',
+      ],
+      isWritable: true,
+    },
+    {
+      concept: 'twins',
+      condition: 'the exclude part of a place two of whose markers hold `!`',
+      form: SpliceForm.Exclude,
+      globs: [
+        'a/**',
+        'b/**',
+      ],
+      isWritable: true,
+    },
+    {
+      concept: 'neg-bear',
+      condition: 'a part of a place that negates a place holding `!`',
+      form: SpliceForm.Include,
+      globs: [],
+      isWritable: false,
+    },
+  ])(
+    'should read the globs of $concept and writable $isWritable for $condition',
+    ({ concept, form, globs, isWritable }) => {
+      // Act
+      const spliced = readSplice(join, concept, form);
+
+      // Assert
+      expect(spliced).toStrictEqual({
+        globs,
+        isWritable,
       });
     },
   );
@@ -656,16 +771,16 @@ describe('readSplice', () => {
 describe('listSettingLiterals', () => {
   it('should list the keys and values a setting writes, a guard cut off a key', () => {
     // Arrange
-    const setting = mapOf({
+    const setting = buildMap({
       'a ? cond': [
         'x',
         true,
       ],
-      b: mapOf({
+      b: buildMap({
         c: 2,
       }),
-      copied: copyOf('f.txt'),
-      placed: regexOf(markerOf('a')),
+      copied: buildCopy('f.txt'),
+      placed: buildRegex(buildMarker('a')),
       none: undefined,
     });
 

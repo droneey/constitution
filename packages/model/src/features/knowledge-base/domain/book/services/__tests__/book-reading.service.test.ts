@@ -2,27 +2,27 @@ import { describe, expect, it } from 'bun:test';
 
 import { Layer } from '../../../chapter/value-objects';
 import type { YamlRead } from '../../../document/value-objects';
-import { YamlKind, YamlRefusal } from '../../../document/value-objects';
+import { YamlKind, YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { cutRuleFile, RuleSection } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { BookFilesOf } from '../../value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
 } from '../../value-objects/__tests__/read-book.fixtures';
 import { readDraftedBook } from '../book-reading.service';
-import { readTree } from '../tree-reading.service';
+import { readBookTree } from '../tree-reading.service';
 
 const RULE_BODY =
   'Keep it.\n\n## Why\n\nIt is kept.\n\n## Examples\n\n```text title="Prefer"\nkept\n```\n';
 
-const ruleFront = mapOf({
-  about: mapOf({
+const ruleFront = buildMap({
+  about: buildMap({
     concept: 'code',
     role: 'caller',
   }),
@@ -34,18 +34,18 @@ const ruleFront = mapOf({
 
 const baseFiles: BookFilesOf = {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [
-        'base/_code',
+        'base:code',
         'ghost',
       ],
     }),
   },
   'core/chapter.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       requires: [],
-      sets: mapOf({}),
+      sets: buildMap({}),
     }),
   },
   'core/markers.yaml': {
@@ -65,7 +65,7 @@ const sliceFiles: BookFilesOf = {
   },
 };
 
-const wholeBook = readBookOf('std', {
+const wholeBook = buildReadBook('std', {
   ...baseFiles,
   ...sliceFiles,
   'core/_code/rules/keep-it.md': {
@@ -76,7 +76,7 @@ const wholeBook = readBookOf('std', {
   },
   'core/markers.yaml': {
     yaml: [
-      mapOf({
+      buildMap({
         concept: 'code',
         id: 'code.regex',
         neg: [
@@ -91,23 +91,23 @@ const wholeBook = readBookOf('std', {
     ],
   },
   'core/vocabulary.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       concepts: [
-        conceptOf({
+        buildConcept({
           id: 'code',
           definition: 'A **code** is a text.',
         }),
       ],
       'fact-types': [
-        mapOf({
+        buildMap({
           id: 'code-calls-code',
           reading: '<caller> calls <callee>',
           roles: [
-            mapOf({
+            buildMap({
               concept: 'code',
               id: 'caller',
             }),
-            mapOf({
+            buildMap({
               concept: 'code',
               id: 'callee',
             }),
@@ -116,7 +116,7 @@ const wholeBook = readBookOf('std', {
         }),
       ],
       parameters: [
-        mapOf({
+        buildMap({
           default: 2,
           id: 'width',
           tighten: undefined,
@@ -126,10 +126,10 @@ const wholeBook = readBookOf('std', {
     }),
   },
   'languages/@python/@django/chapter.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       requires: [],
-      sets: mapOf({
-        width: mapOf({
+      sets: buildMap({
+        width: buildMap({
           in: [
             'code',
           ],
@@ -145,9 +145,9 @@ const wholeBook = readBookOf('std', {
     yaml: emptyVocabulary,
   },
   'languages/@python/chapter.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       requires: [],
-      sets: mapOf({}),
+      sets: buildMap({}),
     }),
   },
   'languages/@python/markers.yaml': {
@@ -160,7 +160,7 @@ const wholeBook = readBookOf('std', {
 
 const RULE_PATH = 'core/_code/rules/keep-it.md';
 
-const ruleTree = readTree('std', [
+const ruleTree = readBookTree('std', [
   ...Object.keys(baseFiles),
   ...Object.keys(sliceFiles),
   RULE_PATH,
@@ -194,18 +194,18 @@ const readFront = (front: YamlRead | undefined): ReturnType<typeof readDraftedBo
 describe('readDraftedBook', () => {
   it('should read the book record and the requirements it names', () => {
     // Act
-    const read = readBookOf('std', baseFiles);
+    const read = buildReadBook('std', baseFiles);
 
     // Assert
     expect(read.book).toStrictEqual({
-      id: bookIdOf('std'),
+      id: buildBookId('std'),
       requires: [
         {
-          book: bookIdOf('base'),
+          book: buildBookId('base'),
           slice: '_code',
         },
         {
-          book: bookIdOf('ghost'),
+          book: buildBookId('ghost'),
           slice: undefined,
         },
       ],
@@ -219,23 +219,23 @@ describe('readDraftedBook', () => {
     // Assert
     expect(chapters).toStrictEqual([
       {
-        id: ChapterId.of('core'),
+        id: ChapterId.create('core'),
         layer: Layer.Core,
         parent: undefined,
         requires: [],
         sets: new Map(),
       },
       {
-        id: ChapterId.of('python'),
+        id: ChapterId.create('python'),
         layer: Layer.Languages,
         parent: undefined,
         requires: [],
         sets: new Map(),
       },
       {
-        id: ChapterId.of('django'),
+        id: ChapterId.create('django'),
         layer: Layer.Languages,
-        parent: ChapterId.of('python'),
+        parent: ChapterId.create('python'),
         requires: [],
         sets: new Map([
           [
@@ -289,19 +289,19 @@ describe('readDraftedBook', () => {
       ],
       [
         {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: undefined,
         },
         {
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           slice: '_code',
         },
         {
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           slice: undefined,
         },
         {
-          chapter: ChapterId.of('django'),
+          chapter: ChapterId.create('django'),
           slice: undefined,
         },
       ],
@@ -311,10 +311,10 @@ describe('readDraftedBook', () => {
 
   it('should leave out of the book record a requirement it cannot read', () => {
     // Act
-    const read = readBookOf('std', {
+    const read = buildReadBook('std', {
       ...baseFiles,
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'std',
           requires: [
             'Not a book!',
@@ -325,14 +325,14 @@ describe('readDraftedBook', () => {
 
     // Assert
     expect(read.book).toStrictEqual({
-      id: bookIdOf('std'),
+      id: buildBookId('std'),
       requires: [],
     });
   });
 
   it('should read no chapter of a record of no map', () => {
     // Act
-    const read = readBookOf('std', {
+    const read = buildReadBook('std', {
       ...baseFiles,
       'core/chapter.yaml': {
         yaml: [],
@@ -358,11 +358,11 @@ describe('readDraftedBook', () => {
 
   it('should read no book record, finding it missing, when the book has none', () => {
     // Act
-    const read = readBookOf('std', {
+    const read = buildReadBook('std', {
       'core/chapter.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           requires: [],
-          sets: mapOf({}),
+          sets: buildMap({}),
         }),
       },
     });
@@ -420,7 +420,7 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'book.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             requires: [],
           }),
         },
@@ -441,11 +441,11 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'core/chapter.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             requires: [
               'react',
             ],
-            sets: mapOf({}),
+            sets: buildMap({}),
           }),
         },
       },
@@ -577,7 +577,7 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'core/chapter.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             requires: [],
           }),
         },
@@ -598,11 +598,11 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'languages/@python/chapter.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             requires: [
               'core',
             ],
-            sets: mapOf({}),
+            sets: buildMap({}),
           }),
         },
         'languages/@python/markers.yaml': {
@@ -619,10 +619,10 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'core/chapter.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             requires: [],
-            sets: mapOf({
-              width: mapOf({
+            sets: buildMap({
+              width: buildMap({
                 in: [
                   1,
                 ],
@@ -649,7 +649,7 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'core/vocabulary.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             concepts: 'code',
             'fact-types': [],
             parameters: [],
@@ -681,12 +681,12 @@ describe('readDraftedBook', () => {
       files: {
         ...baseFiles,
         'core/vocabulary.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             concepts: [
-              conceptOf({
+              buildConcept({
                 id: 'code',
               }),
-              conceptOf({
+              buildConcept({
                 id: 'code',
               }),
             ],
@@ -749,7 +749,7 @@ describe('readDraftedBook', () => {
     },
   ])('should find what a book breaks when $condition', ({ files, findings }) => {
     // Act
-    const read = readBookOf('std', files);
+    const read = buildReadBook('std', files);
 
     // Assert
     expect(read.findings).toStrictEqual(findings);
@@ -757,25 +757,25 @@ describe('readDraftedBook', () => {
 
   it('should keep only the settings written as a value and a list of concepts', () => {
     // Act
-    const read = readBookOf('std', {
+    const read = buildReadBook('std', {
       ...baseFiles,
       'core/chapter.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           requires: [],
-          sets: mapOf({
+          sets: buildMap({
             bare: 'x',
-            more: mapOf({
+            more: buildMap({
               in: [],
               more: 1,
               value: 1,
             }),
-            noIn: mapOf({
+            noIn: buildMap({
               value: 1,
             }),
-            noValue: mapOf({
+            noValue: buildMap({
               in: [],
             }),
-            wrongIn: mapOf({
+            wrongIn: buildMap({
               in: 'code',
               value: 1,
             }),
@@ -791,7 +791,7 @@ describe('readDraftedBook', () => {
     ]).toStrictEqual([
       [
         {
-          id: ChapterId.of('core'),
+          id: ChapterId.create('core'),
           layer: Layer.Core,
           parent: undefined,
           requires: [],
@@ -877,7 +877,7 @@ describe('readDraftedBook', () => {
       ],
       front: {
         cause: YamlRefusal.KeyNotScalar,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
     },
   ])('should read no rule of a front matter when $condition', ({ findings, front }) => {

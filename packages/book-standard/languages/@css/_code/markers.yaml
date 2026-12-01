@@ -2,123 +2,152 @@
   concept: cascade-layer
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: (at_rule (at_keyword) @keyword (#eq? @keyword "@layer"))
-  pos: ['@layer reset, base, theme, components;
+  pos:
+  - '@layer reset, base, theme, components;
 
-      ', "@layer components {\n  .title { font-weight: 600; }\n}\n"]
-  neg: ['.title { font-weight: 600; }
+    '
+  - "@layer components {\n  .title { font-weight: 600; }\n}\n"
+  neg:
+  - '.title { font-weight: 600; }
 
-      ', "@media (min-width: 40rem) {\n  .title { font-weight: 600; }\n}\n"]
+    '
+  - "@media (min-width: 40rem) {\n  .title { font-weight: 600; }\n}\n"
 - id: custom-property.holds
   concept: custom-property
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: (declaration (property_name) @name (#match? @name "^--"))
-  pos: [':root { --space-2: 0.5rem; }
+  pos:
+  - ':root { --space-2: 0.5rem; }
 
-      ', '.order-card { --order-card-accent: var(--color-border); }
+    '
+  - '.order-card { --order-card-accent: var(--color-border); }
 
-      ']
-  neg: ['.order-card { border-color: var(--order-card-accent); }
+    '
+  neg:
+  - '.order-card { border-color: var(--order-card-accent); }
 
-      ']
+    '
 - id: selector.holds
   concept: selector
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: '[(selectors) (scope_statement)]'
-  pos: ['.cart-line .amount { font-variant-numeric: tabular-nums; }
+  pos:
+  - '.cart-line .amount { font-variant-numeric: tabular-nums; }
 
-      ', ':where(a:not([class])) { color: var(--color-link); }
+    '
+  - ':where(a:not([class])) { color: var(--color-link); }
 
-      ', "@scope (.cart) to (.cart-item) {}\n"]
-  neg: ['@layer reset, base;
+    '
+  - "@scope (.cart) to (.cart-item) {}\n"
+  neg:
+  - '@layer reset, base;
 
-      ', '@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    '
+  - '@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 
-      ']
+    '
 - id: style-rule.holds
   concept: style-rule
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: (rule_set)
-  pos: ['.order-card { border-radius: var(--radius-pill); }
+  pos:
+  - '.order-card { border-radius: var(--radius-pill); }
 
-      ', "@layer components {\n  @scope (.cart) {\n    .total { font-weight: 600; }\n  }\n}\n"]
-  neg: ['@layer reset, base, theme, components;
+    '
+  - "@layer components {\n  @scope (.cart) {\n    .total { font-weight: 600; }\n  }\n}\n"
+  neg:
+  - '@layer reset, base, theme, components;
 
-      ', '@font-face { font-family: Inter; font-display: swap; }
+    '
+  - '@font-face { font-family: Inter; font-display: swap; }
 
-      ']
-- id: transition.holds
-  concept: transition
-  host: stylesheet
-  tree-sitter:
-    grammars: [css]
-    query: (declaration (property_name) @name (#match? @name "^(-webkit-)?transition(-|$)"))
-  pos: ['.checkout-button { transition: background-color 150ms ease-out; }
-
-      ', '.panel { transition-property: opacity; }
-
-      ', '.panel { transition-duration: 150ms; }
-
-      ']
-  neg: ['.spinner { animation: spin 1s linear infinite; }
-
-      ', ':root { --transition: 150ms; }
-
-      ']
-- id: web-font.holds
-  concept: web-font
-  host: stylesheet
-  tree-sitter:
-    grammars: [css]
-    query: (at_rule (at_keyword) @keyword (#eq? @keyword "@font-face"))
-  pos: ["@font-face {\n  font-family: Inter;\n  src: url(\"/fonts/inter.woff2\") format(\"woff2\");\n  font-display: swap;\n\
-      }\n"]
-  neg: ['body { font-family: Inter, sans-serif; }
-
-      ', "@layer fonts {\n  body { font-family: Inter, sans-serif; }\n}\n"]
+    '
 - id: motion.holds.css
   concept: motion
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: '(declaration (property_name) @name (#match? @name "^(-webkit-)?(transition|animation)(-|$)|^(view-transition-name|scroll-behavior)$"))
       (keyframes_statement)'
-  pos: [".panel { transition: transform 150ms ease-out; }\n", "@keyframes spin { to { rotate: 1turn; } }\n", ".spinner { animation-duration: 1s; }\n"]
-  neg: [".panel { color: red; }\n", ":root { --transition: 150ms; }\n"]
-  with: [presentation]
+  pos:
+  - ".panel { transition: transform 150ms ease-out; }\n"
+  - "@keyframes spin { to { rotate: 1turn; } }\n"
+  - ".spinner { animation-duration: 1s; }\n"
+  neg:
+  - ".panel { color: red; }\n"
+  - ":root { --transition: 150ms; }\n"
+  with:
+  - presentation
 - id: css-class.holds
   concept: css-class
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: (class_selector)
-  pos: [".order-badge { color: red; }\n", "@layer components { a.link:hover { color: red; } }\n"]
-  neg: ["main { color: red; }\n", ":root { --space-2: 0.5rem; }\n", "a:hover { color: red; }\n"]
+  pos:
+  - ".order-badge { color: red; }\n"
+  - "@layer components { a.link:hover { color: red; } }\n"
+  neg:
+  - "main { color: red; }\n"
+  - ":root { --space-2: 0.5rem; }\n"
+  - "a:hover { color: red; }\n"
 - id: css-class.holds.markup
   concept: css-class
   host: program-file
   regex: '\bclass(?:Name)?\s*=\s*["''{`]|\bclassList\.\w+\s*\('
-  pos: ['<span class="order-badge">New</span>', '<span className={badge} />', 'el.classList.add("is-open");']
-  neg: ['class Order {', 'const className = 3;', '<span id="badge"></span>']
-  with: [html]
+  pos:
+  - '<span class="order-badge">New</span>'
+  - '<span className={badge} />'
+  - 'el.classList.add("is-open");'
+  neg:
+  - 'class Order {'
+  - 'const className = 3;'
+  - '<span id="badge"></span>'
+  with:
+  - html
 - id: design-token.holds.css
   concept: design-token
   host: stylesheet
   tree-sitter:
-    grammars: [css]
+    grammars:
+    - css
     query: (declaration (property_name) @name (#match? @name "^--"))
-  pos: [":root { --color-surface: light-dark(#fff, #111); }\n"]
-  neg: [".card { color: var(--color-text); }\n"]
-  with: [presentation]
-- id: production-code.path.css
-  concept: production-code
-  glob: ['${marker.program-file}', '!${marker.test-code}']
-  pos: [src/app.css]
-  neg: [docs/css.md]
+  pos:
+  - ":root { --color-surface: light-dark(#fff, #111); }\n"
+  neg:
+  - ".card { color: var(--color-text); }\n"
+  with:
+  - presentation
+- id: style.holds
+  concept: style
+  host: stylesheet
+  tree-sitter:
+    grammars:
+    - css
+    query: '[(rule_set) (declaration)]'
+  pos:
+  - '.order-card { border-radius: var(--radius-pill); }
+
+    '
+  - "@layer components {\n  .title { font-weight: 600; }\n}\n"
+  neg:
+  - '@layer reset, base, theme, components;
+
+    '
+  - '@import "./reset.css" layer(reset);
+
+    '

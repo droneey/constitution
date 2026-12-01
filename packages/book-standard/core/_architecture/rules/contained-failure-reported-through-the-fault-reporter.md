@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-reports-through-port
-about: {role: reported, concept: contained-failure}
+about:
+  role: reported
+  concept: contained-failure
 with: []
 tightens: null
 ---

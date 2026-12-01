@@ -1,1 +1,1 @@
-export { translatePlace } from './translation.service';
+export { translateGlob, translatePlace } from './translation.service';

@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-offers-code
-about: {role: offerer, concept: surface}
+about:
+  role: offerer
+  concept: surface
 with: []
 tightens: null
 ---
 
-Every **surface** lists every **name** it offers in a sorted `__all__`.
+Every **surface** lists every **name** it offers in `__all__`.
 
 ## Why
 
-A surface without `__all__` leaves its readers and the type checker to guess which of its names it offers, and an unsorted list buries an added or removed name in a reordered diff.
+A surface without `__all__` leaves its readers and the type checker to guess which of its names it offers.
 
 ## Examples
 

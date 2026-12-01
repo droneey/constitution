@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-offers-code
-about: {role: offered, concept: mcp-tool}
+about:
+  role: offered
+  concept: mcp-tool
 with: []
 tightens: null
 ---

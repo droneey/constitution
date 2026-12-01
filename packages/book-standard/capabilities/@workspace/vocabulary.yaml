@@ -1,13 +1,4 @@
 concepts:
-- id: group-folder
-  preferred: group folder
-  admitted: []
-  kind-of: folder
-  part-of: []
-  with: []
-  definition: A **group folder** is a folder that gathers the packages of one product or one cross-language purpose, as `<group>/<name>/`
-    inside the folder their deployment places them in; a group whose packages are placed in both such folders has a group
-    folder of its name in each.
 - id: language-workspace
   preferred: language workspace
   admitted: []
@@ -16,13 +7,5 @@ concepts:
   with: []
   definition: A **language workspace** is an artefact, the set of a repository's packages of one language that one package
     manager installs and links together.
-- id: shared-data-unit
-  preferred: shared package
-  admitted: []
-  kind-of: package
-  part-of: []
-  with: []
-  definition: A group's **shared package**, `<group>/shared/` in its group folder under the packages folder, is the package
-    of the data the group's languages share, such as schemas and conformance cases, which nobody deploys.
 fact-types: []
 parameters: []

@@ -28,15 +28,15 @@ const readmeText = [
   '### Start',
   '',
   '- [How it works](docs/how-it-works.md) — the layers and the axes',
-  '- [Core](packages/constitution/blocks/core/core.md)',
+  '- [Core](packages/book-standard/core)',
   '- [Glossary](PROJECT.md#glossary) — the words the rules use',
   '',
   '### Reference',
   '',
-  '- [Precedence](packages/constitution/blocks/core/core.md#precedence) — which rule wins',
-  '- [Placement](packages/constitution/blocks/core/@foundation/placement.md) — where a rule goes',
-  '- [Names](packages/constitution/blocks/core/names.md)',
-  '- [Blocks](packages/constitution/blocks/domains) — every block, on GitHub',
+  "- [Presets](packages/book-standard/core/_code/presets) — core's settings, on GitHub",
+  '- [Placement](packages/book-standard/core/_authoring/rules/rule-placed-in-the-slice-of-what-it-governs.md) — where a rule goes',
+  '- [Code](packages/book-standard/core/_code)',
+  '- [Capabilities](packages/book-standard/capabilities) — every chapter of the layer',
   '- [Site](https://example.com/site) — not a file of the repository',
   '- An entry without a link',
   '- **[Strong](docs/strong.md)** — a link inside emphasis',
@@ -63,9 +63,6 @@ describe('sidebarOf', () => {
       files: {
         'README.md': readmeText,
       },
-      folders: [
-        'packages/constitution/blocks/domains',
-      ],
     }).leave;
 
     // Act
@@ -80,10 +77,10 @@ describe('sidebarOf', () => {
       'core',
       './glossary',
       '---Reference---',
-      '[Layers][Precedence](/docs/core#precedence)',
-      '[MapPin][Placement](/docs/core/foundation/placement)',
-      '[Names](/docs/core/names)',
-      'domains',
+      '[Presets](https://github.com/droneey/constitution/blob/main/packages/book-standard/core/_code/presets)',
+      '[MapPin][Placement](/docs/core:authoring#rule-placed-in-the-slice-of-what-it-governs)',
+      '[Code](/docs/core:code)',
+      'capabilities',
     ]);
   });
 
@@ -93,9 +90,6 @@ describe('sidebarOf', () => {
       files: {
         'README.md': readmeText,
       },
-      folders: [
-        'packages/constitution/blocks/domains',
-      ],
     }).leave;
 
     // Act
@@ -118,20 +112,20 @@ describe('sidebarOf', () => {
         'The words the rules use.',
       ],
       [
-        '/core#precedence',
-        'Which rule wins.',
+        'https://github.com/droneey/constitution/blob/main/packages/book-standard/core/_code/presets',
+        "Core's settings, on GitHub.",
       ],
       [
-        'core/foundation/placement',
+        '/core:authoring#rule-placed-in-the-slice-of-what-it-governs',
         'Where a rule goes.',
       ],
       [
-        'core/names',
+        '/core:code',
         '',
       ],
       [
-        'https://github.com/droneey/constitution/tree/main/packages/constitution/blocks/domains',
-        'Every block, on GitHub.',
+        'capabilities',
+        'Every chapter of the layer.',
       ],
     ]);
   });

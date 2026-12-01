@@ -1,2 +1,3 @@
-requires: [markdown]
+requires:
+- markdown
 sets: {}

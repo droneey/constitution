@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: value-derived-from-value
-about: {role: origin, concept: message}
-with: [observability]
+about:
+  role: origin
+  concept: message
+with:
+- observability
 tightens: null
 ---
 

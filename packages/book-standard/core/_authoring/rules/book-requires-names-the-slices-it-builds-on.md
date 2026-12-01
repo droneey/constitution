@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: book}
+about:
+  role: referrer
+  concept: book
 with: []
 tightens: null
 ---
 
-Every **book**'s `requires` names, as `<book>/_<slice>`, each **slice** of another **book** whose **rules** or **records** its own **rules**, **records** or **preset entries** build on, and names that **book** bare where they use only its **chapter levels**' **records**.
+Every **book**'s `requires` names, as `<book>:<slice>`, each **slice** of another **book** whose **rules** or **records** its own **rules**, **records** or **preset entries** build on, and names that **book** bare where they use only its **chapter levels**' **records**.
 
 ## Why
 
@@ -18,13 +20,15 @@ A bare book brings only its chapter levels' shared records, so a book that tight
 # book.yaml of a company's book whose markers mark core's suppression, a concept of the code slice
 id: acme
 version: 1.4.0
-requires: [book-standard]
+requires:
+- book-standard
 ```
 
 ```yaml title="Prefer"
 # book.yaml of a company's book whose markers mark core's suppression, a concept of the code slice
 id: acme
 version: 1.4.0
-requires: [book-standard/_code]
+requires:
+- book-standard:code
 # a book whose rules use only the standard shared words: requires: [book-standard]
 ```

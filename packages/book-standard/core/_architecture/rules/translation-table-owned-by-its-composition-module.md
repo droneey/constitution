@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: code, concept: translation-table}
+about:
+  role: code
+  concept: translation-table
 with: []
 tightens: null
 ---

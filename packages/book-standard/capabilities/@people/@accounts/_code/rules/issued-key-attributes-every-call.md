@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: call-carries-value
-about: {role: call, concept: call}
+about:
+  role: call
+  concept: call
 with: []
 tightens: null
 ---

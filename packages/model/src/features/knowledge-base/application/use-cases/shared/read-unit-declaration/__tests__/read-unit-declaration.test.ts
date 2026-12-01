@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
+import { YamlReadStatus } from '../../../../../domain/document/value-objects';
 import { createYamlReaderFake } from '../../../../contracts/__tests__/yaml-reader.fake';
-import { declarationOf, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { buildDeclaration, fakeLibrary } from '../../../__tests__/books.fixtures';
 import type { InputProblemCode } from '../../parse-chapters';
-import { InputProblemCode as Code } from '../../parse-chapters';
+import { InputProblemCode as Code, InputStatus } from '../../parse-chapters';
 import { createReadUnitDeclaration } from '../read-unit-declaration';
 
 const SCALAR = 'a scalar';
@@ -14,7 +15,7 @@ const readUnitDeclaration = createReadUnitDeclaration({
       [
         SCALAR,
         {
-          isRead: true,
+          status: YamlReadStatus.Read,
           value: 'text',
         },
       ],
@@ -27,11 +28,11 @@ describe('createReadUnitDeclaration', () => {
     // Act
     const read = createReadUnitDeclaration(fakeLibrary.ports)(
       'declaration',
-      declarationOf('python'),
+      buildDeclaration('python'),
     );
 
     // Assert
-    expect(read.isParsed).toBe(true);
+    expect(read.status).toBe(InputStatus.Parsed);
   });
 
   it.each<{
@@ -58,7 +59,7 @@ describe('createReadUnitDeclaration', () => {
 
     // Assert
     expect(read).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path: 'unit.declaration',

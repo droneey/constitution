@@ -2,4 +2,7 @@
 # set-in-no-place beside it: no glob marker of teapot lies among the chapters toml's holds
 requires: []
 sets:
-  ext-word: {value: tml, in: [teapot]}
+  ext-word:
+    value: tml
+    in:
+    - teapot

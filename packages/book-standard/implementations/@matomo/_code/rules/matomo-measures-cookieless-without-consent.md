@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: processing-consent-allows-processing
-about: {role: processing, concept: matomo-measurement}
+about:
+  role: processing
+  concept: matomo-measurement
 with: []
 tightens: processing-waits-for-its-consent
 ---

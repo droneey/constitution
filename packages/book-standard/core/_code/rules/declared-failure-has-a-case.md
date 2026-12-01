@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: case-produces-failure
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
 tightens: null
 ---

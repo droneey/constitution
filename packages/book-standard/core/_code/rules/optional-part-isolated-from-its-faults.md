@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: failure-handled-by-code
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
 tightens: null
 ---
 
-Every **failure** inside an **optional part** is contained where that part is called, and the **operation** that called the part goes on.
+Every **failure** inside an **optional part** is contained where that part is called, and the **operation** that called the part goes on. Every **failure** contained there is logged there, or reported there to the **unit** that logs it.
 
 ## Why
 

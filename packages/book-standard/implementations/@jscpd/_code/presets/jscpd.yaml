@@ -7,12 +7,14 @@ clone-in-source-joined-or-suppressed:
     minLines: 5
     minTokens: 50
     exitCode: 1
-- with: [typescript]
+- with:
+  - typescript
   .jscpd.json:
     format:
     - typescript
     - tsx
-- with: [python]
+- with:
+  - python
   .jscpd.json:
     format:
     - python

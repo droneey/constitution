@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: test-code-proves-artefact
-about: {role: proved, concept: logic-under-coverage}
+about:
+  role: proved
+  concept: logic-under-coverage
 with: []
 tightens: null
 ---

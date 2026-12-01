@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: function-returns-value
-about: {role: function, concept: query}
+about:
+  role: function
+  concept: query
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-offers-code
-about: {role: offerer, concept: adapter}
+about:
+  role: offerer
+  concept: adapter
 with: []
 tightens: null
 ---

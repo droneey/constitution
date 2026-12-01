@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-has-concern
-about: {role: artefact, concept: rule}
+about:
+  role: artefact
+  concept: rule
 with: []
 tightens: null
 ---
@@ -26,17 +28,4 @@ Every temporary **file** is named unpredictably.
 <!-- core/_code/rules/temporary-file-made-exclusively.md -->
 Every temporary **file** is made exclusively, failing where its name
 already exists.
-```
-
-```md title="Avoid"
-<!-- platforms/@client/@cli/_code/rules/help-printed-on-the-help-flags.md -->
-Every **program** prints its help on standard output on `-h` and `--help`, and exits 0.
-```
-
-```md title="Prefer"
-<!-- platforms/@client/@cli/_code/rules/help-printed-on-the-help-flags.md -->
-Every **program** prints its help on standard output on `-h` and `--help`.
-
-<!-- platforms/@client/@cli/_code/rules/help-flag-exits-successfully.md -->
-Every **program** asked for its help exits 0.
 ```

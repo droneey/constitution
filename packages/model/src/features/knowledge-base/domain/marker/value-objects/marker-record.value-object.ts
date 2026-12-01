@@ -23,10 +23,7 @@ type MarkerPattern =
       readonly query: string | undefined;
     };
 
-/**
- * A marker as its `markers.yaml` writes it: its id, concept, host, pattern, fixtures and their counts, the chapters it
- * is read with and its place.
- */
+/** A marker as its `markers.yaml` writes it. */
 interface MarkerRecord {
   readonly concept: string | undefined;
   readonly fixtureCounts: {

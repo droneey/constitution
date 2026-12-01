@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: name-contains-word
-about: {role: name, concept: slug}
+about:
+  role: name
+  concept: slug
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-has-measure
-about: {role: value, concept: model-prompt}
+about:
+  role: value
+  concept: model-prompt
 with: []
 tightens: null
 ---

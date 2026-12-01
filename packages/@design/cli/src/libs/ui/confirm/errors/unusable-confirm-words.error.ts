@@ -9,6 +9,7 @@ class UnusableConfirmWordsError extends Error {
   public readonly words: ConfirmWordsInput;
 
   public constructor(words: ConfirmWordsInput) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
     super(`${UNUSABLE_CONFIRM_WORDS}: ${words.yes}, ${words.no}`);
     this.words = words;
   }

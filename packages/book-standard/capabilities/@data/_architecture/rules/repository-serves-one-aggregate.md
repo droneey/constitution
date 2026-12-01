@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: data-port-serves-value
-about: {role: port, concept: aggregate-repository}
+about:
+  role: port
+  concept: aggregate-repository
 with: []
 tightens: null
 ---
 
-Every **aggregate repository** serves one **aggregate** through its **aggregate** root, never an **inner entity**, a table or a **feature**.
+Every **aggregate repository** serves one **aggregate** through its **aggregate** root, never an **inner entity**, a table or a **feature**. It loads, saves and removes its **aggregate** whole, and offers no **operation** that changes or removes one part of it in the **store**, such as a field, a status or an **inner entity**.
 
 ## Why
 

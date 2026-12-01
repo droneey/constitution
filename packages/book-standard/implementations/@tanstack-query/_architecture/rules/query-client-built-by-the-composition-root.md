@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: container, concept: entry-file}
+about:
+  role: container
+  concept: entry-file
 with: []
 tightens: null
 ---
 
-`new QueryClient` is written only in ${parameter.composition-root}/, in the **program**'s **entry files** and in **specs**.
+In **production code**, `new QueryClient` is written only in ${parameter.composition-root}/ and in the **program**'s **entry files**.
 
 ## Why
 

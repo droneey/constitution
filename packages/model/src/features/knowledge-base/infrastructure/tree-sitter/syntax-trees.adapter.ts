@@ -13,7 +13,7 @@ interface SyntaxTreesRunner extends SyntaxTrees {
 
 // Why: web-tree-sitter types a child as maybe null, though it gives none, and a subtree of no error holds none to
 // count, so it is skipped only to save the walk.
-const countSyntaxErrors = (node: Node | null): number => {
+const countSyntaxErrors = (node: Node | undefined): number => {
   // Stryker disable next-line ConditionalExpression,BlockStatement,OptionalChaining: skipping only saves the walk
   if (!node?.hasError) {
     return 0;
@@ -21,7 +21,7 @@ const countSyntaxErrors = (node: Node | null): number => {
 
   return (
     Number(node.isError || node.isMissing) +
-    node.children.reduce((sum, child) => sum + countSyntaxErrors(child), 0)
+    node.children.reduce((sum, child) => sum + countSyntaxErrors(child ?? undefined), 0)
   );
 };
 
@@ -71,6 +71,7 @@ const readText = (
   // Why: web-tree-sitter gives no tree only where no language is set or a parse is cancelled, and a language is set
   // before every parse here and none is cancelled, so a missing tree is a defect.
   using tree = hold(
+    // Stryker disable next-line StringLiteral: the message only a person reads
     requireDefined(parser.parse(read.text) ?? undefined, 'web-tree-sitter gave no tree'),
     // Stryker disable next-line BlockStatement: a tree left unfreed changes no read, only the memory held
     (parsed) => {

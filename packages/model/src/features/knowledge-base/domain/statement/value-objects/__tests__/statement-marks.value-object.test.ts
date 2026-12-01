@@ -2,12 +2,12 @@ import { describe, expect, it } from 'bun:test';
 
 import { writeVariable } from '../../../document/value-objects';
 import {
-  blankMarks,
-  blankSpans,
   listBoldTerms,
   listCodeSpans,
   listParameterReads,
   listStatementSpans,
+  maskMarks,
+  maskSpans,
   PartKind,
   removeBold,
   removeCode,
@@ -69,7 +69,7 @@ describe('removeParameterReads', () => {
   });
 });
 
-describe('blankSpans', () => {
+describe('maskSpans', () => {
   it.each<{
     readonly blanked: string;
     readonly condition: string;
@@ -99,14 +99,14 @@ describe('blankSpans', () => {
     },
   ])('should blank each span, keeping the length of the text, $condition', ({ blanked, spans }) => {
     // Act
-    const kept = blankSpans('a **rule** and a **law**', spans);
+    const kept = maskSpans('a **rule** and a **law**', spans);
 
     // Assert
     expect(kept).toBe(blanked);
   });
 });
 
-describe('blankMarks', () => {
+describe('maskMarks', () => {
   it.each<{
     readonly blanked: string;
     readonly condition: string;
@@ -124,7 +124,7 @@ describe('blankMarks', () => {
     },
   ])('should blank each mark, keeping the length of the text, $condition', ({ blanked, text }) => {
     // Act
-    const kept = blankMarks(text);
+    const kept = maskMarks(text);
 
     // Assert
     expect(kept).toBe(blanked);

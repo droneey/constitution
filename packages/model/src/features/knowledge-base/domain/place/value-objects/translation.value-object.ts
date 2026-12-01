@@ -1,4 +1,4 @@
-/** What {@link PlaceTranslation} tells: no place or a regex. */
+/** What {@link PlaceTranslation} tells. */
 enum TranslationStatus {
   NoPlace = 'no-place',
   Translated = 'translated',

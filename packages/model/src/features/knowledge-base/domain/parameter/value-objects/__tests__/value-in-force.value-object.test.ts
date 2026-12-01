@@ -2,27 +2,27 @@ import { describe, expect, it } from 'bun:test';
 
 import { ChapterId } from '../../../shelf/value-objects';
 import {
-  bookIdOf,
-  chapterOf,
+  buildBookId,
+  buildChapter,
+  buildShelf,
   shelf,
-  shelfWith,
 } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { ConceptPlaces, Parameter, Setter } from '../parameter.value-object';
 import type { Value } from '../value.value-object';
 import { Tighten, ValueKind } from '../value.value-object';
-import { checkOutranks, findValuesInForce } from '../value-in-force.value-object';
+import { checkSetterOutranks, findValuesInForce } from '../value-in-force.value-object';
 
-const numberOf = (number: number): Value => ({
+const buildNumber = (number: number): Value => ({
   kind: ValueKind.Number,
   number,
 });
 
-const textOf = (text: string): Value => ({
+const buildText = (text: string): Value => ({
   kind: ValueKind.Text,
   text,
 });
 
-const setterOf = (
+const buildSetter = (
   where: {
     book: string;
     chapter: string;
@@ -30,24 +30,24 @@ const setterOf = (
   },
   given: Value,
 ): Setter => ({
-  book: bookIdOf(where.book),
-  chapter: ChapterId.of(where.chapter),
+  book: buildBookId(where.book),
+  chapter: ChapterId.create(where.chapter),
   holdsIn: new Set(where.holdsIn ?? []),
   value: given,
 });
 
-const chaptersOf = (...chapters: readonly string[]): ReadonlySet<ChapterId> =>
-  new Set(chapters.map(ChapterId.of));
+const buildChapters = (...chapters: readonly string[]): ReadonlySet<ChapterId> =>
+  new Set(chapters.map(ChapterId.create));
 
 const concepts: ConceptPlaces = {
   homes: new Map([
     [
       'test-file',
-      ChapterId.of('core'),
+      ChapterId.create('core'),
     ],
     [
       'py-file',
-      ChapterId.of('python'),
+      ChapterId.create('python'),
     ],
   ]),
   places: new Map([
@@ -69,12 +69,12 @@ const concepts: ConceptPlaces = {
 };
 
 const maxLength: Parameter = {
-  fallback: numberOf(4),
+  fallback: buildNumber(4),
   tighten: Tighten.Lower,
 };
 
 const factoryWord: Parameter = {
-  fallback: textOf('create'),
+  fallback: buildText('create'),
   tighten: Tighten.Unordered,
 };
 
@@ -95,69 +95,69 @@ describe('findValuesInForce', () => {
   }>([
     {
       condition: 'an ordered setter the unit declares tightens the default',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript'),
       inForce: [
-        numberOf(2),
+        buildNumber(2),
       ],
       parameter: maxLength,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          numberOf(2),
+          buildNumber(2),
         ),
       ],
     },
     {
       condition: 'an ordered setter would loosen the default',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript'),
       inForce: [
-        numberOf(4),
+        buildNumber(4),
       ],
       parameter: maxLength,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          numberOf(9),
+          buildNumber(9),
         ),
       ],
     },
     {
       condition: 'the unit does not declare the setter’s chapter',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript'),
       inForce: [
-        numberOf(4),
+        buildNumber(4),
       ],
       parameter: maxLength,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
           },
-          numberOf(2),
+          buildNumber(2),
         ),
       ],
     },
     {
       condition: 'read for a file that the setter’s place holds',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript', 'python'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript', 'python'),
       inForce: [
-        numberOf(2),
+        buildNumber(2),
       ],
       parameter: maxLength,
       path: 'c.py',
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
@@ -165,21 +165,21 @@ describe('findValuesInForce', () => {
               'py-file',
             ],
           },
-          numberOf(2),
+          buildNumber(2),
         ),
       ],
     },
     {
       condition: 'read for a file outside the setter’s place',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript', 'python'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript', 'python'),
       inForce: [
-        numberOf(4),
+        buildNumber(4),
       ],
       parameter: maxLength,
       path: 'a.test.ts',
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
@@ -187,21 +187,21 @@ describe('findValuesInForce', () => {
               'py-file',
             ],
           },
-          numberOf(2),
+          buildNumber(2),
         ),
       ],
     },
     {
       condition:
         'read for no file, the setter’s place names a concept of a chapter the reader holds',
-      conditions: chaptersOf('python'),
-      declared: chaptersOf('python', 'web'),
+      conditions: buildChapters('python'),
+      declared: buildChapters('python', 'web'),
       inForce: [
-        numberOf(3),
+        buildNumber(3),
       ],
       parameter: maxLength,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
@@ -209,21 +209,21 @@ describe('findValuesInForce', () => {
               'py-file',
             ],
           },
-          numberOf(3),
+          buildNumber(3),
         ),
       ],
     },
     {
       condition: 'read for a file that only one of the setter’s places holds',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript', 'python'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript', 'python'),
       inForce: [
-        numberOf(2),
+        buildNumber(2),
       ],
       parameter: maxLength,
       path: 'c.py',
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
@@ -232,21 +232,21 @@ describe('findValuesInForce', () => {
               'py-file',
             ],
           },
-          numberOf(2),
+          buildNumber(2),
         ),
       ],
     },
     {
       condition: 'read for a file, the setter’s place names a concept no marker places',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript', 'python'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript', 'python'),
       inForce: [
-        numberOf(4),
+        buildNumber(4),
       ],
       parameter: maxLength,
       path: 'c.py',
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
@@ -254,21 +254,21 @@ describe('findValuesInForce', () => {
               'nothing',
             ],
           },
-          numberOf(2),
+          buildNumber(2),
         ),
       ],
     },
     {
       condition:
         'read for no file, the setter’s place names a concept of core and one of a chapter the reader holds',
-      conditions: chaptersOf('python'),
-      declared: chaptersOf('python', 'web'),
+      conditions: buildChapters('python'),
+      declared: buildChapters('python', 'web'),
       inForce: [
-        numberOf(3),
+        buildNumber(3),
       ],
       parameter: maxLength,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
@@ -277,20 +277,20 @@ describe('findValuesInForce', () => {
               'py-file',
             ],
           },
-          numberOf(3),
+          buildNumber(3),
         ),
       ],
     },
     {
       condition: 'read for no file, the setter’s place names only core’s concepts and unknown ones',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript', 'web'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript', 'web'),
       inForce: [
-        numberOf(4),
+        buildNumber(4),
       ],
       parameter: maxLength,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
@@ -299,194 +299,194 @@ describe('findValuesInForce', () => {
               'nothing',
             ],
           },
-          numberOf(3),
+          buildNumber(3),
         ),
       ],
     },
     {
       condition: 'an ordered parameter meets only values of another type',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript'),
       inForce: [],
       parameter: {
         fallback: undefined,
         tighten: Tighten.Lower,
       },
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          textOf('x'),
+          buildText('x'),
         ),
       ],
     },
     {
       condition: 'an unordered setter of a later layer meets one of an earlier layer',
-      conditions: chaptersOf('typescript', 'web'),
-      declared: chaptersOf('typescript', 'web'),
+      conditions: buildChapters('typescript', 'web'),
+      declared: buildChapters('typescript', 'web'),
       inForce: [
-        textOf('build'),
+        buildText('build'),
       ],
       parameter: factoryWord,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
           },
-          textOf('make'),
+          buildText('make'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          textOf('build'),
+          buildText('build'),
         ),
       ],
     },
     {
       condition: 'an unordered setter of a deeper folder meets its parent’s',
-      conditions: chaptersOf('web-http'),
-      declared: chaptersOf('web-http'),
+      conditions: buildChapters('web-http'),
+      declared: buildChapters('web-http'),
       inForce: [
-        textOf('new'),
+        buildText('new'),
       ],
       parameter: factoryWord,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
           },
-          textOf('make'),
+          buildText('make'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web-http',
           },
-          textOf('new'),
+          buildText('new'),
         ),
       ],
     },
     {
       condition: 'an unordered setter of a deeper folder meets its declared parent’s',
-      conditions: chaptersOf('web', 'web-http'),
-      declared: chaptersOf('web', 'web-http'),
+      conditions: buildChapters('web', 'web-http'),
+      declared: buildChapters('web', 'web-http'),
       inForce: [
-        textOf('new'),
+        buildText('new'),
       ],
       parameter: factoryWord,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
           },
-          textOf('make'),
+          buildText('make'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web-http',
           },
-          textOf('new'),
+          buildText('new'),
         ),
       ],
     },
     {
       condition: 'a book’s setter meets one of a book it requires',
-      conditions: chaptersOf('typescript', 'web'),
-      declared: chaptersOf('typescript', 'web'),
+      conditions: buildChapters('typescript', 'web'),
+      declared: buildChapters('typescript', 'web'),
       inForce: [
-        textOf('make'),
+        buildText('make'),
       ],
       parameter: factoryWord,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'acme',
             chapter: 'web',
           },
-          textOf('make'),
+          buildText('make'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          textOf('build'),
+          buildText('build'),
         ),
       ],
     },
     {
       condition: 'nothing ranks two unordered setters',
-      conditions: chaptersOf('typescript', 'python'),
-      declared: chaptersOf('typescript', 'python'),
+      conditions: buildChapters('typescript', 'python'),
+      declared: buildChapters('typescript', 'python'),
       inForce: [
-        textOf('a'),
-        textOf('b'),
+        buildText('a'),
+        buildText('b'),
       ],
       parameter: factoryWord,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          textOf('a'),
+          buildText('a'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
           },
-          textOf('b'),
+          buildText('b'),
         ),
       ],
     },
     {
       condition: 'two setters nothing ranks give one value',
-      conditions: chaptersOf('typescript', 'python'),
-      declared: chaptersOf('typescript', 'python'),
+      conditions: buildChapters('typescript', 'python'),
+      declared: buildChapters('typescript', 'python'),
       inForce: [
-        textOf('a'),
+        buildText('a'),
       ],
       parameter: factoryWord,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          textOf('a'),
+          buildText('a'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
           },
-          textOf('a'),
+          buildText('a'),
         ),
       ],
     },
     {
       condition: 'nothing sets the value',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript'),
       inForce: [
-        textOf('create'),
+        buildText('create'),
       ],
       parameter: factoryWord,
       setters: [],
     },
     {
       condition: 'nothing sets a value whose default is null',
-      conditions: chaptersOf('typescript'),
-      declared: chaptersOf('typescript'),
+      conditions: buildChapters('typescript'),
+      declared: buildChapters('typescript'),
       inForce: [],
       parameter: unsetWord,
       setters: [],
@@ -513,8 +513,8 @@ describe('findValuesInForce', () => {
 describe('findValuesInForce of a folder that is its own parent', () => {
   it('should give the value of its one setter', () => {
     // Arrange
-    const looped = shelfWith({
-      loop: chapterOf(
+    const looped = buildShelf({
+      loop: buildChapter(
         1,
         [],
         [
@@ -526,30 +526,30 @@ describe('findValuesInForce of a folder that is its own parent', () => {
     // Act
     const values = findValuesInForce(looped, {
       concepts,
-      conditions: chaptersOf('loop'),
-      declared: chaptersOf('loop'),
+      conditions: buildChapters('loop'),
+      declared: buildChapters('loop'),
       parameter: factoryWord,
       path: undefined,
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'loop',
           },
-          textOf('make'),
+          buildText('make'),
         ),
       ],
     });
 
     // Assert
     expect(values).toStrictEqual([
-      textOf('make'),
+      buildText('make'),
     ]);
   });
 });
 
-const rankedShelf = shelfWith({
-  'web-low': chapterOf(
+const rankedShelf = buildShelf({
+  'web-low': buildChapter(
     0,
     [],
     [
@@ -558,90 +558,93 @@ const rankedShelf = shelfWith({
   ),
 });
 
-describe('checkOutranks', () => {
+describe('checkSetterOutranks', () => {
   it.each<{
     readonly a: Setter;
     readonly b: Setter;
     readonly condition: string;
-    readonly outranks: boolean;
+    readonly isOutranking: boolean;
   }>([
     {
-      a: setterOf(
+      a: buildSetter(
         {
           book: 'acme',
           chapter: 'web',
         },
-        textOf('a'),
+        buildText('a'),
       ),
-      b: setterOf(
+      b: buildSetter(
         {
           book: 'std',
           chapter: 'typescript',
         },
-        textOf('b'),
+        buildText('b'),
       ),
       condition: 'its book requires the other’s',
-      outranks: true,
+      isOutranking: true,
     },
     {
-      a: setterOf(
+      a: buildSetter(
         {
           book: 'std',
           chapter: 'typescript',
         },
-        textOf('a'),
+        buildText('a'),
       ),
-      b: setterOf(
+      b: buildSetter(
         {
           book: 'acme',
           chapter: 'web',
         },
-        textOf('b'),
+        buildText('b'),
       ),
       condition: 'the other’s book requires its own',
-      outranks: false,
+      isOutranking: false,
     },
     {
-      a: setterOf(
+      a: buildSetter(
         {
           book: 'std',
           chapter: 'web-http',
         },
-        textOf('a'),
+        buildText('a'),
       ),
-      b: setterOf(
+      b: buildSetter(
         {
           book: 'std',
           chapter: 'web',
         },
-        textOf('b'),
+        buildText('b'),
       ),
       condition: 'its chapter lies under the other’s in one layer',
-      outranks: true,
+      isOutranking: true,
     },
     {
-      a: setterOf(
+      a: buildSetter(
         {
           book: 'std',
           chapter: 'web-low',
         },
-        textOf('a'),
+        buildText('a'),
       ),
-      b: setterOf(
+      b: buildSetter(
         {
           book: 'std',
           chapter: 'web',
         },
-        textOf('b'),
+        buildText('b'),
       ),
       condition: 'its chapter lies under the other’s of a later layer',
-      outranks: false,
+      isOutranking: false,
     },
-  ])('should answer $outranks when $condition', ({ a, b, outranks }) => {
+  ])('should answer $isOutranking when $condition', ({ a, b, isOutranking }) => {
     // Act
-    const answer = checkOutranks(rankedShelf, a, b);
+    const answer = checkSetterOutranks(rankedShelf, {
+      setter: a,
+      over: b,
+    });
 
     // Assert
-    expect(answer).toBe(outranks);
+    expect(answer).toBe(isOutranking);
   });
 });

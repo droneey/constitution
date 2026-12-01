@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-justified-by-need
-about: {role: artefact, concept: generic-feature}
+about:
+  role: artefact
+  concept: generic-feature
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: participant-told-of-occurrence
-about: {role: occurrence, concept: processing}
+about:
+  role: occurrence
+  concept: processing
 with: []
 tightens: null
 ---

@@ -4,12 +4,12 @@ import { Tighten, Value, ValueKind } from '../value.value-object';
 
 type OrderedTighten = Parameters<typeof Value.combine>[1];
 
-const numberOf = (number: number): Value => ({
+const buildNumber = (number: number): Value => ({
   kind: ValueKind.Number,
   number,
 });
 
-const listOf = (...items: string[]): Value => ({
+const buildList = (...items: string[]): Value => ({
   items,
   kind: ValueKind.List,
 });
@@ -23,48 +23,48 @@ describe('Value.combine', () => {
   }>([
     {
       condition: 'the direction is lower over numbers',
-      strictest: numberOf(2),
+      strictest: buildNumber(2),
       tighten: Tighten.Lower,
       values: [
-        numberOf(4),
-        numberOf(2),
-        numberOf(3),
+        buildNumber(4),
+        buildNumber(2),
+        buildNumber(3),
       ],
     },
     {
       condition: 'the direction is higher over numbers',
-      strictest: numberOf(4),
+      strictest: buildNumber(4),
       tighten: Tighten.Higher,
       values: [
-        numberOf(4),
-        numberOf(2),
+        buildNumber(4),
+        buildNumber(2),
       ],
     },
     {
       condition: 'the direction is subset over lists',
-      strictest: listOf('has', 'is'),
+      strictest: buildList('has', 'is'),
       tighten: Tighten.Subset,
       values: [
-        listOf('is', 'has', 'can'),
-        listOf('is', 'has'),
+        buildList('is', 'has', 'can'),
+        buildList('is', 'has'),
       ],
     },
     {
       condition: 'the direction is superset over lists',
-      strictest: listOf('a', 'b'),
+      strictest: buildList('a', 'b'),
       tighten: Tighten.Superset,
       values: [
-        listOf('a'),
-        listOf('b'),
+        buildList('a'),
+        buildList('b'),
       ],
     },
     {
       condition: 'the direction is subset over a list and a number',
-      strictest: listOf('a'),
+      strictest: buildList('a'),
       tighten: Tighten.Subset,
       values: [
-        listOf('a'),
-        numberOf(3),
+        buildList('a'),
+        buildNumber(3),
       ],
     },
     {
@@ -72,7 +72,7 @@ describe('Value.combine', () => {
       strictest: undefined,
       tighten: Tighten.Superset,
       values: [
-        numberOf(3),
+        buildNumber(3),
       ],
     },
     {
@@ -104,27 +104,27 @@ describe('Value.listDistinct', () => {
     {
       condition: 'two numbers are equal',
       distinct: [
-        numberOf(1),
-        numberOf(2),
+        buildNumber(1),
+        buildNumber(2),
       ],
       values: [
-        numberOf(1),
-        numberOf(2),
-        numberOf(1),
+        buildNumber(1),
+        buildNumber(2),
+        buildNumber(1),
       ],
     },
     {
       condition: 'two lists hold the same items in order',
       distinct: [
-        listOf('a', 'b'),
-        listOf('b', 'a'),
-        listOf('a'),
+        buildList('a', 'b'),
+        buildList('b', 'a'),
+        buildList('a'),
       ],
       values: [
-        listOf('a', 'b'),
-        listOf('b', 'a'),
-        listOf('a', 'b'),
-        listOf('a'),
+        buildList('a', 'b'),
+        buildList('b', 'a'),
+        buildList('a', 'b'),
+        buildList('a'),
       ],
     },
     {
@@ -134,14 +134,14 @@ describe('Value.listDistinct', () => {
           kind: ValueKind.Text,
           text: 'x',
         },
-        numberOf(1),
+        buildNumber(1),
       ],
       values: [
         {
           kind: ValueKind.Text,
           text: 'x',
         },
-        numberOf(1),
+        buildNumber(1),
         {
           kind: ValueKind.Text,
           text: 'x',
@@ -224,43 +224,43 @@ describe('Value.checkIsSame', () => {
   }>([
     {
       condition: 'two lists hold the same items in order',
-      a: listOf('a', 'b'),
-      b: listOf('a', 'b'),
+      a: buildList('a', 'b'),
+      b: buildList('a', 'b'),
       isSame: true,
     },
     {
       condition: 'two lists hold the items in another order',
-      a: listOf('a', 'b'),
-      b: listOf('b', 'a'),
+      a: buildList('a', 'b'),
+      b: buildList('b', 'a'),
       isSame: false,
     },
     {
       condition: 'two numbers are equal',
-      a: numberOf(2),
-      b: numberOf(2),
+      a: buildNumber(2),
+      b: buildNumber(2),
       isSame: true,
     },
     {
       condition: 'one list holds the other and one item more',
-      a: listOf('a'),
-      b: listOf('a', 'b'),
+      a: buildList('a'),
+      b: buildList('a', 'b'),
       isSame: false,
     },
     {
       condition: 'two lists share only their first item',
-      a: listOf('a', 'b'),
-      b: listOf('a', 'c'),
+      a: buildList('a', 'b'),
+      b: buildList('a', 'c'),
       isSame: false,
     },
     {
       condition: 'two numbers differ',
-      a: numberOf(2),
-      b: numberOf(3),
+      a: buildNumber(2),
+      b: buildNumber(3),
       isSame: false,
     },
     {
       condition: 'a list and a text hold one word',
-      a: listOf('ts'),
+      a: buildList('ts'),
       b: {
         kind: ValueKind.Text,
         text: 'ts',
@@ -281,8 +281,8 @@ describe('Value.checkIsSame', () => {
     },
     {
       condition: 'a number and a list differ in kind',
-      a: numberOf(2),
-      b: listOf('2'),
+      a: buildNumber(2),
+      b: buildList('2'),
       isSame: false,
     },
     {

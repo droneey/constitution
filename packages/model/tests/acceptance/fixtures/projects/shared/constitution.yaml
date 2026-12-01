@@ -1,5 +1,7 @@
 # gen listed bare: its chapter levels' words, markers and `sets`, never a rule (MODEL 364)
-books: [gen]
-chapters: [python]
-data: []
+books:
+  - gen
+chapters:
+  - python
+exclude: []
 overrides: []

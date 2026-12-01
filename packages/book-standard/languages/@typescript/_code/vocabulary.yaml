@@ -7,14 +7,6 @@ concepts:
   with: []
   definition: An **array** is a collection, an `Array`, that holds its items in order under numeric indexes, such as
     `[1, 2]`.
-- id: brand
-  preferred: brand
-  admitted: []
-  kind-of: type-member
-  part-of: []
-  with: []
-  definition: A **brand** is a member of a type, a property that a type carries and no value holds at run time, which sets
-    the type apart from every other type of its shape.
 - id: branded-type
   preferred: branded type
   admitted: []
@@ -46,14 +38,6 @@ concepts:
   definition: 'An **enum subset** is a set that the program means as some of one enum''s members, such as the statuses
     of `OrderStatus` an order can still be cancelled in, however it writes it: listed or as a type, named or inline, by
     the enum''s members or by their literals.'
-- id: jsdoc
-  preferred: JSDoc
-  admitted: []
-  kind-of: comment
-  part-of: []
-  with: []
-  definition: '**JSDoc** is a comment, the `/** … */` block on a declaration that editors and tools read as its documentation,
-    with its tags, such as `@throws` and `@deprecated`.'
 - id: promise
   preferred: promise
   admitted: []

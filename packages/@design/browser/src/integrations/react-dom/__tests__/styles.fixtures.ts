@@ -22,7 +22,7 @@ const applyStylesheet = async (url: URL): Promise<void> => {
     .map(([name, token]) => `${name}: ${token};`)
     .join(' ');
 
-  style.textContent = `:root { ${tokens} } ${LAYER.exec(css)?.groups?.['rules'] ?? css}`;
+  style.textContent = `:root { ${tokens} } ${LAYER.exec(css)?.groups?.rules ?? css}`;
   document.head.append(style);
 };
 

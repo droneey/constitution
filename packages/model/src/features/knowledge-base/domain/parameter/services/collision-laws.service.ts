@@ -101,18 +101,20 @@ const listCollisionFindings = (
     ...found.values(),
   ]
     .filter(({ first, second }) => {
-      const a = [
+      const firstSubjects = [
         ...(subjects.get(first) ?? []),
       ];
-      const b = [
+      const secondSubjects = [
         ...(subjects.get(second) ?? []),
       ];
 
       return (
-        a.length === 0 ||
-        b.length === 0 ||
-        (!a.some((concept) => b.includes(concept)) &&
-          a.some((x) => b.some((y) => ConceptGraph.checkIsKin(words.graph, x, y))))
+        firstSubjects.length === 0 ||
+        secondSubjects.length === 0 ||
+        (!firstSubjects.some((concept) => secondSubjects.includes(concept)) &&
+          firstSubjects.some((one) =>
+            secondSubjects.some((other) => ConceptGraph.checkIsKin(words.graph, one, other)),
+          ))
       );
     })
     .map((collision) => {

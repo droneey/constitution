@@ -1,9 +1,13 @@
 [test]
-preload = ["./src/__tests__/dom.fixtures.ts"]
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/dom.ts",
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+  "./src/__tests__/dom.fixtures.ts"
+]
 
 # bun-test
 randomize = true
-pathIgnorePatterns = ["tests/**"]
+pathIgnorePatterns = ["**/tests/**", "tests/**"]
 coverage = true
 coverageReporter = ["text"]
 coverageSkipTestFiles = true
@@ -12,9 +16,22 @@ coveragePathIgnorePatterns = [
   "**/root/**",
   "**/__tests__/**",
   "**/main.*",
+  "**/*.suite.*",
+  "**/*.e2e.test.*",
+  "**/*.fake.*",
+  "**/*.fixtures.*",
+  "**/*.golden.*",
+  "**/*.integration.test.*",
+  "**/__snapshots__/*.snap",
+  "**/*.test.*",
+  "**/*.gen/**",
   "**/*.gen.*",
 
   # workspace
+  ".droneey/constitution/presets.gen/**",
+  "**/main.ts",
+  "**/entrypoints/**",
+  "**/integrations/**",
   "../**"
 ]
 

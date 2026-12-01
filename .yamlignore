@@ -1,4 +1,8 @@
 # workspace
+**/*.gen/**
+**/*.gen.*
+.droneey/constitution/presets.gen/**
+.mise/locks/
 /apps/cli/**
 /apps/docs/**
 /packages/@design/browser/**
@@ -6,9 +10,7 @@
 /packages/@design/tokens/**
 /packages/book-standard/**
 /packages/brand/**
-/packages/constitution/**
 /packages/model/**
 /packages/stryker-bun/**
 
 # mise
-.mise/locks/

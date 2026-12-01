@@ -21,7 +21,7 @@ interface TermsReading {
   readonly ruleTerms: readonly RuleTermsOf[];
 }
 
-const referOf =
+const referFrom =
   (from: RecordKey, via: ReferenceVia) =>
   (target: string): Reference => ({
     from,
@@ -37,7 +37,7 @@ const listTermReferences = (reading: TermsReading): readonly Reference[] => [
     [
       ...terms.names,
     ].map(
-      referOf(
+      referFrom(
         {
           id: concept.id,
           kind: RecordKind.Concept,
@@ -60,7 +60,7 @@ const listTermReferences = (reading: TermsReading): readonly Reference[] => [
       [
         ...concepts,
       ].map(
-        referOf(
+        referFrom(
           {
             id: rule.id,
             kind: RecordKind.Rule,
@@ -72,7 +72,7 @@ const listTermReferences = (reading: TermsReading): readonly Reference[] => [
   ),
   ...reading.ruleTerms.flatMap(({ rule, terms }) =>
     terms.outside.map(
-      referOf(
+      referFrom(
         {
           id: rule.id,
           kind: RecordKind.Rule,

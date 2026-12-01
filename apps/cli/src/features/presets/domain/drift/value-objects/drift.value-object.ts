@@ -2,16 +2,18 @@ import type { GeneratedFile } from '../../generation/value-objects';
 import type { FileChange, Removal } from '../../protocol/value-objects';
 import { Tree } from '../../shared/value-objects';
 import type { FormatText } from '../../splice/value-objects';
+import { ParseStatus } from '../../splice/value-objects';
 import type { Difference } from './difference.value-object';
 import { DifferenceKind, Difference as Differences } from './difference.value-object';
 
-/** A generated file a write would make: what it holds, and its text now and next. */
 interface GeneratedChange extends FileChange {
   readonly file: GeneratedFile;
 }
 
-// Why: a changed generated file names the leaves where its tree differs; equal trees in other bytes name none.
-const ofGenerated = (change: GeneratedChange, format: FormatText): readonly Difference[] => {
+const listGeneratedDifferences = (
+  change: GeneratedChange,
+  format: FormatText,
+): readonly Difference[] => {
   if (change.now === change.next) {
     return [];
   }
@@ -22,23 +24,26 @@ const ofGenerated = (change: GeneratedChange, format: FormatText): readonly Diff
     {
       kind: change.now === undefined ? DifferenceKind.Missing : DifferenceKind.Changed,
       leaves:
-        parsed?.isParsed === true
-          ? Differences.listLeaves(Tree.materialize(change.file.content), parsed.tree)
+        parsed?.status === ParseStatus.Parsed
+          ? Differences.listLeaves({
+              actual: parsed.tree,
+              expected: Tree.materialize(change.file.content),
+            })
           : [],
       path: change.path,
     },
   ];
 };
 
-const ofExtra = ({ path }: Removal): Difference => ({
+const createExtraDifference = ({ path }: Removal): Difference => ({
   kind: DifferenceKind.Extra,
   leaves: [],
   path,
 });
 
 const Drift = {
-  ofExtra,
-  ofGenerated,
+  createExtraDifference,
+  listGeneratedDifferences,
 };
 
 export type { GeneratedChange };

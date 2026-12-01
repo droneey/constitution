@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-has-concern
-about: {role: artefact, concept: file}
+about:
+  role: artefact
+  concept: file
 with: []
 tightens: null
 ---
 
-Every **file** holds one **topic**. An unrelated export goes to its own **file**.
+Every **file** holds one **topic**. An unrelated export goes to its own **file**. Every **file** is named after its **topic**.
 
 ## Why
 

@@ -1,0 +1,4 @@
+# The project's files, paths from the project's root (QUERIES-DESIGN §1, §8).
+- path: AGENTS.md
+- path: README.md
+- path: tests/test_a.py

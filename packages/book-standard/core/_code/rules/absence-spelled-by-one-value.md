@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-written-in-format
-about: {role: value, concept: absence}
+about:
+  role: value
+  concept: absence
 with: []
 tightens: null
 ---
 
-Every **absence** is spelled by one **value**, the same throughout, and no other **value**, such as an empty **string**, a minus one or a zero date, stands for it. Exempt: an **absence** whose spelling an **outside format**, or an API the **code** calls, imposes.
+Every **absence** is spelled by one **value**, the same throughout, and no other **value**, such as an empty **string**, a minus one or a zero date, stands for it. An empty **collection** is empty, never absent. Exempt: an **absence** whose spelling an **outside format**, or an API the **code** calls, imposes.
 
 ## Why
 

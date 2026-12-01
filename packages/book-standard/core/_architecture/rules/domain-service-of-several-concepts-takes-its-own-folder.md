@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-lies-in-artefact
-about: {role: code, concept: domain-service}
+about:
+  role: code
+  concept: domain-service
 with: []
 tightens: null
 ---

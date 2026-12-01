@@ -1,11 +1,17 @@
 - id: sprocket.path
   concept: sprocket
-  glob: ['**/*.sprocket']
-  pos: [a.sprocket]
-  neg: [a.txt]
+  glob:
+  - '**/*.sprocket'
+  pos:
+  - a.sprocket
+  neg:
+  - a.txt
 # the fixture book's error.in-bolt takes its host's files from this glob alone
 - id: bolt.path
   concept: bolt
-  glob: ['**/*.bolt']
-  pos: [a.bolt]
-  neg: [a.txt]
+  glob:
+  - '**/*.bolt'
+  pos:
+  - a.bolt
+  neg:
+  - a.txt

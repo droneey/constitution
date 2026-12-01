@@ -94,10 +94,10 @@ describe('DocsSidebarWidget', () => {
     expect(
       screen
         .getByRole('link', {
-          name: 'Write a pack',
+          name: 'Write a book',
         })
         .getAttribute('href'),
-    ).toBe('/docs/guides/write-a-pack');
+    ).toBe('/docs/guides/write-a-book');
   });
 
   it('should pass the WCAG 2.2 A and AA scan', async () => {

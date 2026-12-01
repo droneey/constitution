@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: problem-document}
+about:
+  role: whole
+  concept: problem-document
 with: []
-tightens: refused-input-answer-names-each-field-by-path
+tightens: null
 ---
 
 Every **problem document** of a **request** whose **message body** is a refused **JSON payload** names each field it refused by that field's JSON Pointer.

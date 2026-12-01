@@ -1,3 +1,7 @@
+**/*.gen/**
+**/*.gen.*
+.droneey/constitution/presets.gen/**
+tests/acceptance/fixtures/**
 # ast-grep
 *.gen.*
 *.gen/

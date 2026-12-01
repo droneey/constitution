@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: occurrence-has-quality
-about: {role: occurrence, concept: api-request}
+about:
+  role: occurrence
+  concept: api-request
 with: []
 tightens: null
 ---

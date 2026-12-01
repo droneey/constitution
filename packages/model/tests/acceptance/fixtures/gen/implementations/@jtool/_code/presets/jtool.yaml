@@ -5,32 +5,50 @@ production-code-takes-few-parameters:
         max-params: '${parameter.max-parameters}'                       # typed: a number
         max-params-message: 'at most ${parameter.max-parameters} parameters'   # embedded: text
         max-params-level: warn
-  - with: [typescript]                       # conditions strictly including the entry above: its level holds
+  - with: # conditions strictly including the entry above: its level holds
+      - typescript
     ${constitution.presets}/jtool/jtool.json:
-      rules: {max-params-level: error}
+      rules:
+        max-params-level: error
 production-code-avoids-banned-names:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
-      rules: {banned-names: ['${parameter.banned-words}']}               # a list item: the list's items
+      rules: # a list item: the list's items
+        banned-names:
+          - '${parameter.banned-words}'
 module-never-imports-another-module:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
       forbidden[name=module-never-imports-another-module]:
-        from: {path: !regex '${marker.module}'}
-        to: {path: !regex '${marker.module}', pathNot: '^$1'}
-  - with: [typescript]                       # fills the same item of the list
+        from:
+          path: !regex '${marker.module}'
+        to:
+          path: !regex '${marker.module}'
+          pathNot: '^$1'
+  - with: # fills the same item of the list
+      - typescript
     ${constitution.presets}/jtool/jtool.json:
-      forbidden[name=module-never-imports-another-module]: {severity: error}
-    ${unit.top}/${constitution.presets}/jtool/resolve.json: {tsConfig: tsconfig.json}
+      forbidden[name=module-never-imports-another-module]:
+        severity: error
+    ${unit.top}/${constitution.presets}/jtool/resolve.json:
+      tsConfig: tsconfig.json
 lint-covers-production-code:
-  - with: [typescript]
+  - with:
+      - typescript
     ${constitution.presets}/jtool/jtool.json:
       files:
-        includes: ['${marker.production-code}', '!${marker.generated-file}']
+        includes:
+          - '${marker.production-code}'
+          - '!${marker.generated-file}'
       overrides:
-        '${marker.test-file}': {relaxed: true}
-    ${unit.leaf}/.jtoolrc: !json {nested: false}
+        '${marker.test-file}':
+          relaxed: true
+    ${unit.leaf}/.jtoolrc: !json
+      nested: false
 unit-checked-by-its-own-tools:
   - with: []
     ${constitution.presets}/jtool/jtool.json:
-      workspaces: {ignore: ['${unit.members}'], mode: isolated}
+      workspaces:
+        ignore:
+          - '${unit.members}'
+        mode: isolated

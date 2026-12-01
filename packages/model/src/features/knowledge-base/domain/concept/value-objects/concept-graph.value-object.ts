@@ -1,6 +1,6 @@
 import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
-import { listReached } from '../../shared/utils';
+import { listReachedNodes } from '../../shared/utils';
 
 interface ConceptGraph {
   readonly genera: ReadonlyMap<string, ReadonlySet<string>>;
@@ -11,7 +11,7 @@ const walkFrom = (
   edges: ReadonlyMap<string, ReadonlySet<string>>,
   start: string,
 ): ReadonlySet<string> =>
-  listReached(
+  listReachedNodes(
     [
       start,
     ],
@@ -30,11 +30,23 @@ const listKinds = (graph: ConceptGraph, concept: string): ReadonlySet<string> =>
     ...listGenera(graph, concept),
   ]);
 
-const checkIsKindOf = (graph: ConceptGraph, concept: string, genus: string): boolean =>
+interface KindQuestion {
+  readonly concept: string;
+  readonly genus: string;
+}
+
+const checkIsKindOf = (graph: ConceptGraph, { concept, genus }: KindQuestion): boolean =>
   concept === genus || listGenera(graph, concept).has(genus);
 
 const checkIsKin = (graph: ConceptGraph, a: string, b: string): boolean =>
-  checkIsKindOf(graph, a, b) || checkIsKindOf(graph, b, a);
+  checkIsKindOf(graph, {
+    concept: a,
+    genus: b,
+  }) ||
+  checkIsKindOf(graph, {
+    concept: b,
+    genus: a,
+  });
 
 const listCycleFindings = (graph: ConceptGraph): readonly Finding[] => [
   ...[

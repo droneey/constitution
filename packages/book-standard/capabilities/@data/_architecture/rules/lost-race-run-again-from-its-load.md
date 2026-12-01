@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-retries-occurrence
-about: {role: retried, concept: lost-race}
+about:
+  role: retried
+  concept: lost-race
 with: []
 tightens: null
 ---

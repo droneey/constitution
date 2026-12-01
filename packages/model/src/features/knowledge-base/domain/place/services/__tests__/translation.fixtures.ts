@@ -6,10 +6,8 @@ import { getFolder } from '../../value-objects';
 
 type Values = ReadonlyMap<string, string | readonly string[]>;
 
-/** Whether a place holds a path, and the outermost and nearest instances its capturing item gives there. */
 interface PlaceDecision {
   readonly isMarked: boolean;
-  readonly nearest: string | undefined;
   readonly outermost: string | undefined;
 }
 
@@ -32,12 +30,6 @@ interface GlobFixture {
   readonly runs: readonly {
     readonly translations: readonly string[];
     readonly values: Values;
-  }[];
-  readonly same: readonly {
-    readonly importer: string;
-    readonly isSame: boolean;
-    readonly place: unknown;
-    readonly target: string;
   }[];
   readonly segments: readonly string[];
   readonly unranked: readonly unknown[];
@@ -72,14 +64,12 @@ const readSuite = (): GlobFixture => {
   const golden = readRecord(files.golden);
 
   return {
-    checks: readList(spec['checks']).map((row) => {
-      const [place, path, isMarked, ends] = readList(row);
-      const [outermost, nearest] = readList(ends);
+    checks: readList(spec.checks).map((row) => {
+      const [place, path, isMarked, outermost] = readList(row);
 
       return {
         decision: {
           isMarked: isMarked === true,
-          nearest: readOptionalText(nearest),
           outermost: readOptionalText(outermost),
         },
         path: readText(path),
@@ -87,46 +77,36 @@ const readSuite = (): GlobFixture => {
       };
     }),
     genera: new Map(
-      Object.entries(readRecord(spec['genus'])).map(([concept, genera]) => [
+      Object.entries(readRecord(spec.genus)).map(([concept, genera]) => [
         concept,
         readTexts(genera),
       ]),
     ),
     markers: new Map(
-      Object.entries(readRecord(spec['markers'])).map(([id, raw]) => {
+      Object.entries(readRecord(spec.markers)).map(([id, raw]) => {
         const marker = readRecord(raw);
 
         return [
           id,
           {
-            concept: readText(marker['concept']),
-            globs: readTexts(marker['glob']),
+            concept: readText(marker.concept),
+            globs: readTexts(marker.glob),
           },
         ];
       }),
     ),
-    paths: readTexts(spec['paths']),
-    places: readList(spec['places']),
-    runs: readList(golden['runs']).map((raw) => {
+    paths: readTexts(spec.paths),
+    places: readList(spec.places),
+    runs: readList(golden.runs).map((raw) => {
       const run = readRecord(raw);
 
       return {
-        translations: readTexts(run['translations']),
-        values: readValues(run['values']),
+        translations: readTexts(run.translations),
+        values: readValues(run.values),
       };
     }),
-    same: readList(spec['same']).map((row) => {
-      const [place, importer, target, isSame] = readList(row);
-
-      return {
-        importer: readText(importer),
-        isSame: isSame === true,
-        place,
-        target: readText(target),
-      };
-    }),
-    segments: readTexts(spec['segments']),
-    unranked: readList(spec['unranked']),
+    segments: readTexts(spec.segments),
+    unranked: readList(spec.unranked),
   };
 };
 
@@ -150,7 +130,7 @@ const createMarkers = (suite: GlobFixture, values: Values): ReadonlyMap<string, 
     ].map(([id, marker]) => [
       id,
       {
-        chapter: ChapterId.of('x'),
+        chapter: ChapterId.create('x'),
         concept: marker.concept,
         globs: renderGlobs(marker.globs, values),
         place: 'x',
@@ -215,7 +195,7 @@ const movePaths = (
     ...values,
   ].filter(([name, given]) => typeof given === 'string' && defaults.get(name) !== given);
 
-  const move = (path: string, dotted: boolean): string =>
+  const move = (path: string, isDotting: boolean): string =>
     path
       .split('/')
       .map((part) => {
@@ -225,23 +205,22 @@ const movePaths = (
           return part;
         }
 
-        return dotted ? String(found[1]).replaceAll('.', 'X') : String(found[1]);
+        return isDotting ? String(found[1]).replaceAll('.', 'X') : String(found[1]);
       })
       .join('/');
 
-  const isDotted = renamed.some(([, given]) => String(given).includes('.'));
+  const isAnyDotted = renamed.some(([, given]) => String(given).includes('.'));
 
   return [
     ...new Set([
       ...paths.map((path) => move(path, false)),
-      ...(isDotted ? paths.map((path) => move(path, true)) : []),
+      ...(isAnyDotted ? paths.map((path) => move(path, true)) : []),
     ]),
   ];
 };
 
 const UNPLACED = {
   isMarked: false,
-  nearest: undefined,
   outermost: undefined,
 } as const;
 
@@ -249,32 +228,41 @@ const decideItem = (join: Join, placeItem: PlaceItem, path: string): PlaceDecisi
   const [whole, part] = placeItem;
 
   if (part === undefined) {
-    const decided = join.decide(whole, path);
-    const ordered = [
+    const decided = join.decide({
+      concept: whole,
+      path,
+    });
+    const [outermost] = [
       ...decided.chain,
     ].sort((a, b) => a.length - b.length);
 
     return {
       isMarked: decided.isMarked,
-      nearest: ordered.at(-1),
-      outermost: ordered[0],
+      outermost,
     };
   }
 
   const folder = getFolder(path);
 
   return folder !== undefined &&
-    join.decide(part, path).isMarked &&
-    join.decide(whole, path).chain.has(folder)
+    join.decide({
+      concept: part,
+      path,
+    }).isMarked &&
+    join
+      .decide({
+        concept: whole,
+        path,
+      })
+      .chain.has(folder)
     ? {
         isMarked: true,
-        nearest: folder,
         outermost: folder,
       }
     : UNPLACED;
 };
 
-// Why: the oracle the translation is held to reads a place as MODEL does, through the join's own decisions.
+// Why: the oracle the translation is held to reads a place as the model does, through the join's own decisions.
 const decidePlace = (join: Join, items: readonly PlaceItem[], path: string): PlaceDecision => {
   const decided = items.map((placeItem) => decideItem(join, placeItem, path));
   const isMarked = decided.every((each) => each.isMarked);

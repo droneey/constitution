@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-copies-artefact
-about: {role: original, concept: remote-data}
+about:
+  role: original
+  concept: remote-data
 with: []
 tightens: null
 ---

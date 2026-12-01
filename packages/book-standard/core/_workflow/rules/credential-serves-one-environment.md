@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: credential-grants-access
-about: {role: credential, concept: credential}
+about:
+  role: credential
+  concept: credential
 with: []
 tightens: null
 ---
@@ -17,13 +19,17 @@ A credential shared between environments lets a leak from the least guarded one 
 ```text title="Avoid"
 credentials:
   - name: billing-database
-    environments: [staging, production]
+    environments:
+      - staging
+      - production
 ```
 
 ```text title="Prefer"
 credentials:
   - name: billing-database-staging
-    environments: [staging]
+    environments:
+      - staging
   - name: billing-database-production
-    environments: [production]
+    environments:
+      - production
 ```

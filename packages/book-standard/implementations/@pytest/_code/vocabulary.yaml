@@ -1,10 +1,3 @@
-concepts:
-- id: pytest-plugin
-  preferred: pytest plugin
-  admitted: []
-  kind-of: package
-  part-of: []
-  with: []
-  definition: A **pytest plugin** is a package that pytest loads into its runs to add hooks, fixtures or options to them, such as pytest-randomly, pytest-asyncio or AnyIO's.
+concepts: []
 fact-types: []
 parameters: []

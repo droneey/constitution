@@ -1,20 +1,20 @@
+import { ParseStatus } from '../../../domain/splice/value-objects';
 import type { FormatTextSuiteInput } from './format-text.suite';
 
-/** Each format's text of the suite's tree, and the texts it reads otherwise, the same for its fake and its adapter. */
 const FORMAT_CASES = {
   json: {
     reads: [
       {
         condition: 'when the text is no JSON',
         read: {
-          isParsed: false,
+          status: ParseStatus.Unparsed,
         },
         text: '{',
       },
       {
         condition: 'when the text is empty',
         read: {
-          isParsed: true,
+          status: ParseStatus.Parsed,
           tree: new Map(),
         },
         text: ' \n',
@@ -27,14 +27,14 @@ const FORMAT_CASES = {
       {
         condition: 'when the text is no TOML',
         read: {
-          isParsed: false,
+          status: ParseStatus.Unparsed,
         },
         text: 'a = ',
       },
       {
         condition: 'when the text is empty',
         read: {
-          isParsed: true,
+          status: ParseStatus.Parsed,
           tree: new Map(),
         },
         text: '',
@@ -47,14 +47,14 @@ const FORMAT_CASES = {
       {
         condition: 'when the text is no YAML',
         read: {
-          isParsed: false,
+          status: ParseStatus.Unparsed,
         },
         text: 'a: [',
       },
       {
         condition: 'when the text holds comments alone',
         read: {
-          isParsed: true,
+          status: ParseStatus.Parsed,
           tree: new Map(),
         },
         text: '# nothing yet\n',

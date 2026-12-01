@@ -59,7 +59,7 @@ describe('checkIsFormatTag', () => {
     {
       condition: 'it writes a format',
       isFormat: true,
-      tag: 'toml',
+      tag: 'ini',
     },
     {
       condition: 'it tags a value',
@@ -379,6 +379,7 @@ describe('generatorValues', () => {
         'top',
         'leaf',
         'members',
+        'exclude',
       ]),
       namespace: 'unit',
     },

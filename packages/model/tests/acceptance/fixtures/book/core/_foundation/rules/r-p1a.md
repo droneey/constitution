@@ -1,8 +1,12 @@
 ---
 level: should
 fact-type: code-does-thing
-about: {role: code, concept: function}
-with: [no-chapter, _architecture]
+about:
+  role: code
+  concept: function
+with:
+- no-chapter
+- _architecture
 tightens: null
 ---
 

@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-written-in-format
-about: {role: value, concept: value}
-with: [browser]
+about:
+  role: value
+  concept: value
+with:
+- browser
 tightens: null
 ---
 

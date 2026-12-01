@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: occurrence-makes-artefact
-about: {role: artefact, concept: generated-file}
+about:
+  role: artefact
+  concept: generated-file
 with: []
 tightens: null
 ---

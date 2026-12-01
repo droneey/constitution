@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: screen-piece}
+about:
+  role: reacher
+  concept: screen-piece
 with: []
 tightens: null
 ---

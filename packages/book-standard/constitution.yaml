@@ -1,13 +1,11 @@
-name: '@droneey/constitution-book-standard'
-axes: []
-domains:
+books:
+  - .:code
+  - .:authoring
+chapters:
   - version-control
   - workspace
-platforms: []
-languages:
   - yaml
   - markdown
-implementations:
   - git
-packs: []
+exclude: []
 overrides: []

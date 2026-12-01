@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-decides-on-value
-about: {role: function, concept: aggregate-transition}
+about:
+  role: function
+  concept: aggregate-transition
 with: []
 tightens: null
 ---

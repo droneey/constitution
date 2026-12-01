@@ -1,6 +1,6 @@
 import { compareCodePoints } from '../../shared/utils';
-import { blankSpans } from '../../statement/value-objects';
-import { createWordPattern, listSingulars, normalizeWord } from './word.value-object';
+import { maskSpans } from '../../statement/value-objects';
+import { createWordPattern, listSingularForms, normalizeWord } from './word.value-object';
 
 enum WordKind {
   Admitted = 'admitted',
@@ -34,7 +34,7 @@ type SeesConcept = (concept: string) => boolean;
 const VERB_NEXT = /^\s+(?:an?|the|each|every|its|their|no|one|any|all|what|which|how)\b/i;
 
 // Why: a word's pattern runs only on a text that holds its first letters, which keeps reading a book fast.
-const OPENING_LENGTH = 4;
+const OPENING_UTF16_UNITS = 4;
 
 // Why: a longer word is tried first, its length counted in characters as its order is, never in UTF-16 units.
 const countCodePoints = (word: string): number =>
@@ -118,7 +118,7 @@ const createWordIndex = (concepts: readonly IndexedConcept[]): WordIndex => {
     byWord,
     entries: entries.map((entry) => ({
       ...entry,
-      opening: entry.word.replace(/ .*/, '').slice(0, OPENING_LENGTH),
+      opening: entry.word.replace(/ .*/, '').slice(0, OPENING_UTF16_UNITS),
       pattern: createWordPattern(entry.word),
     })),
   };
@@ -132,7 +132,7 @@ const filterSeen = (concepts: ReadonlySet<string>, sees: SeesConcept): ReadonlyS
   );
 
 const resolveWord = (index: WordIndex, text: string, sees: SeesConcept): ReadonlySet<string> => {
-  for (const form of listSingulars(text)) {
+  for (const form of listSingularForms(text)) {
     const found = new Set(
       (index.byWord.get(form) ?? []).flatMap((entry) => [
         ...filterSeen(entry.concepts, sees),
@@ -164,12 +164,12 @@ const listEntryMatches = (
   );
 
 const findWords = (index: WordIndex, text: string, sees: SeesConcept): readonly FoundWord[] => {
-  const low = text.toLowerCase();
+  const lowered = text.toLowerCase();
   const found: FoundWord[] = [];
   let current = text;
 
   for (const entry of index.entries) {
-    const concepts = low.includes(entry.opening)
+    const concepts = lowered.includes(entry.opening)
       ? filterSeen(entry.concepts, sees)
       : new Set<string>();
 
@@ -186,7 +186,7 @@ const findWords = (index: WordIndex, text: string, sees: SeesConcept): readonly 
           start: match.index,
           word: entry.word,
         });
-        current = blankSpans(current, [
+        current = maskSpans(current, [
           {
             end,
             start: match.index,
@@ -204,7 +204,7 @@ const resolveBoldTerm = (
   words: string,
   sees: SeesConcept,
 ): Omit<FoundWord, 'end' | 'start'> | undefined => {
-  for (const form of listSingulars(words)) {
+  for (const form of listSingularForms(words)) {
     const seen = (index.byWord.get(form) ?? [])
       .map((entry) => ({
         ...entry,

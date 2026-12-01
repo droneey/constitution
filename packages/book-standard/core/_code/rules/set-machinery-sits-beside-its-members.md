@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: contract}
+about:
+  role: artefact
+  concept: contract
 with: []
 tightens: null
 ---

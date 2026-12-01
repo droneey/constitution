@@ -16,7 +16,7 @@ import {
 } from '../markdown';
 import { DOCUMENTATION_SECTION } from './navigation.constants';
 import { ICONS_BY_ADDRESS } from './navigation-icons.constants';
-import { addressOf, blockLayerOf, inRepository, linkTargetOf } from './repository.adapter';
+import { addressOf, bookLayerOf, inRepository, linkTargetOf } from './repository.adapter';
 import {
   docsFolderPath,
   QUICK_START,
@@ -67,7 +67,7 @@ const entryOf = (baseUrl: string, listItem: ListItem): Entry | undefined => {
   return {
     address: addressOf(baseUrl, target.path, target.hash),
     description: sentenceOf(textOf(paragraph).split(' — ')[1] ?? ''),
-    layer: blockLayerOf(target.path),
+    layer: bookLayerOf(target.path),
     title: textOf(link),
   };
 };
@@ -123,7 +123,7 @@ const placeOf = (baseUrl: string, address: string): Place => {
 
   return {
     addressFromBase,
-    pagePath: /^\/[a-z0-9/-]+$/.test(addressFromBase) ? addressFromBase.slice(1) : undefined,
+    pagePath: /^\/[a-z0-9/_-]+$/.test(addressFromBase) ? addressFromBase.slice(1) : undefined,
   };
 };
 
@@ -143,10 +143,6 @@ const sidebarEntryOf = (entry: Entry, { addressFromBase, pagePath }: Place): str
     siteLayers.some((siteLayer) => pagePath.startsWith(`${siteLayer}/`))
   ) {
     return linkEntryOf(entry, addressFromBase);
-  }
-
-  if (siteLayers.includes(pagePath)) {
-    return pagePath;
   }
 
   return `./${pagePath}`;

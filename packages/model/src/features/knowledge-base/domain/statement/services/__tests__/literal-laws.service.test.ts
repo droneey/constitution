@@ -19,9 +19,9 @@ import { ParameterType, Tighten } from '../../../parameter/value-objects';
 import type { RuleRecord } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import {
-  bookWordsOf,
-  conceptRecordOf,
-  ruleOf,
+  buildBookWords,
+  buildConceptRecord,
+  buildRule,
 } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
 import {
   listDefaultFindings,
@@ -40,11 +40,11 @@ interface ParameterOf {
   readonly type: ParameterType;
 }
 
-const parameterOf = (of: ParameterOf): ParameterRecord => ({
+const buildParameter = (of: ParameterOf): ParameterRecord => ({
   fallback: of.fallback,
   id: of.id,
   place: {
-    chapter: ChapterId.of(of.chapter),
+    chapter: ChapterId.create(of.chapter),
     slice: undefined,
   },
   tighten: Tighten.Unordered,
@@ -60,7 +60,7 @@ interface MarkerOf {
   readonly positives: readonly string[];
 }
 
-const markerOf = (of: MarkerOf): MarkerRecord => ({
+const buildMarker = (of: MarkerOf): MarkerRecord => ({
   concept: of.concept,
   fixtureCounts: {
     negatives: of.negatives.length,
@@ -71,7 +71,7 @@ const markerOf = (of: MarkerOf): MarkerRecord => ({
   negatives: of.negatives,
   pattern: of.pattern,
   place: {
-    chapter: ChapterId.of(of.chapter),
+    chapter: ChapterId.create(of.chapter),
     slice: undefined,
   },
   positives: of.positives,
@@ -85,8 +85,8 @@ interface GlobMarkerOf {
   readonly id: string;
 }
 
-const globMarkerOf = (of: GlobMarkerOf): MarkerRecord =>
-  markerOf({
+const buildGlobMarker = (of: GlobMarkerOf): MarkerRecord =>
+  buildMarker({
     chapter: of.chapter,
     concept: of.concept,
     id: of.id,
@@ -99,11 +99,11 @@ const globMarkerOf = (of: GlobMarkerOf): MarkerRecord =>
   });
 
 const typescript: ChapterRecord = {
-  id: ChapterId.of('typescript'),
+  id: ChapterId.create('typescript'),
   layer: Layer.Languages,
   parent: undefined,
   requires: [
-    ChapterId.of('javascript'),
+    ChapterId.create('javascript'),
   ],
   sets: new Map([
     [
@@ -130,60 +130,60 @@ const typescript: ChapterRecord = {
   ]),
 };
 
-const words = bookWordsOf([
-  conceptRecordOf({
+const words = buildBookWords([
+  buildConceptRecord({
     id: 'artefact',
     preferred: 'artefact',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'code',
     kindOf: 'artefact',
     preferred: 'code',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     definition: 'A **function** is named `create` or `spec`.',
     id: 'function',
     kindOf: 'code',
     preferred: 'function',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'test',
     preferred: 'test',
   }),
 ]);
 
 const textParameters = [
-  parameterOf({
+  buildParameter({
     chapter: 'core',
     fallback: 'create',
     id: 'factory-word',
     type: ParameterType.Text,
   }),
-  parameterOf({
+  buildParameter({
     chapter: 'core',
     fallback: 'docs',
     id: 'folder-name',
     type: ParameterType.Text,
   }),
-  parameterOf({
+  buildParameter({
     chapter: 'core',
     fallback: 400,
     id: 'max-lines',
     type: ParameterType.Number,
   }),
-  parameterOf({
+  buildParameter({
     chapter: 'core',
     fallback: 'out',
     id: 'out-name',
     type: ParameterType.Text,
   }),
-  parameterOf({
+  buildParameter({
     chapter: 'python',
     fallback: 'create',
     id: 'py-word',
     type: ParameterType.Text,
   }),
-  parameterOf({
+  buildParameter({
     chapter: 'core',
     fallback: 'spec',
     id: 'test-word',
@@ -199,7 +199,7 @@ const spanLiterals: BookLiterals = {
     ],
   ]),
   markers: [
-    globMarkerOf({
+    buildGlobMarker({
       chapter: 'python',
       concept: 'artefact',
       globs: [
@@ -207,7 +207,7 @@ const spanLiterals: BookLiterals = {
       ],
       id: 'python-readme',
     }),
-    globMarkerOf({
+    buildGlobMarker({
       chapter: 'react',
       concept: 'artefact',
       globs: [
@@ -216,7 +216,7 @@ const spanLiterals: BookLiterals = {
       ],
       id: 'react-readme',
     }),
-    globMarkerOf({
+    buildGlobMarker({
       chapter: 'core',
       concept: 'artefact',
       globs: [
@@ -224,7 +224,7 @@ const spanLiterals: BookLiterals = {
       ],
       id: 'licence',
     }),
-    globMarkerOf({
+    buildGlobMarker({
       chapter: 'core',
       concept: 'artefact',
       globs: [
@@ -232,7 +232,7 @@ const spanLiterals: BookLiterals = {
       ],
       id: 'sources',
     }),
-    globMarkerOf({
+    buildGlobMarker({
       chapter: 'core',
       concept: 'artefact',
       globs: [
@@ -240,7 +240,7 @@ const spanLiterals: BookLiterals = {
       ],
       id: 'folder',
     }),
-    globMarkerOf({
+    buildGlobMarker({
       chapter: 'core',
       concept: 'artefact',
       globs: [
@@ -248,7 +248,7 @@ const spanLiterals: BookLiterals = {
       ],
       id: 'everything',
     }),
-    markerOf({
+    buildMarker({
       chapter: 'core',
       concept: 'artefact',
       id: 'todo',
@@ -267,7 +267,7 @@ const spanLiterals: BookLiterals = {
     ]),
   ),
   rules: [
-    ruleOf({
+    buildRule({
       about: {
         concept: 'function',
         role: undefined,
@@ -276,7 +276,7 @@ const spanLiterals: BookLiterals = {
       statement:
         'Name it `create`, put it in `docs`, keep `docs/README.md`, `LICENSE.md` and `out/`, never `text/plain`, `src/*.ts` or `/`.',
     }),
-    ruleOf({
+    buildRule({
       about: {
         concept: 'test',
         role: undefined,
@@ -284,7 +284,7 @@ const spanLiterals: BookLiterals = {
       id: 'test-it',
       statement: `Test with ${writeVariable('parameter.test-word')} beside \`./docs/README.md\`.`,
     }),
-    ruleOf({
+    buildRule({
       id: 'own-it',
       statement: `Use ${factoryWord} or \`create\` in \`${factoryWord}.ts\`.`,
     }),
@@ -299,15 +299,15 @@ describe('listRuleIdFindings', () => {
       markers: [],
       parameters: new Map(),
       rules: [
-        ruleOf({
+        buildRule({
           id: 'name-it',
           statement: 'Name it as keep-it and keep-it-short do, as name-it and keep-it say.',
         }),
-        ruleOf({
+        buildRule({
           id: 'keep-it',
           statement: 'Keep it.',
         }),
-        ruleOf({
+        buildRule({
           id: 'keep-it-short',
           statement: 'Keep it short.',
         }),
@@ -358,7 +358,7 @@ describe('listLiteralInStatementFindings', () => {
       parameters: new Map([
         [
           'max-lines',
-          parameterOf({
+          buildParameter({
             chapter: 'core',
             fallback: 400,
             id: 'max-lines',
@@ -367,7 +367,7 @@ describe('listLiteralInStatementFindings', () => {
         ],
         [
           'style',
-          parameterOf({
+          buildParameter({
             chapter: 'core',
             fallback: [
               'create',
@@ -380,7 +380,7 @@ describe('listLiteralInStatementFindings', () => {
         ],
       ]),
       rules: [
-        ruleOf({
+        buildRule({
           id: 'keep-it-short',
           statement: `At most ${writeVariable('parameter.max-lines')} lines, never 400, 4000 or 1.300, in the ${writeVariable('parameter.style')} of \`create\`.`,
         }),
@@ -411,7 +411,7 @@ const maxLines = writeVariable('parameter.max-lines');
 
 const style = writeVariable('parameter.style');
 
-const literalOf = (parameter: string, literal: string): Finding =>
+const buildLiteral = (parameter: string, literal: string): Finding =>
   createFinding(LawFamily.Lints, FindingCode.LiteralInStatement, {
     detail: [
       parameter,
@@ -429,15 +429,15 @@ describe('listLiteralInStatementFindings, for one statement', () => {
     {
       condition: "it writes the value a chapter sets, not the parameter's default",
       found: [
-        literalOf('max-lines', '300'),
+        buildLiteral('max-lines', '300'),
       ],
       statement: `At most ${maxLines} lines, as 300 do.`,
     },
     {
       condition: 'it reads its parameters out of the order of their ids',
       found: [
-        literalOf('max-lines', '400'),
-        literalOf('style', 'create'),
+        buildLiteral('max-lines', '400'),
+        buildLiteral('style', 'create'),
       ],
       statement: `In the ${style} of \`create\`, at most ${maxLines} lines, never 400.`,
     },
@@ -461,7 +461,7 @@ describe('listLiteralInStatementFindings, for one statement', () => {
         parameters: new Map([
           [
             'max-lines',
-            parameterOf({
+            buildParameter({
               chapter: 'core',
               fallback: 400,
               id: 'max-lines',
@@ -470,7 +470,7 @@ describe('listLiteralInStatementFindings, for one statement', () => {
           ],
           [
             'style',
-            parameterOf({
+            buildParameter({
               chapter: 'core',
               fallback: [
                 'create',
@@ -482,7 +482,7 @@ describe('listLiteralInStatementFindings, for one statement', () => {
           ],
         ]),
         rules: [
-          ruleOf({
+          buildRule({
             id: 'keep-it',
             statement,
           }),
@@ -545,7 +545,7 @@ describe('listSpanFindings', () => {
   });
 });
 
-const notOwnedOf = (span: string, chapters: string): Finding =>
+const buildNotOwned = (span: string, chapters: string): Finding =>
   createFinding(LawFamily.Lints, FindingCode.LiteralNotOwned, {
     detail: [
       span,
@@ -564,7 +564,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: "it writes a file another chapter's marker owns",
       findings: [
-        notOwnedOf('docs/a.md', 'react'),
+        buildNotOwned('docs/a.md', 'react'),
       ],
       globs: [
         'docs/a.md',
@@ -574,7 +574,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: 'it writes the file from the root',
       findings: [
-        notOwnedOf('/docs/a.md', 'react'),
+        buildNotOwned('/docs/a.md', 'react'),
       ],
       globs: [
         'docs/a.md',
@@ -584,7 +584,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: 'it writes the file from the root by two slashes',
       findings: [
-        notOwnedOf('//docs/a.md', 'react'),
+        buildNotOwned('//docs/a.md', 'react'),
       ],
       globs: [
         'docs/a.md',
@@ -594,7 +594,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: 'it writes a file in a folder whose name opens with a dot',
       findings: [
-        notOwnedOf('.github/a.md', 'react'),
+        buildNotOwned('.github/a.md', 'react'),
       ],
       globs: [
         '.github/a.md',
@@ -604,7 +604,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: 'it writes a file under a folder of any depth',
       findings: [
-        notOwnedOf('**/**/a.md', 'react'),
+        buildNotOwned('**/**/a.md', 'react'),
       ],
       globs: [
         '**/a.md',
@@ -614,7 +614,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: "a folder of its path ends in a media type's name",
       findings: [
-        notOwnedOf('context/a.md', 'react'),
+        buildNotOwned('context/a.md', 'react'),
       ],
       globs: [
         'context/a.md',
@@ -624,7 +624,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: 'its path goes on below a media type',
       findings: [
-        notOwnedOf('text/x/a.md', 'react'),
+        buildNotOwned('text/x/a.md', 'react'),
       ],
       globs: [
         'text/x/a.md',
@@ -634,8 +634,8 @@ describe('listSpanFindings, for the paths a statement writes', () => {
     {
       condition: "it writes two files of two chapters' markers, the later first",
       findings: [
-        notOwnedOf('docs/a.md', 'react'),
-        notOwnedOf('docs/b.md', 'python,react'),
+        buildNotOwned('docs/a.md', 'react'),
+        buildNotOwned('docs/b.md', 'python,react'),
       ],
       globs: [
         'docs/a.md',
@@ -732,13 +732,13 @@ describe('listSpanFindings, for the paths a statement writes', () => {
       const found = listSpanFindings(words, {
         chapters: new Map(),
         markers: [
-          globMarkerOf({
+          buildGlobMarker({
             chapter: 'react',
             concept: 'artefact',
             globs,
             id: 'react-file',
           }),
-          globMarkerOf({
+          buildGlobMarker({
             chapter: 'python',
             concept: 'artefact',
             globs: [
@@ -746,7 +746,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
             ],
             id: 'python-file',
           }),
-          globMarkerOf({
+          buildGlobMarker({
             chapter: 'core',
             concept: 'artefact',
             globs: [
@@ -754,7 +754,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
             ],
             id: 'licence',
           }),
-          markerOf({
+          buildMarker({
             chapter: 'react',
             concept: 'artefact',
             id: 'patternless',
@@ -765,7 +765,7 @@ describe('listSpanFindings, for the paths a statement writes', () => {
         ],
         parameters: new Map(),
         rules: [
-          ruleOf({
+          buildRule({
             id: 'keep-it',
             statement,
           }),
@@ -781,15 +781,15 @@ describe('listSpanFindings, for the paths a statement writes', () => {
   );
 });
 
-const textOf = (id: string, fallback: YamlValue): ParameterRecord =>
-  parameterOf({
+const buildText = (id: string, fallback: YamlValue): ParameterRecord =>
+  buildParameter({
     chapter: 'core',
     fallback,
     id,
     type: ParameterType.Text,
   });
 
-const houseFormOf = (parameter: string, word: string): Finding =>
+const buildHouseForm = (parameter: string, word: string): Finding =>
   createFinding(LawFamily.Lints, FindingCode.LiteralHouseForm, {
     detail: [
       parameter,
@@ -800,8 +800,8 @@ const houseFormOf = (parameter: string, word: string): Finding =>
 
 const testWord = writeVariable('parameter.test-word');
 
-const readerOf = (id: string, concept: string): RuleRecord =>
-  ruleOf({
+const buildReader = (id: string, concept: string): RuleRecord =>
+  buildRule({
     about: {
       concept,
       role: undefined,
@@ -810,8 +810,8 @@ const readerOf = (id: string, concept: string): RuleRecord =>
     statement: `Read ${testWord}.`,
   });
 
-const writerOf = (concept: string | undefined, statement: string): RuleRecord =>
-  ruleOf({
+const buildWriter = (concept: string | undefined, statement: string): RuleRecord =>
+  buildRule({
     about: {
       concept,
       role: undefined,
@@ -830,58 +830,58 @@ describe('listSpanFindings, for the values a statement writes', () => {
     {
       condition: 'the parameters are not in the order of their ids',
       findings: [
-        houseFormOf('factory-word', 'create'),
-        houseFormOf('out-name', 'out'),
+        buildHouseForm('factory-word', 'create'),
+        buildHouseForm('out-name', 'out'),
       ],
       parameters: [
-        textOf('out-name', 'out'),
-        textOf('factory-word', 'create'),
+        buildText('out-name', 'out'),
+        buildText('factory-word', 'create'),
       ],
       rules: [
-        writerOf(undefined, 'Put `out/` in `create`.'),
+        buildWriter(undefined, 'Put `out/` in `create`.'),
       ],
     },
     {
       condition: "it writes the value its chapter sets, not the parameter's default",
       findings: [
-        houseFormOf('factory-word', 'make'),
+        buildHouseForm('factory-word', 'make'),
       ],
       parameters: [
-        textOf('factory-word', 'create'),
+        buildText('factory-word', 'create'),
       ],
       rules: [
-        writerOf(undefined, 'Name it `make`.'),
+        buildWriter(undefined, 'Name it `make`.'),
       ],
     },
     {
       condition: 'it writes as a folder a value that ends in slashes',
       findings: [
-        houseFormOf('out-name', 'out//'),
+        buildHouseForm('out-name', 'out//'),
       ],
       parameters: [
-        textOf('out-name', 'out//'),
+        buildText('out-name', 'out//'),
       ],
       rules: [
-        writerOf(undefined, 'Put it in `out/`.'),
+        buildWriter(undefined, 'Put it in `out/`.'),
       ],
     },
     {
       condition: 'it writes as a folder a value of two folders',
       findings: [
-        houseFormOf('out-name', 'docs/out'),
+        buildHouseForm('out-name', 'docs/out'),
       ],
       parameters: [
-        textOf('out-name', 'docs/out'),
+        buildText('out-name', 'docs/out'),
       ],
       rules: [
-        writerOf(undefined, 'Put it in `docs/out/`.'),
+        buildWriter(undefined, 'Put it in `docs/out/`.'),
       ],
     },
     {
       condition: 'it writes the value of a list parameter',
       findings: [],
       parameters: [
-        parameterOf({
+        buildParameter({
           chapter: 'core',
           fallback: 'create',
           id: 'factory-word',
@@ -889,57 +889,57 @@ describe('listSpanFindings, for the values a statement writes', () => {
         }),
       ],
       rules: [
-        writerOf(undefined, 'Name it `create`.'),
+        buildWriter(undefined, 'Name it `create`.'),
       ],
     },
     {
       condition: 'a text parameter holds a list',
       findings: [],
       parameters: [
-        textOf('out-name', [
+        buildText('out-name', [
           'create',
         ]),
       ],
       rules: [
-        writerOf(undefined, 'Name it `create`.'),
+        buildWriter(undefined, 'Name it `create`.'),
       ],
     },
     {
       condition: 'its concept is no kin of the concept of the rules that read the parameter',
       findings: [],
       parameters: [
-        textOf('test-word', 'spec'),
+        buildText('test-word', 'spec'),
       ],
       rules: [
-        readerOf('read-it', 'test'),
-        writerOf('function', 'Name it `spec`.'),
+        buildReader('read-it', 'test'),
+        buildWriter('function', 'Name it `spec`.'),
       ],
     },
     {
       condition: 'its concept is kin of one concept of the rules that read the parameter',
       findings: [
-        houseFormOf('test-word', 'spec'),
+        buildHouseForm('test-word', 'spec'),
       ],
       parameters: [
-        textOf('test-word', 'spec'),
+        buildText('test-word', 'spec'),
       ],
       rules: [
-        readerOf('read-it', 'test'),
-        readerOf('read-it-too', 'code'),
-        writerOf('function', 'Name it `spec`.'),
+        buildReader('read-it', 'test'),
+        buildReader('read-it-too', 'code'),
+        buildWriter('function', 'Name it `spec`.'),
       ],
     },
     {
       condition: 'it names no concept and the rules that read the parameter name one',
       findings: [
-        houseFormOf('test-word', 'spec'),
+        buildHouseForm('test-word', 'spec'),
       ],
       parameters: [
-        textOf('test-word', 'spec'),
+        buildText('test-word', 'spec'),
       ],
       rules: [
-        readerOf('read-it', 'test'),
-        writerOf(undefined, 'Name it `spec`.'),
+        buildReader('read-it', 'test'),
+        buildWriter(undefined, 'Name it `spec`.'),
       ],
     },
   ])(
@@ -991,7 +991,7 @@ describe('listDefaultFindings', () => {
   });
 });
 
-const defaultOf = (word: string): Finding =>
+const buildDefault = (word: string): Finding =>
   createFinding(LawFamily.Defaults, FindingCode.DefinitionHoldsDefault, {
     detail: [
       word,
@@ -999,8 +999,8 @@ const defaultOf = (word: string): Finding =>
     subject: 'function',
   });
 
-const functionOf = (chapter: string, definition: string): ConceptRecord =>
-  conceptRecordOf({
+const buildFunction = (chapter: string, definition: string): ConceptRecord =>
+  buildConceptRecord({
     chapter,
     definition,
     id: 'function',
@@ -1017,22 +1017,22 @@ describe('listDefaultFindings, for one concept', () => {
     readonly rules: readonly RuleRecord[];
   }>([
     {
-      concept: functionOf('typescript', 'A **function** is named `make`.'),
+      concept: buildFunction('typescript', 'A **function** is named `make`.'),
       condition: "it writes the value its chapter sets, not the parameter's default",
       found: [
-        defaultOf('make'),
+        buildDefault('make'),
       ],
       parameters: [
-        textOf('factory-word', 'create'),
+        buildText('factory-word', 'create'),
       ],
       rules: [],
     },
     {
-      concept: functionOf('core', 'A **function** is named `create`.'),
+      concept: buildFunction('core', 'A **function** is named `create`.'),
       condition: 'it writes the value of a list parameter',
       found: [],
       parameters: [
-        parameterOf({
+        buildParameter({
           chapter: 'core',
           fallback: 'create',
           id: 'factory-word',
@@ -1042,39 +1042,39 @@ describe('listDefaultFindings, for one concept', () => {
       rules: [],
     },
     {
-      concept: functionOf('core', 'A **function** is named `create`.'),
+      concept: buildFunction('core', 'A **function** is named `create`.'),
       condition: 'a text parameter holds a list',
       found: [],
       parameters: [
-        textOf('factory-word', [
+        buildText('factory-word', [
           'create',
         ]),
       ],
       rules: [],
     },
     {
-      concept: functionOf('core', 'A **function** is named `spec`.'),
+      concept: buildFunction('core', 'A **function** is named `spec`.'),
       condition: 'it is no kin of the concept of the rules that read the parameter',
       found: [],
       parameters: [
-        textOf('test-word', 'spec'),
+        buildText('test-word', 'spec'),
       ],
       rules: [
-        readerOf('read-it', 'test'),
+        buildReader('read-it', 'test'),
       ],
     },
     {
-      concept: functionOf('core', 'A **function** is named `spec`.'),
+      concept: buildFunction('core', 'A **function** is named `spec`.'),
       condition: 'it is kin of one concept of the rules that read the parameter',
       found: [
-        defaultOf('spec'),
+        buildDefault('spec'),
       ],
       parameters: [
-        textOf('test-word', 'spec'),
+        buildText('test-word', 'spec'),
       ],
       rules: [
-        readerOf('read-it', 'test'),
-        readerOf('read-it-too', 'code'),
+        buildReader('read-it', 'test'),
+        buildReader('read-it-too', 'code'),
       ],
     },
   ])(
@@ -1116,7 +1116,7 @@ describe('listLayoutFindings', () => {
   it("should find each fixture and pattern of a marker that restates the presets' layout", () => {
     // Act
     const found = listLayoutFindings([
-      markerOf({
+      buildMarker({
         chapter: 'core',
         concept: 'artefact',
         id: 'presets',
@@ -1133,7 +1133,7 @@ describe('listLayoutFindings', () => {
           longFixture,
         ],
       }),
-      markerOf({
+      buildMarker({
         chapter: 'core',
         concept: 'artefact',
         id: 'generated',
@@ -1181,7 +1181,7 @@ describe('listLayoutFindings, for a later glob', () => {
   it("should find a pattern that restates the presets' layout in a glob after another", () => {
     // Act
     const found = listLayoutFindings([
-      globMarkerOf({
+      buildGlobMarker({
         chapter: 'core',
         concept: 'artefact',
         globs: [

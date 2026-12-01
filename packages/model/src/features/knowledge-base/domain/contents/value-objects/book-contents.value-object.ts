@@ -12,7 +12,7 @@ import type { BookValues } from './book-values.value-object';
 import type { Contents, PlacedRecord, Reference } from './contents.value-object';
 import { RecordKey, RecordKind, ReferenceVia } from './contents.value-object';
 
-const keyOf = (kind: RecordKind, id: string): RecordKey => ({
+const createKey = (kind: RecordKind, id: string): RecordKey => ({
   id,
   kind,
 });
@@ -34,7 +34,7 @@ const listPlacedRecords = (read: ReadBook): readonly PlacedRecord[] => {
 
   return [
     ...read.chapters.map((chapter) =>
-      placeKey(book, keyOf(RecordKind.Chapter, chapter.id), {
+      placeKey(book, createKey(RecordKind.Chapter, chapter.id), {
         place: {
           chapter: chapter.id,
           slice: undefined,
@@ -43,22 +43,24 @@ const listPlacedRecords = (read: ReadBook): readonly PlacedRecord[] => {
       }),
     ),
     ...read.concepts.map((concept) =>
-      placeKey(book, keyOf(RecordKind.Concept, concept.id), concept),
+      placeKey(book, createKey(RecordKind.Concept, concept.id), concept),
     ),
     ...read.factTypes.map((factType) =>
-      placeKey(book, keyOf(RecordKind.FactType, factType.id), factType),
+      placeKey(book, createKey(RecordKind.FactType, factType.id), factType),
     ),
     ...read.parameters.map((parameter) =>
-      placeKey(book, keyOf(RecordKind.Parameter, parameter.id), {
+      placeKey(book, createKey(RecordKind.Parameter, parameter.id), {
         place: parameter.place,
         with: [],
       }),
     ),
-    ...read.markers.map((marker) => placeKey(book, keyOf(RecordKind.Marker, marker.id), marker)),
+    ...read.markers.map((marker) =>
+      placeKey(book, createKey(RecordKind.Marker, marker.id), marker),
+    ),
     ...[
       ...read.rules,
       ...read.context.rules,
-    ].map((rule) => placeKey(book, keyOf(RecordKind.Rule, rule.id), rule)),
+    ].map((rule) => placeKey(book, createKey(RecordKind.Rule, rule.id), rule)),
   ];
 };
 
@@ -78,7 +80,7 @@ const referTo =
   (kind: RecordKind, via: ReferenceVia) =>
   (id: string): Reference => ({
     from,
-    to: keyOf(kind, id),
+    to: createKey(kind, id),
     via,
   });
 
@@ -87,7 +89,7 @@ const listWithReferences = (from: RecordKey, chapters: readonly string[]): reado
 
 const listFieldReferences = (read: ReadBook): readonly Reference[] => [
   ...read.chapters.flatMap((chapter) => {
-    const refer = referTo(keyOf(RecordKind.Chapter, chapter.id));
+    const refer = referTo(createKey(RecordKind.Chapter, chapter.id));
 
     return [
       ...chapter.requires.map(refer(RecordKind.Chapter, ReferenceVia.Requires)),
@@ -100,7 +102,7 @@ const listFieldReferences = (read: ReadBook): readonly Reference[] => [
     ];
   }),
   ...read.concepts.flatMap((concept) => {
-    const key = keyOf(RecordKind.Concept, concept.id);
+    const key = createKey(RecordKind.Concept, concept.id);
     const refer = referTo(key);
 
     return [
@@ -114,7 +116,7 @@ const listFieldReferences = (read: ReadBook): readonly Reference[] => [
     ];
   }),
   ...read.factTypes.flatMap((factType) => {
-    const key = keyOf(RecordKind.FactType, factType.id);
+    const key = createKey(RecordKind.FactType, factType.id);
 
     return [
       ...listWithReferences(key, factType.with),
@@ -124,7 +126,7 @@ const listFieldReferences = (read: ReadBook): readonly Reference[] => [
     ];
   }),
   ...read.markers.flatMap((marker) => {
-    const key = keyOf(RecordKind.Marker, marker.id);
+    const key = createKey(RecordKind.Marker, marker.id);
     const refer = referTo(key);
 
     return [
@@ -148,7 +150,7 @@ const listFieldReferences = (read: ReadBook): readonly Reference[] => [
     ];
   }),
   ...read.rules.flatMap((rule) => {
-    const key = keyOf(RecordKind.Rule, rule.id);
+    const key = createKey(RecordKind.Rule, rule.id);
     const refer = referTo(key);
 
     return [
@@ -190,7 +192,6 @@ const findRolePosition = (
 };
 
 const createBookContents = (read: ReadBook, question: ContentsQuestion): Contents => {
-  // Why: a rule of no fact type is looked up too, and none answers it.
   const factTypes: ReadonlyMap<string | undefined, FactTypeRecord> = mapById(read.factTypes);
 
   return {

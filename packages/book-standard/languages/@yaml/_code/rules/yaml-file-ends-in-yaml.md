@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: file}
+about:
+  role: artefact
+  concept: file
 with: []
 tightens: format-has-one-extension
 ---

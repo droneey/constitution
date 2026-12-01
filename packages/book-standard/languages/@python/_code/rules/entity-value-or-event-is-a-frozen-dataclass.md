@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: function-changes-runtime-entity
-about: {role: changed, concept: value}
+about:
+  role: changed
+  concept: value
 with: []
 tightens: value-immutable-by-default
 ---
 
-Every **type** of an **entity**, a **value** equal by its data or an **event** is a **dataclass** declared with `frozen=True, slots=True`. Exempt: an **invariant value**.
+Every **type** of an **entity**, a **value** equal by its data or an **event** is a **dataclass** declared with `frozen=True, slots=True`. It holds each map as a `frozendict` while the `requires-python` floor is 3.15 or later, and typed `Mapping` while it is lower. It holds each sequence as a tuple. Exempt: an **invariant value**.
 
 ## Why
 

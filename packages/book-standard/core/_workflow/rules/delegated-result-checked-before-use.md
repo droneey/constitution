@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: participant-checks-artefact
-about: {role: checker, concept: agent}
+about:
+  role: checker
+  concept: agent
 with: []
 tightens: null
 ---
 
-Every **agent** checks what an **agent** returns from delegated work, a **sub-agent**'s result included, before it relies on it.
+Every **delegating agent** names to its **sub-agent** the **rules** and **files** that govern the **task**. It checks what the **sub-agent** returns before it relies on it.
 
 ## Why
 
-Findings relied on unchecked carry the sub-agent's mistakes into the work as facts.
+A sub-agent sees only what it is given, so one briefed without the rules breaks them, and findings relied on unchecked carry its mistakes into the work as facts — the brief-and-verify pattern of delegation.
 
 ## Examples
 

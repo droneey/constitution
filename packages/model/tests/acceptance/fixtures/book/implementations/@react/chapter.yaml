@@ -1,2 +1,6 @@
-requires: [javascript]
-sets: {max-share: {value: 0.9, in: []}}   # P4 set-without-effect: looser than the default 0.05
+requires:
+- javascript
+sets: # P4 set-without-effect: looser than the default 0.05
+  max-share:
+    value: 0.9
+    in: []

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-code
-about: {role: whole, concept: domain-model}
+about:
+  role: whole
+  concept: domain-model
 with: []
 tightens: null
 ---

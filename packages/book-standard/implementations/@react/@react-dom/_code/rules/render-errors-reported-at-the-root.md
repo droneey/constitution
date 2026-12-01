@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: failure-reaches-code
-about: {role: failure, concept: render-error}
+about:
+  role: failure
+  concept: render-error
 with: []
 tightens: null
 ---

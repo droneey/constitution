@@ -1,18 +1,4 @@
 concepts:
-- id: nest-controller
-  preferred: controller
-  admitted: []
-  kind-of: class
-  part-of: []
-  with: []
-  definition: A **controller** is a class that Nest's `@Controller()` decorator marks.
-- id: nest-filter
-  preferred: exception filter
-  admitted: []
-  kind-of: class
-  part-of: []
-  with: []
-  definition: An **exception filter** is a class that Nest calls to answer an exception an operation's handler raised.
 - id: nest-guard
   preferred: guard
   admitted: []

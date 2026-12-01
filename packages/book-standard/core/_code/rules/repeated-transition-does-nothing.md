@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: occurrence, concept: repeated-transition}
+about:
+  role: occurrence
+  concept: repeated-transition
 with: []
 tightens: null
 ---

@@ -1,10 +1,10 @@
-import type { Placed } from '../../record/value-objects';
+import type { Placed, Sighting } from '../../record/value-objects';
 import type { ChapterId } from '../../shelf/value-objects';
 import { Shelf } from '../../shelf/value-objects';
 
 type Sight = (named: Placed) => boolean;
 
-const getConditions = (shelf: Shelf, record: Placed): ReadonlySet<ChapterId> =>
+const getPlacedConditions = (shelf: Shelf, record: Placed): ReadonlySet<ChapterId> =>
   Shelf.closeChapters(shelf, [
     record.home,
     ...record.with,
@@ -12,7 +12,7 @@ const getConditions = (shelf: Shelf, record: Placed): ReadonlySet<ChapterId> =>
   ]);
 
 const createPlaceSight = (shelf: Shelf, reader: Placed): Sight => {
-  const conditions = getConditions(shelf, reader);
+  const conditions = getPlacedConditions(shelf, reader);
   const requirements = [
     ...Shelf.listRequirements(shelf, reader.book),
   ];
@@ -35,7 +35,7 @@ const createPlaceSight = (shelf: Shelf, reader: Placed): Sight => {
 };
 
 const createSight = (shelf: Shelf, reader: Placed): Sight => {
-  const conditions = getConditions(shelf, reader);
+  const conditions = getPlacedConditions(shelf, reader);
   const seesPlace = createPlaceSight(shelf, reader);
 
   return (named) =>
@@ -45,11 +45,11 @@ const createSight = (shelf: Shelf, reader: Placed): Sight => {
     ].every((chapter) => conditions.has(chapter));
 };
 
-const checkIsPlaceSeen = (shelf: Shelf, reader: Placed, named: Placed): boolean =>
+const checkIsPlaceSeen = (shelf: Shelf, { named, reader }: Sighting): boolean =>
   createPlaceSight(shelf, reader)(named);
 
-const checkIsInScope = (shelf: Shelf, reader: Placed, named: Placed): boolean =>
+const checkIsInScope = (shelf: Shelf, { named, reader }: Sighting): boolean =>
   createSight(shelf, reader)(named);
 
 export type { Sight };
-export { checkIsInScope, checkIsPlaceSeen, createPlaceSight, createSight, getConditions };
+export { checkIsInScope, checkIsPlaceSeen, createPlaceSight, createSight, getPlacedConditions };

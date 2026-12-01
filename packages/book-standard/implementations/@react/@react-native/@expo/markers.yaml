@@ -2,30 +2,73 @@
   concept: dependency
   host: manifest
   regex: '"expo"\s*:'
-  pos: ['{"dependencies": {"expo": "1.0.0"}}']
-  neg: ['{"dependencies": {"expo-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"expo": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"expo-extra": "1.0.0"}}'
 - id: config-file.expo.app-config-ts
   concept: config-file
-  glob: ['**/app.config.ts']
-  pos: [a/app.config.ts]
-  neg: [a/app.config.test.ts, a/app.ts]
+  glob:
+  - '**/app.config.ts'
+  pos:
+  - a/app.config.ts
+  neg:
+  - a/app.config.test.ts
+  - a/app.ts
 - id: config-file.expo.app-json
   concept: config-file
-  glob: ['**/app.json']
-  pos: [a/app.json]
-  neg: [a/app.json.bak, a/package.json, a/eas.json]
+  glob:
+  - '**/app.json'
+  pos:
+  - a/app.json
+  neg:
+  - a/app.json.bak
+  - a/package.json
+  - a/eas.json
 - id: config-file.expo.eas-json
   concept: config-file
-  glob: ['**/eas.json']
-  pos: [a/eas.json]
-  neg: [a/app.json, a/eas.json.bak, a/eas.yaml]
+  glob:
+  - '**/eas.json'
+  pos:
+  - a/eas.json
+  neg:
+  - a/app.json
+  - a/eas.json.bak
+  - a/eas.yaml
 - id: generated-file.in.expo
   concept: generated-file
-  glob: ['**/ios/**', '**/android/**']
-  pos: [src/ios/a.ts]
-  neg: [src/a.ios.tsx, src/a.android.tsx, src/ios.ts]
+  glob:
+  - '**/ios/**'
+  - '**/android/**'
+  pos:
+  - src/ios/a.ts
+  neg:
+  - src/a.ios.tsx
+  - src/a.android.tsx
+  - src/ios.ts
 - id: app.path.expo
   concept: app
-  glob: ['**/app.config.ts', '**/app.json', '**/eas.json']
-  pos: [app.config.ts, apps/mobile/app.json, eas.json]
-  neg: [package.json, src/app.ts, app.config.test.ts]
+  glob:
+  - '**/app.config.ts'
+  - '**/app.json'
+  - '**/eas.json'
+  pos:
+  - app.config.ts
+  - apps/mobile/app.json
+  - eas.json
+  neg:
+  - package.json
+  - src/app.ts
+  - app.config.test.ts
+- id: route-file.in
+  concept: route-file
+  glob:
+  - '**/src/app/**'
+  pos:
+  - src/app/_layout.tsx
+  - apps/mobile/src/app/orders.tsx
+  neg:
+  - app/_layout.tsx
+  - src/app.tsx
+  - src/apps/a.ts
+  - src/lib/app/a.ts

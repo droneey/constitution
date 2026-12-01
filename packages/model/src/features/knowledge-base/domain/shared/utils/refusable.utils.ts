@@ -1,11 +1,11 @@
 const buildRefusable = <T>(
   build: () => T,
-  isRefusal: (error: unknown) => boolean,
+  checkIsRefusal: (error: unknown) => boolean,
 ): T | undefined => {
   try {
     return build();
   } catch (error) {
-    if (isRefusal(error)) {
+    if (checkIsRefusal(error)) {
       return;
     }
 

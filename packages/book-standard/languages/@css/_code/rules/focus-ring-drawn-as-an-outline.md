@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: style}
-with: [presentation]
+about:
+  role: artefact
+  concept: style
+with:
+- presentation
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every **element**'s focus ring is an outline **style**, shown on `:focus-visible
 
 Forced-colors mode drops shadows and repaints outlines in the system's colour, so only a ring drawn as an outline survives it — WCAG 2.2, Focus Visible.
 
-It builds on `focus-always-visible`.
+It builds on `wcag-aa-conformance`.
 
 ## Examples
 

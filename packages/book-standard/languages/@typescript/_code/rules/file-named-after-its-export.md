@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-named-after-artefact
-about: {role: named, concept: file}
+about:
+  role: named
+  concept: file
 with: []
-tightens: file-named-after-its-topic
+tightens: null
 ---
 
-Every **file** is named after what it exports. A **file** of several exports is named after the **unit** they form. Exempt: a **surface**, an **entry file**, a **name** a **framework** or a **tool** reads by its spelling, which its **chapter** names, and a **file** of **specs** or of **fixtures**, which is named after what it proves or builds.
+Every **file** of **production code** is named after what it exports. A **file** of several exports is named after the **unit** they form. Exempt: a **surface**, an **entry file**, and a **name** a **framework** or a **tool** reads by its spelling, which its **chapter** names.
 
 ## Why
 

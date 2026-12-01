@@ -7,6 +7,7 @@ class MalformedAccentError extends Error {
   public readonly paths: readonly string[];
 
   public constructor(paths: readonly string[]) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
     super(`${MALFORMED_ACCENT}: ${paths.join(', ')}`);
     this.paths = paths;
   }

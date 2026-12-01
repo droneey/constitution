@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referent, concept: ruff-rule}
-with: [pytest]
+about:
+  role: referent
+  concept: ruff-rule
+with:
+- pytest
 tightens: null
 ---
 

@@ -1,0 +1,10 @@
+{
+  "extends": [
+    "./.droneey/constitution/presets.gen/jtool/jtool.json"
+  ],
+  "rules": {
+    "max-params": 5,
+    "local": true
+  },
+  "overrides": false
+}

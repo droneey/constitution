@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-precedes-occurrence
-about: {role: later, concept: access}
+about:
+  role: later
+  concept: access
 with: []
 tightens: null
 ---

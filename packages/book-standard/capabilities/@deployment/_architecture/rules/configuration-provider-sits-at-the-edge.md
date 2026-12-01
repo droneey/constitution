@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: code, concept: configuration-provider}
+about:
+  role: code
+  concept: configuration-provider
 with: []
 tightens: null
 ---

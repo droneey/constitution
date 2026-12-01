@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { bookIdOf } from '../../../../../domain/shelf/value-objects/__tests__/shelf.fixtures';
-import { bookOf, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { buildBookId } from '../../../../../domain/shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
 import { createReadJoinedBook } from '../read-joined-book';
 
 describe('createReadJoinedBook', () => {
@@ -22,11 +22,11 @@ describe('createReadJoinedBook', () => {
       library: [],
       missing: [
         {
-          book: bookIdOf('std'),
+          book: buildBookId('std'),
           slice: undefined,
         },
         {
-          book: bookIdOf('std'),
+          book: buildBookId('std'),
           slice: '_code',
         },
       ],
@@ -37,8 +37,8 @@ describe('createReadJoinedBook', () => {
 
     // Act
     const joined = readJoinedBook({
-      book: bookOf('corp'),
-      library: library.map(bookOf),
+      book: buildBook('corp'),
+      library: library.map(buildBook),
     });
 
     // Assert
@@ -51,16 +51,16 @@ describe('createReadJoinedBook', () => {
 
     // Act
     const joined = readJoinedBook({
-      book: bookOf('corp'),
+      book: buildBook('corp'),
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
     });
 
     // Assert
     expect(joined.read.context.books).toStrictEqual([
       {
-        id: bookIdOf('std'),
+        id: buildBookId('std'),
         requires: [],
       },
     ]);

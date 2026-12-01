@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: file}
+about:
+  role: artefact
+  concept: file
 with: []
 tightens: null
 ---
 
-Every **distributed package** ships only the **files** its **manifest** names. Exempt: a **file** that packing it for its **registry** always includes, such as its **readme**, its **licence** **file** or its **manifest**.
+Every **distributed package** ships only the **files** its **manifest** names, checked on the **package** as it is packed for the **registry**. Every **path** its **manifest** names, such as an entry, its **types** or a command, resolves inside that packed **package**. Exempt: from the first sentence, a **file** that packing it for its **registry** always includes, such as its **readme**, its **licence** **file** or its **manifest**.
 
 ## Why
 
-A file the manifest does not name (a spec, a local configuration, a secret left in the folder) ships by accident to every consumer.
+A file the manifest does not name ships by accident to every consumer, and a path that exists only in the working tree breaks every consumer who installs the release.
 
 ## Examples
 

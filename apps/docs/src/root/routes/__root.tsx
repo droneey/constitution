@@ -50,8 +50,6 @@ function RootComponent(): ReactElement {
                 translations: TRANSLATIONS,
               }}
               search={{
-                // Why: Fumadocs' root provider names the search dialog's slot SearchDialog.
-                // ast-grep-ignore: compound-part-keyed-in-pascal-case@typescript
                 SearchDialog: DocsSearchWidget,
               }}
               theme={{

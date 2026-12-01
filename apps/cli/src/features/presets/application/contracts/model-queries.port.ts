@@ -1,26 +1,27 @@
 import type {
+  BookFiles,
   BookId,
   CheckFindings,
-  DataQuestion,
   DeclarationAndLibrary,
+  ExcludeQuestion,
+  MissingBooks,
   ParsedInput,
   ProjectAndLibrary,
   UnitFiles,
+  UnitHooks,
   UnvalidatedProjectAndLibrary,
 } from '@droneey/constitution-model';
 
-/** The project and its library, as `listMissingBooks` reads them. */
-type DeclarationsAndLibrary = Pick<ProjectAndLibrary, 'declarations' | 'library'>;
-
-/** The model's queries a write reads the project by, as the model builds them. */
 interface ModelQueries {
   readonly checkDeclaration: (input: DeclarationAndLibrary) => CheckFindings;
-  readonly checkIsUnderData: (input: DataQuestion) => boolean;
-  readonly listMissingBooks: (input: DeclarationsAndLibrary) => readonly BookId[];
+  readonly checkIsExcluded: (input: ExcludeQuestion) => boolean;
+  readonly listMissingBooks: (input: DeclarationAndLibrary) => MissingBooks;
   readonly listUnitFiles: (input: ProjectAndLibrary) => UnitFiles;
   readonly parseProjectAndLibrary: (
     input: UnvalidatedProjectAndLibrary,
   ) => ParsedInput<ProjectAndLibrary>;
+  readonly readBookId: (book: BookFiles) => BookId | undefined;
+  readonly readUnitHooks: (declaration: DeclarationAndLibrary['declaration']) => UnitHooks;
 }
 
 export type { ModelQueries };

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: moment-meets-its-demand
-about: {role: moment, concept: hand-back}
+about:
+  role: moment
+  concept: hand-back
 with: []
 tightens: null
 ---

@@ -1,6 +1,12 @@
-knip-root-ignores-the-workspaces:
-- with: [typescript]
-  whole: true
+unit-checked-by-its-own-tools:
+- with:
+  - typescript
   knip.jsonc:
     ignoreWorkspaces:
     - ${unit.members}
+one-check-runs-every-tool:
+- with:
+  - typescript
+  knip.jsonc:
+    ignore:
+    - ${unit.exclude}

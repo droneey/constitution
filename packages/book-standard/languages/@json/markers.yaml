@@ -2,42 +2,82 @@
   concept: instant
   host: config-file
   regex: '"\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([Zz]|[+-]\d{2}:\d{2})"'
-  pos: ['{"placedAt": "2026-10-11T08:30:00Z"}', '{"placedAt": "2026-10-11T08:30:00+00:00"}']
-  neg: ['{"dueOn": "2026-10-11"}', '{"opensAt": "08:30"}']
+  pos:
+  - '{"placedAt": "2026-10-11T08:30:00Z"}'
+  - '{"placedAt": "2026-10-11T08:30:00+00:00"}'
+  neg:
+  - '{"dueOn": "2026-10-11"}'
+  - '{"opensAt": "08:30"}'
 - id: schema.holds.json
   concept: schema
   host: config-file
   regex: '"\$schema"\s*:'
-  pos: ['{"$schema": "https://biomejs.dev/schemas/2.0.0/schema.json", "files": {}}']
-  neg: ['{"name": "@shop/invoices", "version": "1.0.0"}']
+  pos:
+  - '{"$schema": "https://biomejs.dev/schemas/2.0.0/schema.json", "files": {}}'
+  neg:
+  - '{"name": "@shop/invoices", "version": "1.0.0"}'
 - id: config-file.json
   concept: config-file
-  glob: ['**/*.json', '**/*.jsonc']
-  pos: [src/a.json]
-  neg: [src/a.json5, src/a.jsonl, src/a.json.bak]
+  glob:
+  - '**/*.json'
+  - '**/*.jsonc'
+  pos:
+  - src/a.json
+  neg:
+  - src/a.json5
+  - src/a.jsonl
+  - src/a.json.bak
 - id: config-file.json.kind
   concept: config-file
-  glob: ['**/*.json', '**/*.jsonc', '**/*.json5']
-  pos: [biome.jsonc, tsconfig.json]
-  neg: [data.jsonl, notes/json.md]
+  glob:
+  - '**/*.json'
+  - '**/*.jsonc'
+  - '**/*.json5'
+  pos:
+  - biome.jsonc
+  - tsconfig.json
+  neg:
+  - data.jsonl
+  - notes/json.md
 - id: configuration.is.json
   concept: configuration
-  glob: ['**/*.json', '**/*.jsonc']
-  pos: [src/a.json]
-  neg: [src/a.json5, src/a.jsonl, src/a.json.bak]
+  glob:
+  - '**/*.json'
+  - '**/*.jsonc'
+  pos:
+  - src/a.json
+  neg:
+  - src/a.json5
+  - src/a.jsonl
+  - src/a.json.bak
 - id: setting.holds.json
   concept: setting
-  glob: ['**/*.json', '**/*.jsonc']
-  pos: [src/a.json]
-  neg: [src/a.json5, src/a.jsonl, src/a.json.bak]
+  glob:
+  - '**/*.json'
+  - '**/*.jsonc'
+  pos:
+  - src/a.json
+  neg:
+  - src/a.json5
+  - src/a.jsonl
+  - src/a.json.bak
 - id: comment.holds.json
   concept: comment
   host: config-file
   regex: ^\s*(//|/\*)
-  pos: ["{\n  // the shop's own rules\n  \"extends\": \"./base.json\"\n}\n", "{\n  /* generated */\n  \"a\": 1\n}\n"]
-  neg: ["{\n  \"homepage\": \"https://shop.example\"\n}\n"]
+  pos:
+  - "{\n  // the shop's own rules\n  \"extends\": \"./base.json\"\n}\n"
+  - "{\n  /* generated */\n  \"a\": 1\n}\n"
+  neg:
+  - "{\n  \"homepage\": \"https://shop.example\"\n}\n"
 - id: own-setting.holds.json
   concept: own-setting
-  glob: ['**/*.json', '**/*.jsonc']
-  pos: [src/a.json]
-  neg: [src/a.json5, src/a.jsonl, src/a.json.bak]
+  glob:
+  - '**/*.json'
+  - '**/*.jsonc'
+  pos:
+  - src/a.json
+  neg:
+  - src/a.json5
+  - src/a.jsonl
+  - src/a.json.bak

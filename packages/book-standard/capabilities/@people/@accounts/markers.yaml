@@ -2,5 +2,13 @@
   concept: session
   host: program-file
   regex: (?i:\bsession_?(?:id|key|token|store|cookie|repository|expires\w*)\b|\brequest\.session\b|\bsessions?(?:_?stores?)?\.(?:id|key|person|user|created|signed|expires|last|revoke|rotate|renew|regenerate|invalidate|destroy|find|end|start)\w*|\b(?:start|open|renew|rotate|revoke|end|destroy|invalidate|find)_?sessions?\b)
-  pos: ['await sessions.revoke(session.id);', 'const sessionId = cookies.get("__Host-session");', 'request.session["user_id"] = user.id', 'end_session(session)']
-  neg: ['const total = 3;', 'const recession = 1;', 'import { SessionStart } from "./hooks";', 'await session.commit()']
+  pos:
+  - 'await sessions.revoke(session.id);'
+  - 'const sessionId = cookies.get("__Host-session");'
+  - 'request.session["user_id"] = user.id'
+  - 'end_session(session)'
+  neg:
+  - 'const total = 3;'
+  - 'const recession = 1;'
+  - 'import { SessionStart } from "./hooks";'
+  - 'await session.commit()'

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: holder, concept: analytics-event}
+about:
+  role: holder
+  concept: analytics-event
 with: []
 tightens: null
 ---

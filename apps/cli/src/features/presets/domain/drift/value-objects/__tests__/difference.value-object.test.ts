@@ -78,6 +78,36 @@ describe('Difference.listLeaves', () => {
       ],
     },
     {
+      actual: new Map(),
+      condition: 'when a key holds a null on one side only',
+      expected: new Map([
+        [
+          'a',
+          undefined,
+        ],
+      ]),
+      leaves: [
+        [
+          {
+            k: 'a',
+          },
+        ],
+      ],
+    },
+    {
+      actual: 1,
+      condition: 'when a map meets a scalar',
+      expected: new Map([
+        [
+          'a',
+          1,
+        ],
+      ]),
+      leaves: [
+        [],
+      ],
+    },
+    {
       actual: new Map([
         [
           'a',
@@ -97,7 +127,10 @@ describe('Difference.listLeaves', () => {
     'should name the shallowest leaves where the trees differ $condition',
     ({ actual, expected, leaves }) => {
       // Act
-      const listed = Difference.listLeaves(expected, actual);
+      const listed = Difference.listLeaves({
+        actual,
+        expected,
+      });
 
       // Assert
       expect(listed).toStrictEqual(leaves);

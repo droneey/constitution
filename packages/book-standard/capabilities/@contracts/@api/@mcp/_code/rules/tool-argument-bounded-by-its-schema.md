@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: argument}
+about:
+  role: value
+  concept: argument
 with: []
 tightens: null
 ---
 
-Every **argument** an **MCP tool**'s `inputSchema` declares is bounded by its **type**, by its range or its **values**, and by its length.
+Every **argument** an **MCP tool**'s `inputSchema` declares is bounded by its **type**, by its range or its **values**, and by its length. The `inputSchema` refuses an **argument** it does not declare, by `additionalProperties: false`, or by `unevaluatedProperties: false` where it composes other **schemas**.
 
 ## Why
 

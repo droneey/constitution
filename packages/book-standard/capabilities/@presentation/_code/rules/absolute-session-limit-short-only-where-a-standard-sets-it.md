@@ -1,9 +1,12 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: time-limit}
-with: [accounts]
-tightens: time-limit-adjustable
+about:
+  role: value
+  concept: time-limit
+with:
+- accounts
+tightens: null
 ---
 
 Every absolute **time limit** of a **session** lasts more than twenty hours. Exempt: a shorter limit a standard the **product** follows requires, such as the re-authentication NIST SP 800-63B-4 asks at AAL3, named with that standard in the accessibility statement as a known gap or as a **claim** of WCAG 2.2.1's essential exception.

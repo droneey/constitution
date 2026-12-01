@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-written-in-format
-about: {role: value, concept: instant}
+about:
+  role: value
+  concept: instant
 with: []
 tightens: instant-written-as-an-rfc-3339-date-time
 ---

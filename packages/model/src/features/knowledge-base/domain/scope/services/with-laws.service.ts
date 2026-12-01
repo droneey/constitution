@@ -4,7 +4,7 @@ import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
 import { Placed } from '../../record/value-objects';
 import type { RuleRecord } from '../../rule/value-objects';
-import { listReached } from '../../shared/utils';
+import { listReachedNodes } from '../../shared/utils';
 import { ChapterId, Shelf } from '../../shelf/value-objects';
 import type { BookWords } from '../../vocabulary/value-objects';
 import { ChapterWords } from '../../vocabulary/value-objects';
@@ -20,7 +20,16 @@ interface WithNeeds {
 }
 
 // Why: a chapter gives itself and the chapters it requires or lies under, and core, which the shelf leaves out, only itself.
-const checkGives = (words: BookWords, chapter: string, given: string): boolean =>
+const checkGives = (
+  words: BookWords,
+  {
+    chapter,
+    given,
+  }: {
+    readonly chapter: string;
+    readonly given: string;
+  },
+): boolean =>
   ChapterId.checkIsAmong(
     given,
     Shelf.closeChapters(
@@ -31,7 +40,6 @@ const checkGives = (words: BookWords, chapter: string, given: string): boolean =
     ),
   );
 
-// Why: a concept is looked up by an id a record may leave out, which names no concept.
 const listConceptChapters = (
   words: BookWords,
   concept: string | undefined,
@@ -41,14 +49,14 @@ const listConceptChapters = (
   const listRecords = (ids: readonly (string | undefined)[]): readonly ConceptRecord[] =>
     ids.map((id) => concepts.get(id)).filter((record) => record !== undefined);
 
-  const first = listRecords([
+  const startRecords = listRecords([
     concept,
   ]);
 
   return new Set(
     [
-      ...first,
-      ...listReached(first, (record) =>
+      ...startRecords,
+      ...listReachedNodes(startRecords, (record) =>
         listRecords([
           record.kindOf,
           ...record.partOf,
@@ -88,13 +96,24 @@ const listWithNeedFindings = (
         (chapter) =>
           ![
             ...needs,
-          ].some((need) => checkGives(words, need, chapter)),
+          ].some((need) =>
+            checkGives(words, {
+              chapter: need,
+              given: chapter,
+            }),
+          ),
       )
       .map((chapter) => ({
         chapter,
         isShown: [
           ...words.placed.values(),
-        ].some((placed) => checkGives(words, placed.home, chapter) && sees(placed)),
+        ].some(
+          (placed) =>
+            checkGives(words, {
+              chapter: placed.home,
+              given: chapter,
+            }) && sees(placed),
+        ),
         subject: record.id,
       }));
   });
@@ -131,7 +150,6 @@ const listFactTypeNeeds = (words: BookWords, factType: FactTypeRecord): Readonly
     ),
   );
 
-// Why: a record looks up its fact type, the rule it tightens and its concepts by ids it may leave out.
 interface RuleNeedsQuestion {
   readonly chapters: ChapterWords;
   readonly factTypes: ReadonlyMap<string | undefined, FactTypeRecord>;
@@ -205,7 +223,10 @@ const listSpecificChapterFindings = (
       .filter(
         (chapter) =>
           !conditions.has(chapter) &&
-          Shelf.checkIsMoreSpecific(words.shelf, chapter, rule.place.chapter),
+          Shelf.checkIsMoreSpecific(words.shelf, {
+            chapter,
+            than: rule.place.chapter,
+          }),
       )
       .flatMap((chapter) =>
         [
@@ -226,7 +247,10 @@ const listSpecificChapterFindings = (
             ({ text }) =>
               // Stryker disable next-line StringLiteral: a shorter stem only lets more texts on to checkNamesChapter
               text.toLowerCase().includes(chapter.split('-')[0] ?? chapter) &&
-              ChapterWords.checkNamesChapter(chapters, chapter, text),
+              ChapterWords.checkNamesChapter(chapters, {
+                chapter,
+                text,
+              }),
           )
           .map(({ field }) =>
             createFinding(LawFamily.Scope, FindingCode.NamesSpecificChapter, {

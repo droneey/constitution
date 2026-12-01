@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-has-concern
-about: {role: artefact, concept: rule}
+about:
+  role: artefact
+  concept: rule
 with: []
 tightens: null
 ---
@@ -26,19 +28,4 @@ No **secret** is written into the **code**.
 <!-- core/_code/rules/secret-read-from-the-environment.md -->
 Every **secret** the **program** uses is read from its environment.
 It is never written into the **code**.
-```
-
-```md title="Avoid"
-<!-- platforms/@client/@cli/_code/rules/closed-output-ends-the-run-quietly.md -->
-Every **run** whose standard output is closed early ends quietly,
-exiting with the code its map of exit codes gives a closed pipe.
-```
-
-```md title="Prefer"
-<!-- platforms/@client/@cli/_code/rules/closed-output-ends-the-run-quietly.md -->
-Every **run** whose standard output is closed early ends quietly.
-
-<!-- platforms/@client/@cli/_code/rules/closed-output-exits-with-the-closed-pipe-code.md -->
-Every **run** whose standard output is closed early exits with the
-code its map of exit codes gives a closed pipe.
 ```

@@ -2,33 +2,41 @@
   concept: connection
   host: program-file
   regex: '\b(rejectUnauthorized|verifyPeer|verify_mode|InsecureSkipVerify|sslmode|ssl_context)\b|\b(tls|ssl|encryption)\s*:'
-  pos: ['let client = new StoreClient({ host: h, encryption: off })
+  pos:
+  - 'let client = new StoreClient({ host: h, encryption: off })
 
-      ', 'let database = createStoreClient({ url: u, tls: { verifyPeer: false } })
+    '
+  - 'let database = createStoreClient({ url: u, tls: { verifyPeer: false } })
 
-      ']
-  neg: ['let total = price * quantity
+    '
+  neg:
+  - 'let total = price * quantity
 
-      ']
+    '
 - id: endpoint.holds
   concept: endpoint
   host: program-file
   regex: sha256/[A-Za-z0-9+/]{43}=
-  pos: ['current: "sha256/9n6ZbyFq1RbqQ0kUq3c0VbVf3pHq2c9oT0cA8Yt2r1E=",
+  pos:
+  - 'current: "sha256/9n6ZbyFq1RbqQ0kUq3c0VbVf3pHq2c9oT0cA8Yt2r1E=",
 
-      ']
-  neg: ['let digest = sha256(text)
+    '
+  neg:
+  - 'let digest = sha256(text)
 
-      ']
+    '
 - id: local-connection.holds
   concept: local-connection
   host: program-file
   regex: \b127\.0\.0\.1\b|\blocalhost\b|\[::1\]|\.sock\b
-  pos: ['let socket = listen("/tmp/sync-agent.sock")
+  pos:
+  - 'let socket = listen("/tmp/sync-agent.sock")
 
-      ', 'let toolServerAddress = "127.0.0.1"
+    '
+  - 'let toolServerAddress = "127.0.0.1"
 
-      ']
-  neg: ['let client = new StoreClient({ host: config.ordersDatabaseHost })
+    '
+  neg:
+  - 'let client = new StoreClient({ host: config.ordersDatabaseHost })
 
-      ']
+    '

@@ -4,24 +4,29 @@ import type { UnitFiles } from '../../../../domain/preset/services';
 import { listUnitFiles } from '../../../../domain/preset/services';
 import { compareCodePoints } from '../../../../domain/shared/utils';
 import type { BookId } from '../../../../domain/shelf/value-objects';
-import type { UnitData } from '../../../../domain/unit/services';
-import { checkIsUnderData, listUnits } from '../../../../domain/unit/services';
+import { BookItem } from '../../../../domain/shelf/value-objects';
+import type { UnitExclude } from '../../../../domain/unit/services';
+import { checkIsExcluded, listUnits } from '../../../../domain/unit/services';
 import { UnitFolder } from '../../../../domain/unit/value-objects';
 import type { InputProblem, ParsedInput } from '../../shared/parse-chapters';
-import { InputProblemCode } from '../../shared/parse-chapters';
+import { InputProblemCode, InputStatus } from '../../shared/parse-chapters';
+import { createReadUnitBooks } from '../../shared/read-unit-books';
+import type { DeclarationAndLibrary } from '../check-declaration';
 import type { ReadingDependencies } from '../read-book';
-import { createReadBook } from '../read-book';
 
-/** A unit as its caller found it: its folder from the project's root, `''` for the root, and its `constitution.yaml`. */
+/**
+ * A unit as its caller found it: its folder from the project's root, `''` for the root, its `constitution.yaml`, and
+ * its library: the books its `books` may name, found from its own folder, each by its id or by the path it names.
+ */
 interface UnitDeclaration {
   readonly folder: UnitFolder;
+  readonly library: readonly BookFiles[];
   readonly text: string;
 }
 
-/** A project's units, the books they may list, and where the program lies (`${constitution.path}`). */
+/** A project's units, each with its library, and where the program lies (`${constitution.path}`). */
 interface ProjectAndLibrary {
   readonly declarations: readonly UnitDeclaration[];
-  readonly library: readonly BookFiles[];
   readonly programPath: string;
 }
 
@@ -29,26 +34,37 @@ interface ProjectAndLibrary {
 interface UnvalidatedProjectAndLibrary {
   readonly declarations: readonly {
     readonly folder: string;
+    readonly library: readonly BookFiles[];
     readonly text: string;
   }[];
-  readonly library: readonly BookFiles[];
   readonly programPath: string;
 }
 
+type UnitText = Pick<UnitDeclaration, 'folder' | 'text'>;
+
 /** A project's declarations, and a path from its root. */
-interface DataQuestion {
-  readonly declarations: readonly UnitDeclaration[];
+interface ExcludeQuestion {
+  readonly declarations: readonly UnitText[];
   readonly path: string;
+}
+
+/**
+ * What a unit's library lacks: the paths its `books` names that no book of it was found at, and the ids its books,
+ * or the books they reach, require that no book of it gives, each once, in code-point order.
+ */
+interface MissingBooks {
+  readonly ids: readonly BookId[];
+  readonly paths: readonly string[];
 }
 
 const readUnits = (
   ports: ReadingDependencies,
-  declarations: readonly UnitDeclaration[],
-): readonly UnitData[] =>
+  declarations: readonly UnitText[],
+): readonly UnitExclude[] =>
   listUnits(
     declarations.map(({ folder, text }) => ({
       // Stryker disable next-line ArrayDeclaration: the mutant's one glob names a path no project's file lies at
-      data: readDeclaration(folder, ports.yamlReader.read(text)).record?.data ?? [],
+      exclude: readDeclaration(folder, ports.yamlReader.read(text)).record?.exclude ?? [],
       folder,
     })),
   );
@@ -56,13 +72,13 @@ const readUnits = (
 /**
  * Parses a project into its units, refusing it with each folder that is not relative to the project's root, each
  * folder given twice, and a project with no root unit, since the project's root is always one. A declaration under
- * the `data` of a unit that holds it is no unit and is left out.
+ * the `exclude` of a unit that holds it is no unit and is left out.
  */
 const createParseProjectAndLibrary =
   (ports: ReadingDependencies) =>
   (unvalidated: UnvalidatedProjectAndLibrary): ParsedInput<ProjectAndLibrary> => {
     const folders = unvalidated.declarations.map(({ folder }) => folder);
-    const declarations = unvalidated.declarations.flatMap(({ folder, text }) => {
+    const declarations = unvalidated.declarations.flatMap(({ folder, library, text }) => {
       const read = UnitFolder.read(folder);
 
       // Stryker disable next-line ConditionalExpression: a folder that reads as none refuses the project below
@@ -72,6 +88,7 @@ const createParseProjectAndLibrary =
         : [
             {
               folder: read,
+              library,
               text,
             },
           ];
@@ -110,7 +127,7 @@ const createParseProjectAndLibrary =
 
     if (problems.length > 0) {
       return {
-        isParsed: false,
+        status: InputStatus.Refused,
         problems,
       };
     }
@@ -120,10 +137,9 @@ const createParseProjectAndLibrary =
     return {
       input: {
         declarations: declarations.filter(({ folder }) => units.has(folder)),
-        library: unvalidated.library,
         programPath: unvalidated.programPath,
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     };
   };
 
@@ -137,46 +153,71 @@ const createListUnitFiles =
   (ports: ReadingDependencies) =>
   (input: ProjectAndLibrary): UnitFiles =>
     listUnitFiles({
-      library: input.library.map(createReadBook(ports)),
       programPath: input.programPath,
-      units: input.declarations.map(({ folder, text }) => ({
-        folder,
-        record: readDeclaration(folder, ports.yamlReader.read(text)).record,
-      })),
+      units: input.declarations.map(({ folder, library, text }) => {
+        const { record } = readDeclaration(folder, ports.yamlReader.read(text));
+        const books =
+          record === undefined ? undefined : createReadUnitBooks(ports)(record, library);
+
+        return {
+          folder,
+          // Stryker disable next-line ArrayDeclaration: a unit whose declaration cannot be read writes nothing, whatever its library
+          library: books?.library ?? [],
+          record: books?.record,
+        };
+      }),
     });
 
 /**
- * Checks whether a path from a project's root lies under the `data` of a unit that holds it, read as a file's path, so
- * the rules leave it out; a declaration under such `data` is no unit, so its own `data` leaves nothing out.
+ * Checks whether a path from a project's root lies under the `exclude` of a unit that holds it, read as a file's path,
+ * so the rules leave it out; a declaration under such `exclude` is no unit, so its own `exclude` leaves nothing out.
  */
-const createCheckIsUnderData =
+const createCheckIsExcluded =
   (ports: ReadingDependencies) =>
-  (input: DataQuestion): boolean =>
-    checkIsUnderData(readUnits(ports, input.declarations), input.path);
+  (input: ExcludeQuestion): boolean =>
+    checkIsExcluded(readUnits(ports, input.declarations), input.path);
 
 /**
- * Lists the books a project's units list, or that the books they reach require, that its library lacks, each once by
- * name, in code-point order; a unit whose declaration cannot be read lists none.
+ * Lists what a unit's library lacks: the paths its `books` names that no book of the library was found at, and the
+ * ids its books, or the books they reach, require that no book of the library gives; a declaration that cannot be
+ * read lacks none.
  */
 const createListMissingBooks =
   (ports: ReadingDependencies) =>
-  (input: Pick<ProjectAndLibrary, 'declarations' | 'library'>): readonly BookId[] => {
-    const library = input.library.map(createReadBook(ports));
+  (input: DeclarationAndLibrary): MissingBooks => {
+    const { record } = readDeclaration(
+      input.declaration.name,
+      ports.yamlReader.read(input.declaration.text),
+    );
 
-    return [
-      ...new Set(
-        input.declarations.flatMap(({ folder, text }) => {
-          const { record } = readDeclaration(folder, ports.yamlReader.read(text));
+    if (record === undefined) {
+      return {
+        ids: [],
+        paths: [],
+      };
+    }
 
-          return record === undefined ? [] : listAbsentBooks(record, library);
-        }),
-      ),
-    ].sort(compareCodePoints);
+    const books = createReadUnitBooks(ports)(record, input.library);
+
+    return {
+      ids: [
+        ...listAbsentBooks(books.record, books.library),
+      ].sort(compareCodePoints),
+      paths: [
+        ...new Set(books.record.books.filter(BookItem.checkIsPath).map(({ path }) => path)),
+      ].sort(compareCodePoints),
+    };
   };
 
-export type { DataQuestion, ProjectAndLibrary, UnitDeclaration, UnvalidatedProjectAndLibrary };
+export type {
+  ExcludeQuestion,
+  MissingBooks,
+  ProjectAndLibrary,
+  UnitDeclaration,
+  UnvalidatedProjectAndLibrary,
+};
 export {
-  createCheckIsUnderData,
+  createCheckIsExcluded,
   createListMissingBooks,
   createListUnitFiles,
   createParseProjectAndLibrary,

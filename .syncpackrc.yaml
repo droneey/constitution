@@ -9,6 +9,7 @@ sortAz:
   - keywords
   - peerDependencies
   - resolutions
+  - scripts
 sortFirst:
   - name
   - version
@@ -54,8 +55,9 @@ versionGroups:
       - $LOCAL
     dependencyTypes:
       - dev
+      - optional
       - prod
-    pinVersion: workspace:*
+    pinVersion: workspace:^
 
 # syncpack
 semverGroups:
@@ -63,3 +65,7 @@ semverGroups:
     range: ''
     dependencyTypes:
       - dev
+customTypes:
+  optional:
+    path: optionalDependencies
+    strategy: versionsByName

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-runs-work
-about: {role: runner, concept: program}
+about:
+  role: runner
+  concept: program
 with: []
 tightens: stopping-program-ends-its-work-in-flight
 ---

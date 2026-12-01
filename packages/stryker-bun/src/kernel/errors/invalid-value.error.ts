@@ -14,6 +14,7 @@ class InvalidValueError<TCode extends string = ValueFailure> extends ProgramErro
   RefusedValue<TCode>
 > {
   public constructor(details: RefusedValue<TCode>) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
     super(`${details.code}: ${details.text}`, details);
   }
 }

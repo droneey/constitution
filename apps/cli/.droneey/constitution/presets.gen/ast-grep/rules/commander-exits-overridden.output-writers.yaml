@@ -1,0 +1,6 @@
+id: commander-exits-overridden.output-writers@typescript
+language: Tsx
+severity: error
+message: Give the program its writers by configureOutput({ writeOut, writeErr, outputError }), so commander writes nothing to a standard stream itself
+rule:
+  matches: commander-exits-overridden.output-writers@typescript

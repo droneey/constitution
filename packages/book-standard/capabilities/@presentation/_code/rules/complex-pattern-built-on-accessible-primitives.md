@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-extends-code
-about: {role: extending, concept: complex-pattern}
+about:
+  role: extending
+  concept: complex-pattern
 with: []
 tightens: null
 ---

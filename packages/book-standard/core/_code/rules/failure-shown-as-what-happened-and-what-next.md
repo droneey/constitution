@@ -1,16 +1,18 @@
 ---
 level: should
 fact-type: failure-carried-by-value
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
 tightens: null
 ---
 
-Every **failure** a **user** sees says what happened and what to do next.
+Every **failure** a **user** sees says what happened and what to do next, never with a stack trace or the **program**'s internals.
 
 ## Why
 
-A user can act on a next step but not on a trace.
+A user can act on a next step but not on a trace, and internals shown to a user leak how the program works.
 
 ## Examples
 

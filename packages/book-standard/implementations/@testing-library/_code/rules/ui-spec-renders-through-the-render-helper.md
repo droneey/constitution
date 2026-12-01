@@ -1,12 +1,14 @@
 ---
-level: should
+level: must
 fact-type: artefact-reached-through-artefact
-about: {role: reacher, concept: spec}
+about:
+  role: reacher
+  concept: spec
 with: []
 tightens: null
 ---
 
-Every **spec** that renders the **interface** renders through the **render helper**, never mounting providers by hand.
+Every **spec** that renders the **interface** renders through the **render helper**, never mounting providers by hand. It alone replaces the transport with captured responses, and a **spec** that needs another **answer** hands it to the **render helper**.
 
 ## Why
 

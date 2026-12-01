@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-reported-to-participant
-about: {role: occurrence, concept: security-incident}
+about:
+  role: occurrence
+  concept: security-incident
 with: []
 tightens: null
 ---

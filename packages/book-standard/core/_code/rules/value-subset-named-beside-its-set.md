@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: constant}
+about:
+  role: artefact
+  concept: constant
 with: []
 tightens: null
 ---
 
-Every subset of a declared **set** of **values** is a named **constant** beside the **set**.
+Every subset of a declared **set** of **values** is a named **constant** beside the **set**. Every other **literal** with a meaning in **production code**, such as a limit, a threshold or a **name** something is looked up by, a **setting**'s, a **secret**'s or a cache entry's, is a named **constant**. Exempt: from the second sentence, zero, one and an empty **value**.
 
 ## Why
 

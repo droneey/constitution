@@ -1,5 +1,10 @@
 - id: snapshot.is.bun-test
   concept: snapshot
-  glob: ['**/__snapshots__/*.snap']
-  pos: [src/__snapshots__/a.snap]
-  neg: [src/__snapshots__/a.snap.ts, src/a.snap, src/__snapshots__/a/a.snap]
+  glob:
+  - '**/__snapshots__/*.snap'
+  pos:
+  - src/__snapshots__/a.snap
+  neg:
+  - src/__snapshots__/a.snap.ts
+  - src/a.snap
+  - src/__snapshots__/a/a.snap

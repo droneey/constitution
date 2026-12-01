@@ -3,7 +3,6 @@ import { describe, expect, it } from 'bun:test';
 import { InputProblemCode } from '../../../application/use-cases/shared/parse-chapters';
 import { describeInputProblem } from '../input-problem.renderer';
 
-// Why: this table pins the renderer's wording, once; every other spec compares a problem's path and code.
 describe('describeInputProblem', () => {
   it.each<{
     readonly condition: string;

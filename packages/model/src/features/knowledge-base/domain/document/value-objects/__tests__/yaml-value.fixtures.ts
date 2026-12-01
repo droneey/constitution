@@ -57,7 +57,7 @@ const drawYamlValue = (draw: Draw, depth = 0): YamlValue => {
 
 // Why: a record's reading looks its fields up by name, so a map keyed by its shape's fields reaches past the shape
 // check where a map of drawn keys never would.
-const drawRecordOf = (draw: Draw, fields: readonly string[]): YamlValue =>
+const drawRecord = (draw: Draw, fields: readonly string[]): YamlValue =>
   new Map(
     fields.map(
       (
@@ -72,4 +72,4 @@ const drawRecordOf = (draw: Draw, fields: readonly string[]): YamlValue =>
     ),
   );
 
-export { drawRecordOf, drawYamlValue };
+export { drawRecord, drawYamlValue };

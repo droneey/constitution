@@ -4,8 +4,8 @@ import type { BookFiles } from '../../../../../domain/book/value-objects';
 import type { ValuesInForce } from '../../../../../domain/parameter/value-objects';
 import { ParameterStatus, ValueKind } from '../../../../../domain/parameter/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
-import { bookOf, fakeLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode } from '../../../shared/parse-chapters';
+import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
 import { createFindValueInForce, parseValueQuestion } from '../find-value-in-force.use-case';
 
 const findValueInForce = createFindValueInForce(fakeLibrary.ports);
@@ -20,7 +20,7 @@ describe('createFindValueInForce', () => {
     {
       condition: 'when the book sets a parameter of the book it requires',
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
       parameter: 'std/max-lines',
       values: {
@@ -36,7 +36,7 @@ describe('createFindValueInForce', () => {
     {
       condition: 'when the book leaves a parameter of the book it requires at its default',
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
       parameter: 'std/suffix-word',
       values: {
@@ -63,15 +63,15 @@ describe('createFindValueInForce', () => {
       // Act
       const found = findValueInForce({
         book: {
-          book: bookOf('corp'),
+          book: buildBook('corp'),
           library,
         },
         reading: {
           conditions: [
-            ChapterId.of('python'),
+            ChapterId.create('python'),
           ],
           declared: [
-            ChapterId.of('python'),
+            ChapterId.create('python'),
           ],
           parameter,
           path: undefined,
@@ -88,7 +88,7 @@ describe('parseValueQuestion', () => {
   it("should parse a reading's chapters into their ids", () => {
     // Arrange
     const book = {
-      book: bookOf('corp'),
+      book: buildBook('corp'),
       library: [],
     };
 
@@ -114,17 +114,17 @@ describe('parseValueQuestion', () => {
         book,
         reading: {
           conditions: [
-            ChapterId.of('python'),
+            ChapterId.create('python'),
           ],
           declared: [
-            ChapterId.of('core'),
-            ChapterId.of('python'),
+            ChapterId.create('core'),
+            ChapterId.create('python'),
           ],
           parameter: 'max-lines',
           path: 'src/a.py',
         },
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     });
   });
 
@@ -132,7 +132,7 @@ describe('parseValueQuestion', () => {
     // Act
     const parsed = parseValueQuestion({
       book: {
-        book: bookOf('corp'),
+        book: buildBook('corp'),
         library: [],
       },
       reading: {
@@ -150,7 +150,7 @@ describe('parseValueQuestion', () => {
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path: 'reading.conditions[1]',

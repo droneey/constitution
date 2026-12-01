@@ -3,8 +3,12 @@ import { describe, expect, it } from 'bun:test';
 import type { ConceptRecord } from '../../../concept/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { chapterOf, shelf, shelfWith } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
-import { conceptRecordOf } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
+import {
+  buildChapter,
+  buildShelf,
+  shelf,
+} from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildConceptRecord } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
 import type { RuleRecord } from '../../value-objects';
 import { Level } from '../../value-objects';
 import { listRulePlacementFindings } from '../rule-placement.service';
@@ -17,7 +21,7 @@ interface RuleAt {
   readonly with?: readonly string[];
 }
 
-const ruleOf = (at: RuleAt): RuleRecord => ({
+const buildRule = (at: RuleAt): RuleRecord => ({
   about: {
     concept: at.about,
     role: undefined,
@@ -27,7 +31,7 @@ const ruleOf = (at: RuleAt): RuleRecord => ({
   id: at.id,
   level: Level.Must,
   place: {
-    chapter: ChapterId.of(at.chapter),
+    chapter: ChapterId.create(at.chapter),
     slice: at.slice,
   },
   statement: '',
@@ -39,14 +43,14 @@ const ruleOf = (at: RuleAt): RuleRecord => ({
 const concepts: ReadonlyMap<string, ConceptRecord> = new Map([
   [
     'py-file',
-    conceptRecordOf({
+    buildConceptRecord({
       chapter: 'python',
       id: 'py-file',
     }),
   ],
   [
     'code',
-    conceptRecordOf({
+    buildConceptRecord({
       chapter: 'core',
       id: 'code',
     }),
@@ -112,7 +116,7 @@ describe('listRulePlacementFindings', () => {
     const findings = listRulePlacementFindings(
       shelf,
       [
-        ruleOf(rule),
+        buildRule(rule),
       ],
       concepts,
     );
@@ -126,7 +130,7 @@ describe('listRulePlacementFindings', () => {
     const findings = listRulePlacementFindings(
       shelf,
       [
-        ruleOf({
+        buildRule({
           chapter: 'core',
           id: 'keep-it',
           slice: '_code',
@@ -143,8 +147,8 @@ describe('listRulePlacementFindings', () => {
       {
         code: FindingCode.Misplaced,
         detail: [
-          'core/_code',
-          'python/_code',
+          'core:code',
+          'python:code',
         ],
         family: LawFamily.Books,
         subject: 'keep-it',
@@ -155,11 +159,11 @@ describe('listRulePlacementFindings', () => {
   it("should find a rule in core whose with names a chapter of core's layer, its home that chapter", () => {
     // Act
     const findings = listRulePlacementFindings(
-      shelfWith({
-        base: chapterOf(0),
+      buildShelf({
+        base: buildChapter(0),
       }),
       [
-        ruleOf({
+        buildRule({
           chapter: 'core',
           id: 'keep-it',
           with: [
@@ -189,7 +193,7 @@ describe('listRulePlacementFindings', () => {
     const findings = listRulePlacementFindings(
       shelf,
       [
-        ruleOf({
+        buildRule({
           about: 'py-file',
           chapter: 'javascript',
           id: 'keep-it',
@@ -234,7 +238,7 @@ describe('listRulePlacementFindings', () => {
       const findings = listRulePlacementFindings(
         shelf,
         [
-          ruleOf({
+          buildRule({
             about,
             chapter: 'python',
             id: 'keep-it',

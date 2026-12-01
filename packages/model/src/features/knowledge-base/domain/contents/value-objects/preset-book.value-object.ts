@@ -1,7 +1,7 @@
 import type { ReadBook } from '../../book/value-objects';
 import { ConceptGraph } from '../../concept/value-objects';
 import type { YamlMap } from '../../document/value-objects';
-import { markerMark } from '../../document/value-objects';
+import { markerMark, splitMark } from '../../document/value-objects';
 import type { Join } from '../../place/value-objects';
 import { createJoin } from '../../place/value-objects';
 import type { PresetBase, PresetEntry } from '../../preset/value-objects';
@@ -9,7 +9,7 @@ import { listSettingTexts } from '../../preset/value-objects';
 import { Placed } from '../../record/value-objects';
 import type { RuleRecord } from '../../rule/value-objects';
 import { createPlaceSight } from '../../scope/value-objects';
-import { mapById } from '../../shared/utils';
+import { mapById, requireGroup } from '../../shared/utils';
 import { ChapterId, coreChapter, Shelf } from '../../shelf/value-objects';
 import { listParameterReads } from '../../statement/value-objects';
 import { BookValues } from './book-values.value-object';
@@ -68,20 +68,20 @@ const placeEntry = (book: PresetBook, entry: PresetEntry): Placed => {
 const getConditionChapters = (book: PresetBook, entry: PresetEntry): ReadonlySet<string> => {
   const rule = book.rules.get(entry.rule);
 
-  const known = (chapters: readonly string[]): readonly ChapterId[] =>
+  const listKnownChapters = (chapters: readonly string[]): readonly ChapterId[] =>
     Shelf.listHeldChapters(book.values.shelf, chapters);
 
   return new Set([
     ...Shelf.closeChapters(book.values.shelf, [
-      ...known([
+      ...listKnownChapters([
         entry.tool,
       ]),
-      ...known(entry.with),
+      ...listKnownChapters(entry.with),
       ...(rule === undefined
         ? []
         : [
             rule.place.chapter,
-            ...known(rule.with),
+            ...listKnownChapters(rule.with),
           ]),
     ]),
     ...(entry.place.slice === undefined
@@ -107,9 +107,11 @@ const listEntryReads = (
   const texts = listSettingTexts(files);
 
   return {
-    // Why: `split` keeps a regex's one group, so every second piece is the concept a mark names.
     concepts: new Set(
-      texts.flatMap((text) => text.split(markerMark).filter((_piece, index) => index % 2 === 1)),
+      texts.flatMap((text) => [
+        ...Array.from(text.matchAll(markerMark), (match) => requireGroup(match, 'id')),
+        ...Array.from(text.matchAll(splitMark), (match) => requireGroup(match, 'id')),
+      ]),
     ),
     parameters: new Set(
       texts.flatMap((text) => [

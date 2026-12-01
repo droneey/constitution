@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: access-identifier}
+about:
+  role: whole
+  concept: access-identifier
 with: []
 tightens: null
 ---

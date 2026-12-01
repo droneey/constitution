@@ -2,5 +2,22 @@
   concept: reconciliation-apply
   host: program-file
   regex: (?i:\b(?:apply|execute|carry_?out)_?(?:plan|changes?|reconciliation)\b|\bcarry_?out\s*\(|\breconcil\w*|\bownership_?mark\b|\bmark_?of_?ownership\b)
-  pos: ['await applyPlan(plan, context);', 'def apply_changes(plan: Plan) -> None:', 'class ReconcileStep {']
-  neg: ['fn.apply(this, args);', 'const applied = discount(total);']
+  pos:
+  - 'await applyPlan(plan, context);'
+  - 'def apply_changes(plan: Plan) -> None:'
+  - 'class ReconcileStep {'
+  neg:
+  - 'fn.apply(this, args);'
+  - 'const applied = discount(total);'
+- id: reconciliation-plan.holds
+  concept: reconciliation-plan
+  host: program-file
+  regex: (?i:\b(?:make|build|create|compute|show|render|apply|run)_?(?:\w+_?)?plan\b|\bplan(?:ned)?_?changes?\b|\bdry_?run\b)
+  pos:
+  - 'const plan = makePlan(configFile, observedWorld);'
+  - 'for change in planned_changes:'
+  - 'readonly dryRun: boolean;'
+  neg:
+  - 'const airplane = 1;'
+  - 'const pricing = customer.tier;'
+  - 'class PricingPlan:'

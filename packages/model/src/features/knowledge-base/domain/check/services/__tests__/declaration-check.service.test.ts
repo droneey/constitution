@@ -3,46 +3,46 @@ import { describe, expect, it } from 'bun:test';
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { DeclarationFields } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import {
-  chapterOf,
-  declarationOf,
-  markersOf,
-  parameterOf,
+  buildChapter,
+  buildDeclaration,
+  buildMarkers,
+  buildParameter,
+  buildSet,
+  buildVocabulary,
   readStdWith,
-  setOf,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { DeclarationRecord } from '../../../declaration/value-objects';
 import type { Built } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
-import { requirementOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { checkDeclaration } from '../declaration-check.service';
 
 const rubyFiles: BookFilesOf = {
-  'implementations/@django/chapter.yaml': chapterOf({}, [
+  'implementations/@django/chapter.yaml': buildChapter({}, [
     'python',
   ]),
-  'implementations/@django/markers.yaml': markersOf(),
-  'implementations/@django/vocabulary.yaml': vocabularyOf({}),
-  'languages/@go/chapter.yaml': chapterOf({}),
-  'languages/@go/markers.yaml': markersOf([
-    mapOf({
+  'implementations/@django/markers.yaml': buildMarkers(),
+  'implementations/@django/vocabulary.yaml': buildVocabulary({}),
+  'languages/@go/chapter.yaml': buildChapter({}),
+  'languages/@go/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'gem',
       event: `build-${writeVariable('parameter.clash-word')}`,
       id: 'gem.build',
     }),
   ]),
-  'languages/@go/vocabulary.yaml': vocabularyOf({}),
-  'languages/@ruby/chapter.yaml': chapterOf({}),
-  'languages/@ruby/markers.yaml': markersOf([
-    mapOf({
+  'languages/@go/vocabulary.yaml': buildVocabulary({}),
+  'languages/@ruby/chapter.yaml': buildChapter({}),
+  'languages/@ruby/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'gem',
       glob: [
         '**/*.rb',
@@ -55,7 +55,7 @@ const rubyFiles: BookFilesOf = {
         'src/a.rb',
       ],
     }),
-    mapOf({
+    buildMap({
       concept: 'gem',
       host: undefined,
       id: 'gem.content',
@@ -67,7 +67,7 @@ const rubyFiles: BookFilesOf = {
       ],
       regex: writeVariable('parameter.clash-word'),
     }),
-    mapOf({
+    buildMap({
       concept: 'gem',
       host: undefined,
       id: 'gem.call',
@@ -77,7 +77,7 @@ const rubyFiles: BookFilesOf = {
       pos: [
         'f(1)',
       ],
-      'tree-sitter': mapOf({
+      'tree-sitter': buildMap({
         grammars: [
           'ruby',
         ],
@@ -85,16 +85,16 @@ const rubyFiles: BookFilesOf = {
       }),
     }),
   ]),
-  'languages/@ruby/vocabulary.yaml': vocabularyOf({
+  'languages/@ruby/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'gem',
         kindOf: 'code',
         definition: 'A **gem** is **code** in Ruby.',
       }),
     ],
     parameters: [
-      parameterOf({
+      buildParameter({
         fallback: 'gem',
         id: 'clash-word',
         tighten: undefined,
@@ -104,27 +104,27 @@ const rubyFiles: BookFilesOf = {
   }),
 };
 
-const packOf = (id: string, word: string): ReadBook =>
-  readBookOf(id, {
+const buildPack = (id: string, word: string): ReadBook =>
+  buildReadBook(id, {
     'book.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         id,
         requires: [
           'std',
         ],
       }),
     },
-    'core/chapter.yaml': chapterOf({
-      'std/clash-word': setOf(word),
+    'core/chapter.yaml': buildChapter({
+      'std/clash-word': buildSet(word),
     }),
-    'core/markers.yaml': markersOf(),
-    'core/vocabulary.yaml': vocabularyOf({}),
+    'core/markers.yaml': buildMarkers(),
+    'core/vocabulary.yaml': buildVocabulary({}),
   });
 
 const library = [
   readStdWith(rubyFiles),
-  packOf('corp', 'Fault'),
-  packOf('rival', 'Fiasco'),
+  buildPack('corp', 'Fault'),
+  buildPack('rival', 'Fiasco'),
 ];
 
 const clashFindings: readonly Finding[] = [
@@ -138,9 +138,9 @@ const clashFindings: readonly Finding[] = [
   },
 ];
 
-const readOf = (fields: DeclarationFields): Built<DeclarationRecord | undefined> => ({
+const buildRead = (fields: DeclarationFields): Built<DeclarationRecord | undefined> => ({
   findings: [],
-  record: declarationOf(fields),
+  record: buildDeclaration(fields),
 });
 
 describe('checkDeclaration', () => {
@@ -178,10 +178,10 @@ describe('checkDeclaration', () => {
   it('should find nothing when the declaration keeps every law', () => {
     // Act
     const checked = checkDeclaration(
-      readOf({
+      buildRead({
         books: [
-          requirementOf('std/_code'),
-          requirementOf('std/_style'),
+          buildRequirement('std:code'),
+          buildRequirement('std:style'),
         ],
         chapters: [
           'python',
@@ -212,9 +212,9 @@ describe('checkDeclaration', () => {
   it('should find an override that names no book a bad value', () => {
     // Act
     const checked = checkDeclaration(
-      readOf({
+      buildRead({
         books: [
-          requirementOf('std/_code'),
+          buildRequirement('std:code'),
         ],
         overrides: [
           {
@@ -245,11 +245,11 @@ describe('checkDeclaration', () => {
   it('should find overrides that lower nothing and names the library does not hold', () => {
     // Act
     const checked = checkDeclaration(
-      readOf({
+      buildRead({
         books: [
-          requirementOf('std/_code'),
-          requirementOf('std/_style'),
-          requirementOf('ghost'),
+          buildRequirement('std:code'),
+          buildRequirement('std:style'),
+          buildRequirement('ghost'),
         ],
         chapters: [
           'python',
@@ -374,11 +374,11 @@ describe('checkDeclaration', () => {
   ])("should find two packs' values apart a clash when $condition", ({ chapters, findings }) => {
     // Act
     const checked = checkDeclaration(
-      readOf({
+      buildRead({
         books: [
-          requirementOf('std/_code'),
-          requirementOf('corp'),
-          requirementOf('rival'),
+          buildRequirement('std:code'),
+          buildRequirement('corp'),
+          buildRequirement('rival'),
         ],
         chapters,
       }),
@@ -392,9 +392,9 @@ describe('checkDeclaration', () => {
   it('should find a chapter whose required chapter is left out, and a bound rule whose value no book gives', () => {
     // Act
     const checked = checkDeclaration(
-      readOf({
+      buildRead({
         books: [
-          requirementOf('std/_style'),
+          buildRequirement('std:style'),
         ],
         chapters: [
           'django',

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: implementation-implements-contract
-about: {role: implementation, concept: implementation}
+about:
+  role: implementation
+  concept: implementation
 with: []
 tightens: null
 ---

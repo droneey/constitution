@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: function, concept: checked-constructor}
+about:
+  role: function
+  concept: checked-constructor
 with: []
 tightens: null
 ---

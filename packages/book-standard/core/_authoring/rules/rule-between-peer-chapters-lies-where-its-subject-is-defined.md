@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: rule-lies-in-artefact
-about: {role: rule, concept: rule}
+about:
+  role: rule
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,11 +17,19 @@ A rule between two peers whose subject both reach, or neither, has no one home: 
 ## Examples
 
 ```text title="Avoid"
-implementations/@lefthook/_workflow/rules/staged-secret-scan-in-pre-commit.md   with: [betterleaks]
-  about: {role: artefact, concept: staged-file}          core's: both chapters reach it
+implementations/@lefthook/_workflow/rules/staged-secret-scan-in-pre-commit.md
+  with:
+  - betterleaks
+  about:
+    role: artefact
+    concept: staged-file          core's: both chapters reach it
 ```
 
 ```text title="Prefer"
-implementations/@lefthook/_workflow/rules/staged-secret-scan-in-pre-commit.md   with: [betterleaks]
-  about: {role: hook, concept: pre-commit-hook}          lefthook's alone
+implementations/@lefthook/_workflow/rules/staged-secret-scan-in-pre-commit.md
+  with:
+  - betterleaks
+  about:
+    role: hook
+    concept: pre-commit-hook      lefthook's alone
 ```

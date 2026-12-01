@@ -1,11 +1,11 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf, FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
+  buildRuleFile,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
-  ruleFileOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { ConceptRecord } from '../../../concept/value-objects';
 import { BookValues } from '../../../contents/value-objects';
@@ -15,8 +15,11 @@ import type { RuleRecord } from '../../../rule/value-objects';
 import type { BookWords } from '../../../vocabulary/value-objects';
 import { ChapterWords, BookWords as Words } from '../../../vocabulary/value-objects';
 
-const vocabularyOf = (concepts: readonly YamlValue[], factTypes: readonly YamlValue[]): YamlValue =>
-  mapOf({
+const buildVocabulary = (
+  concepts: readonly YamlValue[],
+  factTypes: readonly YamlValue[],
+): YamlValue =>
+  buildMap({
     concepts,
     'fact-types': factTypes,
     parameters: [],
@@ -32,14 +35,14 @@ interface RuleAt {
   readonly with: readonly string[];
 }
 
-const ruleOf = (rule: RuleAt): FileOf =>
-  ruleFileOf({
+const buildRule = (rule: RuleAt): FileOf =>
+  buildRuleFile({
     examples: rule.examples,
     front: {
       about:
         rule.about === undefined
           ? undefined
-          : mapOf({
+          : buildMap({
               concept: rule.about,
               role: 'subject',
             }),
@@ -52,15 +55,15 @@ const ruleOf = (rule: RuleAt): FileOf =>
     why: rule.why,
   });
 
-const levelOf = (
+const buildLevel = (
   folder: string,
   requires: readonly string[],
   vocabulary: YamlValue,
 ): BookFilesOf => ({
   [`${folder}/chapter.yaml`]: {
-    yaml: mapOf({
+    yaml: buildMap({
       requires,
-      sets: mapOf({}),
+      sets: buildMap({}),
     }),
   },
   [`${folder}/markers.yaml`]: {
@@ -71,7 +74,7 @@ const levelOf = (
   },
 });
 
-const sliceOf = (folder: string): BookFilesOf => ({
+const buildSlice = (folder: string): BookFilesOf => ({
   [`${folder}/markers.yaml`]: {
     yaml: [],
   },
@@ -80,23 +83,23 @@ const sliceOf = (folder: string): BookFilesOf => ({
   },
 });
 
-const scopeBook: ReadBook = readBookOf('std', {
+const scopeBook: ReadBook = buildReadBook('std', {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [],
     }),
   },
-  ...levelOf(
+  ...buildLevel(
     'core',
     [],
-    vocabularyOf(
+    buildVocabulary(
       [
-        conceptOf({
+        buildConcept({
           definition: 'A **code** is a text.',
           id: 'code',
         }),
-        conceptOf({
+        buildConcept({
           definition: 'A **hook** is part of a **component**, as in Vue and in python.',
           id: 'hook',
           kindOf: 'code',
@@ -109,7 +112,7 @@ const scopeBook: ReadBook = readBookOf('std', {
             'python',
           ],
         }),
-        conceptOf({
+        buildConcept({
           definition: 'A **widget** is a **component**.',
           id: 'widget',
           kindOf: 'component',
@@ -119,11 +122,11 @@ const scopeBook: ReadBook = readBookOf('std', {
         }),
       ],
       [
-        mapOf({
+        buildMap({
           id: 'calls',
           reading: '<caller> calls',
           roles: [
-            mapOf({
+            buildMap({
               concept: 'code',
               id: 'caller',
             }),
@@ -133,8 +136,8 @@ const scopeBook: ReadBook = readBookOf('std', {
       ],
     ),
   ),
-  ...sliceOf('core/_code'),
-  'core/_code/rules/keep-it.md': ruleOf({
+  ...buildSlice('core/_code'),
+  'core/_code/rules/keep-it.md': buildRule({
     about: 'code',
     examples: 'react code',
     factType: 'calls',
@@ -147,7 +150,7 @@ const scopeBook: ReadBook = readBookOf('std', {
       'ghost',
     ],
   }),
-  'core/_code/rules/name-it.md': ruleOf({
+  'core/_code/rules/name-it.md': buildRule({
     about: 'widget',
     examples: 'a widget',
     factType: 'renders',
@@ -156,7 +159,7 @@ const scopeBook: ReadBook = readBookOf('std', {
     why: 'Names help.',
     with: [],
   }),
-  'core/_code/rules/say-it.md': ruleOf({
+  'core/_code/rules/say-it.md': buildRule({
     about: undefined,
     examples: 'said',
     factType: undefined,
@@ -165,25 +168,25 @@ const scopeBook: ReadBook = readBookOf('std', {
     why: 'It is said.',
     with: [],
   }),
-  ...levelOf(
+  ...buildLevel(
     'implementations/@react',
     [
       'javascript',
     ],
-    vocabularyOf(
+    buildVocabulary(
       [
-        conceptOf({
+        buildConcept({
           definition: 'A **component** is **code** that renders.',
           id: 'component',
           kindOf: 'script',
         }),
       ],
       [
-        mapOf({
+        buildMap({
           id: 'renders',
           reading: '<component> renders',
           roles: [
-            mapOf({
+            buildMap({
               concept: 'component',
               id: 'component',
             }),
@@ -195,13 +198,13 @@ const scopeBook: ReadBook = readBookOf('std', {
       ],
     ),
   ),
-  ...levelOf('implementations/@vue', [], emptyVocabulary),
-  ...levelOf(
+  ...buildLevel('implementations/@vue', [], emptyVocabulary),
+  ...buildLevel(
     'languages/@javascript',
     [],
-    vocabularyOf(
+    buildVocabulary(
       [
-        conceptOf({
+        buildConcept({
           definition: 'A **script** is **code**.',
           id: 'script',
           kindOf: 'code',
@@ -210,7 +213,7 @@ const scopeBook: ReadBook = readBookOf('std', {
       [],
     ),
   ),
-  ...levelOf('languages/@python', [], emptyVocabulary),
+  ...buildLevel('languages/@python', [], emptyVocabulary),
 });
 
 const scopeWords: BookWords = Words.create(scopeBook, BookValues.create(scopeBook));

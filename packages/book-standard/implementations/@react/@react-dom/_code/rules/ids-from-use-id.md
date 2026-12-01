@@ -1,18 +1,18 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: value, concept: identifier}
+about:
+  role: value
+  concept: identifier
 with: []
 tightens: null
 ---
 
-Every **identifier** written as an `id` comes from `useId`, never typed by hand or random. Exempt: the `id` of an **element** other than a labelled **control** that the **composition root** renders once and other **code** names, such as a skip **link**'s target or an SVG's shared `<defs>`, written as a **constant** under a **suppression** that says so.
+Every **component** renders the same on the server and the client. Every **identifier** written as an `id` comes from `useId`, and every browser global it renders from is read in a **React effect** or through `useSyncExternalStore` with a `getServerSnapshot`. Exempt: from the second sentence's ids, the `id` of an **element** other than a labelled **control** that the **composition root** renders once, written as a **constant** under a **suppression**.
 
 ## Why
 
-A typed id collides when the component renders twice, and a random one differs between server and client.
-
-It builds on `id-unique-in-its-document`.
+A typed id collides, a random one differs between server and client, and a global read during render breaks server rendering — React hydration.
 
 ## Examples
 
@@ -36,4 +36,27 @@ export const CouponField = (): ReactElement => {
     </>
   );
 };
+```
+
+```tsx title="Avoid"
+export const CheckoutLayout = ({ children }: CheckoutLayoutProps): ReactElement =>
+  window.innerWidth < 640 ? (
+    <StackedLayout>{children}</StackedLayout>
+  ) : (
+    <SplitLayout>{children}</SplitLayout>
+  );
+```
+
+```tsx title="Prefer"
+const narrowQuery = '(max-width: 639px)';
+
+const subscribe = (onChange: () => void): (() => void) => {
+  const query = window.matchMedia(narrowQuery);
+  query.addEventListener('change', onChange);
+
+  return () => query.removeEventListener('change', onChange);
+};
+
+export const useIsNarrow = (): boolean =>
+  useSyncExternalStore(subscribe, () => window.matchMedia(narrowQuery).matches, () => false);
 ```

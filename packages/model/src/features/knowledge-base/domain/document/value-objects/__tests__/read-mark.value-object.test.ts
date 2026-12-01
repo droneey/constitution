@@ -46,25 +46,25 @@ describe('writeMarkOpening', () => {
 describe('checkHoldsMark', () => {
   it.each<{
     readonly condition: string;
-    readonly holdsMark: boolean;
+    readonly hasMark: boolean;
     readonly text: string;
   }>([
     {
       condition: 'it writes a variable',
-      holdsMark: true,
+      hasMark: true,
       text: `src/${DOLLAR}{unit.top}/a`,
     },
     {
       condition: 'its dollar and brace stand apart',
-      holdsMark: false,
+      hasMark: false,
       text: 'src/$a/{b}',
     },
-  ])('should hold a text to read a mark: $holdsMark when $condition', ({ holdsMark, text }) => {
+  ])('should hold a text to read a mark: $hasMark when $condition', ({ hasMark, text }) => {
     // Act
     const answer = checkHoldsMark(text);
 
     // Assert
-    expect(answer).toBe(holdsMark);
+    expect(answer).toBe(hasMark);
   });
 });
 

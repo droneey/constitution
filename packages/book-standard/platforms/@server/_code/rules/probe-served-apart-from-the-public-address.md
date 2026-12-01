@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-uses-value
-about: {role: code, concept: probe}
+about:
+  role: code
+  concept: probe
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: knowledge-recorded-in-artefact
-about: {role: artefact, concept: suppression}
+about:
+  role: artefact
+  concept: suppression
 with: []
 tightens: null
 ---
@@ -12,7 +14,7 @@ Every hadolint **suppression**'s **reason** stands in a **comment** of its own, 
 
 A suppression with words after its code silences nothing, so the finding stays reported, and a reason written there is dropped to make the suppression work.
 
-It states for its own case what suppression-states-its-reason demands in general; that rule stays in `_code`, and since the slices of one book are independent, this rule no longer `tightens` it.
+It states for its own case what suppression-states-its-reason demands in general; that rule stays in the `code` slice, and since the slices of one book are independent, this rule no longer `tightens` it.
 
 ## Examples
 

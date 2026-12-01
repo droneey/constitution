@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: process-receives-value
-about: {role: value, concept: environment-variable}
+about:
+  role: value
+  concept: environment-variable
 with: []
 tightens: null
 ---
 
-Every option a **run** can take from several sources ranks its **flag** first and the system's **configuration file** last. Between them come its **environment variable**, then the project's **configuration file**, then the **user**'s.
+Every option a **run** takes from several sources ranks its **flag** first, then its **environment variable**, then its **configuration files**. Those rank the project's first, then the **user**'s, then the system's **configuration file**. Every **device file** a **program** keeps for its **user** lives in the XDG base directory of its kind (configuration, cache, data or **state**), a variable set to a relative **path** being ignored, and none lives in a dotfile at the root of the home directory.
 
 ## Why
 
-Which of a flag, a variable and three files is the narrowest choice is not plain, so without one order a program ranks a file above the variable set for one session, or the user's file above the project's, and a choice made for that session or that project is lost without a word, while a script written against one program's order misreads the next's.
+Without one order a choice made for a session or a project is lost without a word, and files kept by the wrong kind are backed up, cleared or synced wrong — clig.dev and the XDG Base Directory specification.
 
 ## Examples
 

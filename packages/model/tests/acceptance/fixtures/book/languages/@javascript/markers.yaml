@@ -3,18 +3,34 @@
 - id: fork.assertion
   concept: fork
   host: null
-  tree-sitter: {grammars: [typescript, tsx], query: (type_assertion)}
-  pos: ['const order = <Order>payload;']
-  neg: ['const card = <Card>{title}</Card>;', 'const order = payload as Order;']
+  tree-sitter:
+    grammars:
+    - typescript
+    - tsx
+    query: (type_assertion)
+  pos:
+  - 'const order = <Order>payload;'
+  neg:
+  - 'const card = <Card>{title}</Card>;'
+  - 'const order = payload as Order;'
 # passes V6 marker-restated: payments and javascript never see each other, so each marks alone
 - id: spoon.right
   concept: spoon
-  glob: ['**/*.spn']
-  pos: [a.spn]
-  neg: [a.txt]
+  glob:
+  - '**/*.spn'
+  pos:
+  - a.spn
+  neg:
+  - a.txt
 # the place of javascript's ext-word
 - id: js-file.path
   concept: js-file
-  glob: ['**/*.js', '**/*.mjs']
-  pos: [src/a.js, src/a.mjs]
-  neg: [src/a.py, src/a.ts]
+  glob:
+  - '**/*.js'
+  - '**/*.mjs'
+  pos:
+  - src/a.js
+  - src/a.mjs
+  neg:
+  - src/a.py
+  - src/a.ts

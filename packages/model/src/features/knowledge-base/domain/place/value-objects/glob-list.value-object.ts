@@ -19,10 +19,10 @@ type ListItem =
       readonly regex: RegExp;
     };
 
-const unmarked: Decision = {
+const unmarked = {
   chain: new Set(),
   isMarked: false,
-};
+} satisfies Decision;
 
 const readItem = (text: string): ListItem => {
   const globItem = GlobItem.read(text);
@@ -48,7 +48,6 @@ const readList = (globs: readonly string[]): readonly ListItem[] => {
   return items;
 };
 
-// Why: each prefix of a path, the path itself last, as `a`, `a/b`, `a/b/c.ts`.
 const listPrefixes = (path: string): readonly string[] => {
   const parts = path.replace(/\/+$/, '').split('/');
 

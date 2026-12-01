@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Placed } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
-import { checkIsInScope, checkIsPlaceSeen, getConditions } from '../sight.value-object';
+import { buildBookId, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { checkIsInScope, checkIsPlaceSeen, getPlacedConditions } from '../sight.value-object';
 
 interface Where {
   readonly book: string;
@@ -12,18 +12,18 @@ interface Where {
   readonly with?: readonly string[];
 }
 
-const placeAt = (where: Where): Placed => ({
-  book: bookIdOf(where.book),
-  home: ChapterId.of(where.home),
+const buildPlace = (where: Where): Placed => ({
+  book: buildBookId(where.book),
+  home: ChapterId.create(where.home),
   ruleConditions: new Set(),
   slice: where.slice,
-  with: new Set((where.with ?? []).map(ChapterId.of)),
+  with: new Set((where.with ?? []).map(ChapterId.create)),
 });
 
-describe('getConditions', () => {
+describe('getPlacedConditions', () => {
   it('should hold the home and the with, closed', () => {
     // Arrange
-    const placed = placeAt({
+    const placed = buildPlace({
       book: 'std',
       home: 'web-http',
       slice: '_code',
@@ -33,7 +33,7 @@ describe('getConditions', () => {
     });
 
     // Act
-    const conditions = getConditions(shelf, placed);
+    const conditions = getPlacedConditions(shelf, placed);
 
     // Assert
     expect(conditions).toStrictEqual(
@@ -44,7 +44,7 @@ describe('getConditions', () => {
           'web',
           'typescript',
           'javascript',
-        ].map(ChapterId.of),
+        ].map(ChapterId.create),
       ),
     );
   });
@@ -213,10 +213,13 @@ describe('checkIsPlaceSeen', () => {
     },
   ])('should see the place $isSeen when $condition', ({ isSeen, named, reader }) => {
     // Act
-    const seen = checkIsPlaceSeen(shelf, placeAt(reader), placeAt(named));
+    const isPlaceSeen = checkIsPlaceSeen(shelf, {
+      reader: buildPlace(reader),
+      named: buildPlace(named),
+    });
 
     // Assert
-    expect(seen).toBe(isSeen);
+    expect(isPlaceSeen).toBe(isSeen);
   });
 });
 
@@ -283,9 +286,12 @@ describe('checkIsInScope', () => {
     },
   ])('should be in scope $isIn when $condition', ({ isIn, named, reader }) => {
     // Act
-    const inScope = checkIsInScope(shelf, placeAt(reader), placeAt(named));
+    const isPlaceInScope = checkIsInScope(shelf, {
+      reader: buildPlace(reader),
+      named: buildPlace(named),
+    });
 
     // Assert
-    expect(inScope).toBe(isIn);
+    expect(isPlaceInScope).toBe(isIn);
   });
 });

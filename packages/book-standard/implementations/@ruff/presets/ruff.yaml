@@ -7,3 +7,81 @@
     format:
       quote-style: single
       docstring-code-format: true
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - RUF100
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - ASYNC210
+      - ASYNC212
+      - ASYNC220
+      - ASYNC221
+      - ASYNC222
+      - ASYNC230
+      - ASYNC251
+- with:
+  - observability
+  ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - LOG001
+      - LOG002
+      - LOG015
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - D205
+      - D212
+      pydocstyle:
+        convention: google
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - D405
+      - D410
+      - D411
+      - D412
+      - D414
+      - D416
+      - D417
+      pydocstyle:
+        convention: google
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - DTZ
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - INP001
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - N8
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - UP040
+      - UP046
+      - UP047
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      explicit-preview-rules: true
+- with:
+  - fastapi
+  ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - FAST002
+- with:
+  - fastapi
+  ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - FAST003
+- ${constitution.presets}/ruff/ruff.toml:
+    lint:
+      extend-select:
+      - RUF022

@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-has-measure
-about: {role: artefact, concept: interface}
+about:
+  role: artefact
+  concept: interface
 with: []
 tightens: null
 ---
 
-Every **user** **interface** meets WCAG 2.2 at level AA. Exempt: the criteria that **rules** of their own hold whole, which are Link Purpose (In Context), Use of Color, Keyboard, Label in Name, Focus Order, Focus Visible, Focus Not Obscured (Minimum), Target Size (Minimum), Dragging Movements, Content on Hover or Focus, Orientation, Timing Adjustable, Contrast (Minimum), Non-text Contrast, **Status Messages**, Consistent Identification, Consistent Help, Error Suggestion, Language of Page, Language of Parts, Identify Input Purpose, Redundant Entry and Accessible Authentication (Minimum).
+Every **user** **interface** meets WCAG 2.2 at level AA. Every **theme mode** meets it on its own, Contrast (Minimum) and Non-text Contrast included. Every interactive **element** also works by pointer, touch and **assistive technology**, wherever the **platform** offers them. Focus moves through each **screen** in the order its content is seen. Every **overlay** that holds focus is left by Escape or by its own close **control**. Wherever a **screen** repeats blocks before its content, such as a header and a navigation, its first focusable **element** is a **link** that skips them. An action's **control** carries the same label and the same **accessible name** wherever it appears. Where a label names its **control** either by referring to it or by wrapping it, it refers to it. A placeholder is no label, only an **example** of the **value**. No **field** blocks pasting or autofill: it accepts a **password** manager's filling, and a one-time code **field** the code the **platform** offers. All **revealed content** hover reveals is also reached by focus and by a tap or a long press, and no action appears only on hover. Target Size (Minimum) counts 24 × 24 **layout units** on every **platform**, its hit area included. All **text** is sized relative to the text size the **user** sets on the **platform**, never in fixed pixels alone. No **screen** blocks the **platform**'s zoom or caps it below five times its size. Exempt: the criteria that **rules** of their own hold whole, which are Link Purpose (In Context) and Use of Color.
 
 ## Why
 

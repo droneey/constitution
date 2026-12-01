@@ -1,5 +1,7 @@
 '*':
-- with: [browser, typescript]
+- with:
+  - browser
+  - typescript
   ${constitution.presets}/bun-test/dom.ts: !copy files/dom.ts
   bunfig.integration.toml:
     test:
@@ -9,12 +11,17 @@
     test:
       preload:
       - ./${constitution.presets}/bun-test/dom.ts
-- with: [browser, stryker, typescript]
+- with:
+  - browser
+  - stryker
+  - typescript
   bunfig.mutation.toml:
     test:
       preload:
       - ./${constitution.presets}/bun-test/dom.ts
-- with: [stryker, typescript]
+- with:
+  - stryker
+  - typescript
   bunfig.mutation.toml:
     test:
       root: .

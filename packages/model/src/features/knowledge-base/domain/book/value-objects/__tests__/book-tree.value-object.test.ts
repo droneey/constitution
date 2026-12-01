@@ -39,7 +39,7 @@ describe('BookFileAt.getReading', () => {
     const file: BookFileAt = {
       path,
       place: {
-        chapter: ChapterId.of('core'),
+        chapter: ChapterId.create('core'),
         slice: undefined,
       },
       role,

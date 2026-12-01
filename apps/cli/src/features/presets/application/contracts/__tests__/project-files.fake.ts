@@ -6,12 +6,6 @@ import { ProjectPath } from '../../../domain/shared/value-objects';
 import type { ProjectFiles } from '../project-files.port';
 import type { MemoryProject } from './memory-project.fixtures';
 
-const BOOK_FOLDERS = [
-  '.droneey/constitution/books',
-  '.droneey/constitution/vendor/books',
-] as const;
-
-// Why: a file is read as the disk reads it, none past the bound.
 const readBounded = (path: string, text: string): string => {
   if (Buffer.byteLength(text) > MAX_TEXT_BYTES) {
     throw new FileTooLargeError(path);
@@ -20,17 +14,13 @@ const readBounded = (path: string, text: string): string => {
   return text;
 };
 
-// Why: a book is found as the disk holds it, its own folder first, and a text holding a NUL byte is no file of it.
-const findBook = (memory: MemoryProject, name: string): BookFiles | undefined => {
-  const folder = BOOK_FOLDERS.map((books) => `${books}/${name}/`).find((each) =>
-    [
-      ...memory.files.keys(),
-    ].some((path) => path.startsWith(each)),
-  );
+const findBook = (memory: MemoryProject, at: string, name: string): BookFiles | undefined => {
+  const folder = at === '' ? '' : `${at}/`;
 
-  return folder === undefined
-    ? undefined
-    : {
+  return [
+    ...memory.files.keys(),
+  ].some((path) => path.startsWith(folder))
+    ? {
         files: [
           ...memory.files,
         ].flatMap(([path, text]) =>
@@ -44,10 +34,10 @@ const findBook = (memory: MemoryProject, name: string): BookFiles | undefined =>
             : [],
         ),
         name,
-      };
+      }
+    : undefined;
 };
 
-// Why: a path some file lies below is a folder.
 const readFolderKind = (memory: MemoryProject, path: string): PathKind =>
   [
     ...memory.files.keys(),
@@ -55,9 +45,8 @@ const readFolderKind = (memory: MemoryProject, path: string): PathKind =>
     ? PathKind.Other
     : PathKind.Absent;
 
-/** The disk of a memory project: a link lies nowhere inside it, and every other path where it is. */
 const createProjectFilesFake = (memory: MemoryProject): ProjectFiles => ({
-  findBook: (_project, name) => findBook(memory, name),
+  findBook: (_project, folder, name) => findBook(memory, folder, name),
   inspect: (_project, path) => {
     if (memory.links.has(path)) {
       return {

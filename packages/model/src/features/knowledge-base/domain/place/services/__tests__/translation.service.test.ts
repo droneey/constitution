@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { RegexPlace } from '../../value-objects';
-import { TranslationStatus } from '../../value-objects';
+import { decideGlobList, TranslationStatus } from '../../value-objects';
 import { join } from '../../value-objects/__tests__/join.fixtures';
-import { translatePlace } from '../translation.service';
+import { translateGlob, translatePlace } from '../translation.service';
 
 describe('translatePlace', () => {
   it.each<{
@@ -18,8 +18,7 @@ describe('translatePlace', () => {
           'feature',
         ],
       ],
-      translated:
-        '^(?:(?=(src/features/[^/]*/)(?=.))(?=(src/features/[^/]*/)(?=.))|(?:src/features/[^/]*/.))',
+      translated: '^(?:(?=(src/features/[^/]*/)(?=.))|(?:src/features/[^/]*/.))',
     },
     {
       condition: 'a concept guarded by a later negation',
@@ -29,7 +28,7 @@ describe('translatePlace', () => {
         ],
       ],
       translated:
-        '^(?:(?=((?:(?!src/features/old/.)src/features/[^/]*/))(?=.))(?=((?:(?!src/features/old/.)src/features/[^/]*/))(?=.))|(?:(?!src/features/old/.)(?:src/features/[^/]*/.)))',
+        '^(?:(?=((?:(?!src/features/old/.)src/features/[^/]*/))(?=.))|(?:(?!src/features/old/.)(?:src/features/[^/]*/.)))',
     },
     {
       condition: 'a concept of two led tails',
@@ -39,7 +38,7 @@ describe('translatePlace', () => {
         ],
       ],
       translated:
-        '^(?:(?=((?:(?!(?:|.*?/)application/.)(?:|.*?/)(?:application|domain)/|(?:|.*?/)application/))(?=.))(?=((?:(?!(?:|.*?/)application/.)(?:.*/|)(?:application|domain)/|(?:.*/|)application/))(?=.))|(?:(?:|.*?/)domain/.|(?:|.*?/)application/.))',
+        '^(?:(?=((?:(?!(?:|.*?/)application/.)(?:|.*?/)(?:application|domain)/|(?:|.*?/)application/))(?=.))|(?:(?:|.*?/)domain/.|(?:|.*?/)application/.))',
     },
     {
       condition: 'a concept guarded by two later negations',
@@ -48,8 +47,7 @@ describe('translatePlace', () => {
           'holes',
         ],
       ],
-      translated:
-        '^(?:(?=((?:(?!src/a/.|src/b/.)src/))(?=.))(?=((?:(?!src/a/.|src/b/.)src/))(?=.))|(?:(?!src/a/.|src/b/.)src/.))',
+      translated: '^(?:(?=((?:(?!src/a/.|src/b/.)src/))(?=.))|(?:(?!src/a/.|src/b/.)src/.))',
     },
     {
       condition:
@@ -60,7 +58,7 @@ describe('translatePlace', () => {
         ],
       ],
       translated:
-        '^(?:(?=((?:(?!x/.)(?!y/.)(?!l/.)(?:a|b|l|q|w|x|y)/|(?!x/.)(?!l/.)(?:a|b|l|w|x|y)/|(?!x/.)(?!y/.)(?:l|q|w|x|y)/|(?!l/.)(?:a|b|l|x)/|(?!x/.)(?:l|w|x|y)/|(?:l|x)/))(?=.))(?=((?:(?!x/.)(?!y/.)(?!l/.)(?:a|b|l|q|w|x|y)/|(?!x/.)(?!l/.)(?:a|b|l|w|x|y)/|(?!x/.)(?!y/.)(?:l|q|w|x|y)/|(?!l/.)(?:a|b|l|x)/|(?!x/.)(?:l|w|x|y)/|(?:l|x)/))(?=.))|(?:(?:(?:q/.|y/.|w/.)|x/.)|(?:(?:a/.|b/.)|l/.)))',
+        '^(?:(?=((?:(?!x/.)(?!y/.)(?!l/.)(?:a|b|l|q|w|x|y)/|(?!x/.)(?!l/.)(?:a|b|l|w|x|y)/|(?!x/.)(?!y/.)(?:l|q|w|x|y)/|(?!l/.)(?:a|b|l|x)/|(?!x/.)(?:l|w|x|y)/|(?:l|x)/))(?=.))|(?:(?:(?:q/.|y/.|w/.)|x/.)|(?:(?:a/.|b/.)|l/.)))',
     },
     {
       condition: 'a concept of led tails at different depths',
@@ -70,7 +68,17 @@ describe('translatePlace', () => {
         ],
       ],
       translated:
-        '^(?:(?=((?:(?!(?:|.*?/)a/b/c/.)(?:|.*?/)(?:a|a/b/c)/|(?:|.*?/)a/b/c/))(?=.))(?=((?:(?!(?:|.*?/)a/b/c/.)(?:.*/|)(?:a/b/c|a)/|(?:.*/|)a/b/c/))(?=.))|(?:(?:|.*?/)a/.|(?:|.*?/)a/b/c/.))',
+        '^(?:(?=((?:(?!(?:|.*?/)a/b/c/.)(?:|.*?/)(?:a|a/b/c)/|(?:|.*?/)a/b/c/))(?=.))|(?:(?:|.*?/)a/.|(?:|.*?/)a/b/c/.))',
+    },
+    {
+      condition: 'a concept of led tails whose depths and names order them apart',
+      place: [
+        [
+          'tier',
+        ],
+      ],
+      translated:
+        '^(?:(?=((?:|.*?/)(?:b|c|a/c)/)(?=.))|(?:(?:|.*?/)c/.|(?:|.*?/)a/c/.|(?:|.*?/)b/.))',
     },
     {
       condition: 'a concept of folders and a file',
@@ -79,7 +87,7 @@ describe('translatePlace', () => {
           'spread',
         ],
       ],
-      translated: String.raw`^(?:(?=((?:(?!lib/(?:|.*?/)b/.|x\.md(?:/|$))(?!x\.md(?:/|$))(?:lib/(?:|.*?/)b|src/a)/|(?!lib/(?:|.*?/)b/.|x\.md(?:/|$))src/a/|(?!x\.md(?:/|$))lib/(?:|.*?/)b/))(?=.))(?=((?:(?!lib/(?:|.*?/)b/.|x\.md(?:/|$))(?!x\.md(?:/|$))(?:lib/(?:.*/|)b|src/a)/|(?!lib/(?:|.*?/)b/.|x\.md(?:/|$))src/a/|(?!x\.md(?:/|$))lib/(?:.*/|)b/))(?=.))|(?:src/a/.|lib/(?:|.*?/)b/.|x\.md(?:/|$)))`,
+      translated: String.raw`^(?:(?=((?:(?!lib/(?:|.*?/)b/.|x\.md(?:/|$))(?!x\.md(?:/|$))(?:lib/(?:|.*?/)b|src/a)/|(?!lib/(?:|.*?/)b/.|x\.md(?:/|$))src/a/|(?!x\.md(?:/|$))lib/(?:|.*?/)b/))(?=.))|(?:src/a/.|lib/(?:|.*?/)b/.|x\.md(?:/|$)))`,
     },
     {
       condition: 'a concept of no folder instance',
@@ -98,7 +106,7 @@ describe('translatePlace', () => {
           'file',
         ],
       ],
-      translated: String.raw`^(?=(?:(?:|.*?/)[^/]*\.md(?:/|$)))(?=((?:src/features/[^/]*)/)[^/]+$)((?:src/features/[^/]*)/)[^/]+$`,
+      translated: String.raw`^(?=(?:(?:|.*?/)[^/]*\.md(?:/|$)))((?:src/features/[^/]*)/)[^/]+$`,
     },
     {
       condition: 'a whole guarded at two levels and its part, captured',
@@ -108,7 +116,7 @@ describe('translatePlace', () => {
           'file',
         ],
       ],
-      translated: String.raw`^(?=(?:(?:|.*?/)[^/]*\.md(?:/|$)))(?=((?:(?!lib/.)(?!src/features/old/.)src/features/[^/]*)/)[^/]+$)((?:(?!lib/.)(?!src/features/old/.)src/features/[^/]*)/)[^/]+$`,
+      translated: String.raw`^(?=(?:(?:|.*?/)[^/]*\.md(?:/|$)))((?:(?!lib/.)(?!src/features/old/.)src/features/[^/]*)/)[^/]+$`,
     },
     {
       condition: 'a captured concept and an uncaptured whole and part',
@@ -121,7 +129,7 @@ describe('translatePlace', () => {
           'file',
         ],
       ],
-      translated: String.raw`^(?=(?:(?=(src/features/[^/]*/)(?=.))(?=(src/features/[^/]*/)(?=.))|(?:src/features/[^/]*/.)))(?=(?=(?:(?:|.*?/)[^/]*\.md(?:/|$)))(?:src/features/[^/]*)/[^/]+$)`,
+      translated: String.raw`^(?=(?:(?=(src/features/[^/]*/)(?=.))|(?:src/features/[^/]*/.)))(?=(?=(?:(?:|.*?/)[^/]*\.md(?:/|$)))(?:src/features/[^/]*)/[^/]+$)`,
     },
     {
       condition: 'a concept written twice',
@@ -146,24 +154,13 @@ describe('translatePlace', () => {
       translated: '^(?!)',
     },
     {
-      condition: 'the same instance of a concept',
-      place: {
-        of: 'feature',
-      },
-      translated: String.raw`^(?=(?:src/features/[^/]*/.))(?=(src/features/[^/]*/)(?=.)(.*)$)$2\2$`,
-    },
-    {
-      condition: 'the same instance of a concept of no folder',
-      place: {
-        of: 'file',
-      },
-      translated: '^(?!)',
-    },
-    {
-      condition: 'the same instance of a concept that refers to itself',
-      place: {
-        of: 'loop',
-      },
+      condition: 'a whole that refers to itself',
+      place: [
+        [
+          'loop',
+          'file',
+        ],
+      ],
       translated: '^(?!)',
     },
     {
@@ -195,7 +192,7 @@ describe('translatePlace', () => {
     });
   });
 
-  it('should capture the outermost and the nearest instance of a place', () => {
+  it('should capture the outermost instance of a place', () => {
     // Arrange
     const regex = new RegExp(
       translatePlace(
@@ -219,8 +216,57 @@ describe('translatePlace', () => {
       [
         '',
         'src/domain/',
-        'src/domain/a/domain/',
       ],
     ]);
+  });
+});
+
+describe('translateGlob', () => {
+  it.each<{
+    readonly glob: string;
+  }>([
+    {
+      glob: 'tests/acceptance/fixtures/**',
+    },
+    {
+      glob: 'fixtures/*.gen',
+    },
+    {
+      glob: 'data/',
+    },
+    {
+      glob: '**/*.snap',
+    },
+  ])('should mark the paths the glob marks as a glob list when it is $glob', ({ glob }) => {
+    // Arrange
+    const regex = new RegExp(translateGlob(glob));
+    const paths = [
+      'tests/acceptance/fixtures/one/a.ts',
+      'tests/acceptance/fixturesx/a.ts',
+      'fixtures/a.gen',
+      'fixtures/a.gen/b.ts',
+      'fixtures/agen',
+      'data',
+      'data/a.csv',
+      'src/data/a.csv',
+      'src/__snapshots__/a.snap',
+      'a.snapx',
+    ];
+
+    // Act
+    const marked = paths.filter((path) => regex.test(path));
+
+    // Assert
+    expect(marked).toStrictEqual(
+      paths.filter(
+        (path) =>
+          decideGlobList(
+            [
+              glob,
+            ],
+            path,
+          ).isMarked,
+      ),
+    );
   });
 });

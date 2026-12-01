@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-imports-artefact
-about: {role: importer, concept: component}
+about:
+  role: importer
+  concept: component
 with: []
 tightens: null
 ---
 
-Every **widget** and **component** of a **feature** imports of its **feature** only the members its **surface** offers. It imports no **port** and no **use case** of it. Exempt: an **import** of a **use case**'s **read models** as **types** alone.
+Every **component** of a **feature** reaches a **use case** or a **port**, the **kernel**'s among them, only through a **binding unit**.
 
 ## Why
 
@@ -23,5 +25,4 @@ import { OrderQueriesPort } from "../../application/contracts/order-queries.port
 ```pseudo title="Prefer"
 # orders/presentation/widgets/orders-recent-widget
 import { showRecentOrders } from "../bindings/queries/show-recent-orders"
-import type { RecentOrder } from "../../application/use-cases/queries/get-recent-orders.use-case"
 ```

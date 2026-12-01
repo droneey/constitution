@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-named-after-artefact
-about: {role: named, concept: folder}
+about:
+  role: named
+  concept: folder
 with: []
 tightens: null
 ---

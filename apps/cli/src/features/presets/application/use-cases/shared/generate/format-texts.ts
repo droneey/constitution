@@ -4,14 +4,12 @@ import type { FormatText } from '../../../../domain/splice/value-objects';
 import { IniText, LinesText, WholeText } from '../../../../domain/splice/value-objects';
 import type { JsonText, TomlText, YamlText } from '../../../contracts';
 
-/** The formats a library reads and writes, each behind its port. */
 interface FormatPorts {
   readonly jsonText: JsonText;
   readonly tomlText: TomlText;
   readonly yamlText: YamlText;
 }
 
-/** Gives each format's reader, writer and splicer: JSON's, TOML's and YAML's through their ports, every other the domain's own. */
 const createFormatTexts =
   (ports: FormatPorts) =>
   (format: FileFormat): FormatText => {

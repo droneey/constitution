@@ -26,7 +26,7 @@ interface Problem {
   readonly detail: readonly string[];
 }
 
-const problemOf = (code: FindingCode, detail: readonly string[] = []): Problem => ({
+const createProblem = (code: FindingCode, detail: readonly string[] = []): Problem => ({
   code,
   detail,
 });
@@ -45,32 +45,31 @@ interface Sections {
   readonly whyAt: RegExpExecArray | undefined;
 }
 
-// Why: the Examples of a rule are its fenced blocks, so Examples without one is empty, whatever prose it holds.
 const listSectionProblems = (sections: Sections): readonly Problem[] => [
   ...(sections.whyAt === undefined
     ? [
-        problemOf(FindingCode.MissingSection, [
+        createProblem(FindingCode.MissingSection, [
           RuleSection.Why,
         ]),
       ]
     : []),
   ...(sections.examplesAt === undefined
     ? [
-        problemOf(FindingCode.MissingSection, [
+        createProblem(FindingCode.MissingSection, [
           RuleSection.Examples,
         ]),
       ]
     : []),
   ...(sections.whyAt !== undefined && sections.why.trim() === ''
     ? [
-        problemOf(FindingCode.EmptySection, [
+        createProblem(FindingCode.EmptySection, [
           RuleSection.Why,
         ]),
       ]
     : []),
   ...(sections.examplesAt !== undefined && !FENCE.test(sections.examples)
     ? [
-        problemOf(FindingCode.EmptySection, [
+        createProblem(FindingCode.EmptySection, [
           RuleSection.Examples,
         ]),
       ]
@@ -79,7 +78,6 @@ const listSectionProblems = (sections: Sections): readonly Problem[] => [
 
 const cutBody = (body: string): BodyCut => {
   const whyAt = WHY_HEADING.exec(body) ?? undefined;
-  // Why: an Examples heading counts only past the Why, so it is sought in what follows the Why.
   const rest = whyAt === undefined ? body : body.slice(whyAt.index + whyAt[0].length);
   const examplesAt = EXAMPLES_HEADING.exec(rest) ?? undefined;
   const why = whyAt === undefined ? '' : rest.slice(0, examplesAt?.index);
@@ -107,7 +105,7 @@ const cutRuleFile = (text: string): RuleFileParts => {
       examples: '',
       frontMatter: undefined,
       problems: [
-        problemOf(FindingCode.NoFrontMatter),
+        createProblem(FindingCode.NoFrontMatter),
       ],
       statement: '',
       why: '',
@@ -118,7 +116,7 @@ const cutRuleFile = (text: string): RuleFileParts => {
   const after = text.slice(front[0].length);
 
   if (!after.startsWith('\n')) {
-    problems.push(problemOf(FindingCode.NoBlankLine));
+    problems.push(createProblem(FindingCode.NoBlankLine));
   }
 
   const cut = cutBody(after);

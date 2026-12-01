@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'bun:test';
 
-import { pathOf } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
 import { SyncedFolders } from '../synced-folders.value-object';
 import { SyncedText } from '../synced-text.value-object';
 
 const PRESETS = '.droneey/constitution/presets.gen';
 
 describe('SyncedFolders.listFormer', () => {
-  it("should find a listed presets.gen with no unit beside it and outside data, the first on a path, when a unit's declaration goes", () => {
+  it("should find a listed presets.gen with no unit beside it and outside any exclude, the first on a path, when a unit's declaration goes", () => {
     // Act
     const former = SyncedFolders.listFormer({
-      checkIsUnderData: (path) => path.startsWith('vendor/'),
+      checkIsExcluded: (path) => path.startsWith('vendor/'),
       files: [
         `${PRESETS}/a.json`,
         `gone/${PRESETS}/a.json`,
         `gone/${PRESETS}/x/${PRESETS}/b.json`,
         `vendor/${PRESETS}/c.json`,
         'src/a.ts',
-      ].map(pathOf),
+      ].map(buildPath),
       units: [
         '',
       ],
@@ -25,8 +25,28 @@ describe('SyncedFolders.listFormer', () => {
 
     // Assert
     expect(former).toStrictEqual([
-      pathOf(`gone/${PRESETS}`),
-      pathOf(`gone/${PRESETS}`),
+      buildPath(`gone/${PRESETS}`),
+      buildPath(`gone/${PRESETS}`),
+    ]);
+  });
+
+  it("should find a root presets.gen with no root unit and skip a unit's own when its declaration stays", () => {
+    // Act
+    const former = SyncedFolders.listFormer({
+      checkIsExcluded: () => false,
+      files: [
+        `${PRESETS}/a.json`,
+        `gone/${PRESETS}/a.json`,
+        'src/a.ts',
+      ].map(buildPath),
+      units: [
+        'gone',
+      ],
+    });
+
+    // Assert
+    expect(former).toStrictEqual([
+      buildPath(PRESETS),
     ]);
   });
 });
@@ -35,7 +55,8 @@ describe('SyncedFolders.listExtras', () => {
   it('should remove every file nothing generates, a link, an ignored temp and an old claims file among them, and keep an ignored stray', () => {
     // Arrange
     const folders = [
-      pathOf(PRESETS),
+      buildPath(PRESETS),
+      buildPath(`b/${PRESETS}`),
     ];
 
     // Act
@@ -48,7 +69,7 @@ describe('SyncedFolders.listExtras', () => {
         `${PRESETS}/j/a.json`,
         `${PRESETS}/j/link`,
         'elsewhere.txt',
-      ].map(pathOf),
+      ].map(buildPath),
       folders,
       generated: new Set([
         `${PRESETS}/j/a.json`,
@@ -61,10 +82,10 @@ describe('SyncedFolders.listExtras', () => {
 
     // Assert
     expect(extras.map(({ path }) => path)).toStrictEqual([
-      pathOf(`${PRESETS}/_root/a.json.claims`),
-      pathOf(`${PRESETS}/_root/notes.txt`),
-      pathOf(`${PRESETS}/.tmp/1`),
-      pathOf(`${PRESETS}/j/link`),
+      buildPath(`${PRESETS}/_root/a.json.claims`),
+      buildPath(`${PRESETS}/_root/notes.txt`),
+      buildPath(`${PRESETS}/.tmp/1`),
+      buildPath(`${PRESETS}/j/link`),
     ]);
   });
 });
@@ -72,9 +93,9 @@ describe('SyncedFolders.listExtras', () => {
 describe('SyncedText.settle', () => {
   it.each<{
     readonly condition: string;
-    readonly next: string | undefined;
+    readonly next: string;
     readonly now: string | undefined;
-    readonly settled: string | undefined;
+    readonly settled: string;
   }>([
     {
       condition: 'when the checkout turned its ends of line into CRLF',
@@ -94,15 +115,12 @@ describe('SyncedText.settle', () => {
       now: undefined,
       settled: 'a\n',
     },
-    {
-      condition: 'when the file goes',
-      next: undefined,
-      now: 'a\n',
-      settled: undefined,
-    },
   ])("should settle a synced file's next text $condition", ({ next, now, settled }) => {
     // Act
-    const text = SyncedText.settle(now, next);
+    const text = SyncedText.settle({
+      next,
+      now,
+    });
 
     // Assert
     expect(text).toBe(settled);

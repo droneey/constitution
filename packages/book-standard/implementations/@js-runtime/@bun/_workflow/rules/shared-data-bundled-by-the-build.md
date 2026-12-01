@@ -1,34 +1,51 @@
 ---
 level: must
 fact-type: artefact-copies-artefact
-about: {role: original, concept: file}
-with: [workspace, typescript]
+about:
+  role: original
+  concept: file
+with: []
 tightens: null
 ---
 
-Every TypeScript **package** of a **language workspace** whose build no other active **chapter** owns ships the data it reads at run time bundled by `bun build`. It ships what `bun build` writes from the data's single **source**, never the **source** that imports the **file**.
+Every **program**'s and TypeScript **package**'s build that no other **chapter** owns is `bun build`. It bundles each data **file** it reads at run time from its single **source**.
 
 ## Why
 
-Bun parses a YAML or JSON file at import and writes its content into the bundle, so the built package runs without the file, while a published source would import a file its consumer never installs.
-
-It states for its own case what file-lives-once-across-units demands in general; that rule lies in `_architecture`, and since the slices of one book are independent, this rule no longer `tightens` it.
+A build that resolves otherwise ships code other than what was tested, and a published import of a data file fails for its consumer — Bun bundler.
 
 ## Examples
 
 ```json title="Avoid"
 {
   "name": "@shop/tax-rates",
-  "exports": { ".": "./src/index.ts" },
-  "files": ["src", "../shared/tax-rates.yaml"]
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "../shared/tax-rates.yaml"
+  ],
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --outdir=dist"
+  }
 }
 ```
 
 ```json title="Prefer"
 {
   "name": "@shop/tax-rates",
-  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
-  "files": ["dist"],
-  "scripts": { "build": "bun build src/index.ts --outdir=dist && tsc --emitDeclarationOnly" }
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "bun build src/index.ts --outdir=dist && tsc --emitDeclarationOnly"
+  }
 }
 ```

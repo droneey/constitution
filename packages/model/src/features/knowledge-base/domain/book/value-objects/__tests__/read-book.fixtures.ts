@@ -1,4 +1,5 @@
 import type { YamlRead, YamlRefusal, YamlValue } from '../../../document/value-objects';
+import { YamlReadStatus } from '../../../document/value-objects';
 import { joinRequiredBooks } from '../../../library/value-objects';
 import { requireDefined } from '../../../shared/utils';
 import { draftBook, readDraftedBook } from '../../services';
@@ -26,10 +27,10 @@ type FileOf =
 
 type BookFilesOf = Readonly<Record<string, FileOf>>;
 
-const mapOf = (entries: Readonly<Record<string, YamlValue>>): ReadonlyMap<string, YamlValue> =>
+const buildMap = (entries: Readonly<Record<string, YamlValue>>): ReadonlyMap<string, YamlValue> =>
   new Map(Object.entries(entries));
 
-const emptyVocabulary: YamlValue = mapOf({
+const emptyVocabulary: YamlValue = buildMap({
   concepts: [],
   'fact-types': [],
   parameters: [],
@@ -43,8 +44,8 @@ interface ConceptOf {
   readonly with?: readonly YamlValue[];
 }
 
-const conceptOf = (concept: ConceptOf): ReadonlyMap<string, YamlValue> =>
-  mapOf({
+const buildConcept = (concept: ConceptOf): ReadonlyMap<string, YamlValue> =>
+  buildMap({
     admitted: [],
     definition: concept.definition ?? `A **${concept.id}** is a thing.`,
     id: concept.id,
@@ -61,10 +62,10 @@ interface RuleFileOf {
   readonly why?: string;
 }
 
-const ruleFileOf = (rule: RuleFileOf): FileOf => ({
+const buildRuleFile = (rule: RuleFileOf): FileOf => ({
   rule: {
     body: `${rule.statement}\n\n## Why\n\n${rule.why ?? 'It is kept.'}\n\n## Examples\n\n\`\`\`text title="Prefer"\n${rule.examples ?? 'kept'}\n\`\`\`\n`,
-    front: mapOf(rule.front),
+    front: buildMap(rule.front),
   },
 });
 
@@ -73,16 +74,16 @@ interface ChapterFileOf {
   readonly sets?: ReadonlyMap<string, YamlValue>;
 }
 
-const chapterRecordOf = (chapter: ChapterFileOf): YamlValue =>
-  mapOf({
+const buildChapterRecord = (chapter: ChapterFileOf): YamlValue =>
+  buildMap({
     requires: [
       ...(chapter.requires ?? []),
     ],
-    sets: chapter.sets ?? mapOf({}),
+    sets: chapter.sets ?? buildMap({}),
   });
 
-const chapterFileOf = (chapter: ChapterFileOf): FileOf => ({
-  yaml: chapterRecordOf(chapter),
+const buildChapterFile = (chapter: ChapterFileOf): FileOf => ({
+  yaml: buildChapterRecord(chapter),
 });
 
 const writeYamlText = (book: string, path: string): string => `yaml:${book}/${path}`;
@@ -110,7 +111,7 @@ const listFileReads = (
       [
         writeFrontMatter(book, path),
         {
-          isRead: true,
+          status: YamlReadStatus.Read,
           value: file.rule.front,
         },
       ],
@@ -122,7 +123,7 @@ const listFileReads = (
       [
         writeYamlText(book, path),
         {
-          isRead: true,
+          status: YamlReadStatus.Read,
           value: file.yaml,
         },
       ],
@@ -135,7 +136,7 @@ const listFileReads = (
           writeYamlText(book, path),
           {
             cause: file.unreadable,
-            isRead: false,
+            status: YamlReadStatus.Refused,
           },
         ],
       ]
@@ -159,7 +160,7 @@ const listBookReads = (
 ])[] => Object.entries(files).flatMap(([path, file]) => listFileReads(name, path, file));
 
 // Why: each file's text names its book and path, so one map of reads decodes every book's files.
-const readBookOf = (name: string, files: BookFilesOf): ReadBook => {
+const buildReadBook = (name: string, files: BookFilesOf): ReadBook => {
   const draft = draftBook(writeBookFiles(name, files));
   const reads = new Map(listBookReads(name, files));
 
@@ -174,23 +175,23 @@ const readBookOf = (name: string, files: BookFilesOf): ReadBook => {
   );
 };
 
-const readJoinedBookOf = (
+const buildJoinedBook = (
   own: ReadBook,
   library: readonly ReadBook[],
 ): ReturnType<typeof joinRequiredBooks> => joinRequiredBooks(own, library);
 
 export type { BookFilesOf, FileOf };
 export {
-  chapterFileOf,
-  chapterRecordOf,
-  conceptOf,
+  buildChapterFile,
+  buildChapterRecord,
+  buildConcept,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
+  buildRuleFile,
   emptyVocabulary,
   listBookReads,
   listFileReads,
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
-  ruleFileOf,
   writeBookFiles,
   writeYamlText,
 };

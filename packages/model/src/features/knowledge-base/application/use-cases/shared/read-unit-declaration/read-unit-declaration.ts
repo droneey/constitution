@@ -1,14 +1,13 @@
 import { readDeclaration } from '../../../../domain/declaration/services';
 import type { DeclarationRecord } from '../../../../domain/declaration/value-objects';
+import { YamlReadStatus } from '../../../../domain/document/value-objects';
 import type { DeclarationAndLibrary } from '../../queries/check-declaration';
 import type { ReadingDependencies } from '../../queries/read-book';
 import type { ParsedInput } from '../parse-chapters';
-import { InputProblemCode } from '../parse-chapters';
+import { InputProblemCode, InputStatus } from '../parse-chapters';
 
-/**
- * Reads a unit's declaration from its text, refusing it at the field's path where the text is no YAML the reader takes,
- * or YAML that is no map, so a query never answers a declaration it could not read as one that declares nothing.
- */
+// Why: a text that is no YAML map is refused at the field's path, so a query never answers a declaration it could not
+// read as one that declares nothing.
 const createReadUnitDeclaration =
   (ports: ReadingDependencies) =>
   (
@@ -21,18 +20,19 @@ const createReadUnitDeclaration =
     if (record !== undefined) {
       return {
         input: record,
-        isParsed: true,
+        status: InputStatus.Parsed,
       };
     }
 
     return {
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path,
-          problem: decoded.isRead
-            ? InputProblemCode.DeclarationNotRecord
-            : InputProblemCode.DeclarationUnreadable,
+          problem:
+            decoded.status === YamlReadStatus.Read
+              ? InputProblemCode.DeclarationNotRecord
+              : InputProblemCode.DeclarationUnreadable,
         },
       ],
     };

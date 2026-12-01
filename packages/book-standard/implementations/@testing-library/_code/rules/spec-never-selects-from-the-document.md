@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: test-code-proves-artefact
-about: {role: test-code, concept: dom-spec}
+about:
+  role: test-code
+  concept: dom-spec
 with: []
-tightens: element-found-by-role-label-or-text
+tightens: null
 ---
 
 No **DOM spec** queries the **document** by a selector. A **spec** calls no `querySelector` or `querySelectorAll` on the container, the **document** or an **element**, and finds an **element** no **person** perceives by its `data-testid`. Exempt: the one **DOM spec** of a selector the **program** configures a **framework** with, which queries through that selector's **constant** under a **suppression** that states why.

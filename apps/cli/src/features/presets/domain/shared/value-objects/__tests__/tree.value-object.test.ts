@@ -6,7 +6,7 @@ import { KEYED_ITEM_TAG } from '@droneey/constitution-model';
 import type { KeyedItem } from '../tree.value-object';
 import { Tree } from '../tree.value-object';
 
-const keyed = (field: string, keyedItem: ReadonlyMap<string, YamlValue>): YamlValue => ({
+const buildKeyed = (field: string, keyedItem: ReadonlyMap<string, YamlValue>): YamlValue => ({
   tag: KEYED_ITEM_TAG,
   value: new Map<string, YamlValue>([
     [
@@ -34,8 +34,8 @@ describe('Tree.readKeyedItem', () => {
     readonly read: KeyedItem | undefined;
   }>([
     {
-      condition: 'when the node is a keyed item',
-      node: keyed('n', named),
+      condition: 'when the node is a buildKeyed item',
+      node: buildKeyed('n', named),
       read: {
         equals: 'a',
         field: 'n',
@@ -72,7 +72,7 @@ describe('Tree.readKeyedItem', () => {
       node: named,
       read: undefined,
     },
-  ])('should read the keyed item $condition', ({ node, read }) => {
+  ])('should read the buildKeyed item $condition', ({ node, read }) => {
     // Act
     const found = Tree.readKeyedItem(node);
 
@@ -82,17 +82,14 @@ describe('Tree.readKeyedItem', () => {
 });
 
 describe('Tree.materialize', () => {
-  it('should write every default as its value and every keyed item as its item when they nest', () => {
+  it('should write every buildKeyed item as its item when it nests', () => {
     // Arrange
     const tree = new Map<string, YamlValue>([
       [
         'l',
         [
-          keyed('n', named),
-          {
-            tag: 'default',
-            value: 1,
-          },
+          buildKeyed('n', named),
+          1,
         ],
       ],
       [
@@ -222,6 +219,132 @@ describe('Tree.checkIsEqual', () => {
       right: 1,
     },
     {
+      condition: 'when two lists hold the same items in order',
+      isEqual: true,
+      left: [
+        1,
+        2,
+      ],
+      right: [
+        1,
+        2,
+      ],
+    },
+    {
+      condition: 'when a list holds an item more than the other',
+      isEqual: false,
+      left: [
+        1,
+      ],
+      right: [
+        1,
+        2,
+      ],
+    },
+    {
+      condition: 'when two lists differ in one item',
+      isEqual: false,
+      left: [
+        1,
+        2,
+      ],
+      right: [
+        1,
+        3,
+      ],
+    },
+    {
+      condition: 'when an empty list meets an empty text',
+      isEqual: false,
+      left: [],
+      right: '',
+    },
+    {
+      condition: 'when a map holds a key more than the other',
+      isEqual: false,
+      left: new Map([
+        [
+          'a',
+          1,
+        ],
+      ]),
+      right: new Map([
+        [
+          'a',
+          1,
+        ],
+        [
+          'b',
+          2,
+        ],
+      ]),
+    },
+    {
+      condition: 'when two maps differ in one value',
+      isEqual: false,
+      left: new Map([
+        [
+          'a',
+          1,
+        ],
+        [
+          'b',
+          2,
+        ],
+      ]),
+      right: new Map([
+        [
+          'a',
+          1,
+        ],
+        [
+          'b',
+          3,
+        ],
+      ]),
+    },
+    {
+      condition: 'when a map meets a text',
+      isEqual: false,
+      left: new Map([
+        [
+          'a',
+          1,
+        ],
+      ]),
+      right: 'a',
+    },
+    {
+      condition: 'when two tagged nodes hold one value under other tags',
+      isEqual: false,
+      left: {
+        tag: 't',
+        value: 1,
+      },
+      right: {
+        tag: 'u',
+        value: 1,
+      },
+    },
+    {
+      condition: 'when two tagged nodes hold one tag and other values',
+      isEqual: false,
+      left: {
+        tag: 't',
+        value: 1,
+      },
+      right: {
+        tag: 't',
+        value: 2,
+      },
+    },
+    {
+      condition: 'when two scalars are equal',
+      isEqual: true,
+      left: 1,
+      right: 1,
+    },
+    {
       condition: 'when two scalars differ in type',
       isEqual: false,
       left: 1,
@@ -236,7 +359,7 @@ describe('Tree.checkIsEqual', () => {
   });
 });
 
-describe('Tree.toPlain and Tree.fromPlain', () => {
+describe('Tree.convertToPlain and Tree.convertFromPlain', () => {
   it('should write a tree as plain data and read it back when it holds every kind of node', () => {
     // Arrange
     const tree = new Map<string, YamlValue>([
@@ -258,12 +381,12 @@ describe('Tree.toPlain and Tree.fromPlain', () => {
     ]);
 
     // Act
-    const plain = Tree.toPlain(tree);
+    const plain = Tree.convertToPlain(tree);
 
     // Assert
     expect([
       JSON.stringify(plain),
-      Tree.fromPlain(plain),
+      Tree.convertFromPlain(plain),
     ]).toStrictEqual([
       '{"__proto__":[1,true,"a"],"t":"v"}',
       new Map<string, YamlValue>([
@@ -299,13 +422,18 @@ describe('Tree.toPlain and Tree.fromPlain', () => {
       tree: '1970-01-01T00:00:00.000Z',
     },
     {
+      condition: 'when it is absent',
+      plain: undefined,
+      tree: undefined,
+    },
+    {
       condition: 'when it is none',
       plain: JSON.parse('null'),
       tree: undefined,
     },
   ])('should read a plain scalar $condition', ({ plain, tree }) => {
     // Act
-    const read = Tree.fromPlain(plain);
+    const read = Tree.convertFromPlain(plain);
 
     // Assert
     expect(read).toStrictEqual(tree);

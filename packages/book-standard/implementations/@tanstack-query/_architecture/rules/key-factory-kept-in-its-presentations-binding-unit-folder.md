@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: code, concept: key-factory}
+about:
+  role: code
+  concept: key-factory
 with: []
 tightens: null
 ---
@@ -12,7 +14,7 @@ Every **feature**'s **key factory**, and each **composition module**'s, lives in
 
 A key factory kept beside one binding unit is copied by the next one that needs its keys, and the two copies drift, so an invalidation misses the read it should refresh.
 
-It builds on `cache-key-built-by-its-owners-factory`.
+It builds on `write-invalidates-what-it-changed`.
 
 ## Examples
 

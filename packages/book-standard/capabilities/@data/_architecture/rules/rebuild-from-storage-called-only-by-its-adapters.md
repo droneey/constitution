@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-calls-code
-about: {role: caller, concept: code}
+about:
+  role: caller
+  concept: code
 with: []
 tightens: null
 ---
 
-No **code** but its **aggregate repository**'s **adapter** and a **queries port**'s **adapter** calls an **aggregate**'s **rebuild from storage**. Exempt: a **spec** and its **fixtures**, which call what they prove or build.
+No **production code** but its **aggregate repository**'s **adapter** and a **queries port**'s **adapter** calls an **aggregate**'s **rebuild from storage**.
 
 ## Why
 

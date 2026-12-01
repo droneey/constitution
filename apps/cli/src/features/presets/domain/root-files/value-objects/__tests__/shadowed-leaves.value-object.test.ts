@@ -1,0 +1,361 @@
+import { describe, expect, it } from 'bun:test';
+
+import type { YamlValue } from '@droneey/constitution-model';
+import { FileFormat } from '@droneey/constitution-model';
+
+import type { GeneratedFile } from '../../../generation/value-objects';
+import type { LeafPath } from '../../../shared/value-objects';
+import { LeafPath as Leaves } from '../../../shared/value-objects';
+import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { ShadowedLeaves } from '../shadowed-leaves.value-object';
+
+const map = (
+  ...entries: readonly (readonly [
+    string,
+    YamlValue,
+  ])[]
+): YamlValue => new Map(entries);
+
+const readAt = (...keys: readonly string[]): LeafPath =>
+  keys.map((k) => ({
+    k,
+  }));
+
+const buildGeneratedFile = (path: string, content: YamlValue, unit = ''): GeneratedFile => ({
+  content,
+  format: FileFormat.Json,
+  path: buildPath(path),
+  unit: buildPath(unit),
+});
+
+const imported = buildGeneratedFile(
+  'presets.gen/a.json',
+  map(
+    [
+      'rules',
+      map(
+        [
+          'x',
+          1,
+        ],
+        [
+          'y',
+          2,
+        ],
+      ),
+    ],
+    [
+      'files',
+      map([
+        'includes',
+        [
+          '*.ts',
+        ],
+      ]),
+    ],
+    [
+      'level',
+      'error',
+    ],
+  ),
+);
+
+const extendsAnswer = map([
+  'extends',
+  [
+    './presets.gen/a.json',
+  ],
+]);
+
+interface ShadowCase {
+  readonly answer: YamlValue;
+  readonly condition: string;
+  readonly generated?: readonly GeneratedFile[];
+  readonly path?: string;
+  readonly shadowed: readonly LeafPath[];
+  readonly tree: YamlValue;
+}
+
+const runShadowed = ({
+  answer,
+  generated = [
+    imported,
+  ],
+  path = 'a.json',
+  tree,
+}: ShadowCase): readonly unknown[] =>
+  ShadowedLeaves.create({
+    answer,
+    generated,
+    path: buildPath(path),
+    tree,
+    unit: buildPath(''),
+  }).map((difference) => [
+    difference.kind,
+    difference.path,
+    'imported' in difference ? difference.imported : undefined,
+    difference.leaves.map(Leaves.writeKey).toSorted(),
+  ]);
+
+const buildExpected = ({ path = 'a.json', shadowed }: ShadowCase): readonly unknown[] =>
+  shadowed.length === 0
+    ? []
+    : [
+        [
+          'shadowed',
+          path,
+          'presets.gen/a.json',
+          shadowed.map(Leaves.writeKey).toSorted(),
+        ],
+      ];
+
+const cases: readonly ShadowCase[] = [
+  {
+    answer: extendsAnswer,
+    condition:
+      'when the project sets a leaf of the imported file, a scalar over its map, a map readAt its leaf, and a key it does not set',
+    shadowed: [
+      readAt('rules', 'x'),
+      readAt('files'),
+      readAt('level'),
+    ],
+    tree: map(
+      [
+        'extends',
+        [
+          './presets.gen/a.json',
+        ],
+      ],
+      [
+        'rules',
+        map(
+          [
+            'x',
+            5,
+          ],
+          [
+            'local',
+            true,
+          ],
+        ),
+      ],
+      [
+        'files',
+        false,
+      ],
+      [
+        'level',
+        map([
+          'a',
+          1,
+        ]),
+      ],
+    ),
+  },
+  {
+    answer: map([
+      'tool',
+      map([
+        'a',
+        map([
+          'extend',
+          'presets.gen/a.json',
+        ]),
+      ]),
+    ]),
+    condition: 'when the import is a key, under the map that holds it, with a list over a list',
+    shadowed: [
+      readAt('tool', 'a', 'level'),
+      readAt('tool', 'a', 'files', 'includes'),
+    ],
+    tree: map(
+      [
+        'level',
+        'off',
+      ],
+      [
+        'tool',
+        map([
+          'a',
+          map(
+            [
+              'extend',
+              'presets.gen/a.json',
+            ],
+            [
+              'level',
+              'off',
+            ],
+            [
+              'files',
+              map([
+                'includes',
+                [
+                  '*.js',
+                ],
+              ]),
+            ],
+          ),
+        ]),
+      ],
+    ),
+  },
+  {
+    answer: map(
+      [
+        'extends',
+        [
+          '../presets.gen/a.json',
+        ],
+      ],
+      [
+        'level',
+        'warn',
+      ],
+      [
+        'rules',
+        map([
+          'y',
+          3,
+        ]),
+      ],
+    ),
+    condition:
+      'when the root file lies in a folder and the books own the leaves it shares with the import',
+    path: 'sub/a.json',
+    shadowed: [],
+    tree: map(
+      [
+        'extends',
+        [
+          '../presets.gen/a.json',
+        ],
+      ],
+      [
+        'level',
+        'warn',
+      ],
+      [
+        'rules',
+        map([
+          'y',
+          3,
+        ]),
+      ],
+    ),
+  },
+  {
+    answer: extendsAnswer,
+    condition: 'when the file the import names is generated by another unit',
+    generated: [
+      buildGeneratedFile(
+        'presets.gen/a.json',
+        map([
+          'level',
+          'error',
+        ]),
+        'b',
+      ),
+    ],
+    shadowed: [],
+    tree: map(
+      [
+        'extends',
+        [
+          './presets.gen/a.json',
+        ],
+      ],
+      [
+        'level',
+        'off',
+      ],
+    ),
+  },
+  {
+    answer: [
+      './presets.gen/a.json',
+    ],
+    condition: 'when the leaf naming the file is an item of a list readAt the top',
+    shadowed: [],
+    tree: [
+      './presets.gen/a.json',
+      'level',
+    ],
+  },
+  {
+    answer: map([
+      'extends',
+      [
+        '../../presets.gen/a.json',
+      ],
+    ]),
+    condition: 'when the root file lies two folders deep',
+    path: 'x/y/a.json',
+    shadowed: [
+      readAt('level'),
+    ],
+    tree: map(
+      [
+        'extends',
+        [
+          '../../presets.gen/a.json',
+        ],
+      ],
+      [
+        'level',
+        'off',
+      ],
+    ),
+  },
+  {
+    answer: map([
+      'level',
+      'warn',
+    ]),
+    condition: 'when no leaf of the books names a generated file',
+    shadowed: [],
+    tree: map(
+      [
+        'level',
+        'warn',
+      ],
+      [
+        'rules',
+        map([
+          'x',
+          5,
+        ]),
+      ],
+    ),
+  },
+  {
+    answer: map([
+      'tool',
+      map([
+        'a',
+        map([
+          'extend',
+          'presets.gen/a.json',
+        ]),
+      ]),
+    ]),
+    condition: 'when the map that holds the import is absent from the tree',
+    shadowed: [],
+    tree: map(),
+  },
+];
+
+describe('ShadowedLeaves.create', () => {
+  it.each(
+    cases.map((each) => [
+      each.condition,
+      each,
+    ]),
+  )('should list the project leaves that shadow an imported file %s', (_condition, each) => {
+    // Act
+    const shadowed = runShadowed(each);
+
+    // Assert
+    expect(shadowed).toStrictEqual(buildExpected(each));
+  });
+});

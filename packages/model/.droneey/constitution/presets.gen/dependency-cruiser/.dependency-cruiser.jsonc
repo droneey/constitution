@@ -1,0 +1,522 @@
+{
+  "options": {
+    "parser": "swc",
+    "skipAnalysisNotInRules": true,
+    "enhancedResolveOptions": {
+      "exportsFields": [
+        "exports"
+      ],
+      "conditionNames": [
+        "import",
+        "require",
+        "node",
+        "default"
+      ]
+    },
+    "doNotFollow": {
+      "path": [
+        "node_modules",
+        "^(?!(?:\\.\\./)*node_modules/)(?:\\.[^./]|.*/\\.[^./]|dist/|.*/dist/)"
+      ]
+    },
+    "exclude": {
+      "path": [
+        "^(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$))",
+        "^tests/acceptance/fixtures/.*?(?:/|$)"
+      ]
+    },
+    "builtInModules": {
+      "add": [
+        "bun",
+        "bun:test"
+      ]
+    }
+  },
+  "forbidden": [
+    {
+      "name": "adapters-blind-to-each-other",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?:|.*?/)[^/]*\\.adapter\\.[^/]*(?:/|$)))(?=(?:(?=((?:|.*?/)infrastructure/[^/]*/)(?=.))|(?:(?:|.*?/)infrastructure/[^/]*/.)))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)infrastructure/[^/]*/)(?=.))|(?:(?:|.*?/)infrastructure/[^/]*/.))",
+        "pathNot": "^$1"
+      }
+    },
+    {
+      "name": "adapters-know-no-caller",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?:|.*?/)[^/]*\\.adapter\\.[^/]*(?:/|$))"
+      },
+      "to": {
+        "path": [
+          "^(?:(?:|.*?/)use-cases/.*?(?:/|$)|(?:|.*?/)[^/]*\\.use-case\\.[^/]*(?:/|$))",
+          "^(?:(?:|.*?/)presentation/.*?(?:/|$)|(?:|.*?/)src/presentation/.*?(?:/|$))",
+          "^(?:(?:|.*?/)root/.*?(?:/|$))"
+        ]
+      }
+    },
+    {
+      "name": "binding-units-reach-no-port-of-their-feature",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?:|.*?/)bindings/.*?(?:/|$)))(?=(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.)))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)contracts/.*?(?:/|$)|(?:|.*?/)[^/]*\\.port\\.[^/]*(?:/|$))",
+        "pathNot": "^(?!$1)"
+      }
+    },
+    {
+      "name": "effects-reached-only-from-the-edge",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?:(?:|.*?/)infrastructure/.*?(?:/|$))|(?:(?:|.*?/)libs/.*?(?:/|$))|(?:(?:|.*?/)root/.*?(?:/|$))|(?:(?:|.*?/)main\\.ts(?:/|$)|(?:|.*?/)entrypoints/.*?(?:/|$)|(?:|.*?/)integrations/.*?(?:/|$)))"
+      },
+      "to": {
+        "path": "^(?:node:)?(?:child_process|cluster|dgram|dns|fs|http|http2|https|inspector|module|net|os|perf_hooks|process|quic|readline|repl|sqlite|tls|trace_events|tty|v8|vm|wasi|worker_threads)(?:/|$)",
+        "reachable": true
+      }
+    },
+    {
+      "name": "bun-effects-reached-only-from-the-edge",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?:(?:|.*?/)infrastructure/.*?(?:/|$))|(?:(?:|.*?/)libs/.*?(?:/|$))|(?:(?:|.*?/)root/.*?(?:/|$))|(?:(?:|.*?/)main\\.ts(?:/|$)|(?:|.*?/)entrypoints/.*?(?:/|$)|(?:|.*?/)integrations/.*?(?:/|$)))"
+      },
+      "to": {
+        "path": "^bun(?:$|:(?!test$))",
+        "reachable": true
+      }
+    },
+    {
+      "name": "entrypoint-reached-only-from-itself",
+      "severity": "error",
+      "from": {
+        "pathNot": "^(?:(?:|.*?/)entrypoints/.*?(?:/|$))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)entrypoints/.*?(?:/|$))"
+      }
+    },
+    {
+      "name": "feature-never-imports-a-feature",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.))",
+        "pathNot": "^(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.))",
+        "pathNot": "^$1"
+      }
+    },
+    {
+      "name": "composition-module-imports-no-other",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.))",
+        "pathNot": "^$1"
+      }
+    },
+    {
+      "name": "integration-reached-by-nothing",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?:|.*?/)integrations/.*?(?:/|$))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)integrations/.*?(?:/|$))",
+        "pathNot": "^\\.\\./"
+      }
+    },
+    {
+      "name": "domain-reaches-only-itself-and-the-kernel",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)domain/)(?=.))|(?:(?:|.*?/)domain/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-peer",
+          "npm-optional",
+          "npm-bundled",
+          "npm-no-pkg",
+          "npm-unknown",
+          "unknown",
+          "undetermined"
+        ],
+        "pathNot": [
+          "^$1",
+          "^(?:(?:|.*?/)kernel/.*?(?:/|$))"
+        ]
+      }
+    },
+    {
+      "name": "domain-reaches-no-port",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)domain/)(?=.))|(?:(?:|.*?/)domain/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)contracts/.*?(?:/|$)|(?:|.*?/)[^/]*\\.port\\.[^/]*(?:/|$))"
+      }
+    },
+    {
+      "name": "application-outside-a-feature-reaches-only-an-application-a-domain-and-the-kernel",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)application/)(?=.))|(?:(?:|.*?/)application/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))",
+        "pathNot": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.))"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-peer",
+          "npm-optional",
+          "npm-bundled",
+          "npm-no-pkg",
+          "npm-unknown",
+          "unknown",
+          "undetermined"
+        ],
+        "pathNot": [
+          "^(?:(?=((?:|.*?/)application/)(?=.))|(?:(?:|.*?/)application/.))",
+          "^(?:(?=((?:|.*?/)domain/)(?=.))|(?:(?:|.*?/)domain/.))",
+          "^(?:(?:|.*?/)kernel/.*?(?:/|$))"
+        ]
+      }
+    },
+    {
+      "name": "application-reaches-only-its-feature-and-the-kernel",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.)))(?=(?:(?:|.*?/)application/.))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))",
+        "pathNot": "^(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.))"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-peer",
+          "npm-optional",
+          "npm-bundled",
+          "npm-no-pkg",
+          "npm-unknown",
+          "unknown",
+          "undetermined"
+        ],
+        "pathNot": [
+          "^$1",
+          "^(?:(?:|.*?/)kernel/.*?(?:/|$))"
+        ]
+      }
+    },
+    {
+      "name": "composition-application-reaches-only-itself-the-kernel-and-feature-surfaces",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.)))(?=(?:(?:|.*?/)application/.))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-peer",
+          "npm-optional",
+          "npm-bundled",
+          "npm-no-pkg",
+          "npm-unknown",
+          "unknown",
+          "undetermined"
+        ],
+        "pathNot": [
+          "^$1",
+          "^(?:(?:|.*?/)kernel/.*?(?:/|$))",
+          "^(?=(?:(?!(?!))(?:|.*?/)index\\.ts(?:/|$)))((?:(?:|.*?/)composition/[^/]*|(?:|.*?/)features/[^/]*)/)[^/]+$"
+        ]
+      }
+    },
+    {
+      "name": "composition-application-composes-no-composition-module",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.)))(?=(?:(?:|.*?/)application/.))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)composition/[^/]*/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.))",
+        "pathNot": "^$1"
+      }
+    },
+    {
+      "name": "application-reaches-no-adapter-presentation-or-root",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)application/)(?=.))|(?:(?:|.*?/)application/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "path": [
+          "^(?:(?:|.*?/)[^/]*\\.adapter\\.[^/]*(?:/|$))",
+          "^(?:(?:|.*?/)presentation/.*?(?:/|$)|(?:|.*?/)src/presentation/.*?(?:/|$))",
+          "^(?:(?:|.*?/)root/.*?(?:/|$))"
+        ]
+      }
+    },
+    {
+      "name": "kernel-reaches-only-itself",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?:|.*?/)kernel/.*?(?:/|$)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-peer",
+          "npm-optional",
+          "npm-bundled",
+          "npm-no-pkg",
+          "npm-unknown",
+          "unknown",
+          "undetermined"
+        ],
+        "pathNot": [
+          "^(?:(?:|.*?/)kernel/.*?(?:/|$))",
+          "\\.(?:json|ya?ml)$"
+        ]
+      }
+    },
+    {
+      "name": "root-reached-only-from-entries",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": [
+          "^(?:(?:|.*?/)main\\.ts(?:/|$)|(?:|.*?/)entrypoints/.*?(?:/|$)|(?:|.*?/)integrations/.*?(?:/|$))",
+          "^(?:(?:|.*?/)root/.*?(?:/|$))"
+        ]
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)root/.*?(?:/|$))"
+      }
+    },
+    {
+      "name": "domain-and-kernel-import-no-format-library-yaml-js",
+      "severity": "error",
+      "from": {
+        "path": [
+          "^(?=(?:(?=((?:|.*?/)domain/)(?=.))|(?:(?:|.*?/)domain/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))",
+          "^(?=(?:(?:|.*?/)kernel/.*?(?:/|$)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+        ]
+      },
+      "to": {
+        "path": "node_modules/yaml/"
+      }
+    },
+    {
+      "name": "libs-know-no-application",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)libs/[^/]*/)(?=.))|(?:(?:|.*?/)libs/[^/]*/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "dependencyTypesNot": [
+          "core",
+          "npm",
+          "npm-dev",
+          "npm-peer",
+          "npm-optional",
+          "npm-bundled",
+          "npm-no-pkg",
+          "npm-unknown",
+          "unknown",
+          "undetermined"
+        ],
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?=((?:|.*?/)libs/[^/]*/)(?=.))|(?:(?:|.*?/)libs/[^/]*/.))"
+      }
+    },
+    {
+      "name": "other-unit-reached-by-its-name",
+      "severity": "error",
+      "from": {
+        "pathNot": "^\\.\\./"
+      },
+      "to": {
+        "path": "^\\.\\./",
+        "dependencyTypes": [
+          "local"
+        ]
+      }
+    },
+    {
+      "name": "module-reached-through-its-surface",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*|libs/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.|(?:|.*?/)libs/[^/]*/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*|libs/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.|(?:|.*?/)libs/[^/]*/.))",
+        "pathNot": [
+          "^$1",
+          "^(?=(?:(?!(?!))(?:|.*?/)index\\.ts(?:/|$)))((?:(?:|.*?/)composition/[^/]*|(?:|.*?/)features/[^/]*|(?:|.*?/)libs/[^/]*)/)[^/]+$"
+        ]
+      }
+    },
+    {
+      "name": "module-reached-through-its-surface-from-outside-modules",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*|libs/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.|(?:|.*?/)libs/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*|libs/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.|(?:|.*?/)libs/[^/]*/.))",
+        "pathNot": "^(?:(?!(?!))(?:|.*?/)index\\.ts(?:/|$))"
+      }
+    },
+    {
+      "name": "adapter-module-reached-through-its-surface",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)infrastructure/[^/]*/)(?=.))|(?:(?:|.*?/)infrastructure/[^/]*/.)))(?=(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$))))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)infrastructure/[^/]*/)(?=.))|(?:(?:|.*?/)infrastructure/[^/]*/.))",
+        "pathNot": [
+          "^$1",
+          "^(?=(?:(?!(?!))(?:|.*?/)index\\.ts(?:/|$)))((?:(?:|.*?/)infrastructure/[^/]*)/)[^/]+$"
+        ]
+      }
+    },
+    {
+      "name": "adapter-module-reached-through-its-surface-from-outside",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?=((?:|.*?/)infrastructure/[^/]*/)(?=.))|(?:(?:|.*?/)infrastructure/[^/]*/.))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)infrastructure/[^/]*/)(?=.))|(?:(?:|.*?/)infrastructure/[^/]*/.))",
+        "pathNot": "^(?=(?:(?!(?!))(?:|.*?/)index\\.ts(?:/|$)))((?:(?:|.*?/)infrastructure/[^/]*)/)[^/]+$"
+      }
+    },
+    {
+      "name": "kernel-reached-through-a-surface",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))",
+        "pathNot": "^(?:(?:|.*?/)kernel/.*?(?:/|$))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)kernel/.*?(?:/|$))",
+        "pathNot": "^(?:(?!(?!))(?:|.*?/)index\\.ts(?:/|$))"
+      }
+    },
+    {
+      "name": "port-imports-no-other-feature",
+      "severity": "error",
+      "from": {
+        "path": "^(?=(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.)))(?=(?:(?:|.*?/)contracts/.*?(?:/|$)|(?:|.*?/)[^/]*\\.port\\.[^/]*(?:/|$)))"
+      },
+      "to": {
+        "path": "^(?:(?=((?:|.*?/)(?:composition/[^/]*|features/[^/]*)/)(?=.))|(?:(?:|.*?/)composition/[^/]*/.|(?:|.*?/)features/[^/]*/.))",
+        "pathNot": "^$1"
+      }
+    },
+    {
+      "name": "reads-never-reach-writes",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?:|.*?/)queries/.*?(?:/|$))"
+      },
+      "to": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$)))(?:|.*?/)commands/.*?(?:/|$))"
+      }
+    },
+    {
+      "name": "writes-never-reach-reads",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$)))(?:|.*?/)commands/.*?(?:/|$))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)queries/.*?(?:/|$))"
+      }
+    },
+    {
+      "name": "no-deprecated-core",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "dependencyTypes": [
+          "core"
+        ],
+        "path": "^(?:punycode|domain|constants|sys|_linklist|_stream_wrap)$"
+      }
+    },
+    {
+      "name": "no-circular",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "circular": true
+      }
+    },
+    {
+      "name": "no-undeclared-dependency",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "dependencyTypes": [
+          "npm-no-pkg",
+          "npm-unknown"
+        ]
+      }
+    },
+    {
+      "name": "no-unresolvable",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "couldNotResolve": true
+      }
+    },
+    {
+      "name": "no-test-code-in-production",
+      "severity": "error",
+      "from": {
+        "path": "^(?:(?!(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))|(?:(?:|.*?/)[^/]*\\.gen/.*?(?:/|$)|(?:|.*?/)[^/]*\\.gen\\.[^/]*(?:/|$)|\\.droneey/constitution/presets\\.gen/.*?(?:/|$)))(?:src/.*?(?:/|$)))"
+      },
+      "to": {
+        "path": "^(?:(?:|.*?/)[^/]*\\.suite\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.e2e\\.test\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fake\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.fixtures\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.golden\\.[^/]*(?:/|$)|(?:|.*?/)[^/]*\\.integration\\.test\\.[^/]*(?:/|$)|(?:|.*?/)__snapshots__/[^/]*\\.snap(?:/|$)|(?:|.*?/)[^/]*\\.test\\.[^/]*(?:/|$))"
+      }
+    },
+    {
+      "name": "no-deprecated-dependency",
+      "severity": "error",
+      "from": {},
+      "to": {
+        "dependencyTypes": [
+          "deprecated"
+        ]
+      }
+    }
+  ]
+}

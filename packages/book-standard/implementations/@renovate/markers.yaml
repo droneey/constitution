@@ -1,5 +1,9 @@
 - id: config-file.renovate.renovate-json
   concept: config-file
-  glob: ['**/renovate.json']
-  pos: [a/renovate.json]
-  neg: [a/renovate.json.bak, a/old-renovate.json]
+  glob:
+  - '**/renovate.json'
+  pos:
+  - a/renovate.json
+  neg:
+  - a/renovate.json.bak
+  - a/old-renovate.json

@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
-tightens: check-failure-reported-as-a-parse-problem
+tightens: null
 ---
 
 Every **failure** of a **value**'s constructor inside a zod **schema** becomes an issue of the **parse**, never a throw. The transform that calls the constructor adds the **failure** to its context's issues.

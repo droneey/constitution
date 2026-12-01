@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: holder, concept: agents-context}
+about:
+  role: holder
+  concept: agents-context
 with: []
 tightens: null
 ---

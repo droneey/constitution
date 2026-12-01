@@ -1,40 +1,40 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { writeVariable } from '../../../document/value-objects';
 import {
   baseFiles,
-  baseOf,
-  chapterOf,
+  buildBase,
+  buildChapter,
+  buildEntry,
+  buildGlobMarker,
+  buildRule,
   emptyVocabularyFile,
-  entryOf,
-  globMarkerOf,
   noMarkers,
-  ruleOf,
 } from '../../../preset/services/__tests__/preset-laws.fixtures';
 import type { PresetEntry } from '../../../preset/value-objects';
 import type { Placed } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookValues } from '../book-values.value-object';
 import { listEntryReads, PresetBook } from '../preset-book.value-object';
 
-const own = readBookOf('std', {
+const own = buildReadBook('std', {
   ...baseFiles,
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [
-        'lib/_code',
+        'lib:code',
       ],
     }),
   },
   'languages/@python/_code/markers.yaml': noMarkers,
-  'languages/@python/_code/rules/r-py.md': ruleOf({
+  'languages/@python/_code/rules/r-py.md': buildRule({
     about: 'code',
     statement: 'Keep it short.',
     with: [
@@ -44,7 +44,7 @@ const own = readBookOf('std', {
   'languages/@python/_code/vocabulary.yaml': emptyVocabularyFile,
   'languages/@toml/markers.yaml': {
     yaml: [
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'src-file',
         globs: [
           '**/*.toml',
@@ -57,26 +57,26 @@ const own = readBookOf('std', {
   },
 });
 
-const lib = readBookOf('lib', {
+const lib = buildReadBook('lib', {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'lib',
       requires: [],
     }),
   },
   'core/_code/markers.yaml': noMarkers,
-  'core/_code/rules/r-in.md': ruleOf({
+  'core/_code/rules/r-in.md': buildRule({
     about: 'code',
     statement: 'Keep it in.',
     with: [],
   }),
   'core/_code/vocabulary.yaml': emptyVocabularyFile,
-  'core/chapter.yaml': chapterOf([]),
+  'core/chapter.yaml': buildChapter([]),
   'core/markers.yaml': noMarkers,
   'core/vocabulary.yaml': emptyVocabularyFile,
 });
 
-const { read } = readJoinedBookOf(own, [
+const { read } = buildJoinedBook(own, [
   lib,
 ]);
 
@@ -92,9 +92,9 @@ const looseBook = PresetBook.create(
   values,
 );
 
-const pythonEntry = entryOf({
+const pythonEntry = buildEntry({
   chapter: 'ruff',
-  files: mapOf({}),
+  files: buildMap({}),
   rule: 'r-py',
   slice: '_code',
   with: [
@@ -103,17 +103,17 @@ const pythonEntry = entryOf({
   ],
 });
 
-const strayEntry = entryOf({
+const strayEntry = buildEntry({
   chapter: 'ruff',
-  files: mapOf({}),
+  files: buildMap({}),
   rule: 'r-nope',
   slice: undefined,
   with: [],
 });
 
-const coreEntry = entryOf({
+const coreEntry = buildEntry({
   chapter: 'core',
-  files: mapOf({}),
+  files: buildMap({}),
   rule: 'r-a',
   slice: '_code',
   with: [],
@@ -145,16 +145,16 @@ describe('PresetBook.listEntryHeads', () => {
       condition: 'its rule lies in another chapter, read with a known one',
       entry: pythonEntry,
       heads: [
-        ChapterId.of('ruff'),
-        ChapterId.of('python'),
-        ChapterId.of('toml'),
+        ChapterId.create('ruff'),
+        ChapterId.create('python'),
+        ChapterId.create('toml'),
       ],
     },
     {
       condition: 'its rule is unknown',
       entry: strayEntry,
       heads: [
-        ChapterId.of('ruff'),
+        ChapterId.create('ruff'),
       ],
     },
     {
@@ -181,15 +181,15 @@ describe('PresetBook.placeEntry', () => {
       condition: 'its rule lies in another chapter, read with a known one and an unknown one',
       entry: pythonEntry,
       placed: {
-        book: bookIdOf('std'),
-        home: ChapterId.of('ruff'),
+        book: buildBookId('std'),
+        home: ChapterId.create('ruff'),
         ruleConditions: new Set([
-          ChapterId.of('python'),
-          ChapterId.of('toml'),
+          ChapterId.create('python'),
+          ChapterId.create('toml'),
         ]),
         slice: '_code',
         with: new Set([
-          ChapterId.of('toml'),
+          ChapterId.create('toml'),
         ]),
       },
     },
@@ -197,8 +197,8 @@ describe('PresetBook.placeEntry', () => {
       condition: 'its rule is unknown',
       entry: strayEntry,
       placed: {
-        book: bookIdOf('std'),
-        home: ChapterId.of('ruff'),
+        book: buildBookId('std'),
+        home: ChapterId.create('ruff'),
         ruleConditions: new Set(),
         slice: undefined,
         with: new Set(),
@@ -224,7 +224,7 @@ describe('PresetBook.placeEntry of a book read without its record', () => {
     // Assert
     expect(place).toStrictEqual({
       book: undefined,
-      home: ChapterId.of('ruff'),
+      home: ChapterId.create('ruff'),
       ruleConditions: new Set(),
       slice: undefined,
       with: new Set(),
@@ -265,9 +265,9 @@ describe('PresetBook.getConditionChapters', () => {
         'toml',
       ]),
       condition: 'it lies at core, its rule in another chapter read with a known one',
-      entry: entryOf({
+      entry: buildEntry({
         chapter: 'core',
-        files: mapOf({}),
+        files: buildMap({}),
         rule: 'r-py',
         slice: undefined,
         with: [],
@@ -290,9 +290,9 @@ describe('PresetBook.getBaseConditionChapters', () => {
     // Act
     const conditions = PresetBook.getBaseConditionChapters(
       book,
-      baseOf({
+      buildBase({
         chapter: 'ruff',
-        files: mapOf({}),
+        files: buildMap({}),
         hasWhole: false,
         slice: undefined,
         with: [
@@ -310,7 +310,7 @@ describe('PresetBook.getBaseConditionChapters', () => {
           'ruff',
           'toml',
           'python',
-        ].map(ChapterId.of),
+        ].map(ChapterId.create),
       ),
     );
   });
@@ -345,9 +345,9 @@ describe('PresetBook.createReaderJoin', () => {
       // Arrange
       const placed = PresetBook.placeEntry(
         book,
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: '_code',
           with: chapters,
@@ -379,13 +379,15 @@ describe('PresetBook.createReaderJoin of a book read without its record', () => 
 });
 
 describe('listEntryReads', () => {
-  it('should list each concept and parameter a setting reads, in its keys, values and regexes', () => {
+  it('should list each concept and parameter a setting reads, in its keys, values, parts of places and regexes', () => {
     // Arrange
-    const files = mapOf({
-      [`${writeVariable('marker.a')}.json`]: mapOf({
+    const files = buildMap({
+      [`${writeVariable('marker.a')}.json`]: buildMap({
         k: [
           writeVariable('parameter.p'),
           3,
+          writeVariable('marker.c.include'),
+          writeVariable('marker.book/d.exclude'),
         ],
         r: {
           tag: 'regex',
@@ -401,6 +403,8 @@ describe('listEntryReads', () => {
     expect(reads).toStrictEqual({
       concepts: new Set([
         'a',
+        'c',
+        'book/d',
         'b',
       ]),
       parameters: new Set([

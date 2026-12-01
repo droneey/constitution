@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: rule-lies-in-artefact
-about: {role: rule, concept: rule}
+about:
+  role: rule
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,10 +17,12 @@ A rule one chapter alone gives meaning to is missed by every project that holds 
 ## Examples
 
 ```text title="Avoid"
-implementations/@tailwind/_code/rules/transition-all-never-used.md           with: [design-system]
+implementations/@tailwind/_code/rules/utilities-only-from-tokens.md
+  with:
+  - design-system
 ```
 
 ```text title="Prefer"
-implementations/@tailwind/_code/rules/transition-all-never-used.md           with: []
-implementations/@tailwind/_code/rules/class-names-only-semantic-colors.md    with: [design-system]
+implementations/@tailwind/_code/rules/utilities-only-from-tokens.md
+  with: []
 ```

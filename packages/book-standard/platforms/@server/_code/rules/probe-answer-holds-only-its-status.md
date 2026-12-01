@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-conveys-meaning
-about: {role: artefact, concept: probe}
-with: [http]
+about:
+  role: artefact
+  concept: probe
+with:
+- http
 tightens: null
 ---
 

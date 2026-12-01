@@ -17,6 +17,6 @@ describe('createGetFullText', () => {
     const text = await getFullText();
 
     // Assert
-    expect(text).toBe('guide:guides/write-a-pack.md\n\noverview:README.md');
+    expect(text).toBe('guide:guides/write-a-book.md\n\noverview:README.md');
   });
 });

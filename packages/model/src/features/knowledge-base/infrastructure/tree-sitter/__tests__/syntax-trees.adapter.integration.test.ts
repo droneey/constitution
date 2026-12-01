@@ -25,7 +25,7 @@ afterAll(() => {
 
 runSyntaxTreesSuite({
   name: 'the web-tree-sitter adapter',
-  treesOf: () => trees,
+  buildTrees: () => trees,
 });
 
 describe('createSyntaxTrees', () => {

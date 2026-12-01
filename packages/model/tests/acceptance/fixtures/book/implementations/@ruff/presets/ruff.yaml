@@ -1,18 +1,26 @@
 # ruff's base, `'*'` at the chapter level
 '*':
-  - with: [python]
+  - with:
+      - python
     whole: true                                  # T4 base-holds-whole: a base holds no rule
     ruff.toml:
       line-length: 120                           # T4 base-literal-is-parameter: max-lines, as ruff sets it
       g2: 7                                      # T4 base-leaf-held-by-rule: r-l3's entry writes ruff.toml g2
       a3: '${parameter.max-lines}'               # T4 base-reads-record: a measure is a rule's
       inside: !regex '${marker.shed}'            # T4 base-reads-record: a place is a rule's, translated
-      exclude: ['!${marker.shed}']               # T4 base-reads-record: or spliced
-      lint: {per-file: {E501: error}}            # passes T4: a check turned on by name is no finding
-      inc: ['**/vendored']                       # passes: r-house writes another item of inc, a list's items a union
-      lit: ['!**/*.gen']                         # T4 base-leaf-held-by-rule: a `!` item takes paths out of r-yard's lit
-      g5: [3]                                    # T4 base-leaf-held-by-rule: r-l3 writes g5 as no list
+      exclude: # T4 base-reads-record: or spliced
+        - '!${marker.shed}'
+      lint: # passes T4: a check turned on by name is no finding
+        per-file:
+          E501: error
+      inc: # passes: r-house writes another item of inc, a list's items a union
+        - '**/vendored'
+      lit: # T4 base-leaf-held-by-rule: a `!` item takes paths out of r-yard's lit
+        - '!**/*.gen'
+      g5: # T4 base-leaf-held-by-rule: r-l3 writes g5 as no list
+        - 3
       folder: shared                             # note T4 base-literal-is-name: shared-folder-name, a glob marker's
 r-l3:                                            # B record-misplaced: a rule's entry lies in its rule's slice
   - with: []
-    ruff.toml: {g3: 1}
+    ruff.toml:
+      g3: 1

@@ -2,7 +2,6 @@ import type { YamlValue } from '@droneey/constitution-model';
 
 import { Tree } from './tree.value-object';
 
-/** A map's key, `{k}`; a keyed item by its key, `{f, v}`; or a plain list item by its value, `{i}`. */
 type Segment =
   | {
       readonly k: string;
@@ -15,7 +14,6 @@ type Segment =
       readonly i: YamlValue;
     };
 
-/** A keyed item's segment: the field of its key and the value it equals. */
 type KeyedSegment = Extract<
   Segment,
   {
@@ -23,22 +21,25 @@ type KeyedSegment = Extract<
   }
 >;
 
-/** Where a leaf lies in a file's tree, from its top; the empty path is a whole text. */
 type LeafPath = readonly Segment[];
 
-/** A node found at a path: present, with its value, or absent. */
+enum FindStatus {
+  Found = 'found',
+  Missing = 'missing',
+}
+
 type Found =
   | {
-      readonly isFound: false;
+      readonly status: FindStatus.Missing;
     }
   | {
-      readonly isFound: true;
+      readonly status: FindStatus.Found;
       readonly value: YamlValue;
     };
 
-const notFound: Found = {
-  isFound: false,
-};
+const notFound = {
+  status: FindStatus.Missing,
+} satisfies Found;
 
 // Why: a segment is written with its fields in one order, `k`, then `f` and `v`, then `i`, so equal paths give one text.
 const writeSegment = (segment: Segment): unknown => {
@@ -56,7 +57,7 @@ const writeSegment = (segment: Segment): unknown => {
   }
 
   return {
-    i: Tree.toPlain(segment.i),
+    i: Tree.convertToPlain(segment.i),
   };
 };
 
@@ -84,7 +85,7 @@ const readSegment = (plain: unknown): Segment | undefined => {
 
   return 'i' in plain
     ? {
-        i: Tree.fromPlain(Reflect.get(plain, 'i')),
+        i: Tree.convertFromPlain(Reflect.get(plain, 'i')),
       }
     : undefined;
 };
@@ -111,7 +112,7 @@ const step = (node: YamlValue, segment: Segment): Found => {
   if ('k' in segment) {
     return node instanceof Map && node.has(segment.k)
       ? {
-          isFound: true,
+          status: FindStatus.Found,
           value: node.get(segment.k),
         }
       : notFound;
@@ -129,18 +130,27 @@ const step = (node: YamlValue, segment: Segment): Found => {
   return listed === undefined
     ? notFound
     : {
-        isFound: true,
+        status: FindStatus.Found,
         value: listed,
       };
 };
 
 const find = (tree: YamlValue, path: LeafPath): Found =>
-  path.reduce<Found>((found, segment) => (found.isFound ? step(found.value, segment) : found), {
-    isFound: true,
-    value: tree,
-  });
+  path.reduce<Found>(
+    // Stryker disable next-line ConditionalExpression: a step from a missing node finds nothing too, so stopping early only saves steps
+    (found, segment) => (found.status === FindStatus.Found ? step(found.value, segment) : found),
+    {
+      status: FindStatus.Found,
+      value: tree,
+    },
+  );
 
-const checkStartsWith = (path: LeafPath, start: LeafPath): boolean =>
+interface PathStart {
+  readonly path: LeafPath;
+  readonly start: LeafPath;
+}
+
+const checkStartsWith = ({ path, start }: PathStart): boolean =>
   start.length <= path.length &&
   start.every(
     (segment, index) =>
@@ -163,4 +173,4 @@ const LeafPath = {
 };
 
 export type { KeyedSegment, Segment };
-export { LeafPath };
+export { FindStatus, LeafPath };

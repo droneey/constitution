@@ -73,7 +73,10 @@ describe('ConceptGraph.checkIsKindOf', () => {
     'should hold $concept a kind of $genus: $isKind when $condition',
     ({ concept, genus, isKind }) => {
       // Act
-      const answer = ConceptGraph.checkIsKindOf(graph, concept, genus);
+      const answer = ConceptGraph.checkIsKindOf(graph, {
+        concept,
+        genus,
+      });
 
       // Assert
       expect(answer).toBe(isKind);

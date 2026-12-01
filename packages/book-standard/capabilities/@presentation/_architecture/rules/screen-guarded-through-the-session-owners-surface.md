@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: artefact-reached-through-artefact
-about: {role: reacher, concept: screen}
-with: [accounts]
+about:
+  role: reacher
+  concept: screen
+with:
+- accounts
 tightens: null
 ---
 

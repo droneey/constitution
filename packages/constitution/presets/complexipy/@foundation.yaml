@@ -1,7 +1,0 @@
-core:
-  function-complexity-within-15:
-    python:
-      pyproject.toml:
-        tool:
-          complexipy:
-            max-complexity-allowed: 15

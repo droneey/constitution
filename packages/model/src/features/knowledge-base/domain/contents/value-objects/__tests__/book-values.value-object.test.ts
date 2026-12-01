@@ -7,14 +7,14 @@ import type { MarkerRecord } from '../../../marker/value-objects';
 import type { Value } from '../../../parameter/value-objects';
 import { Tighten, ValueKind } from '../../../parameter/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookValues } from '../book-values.value-object';
-import { contentsBook, markerOf } from './book-contents.fixtures';
+import { buildMarker, contentsBook } from './book-contents.fixtures';
 
 const values = BookValues.create(contentsBook);
 
-const chapterOf = (id: string, sets: ReadonlyMap<string, SetItem>): ChapterRecord => ({
-  id: ChapterId.of(id),
+const buildChapter = (id: string, sets: ReadonlyMap<string, SetItem>): ChapterRecord => ({
+  id: ChapterId.create(id),
   layer: Layer.Platforms,
   parent: undefined,
   requires: [],
@@ -30,7 +30,7 @@ describe('BookValues.create', () => {
     expect(created.shelf).toStrictEqual({
       books: new Map([
         [
-          bookIdOf('std'),
+          buildBookId('std'),
           {
             requires: new Set(),
           },
@@ -38,20 +38,20 @@ describe('BookValues.create', () => {
       ]),
       chapters: new Map([
         [
-          ChapterId.of('react'),
+          ChapterId.create('react'),
           {
             parents: new Set(),
             rank: 4,
             requires: new Set([
-              ChapterId.of('next'),
+              ChapterId.create('next'),
             ]),
           },
         ],
         [
-          ChapterId.of('next'),
+          ChapterId.create('next'),
           {
             parents: new Set([
-              ChapterId.of('react'),
+              ChapterId.create('react'),
             ]),
             rank: 4,
             requires: new Set(),
@@ -83,8 +83,8 @@ describe('BookValues.create', () => {
           'ext',
           [
             {
-              book: bookIdOf('std'),
-              chapter: ChapterId.of('core'),
+              book: buildBookId('std'),
+              chapter: ChapterId.create('core'),
               holdsIn: new Set(),
               value: {
                 kind: ValueKind.Text,
@@ -92,8 +92,8 @@ describe('BookValues.create', () => {
               },
             },
             {
-              book: bookIdOf('std'),
-              chapter: ChapterId.of('react'),
+              book: buildBookId('std'),
+              chapter: ChapterId.create('react'),
               holdsIn: new Set([
                 'code',
               ]),
@@ -108,8 +108,8 @@ describe('BookValues.create', () => {
           'folder',
           [
             {
-              book: bookIdOf('std'),
-              chapter: ChapterId.of('react'),
+              book: buildBookId('std'),
+              chapter: ChapterId.create('react'),
               holdsIn: new Set(),
               value: {
                 kind: ValueKind.Text,
@@ -140,7 +140,7 @@ describe('BookValues.create', () => {
       new Set([
         'feature',
       ]),
-      ChapterId.of('core'),
+      ChapterId.create('core'),
     ]);
   });
 
@@ -164,8 +164,8 @@ describe('BookValues.listSetters', () => {
     // Act
     const setters = BookValues.listSetters([
       {
-        book: bookIdOf('base'),
-        chapter: chapterOf(
+        book: buildBookId('base'),
+        chapter: buildChapter(
           'react',
           new Map([
             [
@@ -182,7 +182,7 @@ describe('BookValues.listSetters', () => {
       },
       {
         book: undefined,
-        chapter: chapterOf(
+        chapter: buildChapter(
           'core',
           new Map([
             [
@@ -212,7 +212,7 @@ describe('BookValues.listSetters', () => {
           [
             {
               book: undefined,
-              chapter: ChapterId.of('core'),
+              chapter: ChapterId.create('core'),
               holdsIn: new Set(),
               value: {
                 kind: ValueKind.Number,
@@ -220,8 +220,8 @@ describe('BookValues.listSetters', () => {
               },
             },
             {
-              book: bookIdOf('base'),
-              chapter: ChapterId.of('react'),
+              book: buildBookId('base'),
+              chapter: ChapterId.create('react'),
               holdsIn: new Set([
                 'component',
               ]),
@@ -240,7 +240,7 @@ describe('BookValues.listSetters', () => {
 describe('BookValues.getMarkerConditions', () => {
   it("should close a marker's chapter and the known chapters it is read with", () => {
     // Arrange
-    const marker = markerOf('module.folder');
+    const marker = buildMarker('module.folder');
 
     // Act
     const conditions = BookValues.getMarkerConditions(values, marker);
@@ -248,9 +248,9 @@ describe('BookValues.getMarkerConditions', () => {
     // Assert
     expect(conditions).toStrictEqual(
       new Set([
-        ChapterId.of('core'),
-        ChapterId.of('react'),
-        ChapterId.of('next'),
+        ChapterId.create('core'),
+        ChapterId.create('react'),
+        ChapterId.create('next'),
       ]),
     );
   });
@@ -303,10 +303,10 @@ describe('BookValues.renderPattern', () => {
     // Act
     const written = BookValues.renderPattern(values, pattern, {
       conditions: new Set([
-        ChapterId.of('core'),
+        ChapterId.create('core'),
       ]),
       declared: new Set([
-        ChapterId.of('core'),
+        ChapterId.create('core'),
       ]),
       isGlob,
     });
@@ -322,12 +322,12 @@ describe('BookValues.renderPattern', () => {
       `src/${writeVariable('parameter.folder')}/*/`,
       {
         conditions: new Set([
-          ChapterId.of('core'),
-          ChapterId.of('react'),
+          ChapterId.create('core'),
+          ChapterId.create('react'),
         ]),
         declared: new Set([
-          ChapterId.of('core'),
-          ChapterId.of('react'),
+          ChapterId.create('core'),
+          ChapterId.create('react'),
         ]),
         isGlob: true,
       },
@@ -364,9 +364,9 @@ describe('BookValues.renderPattern', () => {
       `src/${writeVariable('parameter.folder')}/*/`,
       {
         conditions: new Set([
-          ChapterId.of('core'),
+          ChapterId.create('core'),
         ]),
-        declared: new Set(declared.map(ChapterId.of)),
+        declared: new Set(declared.map(ChapterId.create)),
         isGlob: true,
       },
     );
@@ -377,7 +377,7 @@ describe('BookValues.renderPattern', () => {
 });
 
 const requiredMarker: MarkerRecord = {
-  ...markerOf('feature.folder'),
+  ...buildMarker('feature.folder'),
   id: 'base/feature.presets',
   pattern: {
     form: MarkerForm.Glob,
@@ -400,7 +400,7 @@ describe('BookValues.listGlobMarkers', () => {
         [
           'module.folder',
           {
-            chapter: ChapterId.of('core'),
+            chapter: ChapterId.create('core'),
             concept: 'module',
             globs: [
               'src/app/*/',
@@ -415,7 +415,7 @@ describe('BookValues.listGlobMarkers', () => {
         [
           'feature.folder',
           {
-            chapter: ChapterId.of('core'),
+            chapter: ChapterId.create('core'),
             concept: 'feature',
             globs: [
               'src/features/*/',
@@ -466,12 +466,12 @@ describe('BookValues.listGlobMarkers', () => {
           [
             'base/feature.presets',
             {
-              chapter: ChapterId.of('core'),
+              chapter: ChapterId.create('core'),
               concept: 'feature',
               globs: [
                 glob,
               ],
-              place: 'base:core',
+              place: 'base/core',
               with: [],
             },
           ],
@@ -507,7 +507,10 @@ describe('BookValues.createJoin', () => {
       const join = BookValues.createJoin(values, globMarkers);
 
       // Act
-      const decision = join.decide(concept, path);
+      const decision = join.decide({
+        concept,
+        path,
+      });
 
       // Assert
       expect(decision).toStrictEqual({
@@ -542,7 +545,7 @@ describe('BookValues.createHeldJoin', () => {
     // Arrange
     const join = BookValues.createHeldJoin(values, {
       chapters: new Set([
-        ChapterId.of(chapter),
+        ChapterId.create(chapter),
       ]),
       globMarkers,
     });
@@ -558,7 +561,7 @@ describe('BookValues.createHeldJoin', () => {
     // Arrange
     const join = BookValues.createHeldJoin(values, {
       chapters: new Set([
-        ChapterId.of('core'),
+        ChapterId.create('core'),
       ]),
       globMarkers: BookValues.listGlobMarkers(values, [
         requiredMarker,
@@ -584,19 +587,19 @@ describe('BookValues.createHeldJoin over the slices books require', () => {
         ...contentsBook.context,
         books: [
           {
-            id: bookIdOf('app'),
+            id: buildBookId('app'),
             requires: [
               {
-                book: bookIdOf('base'),
+                book: buildBookId('base'),
                 slice: '_x',
               },
             ],
           },
           {
-            id: bookIdOf('lib'),
+            id: buildBookId('lib'),
             requires: [
               {
-                book: bookIdOf('kit'),
+                book: buildBookId('kit'),
                 slice: '_y',
               },
             ],
@@ -606,42 +609,42 @@ describe('BookValues.createHeldJoin over the slices books require', () => {
     });
     const join = BookValues.createHeldJoin(shelved, {
       chapters: new Set([
-        ChapterId.of('core'),
+        ChapterId.create('core'),
       ]),
       globMarkers: new Map([
         [
           'base/x',
           {
-            chapter: ChapterId.of('core'),
+            chapter: ChapterId.create('core'),
             concept: 'feature',
             globs: [
               'x/*/',
             ],
-            place: 'base:core/_x',
+            place: 'base/core:x',
             with: [],
           },
         ],
         [
           'base/y',
           {
-            chapter: ChapterId.of('core'),
+            chapter: ChapterId.create('core'),
             concept: 'feature',
             globs: [
               'y/*/',
             ],
-            place: 'base:core/_y',
+            place: 'base/core:y',
             with: [],
           },
         ],
         [
           'own',
           {
-            chapter: ChapterId.of('core'),
+            chapter: ChapterId.create('core'),
             concept: 'feature',
             globs: [
               'own/*/',
             ],
-            place: 'core/_code',
+            place: 'core:code',
             with: [],
           },
         ],
@@ -685,12 +688,12 @@ describe('BookValues.createHeldJoin over a marker with a `with`', () => {
   ])('should join the glob markers $members when $condition', ({ chapters, members }) => {
     // Arrange
     const join = BookValues.createHeldJoin(values, {
-      chapters: new Set(chapters.map(ChapterId.of)),
+      chapters: new Set(chapters.map(ChapterId.create)),
       globMarkers: new Map([
         [
           'feature.vue',
           {
-            chapter: ChapterId.of('core'),
+            chapter: ChapterId.create('core'),
             concept: 'feature',
             globs: [
               'vue/*/',

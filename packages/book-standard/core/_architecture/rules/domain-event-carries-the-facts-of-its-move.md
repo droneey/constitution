@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: domain-event}
+about:
+  role: whole
+  concept: domain-event
 with: []
 tightens: null
 ---

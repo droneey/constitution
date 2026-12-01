@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: participant-reads-artefact
-about: {role: artefact, concept: rule}
+about:
+  role: artefact
+  concept: rule
 with: []
 tightens: null
 ---

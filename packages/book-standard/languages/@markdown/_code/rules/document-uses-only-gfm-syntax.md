@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: participant-writes-artefact
-about: {role: written, concept: document}
+about:
+  role: written
+  concept: document
 with: []
 tightens: null
 ---

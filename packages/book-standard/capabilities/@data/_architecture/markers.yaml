@@ -1,40 +1,102 @@
+- id: aggregate-repository.is
+  concept: aggregate-repository
+  glob:
+  - '**/*-repository.${parameter.port-name}.*'
+  pos:
+  - src/a-repository.port.a
+  neg:
+  - src/order-repository.ts
+  - src/order-repository.adapter.ts
+  - src/repository.port.ts
+  - src/order-queries.port.ts
 - id: aggregate-save.holds
   concept: aggregate-save
   host: program-file
   regex: \b\w*(Repository|UnitOfWork)\w*\.(save|remove)\s*\(
-  pos: [await orderRepository.save(order);, await cartRepository.remove(cart);]
-  neg: [await orderRepository.find(id);, cache.save(order);]
+  pos:
+  - await orderRepository.save(order);
+  - await cartRepository.remove(cart);
+  neg:
+  - await orderRepository.find(id);
+  - cache.save(order);
+- id: event-outbox.holds
+  concept: event-outbox
+  host: program-file
+  regex: (?i:\boutbox)
+  pos:
+  - 'INSERT INTO outbox (id, payload) VALUES ($1, $2);'
+  - CREATE TABLE outbox (
+  neg:
+  - INSERT INTO orders (id) VALUES ($1);
+  - CREATE TABLE orders (
 - id: lost-race.holds
   concept: lost-race
   host: program-file
   regex: \bLostRace(Error)?\b|\b(?i:lost[-_ ]race)\b
-  pos: [throw new LostRaceError(aggregateId);, raise LostRace(order_id)]
-  neg: [throw new NotFoundError(id);, const total = 3;]
+  pos:
+  - throw new LostRaceError(aggregateId);
+  - raise LostRace(order_id)
+  neg:
+  - throw new NotFoundError(id);
+  - const total = 3;
+- id: outbox-relay.is
+  concept: outbox-relay
+  glob:
+  - '**/*outbox-relay*'
+  pos:
+  - src/aoutbox-relaya
+  neg:
+  - src/outbox/relay.ts
+  - src/outbox.ts
+  - src/inbox-relay.ts
 - id: projection-rebuild.holds
   concept: projection-rebuild
   host: program-file
   regex: (?i:\brebuild\w*(projection|summar))
-  pos: [await rebuildProjection("order-summary");, rebuild_projection(name)]
-  neg: [await rebuildIndex();, const total = 3;]
+  pos:
+  - await rebuildProjection("order-summary");
+  - rebuild_projection(name)
+  neg:
+  - await rebuildIndex();
+  - const total = 3;
 - id: projection.holds
   concept: projection
   host: program-file
   regex: \b\w*Projection\b|\b(?i:projection)\b
-  pos: ['class OrderSummaryProjection:', await projection.apply(event);]
-  neg: ['class OrderRepository:', const total = 3;]
+  pos:
+  - 'class OrderSummaryProjection:'
+  - await projection.apply(event);
+  neg:
+  - 'class OrderRepository:'
+  - const total = 3;
+- id: queries-port.is
+  concept: queries-port
+  glob:
+  - '**/*-queries.${parameter.port-name}.*'
+  pos:
+  - src/a-queries.port.a
+  neg:
+  - src/order-queries.ts
+  - src/order-queries.adapter.ts
+  - src/order-repository.port.ts
+- id: stored-change-event.holds
+  concept: stored-change-event
+  host: program-file
+  regex: (?i:\b(?:domain|integration|stored_?change)_?events?\b|\b(?:pull|record|raise|hand_?on|relay|publish)_?(?:all_?)?events?\b|\boutbox_?(?:entry|entries|event|message|row|record)s?\b|\bevents?\.(?:map|for_?each)\s*\(|\bevent_?(?:port|bus|publisher)\b)
+  pos:
+  - 'await outbox.add(order.pullEvents());'
+  - 'class DomainEvent:'
+  - 'outbox_entries.insert(entry)'
+  neg:
+  - 'button.addEventListener("click", save);'
+  - 'const total = 3;'
 - id: unit-of-work-port.holds
   concept: unit-of-work-port
   host: program-file
   regex: \b\w*UnitOfWork\w*\b|\b(?i:unit[-_ ]of[-_ ]work)\b
-  pos: ['interface OrderUnitOfWork { save(order: Order): void }', 'class UnitOfWork(Protocol):']
-  neg: ['interface OrderRepository { save(o: Order): void }', const total = 3;]
-- id: aggregate-repository.is
-  concept: aggregate-repository
-  glob: ['**/*-repository.${parameter.port-name}.*']
-  pos: [src/a-repository.port.a]
-  neg: [src/order-repository.ts, src/order-repository.adapter.ts, src/repository.port.ts, src/order-queries.port.ts]
-- id: queries-port.is
-  concept: queries-port
-  glob: ['**/*-queries.${parameter.port-name}.*']
-  pos: [src/a-queries.port.a]
-  neg: [src/order-queries.ts, src/order-queries.adapter.ts, src/order-repository.port.ts]
+  pos:
+  - 'interface OrderUnitOfWork { save(order: Order): void }'
+  - 'class UnitOfWork(Protocol):'
+  neg:
+  - 'interface OrderRepository { save(o: Order): void }'
+  - const total = 3;

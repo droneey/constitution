@@ -1,2 +1,11 @@
 requires: []
-sets: {fixture/error-suffix: {value: Flaw, in: []}, fixture/order-list: {value: [oc, ob, oa], in: []}}   # order-list: P4 set-clash beside corp's in d-acme
+sets: # order-list: P4 set-clash beside corp's in d-acme
+  fixture/error-suffix:
+    value: Flaw
+    in: []
+  fixture/order-list:
+    value:
+    - oc
+    - ob
+    - oa
+    in: []

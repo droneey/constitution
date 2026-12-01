@@ -2,9 +2,9 @@ import { describe, expect, it } from 'bun:test';
 
 import { writeVariable } from '../../../document/value-objects';
 import { DefinitionTerms, RuleTerms } from '../rule-terms.value-object';
-import { bookWordsOf, conceptRecordOf, ruleOf } from './vocabulary.fixtures';
+import { buildBookWords, buildConceptRecord, buildRule } from './vocabulary.fixtures';
 
-const ruleConcept = conceptRecordOf({
+const ruleConcept = buildConceptRecord({
   admitted: [
     'norm',
   ],
@@ -13,37 +13,37 @@ const ruleConcept = conceptRecordOf({
   preferred: 'rule',
 });
 
-const words = bookWordsOf([
+const words = buildBookWords([
   ruleConcept,
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'law',
     preferred: 'law',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'record-a',
     preferred: 'record',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'record-b',
     preferred: 'record',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'rule-file',
     preferred: 'rule file',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     admitted: [
       'give up',
     ],
     id: 'surrender',
     preferred: 'surrender',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     chapter: 'python',
     id: 'snake',
     preferred: 'snake',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     chapter: 'python',
     id: 'test-file',
     preferred: 'test file',
@@ -53,7 +53,7 @@ const words = bookWordsOf([
 describe('RuleTerms.read', () => {
   it('should read the terms of a rule: each bold term where it lies, the concepts it uses and exempts, and each term to check', () => {
     // Arrange
-    const rule = ruleOf({
+    const rule = buildRule({
       id: 'keep-rules-short',
       statement: `Keep each **rule** short and its **norm** clear; **give up** a **record**, never **gives up** a **snake**, nor a **ghost**, \`**code**\` or ${writeVariable('parameter.width')}; each rule file holds it, no test file. Exempt: a **norm** of a **surrender**.`,
     });
@@ -198,7 +198,7 @@ describe('RuleTerms.read', () => {
     // Act
     const terms = RuleTerms.read(
       words,
-      ruleOf({
+      buildRule({
         id: 'keep-it',
         statement,
       }),
@@ -210,27 +210,27 @@ describe('RuleTerms.read', () => {
 
   it('should read an admitted word of many concepts as the first concept by code point, and the concepts outside the scope in that order', () => {
     // Arrange
-    const shared = bookWordsOf([
-      conceptRecordOf({
+    const shared = buildBookWords([
+      buildConceptRecord({
         admitted: [
           'canon',
         ],
         id: 'zeta',
         preferred: 'zeta',
       }),
-      conceptRecordOf({
+      buildConceptRecord({
         admitted: [
           'canon',
         ],
         id: 'alpha',
         preferred: 'alpha',
       }),
-      conceptRecordOf({
+      buildConceptRecord({
         chapter: 'python',
         id: 'zeta-snake',
         preferred: 'viper',
       }),
-      conceptRecordOf({
+      buildConceptRecord({
         chapter: 'python',
         id: 'alpha-snake',
         preferred: 'viper',
@@ -240,7 +240,7 @@ describe('RuleTerms.read', () => {
     // Act
     const terms = RuleTerms.read(
       shared,
-      ruleOf({
+      buildRule({
         id: 'keep-it',
         statement: 'Keep the **canon** and the **viper**.',
       }),
@@ -268,7 +268,7 @@ describe('RuleTerms.read', () => {
     // Act
     const terms = RuleTerms.read(
       words,
-      ruleOf({
+      buildRule({
         id: 'keep-it',
         statement: 'Each rule file and each rule file give up a law.',
       }),
@@ -283,7 +283,7 @@ describe('RuleTerms.read', () => {
 
   it('should read no term of a rule that marks none', () => {
     // Arrange
-    const rule = ruleOf({
+    const rule = buildRule({
       id: 'keep-it',
       statement: 'Keep it.',
     });
@@ -324,7 +324,7 @@ describe('DefinitionTerms.read', () => {
 
   it("should skip a definition's first bold term, its own, even where it names nothing", () => {
     // Arrange
-    const concept = conceptRecordOf({
+    const concept = buildConceptRecord({
       definition: 'A **statute** is a **law**.',
       id: 'law',
       preferred: 'law',
@@ -342,7 +342,7 @@ describe('DefinitionTerms.read', () => {
 
   it('should read no term of a concept with no definition', () => {
     // Arrange
-    const concept = conceptRecordOf({
+    const concept = buildConceptRecord({
       id: 'law',
       preferred: 'law',
     });

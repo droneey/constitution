@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-holds-resource
-about: {role: resource, concept: websocket}
-with: [accounts]
+about:
+  role: resource
+  concept: websocket
+with:
+- accounts
 tightens: null
 ---
 

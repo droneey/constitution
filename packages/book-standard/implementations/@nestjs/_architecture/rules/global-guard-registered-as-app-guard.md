@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-registers-code
-about: {role: registered, concept: interface-wide-unit}
+about:
+  role: registered
+  concept: interface-wide-unit
 with: []
 tightens: null
 ---

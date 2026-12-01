@@ -8,7 +8,7 @@ import {
   FindingCode,
   FindingReason,
   LawFamily,
-  SHOWN_LENGTH,
+  SHOWN_UTF16_UNITS,
 } from '../../finding/value-objects';
 import type { MarkerRecord } from '../../marker/value-objects';
 import { MarkerPattern } from '../../marker/value-objects';
@@ -73,7 +73,7 @@ const listRuleIdFindings = (literals: BookLiterals): readonly Finding[] => {
 };
 
 const listLiteralInStatementFindings = (literals: BookLiterals): readonly Finding[] => {
-  const everyChapter = [
+  const bookChapters = [
     ...literals.chapters.keys(),
   ];
 
@@ -90,7 +90,7 @@ const listLiteralInStatementFindings = (literals: BookLiterals): readonly Findin
         [
           ...new Set(
             BookLiterals.listParameterValues(literals, {
-              chapters: everyChapter,
+              chapters: bookChapters,
               isScalar: false,
               parameter,
             })
@@ -279,7 +279,7 @@ const listSpanFindings = (
       );
   });
 
-  const listOf = (code: FindingCode): readonly Finding[] =>
+  const listFindings = (code: FindingCode): readonly Finding[] =>
     forms
       .filter((form) => form.code === code)
       .map((form) =>
@@ -291,10 +291,10 @@ const listSpanFindings = (
 
   return {
     findings: [
-      ...listOf(FindingCode.LiteralHouseForm),
+      ...listFindings(FindingCode.LiteralHouseForm),
       ...literals.rules.flatMap((rule) => listUnownedFindings(words, rule, imposed)),
     ],
-    notes: listOf(FindingCode.LiteralIsName),
+    notes: listFindings(FindingCode.LiteralIsName),
   };
 };
 
@@ -367,7 +367,7 @@ const listLayoutFindings = (markers: readonly MarkerRecord[]): readonly Finding[
       ]
         .filter(({ fixture }) => presetsLayout.test(fixture))
         .map(({ fixture, side }) => [
-          fixture.slice(0, SHOWN_LENGTH),
+          fixture.slice(0, SHOWN_UTF16_UNITS),
           side,
         ]),
       ...(pattern === undefined

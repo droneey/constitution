@@ -1,29 +1,31 @@
-name: '@droneey/design-browser'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+  - ./node_modules/@droneey/design-book:code
+chapters:
   - version-control
   - workspace
-  - presentation/design-system
-platforms:
-  - client/browser
-languages:
   - typescript
   - json
-  - toml
   - yaml
   - markdown
+  - js-runtime
+  - bun
+  - task-runner
+  - git
+  - presentation
+  - design-system
+  - client
+  - browser
+  - toml
   - html
   - css
-implementations:
-  - js-runtime/bun
-  - task-runner
   - tsc
   - ast-grep
   - biome
   - dependency-cruiser
-  - git
   - knip
   - jscpd
   - rumdl
@@ -31,9 +33,14 @@ implementations:
   - tombi
   - bun-test
   - stryker
-  - react/react-dom
+  - react
+  - react-dom
   - tailwind
   - testing-library
-packs:
-  - pack
+  - stryker-bun
+  - stryker-bun-installed
+  - design-packages
+exclude: []
+hooks:
+  presets-written: bun run fix
 overrides: []

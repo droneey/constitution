@@ -2,55 +2,95 @@
   concept: route
   host: program-file
   regex: \bcreate(Lazy)?(File|Root)?Route(WithContext)?\s*[(<]
-  pos: ['export const Route = createFileRoute(''/orders/$orderId'')({', 'export const Route = createRootRouteWithContext<RouterContext>()({', 'const ordersRoute = createRoute({ getParentRoute: () => rootRoute, path: ''/orders'' });']
-  neg: ['export const router = createRouter({ routeTree, context });', const matchRoute = useMatchRoute();]
+  pos:
+  - 'export const Route = createFileRoute(''/orders/$orderId'')({'
+  - 'export const Route = createRootRouteWithContext<RouterContext>()({'
+  - 'const ordersRoute = createRoute({ getParentRoute: () => rootRoute, path: ''/orders'' });'
+  neg:
+  - 'export const router = createRouter({ routeTree, context });'
+  - const matchRoute = useMatchRoute();
 - id: router.holds
   concept: router
   host: program-file
   regex: \bcreateRouter\s*\(
-  pos: ['createRouter({ routeTree, context, defaultPreload: ''intent'', defaultPreloadStaleTime: 0 });']
-  neg: ['export const Route = createFileRoute(''/orders/'')({', const router = useRouter();]
-- id: loader.holds
-  concept: loader
-  host: program-file
-  regex: '\bloader\s*:'
-  pos: ['  loader: ({ context, deps }) =>', '  loader: () => queryClient.ensureQueryData(buildOrdersQueryOptions(useCases.listOrders)),']
-  neg: ['  loaderDeps: ({ search: { page, status } }) => ({ page, status }),', '  pendingComponent: OrderScreenPending,']
-- id: file-routes.is
-  concept: file-routes
+  pos:
+  - 'createRouter({ routeTree, context, defaultPreload: ''intent'', defaultPreloadStaleTime: 0 });'
+  neg:
+  - 'export const Route = createFileRoute(''/orders/'')({'
+  - const router = useRouter();
+- id: route-file.holds.tanstack-router
+  concept: route-file
   host: program-file
   regex: \bcreate(Lazy)?(File|Root)?Route(WithContext)?\s*[(<]
-  pos: ['export const Route = createFileRoute(''/orders/$orderId'')({', 'export const ordersRoute = createRoute({ getParentRoute: () => rootRoute, path: ''/orders'' });']
-  neg: ['export const OrderRow = ({ order }: OrderRowProps): ReactElement => <li>{order.number}</li>;', 'export const router = createRouter({ routeTree, context });']
+  pos:
+  - 'export const Route = createFileRoute(''/orders/$orderId'')({'
+  - 'export const ordersRoute = createRoute({ getParentRoute: () => rootRoute, path: ''/orders'' });'
+  neg:
+  - 'export const OrderRow = ({ order }: OrderRowProps): ReactElement => <li>{order.number}</li>;'
+  - 'export const router = createRouter({ routeTree, context });'
 - id: dependency.tanstack-router.tanstack-react-router
   concept: dependency
   host: manifest
   regex: '"@tanstack/react\-router"\s*:'
-  pos: ['{"dependencies": {"@tanstack/react-router": "1.0.0"}}']
-  neg: ['{"dependencies": {"@tanstack/react-router-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@tanstack/react-router": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@tanstack/react-router-extra": "1.0.0"}}'
 - id: program-file.tanstack-router.router-ts
   concept: program-file
-  glob: [src/router.ts]
-  pos: [src/router.ts]
-  neg: [src/router.test.ts, src/routes/router.ts, src/router.tsx]
+  glob:
+  - src/router.ts
+  pos:
+  - src/router.ts
+  neg:
+  - src/router.test.ts
+  - src/routes/router.ts
+  - src/router.tsx
 - id: program-file.tanstack-router.router-tsx
   concept: program-file
-  glob: [src/router.tsx]
-  pos: [src/router.tsx]
-  neg: [src/router.ts, src/router.test.tsx, src/routes/router.tsx]
+  glob:
+  - src/router.tsx
+  pos:
+  - src/router.tsx
+  neg:
+  - src/router.ts
+  - src/router.test.tsx
+  - src/routes/router.tsx
 - id: config-file.tanstack-router.vite-config-ts
   concept: config-file
-  glob: ['**/vite.config.ts']
-  pos: [a/vite.config.ts]
-  neg: [a/vitest.config.ts, a/vite.config.ts.timestamp-1700000000000.mjs, a/vite.config.test.ts]
-- id: file-routes.path
-  concept: file-routes
-  glob: ['**/${parameter.route-folder}/**']
-  pos: [src/root/routes/orders/$orderId.tsx, src/root/routes/__root.tsx]
-  neg: [src/root/router.tsx, src/features/orders/routing.ts]
+  glob:
+  - '**/vite.config.ts'
+  pos:
+  - a/vite.config.ts
+  neg:
+  - a/vitest.config.ts
+  - a/vite.config.ts.timestamp-1700000000000.mjs
+  - a/vite.config.test.ts
+- id: route-file.path.tanstack-router
+  concept: route-file
+  # Why: the router reads only code files in its folder of routes as routes.
+  glob:
+  - '**/${parameter.route-folder}/**/*.ts'
+  - '**/${parameter.route-folder}/**/*.tsx'
+  - '**/${parameter.route-folder}/**/*.js'
+  - '**/${parameter.route-folder}/**/*.jsx'
+  pos:
+  - src/root/routes/orders/$orderId.tsx
+  - src/root/routes/__root.tsx
+  - src/root/routes/index.ts
+  neg:
+  - src/root/router.tsx
+  - src/features/orders/routing.ts
+  - src/root/routes/orders.css
 - id: screen-address.holds.tanstack-router
   concept: screen-address
   host: typed-file
   regex: '\bvalidateSearch\b|\buse(?:Search|Params|Location|Navigate)\s*\(|\bnotFoundComponent\b|\bparseSearch(?:With)?\b|\bnavigate\s*\(\s*\{|\bcreate(?:Lazy)?FileRoute\s*\(|\bcreateRootRoute\w*\s*[(<]'
-  pos: ['validateSearch: OrderSearch,', 'const { page } = useSearch({ from: "/orders" });', 'notFoundComponent: NotFoundScreen,']
-  neg: ['const total = 3;', 'const params = new Map();', 'const p = parseSearchTerm(q);']
+  pos:
+  - 'validateSearch: OrderSearch,'
+  - 'const { page } = useSearch({ from: "/orders" });'
+  - 'notFoundComponent: NotFoundScreen,'
+  neg:
+  - 'const total = 3;'
+  - 'const params = new Map();'
+  - 'const p = parseSearchTerm(q);'

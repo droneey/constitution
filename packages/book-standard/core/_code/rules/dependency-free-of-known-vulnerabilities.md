@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: run-reports-knowledge
-about: {role: run, concept: check}
+about:
+  role: run
+  concept: check
 with: []
 tightens: null
 ---
 
-Every known **vulnerability** of a **dependency**, a development one included, fails the **check** of every **change**. Exempt: an **accepted vulnerability**.
+Every known **vulnerability** of every **dependency**, a development one included, is reported by the **check** of every **change** and fails it. Exempt: from failing the **check**, an **accepted vulnerability**.
 
 ## Why
 
-A known vulnerability shipped is one an attacker already knows how to use, whatever its severity says of it in general, and one kept without a person who accepted it and a date to review it is forgotten until it is exploited.
+A known vulnerability shipped is one an attacker already knows how to use, whatever its severity says of it in general, and one the check keeps quiet about, or kept without a person who accepted it and a date to review it, is weighed by nobody again until a change brings it within reach and it is exploited.
 
 ## Examples
 

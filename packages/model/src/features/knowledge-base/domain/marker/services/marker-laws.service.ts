@@ -12,7 +12,7 @@ import {
 import { ATOM } from '../../place/value-objects';
 import { Placed } from '../../record/value-objects';
 import { checkIsPlaceSeen } from '../../scope/value-objects';
-import { checkIsMember, compareCodePoints, listReached } from '../../shared/utils';
+import { checkIsMember, compareCodePoints, listReachedNodes } from '../../shared/utils';
 import type { BookId } from '../../shelf/value-objects';
 import { coreChapter, Shelf } from '../../shelf/value-objects';
 import { MarkerPattern, MarkerRecord } from '../value-objects';
@@ -79,12 +79,17 @@ const listCycleFindings = (
   const readPlaces = (genus: string): ReadonlySet<string> =>
     new Set(
       globMarkers
-        .filter(({ concept }) => ConceptGraph.checkIsKindOf(values.concepts, concept, genus))
+        .filter(({ concept }) =>
+          ConceptGraph.checkIsKindOf(values.concepts, {
+            concept,
+            genus,
+          }),
+        )
         .flatMap(({ globs }) => listReferences(globs)),
     );
 
-  const reachesFrom = (start: string): ReadonlySet<string> =>
-    listReached(
+  const listReachable = (start: string): ReadonlySet<string> =>
+    listReachedNodes(
       [
         start,
       ],
@@ -96,7 +101,7 @@ const listCycleFindings = (
       .filter((reference) =>
         [
           ...ConceptGraph.listKinds(values.concepts, concept),
-        ].some((holder) => reachesFrom(reference).has(holder)),
+        ].some((holder) => listReachable(reference).has(holder)),
       )
       .map((reference) =>
         createMarkingFinding(FindingCode.ReferenceCycle, id, [
@@ -151,10 +156,16 @@ const listRestatedFindings = (values: BookValues, read: BookMarkers): readonly F
     keyed
       .filter((other) => other.key === one.key)
       .filter((other) => {
-        const seesOther = checkIsPlaceSeen(values.shelf, one.placed, other.placed);
-        const isSeen = checkIsPlaceSeen(values.shelf, other.placed, one.placed);
+        const isOtherSeen = checkIsPlaceSeen(values.shelf, {
+          reader: one.placed,
+          named: other.placed,
+        });
+        const isSeen = checkIsPlaceSeen(values.shelf, {
+          reader: other.placed,
+          named: one.placed,
+        });
 
-        return seesOther && (!isSeen || compareCodePoints(one.marker.id, other.marker.id) > 0);
+        return isOtherSeen && (!isSeen || compareCodePoints(one.marker.id, other.marker.id) > 0);
       })
       .map((other) =>
         createMarkingFinding(FindingCode.MarkerRestated, one.marker.id, [
@@ -173,14 +184,21 @@ const listHostAndEventFindings = (
   ];
   const globMarkers = listConceptGlobs(markers);
 
-  const hasFiles = (host: string): boolean =>
-    globMarkers.some(({ concept }) => ConceptGraph.checkIsKindOf(values.concepts, concept, host));
+  const checkHasFiles = (host: string): boolean =>
+    globMarkers.some(({ concept }) =>
+      ConceptGraph.checkIsKindOf(values.concepts, {
+        concept,
+        genus: host,
+      }),
+    );
 
   return markers.flatMap((marker) => {
     const { host, pattern } = marker;
 
     return [
-      ...(MarkerRecord.checkIsContent(marker) && checkIsMember(concepts, host) && !hasFiles(host)
+      ...(MarkerRecord.checkIsContent(marker) &&
+      checkIsMember(concepts, host) &&
+      !checkHasFiles(host)
         ? [
             createMarkingFinding(FindingCode.HostMarksNoFile, marker.id, [
               host,

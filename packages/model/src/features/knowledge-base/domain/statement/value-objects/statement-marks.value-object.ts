@@ -1,4 +1,5 @@
 import { parameterMark } from '../../document/value-objects';
+import { requireGroup } from '../../shared/utils';
 
 const CODE_SPAN = /`([^`]*)`/g;
 
@@ -16,18 +17,18 @@ const removeCode = (text: string): string => text.replaceAll(CODE_SPAN, ' ');
 
 const removeParameterReads = (text: string): string => text.replaceAll(parameterMark, ' ');
 
-const blank = (span: string): string => ' '.repeat(span.length);
+const maskSpan = (span: string): string => ' '.repeat(span.length);
 
 // Why: a term is found where its text lies, so code spans and parameter reads keep their length as blanks.
-const blankMarks = (text: string): string =>
-  text.replaceAll(CODE_SPAN, blank).replaceAll(parameterMark, blank);
+const maskMarks = (text: string): string =>
+  text.replaceAll(CODE_SPAN, maskSpan).replaceAll(parameterMark, maskSpan);
 
 interface Span {
   readonly end: number;
   readonly start: number;
 }
 
-const blankSpans = (text: string, spans: readonly Span[]): string =>
+const maskSpans = (text: string, spans: readonly Span[]): string =>
   spans.reduce(
     (current, span) =>
       current.slice(0, span.start) + ' '.repeat(span.end - span.start) + current.slice(span.end),
@@ -57,9 +58,8 @@ const listCodeSpans = (text: string): ReadonlySet<string> =>
       .filter((span) => span !== ''),
   );
 
-// Why: `split` keeps a regex's one group, so every second piece is the id a read names.
 const listParameterReads = (text: string): ReadonlySet<string> =>
-  new Set(text.split(parameterMark).filter((_piece, index) => index % 2 === 1));
+  new Set(Array.from(text.matchAll(parameterMark), (match) => requireGroup(match, 'id')));
 
 const splitExempt = (
   statement: string,
@@ -68,7 +68,7 @@ const splitExempt = (
   readonly exempt: string | undefined;
 } => {
   // Why: the mark is found where its text lies, so one a code span or a parameter read holds splits nothing.
-  const mark = EXEMPT_MARK.exec(blankMarks(statement));
+  const mark = EXEMPT_MARK.exec(maskMarks(statement));
 
   return mark === null
     ? {
@@ -81,7 +81,7 @@ const splitExempt = (
       };
 };
 
-/** What a part of a statement is: a code span, a parameter read, a bold term, or text. */
+/** What a part of a statement is. */
 enum PartKind {
   Code = 'code',
   Parameter = 'parameter',
@@ -184,10 +184,6 @@ const listPartSpans = (text: string, offset: number): readonly StatementSpan[] =
   ];
 };
 
-/**
- * A statement cut into its parts, the demand and the exemptions after `Exempt:`, none where it states none: code
- * spans, bold terms, each where it starts in the statement, parameter reads, and the text between them.
- */
 interface StatementSpans {
   readonly demand: readonly StatementSpan[];
   readonly exempt: readonly StatementSpan[] | undefined;
@@ -207,12 +203,12 @@ const listStatementSpans = (statement: string): StatementSpans => {
 
 export type { InlineSpan, StatementSpan };
 export {
-  blankMarks,
-  blankSpans,
   listBoldTerms,
   listCodeSpans,
   listParameterReads,
   listStatementSpans,
+  maskMarks,
+  maskSpans,
   PartKind,
   removeBold,
   removeCode,

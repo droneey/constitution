@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: text-has-encoding
-about: {role: text, concept: text}
+about:
+  role: text
+  concept: text
 with: []
 tightens: null
 ---

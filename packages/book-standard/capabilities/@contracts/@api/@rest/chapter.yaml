@@ -1,2 +1,3 @@
-requires: [http]
+requires:
+- http
 sets: {}

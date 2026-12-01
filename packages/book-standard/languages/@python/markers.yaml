@@ -2,269 +2,447 @@
   concept: import
   host: python-module
   tree-sitter:
-    grammars: [python]
+    grammars:
+    - python
     query: '[(import_statement) (import_from_statement) (future_import_statement)]'
-  pos: ['import os
+  pos:
+  - 'import os
 
-      ', 'from a.b import c
+    '
+  - 'from a.b import c
 
-      ', 'from __future__ import annotations
+    '
+  - 'from __future__ import annotations
 
-      ', "if TYPE_CHECKING:\n    from a import T\n"]
-  neg: ['importlib = 1
+    '
+  - "if TYPE_CHECKING:\n    from a import T\n"
+  neg:
+  - 'importlib = 1
 
-      ', 'print(''import os'')
+    '
+  - 'print(''import os'')
 
-      ']
+    '
 - id: branch.holds.python
   concept: branch
   host: python-module
   tree-sitter:
-    grammars: [python]
+    grammars:
+    - python
     query: '[(if_statement) (case_clause) (conditional_expression)]'
-  pos: ["if a:\n    b()\nelif c:\n    d()\n", "match k:\n    case 1:\n        f()\n", 'v = 1 if a else 2
+  pos:
+  - "if a:\n    b()\nelif c:\n    d()\n"
+  - "match k:\n    case 1:\n        f()\n"
+  - 'v = 1 if a else 2
 
-      ']
-  neg: ['f(a)
+    '
+  neg:
+  - 'f(a)
 
-      ', "for x in xs:\n    f(x)\nelse:\n    g()\n"]
+    '
+  - "for x in xs:\n    f(x)\nelse:\n    g()\n"
 - id: call.holds.python
   concept: call
   host: python-module
   tree-sitter:
-    grammars: [python]
+    grammars:
+    - python
     query: (call)
-  pos: ['f(1)
+  pos:
+  - 'f(1)
 
-      ', 'await store.save(order)
+    '
+  - 'await store.save(order)
 
-      ']
-  neg: ['f = 1
+    '
+  neg:
+  - 'f = 1
 
-      ', "def f():\n    pass\n"]
-- id: dataclass.holds
-  concept: dataclass
-  host: python-module
-  regex: '@(dataclasses\.)?dataclass\b'
-  pos: ["@dataclass(frozen=True)\nclass Money:\n    amount: int"]
-  neg: ["class Money(NamedTuple):\n    amount: int", 'class Money:']
-- id: checked-constructor.holds.python
-  concept: checked-constructor
-  host: python-module
-  regex: \bdef __post_init__\(
-  pos: ["    def __post_init__(self):\n        if self.amount < 0:\n            raise ValueError(\"negative\")"]
-  neg: ["    def __init__(self, amount):\n        self.amount = amount", total = 3]
-- id: collection-suffix.holds.python
-  concept: collection-suffix
-  glob: ['**/*_types.py', '**/*_utils.py', '**/*_helpers.py', '**/*_constants.py']
-  pos: [app/order_utils.py, app/common_types.py]
-  neg: [app/order.py, app/order_utils.pyi]
+    '
+  - "def f():\n    pass\n"
 - id: format.holds.python
   concept: format
   host: python-module
   regex: (\bjson\.dumps?\(|\byaml\.(safe_)?dump\(|\btomli_w\b|\bcsv\.(writer|DictWriter)\(|\.model_dump_json\(|\bmsgspec\.\w+\.encode\()
-  pos: [text = json.dumps(order), 'with open(p, "w") as f: yaml.safe_dump(data, f)']
-  neg: [n = int(text), total = sum(lines)]
+  pos:
+  - text = json.dumps(order)
+  - 'with open(p, "w") as f: yaml.safe_dump(data, f)'
+  neg:
+  - n = int(text)
+  - total = sum(lines)
 - id: interface.holds.python
   concept: interface
   host: python-module
   regex: (\bsys\.argv\b|\bArgumentParser\(|\btyper\.Typer\(|\bclick\.(command|group)\b|\bFastAPI\(|\bFlask\(|\bsys\.excepthook\b)
-  pos: [parser = ArgumentParser(), app = FastAPI()]
-  neg: [total = sum(lines), import json]
+  pos:
+  - parser = ArgumentParser()
+  - app = FastAPI()
+  neg:
+  - total = sum(lines)
+  - import json
 - id: program.holds.python
   concept: program
   host: python-module
   regex: (^if __name__ == ['"]__main__['"]|\bsignal\.signal\(|^def main\(|\buvicorn\.run\()
-  pos: ["if __name__ == \"__main__\":\n    main()", 'signal.signal(signal.SIGTERM, shutdown)']
-  neg: ["def total(items):\n    return sum(items)", x = 1]
+  pos:
+  - "if __name__ == \"__main__\":\n    main()"
+  - 'signal.signal(signal.SIGTERM, shutdown)'
+  neg:
+  - "def total(items):\n    return sum(items)"
+  - x = 1
 - id: registration.holds.python
   concept: registration
   host: python-module
   regex: (\.add_typer\(|\.add_parser\(|\.add_subparsers\(|\.include_router\(|\.add_api_route\(|@\w+\.command\()
-  pos: [app.include_router(orders_router), parser.add_subparsers(dest="cmd")]
-  neg: [orders = store.list(), total = 3]
+  pos:
+  - app.include_router(orders_router)
+  - parser.add_subparsers(dest="cmd")
+  neg:
+  - orders = store.list()
+  - total = 3
 - id: collection.holds.python
   concept: collection
   host: python-module
   regex: (\bdefaultdict\(|\bOrderedDict\(|\bCounter\(|=\s*(dict|set|list)\(\)|\bfunctools\.(lru_)?cache\b|@(lru_)?cache\b)
-  pos: [groups = defaultdict(list), seen = set()]
-  neg: [total = 3, label = "Order"]
+  pos:
+  - groups = defaultdict(list)
+  - seen = set()
+  neg:
+  - total = 3
+  - label = "Order"
 - id: time.holds.python
   concept: time
   host: python-module
   regex: (\bdatetime\.now\(|\btime\.(time|monotonic|perf_counter)\(|\bdatetime\.fromtimestamp\()
-  pos: [started = time.monotonic(), now = datetime.now()]
-  neg: [total = 3, label = "Order"]
+  pos:
+  - started = time.monotonic()
+  - now = datetime.now()
+  neg:
+  - total = 3
+  - label = "Order"
 - id: manifest.python
   concept: manifest
-  glob: ['**/pyproject.toml']
-  pos: [pyproject.toml, svc/pyproject.toml]
-  neg: [pyproject.toml.bak, svc/uv.lock, svc/ruff.toml]
+  glob:
+  - '**/pyproject.toml'
+  pos:
+  - pyproject.toml
+  - svc/pyproject.toml
+  neg:
+  - pyproject.toml.bak
+  - svc/uv.lock
+  - svc/ruff.toml
 - id: import-package.in
   concept: import-package
-  glob: ['**/${parameter.source-folder}/*/**/*.py', '**/${parameter.source-folder}/*/**/*.pyi']
-  pos: [src/shop/orders.py, src/shop/billing/orders.pyi]
-  neg: [src/a.py, lib/a/a.py, tests/a/a.py, src/shop/orders.ts]
+  glob:
+  - '**/${parameter.source-folder}/*/**/*.py'
+  - '**/${parameter.source-folder}/*/**/*.pyi'
+  pos:
+  - src/shop/orders.py
+  - src/shop/billing/orders.pyi
+  neg:
+  - src/a.py
+  - lib/a/a.py
+  - tests/a/a.py
+  - src/shop/orders.ts
 - id: python-module.is
   concept: python-module
-  glob: ['**/*.py']
-  pos: [src/a.py, app/orders.py, app/__init__.py]
-  neg: [src/a.pyc, src/a.pyx, src/a.py.bak, src/a.pyi, app/orders.pyi, app/orders.pyc]
+  glob:
+  - '**/*.py'
+  pos:
+  - src/a.py
+  - app/orders.py
+  - app/__init__.py
+  neg:
+  - src/a.pyc
+  - src/a.pyx
+  - src/a.py.bak
+  - src/a.pyi
+  - app/orders.pyi
+  - app/orders.pyc
 - id: surface.is.python
   concept: surface
-  glob: ['**/__init__.py']
-  pos: [src/__init__.py, src/features/orders/__init__.py, src/features/orders/domain/__init__.py]
-  neg: [src/__main__.py, src/init.py, src/__init__.pyc]
+  glob:
+  - '**/__init__.py'
+  pos:
+  - src/__init__.py
+  - src/features/orders/__init__.py
+  - src/features/orders/domain/__init__.py
+  neg:
+  - src/__main__.py
+  - src/init.py
+  - src/__init__.pyc
 - id: boundary.is.python
   concept: boundary
-  glob: ['**/__init__.py']
-  pos: [src/__init__.py]
-  neg: [src/__main__.py, src/init.py, src/__init__.pyc]
+  glob:
+  - '**/__init__.py'
+  pos:
+  - src/__init__.py
+  neg:
+  - src/__main__.py
+  - src/init.py
+  - src/__init__.pyc
 - id: entry-file.is.python
   concept: entry-file
-  glob: ['**/${parameter.entry-name}.py', '**/__main__.py']
-  pos: [src/main.py, src/shop/__main__.py]
-  neg: [src/main.pyc, src/main_test.py, src/test_main.py]
+  glob:
+  - '**/${parameter.entry-name}.py'
+  - '**/__main__.py'
+  pos:
+  - src/main.py
+  - src/shop/__main__.py
+  neg:
+  - src/main.pyc
+  - src/main_test.py
+  - src/test_main.py
 - id: package.holds.python
   concept: package
-  glob: ['**/pyproject.toml']
-  pos: [src/pyproject.toml]
-  neg: [src/pyproject.toml.bak, src/ruff.toml, src/ty.toml]
+  glob:
+  - '**/pyproject.toml'
+  pos:
+  - src/pyproject.toml
+  neg:
+  - src/pyproject.toml.bak
+  - src/ruff.toml
+  - src/ty.toml
 - id: dependency.holds.python
   concept: dependency
-  glob: ['**/pyproject.toml']
-  pos: [src/pyproject.toml]
-  neg: [src/pyproject.toml.bak, src/ruff.toml, src/ty.toml]
+  glob:
+  - '**/pyproject.toml'
+  pos:
+  - src/pyproject.toml
+  neg:
+  - src/pyproject.toml.bak
+  - src/ruff.toml
+  - src/ty.toml
 - id: release.holds.python
   concept: release
-  glob: ['**/pyproject.toml']
-  pos: [src/pyproject.toml]
-  neg: [src/pyproject.toml.bak, src/ruff.toml, src/ty.toml]
+  glob:
+  - '**/pyproject.toml'
+  pos:
+  - src/pyproject.toml
+  neg:
+  - src/pyproject.toml.bak
+  - src/ruff.toml
+  - src/ty.toml
 - id: spec.is.python
   concept: spec
-  glob: ['**/test_*.py']
-  pos: [src/test_a.py]
-  neg: [src/conftest.py, src/test_a.pyc, src/testing.py]
+  glob:
+  - '**/test_*.py'
+  pos:
+  - src/test_a.py
+  neg:
+  - src/conftest.py
+  - src/test_a.pyc
+  - src/testing.py
 - id: config-file.path.python
   concept: config-file
-  glob: ['**/*_${parameter.config-file}.py']
-  pos: [src/shop/a_config.py]
-  neg: [src/shop/a.py, src/orders/a.config.ts]
+  glob:
+  - '**/*_${parameter.config-file}.py'
+  pos:
+  - src/shop/a_config.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.config.ts
 - id: constant-name.path.python
   concept: constant
-  glob: ['**/*_${parameter.constant-name}.py']
-  pos: [src/shop/a_constants.py]
-  neg: [src/shop/a.py, src/orders/a.constants.ts]
+  glob:
+  - '**/*_${parameter.constant-name}.py'
+  pos:
+  - src/shop/a_constants.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.constants.ts
 - id: contract-suite.path.python
   concept: contract-suite
-  glob: ['**/*_${parameter.contract-suite}.py']
-  pos: [src/shop/a_suite.py]
-  neg: [src/shop/a.py, src/orders/a.suite.ts]
+  glob:
+  - '**/*_${parameter.contract-suite}.py'
+  pos:
+  - src/shop/a_suite.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.suite.ts
 - id: error.path.python
   concept: error
-  glob: ['**/*_${parameter.error}.py']
-  pos: [src/shop/a_error.py]
-  neg: [src/shop/a.py, src/orders/a.error.ts]
+  glob:
+  - '**/*_${parameter.error}.py'
+  pos:
+  - src/shop/a_error.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.error.ts
 - id: fake.path.python
   concept: fake
-  glob: ['**/*_${parameter.fake}.py']
-  pos: [src/shop/a_fake.py]
-  neg: [src/shop/a.py, src/orders/a.fake.ts]
-- id: fixture.path.python
-  concept: fixture
-  glob: ['**/*_${parameter.fixture}.py']
-  pos: [src/shop/a_fixtures.py]
-  neg: [src/shop/a.py, src/orders/a.fixtures.ts]
+  glob:
+  - '**/*_${parameter.fake}.py'
+  pos:
+  - src/shop/a_fake.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.fake.ts
 - id: generated-file-name.path.python
   concept: generated-file
-  glob: ['**/*_${parameter.generated-file-name}.py']
-  pos: [src/shop/a_gen.py]
-  neg: [src/shop/a.py, src/orders/a.gen.ts]
+  glob:
+  - '**/*_${parameter.generated-file-name}.py'
+  pos:
+  - src/shop/a_gen.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.gen.ts
 - id: helper-name.path.python
   concept: helper
-  glob: ['**/*_${parameter.helper-name}.py']
-  pos: [src/shop/a_utils.py]
-  neg: [src/shop/a.py, src/orders/a.utils.ts]
+  glob:
+  - '**/*_${parameter.helper-name}.py'
+  pos:
+  - src/shop/a_utils.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.utils.ts
 - id: type-name.path.python
   concept: type
-  glob: ['**/*_${parameter.type-name}.py']
-  pos: [src/shop/a_types.py]
-  neg: [src/shop/a.py, src/orders/a.types.ts]
+  glob:
+  - '**/*_${parameter.type-name}.py'
+  pos:
+  - src/shop/a_types.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.types.ts
 - id: value-object-name.path.python
   concept: value-object
-  glob: ['**/*_${parameter.value-object-name}.py']
-  pos: [src/shop/a_value_object.py]
-  neg: [src/shop/a.py, src/orders/a.value-object.ts]
+  glob:
+  - '**/*_${parameter.value-object-name}.py'
+  - '!${marker.test-code}'
+  pos:
+  - src/shop/a_value_object.py
+  neg:
+  - src/shop/a.py
+  - src/orders/a.value-object.ts
+  - src/shop/test_a_value_object.py
 - id: generated-file-folder.path.python
   concept: generated-file
-  glob: ['**/*_${parameter.generated-file-folder}/**']
-  pos: [src/shop/catalogue_gen/a.py]
-  neg: [src/shop/gen.py, src/shop/order_generator/a.py]
+  glob:
+  - '**/*_${parameter.generated-file-folder}/**'
+  pos:
+  - src/shop/catalogue_gen/a.py
+  neg:
+  - src/shop/gen.py
+  - src/shop/order_generator/a.py
 - id: token.holds.python
   concept: token
   host: python-module
   regex: '\bsecrets\.\w+\s*\(|\buuid4\s*\(|\brandom\.\w+\s*\(|\bos\.urandom\s*\(|\bSystemRandom\b|\buuid1\s*\('
-  pos: ['token = secrets.token_urlsafe(32)', 'nonce = uuid.uuid4()', 'code = random.choice(letters)']
-  neg: ['total = sum(lines)', 'randomize = True']
+  pos:
+  - 'token = secrets.token_urlsafe(32)'
+  - 'nonce = uuid.uuid4()'
+  - 'code = random.choice(letters)'
+  neg:
+  - 'total = sum(lines)'
+  - 'randomize = True'
 - id: subcommand.holds.python
   concept: subcommand
   host: python-module
   regex: '\.add_parser\s*\(|\.add_subparsers\s*\(|@\w+\.(?:command|group)\s*\(|\.add_typer\s*\(|\.add_command\s*\('
-  pos: ['export = commands.add_parser("export")', '@app.command()', 'app.add_typer(orders, name="orders")']
-  neg: ['command = args.command', 'total = sum(lines)']
+  pos:
+  - 'export = commands.add_parser("export")'
+  - '@app.command()'
+  - 'app.add_typer(orders, name="orders")'
+  neg:
+  - 'command = args.command'
+  - 'total = sum(lines)'
 - id: distributed-package.holds.python
   concept: distributed-package
   host: manifest
   regex: '^(?:license-files|classifiers)\s*=|^\[project\.(?:urls|optional-dependencies|scripts)\]|^\[build-system\]'
-  pos: ["[project]\nclassifiers = [\"Typing :: Typed\"]", "license-files = [\"LICENSE\"]", "[build-system]\nrequires = [\"uv_build\"]", "[project.scripts]\nshop = \"shop.main:run\""]
-  neg: ["[project]\nname = \"shop\"", "[tool.ruff]\nline-length = 100"]
-  with: [distribution]
+  pos:
+  - "[project]\nclassifiers = [\"Typing :: Typed\"]"
+  - "license-files = [\"LICENSE\"]"
+  - "[build-system]\nrequires = [\"uv_build\"]"
+  - "[project.scripts]\nshop = \"shop.main:run\""
+  neg:
+  - "[project]\nname = \"shop\""
+  - "[tool.ruff]\nline-length = 100"
+  with:
+  - distribution
 - id: import.holds.python.stub
   concept: import
   host: python-stub
   tree-sitter:
-    grammars: [python]
+    grammars:
+    - python
     query: '[(import_statement) (import_from_statement) (future_import_statement)]'
-  pos: ['import os
+  pos:
+  - 'import os
 
-      ', 'from a.b import c
+    '
+  - 'from a.b import c
 
-      ', 'from __future__ import annotations
+    '
+  - 'from __future__ import annotations
 
-      ', "if TYPE_CHECKING:\n    from a import T\n"]
-  neg: ['importlib = 1
+    '
+  - "if TYPE_CHECKING:\n    from a import T\n"
+  neg:
+  - 'importlib = 1
 
-      ', 'print(''import os'')
+    '
+  - 'print(''import os'')
 
-      ']
+    '
 - id: branch.holds.python.stub
   concept: branch
   host: python-stub
   tree-sitter:
-    grammars: [python]
+    grammars:
+    - python
     query: '[(if_statement) (case_clause) (conditional_expression)]'
-  pos: ["if a:\n    b()\nelif c:\n    d()\n", "match k:\n    case 1:\n        f()\n", 'v = 1 if a else 2
+  pos:
+  - "if a:\n    b()\nelif c:\n    d()\n"
+  - "match k:\n    case 1:\n        f()\n"
+  - 'v = 1 if a else 2
 
-      ']
-  neg: ['f(a)
+    '
+  neg:
+  - 'f(a)
 
-      ', "for x in xs:\n    f(x)\nelse:\n    g()\n"]
+    '
+  - "for x in xs:\n    f(x)\nelse:\n    g()\n"
 - id: call.holds.python.stub
   concept: call
   host: python-stub
   tree-sitter:
-    grammars: [python]
+    grammars:
+    - python
     query: (call)
-  pos: ['f(1)
+  pos:
+  - 'f(1)
 
-      ', 'await store.save(order)
+    '
+  - 'await store.save(order)
 
-      ']
-  neg: ['f = 1
+    '
+  neg:
+  - 'f = 1
 
-      ', "def f():\n    pass\n"]
+    '
+  - "def f():\n    pass\n"
 - id: python-stub.is
   concept: python-stub
-  glob: ['**/*.pyi']
-  pos: [src/a.pyi]
-  neg: [src/a.py, src/a.pyc, src/a.pyi.bak]
+  glob:
+  - '**/*.pyi'
+  pos:
+  - src/a.pyi
+  neg:
+  - src/a.py
+  - src/a.pyc
+  - src/a.pyi.bak
+- id: collection-suffix.holds.python
+  concept: collection-suffix
+  glob:
+  - '**/*_types.py'
+  - '**/*_utils.py'
+  - '**/*_helpers.py'
+  - '**/*_constants.py'
+  pos:
+  - app/order_utils.py
+  - app/common_types.py
+  neg:
+  - app/order.py
+  - app/order_utils.pyi

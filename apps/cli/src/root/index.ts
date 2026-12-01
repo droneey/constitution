@@ -1,2 +1,2 @@
 export { createProgram } from './program';
-export { createWiring } from './wiring';
+export { createPresetsDependencies, runProgram } from './wiring';

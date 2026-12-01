@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-lies-in-artefact
-about: {role: code, concept: pipeline-step}
+about:
+  role: code
+  concept: pipeline-step
 with: []
 tightens: null
 ---

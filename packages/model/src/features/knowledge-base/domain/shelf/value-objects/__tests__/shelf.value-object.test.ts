@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
 import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
-import { BookId, ChapterId, Requirement, Shelf } from '../shelf.value-object';
-import { bookIdOf, requirementOf, shelf, shelfWithBooks } from './shelf.fixtures';
+import { BookId, BookItem, ChapterId, Requirement, Shelf } from '../shelf.value-object';
+import { buildBookId, buildBookShelf, buildRequirement, shelf } from './shelf.fixtures';
 
 describe('BookId', () => {
   it.each<{
@@ -66,14 +66,14 @@ describe('ChapterId', () => {
 
     // Assert
     expect(read).toStrictEqual([
-      ChapterId.of('react'),
-      ChapterId.of('web'),
+      ChapterId.create('react'),
+      ChapterId.create('web'),
     ]);
   });
 
   it('should hold an empty chapter id the model spells for a defect', () => {
     // Act
-    const spell = (): ChapterId => ChapterId.of('');
+    const spell = (): ChapterId => ChapterId.create('');
 
     // Assert
     expect(spell).toThrow(RangeError);
@@ -116,7 +116,7 @@ describe('ChapterId.listCoreFirst', () => {
         'react',
         'core',
         'web',
-      ].map(ChapterId.of),
+      ].map(ChapterId.create),
       (chapter) => chapter,
     );
 
@@ -126,7 +126,7 @@ describe('ChapterId.listCoreFirst', () => {
         'core',
         'react',
         'web',
-      ].map(ChapterId.of),
+      ].map(ChapterId.create),
     );
   });
 });
@@ -140,15 +140,15 @@ describe('Requirement.read', () => {
     {
       condition: 'when it names a book and a slice',
       requirement: {
-        book: bookIdOf('std'),
+        book: buildBookId('std'),
         slice: '_code',
       },
-      text: 'std/_code',
+      text: 'std:code',
     },
     {
       condition: 'when it names a book alone',
       requirement: {
-        book: bookIdOf('std'),
+        book: buildBookId('std'),
         slice: undefined,
       },
       text: 'std',
@@ -156,17 +156,22 @@ describe('Requirement.read', () => {
     {
       condition: 'when it names no book',
       requirement: undefined,
-      text: '/_code',
+      text: ':code',
     },
     {
-      condition: 'when its slice lacks the slice mark',
+      condition: "when it names the slice by its folder's name",
       requirement: undefined,
-      text: 'std/code',
+      text: 'std/_code',
+    },
+    {
+      condition: 'when its slice keeps the slice mark',
+      requirement: undefined,
+      text: 'std:_code',
     },
     {
       condition: 'when it names a part past the slice',
       requirement: undefined,
-      text: 'std/_code/extra',
+      text: 'std:code/extra',
     },
     {
       condition: 'when its book is no id',
@@ -182,6 +187,132 @@ describe('Requirement.read', () => {
   });
 });
 
+describe('BookItem.read', () => {
+  it.each<{
+    readonly condition: string;
+    readonly listed: ReturnType<typeof BookItem.read>;
+    readonly text: string;
+  }>([
+    {
+      condition: 'when it names a book by its id',
+      listed: {
+        book: buildBookId('std'),
+        slice: '_code',
+      },
+      text: 'std:code',
+    },
+    {
+      condition: 'when it names a book by its path and a slice',
+      listed: {
+        path: './node_modules/@acme/book',
+        slice: '_code',
+      },
+      text: './node_modules/@acme/book:code',
+    },
+    {
+      condition: 'when it names a book by its path alone',
+      listed: {
+        path: './node_modules/acme',
+        slice: undefined,
+      },
+      text: './node_modules/acme',
+    },
+    {
+      condition: "when it names a slice of the unit's own folder",
+      listed: {
+        path: '.',
+        slice: '_code',
+      },
+      text: '.:code',
+    },
+    {
+      condition: "when its path ends at a slice's folder",
+      listed: undefined,
+      text: './node_modules/acme/_code',
+    },
+    {
+      condition: 'when a folder of its path only starts like a slice',
+      listed: {
+        path: './_vendor/acme',
+        slice: undefined,
+      },
+      text: './_vendor/acme',
+    },
+    {
+      condition: "when it is the unit's folder alone",
+      listed: undefined,
+      text: '.',
+    },
+    {
+      condition: 'when its path climbs out of the unit',
+      listed: undefined,
+      text: './vendor/../../acme',
+    },
+    {
+      condition: 'when its path starts above the unit',
+      listed: undefined,
+      text: '../acme:code',
+    },
+    {
+      condition: 'when its path holds an empty folder',
+      listed: undefined,
+      text: './vendor//acme',
+    },
+    {
+      condition: 'when its path holds a folder of one dot',
+      listed: undefined,
+      text: './vendor/./acme',
+    },
+    {
+      condition: 'when its path ends in a slash',
+      listed: undefined,
+      text: './',
+    },
+  ])('should read $listed $condition', ({ listed, text }) => {
+    // Act
+    const read = BookItem.read(text);
+
+    // Assert
+    expect(read).toStrictEqual(listed);
+  });
+});
+
+describe('BookItem.write', () => {
+  it.each([
+    'std',
+    'std:code',
+    './node_modules/acme',
+    './node_modules/acme:code',
+    '.:code',
+  ])('should write %s back as it was read', (text) => {
+    // Act
+    const written = BookItem.write(BookItem.read(text) ?? buildRequirement('none'));
+
+    // Assert
+    expect(written).toBe(text);
+  });
+});
+
+describe('BookItem.listRequirements', () => {
+  it('should keep the items that name a book by its id, in their order', () => {
+    // Act
+    const requirements = BookItem.listRequirements([
+      buildRequirement('std:code'),
+      {
+        path: './node_modules/acme',
+        slice: undefined,
+      },
+      buildRequirement('corp'),
+    ]);
+
+    // Assert
+    expect(requirements).toStrictEqual([
+      buildRequirement('std:code'),
+      buildRequirement('corp'),
+    ]);
+  });
+});
+
 describe('Requirement.write', () => {
   it.each<{
     readonly condition: string;
@@ -191,7 +322,7 @@ describe('Requirement.write', () => {
     {
       condition: 'when it requires a slice',
       slice: '_code',
-      text: 'std/_code',
+      text: 'std:code',
     },
     {
       condition: 'when it requires the chapter level',
@@ -201,7 +332,7 @@ describe('Requirement.write', () => {
   ])('should write the requirement as $text $condition', ({ slice, text }) => {
     // Act
     const written = Requirement.write({
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       slice,
     });
 
@@ -221,7 +352,7 @@ describe('Shelf.listHeldChapters', () => {
 
     // Assert
     expect(held).toStrictEqual([
-      ChapterId.of('react'),
+      ChapterId.create('react'),
     ]);
   });
 });
@@ -276,10 +407,10 @@ describe('Shelf.closeChapters', () => {
     'should hold each chapter, its parents, what it requires and core $condition',
     ({ closed, start }) => {
       // Act
-      const chapters = Shelf.closeChapters(shelf, start.map(ChapterId.of));
+      const chapters = Shelf.closeChapters(shelf, start.map(ChapterId.create));
 
       // Assert
-      expect(chapters).toStrictEqual(new Set(closed.map(ChapterId.of)));
+      expect(chapters).toStrictEqual(new Set(closed.map(ChapterId.create)));
     },
   );
 });
@@ -312,10 +443,10 @@ describe('Shelf.closeRequires', () => {
     'should follow only what the chapter requires, never its folder parent, $condition',
     ({ chapter, required }) => {
       // Act
-      const chapters = Shelf.closeRequires(shelf, ChapterId.of(chapter));
+      const chapters = Shelf.closeRequires(shelf, ChapterId.create(chapter));
 
       // Assert
-      expect(chapters).toStrictEqual(new Set(required.map(ChapterId.of)));
+      expect(chapters).toStrictEqual(new Set(required.map(ChapterId.create)));
     },
   );
 });
@@ -342,10 +473,10 @@ describe('Shelf.getAncestors', () => {
     'should give the folder parents of a chapter, closed, $condition',
     ({ ancestors, chapter }) => {
       // Act
-      const found = Shelf.getAncestors(shelf, ChapterId.of(chapter));
+      const found = Shelf.getAncestors(shelf, ChapterId.create(chapter));
 
       // Assert
-      expect(found).toStrictEqual(new Set(ancestors.map(ChapterId.of)));
+      expect(found).toStrictEqual(new Set(ancestors.map(ChapterId.create)));
     },
   );
 });
@@ -385,7 +516,10 @@ describe('Shelf.checkIsMoreSpecific', () => {
     'should hold a chapter more specific than another: $isMoreSpecific $condition',
     ({ chapter, isMoreSpecific, than }) => {
       // Act
-      const answer = Shelf.checkIsMoreSpecific(shelf, ChapterId.of(chapter), ChapterId.of(than));
+      const answer = Shelf.checkIsMoreSpecific(shelf, {
+        chapter: ChapterId.create(chapter),
+        than: ChapterId.create(than),
+      });
 
       // Assert
       expect(answer).toBe(isMoreSpecific);
@@ -420,7 +554,7 @@ describe('Shelf.listRequiredBooks', () => {
       required: [
         'loop-b',
       ],
-      shelf: shelfWithBooks([
+      shelf: buildBookShelf([
         [
           'loop-a',
           [
@@ -439,10 +573,10 @@ describe('Shelf.listRequiredBooks', () => {
     'should give the books a book requires, never itself, $condition',
     ({ book, required, shelf: read }) => {
       // Act
-      const books = Shelf.listRequiredBooks(read, bookIdOf(book));
+      const books = Shelf.listRequiredBooks(read, buildBookId(book));
 
       // Assert
-      expect(books).toStrictEqual(new Set(required.map(bookIdOf)));
+      expect(books).toStrictEqual(new Set(required.map(buildBookId)));
     },
   );
 });
@@ -455,21 +589,21 @@ describe('Shelf.listRequirements', () => {
     readonly shelf: Shelf;
   }>([
     {
-      book: bookIdOf('acme'),
+      book: buildBookId('acme'),
       condition: 'when it requires a slice of another',
       requirements: [
-        'std/_code',
+        'std:code',
       ],
       shelf,
     },
     {
-      book: bookIdOf('app'),
+      book: buildBookId('app'),
       condition: 'when it requires a book that requires a slice of another',
       requirements: [
         'acme',
-        'std/_code',
+        'std:code',
       ],
-      shelf: shelfWithBooks([
+      shelf: buildBookShelf([
         [
           'app',
           [
@@ -479,13 +613,13 @@ describe('Shelf.listRequirements', () => {
       ]),
     },
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       condition: 'when it requires none',
       requirements: [],
       shelf,
     },
     {
-      book: bookIdOf('go'),
+      book: buildBookId('go'),
       condition: 'when the book is not on the shelf',
       requirements: [],
       shelf,
@@ -500,11 +634,11 @@ describe('Shelf.listRequirements', () => {
       book: undefined,
       condition: 'when no book is read, though a book with no id requires one',
       requirements: [],
-      shelf: shelfWithBooks([
+      shelf: buildBookShelf([
         [
           undefined,
           [
-            'std/_code',
+            'std:code',
           ],
         ],
       ]),
@@ -516,23 +650,23 @@ describe('Shelf.listRequirements', () => {
       const reached = Shelf.listRequirements(read, book);
 
       // Assert
-      expect(reached).toStrictEqual(new Set(requirements.map(requirementOf)));
+      expect(reached).toStrictEqual(new Set(requirements.map(buildRequirement)));
     },
   );
 });
 
-const drawRequirementText = (draw: Draw): string => draw.text('ab0-_/Z ', 10);
+const drawRequirementText = (draw: Draw): string => draw.text('ab0-_/:Z ', 10);
 
 const drawRequirement = (draw: Draw): Requirement =>
-  requirementOf(
+  buildRequirement(
     `${draw.pick([
       'std',
       'a-1',
       'x0',
     ])}${draw.pick([
       '',
-      '/_code',
-      '/_a-b',
+      ':code',
+      ':a-b',
     ])}`,
   );
 
@@ -543,7 +677,7 @@ const checkWritesBack = (text: string): boolean => {
 };
 
 const checkReadsBack = (requirement: Requirement): boolean =>
-  Bun.deepEquals(Requirement.read(Requirement.write(requirement)), requirement);
+  Bun.deepEquals(Requirement.read(Requirement.write(requirement)), requirement, true);
 
 describe('Requirement, for any text', () => {
   it(`should read a requirement that writes back to the text, or none (seed ${propertySeed})`, () => {

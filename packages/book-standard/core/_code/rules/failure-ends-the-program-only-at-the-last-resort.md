@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: failure-handled-by-code
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
 tightens: null
 ---
 
-Every **failure** ends the **program** only at a **handler of last resort**.
+Every **failure** ends the **program** only at a **handler of last resort**. A **failure** that no **work** owns ends the **program** there, with a failing **exit code**.
 
 ## Why
 

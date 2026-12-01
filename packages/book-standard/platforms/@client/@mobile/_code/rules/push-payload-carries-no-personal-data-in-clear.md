@@ -1,12 +1,15 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: personal-data}
-with: [people]
+about:
+  role: reacher
+  concept: personal-data
+with:
+- people
 tightens: personal-data-reaches-only-a-listed-recipient
 ---
 
-No **push notification's payload** carries **personal data** in clear. The **app** fetches the data, or decrypts it, on the device.
+No **push notification's payload** carries **personal data** or a **secret** in clear. The **app** fetches either, or decrypts it, on the device.
 
 ## Why
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: rule-tightens-rule
-about: {role: tightening, concept: rule}
+about:
+  role: tightening
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,11 +17,11 @@ A rule that tightens its own chapter's rules tightens what the chapter already s
 ## Examples
 
 ```text title="Avoid"
-core/_code/rules/member-name-never-repeats-its-owner.md
-  tightens: name-reveals-intent
+core/_code/rules/outside-read-bounded.md
+  tightens: outside-input-bounded-before-it-is-parsed
 ```
 
 ```text title="Prefer"
-core/_code/rules/member-name-never-repeats-its-owner.md
+core/_code/rules/outside-read-bounded.md
   tightens: null
 ```

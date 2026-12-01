@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: value-written-in-artefact
-about: {role: value, concept: design-token}
+about:
+  role: value
+  concept: design-token
 with: []
 tightens: null
 ---
 
-Every **design token** of the **design system** is declared in its **token source**.
+Every **design token** of the **design system** is declared in its **token source**, in the W3C Design Tokens format. The tokens fall into three **token tiers**, primitive, semantic and common, each token in one tier. No **component** reads a **primitive token**, only semantic and **common tokens**. Every **theme mode** resolves the same set of **semantic tokens**. Every `font` and `motion` **semantic token** is one composite, `typography` or `transition`, of **primitive tokens**. A **component** reads one **semantic token** for every **theme mode**, never choosing a **value** by the **theme mode** it is shown in where a **semantic token** can carry it.
 
 ## Why
 
-Tokens kept apart for a design tool and for each platform drift apart, so a screen no longer matches its design or the same screen on another platform — a single source of truth.
+Tokens kept apart, or a tier skipped, drift, so a screen no longer matches its design, its other platform or its other theme mode — the W3C Design Tokens format and a single source of truth.
 
 ## Examples
 

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import type { DeclarationRecord } from '../../../declaration/value-objects';
 import { MarkerForm } from '../../../document/value-objects';
+import { PRESETS_FOLDER } from '../../../preset/value-objects';
 import { requireDefined } from '../../../shared/utils';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { MarkerRecord } from '../../value-objects';
@@ -15,7 +16,7 @@ const codeJs = requireDefined(
   'a fixture marker is in the book',
 );
 
-const codeGlobOf = (id: string, chapter: string, glob: string): MarkerRecord => ({
+const buildCodeGlob = (id: string, chapter: string, glob: string): MarkerRecord => ({
   ...codeJs,
   id,
   pattern: {
@@ -26,8 +27,19 @@ const codeGlobOf = (id: string, chapter: string, glob: string): MarkerRecord => 
   },
   place: {
     ...codeJs.place,
-    chapter: ChapterId.of(chapter),
+    chapter: ChapterId.create(chapter),
   },
+});
+
+const buildOffUnit = (chapter: string): DeclarationRecord => ({
+  ...pythonUnit,
+  overrides: [
+    {
+      chapter,
+      level: 'off',
+      reason: 'its own book',
+    },
+  ],
 });
 
 describe('checkEvidence', () => {
@@ -67,7 +79,7 @@ describe('checkEvidence', () => {
         status: EvidenceStatus.Decided,
         undeclared: [
           {
-            chapter: ChapterId.of('js'),
+            chapter: ChapterId.create('js'),
             evidence: [
               {
                 marker: 'mark/code.js',
@@ -102,12 +114,12 @@ describe('checkEvidence', () => {
       record: toolUnit,
     },
     {
-      condition: 'no file evidences the chapter the unit declares, and `data` leaves one out',
+      condition: 'no file evidences the chapter the unit declares, and `exclude` leaves one out',
       evidence: {
         status: EvidenceStatus.Decided,
         undeclared: [],
         unevidenced: [
-          ChapterId.of('python'),
+          ChapterId.create('python'),
         ],
         unmarked: [
           'README.md',
@@ -128,12 +140,38 @@ describe('checkEvidence', () => {
     },
     {
       condition:
+        'a file the generator writes under the presets folder is no evidence, and no path left unmarked',
+      evidence: {
+        status: EvidenceStatus.Decided,
+        undeclared: [],
+        unevidenced: [
+          ChapterId.create('python'),
+        ],
+        unmarked: [
+          'README.md',
+        ],
+      },
+      extra: [],
+      files: [
+        {
+          path: 'README.md',
+          text: 'readme',
+        },
+        {
+          path: `${PRESETS_FOLDER}/tool/a.py`,
+          text: undefined,
+        },
+      ],
+      record: pythonUnit,
+    },
+    {
+      condition:
         "two chapters the unit does not hold mark its files, a chapter's markers and their paths out of order",
       evidence: {
         status: EvidenceStatus.Decided,
         undeclared: [
           {
-            chapter: ChapterId.of('js'),
+            chapter: ChapterId.create('js'),
             evidence: [
               {
                 marker: 'mark/code.js',
@@ -151,7 +189,7 @@ describe('checkEvidence', () => {
             ],
           },
           {
-            chapter: ChapterId.of('tool'),
+            chapter: ChapterId.create('tool'),
             evidence: [
               {
                 marker: 'mark/z.ts',
@@ -163,7 +201,7 @@ describe('checkEvidence', () => {
           },
         ],
         unevidenced: [
-          ChapterId.of('python'),
+          ChapterId.create('python'),
         ],
         unmarked: [
           'lib/b.js',
@@ -173,8 +211,8 @@ describe('checkEvidence', () => {
         ],
       },
       extra: [
-        codeGlobOf('mark/z.ts', 'tool', '**/*.ts'),
-        codeGlobOf('mark/x.mjs', 'js', '**/*.mjs'),
+        buildCodeGlob('mark/z.ts', 'tool', '**/*.ts'),
+        buildCodeGlob('mark/x.mjs', 'js', '**/*.mjs'),
       ],
       files: [
         {
@@ -203,7 +241,7 @@ describe('checkEvidence', () => {
         status: EvidenceStatus.Decided,
         undeclared: [
           {
-            chapter: ChapterId.of('tool'),
+            chapter: ChapterId.create('tool'),
             evidence: [
               {
                 marker: 'mark/dependency.tool',
@@ -215,7 +253,7 @@ describe('checkEvidence', () => {
           },
         ],
         unevidenced: [
-          ChapterId.of('python'),
+          ChapterId.create('python'),
         ],
         unmarked: [
           'notes.md',
@@ -237,7 +275,7 @@ describe('checkEvidence', () => {
         status: EvidenceStatus.Decided,
         undeclared: [
           {
-            chapter: ChapterId.of('tool'),
+            chapter: ChapterId.create('tool'),
             evidence: [
               {
                 marker: 'mark/stop.glob',
@@ -254,7 +292,7 @@ describe('checkEvidence', () => {
         ],
       },
       extra: [
-        codeGlobOf('mark/stop.glob', 'tool', '**/*.tool'),
+        buildCodeGlob('mark/stop.glob', 'tool', '**/*.tool'),
       ],
       files: [
         {
@@ -275,8 +313,8 @@ describe('checkEvidence', () => {
         status: EvidenceStatus.Decided,
         undeclared: [],
         unevidenced: [
-          ChapterId.of('js'),
-          ChapterId.of('python'),
+          ChapterId.create('js'),
+          ChapterId.create('python'),
         ],
         unmarked: [],
       },
@@ -295,12 +333,91 @@ describe('checkEvidence', () => {
           },
           place: {
             ...codeJs.place,
-            chapter: ChapterId.of('zed'),
+            chapter: ChapterId.create('zed'),
           },
         },
       ],
       files: [],
       record: globsUnit,
+    },
+    {
+      condition:
+        'a chapter of the book the unit turns off marks its files: no undeclared chapter, and it has evidence',
+      evidence: {
+        status: EvidenceStatus.Decided,
+        undeclared: [],
+        unevidenced: [],
+        unmarked: [
+          'lib/b.js',
+        ],
+      },
+      extra: [],
+      files: [
+        {
+          path: 'src/a.py',
+          text: 'x',
+        },
+        {
+          path: 'lib/b.js',
+          text: 'b',
+        },
+      ],
+      record: buildOffUnit('mark/js'),
+    },
+    {
+      condition:
+        "another book's chapter of the same id is turned off: the book's markers still show it undeclared",
+      evidence: {
+        status: EvidenceStatus.Decided,
+        undeclared: [
+          {
+            chapter: ChapterId.create('js'),
+            evidence: [
+              {
+                marker: 'mark/code.js',
+                paths: [
+                  'lib/b.js',
+                ],
+              },
+            ],
+          },
+        ],
+        unevidenced: [],
+        unmarked: [
+          'lib/b.js',
+        ],
+      },
+      extra: [],
+      files: [
+        {
+          path: 'src/a.py',
+          text: 'x',
+        },
+        {
+          path: 'lib/b.js',
+          text: 'b',
+        },
+      ],
+      record: buildOffUnit('acme/js'),
+    },
+    {
+      condition: 'no file evidences a chapter the unit turns off',
+      evidence: {
+        status: EvidenceStatus.Decided,
+        undeclared: [],
+        unevidenced: [
+          ChapterId.create('js'),
+        ],
+        unmarked: [],
+      },
+      extra: [],
+      files: [
+        {
+          path: 'src/a.py',
+          text: 'x',
+        },
+      ],
+      record: buildOffUnit('mark/js'),
     },
   ])('should answer $evidence.status when $condition', ({ evidence, extra, files, record }) => {
     // Arrange

@@ -1,2 +1,4 @@
-requires: [no-such-trait, _foundation]
+requires:
+- no-such-trait
+- _foundation
 sets: {}

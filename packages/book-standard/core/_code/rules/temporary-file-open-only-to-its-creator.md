@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: run-makes-resource
-about: {role: resource, concept: temporary-file}
+about:
+  role: resource
+  concept: temporary-file
 with: []
 tightens: null
 ---

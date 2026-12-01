@@ -1,2 +1,3 @@
-requires: [js-runtime]
+requires:
+- js-runtime
 sets: {}

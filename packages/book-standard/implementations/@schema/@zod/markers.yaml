@@ -2,5 +2,7 @@
   concept: dependency
   host: manifest
   regex: '"zod"\s*:'
-  pos: ['{"dependencies": {"zod": "1.0.0"}}']
-  neg: ['{"dependencies": {"zod-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"zod": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"zod-extra": "1.0.0"}}'

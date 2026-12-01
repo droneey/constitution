@@ -1,10 +1,20 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-/** The environment git runs with in a case. */
-const gitEnv: Readonly<Record<string, string>> = Object.fromEntries(
+import { ProjectFolder } from '#/features/presets/domain/shared/value-objects';
+
+const gitEnvironment: Readonly<Record<string, string>> = Object.fromEntries(
   [
     'HOME',
     'PATH',
@@ -14,47 +24,109 @@ const gitEnv: Readonly<Record<string, string>> = Object.fromEntries(
   ]),
 );
 
-/** What a temp folder is laid with: files by path, links by path to their target, and whether git owns it. */
 interface FolderStart {
+  readonly committed?: Readonly<Record<string, string>>;
   readonly files: Readonly<Record<string, string>>;
   readonly isRepository?: boolean;
   readonly links?: Readonly<Record<string, string>>;
 }
 
-/** Lays a new temp folder with its files and links, under `git init` when it is a repository. */
-const layFolder = ({ files, isRepository = false, links = {} }: FolderStart): string => {
-  const folder = mkdtempSync(join(tmpdir(), 'cli-adapter-'));
+const laid: string[] = [];
 
+// Why: a case may shut a folder to its owner to make a read fail, so every folder is opened before it goes.
+const openFolders = (folder: string): void => {
+  chmodSync(folder, 0o700);
+
+  for (const entry of readdirSync(folder, {
+    withFileTypes: true,
+  })) {
+    if (entry.isDirectory()) {
+      openFolders(join(folder, entry.name));
+    }
+  }
+};
+
+const removeLaidFolders = (): void => {
+  for (const folder of laid.splice(0)) {
+    openFolders(folder);
+    rmSync(folder, {
+      force: true,
+      recursive: true,
+    });
+  }
+};
+
+const writeFiles = (folder: string, files: Readonly<Record<string, string>>): void => {
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(folder, path)), {
       recursive: true,
     });
-    writeFileSync(join(folder, path), text);
+    writeFileSync(join(folder, path), text, 'utf8');
   }
+};
+
+const runGit = (folder: string, gitArguments: readonly string[]): void => {
+  spawnSync(
+    'git',
+    [
+      '-C',
+      folder,
+      '-c',
+      'user.name=cli',
+      '-c',
+      'user.email=cli@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      '-c',
+      'core.hooksPath=/dev/null',
+      ...gitArguments,
+    ],
+    {
+      env: gitEnvironment,
+    },
+  );
+};
+
+const layFolder = ({
+  committed = {},
+  files,
+  isRepository = false,
+  links = {},
+}: FolderStart): ProjectFolder => {
+  const folder = ProjectFolder.require(mkdtempSync(join(tmpdir(), 'cli-adapter-')));
+
+  laid.push(folder);
+  writeFiles(folder, committed);
+
+  if (isRepository) {
+    runGit(folder, [
+      'init',
+      '-q',
+    ]);
+  }
+
+  if (Object.keys(committed).length > 0) {
+    runGit(folder, [
+      'add',
+      '-A',
+    ]);
+    runGit(folder, [
+      'commit',
+      '-q',
+      '-m',
+      'start',
+    ]);
+  }
+
+  writeFiles(folder, files);
 
   for (const [path, target] of Object.entries(links)) {
     symlinkSync(target, join(folder, path));
   }
 
-  if (isRepository) {
-    spawnSync(
-      'git',
-      [
-        '-C',
-        folder,
-        'init',
-        '-q',
-      ],
-      {
-        env: gitEnv,
-      },
-    );
-  }
-
   return folder;
 };
 
-/** Reads a file of a temp folder; none when it is absent. */
 const readFolderText = (folder: string, path: string): string | undefined => {
   try {
     return readFileSync(join(folder, path), 'utf8');
@@ -63,4 +135,4 @@ const readFolderText = (folder: string, path: string): string | undefined => {
   }
 };
 
-export { gitEnv, layFolder, readFolderText };
+export { gitEnvironment, layFolder, readFolderText, removeLaidFolders };

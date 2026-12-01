@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-has-concern
-about: {role: artefact, concept: message-consumer}
+about:
+  role: artefact
+  concept: message-consumer
 with: []
 tightens: null
 ---

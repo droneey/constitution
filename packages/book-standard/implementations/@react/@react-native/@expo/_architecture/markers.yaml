@@ -1,5 +1,12 @@
 - id: expo-routes.in
   concept: expo-routes
-  glob: ['**/src/app/**']
-  pos: [src/app/_layout.tsx, apps/mobile/src/app/orders.tsx]
-  neg: [app/_layout.tsx, src/app.tsx, src/apps/a.ts, src/lib/app/a.ts]
+  glob:
+  - '**/src/app/**'
+  pos:
+  - src/app/_layout.tsx
+  - apps/mobile/src/app/orders.tsx
+  neg:
+  - app/_layout.tsx
+  - src/app.tsx
+  - src/apps/a.ts
+  - src/lib/app/a.ts

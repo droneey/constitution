@@ -18,6 +18,11 @@ interface PlacedAt {
   readonly with: readonly string[];
 }
 
+interface Sighting {
+  readonly named: Placed;
+  readonly reader: Placed;
+}
+
 const Placed = {
   create: (book: BookId | undefined, record: PlacedAt): Placed => ({
     book: record.id === undefined ? book : RecordId.getBook(record.id, book),
@@ -26,8 +31,7 @@ const Placed = {
     slice: record.place.slice,
     with: new Set(ChapterId.readAll(record.with)),
   }),
-  // Why: a finding names a place of the reader's own book as the reference checker does, without its book.
-  getPlaceName: (reader: Placed, named: Placed): string =>
+  getPlaceName: ({ named, reader }: Sighting): string =>
     Place.getQualifiedName(
       {
         chapter: named.home,
@@ -37,5 +41,5 @@ const Placed = {
     ),
 };
 
-export type { PlacedAt };
+export type { PlacedAt, Sighting };
 export { Placed };

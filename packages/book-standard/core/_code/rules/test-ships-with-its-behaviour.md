@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: change-includes-artefact
-about: {role: change, concept: behaviour-change}
+about:
+  role: change
+  concept: behaviour-change
 with: []
 tightens: null
 ---
 
-Every **case** and every **doctest** ships in the same **change** as the **behaviour** it proves, and a **change of behaviour** updates its **spec** in that **change**. Exempt: a **bug fix** and its **case**.
+Every **case** and every **doctest** ships in the same **change** as the **behaviour** it proves. A **change of behaviour** updates its **spec** in that **change**. Every **bug fix** ships with a **case** that reproduces the bug. Exempt: from the first sentence, a **bug fix** and its **case**.
 
 ## Why
 
-A behaviour shipped without its test is a behaviour nobody tests later.
+A behaviour shipped without its test is a behaviour nobody tests later, and a bug fixed without its own case may not be fixed, and can come back unseen.
 
 ## Examples
 

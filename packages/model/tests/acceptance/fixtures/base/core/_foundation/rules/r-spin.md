@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: gear-spins
-about: {role: gear, concept: sprocket}
+about:
+  role: gear
+  concept: sprocket
 with: []
 tightens: null
 ---

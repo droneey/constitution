@@ -1,9 +1,12 @@
 ---
 level: must
 fact-type: diagnostic-written-through-artefact
-about: {role: diagnostic, concept: log-record}
-with: [http]
-tightens: log-record-passes-one-pipeline
+about:
+  role: diagnostic
+  concept: log-record
+with:
+- http
+tightens: null
 ---
 
 Every pino-http logger, through which the **log records** of **HTTP requests** pass, takes the **program**'s **pino instance** as `logger`.

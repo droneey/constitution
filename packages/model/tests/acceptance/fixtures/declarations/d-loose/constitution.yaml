@@ -1,4 +1,5 @@
-books: [fixture/_foundation]
+books:
+  - fixture:foundation
 chapters: []
-data: []
+exclude: []
 overrides: []

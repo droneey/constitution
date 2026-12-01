@@ -1,10 +1,7 @@
 import type { YamlMap } from '../../document/value-objects';
 import type { Place } from '../../record/value-objects';
 
-/**
- * A preset entry: the rule it holds, its tool, files, the chapters it is read with, whether it holds the rule whole,
- * and where it is written.
- */
+/** A preset entry as its preset file writes it. */
 interface PresetEntry {
   readonly file: string;
   readonly files: YamlMap;
@@ -16,7 +13,7 @@ interface PresetEntry {
   readonly with: readonly string[];
 }
 
-/** A preset base: its tool, files, the chapters it is read with, whether it writes `whole`, and where it is written. */
+/** A preset base as its preset file writes it. */
 interface PresetBase {
   readonly file: string;
   readonly files: YamlMap;
@@ -27,7 +24,7 @@ interface PresetBase {
   readonly with: readonly string[];
 }
 
-/** A book's presets: its bases, its entries, and the files of its presets folder that no entry copies. */
+/** A book's presets, with the files of its presets folder that no entry copies. */
 interface BookPresets {
   readonly bases: readonly PresetBase[];
   readonly entries: readonly PresetEntry[];

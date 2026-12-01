@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: parse}
+about:
+  role: artefact
+  concept: parse
 with: []
 tightens: null
 ---

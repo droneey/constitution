@@ -15,5 +15,11 @@ concepts:
   definition: A **Nest module** is a class that Nest's `@Module()` decorator marks.
 fact-types: []
 parameters:
-- {id: framework-provider, type: text, default: providers, tighten: null}
-- {id: framework-module-folder, type: text, default: module, tighten: null}
+- id: framework-provider
+  type: text
+  default: providers
+  tighten: null
+- id: framework-module-folder
+  type: text
+  default: module
+  tighten: null

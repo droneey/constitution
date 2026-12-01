@@ -1,2 +1,6 @@
-requires: [pydantic, uvicorn, http, api]
+requires:
+- pydantic
+- uvicorn
+- http
+- api
 sets: {}

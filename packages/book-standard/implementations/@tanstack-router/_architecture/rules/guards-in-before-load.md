@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-makes-decision
-about: {role: code, concept: route}
-with: [accounts]
+about:
+  role: code
+  concept: route
+with:
+- accounts
 tightens: null
 ---
 

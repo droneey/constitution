@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  declarationOf,
+  buildDeclaration,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { Contents } from '../../../contents/value-objects';
@@ -13,7 +13,7 @@ import { ParameterStatus, ValueKind } from '../../value-objects';
 import { findBookValueInForce, findUnitValueInForce } from '../value-reading.service';
 
 const std = readStdWith();
-const python = ChapterId.of('python');
+const python = ChapterId.create('python');
 
 describe('findBookValueInForce', () => {
   it.each<{
@@ -116,9 +116,9 @@ describe('findBookValueInForce', () => {
   });
 });
 
-const unit = declarationOf({
+const unit = buildDeclaration({
   books: [
-    Requirement.read('std/_code'),
+    Requirement.read('std:code'),
   ].filter((requirement) => requirement !== undefined),
   chapters: [
     'python',
@@ -198,7 +198,7 @@ describe('findUnitValueInForce', () => {
           [
             {
               book: undefined,
-              chapter: ChapterId.of('core'),
+              chapter: ChapterId.create('core'),
               holdsIn: new Set(),
               value: {
                 kind: ValueKind.Text,

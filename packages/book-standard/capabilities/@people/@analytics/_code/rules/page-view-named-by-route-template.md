@@ -1,12 +1,15 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: page-view}
-with: [presentation]
+about:
+  role: whole
+  concept: page-view
+with:
+- presentation
 tightens: null
 ---
 
-Every **page view** names its **screen** by its route template, never by its **screen address** with its **identifiers** or query **values**.
+Every **page view** names its **screen** by its route template, never by its **screen address** with its **identifiers** or query **values**. It names it so even where the tracker would read the **screen address** by itself.
 
 ## Why
 

@@ -1,31 +1,29 @@
 import type { Failure } from '../../../../domain/generation/value-objects';
 
-/** A step's value, or the expected failure that stops the use case. */
+enum OutcomeStatus {
+  Done = 'done',
+  Failed = 'failed',
+}
+
 type Outcome<TValue> =
   | {
       readonly failure: Failure;
-      readonly isDone: false;
+      readonly status: OutcomeStatus.Failed;
     }
   | {
-      readonly isDone: true;
+      readonly status: OutcomeStatus.Done;
       readonly value: TValue;
     };
 
-/** What a use case is handed by its caller: the project's folder. */
-interface CallContext {
-  readonly project: string;
-}
-
 const Outcome = {
-  done: <TValue>(done: TValue): Outcome<TValue> => ({
-    isDone: true,
+  createDone: <TValue>(done: TValue): Outcome<TValue> => ({
+    status: OutcomeStatus.Done,
     value: done,
   }),
-  failed: <TValue>(failure: Failure): Outcome<TValue> => ({
+  createFailed: <TValue>(failure: Failure): Outcome<TValue> => ({
     failure,
-    isDone: false,
+    status: OutcomeStatus.Failed,
   }),
 };
 
-export type { CallContext };
-export { Outcome };
+export { Outcome, OutcomeStatus };

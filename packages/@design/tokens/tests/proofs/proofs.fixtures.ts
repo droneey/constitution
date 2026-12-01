@@ -274,13 +274,13 @@ const isComponents = (
 const colourOf = (tokens: DesignTokens, tokenPath: string): PlainColorObject => {
   const reference = tokens.get(tokenPath);
   const colour = typeof reference === 'string' ? tokens.get(reference.slice(1, -1)) : reference;
-  const components = isRecord(colour) ? colour['components'] : undefined;
+  const components = isRecord(colour) ? colour.components : undefined;
 
   if (!(isRecord(colour) && isComponents(components))) {
     throw new Error(`the tokens hold no colour for ${tokenPath}`);
   }
 
-  const alpha = typeof colour['alpha'] === 'number' ? colour['alpha'] : 1;
+  const alpha = typeof colour.alpha === 'number' ? colour.alpha : 1;
   const opaqueColour = toGamut(
     to(
       {
@@ -323,11 +323,11 @@ const pixelsOf = (tokenPath: string): number => {
     return pixelsOf(measure.slice(1, -1));
   }
 
-  if (!(isRecord(measure) && typeof measure['value'] === 'number')) {
+  if (!(isRecord(measure) && typeof measure.value === 'number')) {
     throw new Error(`the tokens hold no measure in pixels for ${tokenPath}`);
   }
 
-  return measure['value'];
+  return measure.value;
 };
 
 // Why: a leading's step names the size it serves before any suffix: `sm-relaxed` is a line for `sm`.

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: data-port-serves-value
-about: {role: port, concept: aggregate-repository}
+about:
+  role: port
+  concept: aggregate-repository
 with: []
 tightens: null
 ---

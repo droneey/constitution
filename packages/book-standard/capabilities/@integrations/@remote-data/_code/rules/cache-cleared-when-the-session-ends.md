@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: remote-data-cache}
-with: [accounts]
+about:
+  role: changed
+  concept: remote-data-cache
+with:
+- accounts
 tightens: null
 ---
 

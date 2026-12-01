@@ -7,7 +7,7 @@ import { Placed, RecordId } from '../../record/value-objects';
 import type { RuleRecord } from '../../rule/value-objects';
 import type { Sight } from '../../scope/value-objects';
 import { createPlaceSight } from '../../scope/value-objects';
-import { compareCodePoints, listReached } from '../../shared/utils';
+import { compareCodePoints, listReachedNodes } from '../../shared/utils';
 import type { ChapterId } from '../../shelf/value-objects';
 import { removeBold } from '../../statement/value-objects';
 import type { DefinitionTerms, RuleTerms } from '../value-objects';
@@ -19,7 +19,7 @@ interface SharedWord {
   readonly word: string;
 }
 
-const listWordsOf = (concept: ConceptRecord): ReadonlySet<string> =>
+const listWords = (concept: ConceptRecord): ReadonlySet<string> =>
   new Set(
     [
       concept.preferred ?? [],
@@ -34,7 +34,7 @@ const listSharedWords = (words: BookWords): readonly SharedWord[] => {
     ...words.concepts.values(),
   ].map((concept) => ({
     concept,
-    words: listWordsOf(concept),
+    words: listWords(concept),
   }));
 
   return [
@@ -68,7 +68,7 @@ const checkIsKinWord = (words: BookWords, word: string, { concept, other }: KinW
   concept.admitted.some((admitted) => normalizeWord(admitted) === word) &&
   ConceptGraph.checkIsKin(words.graph, concept.id, other.id);
 
-const atPlace = (placed: Placed): Placed => ({
+const dropWith = (placed: Placed): Placed => ({
   ...placed,
   with: new Set<ChapterId>(),
 });
@@ -108,12 +108,12 @@ const listWordFindings = (words: BookWords, rules: readonly RuleRecord[]): reado
         );
       }
 
-      const a = BookWords.placeConcept(words, first);
-      const b = BookWords.placeConcept(words, second);
+      const firstPlaced = BookWords.placeConcept(words, first);
+      const secondPlaced = BookWords.placeConcept(words, second);
       const meet =
-        createPlaceSight(words.shelf, atPlace(a))(b) ||
-        createPlaceSight(words.shelf, atPlace(b))(a) ||
-        ruleSights.some((sight: Sight) => sight(a) && sight(b));
+        createPlaceSight(words.shelf, dropWith(firstPlaced))(secondPlaced) ||
+        createPlaceSight(words.shelf, dropWith(secondPlaced))(firstPlaced) ||
+        ruleSights.some((sight: Sight) => sight(firstPlaced) && sight(secondPlaced));
 
       return meet
         ? [
@@ -204,7 +204,10 @@ const listAboutFindings = (words: BookWords, question: AboutQuestion): readonly 
     ...(concept !== undefined &&
     played !== undefined &&
     words.concepts.has(played.concept) &&
-    !ConceptGraph.checkIsKindOf(words.graph, concept, played.concept)
+    !ConceptGraph.checkIsKindOf(words.graph, {
+      concept,
+      genus: played.concept,
+    })
       ? [
           createFinding(LawFamily.About, FindingCode.AboutNotKind, {
             detail: [
@@ -218,7 +221,12 @@ const listAboutFindings = (words: BookWords, question: AboutQuestion): readonly 
     ...(concept !== undefined &&
     ![
       ...question.uses,
-    ].some((used) => ConceptGraph.checkIsKindOf(words.graph, used, concept))
+    ].some((used) =>
+      ConceptGraph.checkIsKindOf(words.graph, {
+        concept: used,
+        genus: concept,
+      }),
+    )
       ? [
           createFinding(LawFamily.About, FindingCode.AboutNotUsed, {
             detail: [
@@ -263,8 +271,8 @@ const listNearDuplicateNotes = (rules: readonly RuleRecord[]): readonly Finding[
     ]),
   );
 
-  const checkIsChained = (from: string, to: string): boolean =>
-    listReached<string | undefined>(
+  const checkIsChained = ({ from, to }: { readonly from: string; readonly to: string }): boolean =>
+    listReachedNodes<string | undefined>(
       [
         from,
       ],
@@ -286,8 +294,14 @@ const listNearDuplicateNotes = (rules: readonly RuleRecord[]): readonly Finding[
         (b) =>
           a.factType === b.factType &&
           checkIsNear(a.words, b.words) &&
-          !checkIsChained(a.id, b.id) &&
-          !checkIsChained(b.id, a.id),
+          !checkIsChained({
+            from: a.id,
+            to: b.id,
+          }) &&
+          !checkIsChained({
+            from: b.id,
+            to: a.id,
+          }),
       )
       .map((b) => {
         const ids: [

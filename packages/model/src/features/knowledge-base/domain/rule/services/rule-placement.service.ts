@@ -6,13 +6,18 @@ import { checkIsMember, compareCodePoints } from '../../shared/utils';
 import { ChapterId, coreChapter, Shelf } from '../../shelf/value-objects';
 import type { RuleRecord } from '../value-objects';
 
+enum PlacementStatus {
+  Decided = 'decided',
+  Tied = 'tied',
+}
+
 type Placement =
   | {
       readonly home: ChapterId;
-      readonly isDecided: true;
+      readonly status: PlacementStatus.Decided;
     }
   | {
-      readonly isDecided: false;
+      readonly status: PlacementStatus.Tied;
       readonly tied: readonly ChapterId[];
     };
 
@@ -28,11 +33,17 @@ const placeRule = (
       ...ChapterId.readAll(rule.with),
     ]),
   ].filter((chapter) => chapter !== coreChapter);
-  const top = known.filter(
-    (chapter) => !known.some((other) => Shelf.checkIsMoreSpecific(shelf, other, chapter)),
+  const topChapters = known.filter(
+    (chapter) =>
+      !known.some((other) =>
+        Shelf.checkIsMoreSpecific(shelf, {
+          chapter: other,
+          than: chapter,
+        }),
+      ),
   );
   const subject = concepts.get(rule.about.concept)?.place.chapter;
-  const hits = top.filter((chapter) =>
+  const hits = topChapters.filter((chapter) =>
     checkIsMember(
       [
         ...Shelf.closeChapters(shelf, [
@@ -42,18 +53,18 @@ const placeRule = (
       subject,
     ),
   );
-  const [home = coreChapter] = top.length === 1 ? top : hits;
+  const [home = coreChapter] = topChapters.length === 1 ? topChapters : hits;
 
-  return top.length > 1 && hits.length !== 1
+  return topChapters.length > 1 && hits.length !== 1
     ? {
-        isDecided: false,
+        status: PlacementStatus.Tied,
         tied: [
-          ...top,
+          ...topChapters,
         ].sort(compareCodePoints),
       }
     : {
         home,
-        isDecided: true,
+        status: PlacementStatus.Decided,
       };
 };
 
@@ -67,7 +78,7 @@ const listRulePlacementFindings = (
     .flatMap((rule) => {
       const placement = placeRule(shelf, rule, concepts);
 
-      if (!placement.isDecided) {
+      if (placement.status === PlacementStatus.Tied) {
         return [
           createFinding(LawFamily.Books, FindingCode.PlacementUndecided, {
             detail: placement.tied,

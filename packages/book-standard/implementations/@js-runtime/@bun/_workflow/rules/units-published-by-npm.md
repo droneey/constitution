@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-makes-artefact
-about: {role: artefact, concept: distributed-package}
-with: [distribution]
+about:
+  role: artefact
+  concept: distributed-package
+with:
+- distribution
 tightens: null
 ---
 

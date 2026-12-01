@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-causes-occurrence
-about: {role: cause, concept: restore}
-with: [people]
+about:
+  role: cause
+  concept: restore
+with:
+- people
 tightens: null
 ---
 

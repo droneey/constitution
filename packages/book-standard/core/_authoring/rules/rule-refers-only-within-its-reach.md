@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: rule}
+about:
+  role: referrer
+  concept: rule
 with: []
 tightens: null
 ---
@@ -16,7 +18,7 @@ A rule or a record that names what its place does not see, such as a term, a rul
 
 ```md title="Avoid"
 <!-- languages/@typescript/_code/rules/suppression-reason-follows-the-directive.md -->
-Every **suppression**'s **reason** follows its directive, as biome-suppression-gives-its-reason-after-the-colon asks.
+Every **suppression**'s **reason** follows its directive, as suppression-states-its-reason asks.
 ```
 
 ```md title="Prefer"
@@ -25,8 +27,6 @@ Every **suppression**'s **reason** follows its directive.
 ```
 
 ```text title="Avoid"
-languages/@typescript/_code/rules/suppression-reason-follows-the-colon.md
-  tightens: biome-suppression-gives-its-reason-after-the-colon      a biome rule
 core/_architecture/rules/root-configures-the-logger.md
   tightens: diagnostic-written-through-the-handles                  a rule of another slice
 ```

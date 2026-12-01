@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-calls-code
-about: {role: caller, concept: interface-check}
+about:
+  role: caller
+  concept: interface-check
 with: []
 tightens: null
 ---

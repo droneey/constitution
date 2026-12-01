@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlRead } from '../../../document/value-objects';
-import { YamlRefusal } from '../../../document/value-objects';
+import { YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
+import { excludeVariable } from '../../value-objects';
 import {
-  copyOf,
-  jsonOf,
-  markerOf,
-  regexOf,
-  taggedOf,
+  buildCopy,
+  buildJson,
+  buildMarker,
+  buildRegex,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
 import { readPresets } from '../preset-reading.service';
 
@@ -20,12 +20,12 @@ const CORE_FILE = 'core/presets/agents.yaml';
 const SLICE_FILE = 'languages/@python/_code/presets/python.yaml';
 
 const corePlace = {
-  chapter: ChapterId.of('core'),
+  chapter: ChapterId.create('core'),
   slice: undefined,
 };
 
 const slicePlace = {
-  chapter: ChapterId.of('python'),
+  chapter: ChapterId.create('python'),
   slice: '_code',
 };
 
@@ -39,7 +39,7 @@ describe('readPresets', () => {
       condition: 'is unreadable',
       decoded: {
         cause: YamlRefusal.Unparsable,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
       found: [
         [
@@ -52,7 +52,7 @@ describe('readPresets', () => {
     {
       condition: 'is no map',
       decoded: {
-        isRead: true,
+        status: YamlReadStatus.Read,
         value: 'x',
       },
       found: [
@@ -66,8 +66,8 @@ describe('readPresets', () => {
     {
       condition: 'gives a rule no list',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': 'x',
         }),
       },
@@ -83,8 +83,8 @@ describe('readPresets', () => {
     {
       condition: 'writes an entry that is no map',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
             'x',
           ],
@@ -102,11 +102,11 @@ describe('readPresets', () => {
     {
       condition: 'tags an entry',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            jsonOf(
-              mapOf({
+            buildJson(
+              buildMap({
                 with: [],
               }),
             ),
@@ -125,10 +125,10 @@ describe('readPresets', () => {
     {
       condition: 'writes a chapter as a key of an entry',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
+            buildMap({
               python: [
                 'x',
               ],
@@ -148,10 +148,10 @@ describe('readPresets', () => {
     {
       condition: 'gives with no list',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
+            buildMap({
               with: 'python',
             }),
           ],
@@ -169,10 +169,10 @@ describe('readPresets', () => {
     {
       condition: 'lists a chapter that is no text',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
+            buildMap({
               with: [
                 'python',
                 3,
@@ -193,10 +193,10 @@ describe('readPresets', () => {
     {
       condition: 'gives whole no boolean',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
+            buildMap({
               whole: 'yes',
             }),
           ],
@@ -214,18 +214,18 @@ describe('readPresets', () => {
     {
       condition: 'writes a regex that is no place',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
-              'a.json': mapOf({
-                k: regexOf('bad'),
+            buildMap({
+              'a.json': buildMap({
+                k: buildRegex('bad'),
                 l: [
-                  regexOf(markerOf('a')),
+                  buildRegex(buildMarker('a')),
                 ],
-                m: copyOf(
-                  mapOf({
-                    n: regexOf(3),
+                m: buildCopy(
+                  buildMap({
+                    n: buildRegex(3),
                   }),
                 ),
               }),
@@ -254,15 +254,33 @@ describe('readPresets', () => {
       ],
     },
     {
+      condition: "writes a regex of the unit's exclude",
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildMap({
+          'r-a': [
+            buildMap({
+              'a.json': buildMap({
+                l: [
+                  buildRegex(excludeVariable),
+                ],
+              }),
+            }),
+          ],
+        }),
+      },
+      found: [],
+    },
+    {
       condition: 'writes a regex that is no place in a list',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
-              'a.json': mapOf({
+            buildMap({
+              'a.json': buildMap({
                 l: [
-                  regexOf('bad'),
+                  buildRegex('bad'),
                 ],
               }),
             }),
@@ -279,30 +297,19 @@ describe('readPresets', () => {
       ],
     },
     {
-      condition: 'writes a chapter as a key of a base',
+      condition: 'writes a regex over a part of a place',
       decoded: {
-        isRead: true,
-        value: mapOf({
-          '*': [
-            mapOf({
-              python: [
-                'x',
-              ],
-            }),
-          ],
-        }),
-      },
-      found: [],
-    },
-    {
-      condition: 'writes a default in an entry that holds its rule wholly',
-      decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           'r-a': [
-            mapOf({
-              notes: taggedOf('default', 'x'),
-              whole: true,
+            buildMap({
+              'a.json': buildMap({
+                k: buildRegex(buildMarker('a.exclude')),
+                l: buildRegex([
+                  buildMarker('a'),
+                  buildMarker('b.include'),
+                ]),
+              }),
             }),
           ],
         }),
@@ -311,19 +318,27 @@ describe('readPresets', () => {
         [
           FindingCode.BadValue,
           'r-a',
-          FindingReason.DefaultWithWhole,
+          FindingReason.SplitNotWhole,
+          buildMarker('a.exclude'),
+        ],
+        [
+          FindingCode.BadValue,
+          'r-a',
+          FindingReason.SplitNotWhole,
+          buildMarker('b.include'),
         ],
       ],
     },
     {
-      condition: 'writes a default in a base that holds its whole',
+      condition: 'writes a chapter as a key of a base',
       decoded: {
-        isRead: true,
-        value: mapOf({
+        status: YamlReadStatus.Read,
+        value: buildMap({
           '*': [
-            mapOf({
-              notes: taggedOf('default', 'x'),
-              whole: true,
+            buildMap({
+              python: [
+                'x',
+              ],
             }),
           ],
         }),
@@ -387,7 +402,7 @@ describe('readPresets', () => {
           CORE_FILE,
           {
             cause: YamlRefusal.Unparsable,
-            isRead: false,
+            status: YamlReadStatus.Refused,
           },
         ],
       ]),
@@ -429,10 +444,10 @@ describe('readPresets', () => {
         [
           CORE_FILE,
           {
-            isRead: true,
-            value: mapOf({
+            status: YamlReadStatus.Read,
+            value: buildMap({
               'r-a': [
-                mapOf({
+                buildMap({
                   whole: true,
                   with: [],
                 }),
@@ -458,7 +473,7 @@ describe('readPresets', () => {
     // Arrange
     const ruffFile = 'languages/@python/presets/ruff.yaml';
     const pythonPlace = {
-      chapter: ChapterId.of('python'),
+      chapter: ChapterId.create('python'),
       slice: undefined,
     };
 
@@ -469,11 +484,11 @@ describe('readPresets', () => {
         [
           ruffFile,
           {
-            isRead: true,
-            value: mapOf({
+            status: YamlReadStatus.Read,
+            value: buildMap({
               'r-a': [
-                mapOf({
-                  'a.json': mapOf({}),
+                buildMap({
+                  'a.json': buildMap({}),
                   with: [
                     'toml',
                     3,
@@ -499,8 +514,8 @@ describe('readPresets', () => {
       entries: [
         {
           file: ruffFile,
-          files: mapOf({
-            'a.json': mapOf({}),
+          files: buildMap({
+            'a.json': buildMap({}),
           }),
           isWhole: false,
           place: pythonPlace,
@@ -529,9 +544,9 @@ describe('readPresets', () => {
 
   it('should read the bases and entries of the preset files, and the files no entry copies', () => {
     // Arrange
-    const agents = mapOf({
+    const agents = buildMap({
       '*': [
-        mapOf({
+        buildMap({
           'AGENTS.md': [
             'x',
           ],
@@ -539,8 +554,8 @@ describe('readPresets', () => {
         }),
       ],
       'r-a': [
-        mapOf({
-          'a.json': mapOf({
+        buildMap({
+          'a.json': buildMap({
             k: 1,
           }),
           whole: true,
@@ -548,15 +563,15 @@ describe('readPresets', () => {
             'python',
           ],
         }),
-        mapOf({
-          'x.toml': copyOf('copied/x.toml'),
+        buildMap({
+          'x.toml': buildCopy('copied/x.toml'),
         }),
       ],
     });
-    const python = mapOf({
+    const python = buildMap({
       '*': [
-        mapOf({
-          'b.json': mapOf({}),
+        buildMap({
+          'b.json': buildMap({}),
         }),
       ],
     });
@@ -570,14 +585,14 @@ describe('readPresets', () => {
         [
           CORE_FILE,
           {
-            isRead: true,
+            status: YamlReadStatus.Read,
             value: agents,
           },
         ],
         [
           SLICE_FILE,
           {
-            isRead: true,
+            status: YamlReadStatus.Read,
             value: python,
           },
         ],
@@ -613,7 +628,7 @@ describe('readPresets', () => {
       bases: [
         {
           file: CORE_FILE,
-          files: mapOf({
+          files: buildMap({
             'AGENTS.md': [
               'x',
             ],
@@ -637,8 +652,8 @@ describe('readPresets', () => {
       entries: [
         {
           file: `${CORE_FILE}#1`,
-          files: mapOf({
-            'a.json': mapOf({
+          files: buildMap({
+            'a.json': buildMap({
               k: 1,
             }),
           }),
@@ -653,8 +668,8 @@ describe('readPresets', () => {
         },
         {
           file: `${CORE_FILE}#2`,
-          files: mapOf({
-            'x.toml': copyOf('copied/x.toml'),
+          files: buildMap({
+            'x.toml': buildCopy('copied/x.toml'),
           }),
           isWhole: false,
           place: corePlace,

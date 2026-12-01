@@ -2,26 +2,24 @@
   concept: runtime-floor
   host: config-file
   regex: '\brequires-python\s*=|\"engines\"\s*:'
-  pos: ['requires-python = ">=3.11"
+  pos:
+  - 'requires-python = ">=3.11"
 
-      ', '"engines": { "node": ">=22.0.0" }
+    '
+  - '"engines": { "node": ">=22.0.0" }
 
-      ']
-  neg: ['name = "price-kit"
+    '
+  neg:
+  - 'name = "price-kit"
 
-      ']
+    '
 - id: config-file.distribution.py-typed
   concept: config-file
-  glob: ['**/py.typed']
-  pos: [a/py.typed]
-  neg: [a/py.typed.bak, a/py_typed, a/typed.py]
-- id: consumer-owned-dependency.holds
-  concept: consumer-owned-dependency
-  host: config-file
-  regex: '\"peerDependencies\"\s*:'
-  pos: ['"peerDependencies": { "lint-tool": ">=9.0.0" }
-
-      ']
-  neg: ['"dependencies": { "date-kit": ">=3.4.1 <4" }
-
-      ']
+  glob:
+  - '**/py.typed'
+  pos:
+  - a/py.typed
+  neg:
+  - a/py.typed.bak
+  - a/py_typed
+  - a/typed.py

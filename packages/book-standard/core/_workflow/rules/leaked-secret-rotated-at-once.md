@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-acts-on-runtime-entity
-about: {role: target, concept: leaked-secret}
+about:
+  role: target
+  concept: leaked-secret
 with: []
 tightens: null
 ---

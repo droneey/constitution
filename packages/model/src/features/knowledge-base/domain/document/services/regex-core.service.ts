@@ -6,7 +6,6 @@ const TOKEN =
 const FLAGS = /^[a-zA-Z-]*[:)]/;
 const GROUP_OPENING = '(?';
 
-// Why: a group the core does not read is named by its flags, or else by the one character after its `(?`.
 const writeGroup = (rest: string): string =>
   `${GROUP_OPENING}${FLAGS.exec(rest)?.[0] ?? rest.charAt(0)}`;
 

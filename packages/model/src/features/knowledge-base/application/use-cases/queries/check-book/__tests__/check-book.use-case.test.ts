@@ -1,38 +1,43 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  conceptOf,
-  mapOf,
+  buildConcept,
+  buildMap,
 } from '../../../../../domain/book/value-objects/__tests__/read-book.fixtures';
 import {
-  chapterOf,
-  markersOf,
-  ruleOf,
-  vocabularyOf,
+  buildChapter,
+  buildMarkers,
+  buildRule,
+  buildVocabulary,
 } from '../../../../../domain/book/value-objects/__tests__/std-book.fixtures';
 import { YamlRefusal } from '../../../../../domain/document/value-objects';
 import { FindingCode } from '../../../../../domain/finding/value-objects';
 import { readMeanings } from '../../../../../domain/finding/value-objects/__tests__/finding.fixtures';
 import type { KnownGrammar } from '../../../../contracts/__tests__/syntax-trees.fake';
 import { createSyntaxTreesFake } from '../../../../contracts/__tests__/syntax-trees.fake';
-import { bookIn, bookOf, createFakeBooks, fakeLibrary } from '../../../__tests__/books.fixtures';
+import {
+  buildBook,
+  createFakeBooks,
+  fakeLibrary,
+  requireBook,
+} from '../../../__tests__/books.fixtures';
 import { createCheckBook } from '../check-book.use-case';
 
 const treed = createFakeBooks(
   {
     treed: {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'treed',
           requires: [],
         }),
       },
-      'core/chapter.yaml': chapterOf({}),
-      'core/vocabulary.yaml': vocabularyOf({}),
-      'core/markers.yaml': markersOf(),
+      'core/chapter.yaml': buildChapter({}),
+      'core/vocabulary.yaml': buildVocabulary({}),
+      'core/markers.yaml': buildMarkers(),
       'core/_code/markers.yaml': {
         yaml: [
-          mapOf({
+          buildMap({
             concept: 'code',
             host: undefined,
             id: 'code.call',
@@ -42,7 +47,7 @@ const treed = createFakeBooks(
             pos: [
               'f(1)',
             ],
-            'tree-sitter': mapOf({
+            'tree-sitter': buildMap({
               grammars: [
                 'python',
               ],
@@ -51,24 +56,24 @@ const treed = createFakeBooks(
           }),
         ],
       },
-      'core/_code/rules/keep-called.md': ruleOf({
+      'core/_code/rules/keep-called.md': buildRule({
         concept: 'code',
         level: 'must',
         statement: 'Every **code** does a thing.',
       }),
-      'core/_code/vocabulary.yaml': vocabularyOf({
+      'core/_code/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             definition: '**Code** is what a machine runs.',
             id: 'code',
           }),
         ],
         'fact-types': [
-          mapOf({
+          buildMap({
             id: 'code-does-thing',
             reading: '<code> does a thing',
             roles: [
-              mapOf({
+              buildMap({
                 concept: 'code',
                 id: 'code',
               }),
@@ -106,7 +111,7 @@ describe('createCheckBook', () => {
   it('should find nothing in a book that keeps every law', () => {
     // Act
     const checked = checkBook({
-      book: bookOf('std'),
+      book: buildBook('std'),
       library: [],
     });
 
@@ -123,9 +128,9 @@ describe('createCheckBook', () => {
   it('should check a book read with the books it requires', () => {
     // Act
     const checked = checkBook({
-      book: bookOf('corp'),
+      book: buildBook('corp'),
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
     });
 
@@ -136,7 +141,7 @@ describe('createCheckBook', () => {
         'module.lib',
         'concept',
         'std/module',
-        'std:python',
+        'std/python',
       ],
       [
         FindingCode.NamesNothing,
@@ -163,7 +168,7 @@ describe('createCheckBook', () => {
   it("should give the reading's findings among the check's", () => {
     // Act
     const checked = checkBook({
-      book: bookOf('broken'),
+      book: buildBook('broken'),
       library: [],
     });
 
@@ -224,7 +229,7 @@ describe('createCheckBook', () => {
 
       // Act
       const checked = checkTreed({
-        book: bookIn(treed, 'treed'),
+        book: requireBook(treed, 'treed'),
         library: [],
       });
 

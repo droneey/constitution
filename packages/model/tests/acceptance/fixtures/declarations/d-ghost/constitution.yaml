@@ -1,4 +1,7 @@
-books: [fixture/_foundation]
-chapters: [ghost-trait, _foundation]
-data: []
+books:
+  - fixture:foundation
+chapters:
+  - ghost-trait
+  - _foundation
+exclude: []
 overrides: []

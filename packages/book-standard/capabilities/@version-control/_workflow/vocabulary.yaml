@@ -1,12 +1,4 @@
 concepts:
-- id: branch-type
-  preferred: branch type
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **branch type** is a mark, the prefix of a version-control branch's name that tells the kind of change it
-    carries.
 - id: change-request
   preferred: change request
   admitted: []
@@ -17,21 +9,29 @@ concepts:
     main line and holds their review, on the forge, the service that hosts the shared repository history. A change is submitted,
     as core defines a **submission**, at the latest when its change request is opened, and accepted when the change request
     is merged into the main line; a push to the main line submits and accepts a change at once.
+- id: clone
+  preferred: clone
+  admitted: []
+  kind-of: repository
+  part-of: []
+  with: []
+  definition: A **clone** is a repository, a copy of the repository that holds the whole repository history.
 - id: commit-body
   preferred: commit body
   admitted: []
   kind-of: text
-  part-of: [commit-message]
+  part-of:
+  - commit-message
   with: []
   definition: A **commit body** is text, the optional part of a commit message after its header and before its footer.
-- id: commit-footer
-  preferred: footer
+- id: commit-header
+  preferred: header
   admitted: []
   kind-of: text
-  part-of: [commit-message]
+  part-of:
+  - commit-message
   with: []
-  definition: A commit message's **footer** is text, its last paragraph after its header where that paragraph holds a trailer,
-    the paragraph where its trailers are written.
+  definition: A commit message's **header** is text, its first line, which holds its subject.
 - id: commit-hook
   preferred: commit hook
   admitted: []
@@ -40,6 +40,23 @@ concepts:
   with: []
   definition: A **commit hook** is a hook that version control runs as a version-control commit is made, a hook being what
     core's tools chapter defines.
+- id: commit-message
+  preferred: commit message
+  admitted: []
+  kind-of: text
+  part-of: []
+  with: []
+  definition: 'A **commit message** is the text recorded with a version-control commit: its header, the first line, which
+    holds its subject, the summary of what the version-control commit does; then an optional body; then a footer of trailers,
+    the lines of `Key: value` a tool reads.'
+- id: commit-subject
+  preferred: subject
+  admitted: []
+  kind-of: text
+  part-of:
+  - commit-header
+  with: []
+  definition: A commit message's **subject** is text in its header, the summary of what the version-control commit does.
 - id: commit-type
   preferred: commit type
   admitted: []
@@ -49,14 +66,38 @@ concepts:
   definition: 'A **commit type** is a mark, one of `feat:`, `fix:`, `refactor:` and `chore:`: `feat:` adds behaviour; `fix:`
     fixes a bug; `refactor:` changes structure without changing behaviour; `chore:` is everything else that changes no behaviour,
     such as dependencies, tooling, documentation and numbered releases.'
+- id: ignore-list
+  preferred: ignore list
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: The **ignore list** is the artefact that names the files version control leaves untracked.
 - id: joined-commit
   preferred: joined commit
   admitted: []
   kind-of: version-control-commit
-  part-of: [change-request]
+  part-of:
+  - change-request
   with: []
   definition: A change request's **joined commit** is a version-control commit, the one it lands on the main line as, its
     own version-control commits joined into it.
+- id: local-environment-file
+  preferred: local environment file
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: A **local environment file** is a **configuration file** of one machine's environment variables that the project's tools
+    load, its secrets often among them.
+- id: main-line
+  preferred: main line
+  admitted: []
+  kind-of: version-control-branch
+  part-of: []
+  with: []
+  definition: The **main line** is the version-control branch the project builds and ships from, which every change reaches
+    last.
 - id: numbered-release
   preferred: numbered release
   admitted: []
@@ -88,6 +129,13 @@ concepts:
   part-of: []
   with: []
   definition: A **release tag** is the version-control tag that marks a numbered release.
+- id: repository-history
+  preferred: repository history
+  admitted: []
+  kind-of: artefact
+  part-of: []
+  with: []
+  definition: The **repository history** is an artefact, the record of the repository's version-control commits that its clones share.
 - id: staged-file
   preferred: staged file
   admitted: []
@@ -104,13 +152,6 @@ concepts:
   with: []
   definition: A **tracked issue** is information, a record of one part of the project's work, such as a task or a bug, kept
     by number in the project's tracker until a change closes it.
-- id: trailer
-  preferred: trailer
-  admitted: []
-  kind-of: text
-  part-of: [commit-message]
-  with: []
-  definition: 'A **trailer** is text, a line of `Key: value` that a tool reads.'
 - id: update-bot
   preferred: update bot
   admitted: []
@@ -119,58 +160,6 @@ concepts:
   with: []
   definition: An **update bot** is a participant, the bot that proposes dependency updates, each on a version-control branch
     and in a change request of its own.
-- id: version-control-tag
-  preferred: version-control tag
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **version-control tag** is a mark that names one version-control commit by a name of its own.
-- id: clone
-  preferred: clone
-  admitted: []
-  kind-of: repository
-  part-of: []
-  with: []
-  definition: A **clone** is a repository, a copy of the repository that holds the whole repository history.
-- id: commit-header
-  preferred: header
-  admitted: []
-  kind-of: text
-  part-of: [commit-message]
-  with: []
-  definition: A commit message's **header** is text, its first line, which holds its subject.
-- id: commit-message
-  preferred: commit message
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: 'A **commit message** is the text recorded with a version-control commit: its header, the first line, which
-    holds its subject, the summary of what the version-control commit does; then an optional body; then a footer of trailers,
-    the lines of `Key: value` a tool reads.'
-- id: commit-subject
-  preferred: subject
-  admitted: []
-  kind-of: text
-  part-of: [commit-header]
-  with: []
-  definition: A commit message's **subject** is text in its header, the summary of what the version-control commit does.
-- id: ignore-list
-  preferred: ignore list
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: The **ignore list** is the artefact that names the files version control leaves untracked.
-- id: main-line
-  preferred: main line
-  admitted: []
-  kind-of: version-control-branch
-  part-of: []
-  with: []
-  definition: The **main line** is the version-control branch the project builds and ships from, which every change reaches
-    last.
 - id: version-control-branch
   preferred: version-control branch
   admitted: []
@@ -186,13 +175,13 @@ concepts:
   with: []
   definition: A **version-control commit** is an activity, one recorded alteration of the repository's files, whoever or whatever
     makes it.
-- id: working-copy
-  preferred: working copy
+- id: version-control-tag
+  preferred: version-control tag
   admitted: []
-  kind-of: information
-  part-of: [clone]
+  kind-of: mark
+  part-of: []
   with: []
-  definition: A clone's **working copy** is information, the files it has checked out, with the changes not yet committed.
+  definition: A **version-control tag** is a mark that names one version-control commit by a name of its own.
 - id: working-note
   preferred: working note
   admitted: []
@@ -210,8 +199,19 @@ concepts:
   definition: The **working-notes folder** is the one folder a repository sets apart for its working notes.
 fact-types: []
 parameters:
-- {id: large-file-megabytes, type: number, default: 10, tighten: lower}
-- {id: working-notes-folder, type: text, default: local, tighten: null}
-- {id: feature-branch-type, type: text, default: feature, tighten: null}
-- {id: fix-branch-type, type: text, default: fix, tighten: null}
-- {id: hotfix-branch-type, type: text, default: hotfix, tighten: null}
+- id: working-notes-folder
+  type: text
+  default: local
+  tighten: null
+- id: feature-branch-type
+  type: text
+  default: feature
+  tighten: null
+- id: fix-branch-type
+  type: text
+  default: fix
+  tighten: null
+- id: hotfix-branch-type
+  type: text
+  default: hotfix
+  tighten: null

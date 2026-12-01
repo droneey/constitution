@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-changes-runtime-entity
-about: {role: changed, concept: invariant-value}
+about:
+  role: changed
+  concept: invariant-value
 with: []
 tightens: value-immutable-by-default
 ---

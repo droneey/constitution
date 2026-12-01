@@ -1,4 +1,12 @@
 concepts:
+- id: consumer-owned-dependency
+  preferred: consumer-owned dependency
+  admitted: []
+  kind-of: dependency
+  part-of: []
+  with: []
+  definition: A **consumer-owned dependency** is a dependency of a distributed package whose version its
+    consumer chooses, such as the tool the package configures or the host framework it plugs into.
 - id: deprecated-entry
   preferred: deprecated entry
   admitted: []

@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: answer}
+about:
+  role: whole
+  concept: answer
 with: []
 tightens: null
 ---
 
-Every **answer** carries `X-Content-Type-Options: nosniff`.
+Every **answer** carries `X-Content-Type-Options: nosniff`. Every **answer** with a **message body** carries its exact `Content-Type`.
 
 ## Why
 

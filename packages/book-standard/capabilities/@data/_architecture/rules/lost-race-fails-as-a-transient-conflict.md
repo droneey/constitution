@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-has-quality
-about: {role: occurrence, concept: aggregate-save}
+about:
+  role: occurrence
+  concept: aggregate-save
 with: []
 tightens: null
 ---

@@ -11,18 +11,22 @@ const listMarked = (markers: readonly MarkerRecord[]): ReadonlySet<string> =>
   // Stryker disable next-line ArrayDeclaration: a marker of no concept would add a name no concept bears, which serves none
   new Set(markers.flatMap((marker) => marker.concept ?? []));
 
-// Why: a rule of no subject is looked up too, and none serves it.
 const listServed = (
   graph: ConceptGraph,
   concepts: readonly string[],
   marked: ReadonlySet<string>,
 ): ReadonlySet<string | undefined> =>
-  // Why: `part-of` gives no place, so a part is reached only by its own markers and its kinds' (MODEL 166).
+  // Why: `part-of` gives no place, so a part is reached only by its own markers and its kinds'.
   new Set(
     concepts.filter((concept) =>
       [
         ...marked,
-      ].some((kind) => ConceptGraph.checkIsKindOf(graph, kind, concept)),
+      ].some((kind) =>
+        ConceptGraph.checkIsKindOf(graph, {
+          concept: kind,
+          genus: concept,
+        }),
+      ),
     ),
   );
 

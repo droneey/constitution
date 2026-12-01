@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: participant-checks-artefact
-about: {role: checked, concept: app}
+about:
+  role: checked
+  concept: app
 with: []
 tightens: null
 ---

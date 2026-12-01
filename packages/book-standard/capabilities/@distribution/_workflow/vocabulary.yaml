@@ -1,4 +1,11 @@
 concepts:
+- id: consumer
+  preferred: consumer
+  admitted: []
+  kind-of: participant
+  part-of: []
+  with: []
+  definition: A distributed package's **consumer** is a participant who installs it.
 - id: release-of-a-distributed-package
   preferred: release of a distributed package
   admitted: []
@@ -8,14 +15,6 @@ concepts:
   definition: A **release of a distributed package** is one version of the package as the project
     releases it, from the steps that prepare it to its publishing, with what the project publishes beside
     the package, such as a page or files attached to it.
-- id: version-of-a-distributed-package
-  preferred: version of a distributed package
-  admitted: []
-  kind-of: shipped-artefact
-  part-of: []
-  with: []
-  definition: A **version of a distributed package** is a shipped artefact, the distributed package as its
-    registry serves it under one version number; a page or a file the project publishes beside it is none.
 - id: released-program
   preferred: released program
   admitted: []
@@ -34,6 +33,14 @@ concepts:
   definition: A **security incident** is an occurrence, either a vulnerability actively exploited in a
     released program, or a severe event, severe by the measure of the law that binds the product, that
     harms the confidentiality, integrity or availability of a released program, its data or its users.
+- id: version-of-a-distributed-package
+  preferred: version of a distributed package
+  admitted: []
+  kind-of: shipped-artefact
+  part-of: []
+  with: []
+  definition: A **version of a distributed package** is a shipped artefact, the distributed package as its
+    registry serves it under one version number; a page or a file the project publishes beside it is none.
 fact-types:
 - id: release-carries-artefact
   roles:
@@ -42,14 +49,6 @@ fact-types:
   - id: carried
     concept: artefact
   reading: <release> carries <carried>
-  with: []
-- id: release-compared-with-release
-  roles:
-  - id: release
-    concept: release-of-a-distributed-package
-  - id: earlier
-    concept: release-of-a-distributed-package
-  reading: <release> is compared with <earlier>
   with: []
 - id: release-follows-artefact
   roles:
@@ -66,14 +65,6 @@ fact-types:
   - id: credential
     concept: credential
   reading: <release> is published with <credential>
-  with: []
-- id: release-replaced-by-release
-  roles:
-  - id: release
-    concept: version-of-a-distributed-package
-  - id: replacement
-    concept: version-of-a-distributed-package
-  reading: <release> is replaced by <replacement>
   with: []
 - id: version-carries-artefact
   roles:

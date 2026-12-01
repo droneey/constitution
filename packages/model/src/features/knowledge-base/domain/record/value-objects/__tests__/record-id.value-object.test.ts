@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { BookId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { RecordId } from '../record-id.value-object';
-import { qualifiedIdOf } from './record-id.fixtures';
+import { buildQualifiedId } from './record-id.fixtures';
 
 describe('RecordId.qualify', () => {
   it.each<{
@@ -23,7 +23,7 @@ describe('RecordId.qualify', () => {
     },
   ])('should qualify $id as $qualified when $condition', ({ id, qualified }) => {
     // Act
-    const written: string = RecordId.qualify(id, bookIdOf('std'));
+    const written: string = RecordId.qualify(id, buildBookId('std'));
 
     // Assert
     expect(written).toBe(qualified);
@@ -37,7 +37,7 @@ describe('RecordId.qualifyIn', () => {
     readonly qualified: string;
   }>([
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       condition: 'its book has an id',
       qualified: 'std/layer',
     },
@@ -88,16 +88,16 @@ describe('RecordId.getBook', () => {
     readonly own: BookId | undefined;
   }>([
     {
-      book: bookIdOf('base'),
+      book: buildBookId('base'),
       condition: 'the id names a book',
       id: 'base/layer',
-      own: bookIdOf('std'),
+      own: buildBookId('std'),
     },
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       condition: 'the id is bare',
       id: 'layer',
-      own: bookIdOf('std'),
+      own: buildBookId('std'),
     },
     {
       book: undefined,
@@ -124,8 +124,8 @@ describe('RecordId.readQualified', () => {
       condition: 'the id names a book',
       id: 'std/keep-it',
       read: {
-        book: bookIdOf('std'),
-        id: qualifiedIdOf('std/keep-it'),
+        book: buildBookId('std'),
+        id: buildQualifiedId('std/keep-it'),
         local: 'keep-it',
       },
     },

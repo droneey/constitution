@@ -1,5 +1,10 @@
 - id: story.is.storybook
   concept: story
-  glob: ['**/*.stories.*']
-  pos: [src/a.stories.a]
-  neg: [src/a.story.tsx, src/stories/a.tsx, src/a-stories.tsx]
+  glob:
+  - '**/*.stories.*'
+  pos:
+  - src/a.stories.a
+  neg:
+  - src/a.story.tsx
+  - src/stories/a.tsx
+  - src/a-stories.tsx

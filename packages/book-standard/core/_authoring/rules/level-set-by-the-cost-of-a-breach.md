@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: rule-has-level
-about: {role: rule, concept: rule}
+about:
+  role: rule
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,7 +17,7 @@ Levels chosen by each author's judgement are argued rule by rule, and one block'
 ## Examples
 
 ```md title="Avoid"
-<!-- core/_code/rules/name-reveals-intent.md, level: must -->
+<!-- level: must -->
 Every **name** says what its thing is for.
 
 ## Why
@@ -24,7 +26,7 @@ A name that hides its purpose is looked up again, or guessed wrong, by every rea
 ```
 
 ```md title="Prefer"
-<!-- core/_code/rules/name-reveals-intent.md, level: should -->
+<!-- level: should -->
 Every **name** says what its thing is for.
 
 ## Why

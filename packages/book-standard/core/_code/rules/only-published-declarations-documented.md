@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: documentation}
+about:
+  role: referrer
+  concept: documentation
 with: []
 tightens: null
 ---
 
-Every **documentation** stands on a **declaration** a **package** publishes. Exempt: **documentation** that names an **expected failure** no **signature** can name, with its condition.
+Every **documentation** stands on a **declaration** a **package** publishes. Exempt: **documentation** that names an **expected failure** no **signature** can name, with its condition, and **documentation** in a **generated file**.
 
 ## Why
 

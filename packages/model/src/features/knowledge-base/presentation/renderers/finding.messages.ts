@@ -4,8 +4,6 @@ import { FORMAT_TAGS, PresetTag } from '../../domain/preset/value-objects';
 import type { Describe } from './finding-reason.messages';
 import { writeList, writeTags } from './finding-reason.messages';
 
-// Why: a messages file holds no branch, so the renderer chooses among the messages below for the codes whose text
-// varies with their details, or reads a text the messages write.
 type VariedCode =
   | FindingCode.BackreferenceWithoutInstance
   | FindingCode.FormatUnknown
@@ -20,7 +18,7 @@ type VariedCode =
   | FindingCode.Unreadable
   | FindingCode.ValueOfWrongType;
 
-const codeMessages: Readonly<Record<Exclude<FindingCode, VariedCode>, Describe>> = {
+const codeMessages = {
   [FindingCode.AboutNotKind]: (subject, [concept = '', played = '']) =>
     `${subject}: its subject \`${concept}\` is no kind of \`${played}\`, the concept its role plays`,
   [FindingCode.AboutNotRole]: (subject, [factType = '', role = '']) =>
@@ -49,6 +47,8 @@ const codeMessages: Readonly<Record<Exclude<FindingCode, VariedCode>, Describe>>
     `${subject}: the base reads the ${kind} \`${record}\`, and a base reads no record`,
   [FindingCode.BoldNamesNothing]: (subject, [word = '']) =>
     `${subject}: its bold \`${word}\` names no concept`,
+  [FindingCode.BookFoundTwice]: (subject, [book = '', ...names]) =>
+    `${subject}: the books its \`books\` names at ${writeList(names)} are one book, \`${book}\`, found twice`,
   [FindingCode.BookRecordMissing]: (subject) => `${subject}: the book holds no book.yaml`,
   [FindingCode.ChapterDiffers]: (subject, [own = '', other = '']) =>
     `${subject}: \`${own}\` places this chapter otherwise than \`${other}\` does`,
@@ -124,6 +124,8 @@ const codeMessages: Readonly<Record<Exclude<FindingCode, VariedCode>, Describe>>
   [FindingCode.NotRuleFile]: (subject) => `${subject}: a rules folder holds only rule files`,
   [FindingCode.OverrideBindsNothing]: (subject, [rule = '']) =>
     `${subject}: its override of \`${rule}\` binds no rule`,
+  [FindingCode.OverrideInOffChapter]: (subject, [rule = '']) =>
+    `${subject}: its override of \`${rule}\` lies in a chapter it turns off`,
   [FindingCode.OverrideWithoutReason]: (subject, [rule = '']) =>
     `${subject}: its override of \`${rule}\` gives no reason`,
   [FindingCode.ParameterCollision]: (subject, [other = '', word = '', place = '']) =>
@@ -190,70 +192,71 @@ const codeMessages: Readonly<Record<Exclude<FindingCode, VariedCode>, Describe>>
     `${subject}: check the sense in which it writes \`${word}\``,
   [FindingCode.WrongType]: (subject, values) =>
     `${subject}: holds a value of the wrong type: ${writeList(values)}`,
-};
+} satisfies Readonly<Record<Exclude<FindingCode, VariedCode>, Describe>>;
 
-const backreferenceWithoutInstanceMessage = (
-  subject: string,
+type MessageParts<TPart extends string> = Readonly<Record<TPart | 'subject', string>>;
+
+interface SetWithoutEffectParts {
+  readonly subject: string;
+  readonly under: readonly string[];
+}
+
+const writeBackreferenceWithoutInstanceMessage = (
+  { concept, subject }: MessageParts<'concept'>,
   [, file = '']: readonly string[],
-  concept: string,
 ): string => `${subject}: in \`${file}\`, a backreference has no instance to read: ${concept}`;
 
-const formatUnknownMessage = (
-  subject: string,
+const writeFormatUnknownMessage = (
+  { kind, subject }: MessageParts<'kind'>,
   [key = '']: readonly string[],
-  kind: string,
 ): string =>
-  `${subject}: \`${key}\` holds ${kind} under a name with no extension the program writes; tag a map with its format (${writeTags(FORMAT_TAGS)}), or write lines, !${PresetTag.Copy} or !${PresetTag.Default}`;
+  `${subject}: \`${key}\` holds ${kind} under a name with no extension the program writes; tag a map with its format (${writeTags(FORMAT_TAGS)}), or write lines or !${PresetTag.Copy}`;
 
-const joinUnwritableMessage = (
-  subject: string,
+const writeJoinUnwritableMessage = (
+  { form, subject }: MessageParts<'form'>,
   [concept = '', , file = '']: readonly string[],
-  form: string,
 ): string => `${subject}: in \`${file}\`, no regex writes the place of \`${concept}\` by ${form}`;
 
-const layoutRestatedMessage = (
-  subject: string,
+const writeLayoutRestatedMessage = (
+  { subject, where }: MessageParts<'where'>,
   [kind = '', text = '']: readonly string[],
-  where: string,
 ): string =>
   `${subject}: the ${kind} writes the presets' layout as text, \`${text}\`, in ${where}; write ${writeMark(MarkNamespace.Constitution, 'presets')}`;
 
-const missingFieldsMessage = (subject: string, fields: readonly string[]): string =>
+const writeMissingFieldsMessage = (subject: string, fields: readonly string[]): string =>
   `${subject}: writes none of ${writeList(fields)}`;
 
-const missingFieldMessage = (subject: string, fields: readonly string[]): string =>
+const writeMissingFieldMessage = (subject: string, fields: readonly string[]): string =>
   `${subject}: misses the field ${writeList(fields)}`;
 
-const notListMessage = (subject: string, kind: string): string =>
+const writeNotListMessage = ({ kind, subject }: MessageParts<'kind'>): string =>
   `${subject}: is ${kind}, not a list`;
 
-const notRecordMessage = (subject: string, kind: string): string =>
+const writeNotRecordMessage = ({ kind, subject }: MessageParts<'kind'>): string =>
   `${subject}: is ${kind}, not a map`;
 
-const levelMissingMessage = (subject: string, [rule = '']: readonly string[]): string =>
+const writeLevelMissingMessage = (subject: string, [rule = '']: readonly string[]): string =>
   `${subject}: its override of \`${rule}\` names no level`;
 
-const overrideNotLowerMessage = (
+const writeOverrideNotLowerMessage = (
   subject: string,
   [rule = '', level = '']: readonly string[],
 ): string => `${subject}: its override of \`${rule}\` to \`${level}\` lowers nothing`;
 
-const recordMisplacedMessage = (
-  subject: string,
+const writeRecordMisplacedMessage = (
+  { place, subject }: MessageParts<'place'>,
   [record = '']: readonly string[],
-  place: string,
 ): string => `${subject}: \`${record}\` lies outside ${place}, where it belongs`;
 
-const setWithoutEffectMessage = (
-  subject: string,
+const writeSetWithoutEffectMessage = (
+  { subject, under }: SetWithoutEffectParts,
   [parameter = '']: readonly string[],
-  under: readonly string[],
 ): string => `${subject}: its value of \`${parameter}\` adds nothing to ${under.join(' and ')}`;
 
-const unreadableMessage = (subject: string, cause: string): string =>
+const writeUnreadableMessage = ({ cause, subject }: MessageParts<'cause'>): string =>
   `${subject}: cannot be read, since ${cause}`;
 
-const wrongTypeMessage = (
+const writeWrongTypeMessage = (
   subject: string,
   describeSetter: Describe,
   values: readonly string[],
@@ -261,19 +264,19 @@ const wrongTypeMessage = (
 
 export type { VariedCode };
 export {
-  backreferenceWithoutInstanceMessage,
   codeMessages,
-  formatUnknownMessage,
-  joinUnwritableMessage,
-  layoutRestatedMessage,
-  levelMissingMessage,
-  missingFieldMessage,
-  missingFieldsMessage,
-  notListMessage,
-  notRecordMessage,
-  overrideNotLowerMessage,
-  recordMisplacedMessage,
-  setWithoutEffectMessage,
-  unreadableMessage,
-  wrongTypeMessage,
+  writeBackreferenceWithoutInstanceMessage,
+  writeFormatUnknownMessage,
+  writeJoinUnwritableMessage,
+  writeLayoutRestatedMessage,
+  writeLevelMissingMessage,
+  writeMissingFieldMessage,
+  writeMissingFieldsMessage,
+  writeNotListMessage,
+  writeNotRecordMessage,
+  writeOverrideNotLowerMessage,
+  writeRecordMisplacedMessage,
+  writeSetWithoutEffectMessage,
+  writeUnreadableMessage,
+  writeWrongTypeMessage,
 };

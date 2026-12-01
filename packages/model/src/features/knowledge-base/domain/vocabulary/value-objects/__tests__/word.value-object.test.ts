@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   createWholePattern,
   createWordPattern,
-  listSingulars,
+  listSingularForms,
   normalizeWord,
 } from '../word.value-object';
 
@@ -17,7 +17,7 @@ describe('normalizeWord', () => {
   });
 });
 
-describe('listSingulars', () => {
+describe('listSingularForms', () => {
   it.each<{
     readonly condition: string;
     readonly singulars: readonly string[];
@@ -60,7 +60,7 @@ describe('listSingulars', () => {
     'should give the word and every singular its ending may hide $condition',
     ({ singulars, text }) => {
       // Act
-      const listed = listSingulars(text);
+      const listed = listSingularForms(text);
 
       // Assert
       expect(listed).toStrictEqual(singulars);

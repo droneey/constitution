@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: matching-pattern}
+about:
+  role: value
+  concept: matching-pattern
 with: []
 tightens: null
 ---

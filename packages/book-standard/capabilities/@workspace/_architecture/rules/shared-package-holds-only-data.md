@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: container, concept: shared-data-unit}
+about:
+  role: container
+  concept: shared-data-unit
 with: []
 tightens: null
 ---

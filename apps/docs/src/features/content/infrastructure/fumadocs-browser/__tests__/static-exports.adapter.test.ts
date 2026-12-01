@@ -31,12 +31,12 @@ const treeFixture = (): SerializedPageTree => ({
 const guideFixture = (): Page => ({
   collection: 'guide',
   description: 'How a project adds blocks of its own.',
-  path: 'guides/write-a-pack.md',
-  title: 'Write a pack',
+  path: 'guides/write-a-book.md',
+  title: 'Write a book',
 });
 
 const catalogFixture = (): Readonly<Record<string, Page>> => ({
-  'guides/write-a-pack': guideFixture(),
+  'guides/write-a-book': guideFixture(),
 });
 
 interface Answer {
@@ -290,7 +290,7 @@ describe('createStaticExports', () => {
         expected: guideFixture(),
         slugs: PageSlugs.create([
           'guides',
-          'write-a-pack',
+          'write-a-book',
         ]),
       },
       {
@@ -343,7 +343,7 @@ describe('createStaticExports', () => {
       await exports.find(
         PageSlugs.create([
           'guides',
-          'write-a-pack',
+          'write-a-book',
         ]),
       );
 
@@ -366,7 +366,7 @@ describe('createStaticExports', () => {
       const exports = exportsServing({
         [CATALOG_ADDRESS]: {
           body: {
-            'guides/write-a-pack': {
+            'guides/write-a-book': {
               ...guideFixture(),
               title: 7,
             },
@@ -380,7 +380,7 @@ describe('createStaticExports', () => {
       // Assert
       expect(read).toStrictEqual(
         malformedAt(CATALOG_ADDRESS, 'ZodError', [
-          'guides/write-a-pack.title',
+          'guides/write-a-book.title',
         ]),
       );
     });
@@ -411,7 +411,7 @@ describe('createStaticExports', () => {
         exports.find(
           PageSlugs.create([
             'guides',
-            'write-a-pack',
+            'write-a-book',
           ]),
         ),
       );
@@ -420,7 +420,7 @@ describe('createStaticExports', () => {
       const page = await exports.find(
         PageSlugs.create([
           'guides',
-          'write-a-pack',
+          'write-a-book',
         ]),
       );
 

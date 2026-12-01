@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: run-executes-artefact
-about: {role: artefact, concept: package}
-with: [workspace]
+about:
+  role: artefact
+  concept: package
+with: []
 tightens: unit-compiled-by-its-own-options
 ---
 
-Each **package** is a `composite` project that emits only its **declarations** and lists in `references` every **package** of the workspace it imports. It emits them, with its `.tsbuildinfo`, into its **declaration cache** tsc-cache.${parameter.generated-file-folder}/.
+Every TypeScript workspace is checked by `tsc -b` project references. Each **package** is `composite`, emits only declarations into its **declaration cache**, tsc-cache.${parameter.generated-file-folder}/, which every other **tool** leaves out, and references what it imports. The **compiler** checks ${parameter.source-folder}/, ${parameter.build-code-folder}/ and ${parameter.separate-spec-folder}/. While the program's configuration lacks Bun types, the specs have `tsconfig.test.json`, which extends `tsconfig.src.json`, and `tsconfig.json` extends `tsconfig.src.json`, holds no files and references both.
 
 ## Why
 
-A package that compiles another's files checks them by its own options instead of theirs. `tsc -b` checks each package an importer references first, by that package's own options, and the importer reads its declarations from that package's declaration cache; without the reference the importer compiles the other's source by its own options, or fails with TS6307 on a file outside its project.
+A bundler checks no types, another package's source checked by the importer's options fails wrongly, and editors and Bun read only `tsconfig.json` — TypeScript project references.
 
 ## Examples
 
@@ -18,7 +20,10 @@ A package that compiles another's files checks them by its own options instead o
 {
   "compilerOptions": {
     "noEmit": true
-  }
+  },
+  "include": [
+    "src"
+  ]
 }
 ```
 
@@ -29,21 +34,45 @@ A package that compiles another's files checks them by its own options instead o
     "emitDeclarationOnly": true,
     "outDir": "tsc-cache.gen",
     "tsBuildInfoFile": "tsc-cache.gen/tsconfig.tsbuildinfo"
-  }
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../billing"
+    }
+  ]
 }
 ```
 
 ```json title="Avoid"
 {
-  "compilerOptions": { "composite": true },
-  "include": ["src"]
+  "extends": "./tsconfig.src.json",
+  "compilerOptions": {
+    "types": [
+      "bun"
+    ]
+  },
+  "include": [
+    "src",
+    "__tests__"
+  ]
 }
 ```
 
 ```json title="Prefer"
 {
-  "compilerOptions": { "composite": true },
-  "include": ["src"],
-  "references": [{ "path": "../billing" }]
+  "extends": "./tsconfig.src.json",
+  "files": [],
+  "include": [],
+  "references": [
+    {
+      "path": "./tsconfig.src.json"
+    },
+    {
+      "path": "./tsconfig.test.json"
+    }
+  ]
 }
 ```

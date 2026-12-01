@@ -2,109 +2,150 @@
   concept: import
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: '(command name: (command_name) @name (#any-of? @name "source" "."))'
-  pos: ['source ./lib.sh
+  pos:
+  - 'source ./lib.sh
 
-      ', '. "$root/lib.sh"
+    '
+  - '. "$root/lib.sh"
 
-      ']
-  neg: ['echo source
+    '
+  neg:
+  - 'echo source
 
-      ']
+    '
 - id: branch.holds.shell
   concept: branch
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: '[(if_statement) (case_item)]'
-  pos: ["if [ -f x ]; then\n  echo y\nfi\n", "case \"$1\" in\n  a) echo a ;;\nesac\n"]
-  neg: ['echo hi
+  pos:
+  - "if [ -f x ]; then\n  echo y\nfi\n"
+  - "case \"$1\" in\n  a) echo a ;;\nesac\n"
+  neg:
+  - 'echo hi
 
-      ']
+    '
 - id: call.holds.shell
   concept: call
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: (command)
-  pos: ['git status
+  pos:
+  - 'git status
 
-      ', 'x=1 make build
+    '
+  - 'x=1 make build
 
-      ']
-  neg: ['x=1
+    '
+  neg:
+  - 'x=1
 
-      ']
+    '
 - id: function.holds.shell
   concept: function
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: (function_definition)
-  pos: ["main() {\n  echo hi\n}\n", "function cleanup {\n  rm -rf \"$tmp\"\n}\n"]
-  neg: ['echo main
+  pos:
+  - "main() {\n  echo hi\n}\n"
+  - "function cleanup {\n  rm -rf \"$tmp\"\n}\n"
+  neg:
+  - 'echo main
 
-      ']
+    '
 - id: environment-variable.holds.shell
   concept: environment-variable
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: (declaration_command "export")
-  pos: ['export PATH="$HOME/bin:$PATH"
+  pos:
+  - 'export PATH="$HOME/bin:$PATH"
 
-      ']
-  neg: ['local name=1
+    '
+  neg:
+  - 'local name=1
 
-      ', 'name=1
+    '
+  - 'name=1
 
-      ']
+    '
 - id: shell-script.shell.kind
   concept: shell-script
-  glob: ['**/*.sh', '**/*.bash', '**/*.zsh']
-  pos: [scripts/build.sh, deploy.bash]
-  neg: [scripts/build.ts, docs/shell.md]
+  glob:
+  - '**/*.sh'
+  - '**/*.bash'
+  - '**/*.zsh'
+  pos:
+  - scripts/build.sh
+  - deploy.bash
+  neg:
+  - scripts/build.ts
+  - docs/shell.md
 - id: shell-script.is.shell
   concept: shell-script
   host: shell-script
   regex: ^#!\s*/(usr/)?bin/(env\s+)?(ba|da|z)?sh\b
-  pos: ['#!/usr/bin/env bash
+  pos:
+  - '#!/usr/bin/env bash
 
-      set -euo pipefail
+    set -euo pipefail
 
-      ', '#!/bin/sh
+    '
+  - '#!/bin/sh
 
-      set -eu
+    set -eu
 
-      ']
-  neg: ['#!/usr/bin/env python3
+    '
+  neg:
+  - '#!/usr/bin/env python3
 
-      print(''hi'')
+    print(''hi'')
 
-      ', 'echo ''#!/bin/sh''
+    '
+  - 'echo ''#!/bin/sh''
 
-      ']
+    '
 - id: shell-script.is
   concept: shell-script
-  glob: ['**/*.sh', '**/*.bash']
-  pos: [src/a.sh]
-  neg: [src/a.zsh, src/a.sh.bak, src/a.fish]
+  glob:
+  - '**/*.sh'
+  - '**/*.bash'
+  pos:
+  - src/a.sh
+  neg:
+  - src/a.zsh
+  - src/a.sh.bak
+  - src/a.fish
 - id: comment.holds.shell
   concept: comment
   host: shell-script
   tree-sitter:
-    grammars: [bash]
+    grammars:
+    - bash
     query: ((comment) @comment (#not-match? @comment "^#!"))
-  pos: ['# remove the build output
+  pos:
+  - '# remove the build output
 
-      rm -rf dist
+    rm -rf dist
 
-      ']
-  neg: ['#!/usr/bin/env bash
+    '
+  neg:
+  - '#!/usr/bin/env bash
 
-      rm -rf dist
+    rm -rf dist
 
-      ', 'echo "# not a comment"
+    '
+  - 'echo "# not a comment"
 
-      ']
+    '

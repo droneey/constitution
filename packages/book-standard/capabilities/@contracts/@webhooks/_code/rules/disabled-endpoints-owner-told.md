@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: receiving-endpoint}
+about:
+  role: changed
+  concept: receiving-endpoint
 with: []
 tightens: null
 ---
@@ -10,7 +12,7 @@ Every **receiving endpoint** the **program** disables has its owner told that it
 
 ## Why
 
-A receiver disabled in silence stops getting webhooks with nobody aware, so its owner learns of it from the data that never arrived.
+A receiver disabled in silence stops getting webhooks with nobody aware, so its owner learns of it from the data that never arrived — Standard Webhooks.
 
 ## Examples
 

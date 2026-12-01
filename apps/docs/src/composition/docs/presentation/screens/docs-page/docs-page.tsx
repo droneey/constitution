@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import type { PageTreeRoot } from '#/libs/ui';
 import { DocsLayout } from '#/libs/ui';
 
+import { useIsScreenNarrow } from '../../bindings';
 import { DocsNavTitle, repositoryLink } from '../../components';
 import { DocsLocationContext } from '../../providers';
 import { DocsPageContent } from './components';
@@ -25,6 +26,7 @@ export function DocsPageScreen({
   pageTree,
 }: DocsPageScreenProps): ReactElement {
   const hasNavigated = useHasNavigated(pageKey);
+  const isScreenNarrow = useIsScreenNarrow();
 
   return (
     <DocsLocationContext
@@ -48,6 +50,7 @@ export function DocsPageScreen({
         <Suspense>
           <DocsPageContent
             hasNavigated={hasNavigated}
+            isScreenNarrow={isScreenNarrow}
             page={page}
             pageKey={pageKey}
           />

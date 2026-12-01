@@ -53,7 +53,7 @@ const REGISTRATION = /@property\s+(?<name>--[\w-]+)/gu;
 const READ_WITHOUT_FALLBACK = /var\(\s*(?<name>--[\w-]+)\s*\)/gu;
 
 const namesOf = (css: string, pattern: RegExp): Set<string> =>
-  new Set(Array.from(css.matchAll(pattern), ({ groups }) => groups?.['name'] ?? ''));
+  new Set(Array.from(css.matchAll(pattern), ({ groups }) => groups?.name ?? ''));
 
 // Why: Tailwind's optimiser is left out, as it neither adds nor drops a custom property and only
 // prints the build's warnings again.

@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: brew-row-bills
-about: {role: row, concept: brew-row}
-with: [payments]
+about:
+  role: row
+  concept: brew-row
+with:
+- payments
 tightens: null
 ---
 

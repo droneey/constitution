@@ -1,12 +1,4 @@
 concepts:
-- id: message
-  preferred: message
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'A **message** is a value, a record a program hands, through a message broker, to another program or to itself:
-    an event, which announces what happened, or a command message, which asks its receiver to act.'
 - id: message-consumer
   preferred: message consumer
   admitted: []
@@ -15,13 +7,6 @@ concepts:
   with: []
   definition: A **message consumer** is code, the part of a program that takes messages from a message broker and runs the
     work each asks for.
-- id: dead-letter
-  preferred: dead letter
-  admitted: []
-  kind-of: message
-  part-of: []
-  with: []
-  definition: A **dead letter** is a message that waits in its dead letters.
 - id: message-type
   preferred: message type
   admitted: []
@@ -32,4 +17,7 @@ concepts:
     named, such as by a type attribute (`order.placed`), by a topic or by a queue, or by a schema's identifier.
 fact-types: []
 parameters:
-- {id: message-consumer, type: text, default: consumers, tighten: null}
+- id: message-consumer
+  type: text
+  default: consumers
+  tighten: null

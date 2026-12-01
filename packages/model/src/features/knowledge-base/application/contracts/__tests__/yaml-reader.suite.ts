@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { YamlRead, YamlValue } from '../../../domain/document/value-objects';
-import { YamlRefusal } from '../../../domain/document/value-objects';
+import { YamlReadStatus, YamlRefusal } from '../../../domain/document/value-objects';
 import type { YamlReader } from '../yaml-reader.port';
 
 interface YamlCase {
@@ -11,17 +11,17 @@ interface YamlCase {
 }
 
 interface YamlReaderSuiteInput {
+  readonly buildReader: (known: ReadonlyMap<string, YamlRead>) => YamlReader;
   readonly name: string;
-  readonly readerOf: (known: ReadonlyMap<string, YamlRead>) => YamlReader;
 }
 
-const ALIAS_CHAIN_LENGTH = 120;
+const CHAINED_ALIASES = 120;
 
 const ALIAS_COUNT = 150;
 
-const NESTING_DEPTH = 120;
+const NESTING_LEVELS = 120;
 
-const OVERLONG_TEXT_LENGTH = 1_048_577;
+const OVERLONG_TEXT_UTF16_UNITS = 1_048_577;
 
 const writeAliasChain = (length: number): string =>
   [
@@ -73,7 +73,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'an alias names an anchor',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'a',
@@ -90,7 +90,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'many aliases name one anchor',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: readAliasList(ALIAS_COUNT),
     },
     text: writeAliasList(ALIAS_COUNT),
@@ -98,7 +98,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'a node carries its own tag',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'pattern',
@@ -114,7 +114,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'a key is a number or a boolean',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           '1',
@@ -131,7 +131,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'a value is null',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'a',
@@ -144,7 +144,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'a node carries a core tag',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'a',
@@ -157,7 +157,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'a node carries a verbatim tag that holds a mark',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'a',
@@ -173,7 +173,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'a key is written twice',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'a',
@@ -186,7 +186,7 @@ const yamlCases: readonly YamlCase[] = [
   {
     condition: 'the text declares YAML 1.1',
     read: {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: new Map<string, YamlValue>([
         [
           'a',
@@ -200,7 +200,7 @@ const yamlCases: readonly YamlCase[] = [
     condition: 'a key is a list',
     read: {
       cause: YamlRefusal.KeyNotScalar,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     },
     text: '? [a]\n: x\n',
   },
@@ -208,17 +208,17 @@ const yamlCases: readonly YamlCase[] = [
     condition: 'collections nest past their bound',
     read: {
       cause: YamlRefusal.TooDeep,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     },
-    text: writeNesting(NESTING_DEPTH),
+    text: writeNesting(NESTING_LEVELS),
   },
   {
     condition: 'the text is longer than its bound',
     read: {
       cause: YamlRefusal.TooLong,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     },
-    text: `a: ${'x'.repeat(OVERLONG_TEXT_LENGTH)}`,
+    text: `a: ${'x'.repeat(OVERLONG_TEXT_UTF16_UNITS)}`,
   },
   {
     condition: 'the text is no YAML',
@@ -228,7 +228,7 @@ const yamlCases: readonly YamlCase[] = [
         line: 2,
       },
       cause: YamlRefusal.Unparsable,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     },
     text: 'items: [\n',
   },
@@ -236,7 +236,7 @@ const yamlCases: readonly YamlCase[] = [
     condition: 'an alias holds itself',
     read: {
       cause: YamlRefusal.AliasCycle,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     },
     text: 'a: &x [1, *x]\n',
   },
@@ -244,9 +244,9 @@ const yamlCases: readonly YamlCase[] = [
     condition: 'aliases expand past their bound',
     read: {
       cause: YamlRefusal.TooManyNodes,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     },
-    text: writeAliasChain(ALIAS_CHAIN_LENGTH),
+    text: writeAliasChain(CHAINED_ALIASES),
   },
 ];
 
@@ -259,15 +259,15 @@ const knownReads: ReadonlyMap<string, YamlRead> = new Map(
   ]),
 );
 
-const readableCases = yamlCases.filter((each) => each.read.isRead);
+const readableCases = yamlCases.filter((each) => each.read.status === YamlReadStatus.Read);
 
-const unreadableCases = yamlCases.filter((each) => !each.read.isRead);
+const unreadableCases = yamlCases.filter((each) => each.read.status === YamlReadStatus.Refused);
 
 const runYamlReaderSuite = (input: YamlReaderSuiteInput): void => {
   describe(`${input.name}: the YamlReader contract`, () => {
     it.each(readableCases)('should read the text as YAML 1.2 when $condition', (each) => {
       // Arrange
-      const reader = input.readerOf(knownReads);
+      const reader = input.buildReader(knownReads);
 
       // Act
       const read = reader.read(each.text);
@@ -278,7 +278,7 @@ const runYamlReaderSuite = (input: YamlReaderSuiteInput): void => {
 
     it.each(unreadableCases)('should refuse the text, saying why, when $condition', (each) => {
       // Arrange
-      const reader = input.readerOf(knownReads);
+      const reader = input.buildReader(knownReads);
 
       // Act
       const read = reader.read(each.text);

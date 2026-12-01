@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: value, concept: aggregate}
+about:
+  role: value
+  concept: aggregate
 with: []
 tightens: null
 ---
 
-Every **aggregate** is built only through its **starting transition** or its **rebuild from storage** and changed only through its **aggregate moves**, each returning the new **state** as a new **value**. No **code** but its transitions and its rebuild builds the **aggregate**, a changed copy of it or one of its **inner entities**, and no **code** changes one in place.
+Every **aggregate** is built and changed only through its transitions and its **rebuild from storage**. It is built only by its **starting transition** or that rebuild and changed only by its **aggregate moves**, each returning the new **state** as a new **value**. Every **state** its **starting transition**, its **rebuild from storage** or one of its **aggregate moves** returns is checked to keep every **invariant** of the **aggregate**. No **code** but its transitions and its rebuild builds the **aggregate**, a changed copy of it or one of its **inner entities**, and no **code** changes one in place.
 
 ## Why
 

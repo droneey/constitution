@@ -1,11 +1,11 @@
 concepts:
-- id: bundler-plugin
-  preferred: bundler plugin
+- id: loader
+  preferred: loader
   admitted: []
-  kind-of: code
+  kind-of: function
   part-of: []
   with: []
-  definition: A **bundler plugin** is code that a bundler, such as Vite, loads from its configuration and runs while it builds
-    the program, such as `tanstackRouter()` or `tanstackStart()`.
+  definition: A **loader** is a function that a route declares as its `loader`, which the router runs when it matches or preloads
+    the route.
 fact-types: []
 parameters: []

@@ -51,10 +51,7 @@
     margin: 0 0 var(--spacing-lg);
   }
 
-  [data-docs-body]
-    [data-rule-card]
-    > :is([data-rule], [data-rule-parent])
-    + :not([data-rule-parent]) {
+  [data-docs-body] [data-rule-card] > [data-rule] + * {
     margin-top: var(--spacing-lg);
   }
 
@@ -102,38 +99,12 @@
     letter-spacing: var(--font-code-xs--letter-spacing);
   }
 
-  [data-docs-body] :is([data-rule], [data-rule-parent]) code {
+  [data-docs-body] [data-rule] code {
     padding: 0;
     border: 0;
     background: none;
-  }
-
-  [data-docs-body] [data-rule] code {
     font: var(--font-code-md);
     letter-spacing: var(--font-code-md--letter-spacing);
-  }
-
-  [data-docs-body] [data-rule-card] > [data-rule-parent] {
-    margin: var(--spacing-xs) 0 0;
-    color: var(--color-text-muted);
-    font: var(--font-body-sm);
-    letter-spacing: var(--font-body-sm--letter-spacing);
-  }
-
-  [data-docs-body] [data-rule-parent] a {
-    color: inherit;
-    text-decoration-color: var(--color-border-strong);
-    transition: color var(--duration-fast) var(--ease-standard);
-
-    &:hover {
-      color: var(--color-text-primary);
-    }
-  }
-
-  [data-docs-body] [data-rule-parent] code {
-    color: inherit;
-    font: var(--font-code-sm);
-    letter-spacing: var(--font-code-sm--letter-spacing);
   }
 
   [data-docs-body] [data-rule-why] {

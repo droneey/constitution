@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-pinned-to-release
-about: {role: artefact, concept: tool}
+about:
+  role: artefact
+  concept: tool
 with: []
 tightens: null
 ---
 
-Every **tool** no **lockfile** pins, and the **code**'s runtime, is pinned to one exact version in a **file** of the **repository**. Exempt: the **build tool a package's manifest requires**, which whoever builds the **package** resolves.
+Every **tool** no **lockfile** pins, and the **code**'s runtime, is pinned to one exact version in a **file** of the **repository**. Exempt: the **build tool a package's manifest requires**, which whoever builds the **package** resolves within a range held below the next **release** the **tool**'s own versioning marks incompatible.
 
 ## Why
 
@@ -23,4 +25,12 @@ README
 ```text title="Prefer"
 tools file
   type-checker  5.6.3
+```
+
+```text title="Avoid"
+build requires: build-backend >= 61
+```
+
+```text title="Prefer"
+build requires: build-backend >= 61, < 62
 ```

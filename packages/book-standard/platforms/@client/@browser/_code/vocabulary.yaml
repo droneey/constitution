@@ -72,7 +72,8 @@ concepts:
     it is closed.
 - id: web-platform-capability
   preferred: capability of the web platform
-  admitted: [web-platform capability]
+  admitted:
+  - web-platform capability
   kind-of: interface
   part-of: []
   with: []

@@ -12,17 +12,26 @@ import {
   listDistinctFindings,
 } from '../../finding/value-objects';
 import { MarkerPattern } from '../../marker/value-objects';
-import { checkIsBound, createDeclaredSetterCheck, getHeldChapters } from '../../scope/services';
-import { getConditions } from '../../scope/value-objects';
+import { checkIsRuleBound, createDeclaredSetterCheck, getHeldChapters } from '../../scope/services';
+import { getPlacedConditions } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import { ChapterId, coreChapter, Shelf } from '../../shelf/value-objects';
 import type { Setter } from '../value-objects';
-import { checkOutranks, findValuesInForce, Tighten, Value } from '../value-objects';
+import { checkSetterOutranks, findValuesInForce, Tighten, Value } from '../value-objects';
 
 const checkIsEverywhere = (setter: Setter): boolean =>
   setter.chapter === coreChapter || setter.holdsIn.size === 0;
 
-const checkCovers = (contents: Contents, held: Setter, setter: Setter): boolean =>
+const checkCovers = (
+  contents: Contents,
+  {
+    held,
+    setter,
+  }: {
+    readonly held: Setter;
+    readonly setter: Setter;
+  },
+): boolean =>
   checkIsEverywhere(held) ||
   (!checkIsEverywhere(setter) &&
     [
@@ -30,11 +39,16 @@ const checkCovers = (contents: Contents, held: Setter, setter: Setter): boolean 
     ].every((concept) =>
       [
         ...held.holdsIn,
-      ].some((kind) => ConceptGraph.checkIsKindOf(contents.concepts, concept, kind)),
+      ].some((kind) =>
+        ConceptGraph.checkIsKindOf(contents.concepts, {
+          concept,
+          genus: kind,
+        }),
+      ),
     ));
 
 const checkPlacesMeet = (contents: Contents, a: Setter, b: Setter): boolean => {
-  const placeOf = (concept: string): ReadonlySet<string> =>
+  const findPlace = (concept: string): ReadonlySet<string> =>
     contents.homes.places.get(concept) ?? new Set();
 
   return (
@@ -49,8 +63,8 @@ const checkPlacesMeet = (contents: Contents, a: Setter, b: Setter): boolean => {
         (y) =>
           ConceptGraph.checkIsKin(contents.concepts, x, y) ||
           [
-            ...placeOf(x),
-          ].some((path) => placeOf(y).has(path)),
+            ...findPlace(x),
+          ].some((path) => findPlace(y).has(path)),
       ),
     )
   );
@@ -61,7 +75,15 @@ const listSetters = (contents: Contents, parameter: string): readonly Setter[] =
 
 type OrderedTighten = Parameters<typeof Value.combine>[1];
 
-const checkAddsNothing = (base: Value, added: Value, tighten: OrderedTighten): boolean => {
+const checkAddsNothing = ({
+  added,
+  base,
+  tighten,
+}: {
+  readonly added: Value;
+  readonly base: Value;
+  readonly tighten: OrderedTighten;
+}): boolean => {
   const joined = Value.combine(
     [
       base,
@@ -111,7 +133,10 @@ const listWithoutEffectFindings = (contents: Contents, parameterId: string): rea
               other !== setter &&
               books.has(other.book) &&
               closure.has(other.chapter) &&
-              checkCovers(contents, other, setter),
+              checkCovers(contents, {
+                held: other,
+                setter,
+              }),
           )
           .map((other) => ({
             label: other.chapter,
@@ -136,12 +161,20 @@ const listWithoutEffectFindings = (contents: Contents, parameterId: string): rea
       const alone = candidates.find(
         (candidate) =>
           !Value.checkIsSame(candidate.value, setter.value) &&
-          checkAddsNothing(candidate.value, setter.value, tighten),
+          checkAddsNothing({
+            base: candidate.value,
+            added: setter.value,
+            tighten,
+          }),
       );
 
       return held !== undefined &&
         !Value.checkIsSame(held, setter.value) &&
-        checkAddsNothing(held, setter.value, tighten)
+        checkAddsNothing({
+          base: held,
+          added: setter.value,
+          tighten,
+        })
         ? [
             createFinding(LawFamily.Values, FindingCode.SetWithoutEffect, {
               detail: [
@@ -173,7 +206,7 @@ const listClashFindings = (
 ): readonly Finding[] => {
   const parameter = contents.parameters.get(parameterId);
   const held = getHeldChapters(contents.shelf, reading.declaration);
-  const present = listSetters(contents, parameterId).filter(
+  const presentSetters = listSetters(contents, parameterId).filter(
     createDeclaredSetterCheck(contents.shelf, reading.declaration),
   );
   const isRead = reading.readers.some((reader) =>
@@ -182,25 +215,59 @@ const listClashFindings = (
     ].every((chapter) => held.has(chapter)),
   );
 
-  const checkSettles = (third: Setter, a: Setter, b: Setter): boolean =>
+  const checkSettles = ({
+    a,
+    b,
+    third,
+  }: {
+    readonly a: Setter;
+    readonly b: Setter;
+    readonly third: Setter;
+  }): boolean =>
     third !== a &&
     third !== b &&
-    (checkOutranks(contents.shelf, third, a) || checkOutranks(contents.shelf, third, b)) &&
-    (checkCovers(contents, third, a) || checkCovers(contents, third, b));
+    (checkSetterOutranks(contents.shelf, {
+      setter: third,
+      over: a,
+    }) ||
+      checkSetterOutranks(contents.shelf, {
+        setter: third,
+        over: b,
+      })) &&
+    (checkCovers(contents, {
+      held: third,
+      setter: a,
+    }) ||
+      checkCovers(contents, {
+        held: third,
+        setter: b,
+      }));
 
   const isClash =
     parameter?.tighten === Tighten.Unordered &&
     isRead &&
-    present.some((a) =>
-      present.some(
+    presentSetters.some((a) =>
+      presentSetters.some(
         (b) =>
           !(
             Value.checkIsSame(a.value, b.value) ||
-            checkOutranks(contents.shelf, a, b) ||
-            checkOutranks(contents.shelf, b, a)
+            checkSetterOutranks(contents.shelf, {
+              setter: a,
+              over: b,
+            }) ||
+            checkSetterOutranks(contents.shelf, {
+              setter: b,
+              over: a,
+            })
           ) &&
           checkPlacesMeet(contents, a, b) &&
-          !present.some((third) => checkSettles(third, a, b)),
+          !presentSetters.some((third) =>
+            checkSettles({
+              third,
+              a,
+              b,
+            }),
+          ),
       ),
     );
 
@@ -226,7 +293,7 @@ const listUnsetFindings = (contents: Contents, reading: DeclaredReading): readon
 
     if (
       placed === undefined ||
-      !checkIsBound(contents.shelf, reading.declaration, {
+      !checkIsRuleBound(contents.shelf, reading.declaration, {
         id: rule,
         placed,
       })
@@ -245,7 +312,7 @@ const listUnsetFindings = (contents: Contents, reading: DeclaredReading): readon
           parameter.fallback === undefined &&
           findValuesInForce(contents.shelf, {
             concepts: contents.homes,
-            conditions: getConditions(contents.shelf, placed),
+            conditions: getPlacedConditions(contents.shelf, placed),
             declared: held,
             parameter,
             path: undefined,
@@ -267,7 +334,7 @@ const listUnsetFindings = (contents: Contents, reading: DeclaredReading): readon
   });
 };
 
-const listReaders = (
+const listParameterReaders = (
   read: ReadBook,
   contents: Contents,
 ): ReadonlyMap<string, readonly ReadonlySet<ChapterId>[]> => {
@@ -286,7 +353,7 @@ const listReaders = (
     const placed = contents.records.get(getRuleName(rule))?.placed;
 
     if (placed !== undefined) {
-      add(facts.parameters, getConditions(contents.shelf, placed));
+      add(facts.parameters, getPlacedConditions(contents.shelf, placed));
     }
   }
 
@@ -303,4 +370,4 @@ const listReaders = (
   return readers;
 };
 
-export { listClashFindings, listReaders, listUnsetFindings, listWithoutEffectFindings };
+export { listClashFindings, listParameterReaders, listUnsetFindings, listWithoutEffectFindings };

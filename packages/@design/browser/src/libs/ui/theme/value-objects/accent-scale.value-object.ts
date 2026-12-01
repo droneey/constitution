@@ -53,11 +53,9 @@ const stepsOf = (brandFile: unknown): unknown =>
   );
 
 const componentsOf = (token: unknown): unknown => {
-  const colour = isRecord(token) ? token['$value'] : undefined;
+  const colour = isRecord(token) ? token.$value : undefined;
 
-  return isRecord(colour) && colour['colorSpace'] === OKLCH_SPACE
-    ? colour['components']
-    : undefined;
+  return isRecord(colour) && colour.colorSpace === OKLCH_SPACE ? colour.components : undefined;
 };
 
 /**

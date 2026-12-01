@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: state}
+about:
+  role: value
+  concept: state
 with: []
 tightens: null
 ---

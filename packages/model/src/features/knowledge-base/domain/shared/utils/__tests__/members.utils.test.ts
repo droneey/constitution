@@ -99,7 +99,10 @@ describe('checkIsStrictSubset', () => {
     'should hold the first set strictly within the second: $isStrictSubset $condition',
     ({ a, b, isStrictSubset }) => {
       // Act
-      const answer = checkIsStrictSubset(new Set(a), new Set(b));
+      const answer = checkIsStrictSubset({
+        subset: new Set(a),
+        superset: new Set(b),
+      });
 
       // Assert
       expect(answer).toBe(isStrictSubset);

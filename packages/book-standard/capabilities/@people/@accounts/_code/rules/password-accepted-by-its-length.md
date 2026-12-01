@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: sign-in-password}
+about:
+  role: value
+  concept: sign-in-password
 with: []
 tightens: null
 ---

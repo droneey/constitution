@@ -2,62 +2,50 @@
   concept: dependency
   host: manifest
   regex: '"@nestjs/core"\s*:'
-  pos: ['{"dependencies": {"@nestjs/core": "1.0.0"}}']
-  neg: ['{"dependencies": {"@nestjs/core-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@nestjs/core": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@nestjs/core-extra": "1.0.0"}}'
 - id: config-file.nestjs.nest-cli-json
   concept: config-file
-  glob: ['**/nest-cli.json']
-  pos: [a/nest-cli.json]
-  neg: [a/nest-cli.json.bak, a/nest.json]
+  glob:
+  - '**/nest-cli.json'
+  pos:
+  - a/nest-cli.json
+  neg:
+  - a/nest-cli.json.bak
+  - a/nest.json
 - id: config-file.nestjs.swcrc
   concept: config-file
-  glob: ['**/.swcrc']
-  pos: [a/.swcrc]
-  neg: [a/swcrc, a/.swcrc.bak, a/.babelrc]
-- id: nest-controller.holds
-  concept: nest-controller
-  host: program-file
-  regex: '@Controller\('
-  pos: ['@Controller(''orders'')
-
-      export class OrdersController {}
-
-      ', '@Controller()
-
-      export class HealthController {}
-
-      ']
-  neg: ['@Injectable()
-
-      export class OrderRepositoryAdapter {}
-
-      ', '@Module({ controllers: [OrdersController] })
-
-      export class OrdersModule {}
-
-      ']
-- id: nest-controller.is
-  concept: nest-controller
-  glob: ['**/*.controller.ts']
-  pos: [src/a.controller.ts]
-  neg: [src/a.controller.spec.ts, src/a-controller.ts, src/controllers/a.ts]
-- id: nest-filter.is
-  concept: nest-filter
-  glob: ['**/*.filter.ts']
-  pos: [src/features/orders/presentation/http/order-not-found.filter.ts]
-  neg: [src/features/orders/presentation/http/order-not-found.ts]
+  glob:
+  - '**/.swcrc'
+  pos:
+  - a/.swcrc
+  neg:
+  - a/swcrc
+  - a/.swcrc.bak
+  - a/.babelrc
 - id: nest-guard.is
   concept: nest-guard
-  glob: ['**/*.guard.ts']
-  pos: [src/features/orders/presentation/http/owner.guard.ts]
-  neg: [src/features/orders/presentation/http/owner.ts]
+  glob:
+  - '**/*.guard.ts'
+  pos:
+  - src/features/orders/presentation/http/owner.guard.ts
+  neg:
+  - src/features/orders/presentation/http/owner.ts
 - id: nest-interceptor.is
   concept: nest-interceptor
-  glob: ['**/*.interceptor.ts']
-  pos: [src/root/providers/timing.interceptor.ts]
-  neg: [src/root/providers/timing.ts]
+  glob:
+  - '**/*.interceptor.ts'
+  pos:
+  - src/root/providers/timing.interceptor.ts
+  neg:
+  - src/root/providers/timing.ts
 - id: nest-pipe.is
   concept: nest-pipe
-  glob: ['**/*.pipe.ts']
-  pos: [src/root/providers/order-id.pipe.ts]
-  neg: [src/root/providers/order-id.ts]
+  glob:
+  - '**/*.pipe.ts'
+  pos:
+  - src/root/providers/order-id.pipe.ts
+  neg:
+  - src/root/providers/order-id.ts

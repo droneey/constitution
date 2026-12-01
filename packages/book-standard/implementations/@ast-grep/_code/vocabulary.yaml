@@ -1,11 +1,3 @@
-concepts:
-- id: own-ast-grep-rule
-  preferred: ast-grep rule of the project's own
-  admitted:
-  - project's own ast-grep rule
-  kind-of: lint-rule
-  part-of: []
-  with: []
-  definition: A **project's own ast-grep rule** is a lint rule, a rule file of ast-grep the project writes itself, beside the rules its presets copy.
+concepts: []
 fact-types: []
 parameters: []

@@ -1,8 +1,0 @@
-workspace:
-  unit-checked-by-its-own-tools:
-    yaml:
-      .yamllint.yaml ? ${workspace.isRoot}:
-        ignore-from-file:
-          - .yamlignore
-      .yamlignore ? ${workspace.isRoot}:
-        - /${workspace.members}/**

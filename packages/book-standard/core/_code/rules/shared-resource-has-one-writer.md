@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-holds-resource
-about: {role: resource, concept: resource}
+about:
+  role: resource
+  concept: resource
 with: []
 tightens: null
 ---
 
-Every **resource** the **program** shares with its **host**, such as a signal's **handler**, the **exit code** or the working directory, has one writer. Exempt: a **standard stream**.
+Every **resource** the **program** shares with its **host** has one writer. It holds for a signal's **handler**, the **exit code** or the working directory. A **standard stream** it shares with its **host** has one writer per kind of record it carries. Exempt: from the first sentence, a **standard stream**.
 
 ## Why
 

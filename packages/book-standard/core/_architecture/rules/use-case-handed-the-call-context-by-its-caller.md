@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-calls-code
-about: {role: caller, concept: driving-adapter}
+about:
+  role: caller
+  concept: driving-adapter
 with: []
 tightens: null
 ---
 
-Every **driving adapter** that calls a **use case** hands it the **call context**, in its **language**'s form.
+Every **driving adapter** that calls a **use case** hands it the **call context**, in its **language**'s form. Exempt: a **use case** whose every **port call** is synchronous, which no **cancellation** can interrupt and no actor asks for.
 
 ## Why
 

@@ -1,0 +1,29 @@
+# a book's chapter overridden as a rule is (MODEL, Declaration): A2 names-nothing, the fixture
+# book has no chapter `ghost`; R0 bad-value, a chapter named bare; R0 wrong-type, an override
+# naming a rule and a chapter; R0 override-in-off-chapter, r-py-file lies in python, which the
+# declaration turns off already; core lowered, so its MUST rules bind as SHOULD
+books:
+- fixture:foundation
+chapters:
+- python
+exclude: []
+overrides:
+- chapter: fixture/python
+  level: 'off'
+  reason: the project checks Python with its own book
+- chapter: fixture/core
+  level: should
+  reason: a legacy code base
+- chapter: fixture/ghost
+  level: 'off'
+  reason: no such chapter
+- chapter: python
+  level: 'off'
+  reason: a bare chapter
+- rule: fixture/r-py-file
+  chapter: fixture/python
+  level: 'off'
+  reason: a rule and a chapter
+- rule: fixture/r-py-file
+  level: 'off'
+  reason: off already with its chapter

@@ -5,11 +5,16 @@ const checkIsMember = <T>(members: readonly T[], candidate: unknown): candidate 
   return values.includes(candidate);
 };
 
-const checkIsStrictSubset = <T>(a: ReadonlySet<T>, b: ReadonlySet<T>): boolean =>
-  a.size < b.size &&
+interface SetPair<T> {
+  readonly subset: ReadonlySet<T>;
+  readonly superset: ReadonlySet<T>;
+}
+
+const checkIsStrictSubset = <T>({ subset, superset }: SetPair<T>): boolean =>
+  subset.size < superset.size &&
   [
-    ...a,
-  ].every((member) => b.has(member));
+    ...subset,
+  ].every((member) => superset.has(member));
 
 const mapById = <
   T extends {

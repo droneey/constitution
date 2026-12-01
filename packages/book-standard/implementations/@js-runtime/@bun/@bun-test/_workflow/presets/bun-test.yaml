@@ -1,25 +1,32 @@
 one-check-runs-every-tool:
-- with: [typescript]
+- with:
+  - typescript
   package.json:
     scripts:
-      test:unit: CI=1 bun test
-      test:integration: CI=1 bun --config=./bunfig.integration.toml test
-script-group-run-by-its-prefix:
-- with: [typescript]
-  package.json:
-    scripts:
-      test: bun run --parallel 'test:*'
-check-task-is-the-units-whole-gate:
-- with: [typescript]
-  package.json:
-    scripts:
-      check: bun run --sequential 'check:*' && bun run test
-- with: [stryker, typescript]
-  package.json:
-    scripts:
-      check: bun run --sequential 'check:*' && bun run test && bun run mutate
+      test:unit:bun-test: CI=1 bun test
+      test:integration:bun-test: CI=1 bun --config=./bunfig.integration.toml test
+- with:
+  - typescript
+  bunfig.toml:
+    test:
+      pathIgnorePatterns:
+      - ${unit.exclude}
+  bunfig.integration.toml:
+    test:
+      pathIgnorePatterns:
+      - ${unit.exclude}
+      coveragePathIgnorePatterns:
+      - ${unit.exclude}
+- with:
+  - stryker
+  - typescript
+  bunfig.mutation.toml:
+    test:
+      pathIgnorePatterns:
+      - ${unit.exclude}
 unit-checked-by-its-own-tools:
-- with: [typescript]
+- with:
+  - typescript
   ${unit.leaf}/bunfig.integration.toml:
     test:
       coveragePathIgnorePatterns:

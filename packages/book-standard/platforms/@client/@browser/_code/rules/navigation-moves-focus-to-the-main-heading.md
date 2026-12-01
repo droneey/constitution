@@ -1,12 +1,15 @@
 ---
 level: must
 fact-type: artefact-reached-through-artefact
-about: {role: reached, concept: screen}
-with: [presentation]
-tightens: focus-order-follows-the-visual-order
+about:
+  role: reached
+  concept: screen
+with:
+- presentation
+tightens: null
 ---
 
-Every navigation the **program** makes without loading a new **document** moves focus to the new **screen**'s main **heading** or, where it only changes a parameter of the same **screen**, keeps focus where it is instead.
+Every navigation the **program** makes without loading a new **document** moves focus to the new **screen**'s main **heading** or, where it only changes a parameter of the same **screen**, keeps focus where it is instead. One handler, where the **program** learns that a navigation resolved, moves it for every **screen**, never each **screen** on its own.
 
 ## Why
 
@@ -25,30 +28,23 @@ export const OrderScreen = ({ order }: OrderScreenProps): ReactElement => (
 ```
 
 ```tsx title="Prefer"
-// src/presentation/screens/order-screen/order-screen.tsx
-export const OrderScreen = ({ order }: OrderScreenProps): ReactElement => {
-  const heading = useFocusOnArrival();
+// src/presentation/root/focus-on-navigation.tsx
+export const FocusOnNavigation = (): null => {
+  const router = useRouter();
 
-  return (
-    <main>
-      <h1 ref={heading} tabIndex={-1}>
-        Order {order.number}
-      </h1>
-      <OrderDetails order={order} />
-    </main>
+  useEffect(
+    () =>
+      router.subscribe("onResolved", ({ pathChanged }) => {
+        const heading = document.querySelector<HTMLElement>("main h1");
+
+        if (pathChanged && heading) {
+          heading.tabIndex = -1;
+          heading.focus();
+        }
+      }),
+    [router],
   );
-};
-```
 
-```ts title="Prefer"
-// src/presentation/screens/order-screen/order-screen.hooks.ts
-export const useFocusOnArrival = (): RefObject<HTMLHeadingElement | null> => {
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    heading.current?.focus();
-  }, []);
-
-  return heading;
+  return null;
 };
 ```

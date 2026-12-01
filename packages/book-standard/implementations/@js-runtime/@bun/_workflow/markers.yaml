@@ -2,6 +2,9 @@
   concept: version-of-a-distributed-package
   host: config-file
   regex: '\bbun\s+publish\b'
-  pos: ['- run: bun publish']
-  neg: ['- run: bun run build']
-  with: [distribution]
+  pos:
+  - '- run: bun publish'
+  neg:
+  - '- run: bun run build'
+  with:
+  - distribution

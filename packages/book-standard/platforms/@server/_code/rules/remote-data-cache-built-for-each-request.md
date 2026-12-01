@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: holder, concept: remote-data-cache}
-with: [remote-data]
+about:
+  role: holder
+  concept: remote-data-cache
+with:
+- remote-data
 tightens: null
 ---
 

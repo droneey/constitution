@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: preset-entry}
+about:
+  role: referrer
+  concept: preset-entry
 with: []
 tightens: null
 ---

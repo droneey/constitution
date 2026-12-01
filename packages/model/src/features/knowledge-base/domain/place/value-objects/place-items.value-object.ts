@@ -1,5 +1,5 @@
-import type { YamlMap } from '../../document/value-objects';
-import { Fields, placeItemMark, YamlValue } from '../../document/value-objects';
+import { placeItemMark, YamlValue } from '../../document/value-objects';
+import { requireGroup } from '../../shared/utils';
 
 type PlaceItem =
   | readonly [
@@ -10,11 +10,7 @@ type PlaceItem =
       part: string,
     ];
 
-interface SameInstance {
-  readonly of: string;
-}
-
-type RegexPlace = readonly PlaceItem[] | SameInstance;
+type RegexPlace = readonly PlaceItem[];
 
 const readItem = (raw: YamlValue): PlaceItem | undefined => {
   if (typeof raw !== 'string') {
@@ -27,8 +23,9 @@ const readItem = (raw: YamlValue): PlaceItem | undefined => {
     return;
   }
 
-  // Stryker disable next-line StringLiteral: a match of placeItemMark always holds its whole group
-  const { part, whole = '' } = found.groups ?? {};
+  const whole = requireGroup(found, 'whole');
+  // Stryker disable next-line OptionalChaining: a match of placeItemMark always holds its groups
+  const part = found.groups?.part;
 
   return part === undefined
     ? [
@@ -40,40 +37,17 @@ const readItem = (raw: YamlValue): PlaceItem | undefined => {
       ];
 };
 
-const SAME_INSTANCE = '$2';
-
-enum SameInstanceField {
-  Instance = 'instance',
-  Of = 'of',
-}
-
-const checkIsSameForm = (map: YamlMap): boolean =>
-  Fields.checkHasExactly(map, Object.values(SameInstanceField)) &&
-  map.get(SameInstanceField.Instance) === SAME_INSTANCE;
-
 const readRegexPlace = (raw: YamlValue): RegexPlace | undefined => {
-  const map = YamlValue.asMap(raw);
-
-  if (map !== undefined) {
-    const placeItem = readItem(map.get(SameInstanceField.Of));
-
-    return checkIsSameForm(map) && placeItem !== undefined && placeItem.length === 1
-      ? {
-          of: placeItem[0],
-        }
-      : undefined;
-  }
-
-  const items = (
-    YamlValue.asList(raw) ?? [
+  const listItems = (
+    YamlValue.readAsList(raw) ?? [
       raw,
     ]
   ).map(readItem);
 
-  return items.length > 0 && items.every((placeItem) => placeItem !== undefined)
-    ? items
+  return listItems.length > 0 && listItems.every((placeItem) => placeItem !== undefined)
+    ? listItems
     : undefined;
 };
 
 export type { PlaceItem, RegexPlace };
-export { readRegexPlace, SAME_INSTANCE };
+export { readRegexPlace };

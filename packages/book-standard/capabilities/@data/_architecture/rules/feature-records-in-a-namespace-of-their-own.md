@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: stored-record}
+about:
+  role: value
+  concept: stored-record
 with: []
 tightens: null
 ---
 
-Every **feature**'s **stored records** live in a **namespace** of their own. Exempt: the **stored records** of a **feature** in a **store** that has no **namespaces**.
+Every **feature**'s **stored records** live in a **namespace** of their own. In a **store** that has no **namespaces**, they live under a **name** prefix of their own.
 
 ## Why
 
@@ -30,4 +32,12 @@ shop store
 └── invoices/
     ├── invoices
     └── invoice_lines
+```
+
+```text title="Prefer"
+shop store, with no namespaces
+├── orders_orders
+├── orders_order_lines
+├── invoices_invoices
+└── invoices_invoice_lines
 ```

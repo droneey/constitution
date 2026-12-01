@@ -10,7 +10,7 @@ import {
 } from '../../contents/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
-import { checkIsMember, listReached } from '../../shared/utils';
+import { checkIsMember, listReachedNodes } from '../../shared/utils';
 import type { SliceName } from '../../shelf/value-objects';
 import { coreChapter } from '../../shelf/value-objects';
 import { Place } from '../value-objects';
@@ -84,15 +84,15 @@ const listUsers = (
   const edges = listUseEdges(references);
   const users = new Map<string, Set<SliceName | undefined>>();
 
-  const next = (name: string): readonly string[] =>
+  const listNext = (name: string): readonly string[] =>
     (edges.get(name) ?? []).map(({ to }) => RecordKey.getName(to));
 
   for (const rule of read.rules) {
-    for (const name of listReached(
+    for (const name of listReachedNodes(
       [
         getRuleName(rule.id),
       ],
-      next,
+      listNext,
     )) {
       users.set(name, (users.get(name) ?? new Set()).add(rule.place.slice));
     }
@@ -155,7 +155,7 @@ const listUseFindings = (read: ReadBook, references: readonly Reference[]): read
     const here = record.place.slice;
     const markerConcept = conceptPlaces.get(concept);
 
-    const findingOf = (code: FindingCode, detail: readonly string[]): Finding =>
+    const createBookFinding = (code: FindingCode, detail: readonly string[]): Finding =>
       createFinding(LawFamily.Books, code, {
         detail,
         subject: record.id,
@@ -164,7 +164,7 @@ const listUseFindings = (read: ReadBook, references: readonly Reference[]): read
     const markerOutOfPlace =
       markerConcept !== undefined && here !== undefined && markerConcept.slice === undefined
         ? [
-            findingOf(FindingCode.RecordMisplaced, [
+            createBookFinding(FindingCode.RecordMisplaced, [
               kind,
               record.place.chapter,
             ]),
@@ -174,7 +174,7 @@ const listUseFindings = (read: ReadBook, references: readonly Reference[]): read
     if (used === undefined) {
       return [
         ...markerOutOfPlace,
-        findingOf(FindingCode.RecordUnused, [
+        createBookFinding(FindingCode.RecordUnused, [
           kind,
         ]),
       ];
@@ -185,7 +185,7 @@ const listUseFindings = (read: ReadBook, references: readonly Reference[]): read
     return kind === RecordKind.Marker || only === here
       ? markerOutOfPlace
       : [
-          findingOf(FindingCode.RecordMisplaced, [
+          createBookFinding(FindingCode.RecordMisplaced, [
             kind,
             Place.getName({
               chapter: record.place.chapter,

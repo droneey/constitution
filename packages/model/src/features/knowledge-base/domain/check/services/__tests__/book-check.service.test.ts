@@ -2,17 +2,17 @@ import { describe, expect, it } from 'bun:test';
 
 import type { ReadBook } from '../../../book/value-objects';
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
+  buildConcept,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  chapterOf,
-  markersOf,
+  buildChapter,
+  buildMarkers,
+  buildRule,
+  buildVocabulary,
   readStdWith,
-  ruleOf,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import { writeVariable } from '../../../document/value-objects';
@@ -21,7 +21,7 @@ import type { CheckFindings } from '../../value-objects';
 import { checkBook } from '../book-check.service';
 
 const checkJoined = (own: ReadBook, library: readonly ReadBook[]): CheckFindings => {
-  const joined = readJoinedBookOf(own, library);
+  const joined = buildJoinedBook(own, library);
 
   return checkBook(joined, {
     trees: new Map(),
@@ -30,14 +30,14 @@ const checkJoined = (own: ReadBook, library: readonly ReadBook[]): CheckFindings
 };
 
 const phantomStd = readStdWith({
-  'core/_code/rules/keep-brief.md': ruleOf({
+  'core/_code/rules/keep-brief.md': buildRule({
     concept: 'function',
     level: 'must',
     statement: `Every **function** holds at most ${writeVariable('parameter.max-lines')} lines.`,
   }),
-  'core/_code/vocabulary.yaml': vocabularyOf({
+  'core/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'function',
         kindOf: 'code',
         definition: 'A **function** is code that a **phantom** calls.',
@@ -90,9 +90,9 @@ describe('checkBook', () => {
 
   it("should leave out the findings and notes on a required book's records, and keep the joining's", () => {
     // Arrange
-    const own = readBookOf('corp', {
+    const own = buildReadBook('corp', {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'corp',
           requires: [
             'std',
@@ -100,15 +100,15 @@ describe('checkBook', () => {
           ],
         }),
       },
-      'core/chapter.yaml': chapterOf({}),
-      'core/markers.yaml': markersOf(),
-      'core/vocabulary.yaml': vocabularyOf({}),
+      'core/chapter.yaml': buildChapter({}),
+      'core/markers.yaml': buildMarkers(),
+      'core/vocabulary.yaml': buildVocabulary({}),
     });
 
     const required = readStdWith({
-      'core/_code/vocabulary.yaml': vocabularyOf({
+      'core/_code/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'function',
             kindOf: 'code',
             definition: 'A **function** is code that a **phantom** calls.',
@@ -118,7 +118,7 @@ describe('checkBook', () => {
           }),
         ],
       }),
-      'languages/@go/chapter.yaml': chapterOf({}),
+      'languages/@go/chapter.yaml': buildChapter({}),
     });
 
     // Act

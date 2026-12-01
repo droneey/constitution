@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: model-output}
+about:
+  role: whole
+  concept: model-output
 with: []
 tightens: null
 ---

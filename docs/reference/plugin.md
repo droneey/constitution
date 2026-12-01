@@ -49,7 +49,7 @@ A block's `governs` globs say which files it governs. A domain and a platform go
 It holds:
 
 1. the release and the folder of its blocks, and the line that says `constitution.yaml` does not parse, when it does not;
-2. [core's passport](../../packages/constitution/blocks/core/core.md), its front matter aside;
+2. [core's passport](https://github.com/droneey/constitution/blob/v0.95.0/packages/constitution/blocks/core/core.md), its front matter aside;
 3. three lines on what the rule gate asks of the agent;
 4. the map of the active blocks: their ids, one line to a rank, and the packs' blocks on a line of their own, each with its pack in square brackets; then a line for each member of the workspace whose own `constitution.yaml` adds blocks or leaves some out;
 5. the warnings about `constitution.yaml` and the `presets` findings about the tools' configurations, to tell you at the start of a session.

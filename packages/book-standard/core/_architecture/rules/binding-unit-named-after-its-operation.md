@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-named-after-artefact
-about: {role: named, concept: binding-unit}
+about:
+  role: named
+  concept: binding-unit
 with: []
 tightens: null
 ---

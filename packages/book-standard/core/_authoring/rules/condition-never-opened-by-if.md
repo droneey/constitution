@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: text-contains-word
-about: {role: text, concept: statement}
+about:
+  role: text
+  concept: statement
 with: []
 tightens: null
 ---

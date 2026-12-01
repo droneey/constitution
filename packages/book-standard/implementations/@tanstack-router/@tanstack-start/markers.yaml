@@ -2,15 +2,44 @@
   concept: dependency
   host: manifest
   regex: '"@tanstack/react\-start"\s*:'
-  pos: ['{"dependencies": {"@tanstack/react-start": "1.0.0"}}']
-  neg: ['{"dependencies": {"@tanstack/react-start-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@tanstack/react-start": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@tanstack/react-start-extra": "1.0.0"}}'
 - id: program-file.tanstack-start.client-tsx
   concept: program-file
-  glob: ['src/client.tsx']
-  pos: [src/client.tsx]
-  neg: [src/client.test.tsx, src/api/client.tsx]
+  glob:
+  - 'src/client.tsx'
+  pos:
+  - src/client.tsx
+  neg:
+  - src/client.test.tsx
+  - src/api/client.tsx
 - id: program-file.tanstack-start.start-ts
   concept: program-file
-  glob: ['src/start.ts']
-  pos: [src/start.ts]
-  neg: [src/start.test.ts, src/routes/start.ts, a/start.ts]
+  glob:
+  - 'src/start.ts'
+  pos:
+  - src/start.ts
+  neg:
+  - src/start.test.ts
+  - src/routes/start.ts
+  - a/start.ts
+- id: entry-file.tanstack-start.client-tsx
+  concept: entry-file
+  glob:
+  - src/client.tsx
+  pos:
+  - src/client.tsx
+  neg:
+  - src/client.test.tsx
+  - src/api/client.tsx
+- id: entry-file.tanstack-start.server-ts
+  concept: entry-file
+  glob:
+  - src/server.ts
+  pos:
+  - src/server.ts
+  neg:
+  - src/server.test.ts
+  - src/api/server.ts

@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: value-derived-from-value
-about: {role: origin, concept: access-identifier}
+about:
+  role: origin
+  concept: access-identifier
 with: []
-tightens: outside-identifier-takes-one-normal-form
+tightens: null
 ---
 
 While no standard fixes its form, every **access identifier** in **outside input** is normalised as `unicodedata.normalize('NFKC', unicodedata.normalize('NFKC', value).casefold())`, its case never folded by `lower()`.

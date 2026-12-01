@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referent, concept: record}
+about:
+  role: referent
+  concept: record
 with: []
 tightens: null
 ---

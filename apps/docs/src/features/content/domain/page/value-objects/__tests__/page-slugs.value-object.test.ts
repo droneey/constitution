@@ -49,10 +49,25 @@ describe('PageSlugs.is', () => {
   it.each([
     {
       candidate: [
-        'domains',
-        '_api',
+        'capabilities',
+        'contracts:api',
       ],
-      condition: 'a segment opens with an underscore',
+      condition: "a slice's page, its chapter and its slice joined by a colon",
+      expected: true,
+    },
+    {
+      candidate: [
+        'core',
+        '_code',
+      ],
+      condition: "a segment keeps a slice folder's underscore",
+      expected: false,
+    },
+    {
+      candidate: [
+        'core:code:x',
+      ],
+      condition: 'a segment holds two colons',
       expected: false,
     },
     {
@@ -117,7 +132,7 @@ describe('PageSlugs.is', () => {
       expected: false,
     },
     {
-      candidate: 'guides/write-a-pack',
+      candidate: 'guides/write-a-book',
       condition: 'they are one text',
       expected: false,
     },
@@ -133,19 +148,19 @@ describe('PageSlugs.is', () => {
 describe('PageSlugs.ofAddress', () => {
   it.each([
     {
-      address: 'guides/write-a-pack',
+      address: 'guides/write-a-book',
       condition: 'it names a page',
       expected: [
         'guides',
-        'write-a-pack',
+        'write-a-book',
       ],
     },
     {
-      address: 'guides//write-a-pack/',
+      address: 'guides//write-a-book/',
       condition: 'it holds empty segments',
       expected: [
         'guides',
-        'write-a-pack',
+        'write-a-book',
       ],
     },
     {

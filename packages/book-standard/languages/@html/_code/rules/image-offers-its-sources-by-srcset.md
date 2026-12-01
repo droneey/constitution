@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: raster-image}
-with: [presentation]
+about:
+  role: artefact
+  concept: raster-image
+with:
+- presentation
 tightens: null
 ---
 
@@ -11,8 +14,6 @@ Every **raster image** a **document** shows in its content, such as one a **comp
 ## Why
 
 An `<img src>` alone gives the browser one file for every screen, and only `srcset` lets it pick by density, and with `sizes` by box, before the layout is known.
-
-It builds on `image-sharp-at-the-pixel-density`.
 
 ## Examples
 

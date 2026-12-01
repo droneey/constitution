@@ -1,17 +1,26 @@
 # a generated-file concept marks the generated presets by reference to the variable (MODEL 335)
 - id: generated-file.presets
   concept: generated-file
-  glob: ['${constitution.presets}/**']
-  pos: ['${constitution.presets}/jtool/jtool.json']
-  neg: [src/a.ts]
+  glob:
+  - '${constitution.presets}/**'
+  pos:
+  - '${constitution.presets}/jtool/jtool.json'
+  neg:
+  - src/a.ts
 # the one instance concept: a glob ending in `/`, each folder it matches an instance
 - id: module.folder
   concept: module
-  glob: ['**/${parameter.module-folder}/*/']
-  pos: [src/mods/cart/index.ts]
-  neg: [src/cart/index.ts]
+  glob:
+  - '**/${parameter.module-folder}/*/'
+  pos:
+  - src/mods/cart/index.ts
+  neg:
+  - src/cart/index.ts
 - id: agent-file.path
   concept: agent-file
-  glob: ['**/AGENTS.md']
-  pos: [AGENTS.md]
-  neg: [README.md]
+  glob:
+  - '**/AGENTS.md'
+  pos:
+  - AGENTS.md
+  neg:
+  - README.md

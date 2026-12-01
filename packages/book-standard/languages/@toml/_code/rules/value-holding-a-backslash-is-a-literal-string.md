@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: value-written-in-artefact
-about: {role: value, concept: string}
+about:
+  role: value
+  concept: string
 with: []
-tightens: string-holding-a-backslash-written-literally
+tightens: null
 ---
 
 Every TOML **string** that holds a backslash is a **literal** **string**, `'…'` or `'''…'''`, never a basic one.

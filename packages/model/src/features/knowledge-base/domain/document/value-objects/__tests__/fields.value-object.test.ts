@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { createRecordFinding, Fields } from '../fields.value-object';
 import { MarkerForm } from '../record-shape.value-object';
@@ -34,7 +34,7 @@ describe('Fields.findMarkerForm', () => {
   }>([
     {
       condition: 'the marker writes one form',
-      fields: mapOf({
+      fields: buildMap({
         id: 'spoon',
         regex: 'spoon',
       }),
@@ -42,14 +42,14 @@ describe('Fields.findMarkerForm', () => {
     },
     {
       condition: 'the marker writes no form',
-      fields: mapOf({
+      fields: buildMap({
         id: 'spoon',
       }),
       form: undefined,
     },
     {
       condition: 'the marker writes two forms',
-      fields: mapOf({
+      fields: buildMap({
         event: 'stir',
         glob: [
           '*.spoon',
@@ -74,7 +74,7 @@ describe('Fields.checkHasExactly', () => {
   }>([
     {
       condition: 'the map holds just the keys',
-      fields: mapOf({
+      fields: buildMap({
         concept: 'spoon',
         role: 'tool',
       }),
@@ -82,14 +82,14 @@ describe('Fields.checkHasExactly', () => {
     },
     {
       condition: 'the map lacks a key',
-      fields: mapOf({
+      fields: buildMap({
         concept: 'spoon',
       }),
       isExact: false,
     },
     {
       condition: 'the map holds another key in place of one',
-      fields: mapOf({
+      fields: buildMap({
         colour: 'red',
         concept: 'spoon',
       }),
@@ -97,7 +97,7 @@ describe('Fields.checkHasExactly', () => {
     },
     {
       condition: 'the map holds another key besides',
-      fields: mapOf({
+      fields: buildMap({
         colour: 'red',
         concept: 'spoon',
         role: 'tool',

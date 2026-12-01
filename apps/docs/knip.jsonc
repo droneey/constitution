@@ -1,6 +1,17 @@
 {
   "entry": [
     // knip
+    "**/entrypoints/**!",
+    "**/index.ts!",
+    "!**/routes/**/*.ts!",
+    "!**/routes/**/*.tsx!",
+    "!**/routes/**/*.js!",
+    "!**/routes/**/*.jsx!",
+    "**/index.css!",
+    "**/root/routes/**/*.ts!",
+    "**/root/routes/**/*.tsx!",
+    "**/root/router.ts!",
+    "**/root/router.tsx!",
     "src/entrypoints/*/main.{ts,tsx}!",
     "src/index.{ts,tsx}!",
     "src/main.{ts,tsx}!",
@@ -19,56 +30,65 @@
   ],
   "fumadocs": false,
   "ignore": [
+    "**/*.gen/**",
+    "**/*.gen.*",
+    ".droneey/constitution/presets.gen/**",
     "src/root/routeTree.gen.ts",
   ],
 
   // stryker
   "ignoreDependencies": [
-    "@stryker-mutator/bun-specs-runner",
     "@stryker-mutator/command-runner",
+    "@stryker-mutator/bun-specs-runner",
     "@fontsource-variable/geist",
     "@fontsource-variable/geist-mono",
     "tailwindcss",
     "@stryker-mutator/core",
     "@swc/core",
+    // Why: a book is installed only for its path, which the unit's constitution.yaml names, and no code imports it.
+    "@droneey/constitution-book-standard",
+    "@droneey/constitution-book-stryker-bun",
   ],
 
   // knip
   "project": [
+    "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
+    "!**/*.suite.*!",
+    "!**/*.e2e.test.*!",
+    "!**/*.fake.*!",
+    "!**/*.fixtures.*!",
+    "!**/*.golden.*!",
+    "!**/*.integration.test.*!",
+    "!**/__snapshots__/*.snap!",
+    "!**/*.test.*!",
     "src/**/*.{ts,tsx}!",
     "!src/**/__tests__/**!",
     "tests/**/*.{ts,tsx}",
     "scripts/**/*.ts",
   ],
   "ignoreBinaries": [
-    // ast-grep
-    "ast-grep",
+    "shfmt",
 
-    // dclint
-    "dclint",
+    "ast-grep",
+    "osv-scanner",
+    "rumdl",
+    "shellcheck",
+    "tombi",
+    "yamllint",
 
     // hadolint
+    "dclint",
     "hadolint",
 
     // mise
     "mise",
 
     // osv-scanner
-    "osv-scanner",
-
-    // rumdl
-    "rumdl",
 
     // shellcheck
-    "shellcheck",
 
     // shfmt
-    "shfmt",
-
-    // tombi
-    "tombi",
 
     // yamllint
-    "yamllint",
   ],
 }

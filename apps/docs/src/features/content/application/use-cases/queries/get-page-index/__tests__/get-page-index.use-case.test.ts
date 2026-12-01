@@ -17,6 +17,6 @@ describe('createGetPageIndex', () => {
     const index = await getPageIndex();
 
     // Assert
-    expect(index).toBe('guide:guides/write-a-pack.md\noverview:README.md');
+    expect(index).toBe('guide:guides/write-a-book.md\noverview:README.md');
   });
 });

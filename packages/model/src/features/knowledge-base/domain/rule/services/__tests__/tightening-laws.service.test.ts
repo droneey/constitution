@@ -2,7 +2,10 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Contents } from '../../../contents/value-objects';
 import type { RecordOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
-import { contentsOf, recordsOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import {
+  buildContents,
+  buildRecords,
+} from '../../../contents/value-objects/__tests__/contents.fixtures';
 import { FindingCode } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { RuleFacts } from '../../value-objects';
@@ -18,7 +21,7 @@ interface FactsOf {
   readonly tightens?: readonly string[];
 }
 
-const factsOf = (facts: FactsOf): RuleFacts => ({
+const buildFacts = (facts: FactsOf): RuleFacts => ({
   // Why: a key written as undefined is a rule that names no such fact, so only a key left out takes the default.
   about: 'about' in facts ? facts.about : 'spoon',
   factType: 'factType' in facts ? facts.factType : 'holds',
@@ -29,7 +32,7 @@ const factsOf = (facts: FactsOf): RuleFacts => ({
   tightens: new Set(facts.tightens ?? []),
 });
 
-const placedAt = (home: string, chapters: readonly string[] = []): Omit<RecordOf, 'id'> => ({
+const buildPlaced = (home: string, chapters: readonly string[] = []): Omit<RecordOf, 'id'> => ({
   home,
   with: chapters,
 });
@@ -39,8 +42,8 @@ interface RulesOf {
   readonly rules: Readonly<Record<string, FactsOf>>;
 }
 
-const rulesContentsOf = ({ placed, rules }: RulesOf): Contents =>
-  contentsOf({
+const buildRulesContents = ({ placed, rules }: RulesOf): Contents =>
+  buildContents({
     concepts: {
       genera: new Map([
         [
@@ -52,7 +55,7 @@ const rulesContentsOf = ({ placed, rules }: RulesOf): Contents =>
       ]),
       wholes: new Map(),
     },
-    records: recordsOf(
+    records: buildRecords(
       ...Object.entries(placed).map(([id, at]) => ({
         ...at,
         id,
@@ -61,14 +64,14 @@ const rulesContentsOf = ({ placed, rules }: RulesOf): Contents =>
     rules: new Map(
       Object.entries(rules).map(([id, facts]) => [
         id,
-        factsOf(facts),
+        buildFacts(facts),
       ]),
     ),
   });
 
 const inCore = {
-  narrow: placedAt('core'),
-  wide: placedAt('core'),
+  narrow: buildPlaced('core'),
+  wide: buildPlaced('core'),
 };
 
 describe('listTighteningFindings', () => {
@@ -338,7 +341,7 @@ describe('listTighteningFindings', () => {
     },
   ])('should find $found when $condition', ({ found, rules }) => {
     // Arrange
-    const contents = rulesContentsOf({
+    const contents = buildRulesContents({
       placed: inCore,
       rules,
     });
@@ -352,10 +355,10 @@ describe('listTighteningFindings', () => {
 
   it("should find each chapter of its target's place that the rule's conditions lack", () => {
     // Arrange
-    const contents = rulesContentsOf({
+    const contents = buildRulesContents({
       placed: {
-        narrow: placedAt('core'),
-        wide: placedAt('python', [
+        narrow: buildPlaced('core'),
+        wide: buildPlaced('python', [
           'web',
           'core',
         ]),
@@ -392,10 +395,10 @@ describe('listTighteningFindings', () => {
 
   it("should find a chapter of its target's place once when the target's with names its home too", () => {
     // Arrange
-    const contents = rulesContentsOf({
+    const contents = buildRulesContents({
       placed: {
-        narrow: placedAt('core'),
-        wide: placedAt('python', [
+        narrow: buildPlaced('core'),
+        wide: buildPlaced('python', [
           'python',
         ]),
       },
@@ -425,9 +428,9 @@ describe('listTighteningFindings', () => {
 
   it('should find no wider chapter of a rule the book places nowhere', () => {
     // Arrange
-    const contents = rulesContentsOf({
+    const contents = buildRulesContents({
       placed: {
-        wide: placedAt('python'),
+        wide: buildPlaced('python'),
       },
       rules: {
         narrow: {
@@ -457,22 +460,22 @@ describe('listTightensScopeFindings', () => {
       condition: 'its target lies in its scope',
       found: [],
       placed: {
-        narrow: placedAt('typescript'),
-        wide: placedAt('javascript'),
+        narrow: buildPlaced('typescript'),
+        wide: buildPlaced('javascript'),
       },
     },
     {
       condition: 'the rule is placed nowhere',
       found: [],
       placed: {
-        wide: placedAt('python'),
+        wide: buildPlaced('python'),
       },
     },
     {
       condition: 'its target is placed nowhere',
       found: [],
       placed: {
-        narrow: placedAt('core'),
+        narrow: buildPlaced('core'),
       },
     },
     {
@@ -486,13 +489,13 @@ describe('listTightensScopeFindings', () => {
         ],
       ],
       placed: {
-        narrow: placedAt('javascript'),
-        wide: placedAt('python'),
+        narrow: buildPlaced('javascript'),
+        wide: buildPlaced('python'),
       },
     },
   ])('should find $found when $condition', ({ found, placed }) => {
     // Arrange
-    const contents = rulesContentsOf({
+    const contents = buildRulesContents({
       placed,
       rules: {
         narrow: {

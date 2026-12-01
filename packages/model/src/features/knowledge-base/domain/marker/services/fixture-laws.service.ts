@@ -18,7 +18,7 @@ type FixturePattern = Exclude<
   }
 >;
 
-interface Outcome {
+interface FixtureCase {
   readonly index: string;
   readonly isPositive: boolean;
   readonly outcome: FixtureOutcome;
@@ -26,9 +26,9 @@ interface Outcome {
 
 const outcomeNotRun = FixtureOutcome.Error;
 
-const notRunOf = (): FixtureOutcome => outcomeNotRun;
+const answerNotRun = (): FixtureOutcome => outcomeNotRun;
 
-const markOf = (decision: { readonly isMarked: boolean }): FixtureOutcome =>
+const decideOutcome = (decision: { readonly isMarked: boolean }): FixtureOutcome =>
   decision.isMarked ? FixtureOutcome.Marked : FixtureOutcome.Unmarked;
 
 const createFixtureFinding = (code: FindingCode, marker: MarkerRecord, detail: string): Finding =>
@@ -40,11 +40,15 @@ const createFixtureFinding = (code: FindingCode, marker: MarkerRecord, detail: s
     subject: writeFindingId(marker.concept),
   });
 
-const pairOutcomes = (
-  negatives: readonly FixtureOutcome[],
-  positives: readonly FixtureOutcome[],
+const pairOutcomes = ({
+  negatives,
+  positives,
   suffix = '',
-): Outcome[] => [
+}: {
+  readonly negatives: readonly FixtureOutcome[];
+  readonly positives: readonly FixtureOutcome[];
+  readonly suffix?: string;
+}): FixtureCase[] => [
   ...positives.map((outcome, index) => ({
     index: `${index + 1}${suffix}`,
     isPositive: true,
@@ -57,18 +61,24 @@ const pairOutcomes = (
   })),
 ];
 
-const runRegex = (regex: string, marker: MarkerRecord): Outcome[] => {
-  const marks = (text: string): FixtureOutcome => {
-    const isMarked = RegexMarker.marks(regex, text);
+const runRegex = (regex: string, marker: MarkerRecord): FixtureCase[] => {
+  const markText = (text: string): FixtureOutcome => {
+    const isMarked = RegexMarker.checkMarks({
+      pattern: regex,
+      text,
+    });
 
     return isMarked === undefined
       ? outcomeNotRun
-      : markOf({
+      : decideOutcome({
           isMarked,
         });
   };
 
-  return pairOutcomes(marker.negatives.map(marks), marker.positives.map(marks));
+  return pairOutcomes({
+    negatives: marker.negatives.map(markText),
+    positives: marker.positives.map(markText),
+  });
 };
 
 const runGlobs = (
@@ -79,7 +89,7 @@ const runGlobs = (
     readonly markers: readonly MarkerRecord[];
   },
   suffix: string,
-): Outcome[] => {
+): FixtureCase[] => {
   const join = BookValues.createJoin(
     values,
     BookValues.listGlobMarkers(values, read.markers, {
@@ -88,10 +98,19 @@ const runGlobs = (
     }),
   );
 
-  const marks = (path: string): FixtureOutcome =>
-    markOf(join.decideMarker(read.marker.id, path.replaceAll(presetsVariable, read.folder)));
+  const markPath = (path: string): FixtureOutcome =>
+    decideOutcome(
+      join.decideMarker({
+        marker: read.marker.id,
+        path: path.replaceAll(presetsVariable, read.folder),
+      }),
+    );
 
-  return pairOutcomes(read.marker.negatives.map(marks), read.marker.positives.map(marks), suffix);
+  return pairOutcomes({
+    negatives: read.marker.negatives.map(markPath),
+    positives: read.marker.positives.map(markPath),
+    suffix,
+  });
 };
 
 const runGlobMarker = (
@@ -101,7 +120,7 @@ const runGlobMarker = (
     readonly marker: MarkerRecord;
     readonly markers: readonly MarkerRecord[];
   },
-): Outcome[] | undefined => {
+): FixtureCase[] | undefined => {
   const { globs, marker } = read;
   const conditions = BookValues.getMarkerConditions(values, marker);
   const isResolved =
@@ -172,9 +191,12 @@ const runMarker = (
     readonly pattern: FixturePattern | undefined;
     readonly trees: ReadonlyMap<string, TreeRun>;
   },
-): Outcome[] => {
+): FixtureCase[] => {
   const { marker, pattern } = read;
-  const notRun = pairOutcomes(marker.negatives.map(notRunOf), marker.positives.map(notRunOf));
+  const notRun = pairOutcomes({
+    negatives: marker.negatives.map(answerNotRun),
+    positives: marker.positives.map(answerNotRun),
+  });
 
   switch (pattern?.form) {
     case MarkerForm.Glob:
@@ -193,14 +215,19 @@ const runMarker = (
     case MarkerForm.TreeSitter: {
       const run = read.trees.get(marker.id);
 
-      return run === undefined ? notRun : pairOutcomes(run.negatives, run.positives);
+      return run === undefined
+        ? notRun
+        : pairOutcomes({
+            negatives: run.negatives,
+            positives: run.positives,
+          });
     }
     case undefined:
       return notRun;
   }
 };
 
-const listOutcomeFindings = (marker: MarkerRecord, run: Outcome): readonly Finding[] => {
+const listOutcomeFindings = (marker: MarkerRecord, run: FixtureCase): readonly Finding[] => {
   const { index, isPositive } = run;
   const side = isPositive ? RecordField.Pos : RecordField.Neg;
 

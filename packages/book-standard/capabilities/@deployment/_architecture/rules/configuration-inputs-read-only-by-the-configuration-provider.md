@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: code, concept: code}
+about:
+  role: code
+  concept: code
 with: []
 tightens: null
 ---
 
-Only the **configuration provider** reads the **configuration inputs**, and an **entry file** passes them on unread. Exempt: a **spec**.
+No **production code** but the **configuration provider** reads the **configuration inputs**, and an **entry file** passes them on unread.
 
 ## Why
 
-A unit that reads environment variables or a settings file itself depends on its host through a read no signature shows, so a spec cannot drive it without setting them. A spec is left free to read them, to drive the program.
+A unit that reads environment variables or a settings file itself depends on its host through a read no signature shows, so a spec cannot drive it without setting them.
 
 ## Examples
 

@@ -2,7 +2,8 @@ concepts: []
 fact-types:
 - id: python-file-meets-its-demand
   roles:
-  - {id: file, concept: python-file}
+  - id: file
+    concept: python-file
   reading: <file> meets its demand
   with: []
 parameters: []

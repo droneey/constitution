@@ -1,5 +1,6 @@
 # CI settings, the project's
 lint:
-  level: loose   # too loose for CI
-  paths: [src]
+  level: loose # too loose for CI
+  paths:
+    - src
 cache: true

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: name-contains-word
-about: {role: name, concept: name}
+about:
+  role: name
+  concept: name
 with: []
 tightens: null
 ---

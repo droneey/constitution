@@ -1,19 +1,29 @@
 # javascript marks core's file by path
 - id: file.javascript
   concept: file
-  glob: ['**/*.js']
-  pos: [src/a.js]
-  neg: [src/a.py]
+  glob:
+  - '**/*.js'
+  pos:
+  - src/a.js
+  neg:
+  - src/a.py
 # a marker of the seam word holds its `with` (passes S, B misplaced and B record-misplaced:
 # brew-row lies in javascript's _foundation); the same without it is S refers-outside-scope
 - id: brew-row.row
   concept: brew-row
-  glob: ['**/*.brew']
-  pos: [shop/a.brew]
-  neg: [shop/a.js]
-  with: [payments]
+  glob:
+  - '**/*.brew'
+  pos:
+  - shop/a.brew
+  neg:
+  - shop/a.js
+  with:
+  - payments
 - id: brew-row.bare
   concept: brew-row
-  glob: ['**/*.brw']
-  pos: [shop/a.brw]
-  neg: [shop/a.js]
+  glob:
+  - '**/*.brw'
+  pos:
+  - shop/a.brw
+  neg:
+  - shop/a.js

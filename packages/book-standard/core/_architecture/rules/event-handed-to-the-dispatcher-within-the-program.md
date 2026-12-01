@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-delivers-event
-about: {role: sender, concept: event-port-adapter}
+about:
+  role: sender
+  concept: event-port-adapter
 with: []
 tightens: null
 ---

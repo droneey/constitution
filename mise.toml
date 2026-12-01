@@ -11,7 +11,7 @@ python = "3.14.8"
 rumdl = "0.2.79"
 shellcheck = "0.11.0"
 shfmt = "3.14.1"
-tombi = "1.9.5"
+tombi = "1.11.3"
 uv = "0.13.5"
 yamllint = "1.38.0"
 
@@ -21,29 +21,22 @@ yamllint = "1.38.0"
 version = "44.155.7"
 trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"]
 
-# Why: the hooks run the constitution mise resolves in the folder of the call, so this tree's own
-# executable, linked as a release's distribution holds it, gates each checkout and worktree.
-[env._]
-path = ["{{config_root}}/.droneey/constitution/bin"]
-
 [hooks]
-# Why: the executable of the tree runs from its sources once the packages and the files they
-# generate are in place, so it is linked, and found on PATH, only after them.
+# Why: the dev distribution links this tree's program where a release would unpack it, so an
+# edit reaches the next presets check; each unit's books are the workspace packages bun installs
+# in its own node_modules. An old checkout's link to the retired package is removed first, or
+# mkdir would write into that package.
 postinstall = [
   "bun install --frozen-lockfile",
-  "bun run --filter '@droneey/constitution^...' generate",
-  "mkdir -p .droneey",
-  "ln -sfn ../packages/constitution .droneey/constitution",
-  "cd packages/constitution && bun link",
-  "lefthook install",
-  "uv sync --locked"
+  "if [ -L .droneey/constitution ]; then rm .droneey/constitution; fi",
+  "mkdir -p .droneey/constitution/vendor",
+  "ln -sfn ../../../apps/cli .droneey/constitution/vendor/program",
+  "lefthook install"
 ]
 
 # mise
 [settings]
 lockfile = true
-# Why: three days catch the hijacked releases found at once, and the cooldown holds for the
-# dependencies of an npm or a PyPI tool too.
 minimum_release_age = "3d"
 
 [tool_config]

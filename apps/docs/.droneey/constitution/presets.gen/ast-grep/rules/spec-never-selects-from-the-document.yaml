@@ -1,0 +1,16 @@
+id: spec-never-selects-from-the-document@typescript
+language: Tsx
+severity: error
+message: Find an element as a person does, by role, label or text, and one no person perceives by its data-testid
+files:
+  - "**/*.e2e.test.*"
+  - "**/*.integration.test.*"
+  - "**/*.test.*"
+rule:
+  kind: call_expression
+  has:
+    field: function
+    kind: member_expression
+    has:
+      field: property
+      regex: ^(?:querySelector|querySelectorAll)$

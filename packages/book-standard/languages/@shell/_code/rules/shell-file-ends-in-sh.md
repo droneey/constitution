@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: shell-script}
+about:
+  role: artefact
+  concept: shell-script
 with: []
 tightens: format-has-one-extension
 ---

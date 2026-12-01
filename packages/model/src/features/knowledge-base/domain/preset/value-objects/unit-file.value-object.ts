@@ -49,26 +49,18 @@ const formatTags: ReadonlyMap<string, FileFormat> = new Map([
     PresetTag.Json,
     FileFormat.Json,
   ],
-  [
-    PresetTag.Toml,
-    FileFormat.Toml,
-  ],
-  [
-    PresetTag.Yaml,
-    FileFormat.Yaml,
-  ],
 ]);
 
 /**
  * Reads the format of the file at a path from what an entry writes there: text for a `!copy`, whatever its name, since
- * a copy is its bytes; else by the name's extension, else by a format tag on a map or a list, else lines for a list,
- * else text for a `!default` of a text; none for anything else.
+ * a copy is its bytes; else by the name's extension, else by a format tag on a map or a list, else lines for a list;
+ * none for anything else.
  */
 const readFileFormat = (path: string, raw: YamlValue): FileFormat | undefined => {
   // Why: each known extension starts with a dot and holds no slash, so the path's tail from its last dot is one only
   // where the file's own name ends in it.
   const extension = path.slice(path.lastIndexOf('.')).toLowerCase();
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
   const built = YamlValue.untag(raw);
   const byExtension = formatExtensions.get(extension);
 
@@ -84,14 +76,8 @@ const readFileFormat = (path: string, raw: YamlValue): FileFormat | undefined =>
     return Array.isArray(built) ? FileFormat.Lines : undefined;
   }
 
-  if (checkIsFormatTag(tagged.tag)) {
-    return Array.isArray(built) || YamlValue.checkIsMap(built)
-      ? formatTags.get(tagged.tag)
-      : undefined;
-  }
-
-  return tagged.tag === PresetTag.Default && typeof built === 'string'
-    ? FileFormat.Text
+  return checkIsFormatTag(tagged.tag) && (Array.isArray(built) || YamlValue.checkIsMap(built))
+    ? formatTags.get(tagged.tag)
     : undefined;
 };
 
@@ -106,10 +92,9 @@ interface FileKey {
   readonly path: string;
 }
 
-/** What a generated file holds, each member's value its name: settings, settings written only where absent, or a copy. */
+/** What a generated file holds, each member's value its name: settings or a copy. */
 enum FileBodyKind {
   Copy = 'copy',
-  Default = 'default',
   Settings = 'settings',
 }
 
@@ -126,9 +111,8 @@ interface CopyReference {
 const KEYED_ITEM_TAG = 'keyed-item';
 
 /**
- * What a generated file holds: its merged settings, a leaf written `!default v` kept as that tagged value and an item
- * a key made or filled tagged {@link KEYED_ITEM_TAG}; the settings the project's file takes only where absent, the
- * file key's whole value being `!default`; or a book's file copied verbatim.
+ * What a generated file holds: its merged settings, an item a key made or filled tagged {@link KEYED_ITEM_TAG}; or a
+ * book's file copied verbatim.
  */
 type FileBody =
   | {
@@ -136,7 +120,7 @@ type FileBody =
       readonly kind: FileBodyKind.Copy;
     }
   | {
-      readonly kind: FileBodyKind.Default | FileBodyKind.Settings;
+      readonly kind: FileBodyKind.Settings;
       readonly settings: YamlValue;
     };
 

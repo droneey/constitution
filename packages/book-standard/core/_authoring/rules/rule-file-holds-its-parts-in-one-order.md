@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: container, concept: rule}
+about:
+  role: container
+  concept: rule
 with: []
 tightens: null
 ---
@@ -18,7 +20,9 @@ A file laid out its own way must be learned before it is read, and a tool that r
 ---
 level: must
 fact-type: call-carries-value
-about: {role: call, concept: call-across-a-process-boundary}
+about:
+  role: call
+  concept: call-across-a-process-boundary
 with: []
 tightens: null
 ---
@@ -37,7 +41,9 @@ grep for fetch without a signal
 ---
 level: must
 fact-type: call-carries-value
-about: {role: call, concept: call-across-a-process-boundary}
+about:
+  role: call
+  concept: call-across-a-process-boundary
 with: []
 tightens: null
 ---

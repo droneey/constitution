@@ -3,3 +3,8 @@ unit-checked-by-its-own-tools:
     files:
       includes:
       - '!!${unit.members}'
+one-check-runs-every-tool:
+- ${constitution.presets}/biome/biome.jsonc:
+    files:
+      includes:
+      - '!!${unit.exclude}'

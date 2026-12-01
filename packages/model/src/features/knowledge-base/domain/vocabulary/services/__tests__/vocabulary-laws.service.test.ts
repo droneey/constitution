@@ -7,9 +7,9 @@ import type { RuleRecord } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { BookWords } from '../../value-objects';
 import {
-  bookWordsOf,
-  conceptRecordOf,
-  ruleOf,
+  buildBookWords,
+  buildConceptRecord,
+  buildRule,
 } from '../../value-objects/__tests__/vocabulary.fixtures';
 import {
   listAboutFindings,
@@ -19,17 +19,17 @@ import {
   listWordFindings,
 } from '../vocabulary-laws.service';
 
-const kinds = bookWordsOf([
-  conceptRecordOf({
+const kinds = buildBookWords([
+  buildConceptRecord({
     id: 'artefact',
     preferred: 'artefact',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'code',
     kindOf: 'artefact',
     preferred: 'code',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     admitted: [
       'Code',
     ],
@@ -37,19 +37,19 @@ const kinds = bookWordsOf([
     kindOf: 'code',
     preferred: 'function',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     id: 'test',
     preferred: 'test',
   }),
 ]);
 
-const apart = bookWordsOf([
-  conceptRecordOf({
+const apart = buildBookWords([
+  buildConceptRecord({
     chapter: 'python',
     id: 'snake',
     preferred: 'serpent',
   }),
-  conceptRecordOf({
+  buildConceptRecord({
     chapter: 'javascript',
     id: 'viper',
     preferred: 'serpent',
@@ -89,12 +89,12 @@ describe('listWordFindings', () => {
         }),
       ],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           id: 'record-b',
           preferred: 'record',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           id: 'record-a',
           preferred: 'Record',
         }),
@@ -112,14 +112,14 @@ describe('listWordFindings', () => {
         }),
       ],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           admitted: [
             'record',
           ],
           id: 'record-a',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           id: 'record-b',
           preferred: 'record',
         }),
@@ -137,12 +137,12 @@ describe('listWordFindings', () => {
         }),
       ],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           id: 'code',
           preferred: 'code',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           admitted: [
             'routine',
           ],
@@ -164,13 +164,13 @@ describe('listWordFindings', () => {
         }),
       ],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           chapter: 'typescript',
           id: 'ts-record',
           preferred: 'record',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           chapter: 'javascript',
           id: 'js-record',
           preferred: 'record',
@@ -181,11 +181,11 @@ describe('listWordFindings', () => {
       condition: 'when two concepts that meet in one place prefer no word',
       findings: [],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           id: 'record-a',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           id: 'record-b',
         }),
       ]),
@@ -208,7 +208,7 @@ describe('listWordFindings', () => {
         }),
       ],
       rules: [
-        ruleOf({
+        buildRule({
           chapter: 'javascript',
           id: 'name-serpents',
           slice: undefined,
@@ -224,7 +224,7 @@ describe('listWordFindings', () => {
       condition: 'when a rule sees only one of two concepts that meet in no place',
       findings: [],
       rules: [
-        ruleOf({
+        buildRule({
           chapter: 'python',
           id: 'name-snakes',
           slice: undefined,
@@ -245,12 +245,12 @@ describe('listWordFindings', () => {
         }),
       ],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           id: 'acme/record-a',
           preferred: 'record',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           id: 'record-b',
           preferred: 'record',
         }),
@@ -260,12 +260,12 @@ describe('listWordFindings', () => {
       condition: "when two required books' concepts share a word",
       findings: [],
       rules: [],
-      words: bookWordsOf([
-        conceptRecordOf({
+      words: buildBookWords([
+        buildConceptRecord({
           id: 'base/record-a',
           preferred: 'record',
         }),
-        conceptRecordOf({
+        buildConceptRecord({
           id: 'base/record-b',
           preferred: 'record',
         }),
@@ -283,7 +283,7 @@ describe('listWordFindings', () => {
 describe('listTermFindings', () => {
   it("should find the rule's bold terms that name nothing and its admitted words, and note its unmarked and ambiguous terms", () => {
     // Arrange
-    const rule = ruleOf({
+    const rule = buildRule({
       id: 'keep-it',
       statement: 'Keep it.',
     });
@@ -349,7 +349,7 @@ describe('listTermFindings', () => {
 const calls: FactTypeRecord = {
   id: 'calls',
   place: {
-    chapter: ChapterId.of('core'),
+    chapter: ChapterId.create('core'),
     slice: undefined,
   },
   reading: '<caller> calls',
@@ -453,6 +453,25 @@ describe('listAboutFindings', () => {
     },
     {
       about: {
+        concept: 'function',
+        role: undefined,
+      },
+      condition: 'when its statement uses only a genus of its concept',
+      factType: undefined,
+      findings: [
+        createFinding(LawFamily.About, FindingCode.AboutNotUsed, {
+          detail: [
+            'function',
+          ],
+          subject: 'keep-it',
+        }),
+      ],
+      uses: new Set([
+        'code',
+      ]),
+    },
+    {
+      about: {
         concept: 'ghost',
         role: 'caller',
       },
@@ -470,7 +489,7 @@ describe('listAboutFindings', () => {
           calls,
         ],
       ]),
-      rule: ruleOf({
+      rule: buildRule({
         about,
         factType,
         id: 'keep-it',
@@ -509,12 +528,12 @@ describe('listNearDuplicateNotes', () => {
         },
       ],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: LONG_STATEMENT,
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -534,19 +553,19 @@ describe('listNearDuplicateNotes', () => {
         },
       ],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: LONG_STATEMENT,
           tightens: 'keep-c',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-c',
           statement: 'Name each module after the one thing it holds.',
           tightens: 'keep-b',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -557,13 +576,13 @@ describe('listNearDuplicateNotes', () => {
       condition: 'when one tightens the other',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: LONG_STATEMENT,
           tightens: 'keep-a',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -571,22 +590,39 @@ describe('listNearDuplicateNotes', () => {
       ],
     },
     {
+      condition: 'when the later one tightens the earlier',
+      notes: [],
+      rules: [
+        buildRule({
+          factType: 'keeps',
+          id: 'keep-a',
+          statement: 'Keep each rule short and clear in every file!',
+        }),
+        buildRule({
+          factType: 'keeps',
+          id: 'keep-b',
+          statement: LONG_STATEMENT,
+          tightens: 'keep-a',
+        }),
+      ],
+    },
+    {
       condition: 'when one tightens the other through a third',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: LONG_STATEMENT,
           tightens: 'keep-c',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-c',
           statement: 'Name each module after the one thing it holds.',
           tightens: 'keep-a',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -597,12 +633,12 @@ describe('listNearDuplicateNotes', () => {
       condition: 'when one has no fact type',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: undefined,
           id: 'keep-b',
           statement: LONG_STATEMENT,
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -613,12 +649,12 @@ describe('listNearDuplicateNotes', () => {
       condition: 'when neither has a fact type',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: undefined,
           id: 'keep-b',
           statement: LONG_STATEMENT,
         }),
-        ruleOf({
+        buildRule({
           factType: undefined,
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -629,12 +665,12 @@ describe('listNearDuplicateNotes', () => {
       condition: 'when they differ in one word',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: 'Keep each rule short and clear in every file.',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Kept each rule short and clear in every file.',
@@ -645,12 +681,12 @@ describe('listNearDuplicateNotes', () => {
       condition: 'when their fact types differ',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'other',
           id: 'keep-b',
           statement: LONG_STATEMENT,
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear in every file!',
@@ -670,12 +706,12 @@ describe('listNearDuplicateNotes', () => {
         },
       ],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: `${NATO} romeo.`,
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: `${NATO} sierra tango.`,
@@ -695,12 +731,12 @@ describe('listNearDuplicateNotes', () => {
         },
       ],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: 'Keep each rule short and clear.',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep each rule short and clear!',
@@ -711,12 +747,12 @@ describe('listNearDuplicateNotes', () => {
       condition: 'when a statement is too short to weigh',
       notes: [],
       rules: [
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-b',
           statement: 'Keep it short.',
         }),
-        ruleOf({
+        buildRule({
           factType: 'keeps',
           id: 'keep-a',
           statement: 'Keep it short!',
@@ -740,7 +776,7 @@ describe('listDefinitionFindings', () => {
     // Act
     const findings = listDefinitionFindings([
       {
-        concept: conceptRecordOf({
+        concept: buildConceptRecord({
           id: 'code',
           preferred: 'code',
         }),
@@ -768,7 +804,7 @@ describe('listDefinitionFindings', () => {
     // Act
     const findings = listDefinitionFindings([
       {
-        concept: conceptRecordOf({
+        concept: buildConceptRecord({
           id: 'code',
           preferred: 'code',
         }),

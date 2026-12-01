@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: device-program}
+about:
+  role: artefact
+  concept: device-program
 with: []
 tightens: null
 ---

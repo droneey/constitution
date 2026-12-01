@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  chapterFileOf,
+  buildChapterFile,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  markersOf,
+  buildMarkers,
+  buildVocabulary,
   readStdWith,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
@@ -34,7 +34,7 @@ describe('translateBookPlace', () => {
     {
       condition: 'the unit holds the chapter of the marker that marks the concept',
       declared: [
-        ChapterId.of('python'),
+        ChapterId.create('python'),
       ],
       place: moduleMark,
       translation: {
@@ -54,7 +54,7 @@ describe('translateBookPlace', () => {
     {
       condition: 'the value is no place',
       declared: [
-        ChapterId.of('python'),
+        ChapterId.create('python'),
       ],
       place: 3,
       translation: {
@@ -83,8 +83,8 @@ describe('translateBookPlace over a required slice', () => {
   it("should translate a required book's concept by the markers of the slices its book requires alone", () => {
     // Arrange
     const std = readStdWith({
-      'core/_code/markers.yaml': markersOf([
-        mapOf({
+      'core/_code/markers.yaml': buildMarkers([
+        buildMap({
           concept: 'code',
           glob: [
             'src/*.ts',
@@ -92,8 +92,8 @@ describe('translateBookPlace over a required slice', () => {
           id: 'code.source',
         }),
       ]),
-      'core/_workflow/markers.yaml': markersOf([
-        mapOf({
+      'core/_workflow/markers.yaml': buildMarkers([
+        buildMap({
           concept: 'code',
           glob: [
             'ci/*.ts',
@@ -101,24 +101,24 @@ describe('translateBookPlace over a required slice', () => {
           id: 'code.pipeline',
         }),
       ]),
-      'core/_workflow/vocabulary.yaml': vocabularyOf({}),
+      'core/_workflow/vocabulary.yaml': buildVocabulary({}),
     });
-    const own = readBookOf('own', {
+    const own = buildReadBook('own', {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'own',
           requires: [
-            'std/_code',
+            'std:code',
           ],
         }),
       },
-      'core/chapter.yaml': chapterFileOf({}),
-      'core/markers.yaml': markersOf(),
+      'core/chapter.yaml': buildChapterFile({}),
+      'core/markers.yaml': buildMarkers(),
       'core/vocabulary.yaml': {
         yaml: emptyVocabulary,
       },
     });
-    const { read } = readJoinedBookOf(own, [
+    const { read } = buildJoinedBook(own, [
       std,
     ]);
 

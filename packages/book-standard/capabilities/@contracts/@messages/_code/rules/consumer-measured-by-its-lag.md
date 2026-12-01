@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: artefact-has-measure
-about: {role: artefact, concept: message-consumer}
-with: [observability]
+about:
+  role: artefact
+  concept: message-consumer
+with:
+- observability
 tightens: null
 ---
 

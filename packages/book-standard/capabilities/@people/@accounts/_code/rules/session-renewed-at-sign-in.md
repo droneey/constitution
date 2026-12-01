@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: session}
+about:
+  role: changed
+  concept: session
 with: []
 tightens: null
 ---

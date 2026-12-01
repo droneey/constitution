@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: instruction-file}
+about:
+  role: referrer
+  concept: instruction-file
 with: []
 tightens: null
 ---
 
-Every **instruction file** for **agents** points to where the **rules** and the **product**'s **facts** are: the Constitution and `PROJECT.md`.
+Every **instruction file** for **agents** points to where the **rules** and the **product**'s **facts** are: the Constitution and `PROJECT.md`. It restates no **rule**.
 
 ## Why
 
-An agent finds the rules and the product's facts only where its instruction file points, so a file that points nowhere leaves it to work without them, or from a copy that drifts — a single source of truth.
+An agent finds the rules and the product's facts only where its instruction file points, and a rule restated there drifts from its source until the agent follows two versions of it — a single source of truth.
 
 ## Examples
 

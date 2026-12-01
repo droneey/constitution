@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-registers-code
-about: {role: registrar, concept: composition-root}
-with: [rest]
+about:
+  role: registrar
+  concept: composition-root
+with:
+- rest
 tightens: one-error-handler-registered-by-the-root
 ---
 

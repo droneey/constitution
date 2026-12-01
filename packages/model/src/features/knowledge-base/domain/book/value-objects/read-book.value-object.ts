@@ -38,7 +38,6 @@ interface ReadBook {
   readonly parameters: readonly ParameterRecord[];
   /** Every place of the book that holds a file: a chapter level or a slice of a chapter. */
   readonly places: readonly Place[];
-  /** The book's presets: its tools' entries and bases. */
   readonly presets: BookPresets;
   readonly rules: readonly RuleRecord[];
 }

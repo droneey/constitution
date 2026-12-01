@@ -1,37 +1,37 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  chapterRecordOf,
-  conceptOf,
+  buildChapterRecord,
+  buildConcept,
+  buildMap,
+  buildReadBook,
+  buildRuleFile,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
-  ruleFileOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 
-const parameterOf = (id: string): YamlValue =>
-  mapOf({
+const buildParameter = (id: string): YamlValue =>
+  buildMap({
     default: 'x',
     id,
     tighten: undefined,
     type: 'text',
   });
 
-const vocabularyOf = (
+const buildVocabulary = (
   concepts: readonly YamlValue[],
   parameters: readonly YamlValue[],
 ): YamlValue =>
-  mapOf({
+  buildMap({
     concepts,
     'fact-types': [],
     parameters,
   });
 
-const ruleOf = (about: string): FileOf =>
-  ruleFileOf({
+const buildRule = (about: string): FileOf =>
+  buildRuleFile({
     front: {
-      about: mapOf({
+      about: buildMap({
         concept: about,
         role: 'caller',
       }),
@@ -43,24 +43,24 @@ const ruleOf = (about: string): FileOf =>
     statement: `Every **${about}** is kept.`,
   });
 
-const chapterOf = (sets: ReadonlyMap<string, YamlValue>): YamlValue =>
-  chapterRecordOf({
+const buildChapter = (sets: ReadonlyMap<string, YamlValue>): YamlValue =>
+  buildChapterRecord({
     sets,
   });
 
-const useBook: ReadBook = readBookOf('std', {
+const useBook: ReadBook = buildReadBook('std', {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [],
     }),
   },
   'core/_code/markers.yaml': {
     yaml: [
-      mapOf({
+      buildMap({
         concept: 'code',
         id: 'code.tree',
-        'tree-sitter': mapOf({
+        'tree-sitter': buildMap({
           grammars: [
             'typescript',
           ],
@@ -69,11 +69,11 @@ const useBook: ReadBook = readBookOf('std', {
       }),
     ],
   },
-  'core/_code/rules/keep-it.md': ruleOf('code'),
+  'core/_code/rules/keep-it.md': buildRule('code'),
   'core/_code/vocabulary.yaml': {
-    yaml: vocabularyOf(
+    yaml: buildVocabulary(
       [
-        conceptOf({
+        buildConcept({
           id: 'module',
           kindOf: 'code',
         }),
@@ -84,21 +84,21 @@ const useBook: ReadBook = readBookOf('std', {
   'core/_test/markers.yaml': {
     yaml: [],
   },
-  'core/_test/rules/test-it.md': ruleOf('code'),
+  'core/_test/rules/test-it.md': buildRule('code'),
   'core/_test/vocabulary.yaml': {
     yaml: emptyVocabulary,
   },
   'core/chapter.yaml': {
-    yaml: chapterOf(mapOf({})),
+    yaml: buildChapter(buildMap({})),
   },
   'core/markers.yaml': {
     yaml: [
-      mapOf({
+      buildMap({
         concept: 'code',
         id: 'code.regex',
         regex: 'ts$',
       }),
-      mapOf({
+      buildMap({
         concept: 'unused',
         glob: [
           'x/',
@@ -108,21 +108,21 @@ const useBook: ReadBook = readBookOf('std', {
     ],
   },
   'core/vocabulary.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       concepts: [
-        conceptOf({
+        buildConcept({
           id: 'code',
         }),
-        conceptOf({
+        buildConcept({
           id: 'unused',
         }),
       ],
       'fact-types': [
-        mapOf({
+        buildMap({
           id: 'calls',
           reading: '<caller> calls',
           roles: [
-            mapOf({
+            buildMap({
               concept: 'code',
               id: 'caller',
             }),
@@ -131,23 +131,23 @@ const useBook: ReadBook = readBookOf('std', {
         }),
       ],
       parameters: [
-        parameterOf('width'),
-        parameterOf('ext'),
-        parameterOf('spare'),
+        buildParameter('width'),
+        buildParameter('ext'),
+        buildParameter('spare'),
       ],
     }),
   },
   'implementations/@react/_web/markers.yaml': {
     yaml: [],
   },
-  'implementations/@react/_web/rules/name-it.md': ruleOf('hook'),
+  'implementations/@react/_web/rules/name-it.md': buildRule('hook'),
   'implementations/@react/_web/vocabulary.yaml': {
     yaml: emptyVocabulary,
   },
   'implementations/@react/chapter.yaml': {
-    yaml: chapterOf(
-      mapOf({
-        ext: mapOf({
+    yaml: buildChapter(
+      buildMap({
+        ext: buildMap({
           in: [
             'hook',
             'code',
@@ -161,7 +161,7 @@ const useBook: ReadBook = readBookOf('std', {
   },
   'implementations/@react/markers.yaml': {
     yaml: [
-      mapOf({
+      buildMap({
         concept: 'hook',
         glob: [
           'src/hooks/*/',
@@ -171,9 +171,9 @@ const useBook: ReadBook = readBookOf('std', {
     ],
   },
   'implementations/@react/vocabulary.yaml': {
-    yaml: vocabularyOf(
+    yaml: buildVocabulary(
       [
-        conceptOf({
+        buildConcept({
           id: 'hook',
         }),
       ],

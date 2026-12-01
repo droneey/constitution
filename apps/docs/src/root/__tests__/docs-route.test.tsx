@@ -71,7 +71,7 @@ describe('docs route', () => {
   it('should read the page the address names', async () => {
     // Arrange
     const content = docsContentFake();
-    const router = routerAt('/docs/guides/write-a-pack', content);
+    const router = routerAt('/docs/guides/write-a-book', content);
 
     // Act
     await router.load();
@@ -80,7 +80,7 @@ describe('docs route', () => {
     expect(content.loads).toStrictEqual([
       [
         'guides',
-        'write-a-pack',
+        'write-a-book',
       ],
     ]);
   });
@@ -120,21 +120,21 @@ describe('docs route', () => {
   it('should load the page body before the page renders', async () => {
     // Arrange
     const content = docsContentFake();
-    const router = routerAt('/docs/guides/write-a-pack', content);
+    const router = routerAt('/docs/guides/write-a-book', content);
 
     // Act
     await router.load();
 
     // Assert
     expect(content.preloads).toStrictEqual([
-      'guide:guides/write-a-pack.md',
+      'guide:guides/write-a-book.md',
     ]);
   });
 
   it('should read the tree of the sidebar with the page, before the page renders', async () => {
     // Arrange
     const content = docsContentFake();
-    const router = routerAt('/docs/guides/write-a-pack', content);
+    const router = routerAt('/docs/guides/write-a-book', content);
 
     // Act
     await router.load();
@@ -145,7 +145,7 @@ describe('docs route', () => {
 
   it('should show the sidebar in its first render when the tree was read before', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/write-a-pack', docsContentFake());
+    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
 
     await router.load();
 
@@ -164,7 +164,7 @@ describe('docs route', () => {
 
   it('should title the tab with the page and the site', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/write-a-pack', docsContentFake());
+    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
 
     // Act
     await router.load();
@@ -172,7 +172,7 @@ describe('docs route', () => {
     // Assert
     expect(lastMatchOf(router)?.meta).toStrictEqual([
       {
-        title: 'Write a pack · Constitution',
+        title: 'Write a book · Constitution',
       },
     ]);
   });
@@ -194,7 +194,7 @@ describe('docs route', () => {
 
   it('should hand the screen the page and the tree of the sidebar', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/write-a-pack', docsContentFake());
+    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
 
     // Act
     await renderRouter(router);
@@ -210,14 +210,14 @@ describe('docs route', () => {
         })
         .getAttribute('href'),
     ]).toStrictEqual([
-      'Write a pack',
+      'Write a book',
       '/docs',
     ]);
   });
 
   it('should hand the screen the address the browser shows', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/write-a-pack', docsContentFake());
+    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
 
     await renderRouter(router);
 
@@ -235,7 +235,7 @@ describe('docs route', () => {
           name: /^v/,
         })
       ).getAttribute('href'),
-    ).toBe('/v0.70.0/docs/guides/write-a-pack');
+    ).toBe('/v0.70.0/docs/guides/write-a-book');
   });
 
   it('should move focus to the heading of the next page when two collections hold its file under one path', async () => {

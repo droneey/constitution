@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referent, concept: page}
-with: [accounts]
+about:
+  role: referent
+  concept: page
+with:
+- accounts
 tightens: null
 ---
 

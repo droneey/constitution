@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 
 import { RepositoryPath } from '../../../../domain/source/value-objects';
-import { addressOf, blockLayerOf, inRepository, linkTargetOf } from '../repository.adapter';
+import { addressOf, bookLayerOf, inRepository, linkTargetOf } from '../repository.adapter';
 import { enterRepository } from './repository.fixtures';
 
 const GITHUB = 'https://github.com/droneey/constitution';
@@ -14,10 +14,9 @@ beforeEach(() => {
   repository.leave = enterRepository({
     files: {
       'LICENSE.md': 'Licence.',
-      'packages/constitution/blocks/core/core.md': '# Core',
     },
     folders: [
-      'packages/constitution/blocks/domains',
+      'packages/book-standard/core/_code/presets',
     ],
   }).leave;
 });
@@ -121,45 +120,82 @@ describe('addressOf', () => {
     },
     {
       address: '/docs/core',
-      condition: 'the link leads to the card of a block the site renders',
+      condition: "the link leads to core's folder, the page of its chapter",
       hash: '',
-      path: 'packages/constitution/blocks/core/core.md',
+      path: 'packages/book-standard/core',
     },
     {
-      address: '/docs/core/names#name-says-what',
-      condition: 'the link leads to a rule of a chapter the site renders',
-      hash: 'name-says-what',
-      path: 'packages/constitution/blocks/core/names.md',
-    },
-    {
-      address: '/docs/domains/ui#rule',
-      condition: "the link leads to a rule of a domain's card",
-      hash: 'rule',
-      path: 'packages/constitution/blocks/domains/ui/ui.md',
-    },
-    {
-      address: '/docs/contexts/platforms/browser/with/ui',
-      condition: "the link leads to a platform's seam, inside contexts",
+      address: '/docs/platforms',
+      condition: "the link leads to a layer's folder, the page of its chapters",
       hash: '',
-      path: 'packages/constitution/blocks/contexts/platforms/browser/with/ui.md',
+      path: 'packages/book-standard/platforms',
     },
     {
-      address: `${GITHUB}/blob/main/packages/constitution/blocks/core/core.txt`,
-      condition: 'the link leads to a file of a rendered block that is not Markdown',
+      address: '/docs/core:code',
+      condition: 'the link leads to a slice of core, a page of its own',
       hash: '',
-      path: 'packages/constitution/blocks/core/core.txt',
+      path: 'packages/book-standard/core/_code',
     },
     {
-      address: `${GITHUB}/blob/main/packs/constitution/blocks/core/core.md`,
-      condition: 'the link leads to blocks outside the Constitution',
+      address: '/docs/core:code',
+      condition: 'the link leads to the rules of a slice of core',
       hash: '',
-      path: 'packs/constitution/blocks/core/core.md',
+      path: 'packages/book-standard/core/_code/rules',
     },
     {
-      address: `${GITHUB}/tree/main/packages/constitution/blocks/domains`,
-      condition: 'the link leads to a folder',
+      address: '/docs/core:authoring#rule-placed',
+      condition: "the link leads to a rule of core, an anchor of its slice's page",
       hash: '',
-      path: 'packages/constitution/blocks/domains',
+      path: 'packages/book-standard/core/_authoring/rules/rule-placed.md',
+    },
+    {
+      address: '/docs/capabilities/contracts#section',
+      condition: "the link leads to a section of a chapter's page",
+      hash: 'section',
+      path: 'packages/book-standard/capabilities/@contracts',
+    },
+    {
+      address: '/docs/capabilities/contracts/api:code#contract-published',
+      condition:
+        "the link leads to a rule of a chapter inside another, an anchor of its slice's page",
+      hash: '',
+      path: 'packages/book-standard/capabilities/@contracts/@api/_code/rules/contract-published.md',
+    },
+    {
+      address: `${GITHUB}/blob/main/packages/book-standard/core/vocabulary.yaml`,
+      condition: 'the link leads to a file of a chapter that no page shows',
+      hash: '',
+      path: 'packages/book-standard/core/vocabulary.yaml',
+    },
+    {
+      address: `${GITHUB}/tree/main/packages/book-standard/core/_code/presets`,
+      condition: 'the link leads to a folder of a slice that is not its rules',
+      hash: '',
+      path: 'packages/book-standard/core/_code/presets',
+    },
+    {
+      address: `${GITHUB}/blob/main/packages/book-standard/core/_code/rules/notes.txt`,
+      condition: "the link leads to a file of a slice's rules that is not Markdown",
+      hash: '',
+      path: 'packages/book-standard/core/_code/rules/notes.txt',
+    },
+    {
+      address: `${GITHUB}/blob/main/packages/book-standard/core/_code/rules/old.md/a.md`,
+      condition: "the link leads below a slice's rules",
+      hash: '',
+      path: 'packages/book-standard/core/_code/rules/old.md/a.md',
+    },
+    {
+      address: `${GITHUB}/blob/main/packages/book-standard/book.yaml`,
+      condition: "the link leads to a file of the book's top",
+      hash: '',
+      path: 'packages/book-standard/book.yaml',
+    },
+    {
+      address: `${GITHUB}/blob/main/packs/book-standard/core`,
+      condition: 'the link leads to a book outside the packages',
+      hash: '',
+      path: 'packs/book-standard/core',
     },
     {
       address: `${GITHUB}/blob/main/LICENSE.md#terms`,
@@ -193,9 +229,9 @@ describe('linkTargetOf', () => {
       from: 'docs/guides/upgrade.md',
       target: {
         hash: '',
-        path: 'docs/guides/write-a-pack.md',
+        path: 'docs/guides/write-a-book.md',
       },
-      url: 'write-a-pack.md',
+      url: 'write-a-book.md',
     },
     {
       condition: 'a guide links to a section of a file above it',
@@ -277,34 +313,38 @@ describe('linkTargetOf', () => {
   });
 });
 
-describe('blockLayerOf', () => {
+describe('bookLayerOf', () => {
   it.each([
     {
       folder: 'core',
-      path: 'packages/constitution/blocks/core',
+      path: 'packages/book-standard/core',
     },
     {
-      folder: 'domains',
-      path: 'packages/constitution/blocks/domains',
-    },
-    {
-      folder: 'contexts',
-      path: 'packages/constitution/blocks/contexts',
+      folder: 'capabilities',
+      path: 'packages/book-standard/capabilities',
     },
     {
       folder: 'implementations',
-      path: 'packages/constitution/blocks/implementations',
+      path: 'packages/book-standard/implementations',
+    },
+    {
+      folder: 'languages',
+      path: 'packages/book-standard/languages',
     },
     {
       folder: undefined,
-      path: 'packages/constitution/blocks/contexts/platforms',
+      path: 'packages/book-standard/capabilities/@ai',
+    },
+    {
+      folder: undefined,
+      path: 'packages/book-standard/book.yaml',
     },
   ])('should give $folder as the sidebar folder of $path', ({ folder, path }) => {
     // Arrange
     const repositoryPath = RepositoryPath.create(path);
 
     // Act
-    const layer = blockLayerOf(repositoryPath);
+    const layer = bookLayerOf(repositoryPath);
 
     // Assert
     expect(layer).toBe(folder);

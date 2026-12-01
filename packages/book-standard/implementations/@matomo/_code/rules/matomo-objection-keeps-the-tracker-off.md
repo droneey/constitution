@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-causes-occurrence
-about: {role: consequence, concept: matomo-measurement}
+about:
+  role: consequence
+  concept: matomo-measurement
 with: []
 tightens: objection-honoured
 ---

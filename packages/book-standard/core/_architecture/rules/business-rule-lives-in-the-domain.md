@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: code, concept: business-rule}
+about:
+  role: code
+  concept: business-rule
 with: []
 tightens: null
 ---
 
-Every **rule of the business** lives in the **domain model**, even one with a single consumer.
+Every **rule of the business** lives in the **domain model**, even one with a single consumer. Every **business value** with an **invariant**, such as an email address, an amount in its currency or a percentage, is a **value object** of the **domain model**, never a mechanism of the **presentation** or of an **adapter**.
 
 ## Why
 
-A rule of the business kept at a caller is skipped by the next caller, so the business holds through one door and not another.
+A rule of the business kept at a caller, or an invariant checked by a mechanism of one door, is skipped by every other door into the program, so the business holds through one door and not another and a value that breaks it reaches the business rules.
 
 ## Examples
 

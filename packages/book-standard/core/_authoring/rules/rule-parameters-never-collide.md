@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: rule-parameter}
+about:
+  role: artefact
+  concept: rule-parameter
 with: []
 tightens: null
 ---
@@ -16,10 +18,18 @@ Two parameters that give one word to two concepts make a name each of their rule
 
 ```yaml title="Avoid"
 # languages/@go/chapter.yaml, under core's hollow-prefixes [validate, try, safe, make]
-sets: {factory-word: {value: make, in: [go-file]}}
+sets:
+  factory-word:
+    value: make
+    in:
+    - go-file
 ```
 
 ```yaml title="Prefer"
 # languages/@go/chapter.yaml
-sets: {factory-word: {value: New, in: [go-file]}}
+sets:
+  factory-word:
+    value: New
+    in:
+    - go-file
 ```

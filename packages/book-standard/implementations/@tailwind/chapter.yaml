@@ -1,2 +1,5 @@
-requires: [presentation, browser, css]
+requires:
+- presentation
+- browser
+- css
 sets: {}

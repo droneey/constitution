@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: audit-record}
+about:
+  role: value
+  concept: audit-record
 with: []
 tightens: null
 ---

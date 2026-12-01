@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: request-state}
+about:
+  role: whole
+  concept: request-state
 with: []
 tightens: null
 ---

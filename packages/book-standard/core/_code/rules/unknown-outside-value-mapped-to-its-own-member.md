@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-maps-value
-about: {role: from, concept: outside-code}
+about:
+  role: from
+  concept: outside-code
 with: []
 tightens: null
 ---

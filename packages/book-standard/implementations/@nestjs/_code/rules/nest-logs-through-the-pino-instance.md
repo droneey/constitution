@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-logs-occurrence
-about: {role: writer, concept: nest-program}
-with: [pino]
+about:
+  role: writer
+  concept: nest-program
+with:
+- pino
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every **Nest program** logs through the **program**'s **pino instance**. `NestFa
 
 Nest otherwise writes its own records (its start, its routes, an unhandled error) through its console logger, past the pipeline, and `bufferLogs` holds the records of the start until the logger is set.
 
-It builds on `one-instance-writes-every-record`.
+It builds on `diagnostics-written-through-a-logger`.
 
 ## Examples
 

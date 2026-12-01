@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: value, concept: aggregate}
+about:
+  role: value
+  concept: aggregate
 with: []
 tightens: aggregate-changed-only-by-its-transitions
 ---
 
-Every **aggregate** is built and changed only by the **functions** of its **concept**'s ${parameter.aggregate-transition-folder}/, and by its **rebuild from storage** while that rebuild is a **function** of the **module** that declares the **aggregate**. It is never built or changed by its **methods**, and no other **code** calls `dataclasses.replace` or a constructor of the **aggregate**.
+Every **aggregate** is built and changed only by the **functions** of its **concept**'s ${parameter.aggregate-transition-folder}/, and by its **rebuild from storage** while that rebuild is a **function** of the **module** that declares the **aggregate**. It is never built or changed by its **methods**, and no other **code** calls `dataclasses.replace` or a constructor of the **aggregate**. Each **aggregate move** returns a new **value** made by `dataclasses.replace` within its **stage** or by the constructor of the **stage** it moves to.
 
 ## Why
 

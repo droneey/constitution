@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-examines-occurrence
-about: {role: occurrence, concept: access}
+about:
+  role: occurrence
+  concept: access
 with: []
 tightens: null
 ---

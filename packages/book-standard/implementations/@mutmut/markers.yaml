@@ -2,19 +2,25 @@
   concept: dependency
   host: manifest
   regex: '["'']mutmut(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
-  pos: ['dependencies = ["mutmut>=1"]']
-  neg: ['dependencies = ["mutmutx>=1"]']
+  pos:
+  - 'dependencies = ["mutmut>=1"]'
+  neg:
+  - 'dependencies = ["mutmutx>=1"]'
 - id: suppression.holds.mutmut
   concept: suppression
   host: python-module
   regex: '#\s*pragma:\s*no\s+mutate\b'
-  pos: ['    for batch in itertools.batched(invoices, 500):  # pragma: no mutate  # Why: the batch size changes no result
+  pos:
+  - '    for batch in itertools.batched(invoices, 500):  # pragma: no mutate  # Why: the batch size changes no result
 
-      ', '    # pragma: no mutate start
+    '
+  - '    # pragma: no mutate start
 
-      ']
-  neg: ['def total(lines: Iterable[Line]) -> Cents:  # pragma: no cover
+    '
+  neg:
+  - 'def total(lines: Iterable[Line]) -> Cents:  # pragma: no cover
 
-      ', 'mutate = False
+    '
+  - 'mutate = False
 
-      ']
+    '

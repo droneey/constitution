@@ -2,14 +2,14 @@ import type { YamlValue } from '../../document/value-objects';
 import type { Place } from '../../record/value-objects';
 import type { Tighten } from './value.value-object';
 
-/** The type of a parameter's values: a list, a number or a text. */
+/** The type of a parameter's values. */
 enum ParameterType {
   List = 'list',
   Number = 'number',
   Text = 'text',
 }
 
-/** A parameter as its vocabulary writes it: its id, type, default, the way its values tighten and its place. */
+/** A parameter as its vocabulary writes it. */
 interface ParameterRecord {
   readonly fallback: YamlValue;
   readonly id: string;

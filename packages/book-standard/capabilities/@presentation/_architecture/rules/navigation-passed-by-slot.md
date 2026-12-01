@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-reached-through-artefact
-about: {role: through, concept: prop}
+about:
+  role: through
+  concept: prop
 with: []
 tightens: null
 ---

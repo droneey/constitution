@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-copies-artefact
-about: {role: copy, concept: obligation}
+about:
+  role: copy
+  concept: obligation
 with: []
 tightens: null
 ---

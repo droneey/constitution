@@ -18,4 +18,7 @@ concepts:
     configuration declaration into the values the composition root hands on.
 fact-types: []
 parameters:
-- {id: configuration-provider, type: text, default: config, tighten: null}
+- id: configuration-provider
+  type: text
+  default: config
+  tighten: null

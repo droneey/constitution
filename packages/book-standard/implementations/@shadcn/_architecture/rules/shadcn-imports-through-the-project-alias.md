@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: import}
+about:
+  role: referrer
+  concept: import
 with: []
 tightens: null
 ---
 
-Every **import** in **shadcn source** names the project's alias, as the `aliases` of `components.json` give it.
+Every **import** in **shadcn source** names the project's alias, as the `aliases` of `components.json` give it. Those `aliases` point at the kit's **folders**.
 
 ## Why
 

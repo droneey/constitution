@@ -39,20 +39,6 @@ concepts:
   part-of: []
   with: []
   definition: A **component primitive** is a generic component others compose, such as a button, a text field or a dialog.
-- id: slot-prop
-  preferred: slot prop
-  admitted: []
-  kind-of: prop
-  part-of: []
-  with: []
-  definition: A **slot prop** is a prop that takes content to render, such as children or a named part.
-- id: event-callback
-  preferred: event callback
-  admitted: []
-  kind-of: prop
-  part-of: []
-  with: []
-  definition: An **event callback** is a prop a component calls to tell its caller that something happened.
 - id: theme
   preferred: theme
   admitted: []
@@ -77,16 +63,13 @@ concepts:
   with: []
   definition: A **screen address** is an address of the program, a URL or a deep link, with its path and its parameters; a
     screen's address is the one that opens it.
-- id: form
-  preferred: form
-  admitted: []
-  kind-of: component
-  part-of: []
-  with: []
-  definition: A **form** is a component that gathers a set of values a person submits together, to the program or to another
-    party's server, those they enter in it and any it holds for them, such as a sign-up, a checkout or a search; a lone control
-    that sends values it holds on a press, outside any form element, such as a one-tap order or a share button, is none.
 fact-types: []
 parameters:
-- {id: screen-folder, type: text, default: screens, tighten: null}
-- {id: ui-kit-folder, type: text, default: ui, tighten: null}
+- id: screen-folder
+  type: text
+  default: screens
+  tighten: null
+- id: ui-kit-folder
+  type: text
+  default: ui
+  tighten: null

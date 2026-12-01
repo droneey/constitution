@@ -1,0 +1,8 @@
+# under apps/b's exclude: no unit, dropped before anything reads it; read, it would name a book the
+# library lacks and add a unit the golden does not list
+books:
+  - nope:code
+chapters:
+  - cobol
+exclude: []
+overrides: []

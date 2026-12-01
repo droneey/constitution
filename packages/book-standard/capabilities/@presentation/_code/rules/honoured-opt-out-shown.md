@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: participant-reads-artefact
-about: {role: artefact, concept: status-message}
-with: [people]
+about:
+  role: artefact
+  concept: status-message
+with:
+- people
 tightens: null
 ---
 

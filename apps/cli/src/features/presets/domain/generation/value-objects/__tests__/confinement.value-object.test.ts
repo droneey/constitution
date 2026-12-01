@@ -2,13 +2,12 @@ import { describe, expect, it } from 'bun:test';
 
 import { FileFormat } from '@droneey/constitution-model';
 
-import { pathOf } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
 import { Confinement, PathKind } from '../confinement.value-object';
 import { DeclarationFiles } from '../declaration-files.value-object';
 import type { Refusal } from '../refusal.value-object';
 import { RefusalCode } from '../refusal.value-object';
 
-/** A path a case inspects: what lies there, whether it is a synced folder, and where it really lies. */
 type Inspected = Parameters<typeof Confinement.check>[0][number];
 
 interface Seen {
@@ -18,13 +17,13 @@ interface Seen {
   readonly realPath?: string;
 }
 
-const inspected = ({ isFolder = false, kind, path, realPath = path }: Seen): Inspected => ({
+const buildInspected = ({ isFolder = false, kind, path, realPath = path }: Seen): Inspected => ({
   inspection: {
     kind,
-    realPath: pathOf(realPath),
+    realPath: buildPath(realPath),
   },
   isFolder,
-  path: pathOf(path),
+  path: buildPath(path),
 });
 
 describe('Confinement', () => {
@@ -36,8 +35,8 @@ describe('Confinement', () => {
           {
             content: 'x',
             format: FileFormat.Text,
-            path: pathOf('p/a.js'),
-            unit: pathOf(''),
+            path: buildPath('p/a.js'),
+            unit: buildPath(''),
           },
         ],
         roots: [
@@ -45,13 +44,13 @@ describe('Confinement', () => {
             answer: undefined,
             declined: undefined,
             format: FileFormat.Json,
-            path: pathOf('b'),
-            unit: pathOf(''),
+            path: buildPath('b'),
+            unit: buildPath(''),
           },
         ],
       },
       [
-        pathOf('p'),
+        buildPath('p'),
       ],
     );
 
@@ -59,15 +58,15 @@ describe('Confinement', () => {
     expect(paths).toStrictEqual([
       {
         isFolder: true,
-        path: pathOf('p'),
+        path: buildPath('p'),
       },
       {
         isFolder: false,
-        path: pathOf('p/a.js'),
+        path: buildPath('p/a.js'),
       },
       {
         isFolder: false,
-        path: pathOf('b'),
+        path: buildPath('b'),
       },
     ]);
   });
@@ -80,16 +79,16 @@ describe('Confinement', () => {
     {
       condition: 'when every path lies where it is and holds a file or a folder',
       inspections: [
-        inspected({
+        buildInspected({
           isFolder: true,
           kind: PathKind.Other,
           path: 'p',
         }),
-        inspected({
+        buildInspected({
           kind: PathKind.File,
           path: 'a.json',
         }),
-        inspected({
+        buildInspected({
           kind: PathKind.Absent,
           path: 'b.json',
         }),
@@ -99,18 +98,17 @@ describe('Confinement', () => {
     {
       condition: 'when a synced folder is a link and a file lies past one',
       inspections: [
-        inspected({
+        buildInspected({
           isFolder: true,
           kind: PathKind.Link,
           path: 'p',
-          realPath: 'elsewhere',
         }),
-        inspected({
+        buildInspected({
           kind: PathKind.File,
           path: 'q/a.json',
           realPath: 'r/a.json',
         }),
-        inspected({
+        buildInspected({
           kind: PathKind.Other,
           path: 'x',
         }),
@@ -128,7 +126,7 @@ describe('Confinement', () => {
     {
       condition: "when a file's path holds a folder",
       inspections: [
-        inspected({
+        buildInspected({
           kind: PathKind.Other,
           path: '.jtoolrc',
         }),
@@ -160,10 +158,10 @@ describe('DeclarationFiles', () => {
         'apps/a/constitution.yaml',
         '.droneey/constitution/books/b/constitution.yaml',
         'not-constitution.yaml',
-      ].map(pathOf),
+      ].map(buildPath),
     ).map(({ folder }) => [
       folder,
-      DeclarationFiles.nameOf(folder),
+      DeclarationFiles.buildName(folder),
     ]);
 
     // Assert

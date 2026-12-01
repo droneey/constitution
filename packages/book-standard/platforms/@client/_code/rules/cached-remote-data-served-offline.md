@@ -1,16 +1,19 @@
 ---
 level: should
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: remote-data}
-with: [remote-data]
+about:
+  role: artefact
+  concept: remote-data
+with:
+- remote-data
 tightens: null
 ---
 
-Every piece of **remote data** a **device program** has cached is served while the device is offline, even after the **program** restarts.
+Every **device program** works offline first, serving the **remote data** it has cached while offline, even after a restart. It shows its **user** the **time** each piece was fetched.
 
 ## Why
 
-A device goes offline often, on a train, underground or where the signal drops, and a program that is useless without the network fails its user each time.
+A device goes offline often, and a value served from the cache looks as fresh as one just fetched — offline first.
 
 ## Examples
 

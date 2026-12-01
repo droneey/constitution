@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-copies-artefact
-about: {role: copy, concept: indexed-chunk}
+about:
+  role: copy
+  concept: indexed-chunk
 with: []
 tightens: null
 ---

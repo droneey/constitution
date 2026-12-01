@@ -3,8 +3,16 @@
     tool:
       pytest:
         minversion: '9.1'
-        addopts: [-ra, --import-mode=importlib]
+        addopts:
+        - -ra
+        - --import-mode=importlib
       coverage:
         report:
           show_missing: true
           skip_covered: true
+- pyproject.toml:
+    tool:
+      pytest:
+        strict: true
+        filterwarnings:
+        - error

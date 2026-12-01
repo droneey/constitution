@@ -1,6 +1,6 @@
 import type { SiteLayout } from '#/shared/types';
 
-import type { SiteCollections } from '../source.adapter';
+import type { createFumadocsContent, SiteCollections } from '../source.adapter';
 
 type SiteSource = ReturnType<SiteCollections['guide']['toFumadocsSource']>;
 
@@ -41,19 +41,58 @@ const collectionOf = (pages: readonly PageInput[]): SiteCollections['guide'] => 
   toFumadocsSource: () => sourceOf(pages),
 });
 
+type BookPages = Parameters<typeof createFumadocsContent>[0]['book'];
+
+const bookPageOf = (
+  {
+    address,
+    path,
+  }: {
+    readonly address: string;
+    readonly path: string;
+  },
+  title: string,
+  text: string,
+): BookPages[number] => ({
+  body: () =>
+    Promise.resolve({
+      structuredData: {
+        contents: [
+          {
+            content: text,
+            heading: undefined,
+          },
+        ],
+        headings: [],
+      },
+    }),
+  description: `About ${title}`,
+  markdown: text,
+  path,
+  slugs: address.split('/'),
+  title,
+});
+
+export const bookPagesFixture = (): BookPages => [
+  bookPageOf(
+    {
+      address: 'core',
+      path: 'core/index.md',
+    },
+    'Core',
+    'rules',
+  ),
+  bookPageOf(
+    {
+      address: 'core:code',
+      path: 'core/_code.md',
+    },
+    'Code',
+    'read',
+  ),
+];
+
 export const siteCollectionsFixture = (): SiteCollections => ({
-  blocks: collectionOf([
-    {
-      path: 'core/core.md',
-      text: 'rules',
-      title: 'Core',
-    },
-    {
-      path: 'core/@foundation/code.md',
-      text: 'read',
-      title: 'Code',
-    },
-  ]),
   documents: collectionOf([
     {
       path: 'DECISIONS.md',
@@ -104,7 +143,7 @@ export const siteLayoutFixture = (): SiteLayout => ({
           'quick-start',
           './guides/upgrade',
           '[Glossary](/docs/glossary)',
-          'external:[Names](/docs/core/names)',
+          'external:[Names](/docs/core:code)',
           'core',
         ],
         title: 'Constitution',

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: builder, concept: composition-root}
+about:
+  role: builder
+  concept: composition-root
 with: []
 tightens: composition-root-assembles-the-program
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: package-manager-installs-package
-about: {role: package, concept: package}
+about:
+  role: package
+  concept: package
 with: []
 tightens: null
 ---

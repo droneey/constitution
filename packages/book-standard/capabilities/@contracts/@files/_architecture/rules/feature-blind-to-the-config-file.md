@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: feature}
+about:
+  role: reacher
+  concept: feature
 with: []
 tightens: null
 ---

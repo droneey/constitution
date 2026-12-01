@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
-  readJoinedBookOf,
+  buildConcept,
+  buildJoinedBook,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  chapterOf,
-  markersOf,
-  vocabularyOf,
+  buildChapter,
+  buildMarkers,
+  buildVocabulary,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import type { YamlValue } from '../../../document/value-objects';
 import { MarkerForm, writeVariable } from '../../../document/value-objects';
 import { FindingCode, FindingReason } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import {
   listAtomFindings,
   listCycleFindings,
@@ -25,14 +25,14 @@ import {
   listUnmarkedValueFindings,
 } from '../marker-laws.service';
 import type { MarkerBookOf } from './marker-book.fixtures';
-import { markerOf, readMarkerBook } from './marker-book.fixtures';
+import { buildMarker, readMarkerBook } from './marker-book.fixtures';
 
 const extWord = writeVariable('parameter.ext-word');
 const folderWord = writeVariable('parameter.folder-word');
 const ghostWord = writeVariable('parameter.ghost-word');
 
-const globOf = (id: string, concept: string, globs: readonly string[]): YamlValue =>
-  markerOf({
+const buildGlob = (id: string, concept: string, globs: readonly string[]): YamlValue =>
+  buildMarker({
     concept,
     form: {
       glob: globs,
@@ -40,14 +40,14 @@ const globOf = (id: string, concept: string, globs: readonly string[]): YamlValu
     id,
   });
 
-const contentOf = (id: string, form: Readonly<Record<string, YamlValue>>): YamlValue =>
-  markerOf({
+const buildContent = (id: string, form: Readonly<Record<string, YamlValue>>): YamlValue =>
+  buildMarker({
     concept: 'spoon',
     form,
     id,
   });
 
-const callQuery = mapOf({
+const callQuery = buildMap({
   grammars: [
     'python',
   ],
@@ -64,27 +64,27 @@ describe('listCycleFindings', () => {
       condition: 'a glob reads a place which reads none of its own',
       found: [],
       markers: [
-        globOf('spoon.forks', 'spoon', [
+        buildGlob('spoon.forks', 'spoon', [
           writeVariable('marker.fork'),
         ]),
-        globOf('fork.path', 'fork', [
+        buildGlob('fork.path', 'fork', [
           '**/*.frk',
         ]),
-        contentOf('spoon.content', {
+        buildContent('spoon.content', {
           host: undefined,
           regex: 'spoon',
         }),
-        contentOf('spoon.unformed', {}),
+        buildContent('spoon.unformed', {}),
       ],
     },
     {
       condition: "a glob reads a place whose globs read only another concept's",
       found: [],
       markers: [
-        globOf('spoon.forks', 'spoon', [
+        buildGlob('spoon.forks', 'spoon', [
           writeVariable('marker.fork'),
         ]),
-        globOf('code.spoons', 'code', [
+        buildGlob('code.spoons', 'code', [
           writeVariable('marker.spoon'),
         ]),
       ],
@@ -93,13 +93,13 @@ describe('listCycleFindings', () => {
       condition: 'a glob of no concept reads a place no glob holds',
       found: [],
       markers: [
-        mapOf({
+        buildMap({
           glob: [
             writeVariable('marker.spoon'),
           ],
           id: 'nameless.path',
         }),
-        globOf('spoon.path', 'spoon', [
+        buildGlob('spoon.path', 'spoon', [
           '**/*.spn',
         ]),
       ],
@@ -114,7 +114,7 @@ describe('listCycleFindings', () => {
         ],
       ],
       markers: [
-        globOf('spoon.self', 'spoon', [
+        buildGlob('spoon.self', 'spoon', [
           writeVariable('marker.spoon'),
         ]),
       ],
@@ -129,7 +129,7 @@ describe('listCycleFindings', () => {
         ],
       ],
       markers: [
-        globOf('file.code', 'file', [
+        buildGlob('file.code', 'file', [
           writeVariable('marker.code'),
         ]),
       ],
@@ -149,10 +149,10 @@ describe('listCycleFindings', () => {
         ],
       ],
       markers: [
-        globOf('spoon.forks', 'spoon', [
+        buildGlob('spoon.forks', 'spoon', [
           writeVariable('marker.fork'),
         ]),
-        globOf('fork.spoons', 'fork', [
+        buildGlob('fork.spoons', 'fork', [
           writeVariable('marker.spoon'),
         ]),
       ],
@@ -190,11 +190,11 @@ describe('listRestatedFindings', () => {
       ],
       markers: {
         core: [
-          globOf('spoon.a', 'spoon', [
+          buildGlob('spoon.a', 'spoon', [
             '**/*.spn',
             '**/*.spoon',
           ]),
-          globOf('spoon.b', 'spoon', [
+          buildGlob('spoon.b', 'spoon', [
             '**/*.spoon',
             '**/*.spn',
             '**/*.spn',
@@ -207,10 +207,10 @@ describe('listRestatedFindings', () => {
       found: [],
       markers: {
         core: [
-          globOf('spoon.a', 'spoon', [
+          buildGlob('spoon.a', 'spoon', [
             '**/*.spn',
           ]),
-          globOf('spoon.b', 'spoon', [
+          buildGlob('spoon.b', 'spoon', [
             '**/*.spoon',
           ]),
         ],
@@ -221,11 +221,11 @@ describe('listRestatedFindings', () => {
       found: [],
       markers: {
         core: [
-          globOf('spoon.a', 'spoon', [
+          buildGlob('spoon.a', 'spoon', [
             '**/*.spn',
             '!a.spn',
           ]),
-          globOf('spoon.b', 'spoon', [
+          buildGlob('spoon.b', 'spoon', [
             '!a.spn',
             '**/*.spn',
           ]),
@@ -243,10 +243,10 @@ describe('listRestatedFindings', () => {
       ],
       markers: {
         core: [
-          globOf('spoon.a', 'spoon', [
+          buildGlob('spoon.a', 'spoon', [
             `**/${ghostWord}`,
           ]),
-          globOf('spoon.b', 'spoon', [
+          buildGlob('spoon.b', 'spoon', [
             `**/${ghostWord}`,
           ]),
         ],
@@ -263,21 +263,21 @@ describe('listRestatedFindings', () => {
       ],
       markers: {
         python: [
-          contentOf('spoon.call', {
+          buildContent('spoon.call', {
             host: 'code',
             'tree-sitter': callQuery,
           }),
-          contentOf('spoon.event', {
+          buildContent('spoon.event', {
             event: 'stop',
           }),
-          contentOf('spoon.unformed', {}),
+          buildContent('spoon.unformed', {}),
         ],
         ruff: [
-          contentOf('spoon.call.ruff', {
+          buildContent('spoon.call.ruff', {
             host: 'code',
             'tree-sitter': callQuery,
           }),
-          contentOf('spoon.unformed.ruff', {}),
+          buildContent('spoon.unformed.ruff', {}),
         ],
       },
     },
@@ -286,11 +286,11 @@ describe('listRestatedFindings', () => {
       found: [],
       markers: {
         core: [
-          contentOf('spoon.a', {
+          buildContent('spoon.a', {
             host: 'code',
             regex: 'spoon',
           }),
-          contentOf('spoon.b', {
+          buildContent('spoon.b', {
             host: 'code',
             regex: 'spork',
           }),
@@ -302,11 +302,11 @@ describe('listRestatedFindings', () => {
       found: [],
       markers: {
         core: [
-          contentOf('spoon.code', {
+          buildContent('spoon.code', {
             host: 'code',
             regex: 'spoon',
           }),
-          contentOf('spoon.any', {
+          buildContent('spoon.any', {
             host: undefined,
             regex: 'spoon',
           }),
@@ -323,7 +323,7 @@ describe('listRestatedFindings', () => {
 
       // Act
       const findings = listRestatedFindings(values, {
-        book: bookIdOf('std'),
+        book: buildBookId('std'),
         markers: read.markers,
       });
 
@@ -334,52 +334,52 @@ describe('listRestatedFindings', () => {
 
   it("should find the book's marker restating a required book's, which sees nothing of the book", () => {
     // Arrange
-    const required = readBookOf('zed', {
+    const required = buildReadBook('zed', {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'zed',
           requires: [],
         }),
       },
-      'core/chapter.yaml': chapterOf({}),
-      'core/markers.yaml': markersOf([
-        globOf('spoon.a', 'spoon', [
+      'core/chapter.yaml': buildChapter({}),
+      'core/markers.yaml': buildMarkers([
+        buildGlob('spoon.a', 'spoon', [
           '**/*.spn',
         ]),
       ]),
-      'core/vocabulary.yaml': vocabularyOf({
+      'core/vocabulary.yaml': buildVocabulary({
         concepts: [
-          conceptOf({
+          buildConcept({
             id: 'spoon',
             definition: 'A **spoon** is a thing.',
           }),
         ],
       }),
     });
-    const own = readBookOf('std', {
+    const own = buildReadBook('std', {
       'book.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           id: 'std',
           requires: [
             'zed',
           ],
         }),
       },
-      'core/chapter.yaml': chapterOf({}),
-      'core/markers.yaml': markersOf([
-        globOf('spoon.b', 'zed/spoon', [
+      'core/chapter.yaml': buildChapter({}),
+      'core/markers.yaml': buildMarkers([
+        buildGlob('spoon.b', 'zed/spoon', [
           '**/*.spn',
         ]),
       ]),
-      'core/vocabulary.yaml': vocabularyOf({}),
+      'core/vocabulary.yaml': buildVocabulary({}),
     });
-    const { read } = readJoinedBookOf(own, [
+    const { read } = buildJoinedBook(own, [
       required,
     ]);
 
     // Act
     const findings = listRestatedFindings(BookValues.create(read), {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       markers: read.markers,
     });
 
@@ -400,30 +400,30 @@ describe('listHostAndEventFindings', () => {
     const { read, values } = readMarkerBook({
       markers: {
         core: [
-          globOf('file.path', 'file', [
+          buildGlob('file.path', 'file', [
             '**/*',
           ]),
-          contentOf('spoon.in-spoon', {
+          buildContent('spoon.in-spoon', {
             host: 'spoon',
             regex: 'spoon',
           }),
-          contentOf('spoon.in-code', {
+          buildContent('spoon.in-code', {
             host: 'code',
             'tree-sitter': callQuery,
           }),
-          contentOf('spoon.in-ghost', {
+          buildContent('spoon.in-ghost', {
             host: 'ghost',
             regex: 'spoon',
           }),
-          contentOf('spoon.anywhere', {
+          buildContent('spoon.anywhere', {
             host: undefined,
             regex: 'spoon',
           }),
-          contentOf('spoon.stop', {
+          buildContent('spoon.stop', {
             event: 'stop',
           }),
-          contentOf('spoon.unformed', {}),
-          markerOf({
+          buildContent('spoon.unformed', {}),
+          buildMarker({
             concept: 'fork',
             form: {
               glob: [
@@ -435,7 +435,7 @@ describe('listHostAndEventFindings', () => {
           }),
         ],
         ruff: [
-          contentOf('spoon.ruff-stop', {
+          buildContent('spoon.ruff-stop', {
             event: 'stop',
           }),
         ],
@@ -462,8 +462,8 @@ describe('listHostAndEventFindings', () => {
 });
 
 describe('listUnmarkedValueFindings', () => {
-  const setsRff = mapOf({
-    'ext-word': mapOf({
+  const setsRff = buildMap({
+    'ext-word': buildMap({
       in: [
         'py-file',
       ],
@@ -491,14 +491,14 @@ describe('listUnmarkedValueFindings', () => {
       js: [],
       ruff: [],
       sets: {
-        ruff: mapOf({
-          'ext-word': mapOf({
+        ruff: buildMap({
+          'ext-word': buildMap({
             in: [
               'py-file',
             ],
             value: 'rff',
           }),
-          'folder-word': mapOf({
+          'folder-word': buildMap({
             in: [],
             value: 'lib',
           }),
@@ -510,7 +510,7 @@ describe('listUnmarkedValueFindings', () => {
       found: [],
       js: [],
       ruff: [
-        globOf('py-file.ruff', 'py-file', [
+        buildGlob('py-file.ruff', 'py-file', [
           `**/*.${extWord}`,
         ]),
       ],
@@ -530,7 +530,7 @@ describe('listUnmarkedValueFindings', () => {
       ],
       js: [],
       ruff: [
-        globOf('spoon.ruff', 'spoon', [
+        buildGlob('spoon.ruff', 'spoon', [
           `**/*.${extWord}`,
         ]),
       ],
@@ -549,7 +549,7 @@ describe('listUnmarkedValueFindings', () => {
         ],
       ],
       js: [
-        globOf('py-file.js', 'py-file', [
+        buildGlob('py-file.js', 'py-file', [
           `**/*.${extWord}`,
         ]),
       ],
@@ -564,8 +564,8 @@ describe('listUnmarkedValueFindings', () => {
       js: [],
       ruff: [],
       sets: {
-        ruff: mapOf({
-          'ext-word': mapOf({
+        ruff: buildMap({
+          'ext-word': buildMap({
             in: [
               'py-file',
             ],
@@ -580,8 +580,8 @@ describe('listUnmarkedValueFindings', () => {
       js: [],
       ruff: [],
       sets: {
-        python: mapOf({
-          'ext-word': mapOf({
+        python: buildMap({
+          'ext-word': buildMap({
             in: [
               'py-file',
             ],
@@ -591,8 +591,8 @@ describe('listUnmarkedValueFindings', () => {
             ],
           }),
         }),
-        ruff: mapOf({
-          'ext-word': mapOf({
+        ruff: buildMap({
+          'ext-word': buildMap({
             in: [
               'py-file',
             ],
@@ -609,18 +609,18 @@ describe('listUnmarkedValueFindings', () => {
       markers: {
         js,
         python: [
-          globOf('py-file.ext', 'py-file', [
+          buildGlob('py-file.ext', 'py-file', [
             `**/*.${extWord}`,
             '**/*.pyc',
           ]),
-          globOf('py-file.folder', 'py-file', [
+          buildGlob('py-file.folder', 'py-file', [
             `**/${folderWord}/*.py`,
           ]),
-          contentOf('spoon.content', {
+          buildContent('spoon.content', {
             host: undefined,
             regex: extWord,
           }),
-          contentOf('spoon.unformed', {}),
+          buildContent('spoon.unformed', {}),
         ],
         ruff,
       },
@@ -641,15 +641,15 @@ describe('listAtomFindings', () => {
     const { read, values } = readMarkerBook({
       markers: {
         core: [
-          globOf('spoon.path', 'spoon', [
+          buildGlob('spoon.path', 'spoon', [
             `**/${folderWord}/*.${extWord}`,
             `**/${writeVariable('parameter.nope')}`,
           ]),
-          contentOf('spoon.content', {
+          buildContent('spoon.content', {
             host: undefined,
             regex: folderWord,
           }),
-          contentOf('spoon.unformed', {}),
+          buildContent('spoon.unformed', {}),
         ],
       },
     });

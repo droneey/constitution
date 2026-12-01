@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: rule-of-one-thing}
+about:
+  role: artefact
+  concept: rule-of-one-thing
 with: []
 tightens: null
 ---
 
-Every **rule of one thing** is written once, beside that thing's data.
+Every **rule of one thing** is written once, beside that thing's data. It is a side-effect-free **function** of that thing alone: a **predicate** or a **derived value** of one **aggregate**, **entity** or **value object**, or an **operation** of one **value object**, such as the sum of two amounts or whether two date ranges overlap.
 
 ## Why
 

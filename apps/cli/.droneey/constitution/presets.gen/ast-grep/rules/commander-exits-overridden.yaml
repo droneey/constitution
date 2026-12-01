@@ -1,0 +1,6 @@
+id: commander-exits-overridden@typescript
+language: Tsx
+severity: error
+message: Call exitOverride() on the program, so commander throws a CommanderError where it would end the process
+rule:
+  matches: commander-exits-overridden@typescript

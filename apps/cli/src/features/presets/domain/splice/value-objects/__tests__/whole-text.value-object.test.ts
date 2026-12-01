@@ -4,6 +4,7 @@ import type { YamlValue } from '@droneey/constitution-model';
 
 import type { Edit } from '../../../shared/value-objects';
 import { EditKind } from '../../../shared/value-objects';
+import { ParseStatus, RenderStatus } from '..';
 import type { Rendered } from '../file-text.value-object';
 import { WholeText } from '../whole-text.value-object';
 import { spliceAll } from './splice.fixtures';
@@ -15,7 +16,7 @@ describe('WholeText.parse', () => {
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: true,
+      status: ParseStatus.Parsed,
       tree: 'a\n',
     });
   });
@@ -30,7 +31,7 @@ describe('WholeText.render', () => {
     {
       condition: 'when the tree is a text',
       rendered: {
-        isRendered: true,
+        status: RenderStatus.Rendered,
         text: 'a',
       },
       tree: 'a',
@@ -38,7 +39,7 @@ describe('WholeText.render', () => {
     {
       condition: 'when the tree is a map',
       rendered: {
-        isRendered: false,
+        status: RenderStatus.Unrendered,
       },
       tree: new Map(),
     },
@@ -85,6 +86,34 @@ describe('WholeText.splice', () => {
           kind: EditKind.Set,
           path: [],
           value: new Map(),
+        },
+      ],
+      spliced: undefined,
+    },
+    {
+      condition: 'when a text is set at a key',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: [
+            {
+              k: 'a',
+            },
+          ],
+          value: 'b',
+        },
+      ],
+      spliced: undefined,
+    },
+    {
+      condition: 'when an item is inserted',
+      edits: [
+        {
+          index: 0,
+          kind: EditKind.InsertItem,
+          leaf: [],
+          list: [],
+          value: 'b',
         },
       ],
       spliced: undefined,

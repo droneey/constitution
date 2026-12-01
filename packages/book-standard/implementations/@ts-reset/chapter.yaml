@@ -1,2 +1,3 @@
-requires: [typescript]
+requires:
+- typescript
 sets: {}

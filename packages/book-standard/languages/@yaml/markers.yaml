@@ -2,49 +2,83 @@
   concept: mapping
   host: config-file
   regex: (^\s*(-\s+)?[\w.\-"']+\s*:(\s|$)|\{[^{}\n]*:[^{}\n]*\})
-  pos: ['name: shop
+  pos:
+  - 'name: shop
 
-      port: 8080
+    port: 8080
 
-      ', "steps:\n  - run: make\n", 'env: {key: value}
+    '
+  - "steps:\n  - run: make\n"
+  - 'env: {key: value}
 
-      ']
-  neg: ['- shop
+    '
+  neg:
+  - '- shop
 
-      - invoices
+    - invoices
 
-      ']
+    '
 - id: schema.holds.yaml
   concept: schema
   host: config-file
   regex: ^#\s*yaml-language-server:\s*\$schema=\S
-  pos: ['# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+  pos:
+  - '# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 
-      name: ci
+    name: ci
 
-      ']
-  neg: ['# the shop''s pipeline
+    '
+  neg:
+  - '# the shop''s pipeline
 
-      name: ci
+    name: ci
 
-      ']
+    '
 - id: config-file.yaml
   concept: config-file
-  glob: ['**/*.yaml', '**/*.yml']
-  pos: [src/a.yaml, .github/workflows/ci.yml, compose.yaml]
-  neg: [src/a.yaml.bak, src/a.yml.orig, src/a.json, notes.yaml.md, src/yaml.ts]
+  glob:
+  - '**/*.yaml'
+  - '**/*.yml'
+  pos:
+  - src/a.yaml
+  - .github/workflows/ci.yml
+  - compose.yaml
+  neg:
+  - src/a.yaml.bak
+  - src/a.yml.orig
+  - src/a.json
+  - notes.yaml.md
+  - src/yaml.ts
 - id: configuration.is.yaml
   concept: configuration
-  glob: ['**/*.yaml', '**/*.yml']
-  pos: [src/a.yaml]
-  neg: [src/a.yaml.bak, src/a.yml.orig, src/a.json]
+  glob:
+  - '**/*.yaml'
+  - '**/*.yml'
+  pos:
+  - src/a.yaml
+  neg:
+  - src/a.yaml.bak
+  - src/a.yml.orig
+  - src/a.json
 - id: setting.holds.yaml
   concept: setting
-  glob: ['**/*.yaml', '**/*.yml']
-  pos: [src/a.yaml]
-  neg: [src/a.yaml.bak, src/a.yml.orig, src/a.json]
+  glob:
+  - '**/*.yaml'
+  - '**/*.yml'
+  pos:
+  - src/a.yaml
+  neg:
+  - src/a.yaml.bak
+  - src/a.yml.orig
+  - src/a.json
 - id: own-setting.holds.yaml
   concept: own-setting
-  glob: ['**/*.yaml', '**/*.yml']
-  pos: [src/a.yaml]
-  neg: [src/a.yaml.bak, src/a.yml.orig, src/a.json]
+  glob:
+  - '**/*.yaml'
+  - '**/*.yml'
+  pos:
+  - src/a.yaml
+  neg:
+  - src/a.yaml.bak
+  - src/a.yml.orig
+  - src/a.json

@@ -1,1 +1,44 @@
-[]
+- id: nest-controller.holds
+  concept: nest-controller
+  host: program-file
+  regex: '@Controller\('
+  pos:
+  - '@Controller(''orders'')
+
+    export class OrdersController {}
+
+    '
+  - '@Controller()
+
+    export class HealthController {}
+
+    '
+  neg:
+  - '@Injectable()
+
+    export class OrderRepositoryAdapter {}
+
+    '
+  - '@Module({ controllers: [OrdersController] })
+
+    export class OrdersModule {}
+
+    '
+- id: nest-controller.is
+  concept: nest-controller
+  glob:
+  - '**/*.controller.ts'
+  pos:
+  - src/a.controller.ts
+  neg:
+  - src/a.controller.spec.ts
+  - src/a-controller.ts
+  - src/controllers/a.ts
+- id: nest-filter.is
+  concept: nest-filter
+  glob:
+  - '**/*.filter.ts'
+  pos:
+  - src/features/orders/presentation/http/order-not-found.filter.ts
+  neg:
+  - src/features/orders/presentation/http/order-not-found.ts

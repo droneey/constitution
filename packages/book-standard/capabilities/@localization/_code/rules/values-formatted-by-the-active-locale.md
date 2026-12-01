@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: value-interpreted-under-ambient-value
-about: {role: value, concept: value}
+about:
+  role: value
+  concept: value
 with: []
 tightens: null
 ---
 
-Every number, date, **time**, amount and list the **program** shows a **person** is formatted by the **active locale**. Each formatter is handed that **locale**, never left to the runtime's.
+Every number, date, **time**, amount and list the **program** shows a **person** is formatted by the **active locale**. Each formatter is handed that **locale**, and every such **value** a **person** types is parsed by the same rules. The **active locale** is chosen from its **user**, never from their **network** **address**, in this order: the **user**'s explicit choice, their account's **setting**, the **platform**'s preferred languages, then the **product**'s default.
 
 ## Why
 
-`1,000.50` and `1.000,50` are one number to different readers, and the runtime's locale differs between the server, the user's device and a spec.
+`1,000.50` and `1.000,50` are one number to different readers, and the runtime's locale differs between the server, the device and a spec — CLDR and Intl.
 
 ## Examples
 

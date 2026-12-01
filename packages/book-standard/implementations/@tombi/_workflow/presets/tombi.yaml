@@ -1,5 +1,10 @@
 unit-checked-by-its-own-tools:
-- tombi.toml:
+- ${constitution.presets}/tombi/tombi.toml:
     files:
       exclude:
       - ${unit.members}/**
+one-check-runs-every-tool:
+- ${constitution.presets}/tombi/tombi.toml:
+    files:
+      exclude:
+      - ${unit.exclude}

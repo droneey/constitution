@@ -1,11 +1,10 @@
 import type { BookFiles } from '../../../../domain/book/value-objects';
+import { requireDefined } from '../../../../domain/shared/utils';
 import type { Statement } from '../../../../domain/statement/services';
-import { readStatement } from '../../../../domain/statement/services';
 import type { InputRefusal } from '../../shared/parse-chapters';
-import { createReadUnitDeclaration } from '../../shared/read-unit-declaration';
 import type { DeclarationAndLibrary } from '../check-declaration';
 import type { ReadingDependencies } from '../read-book';
-import { createReadBook } from '../read-book';
+import { createReadStatements } from '../read-statements';
 
 /**
  * A rule by `<book>/<id>`, the books that may hold it, and the unit it is read in, with the file it is read for or
@@ -31,29 +30,18 @@ interface StatementQuestion {
 const createReadStatement =
   (ports: ReadingDependencies) =>
   (input: StatementQuestion): InputRefusal | Statement => {
-    const { rule, unit } = input;
-    const declared =
-      unit === undefined
-        ? undefined
-        : {
-            parsed: createReadUnitDeclaration(ports)('unit.declaration', unit.declaration),
-            path: unit.path,
-          };
-
-    if (declared?.parsed.isParsed === false) {
-      return declared.parsed;
-    }
-
-    return readStatement(input.library.map(createReadBook(ports)), {
-      rule,
-      unit:
-        declared === undefined
-          ? undefined
-          : {
-              path: declared.path,
-              record: declared.parsed.input,
-            },
+    const answer = createReadStatements(ports)({
+      library: input.library,
+      rules: [
+        input.rule,
+      ],
+      unit: input.unit,
     });
+
+    return 'status' in answer
+      ? answer
+      : // Stryker disable next-line StringLiteral: the message only a person reads
+        requireDefined(answer[0], 'one rule asked reads as one statement');
   };
 
 export type { StatementQuestion };

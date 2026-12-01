@@ -3,7 +3,7 @@ import type { Contents } from '../../contents/value-objects';
 import { getRuleName } from '../../contents/value-objects';
 import { findValuesInForce, Tighten } from '../../parameter/value-objects';
 import { Level } from '../../rule/value-objects';
-import { checkIsBound, getHeldChapters } from '../../scope/services';
+import { checkIsRuleBound, getHeldChapters } from '../../scope/services';
 import type { Binding, DeclarationRecord } from '../value-objects';
 import { Declaration } from '../value-objects';
 import { readDeclaredBooks } from './declared-books.service';
@@ -17,13 +17,20 @@ const listBoundRules = (contents: Contents, declaration: Declaration): Binding['
     const placed = contents.records.get(getRuleName(rule))?.placed;
 
     return placed !== undefined &&
-      checkIsBound(contents.shelf, declaration, {
+      checkIsRuleBound(contents.shelf, declaration, {
         id: rule,
         placed,
       })
       ? [
           {
-            level: lowered.has(rule) ? Level.Should : facts.level,
+            level:
+              lowered.has(rule) ||
+              Declaration.checkIsAmong(declaration.loweredChapters, {
+                book: placed.book,
+                chapter: placed.home,
+              })
+                ? Level.Should
+                : facts.level,
             rule,
           },
         ]

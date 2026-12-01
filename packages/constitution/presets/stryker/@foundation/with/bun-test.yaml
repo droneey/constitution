@@ -1,8 +1,0 @@
-stryker:
-  stryker-runs-each-mutant-through-bun-test:
-    typescript:
-      stryker.${role.config-file}.json:
-        testRunner: command
-        commandRunner:
-          command: bun --config=./bunfig.mutation.toml test --bail
-        coverageAnalysis: 'off'

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: parse-reads-shape
-about: {role: shape, concept: shape}
+about:
+  role: shape
+  concept: shape
 with: []
 tightens: own-shape-parsed-strictly
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-maps-value
-about: {role: mapper, concept: failure-mapper}
+about:
+  role: mapper
+  concept: failure-mapper
 with: []
 tightens: null
 ---

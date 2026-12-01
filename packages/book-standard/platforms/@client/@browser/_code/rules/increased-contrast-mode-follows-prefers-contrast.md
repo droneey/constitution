@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: page}
-with: [presentation]
+about:
+  role: code
+  concept: page
+with:
+- presentation
 tightens: null
 ---
 

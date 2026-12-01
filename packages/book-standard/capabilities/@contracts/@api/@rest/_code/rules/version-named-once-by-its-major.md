@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-has-name
-about: {role: artefact, concept: rest-api}
+about:
+  role: artefact
+  concept: rest-api
 with: []
 tightens: null
 ---
 
-Every **REST API** names its major version once, at the head of every **path**, from its first release. No header, parameter or other part of a **request** names it.
+Every **REST API** names its major version once, at the head of every **path**, from its first release. No header, parameter or other part of a **request** names it. A new major version comes only with a breaking change.
 
 ## Why
 

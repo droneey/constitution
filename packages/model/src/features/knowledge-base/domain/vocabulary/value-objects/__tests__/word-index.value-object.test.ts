@@ -5,11 +5,11 @@ import { WordIndex, WordKind } from '../word-index.value-object';
 
 type FoundWord = ReturnType<typeof WordIndex.findWords>[number];
 
-const seesAll: SeesConcept = () => true;
+const checkSeesAll: SeesConcept = () => true;
 
-const seesLawOnly: SeesConcept = (concept) => concept === 'law';
+const checkSeesLawOnly: SeesConcept = (concept) => concept === 'law';
 
-const seesNothing: SeesConcept = () => false;
+const checkSeesNothing: SeesConcept = () => false;
 
 const sharedConcepts = [
   {
@@ -272,7 +272,7 @@ describe('WordIndex.resolveWord', () => {
         'law',
       ]),
       condition: 'when the word or its singular names concepts of either kind',
-      sees: seesAll,
+      sees: checkSeesAll,
       text: 'Rules',
     },
     {
@@ -280,19 +280,19 @@ describe('WordIndex.resolveWord', () => {
         'law',
       ]),
       condition: 'when the reader sees only some of them',
-      sees: seesLawOnly,
+      sees: checkSeesLawOnly,
       text: 'rule',
     },
     {
       concepts: new Set(),
       condition: 'when the reader sees none of them',
-      sees: seesLawOnly,
+      sees: checkSeesLawOnly,
       text: 'norm',
     },
     {
       concepts: new Set(),
       condition: 'when no concept has the word',
-      sees: seesAll,
+      sees: checkSeesAll,
       text: 'spirit',
     },
   ])(
@@ -313,7 +313,7 @@ describe('WordIndex.findWords', () => {
     const found = WordIndex.findWords(
       index,
       'A rule file and a rule; a test runs the suite, each test run ends.',
-      seesAll,
+      checkSeesAll,
     );
 
     // Assert
@@ -415,7 +415,7 @@ describe('WordIndex.findWords', () => {
       ]);
 
       // Act
-      const spans: readonly string[] = WordIndex.findWords(read, text, seesAll).map((word) =>
+      const spans: readonly string[] = WordIndex.findWords(read, text, checkSeesAll).map((word) =>
         text.slice(word.start, word.end),
       );
 
@@ -426,7 +426,7 @@ describe('WordIndex.findWords', () => {
 
   it('should find no word of a concept the reader does not see', () => {
     // Act
-    const found = WordIndex.findWords(index, 'One rule file.', seesNothing);
+    const found = WordIndex.findWords(index, 'One rule file.', checkSeesNothing);
 
     // Assert
     expect(found).toStrictEqual([]);
@@ -450,7 +450,7 @@ describe('WordIndex.resolveBoldTerm', () => {
         kind: WordKind.Preferred,
         word: 'rule',
       },
-      sees: seesAll,
+      sees: checkSeesAll,
       words: 'Rules',
     },
     {
@@ -462,7 +462,7 @@ describe('WordIndex.resolveBoldTerm', () => {
         kind: WordKind.Admitted,
         word: 'rule',
       },
-      sees: seesLawOnly,
+      sees: checkSeesLawOnly,
       words: 'rule',
     },
     {
@@ -476,25 +476,25 @@ describe('WordIndex.resolveBoldTerm', () => {
         start: 0,
         word: 'give up',
       },
-      sees: seesAll,
+      sees: checkSeesAll,
       words: 'gives up',
     },
     {
       condition: 'when a form of a word opens the term but does not cover it',
       resolved: undefined,
-      sees: seesAll,
+      sees: checkSeesAll,
       words: 'gives up now',
     },
     {
       condition: 'when a form of a word closes the term but does not cover it',
       resolved: undefined,
-      sees: seesAll,
+      sees: checkSeesAll,
       words: 'he gives up',
     },
     {
       condition: 'when no word matches',
       resolved: undefined,
-      sees: seesAll,
+      sees: checkSeesAll,
       words: 'spirit',
     },
   ])(

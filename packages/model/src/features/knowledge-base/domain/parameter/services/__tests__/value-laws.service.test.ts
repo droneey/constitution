@@ -3,22 +3,25 @@ import { describe, expect, it } from 'bun:test';
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  conceptOf,
-  mapOf,
-  readBookOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { DeclarationFields } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import {
-  chapterOf,
-  declarationOf,
-  markersOf,
+  buildChapter,
+  buildDeclaration,
+  buildMarkers,
+  buildSet,
+  buildVocabulary,
   readStdWith,
-  setOf,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { Contents } from '../../../contents/value-objects';
 import { BookValues, createBookContents } from '../../../contents/value-objects';
-import { contentsOf, recordsOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import {
+  buildContents,
+  buildRecords,
+} from '../../../contents/value-objects/__tests__/contents.fixtures';
 import { readDeclaredBooks } from '../../../declaration/services';
 import { Declaration } from '../../../declaration/value-objects';
 import type { YamlValue } from '../../../document/value-objects';
@@ -30,26 +33,26 @@ import { Level } from '../../../rule/value-objects';
 import type { Requirement } from '../../../shelf/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import {
-  bookIdOf,
-  requirementOf,
-  chapterOf as shelfChapterOf,
-  shelfWith,
+  buildBookId,
+  buildRequirement,
+  buildShelf,
+  buildChapter as buildShelfChapter,
 } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { Parameter, Setter, Value } from '../../value-objects';
 import { Tighten, ValueKind } from '../../value-objects';
 import {
   listClashFindings,
-  listReaders,
+  listParameterReaders,
   listUnsetFindings,
   listWithoutEffectFindings,
 } from '../value-laws.service';
 
 type DeclaredReading = Parameters<typeof listUnsetFindings>[1];
 
-const rubyFiles = (sets: Readonly<Record<string, YamlValue>>): BookFilesOf => ({
-  'languages/@ruby/chapter.yaml': chapterOf(sets),
-  'languages/@ruby/markers.yaml': markersOf([
-    mapOf({
+const buildRubyFiles = (sets: Readonly<Record<string, YamlValue>>): BookFilesOf => ({
+  'languages/@ruby/chapter.yaml': buildChapter(sets),
+  'languages/@ruby/markers.yaml': buildMarkers([
+    buildMap({
       concept: 'gem',
       glob: [
         '**/*.rb',
@@ -63,9 +66,9 @@ const rubyFiles = (sets: Readonly<Record<string, YamlValue>>): BookFilesOf => ({
       ],
     }),
   ]),
-  'languages/@ruby/vocabulary.yaml': vocabularyOf({
+  'languages/@ruby/vocabulary.yaml': buildVocabulary({
     concepts: [
-      conceptOf({
+      buildConcept({
         id: 'gem',
         kindOf: 'code',
         definition: 'A **gem** is **code** in Ruby.',
@@ -74,47 +77,47 @@ const rubyFiles = (sets: Readonly<Record<string, YamlValue>>): BookFilesOf => ({
   }),
 });
 
-const djangoFiles = (sets: Readonly<Record<string, YamlValue>>): BookFilesOf => ({
-  'implementations/@django/chapter.yaml': chapterOf(sets, [
+const buildDjangoFiles = (sets: Readonly<Record<string, YamlValue>>): BookFilesOf => ({
+  'implementations/@django/chapter.yaml': buildChapter(sets, [
     'python',
   ]),
-  'implementations/@django/markers.yaml': markersOf(),
-  'implementations/@django/vocabulary.yaml': vocabularyOf({}),
+  'implementations/@django/markers.yaml': buildMarkers(),
+  'implementations/@django/vocabulary.yaml': buildVocabulary({}),
 });
 
-const packOf = (
+const buildPack = (
   id: string,
   sets: Readonly<Record<string, YamlValue>>,
   requires: readonly string[],
 ): ReadBook =>
-  readBookOf(id, {
+  buildReadBook(id, {
     'book.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         id,
         requires: [
           ...requires,
         ],
       }),
     },
-    'core/chapter.yaml': chapterOf(sets),
-    'core/markers.yaml': markersOf(),
-    'core/vocabulary.yaml': vocabularyOf({}),
+    'core/chapter.yaml': buildChapter(sets),
+    'core/markers.yaml': buildMarkers(),
+    'core/vocabulary.yaml': buildVocabulary({}),
   });
 
-const bookContentsOf = (read: ReadBook): Contents =>
+const buildBookContents = (read: ReadBook): Contents =>
   createBookContents(read, {
     references: [],
     values: BookValues.create(read),
   });
 
-const declaredOf = (
+const buildDeclared = (
   fields: DeclarationFields,
   library: readonly ReadBook[],
 ): {
   readonly contents: Contents;
   readonly reading: DeclaredReading;
 } => {
-  const record = declarationOf(fields);
+  const record = buildDeclaration(fields);
 
   return {
     contents: readDeclaredBooks(record, library).contents,
@@ -128,7 +131,7 @@ const declaredOf = (
   };
 };
 
-const twiceLooseContents = contentsOf({
+const twiceLooseContents = buildContents({
   parameters: new Map([
     [
       'max-lines',
@@ -147,7 +150,7 @@ const twiceLooseContents = contentsOf({
       [
         {
           book: undefined,
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           holdsIn: new Set(),
           value: {
             kind: ValueKind.Number,
@@ -156,7 +159,7 @@ const twiceLooseContents = contentsOf({
         },
         {
           book: undefined,
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           holdsIn: new Set(),
           value: {
             kind: ValueKind.Number,
@@ -168,7 +171,7 @@ const twiceLooseContents = contentsOf({
   ]),
 });
 
-const unionContents = contentsOf({
+const unionContents = buildContents({
   parameters: new Map([
     [
       'ignored',
@@ -190,7 +193,7 @@ const unionContents = contentsOf({
       [
         {
           book: undefined,
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           holdsIn: new Set(),
           value: {
             items: [
@@ -201,7 +204,7 @@ const unionContents = contentsOf({
         },
         {
           book: undefined,
-          chapter: ChapterId.of('core'),
+          chapter: ChapterId.create('core'),
           holdsIn: new Set(),
           value: {
             items: [
@@ -212,7 +215,7 @@ const unionContents = contentsOf({
         },
         {
           book: undefined,
-          chapter: ChapterId.of('python'),
+          chapter: ChapterId.create('python'),
           holdsIn: new Set(),
           value: {
             items: [
@@ -227,22 +230,22 @@ const unionContents = contentsOf({
   ]),
 });
 
-const numberOf = (number: number): Value => ({
+const buildNumber = (number: number): Value => ({
   kind: ValueKind.Number,
   number,
 });
 
-const listOf = (...items: string[]): Value => ({
+const buildList = (...items: string[]): Value => ({
   items,
   kind: ValueKind.List,
 });
 
-const textOf = (text: string): Value => ({
+const buildText = (text: string): Value => ({
   kind: ValueKind.Text,
   text,
 });
 
-const setterOf = (
+const buildSetter = (
   where: {
     readonly book?: string;
     readonly chapter: string;
@@ -250,14 +253,14 @@ const setterOf = (
   },
   given: Value,
 ): Setter => ({
-  book: where.book === undefined ? undefined : bookIdOf(where.book),
-  chapter: ChapterId.of(where.chapter),
+  book: where.book === undefined ? undefined : buildBookId(where.book),
+  chapter: ChapterId.create(where.chapter),
   holdsIn: new Set(where.holdsIn ?? []),
   value: given,
 });
 
 const lowerLines: Parameter = {
-  fallback: numberOf(100),
+  fallback: buildNumber(100),
   tighten: Tighten.Lower,
 };
 
@@ -266,8 +269,8 @@ const unionWords: Parameter = {
   tighten: Tighten.Superset,
 };
 
-const settingsOf = (parameter: Parameter, setters: readonly Setter[]): Contents =>
-  contentsOf({
+const buildSettings = (parameter: Parameter, setters: readonly Setter[]): Contents =>
+  buildContents({
     parameters: new Map([
       [
         'p',
@@ -319,22 +322,22 @@ describe('listWithoutEffectFindings', () => {
     'should find each setting looser than what it joins when $condition',
     ({ found, parameter }) => {
       // Arrange
-      const contents = bookContentsOf(
+      const contents = buildBookContents(
         readStdWith({
-          ...djangoFiles({
-            'max-lines': setOf(60, [
+          ...buildDjangoFiles({
+            'max-lines': buildSet(60, [
               'module',
             ]),
-            'owed-limit': setOf(3, [
+            'owed-limit': buildSet(3, [
               'module',
             ]),
-            'suffix-word': setOf('Dj'),
+            'suffix-word': buildSet('Dj'),
           }),
-          'languages/@python/chapter.yaml': chapterOf({
-            'max-lines': setOf(50, [
+          'languages/@python/chapter.yaml': buildChapter({
+            'max-lines': buildSet(50, [
               'module',
             ]),
-            'suffix-word': setOf('Exc', [
+            'suffix-word': buildSet('Exc', [
               'module',
             ]),
           }),
@@ -351,10 +354,10 @@ describe('listWithoutEffectFindings', () => {
 
   it('should find a chapter setting looser than the default', () => {
     // Arrange
-    const contents = bookContentsOf(
+    const contents = buildBookContents(
       readStdWith({
-        'languages/@python/chapter.yaml': chapterOf({
-          'max-lines': setOf(150, [
+        'languages/@python/chapter.yaml': buildChapter({
+          'max-lines': buildSet(150, [
             'module',
           ]),
         }),
@@ -377,13 +380,13 @@ describe('listWithoutEffectFindings', () => {
 
   it('should find nothing when a narrower setting meets a wider one', () => {
     // Arrange
-    const contents = bookContentsOf(
+    const contents = buildBookContents(
       readStdWith({
-        ...djangoFiles({
-          'max-lines': setOf(40),
+        ...buildDjangoFiles({
+          'max-lines': buildSet(40),
         }),
-        'languages/@python/chapter.yaml': chapterOf({
-          'max-lines': setOf(45, [
+        'languages/@python/chapter.yaml': buildChapter({
+          'max-lines': buildSet(45, [
             'module',
           ]),
         }),
@@ -443,20 +446,20 @@ describe('listWithoutEffectFindings', () => {
       found: [],
       parameter: lowerLines,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
           },
-          numberOf(50),
+          buildNumber(50),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
             holdsIn: [
               'module',
             ],
           },
-          numberOf(45),
+          buildNumber(45),
         ),
       ],
     },
@@ -465,23 +468,23 @@ describe('listWithoutEffectFindings', () => {
       found: [],
       parameter: lowerLines,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
             holdsIn: [
               'module',
             ],
           },
-          numberOf(50),
+          buildNumber(50),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
             holdsIn: [
               'gem',
             ],
           },
-          numberOf(45),
+          buildNumber(45),
         ),
       ],
     },
@@ -497,16 +500,16 @@ describe('listWithoutEffectFindings', () => {
       ],
       parameter: lowerLines,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
             holdsIn: [
               'module',
             ],
           },
-          numberOf(50),
+          buildNumber(50),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
             holdsIn: [
@@ -514,7 +517,7 @@ describe('listWithoutEffectFindings', () => {
               'gem',
             ],
           },
-          numberOf(45),
+          buildNumber(45),
         ),
       ],
     },
@@ -523,7 +526,7 @@ describe('listWithoutEffectFindings', () => {
       found: [],
       parameter: lowerLines,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
             holdsIn: [
@@ -531,16 +534,16 @@ describe('listWithoutEffectFindings', () => {
               'gem',
             ],
           },
-          numberOf(50),
+          buildNumber(50),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
             holdsIn: [
               'module',
             ],
           },
-          numberOf(45),
+          buildNumber(45),
         ),
       ],
     },
@@ -556,23 +559,23 @@ describe('listWithoutEffectFindings', () => {
       ],
       parameter: lowerLines,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'core',
             holdsIn: [
               'gem',
             ],
           },
-          numberOf(45),
+          buildNumber(45),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'python',
             holdsIn: [
               'module',
             ],
           },
-          numberOf(50),
+          buildNumber(50),
         ),
       ],
     },
@@ -588,23 +591,23 @@ describe('listWithoutEffectFindings', () => {
       ],
       parameter: lowerLines,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
           },
-          numberOf(50),
+          buildNumber(50),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
           },
-          numberOf(45),
+          buildNumber(45),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'javascript',
           },
-          numberOf(50),
+          buildNumber(50),
         ),
       ],
     },
@@ -621,23 +624,23 @@ describe('listWithoutEffectFindings', () => {
       ],
       parameter: unionWords,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
           },
-          listOf('a', 'b'),
+          buildList('a', 'b'),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
           },
-          listOf('a', 'c'),
+          buildList('a', 'c'),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'javascript',
           },
-          listOf('b', 'd'),
+          buildList('b', 'd'),
         ),
       ],
     },
@@ -654,29 +657,29 @@ describe('listWithoutEffectFindings', () => {
       ],
       parameter: unionWords,
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'core',
           },
-          numberOf(7),
+          buildNumber(7),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'react',
           },
-          listOf('a', 'b'),
+          buildList('a', 'b'),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'javascript',
           },
-          listOf('b', 'd'),
+          buildList('b', 'd'),
         ),
-        setterOf(
+        buildSetter(
           {
             chapter: 'typescript',
           },
-          listOf('a', 'c'),
+          buildList('a', 'c'),
         ),
       ],
     },
@@ -684,15 +687,15 @@ describe('listWithoutEffectFindings', () => {
       condition: 'an unordered list holds more words than the default',
       found: [],
       parameter: {
-        fallback: listOf('a', 'b'),
+        fallback: buildList('a', 'b'),
         tighten: Tighten.Unordered,
       },
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'python',
           },
-          listOf('a', 'b', 'c'),
+          buildList('a', 'b', 'c'),
         ),
       ],
     },
@@ -700,7 +703,7 @@ describe('listWithoutEffectFindings', () => {
     'should find each setting a value it joins leaves nothing to add when $condition',
     ({ found, parameter, setters }) => {
       // Arrange
-      const contents = settingsOf(parameter, setters);
+      const contents = buildSettings(parameter, setters);
 
       // Act
       const findings = listWithoutEffectFindings(contents, 'p');
@@ -712,23 +715,23 @@ describe('listWithoutEffectFindings', () => {
 
   it('should find nothing when no book declares the parameter', () => {
     // Act
-    const findings = listWithoutEffectFindings(contentsOf({}), 'p');
+    const findings = listWithoutEffectFindings(buildContents({}), 'p');
 
     // Assert
     expect(findings).toStrictEqual([]);
   });
 });
 
-const placedShelf = shelfWith({
-  api: shelfChapterOf(1),
-  'loop-a': shelfChapterOf(
+const placedShelf = buildShelf({
+  api: buildShelfChapter(1),
+  'loop-a': buildShelfChapter(
     1,
     [],
     [
       'loop-a',
     ],
   ),
-  'loop-b': shelfChapterOf(
+  'loop-b': buildShelfChapter(
     1,
     [],
     [
@@ -737,14 +740,16 @@ const placedShelf = shelfWith({
   ),
 });
 
-const clashReadingOf = (chapters: readonly string[]): DeclaredReading => ({
+const buildClashReading = (chapters: readonly string[]): DeclaredReading => ({
   declaration: {
     books: [
-      requirementOf('std'),
+      buildRequirement('std'),
     ],
-    chapters: new Set(chapters.map(ChapterId.of)),
+    chapters: new Set(chapters.map(ChapterId.create)),
     lowered: [],
+    loweredChapters: [],
     off: [],
+    offChapters: [],
   },
   name: 'd',
   readers: [
@@ -752,8 +757,8 @@ const clashReadingOf = (chapters: readonly string[]): DeclaredReading => ({
   ],
 });
 
-const wordsContentsOf = (setters: readonly Setter[]): Contents => ({
-  ...settingsOf(
+const buildWordsContents = (setters: readonly Setter[]): Contents => ({
+  ...buildSettings(
     {
       fallback: undefined,
       tighten: Tighten.Unordered,
@@ -766,28 +771,28 @@ const wordsContentsOf = (setters: readonly Setter[]): Contents => ({
 describe('listClashFindings', () => {
   it('should find two books that set one unordered value apart, neither outranking the other', () => {
     // Arrange
-    const { contents, reading } = declaredOf(
+    const { contents, reading } = buildDeclared(
       {
         books: [
-          requirementOf('corp'),
-          requirementOf('rival'),
+          buildRequirement('corp'),
+          buildRequirement('rival'),
         ],
       },
       [
         readStdWith(),
-        packOf(
+        buildPack(
           'corp',
           {
-            'std/suffix-word': setOf('Fault'),
+            'std/suffix-word': buildSet('Fault'),
           },
           [
             'std',
           ],
         ),
-        packOf(
+        buildPack(
           'rival',
           {
-            'std/suffix-word': setOf('Fiasco'),
+            'std/suffix-word': buildSet('Fiasco'),
           },
           [
             'std',
@@ -811,38 +816,38 @@ describe('listClashFindings', () => {
 
   it('should find no clash when a book that requires both settles them', () => {
     // Arrange
-    const { contents, reading } = declaredOf(
+    const { contents, reading } = buildDeclared(
       {
         books: [
-          requirementOf('corp'),
-          requirementOf('rival'),
-          requirementOf('acme'),
+          buildRequirement('corp'),
+          buildRequirement('rival'),
+          buildRequirement('acme'),
         ],
       },
       [
         readStdWith(),
-        packOf(
+        buildPack(
           'corp',
           {
-            'std/suffix-word': setOf('Fault'),
+            'std/suffix-word': buildSet('Fault'),
           },
           [
             'std',
           ],
         ),
-        packOf(
+        buildPack(
           'rival',
           {
-            'std/suffix-word': setOf('Fiasco'),
+            'std/suffix-word': buildSet('Fiasco'),
           },
           [
             'std',
           ],
         ),
-        packOf(
+        buildPack(
           'acme',
           {
-            'std/suffix-word': setOf('Failure'),
+            'std/suffix-word': buildSet('Failure'),
           },
           [
             'corp',
@@ -907,10 +912,10 @@ describe('listClashFindings', () => {
     },
   ])('should find a clash of two languages when $condition', ({ chapters, found, ruby }) => {
     // Arrange
-    const { contents, reading } = declaredOf(
+    const { contents, reading } = buildDeclared(
       {
         books: [
-          requirementOf('std'),
+          buildRequirement('std'),
         ],
         chapters: [
           ...chapters,
@@ -918,11 +923,11 @@ describe('listClashFindings', () => {
       },
       [
         readStdWith({
-          ...djangoFiles({
-            'suffix-word': setOf('Dj'),
+          ...buildDjangoFiles({
+            'suffix-word': buildSet('Dj'),
           }),
-          ...rubyFiles({
-            'suffix-word': setOf('Rb', ruby),
+          ...buildRubyFiles({
+            'suffix-word': buildSet('Rb', ruby),
           }),
         }),
       ],
@@ -937,10 +942,10 @@ describe('listClashFindings', () => {
 
   it('should find a clash of two languages whose concepts lie at one path', () => {
     // Arrange
-    const { contents, reading } = declaredOf(
+    const { contents, reading } = buildDeclared(
       {
         books: [
-          requirementOf('std'),
+          buildRequirement('std'),
         ],
         chapters: [
           'python',
@@ -949,8 +954,8 @@ describe('listClashFindings', () => {
       },
       [
         readStdWith(
-          rubyFiles({
-            'suffix-word': setOf('Rb', [
+          buildRubyFiles({
+            'suffix-word': buildSet('Rb', [
               'gem',
             ]),
           }),
@@ -1001,7 +1006,7 @@ describe('listClashFindings', () => {
       parameter: 'std/suffix-word',
       readers: [
         new Set([
-          ChapterId.of('python'),
+          ChapterId.create('python'),
         ]),
       ],
     },
@@ -1014,30 +1019,30 @@ describe('listClashFindings', () => {
     },
   ])('should find no clash of two books when $condition', ({ parameter, readers }) => {
     // Arrange
-    const { contents, reading } = declaredOf(
+    const { contents, reading } = buildDeclared(
       {
         books: [
-          requirementOf('corp'),
-          requirementOf('rival'),
+          buildRequirement('corp'),
+          buildRequirement('rival'),
         ],
       },
       [
         readStdWith(),
-        packOf(
+        buildPack(
           'corp',
           {
-            'std/max-lines': setOf(70),
-            'std/suffix-word': setOf('Fault'),
+            'std/max-lines': buildSet(70),
+            'std/suffix-word': buildSet('Fault'),
           },
           [
             'std',
           ],
         ),
-        packOf(
+        buildPack(
           'rival',
           {
-            'std/max-lines': setOf(60),
-            'std/suffix-word': setOf('Fiasco'),
+            'std/max-lines': buildSet(60),
+            'std/suffix-word': buildSet('Fiasco'),
           },
           [
             'std',
@@ -1076,19 +1081,19 @@ describe('listClashFindings', () => {
         ],
       ],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'loop-a',
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'loop-b',
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1106,26 +1111,26 @@ describe('listClashFindings', () => {
         ],
       ],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
           },
-          textOf('y'),
+          buildText('y'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'javascript',
           },
-          textOf('z'),
+          buildText('z'),
         ),
       ],
     },
@@ -1137,26 +1142,26 @@ describe('listClashFindings', () => {
       condition: 'a folder under one of the two sets the other’s value everywhere',
       found: [],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'api',
           },
-          textOf('y'),
+          buildText('y'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web-http',
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1168,7 +1173,7 @@ describe('listClashFindings', () => {
       condition: 'a folder under one of the two sets the other’s value in the first one’s place',
       found: [],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
@@ -1176,16 +1181,16 @@ describe('listClashFindings', () => {
               'module',
             ],
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'api',
           },
-          textOf('y'),
+          buildText('y'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web-http',
@@ -1193,7 +1198,7 @@ describe('listClashFindings', () => {
               'module',
             ],
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1211,7 +1216,7 @@ describe('listClashFindings', () => {
         ],
       ],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web',
@@ -1219,16 +1224,16 @@ describe('listClashFindings', () => {
               'module',
             ],
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'api',
           },
-          textOf('y'),
+          buildText('y'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'web-http',
@@ -1236,7 +1241,7 @@ describe('listClashFindings', () => {
               'gem',
             ],
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1254,14 +1259,14 @@ describe('listClashFindings', () => {
         ],
       ],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
@@ -1269,7 +1274,7 @@ describe('listClashFindings', () => {
               'gem',
             ],
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1287,7 +1292,7 @@ describe('listClashFindings', () => {
         ],
       ],
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'python',
@@ -1296,9 +1301,9 @@ describe('listClashFindings', () => {
               'gem',
             ],
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'typescript',
@@ -1307,7 +1312,7 @@ describe('listClashFindings', () => {
               'crate',
             ],
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1315,10 +1320,10 @@ describe('listClashFindings', () => {
     'should find a clash of one book’s chapters when $condition',
     ({ chapters, found, setters }) => {
       // Arrange
-      const contents = wordsContentsOf(setters);
+      const contents = buildWordsContents(setters);
 
       // Act
-      const findings = listClashFindings(contents, 'p', clashReadingOf(chapters));
+      const findings = listClashFindings(contents, 'p', buildClashReading(chapters));
 
       // Assert
       expect(readMeanings(findings)).toStrictEqual(found);
@@ -1327,14 +1332,14 @@ describe('listClashFindings', () => {
 
   it('should find no clash when no book declares the parameter', () => {
     // Act
-    const findings = listClashFindings(contentsOf({}), 'p', clashReadingOf([]));
+    const findings = listClashFindings(buildContents({}), 'p', buildClashReading([]));
 
     // Assert
     expect(findings).toStrictEqual([]);
   });
 });
 
-const readsOf = (parameters: readonly string[]): RuleFacts => ({
+const listReads = (parameters: readonly string[]): RuleFacts => ({
   about: undefined,
   factType: undefined,
   level: Level.Must,
@@ -1344,9 +1349,9 @@ const readsOf = (parameters: readonly string[]): RuleFacts => ({
   tightens: new Set(),
 });
 
-const unsetContentsOf = (parameter: Parameter, setters: readonly Setter[]): Contents => ({
-  ...settingsOf(parameter, setters),
-  records: recordsOf({
+const buildUnsetContents = (parameter: Parameter, setters: readonly Setter[]): Contents => ({
+  ...buildSettings(parameter, setters),
+  records: buildRecords({
     home: 'core',
     id: 'r',
     slice: '_code',
@@ -1354,14 +1359,14 @@ const unsetContentsOf = (parameter: Parameter, setters: readonly Setter[]): Cont
   rules: new Map([
     [
       'r',
-      readsOf([
+      listReads([
         'p',
         'q',
       ]),
     ],
     [
       'lost',
-      readsOf([
+      listReads([
         'p',
       ]),
     ],
@@ -1371,11 +1376,13 @@ const unsetContentsOf = (parameter: Parameter, setters: readonly Setter[]): Cont
 const unsetReading: DeclaredReading = {
   declaration: {
     books: [
-      requirementOf('std/_code'),
+      buildRequirement('std:code'),
     ],
     chapters: new Set(),
     lowered: [],
+    loweredChapters: [],
     off: [],
+    offChapters: [],
   },
   name: 'd',
   readers: [],
@@ -1389,7 +1396,7 @@ describe('listUnsetFindings', () => {
   }>([
     {
       books: [
-        requirementOf('std/_style'),
+        buildRequirement('std:style'),
       ],
       condition: 'only the slice of the rule that reads it is declared',
       found: [
@@ -1403,15 +1410,15 @@ describe('listUnsetFindings', () => {
     },
     {
       books: [
-        requirementOf('std/_style'),
-        requirementOf('acme'),
+        buildRequirement('std:style'),
+        buildRequirement('acme'),
       ],
       condition: 'a declared book sets the value',
       found: [],
     },
     {
       books: [
-        requirementOf('std/_code'),
+        buildRequirement('std:code'),
       ],
       condition: "the rule's slice is not declared",
       found: [],
@@ -1420,7 +1427,7 @@ describe('listUnsetFindings', () => {
     'should find each bound rule that reads a value no declared book gives when $condition',
     ({ books, found }) => {
       // Arrange
-      const { contents, reading } = declaredOf(
+      const { contents, reading } = buildDeclared(
         {
           books: [
             ...books,
@@ -1431,13 +1438,13 @@ describe('listUnsetFindings', () => {
         },
         [
           readStdWith(),
-          packOf(
+          buildPack(
             'acme',
             {
-              'std/owed-limit': setOf(5),
+              'std/owed-limit': buildSet(5),
             },
             [
-              'std/_style',
+              'std:style',
             ],
           ),
         ],
@@ -1472,18 +1479,18 @@ describe('listUnsetFindings', () => {
         tighten: Tighten.Unordered,
       },
       setters: [
-        setterOf(
+        buildSetter(
           {
             chapter: 'core',
           },
-          textOf('x'),
+          buildText('x'),
         ),
-        setterOf(
+        buildSetter(
           {
             book: 'lean',
             chapter: 'core',
           },
-          textOf('y'),
+          buildText('y'),
         ),
       ],
     },
@@ -1495,12 +1502,12 @@ describe('listUnsetFindings', () => {
         tighten: Tighten.Unordered,
       },
       setters: [
-        setterOf(
+        buildSetter(
           {
             book: 'std',
             chapter: 'core',
           },
-          textOf('x'),
+          buildText('x'),
         ),
       ],
     },
@@ -1508,7 +1515,7 @@ describe('listUnsetFindings', () => {
       condition: 'its default is of another kind than it tightens',
       found: [],
       parameter: {
-        fallback: textOf('x'),
+        fallback: buildText('x'),
         tighten: Tighten.Lower,
       },
       setters: [],
@@ -1517,7 +1524,7 @@ describe('listUnsetFindings', () => {
     'should find each bound rule that reads a value no declared book nor default gives when $condition',
     ({ found, parameter, setters }) => {
       // Arrange
-      const contents = unsetContentsOf(parameter, setters);
+      const contents = buildUnsetContents(parameter, setters);
 
       // Act
       const findings = listUnsetFindings(contents, unsetReading);
@@ -1528,8 +1535,8 @@ describe('listUnsetFindings', () => {
   );
 });
 
-const suffixMarkers = markersOf([
-  mapOf({
+const suffixMarkers = buildMarkers([
+  buildMap({
     concept: 'module',
     glob: [
       `src/${writeVariable('parameter.suffix-word')}/`,
@@ -1549,7 +1556,7 @@ const ruleReaders = new Map([
     'max-lines',
     [
       new Set([
-        ChapterId.of('core'),
+        ChapterId.create('core'),
       ]),
     ],
   ],
@@ -1557,8 +1564,8 @@ const ruleReaders = new Map([
     'suffix-word',
     [
       new Set([
-        ChapterId.of('core'),
-        ChapterId.of('python'),
+        ChapterId.create('core'),
+        ChapterId.create('python'),
       ]),
     ],
   ],
@@ -1566,14 +1573,14 @@ const ruleReaders = new Map([
     'owed-limit',
     [
       new Set([
-        ChapterId.of('core'),
-        ChapterId.of('python'),
+        ChapterId.create('core'),
+        ChapterId.create('python'),
       ]),
     ],
   ],
 ]);
 
-describe('listReaders', () => {
+describe('listParameterReaders', () => {
   it.each<{
     readonly condition: string;
     readonly files: BookFilesOf;
@@ -1595,12 +1602,12 @@ describe('listReaders', () => {
           'suffix-word',
           [
             new Set([
-              ChapterId.of('core'),
-              ChapterId.of('python'),
+              ChapterId.create('core'),
+              ChapterId.create('python'),
             ]),
             new Set([
-              ChapterId.of('core'),
-              ChapterId.of('python'),
+              ChapterId.create('core'),
+              ChapterId.create('python'),
             ]),
           ],
         ],
@@ -1613,7 +1620,7 @@ describe('listReaders', () => {
       const read = readStdWith(files);
 
       // Act
-      const found = listReaders(read, bookContentsOf(read));
+      const found = listParameterReaders(read, buildBookContents(read));
 
       // Assert
       expect(found).toStrictEqual(readers);
@@ -1625,13 +1632,13 @@ describe('listReaders', () => {
     const read = readStdWith();
 
     // Act
-    const found = listReaders(
+    const found = listParameterReaders(
       read,
-      contentsOf({
+      buildContents({
         rules: new Map([
           [
             'lost',
-            readsOf([
+            listReads([
               'p',
             ]),
           ],

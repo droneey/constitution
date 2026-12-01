@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: activity-changes-artefact
-about: {role: activity, concept: change}
+about:
+  role: activity
+  concept: change
 with: []
 tightens: null
 ---
 
-Every failing **check** is made to pass by a **change** that fixes its cause, never by one that changes an expectation in **test code**, skips or deletes a **case**, a **spec** or a **doctest**, adds a **suppression**, special-cases an input **test code** gives or loosens a **tool**'s **configuration**. Exempt: such a **change** that is the **task**, that another **rule** asks for or permits, or that a **person** consented to by **name**.
+Every failing **check** is made to pass by a **change** that fixes its cause, never by one that changes an expectation in **test code**, skips or deletes a **case**, a **spec** or a **doctest**, adds a **suppression**, special-cases an input **test code** gives or loosens a **tool**'s **configuration**. A **setting** that turns a **lint rule** off because another **rule** forbids what it asks for names that **rule** beside it. Exempt: such a **change** that is the **task**, that another **rule** asks for or permits, or that a **person** consented to by **name**.
 
 ## Why
 

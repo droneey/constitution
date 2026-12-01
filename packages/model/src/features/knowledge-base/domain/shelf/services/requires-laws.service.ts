@@ -2,7 +2,11 @@ import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
 import { Shelf } from '../value-objects';
 
-const findingOf = (code: FindingCode, chapter: string, detail: readonly string[]): Finding =>
+const createDependencyFinding = (
+  code: FindingCode,
+  chapter: string,
+  detail: readonly string[],
+): Finding =>
   createFinding(LawFamily.Dependencies, code, {
     detail,
     subject: chapter,
@@ -34,7 +38,7 @@ const listRedundantFindings = (
           ]).has(other),
       )
       .map((through) =>
-        findingOf(FindingCode.RequiresRedundant, chapter, [
+        createDependencyFinding(FindingCode.RequiresRedundant, chapter, [
           other,
           through,
         ]),
@@ -54,21 +58,21 @@ const listRequiresFindings = (shelf: Shelf): readonly Finding[] =>
       ...required
         .filter((other) => Shelf.getRank(shelf, other) > found.rank)
         .map((other) =>
-          findingOf(FindingCode.AgainstTheChain, chapter, [
+          createDependencyFinding(FindingCode.AgainstTheChain, chapter, [
             other,
           ]),
         ),
       ...required
         .filter((other) => found.parents.has(other))
         .map((other) =>
-          findingOf(FindingCode.RequiresParent, chapter, [
+          createDependencyFinding(FindingCode.RequiresParent, chapter, [
             other,
           ]),
         ),
       ...required
         .filter((other) => Shelf.closeRequires(shelf, other).has(chapter))
         .map((other) =>
-          findingOf(FindingCode.RequiresCycle, chapter, [
+          createDependencyFinding(FindingCode.RequiresCycle, chapter, [
             other,
           ]),
         ),

@@ -28,21 +28,6 @@ concepts:
   part-of: []
   with: []
   definition: A **button** is a control that a person presses to trigger an action, such as a submit control or an icon button.
-- id: cascading-variant
-  preferred: cascading variant
-  admitted: []
-  kind-of: component-variant
-  part-of: []
-  with: []
-  definition: A **cascading variant** is a component variant that restyles the descendants of the component it is set on.
-- id: children
-  preferred: children
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'A component''s **children** are the value it takes as its `children` prop: the content its caller writes between
-    its tags.'
 - id: complex-pattern
   preferred: complex pattern
   admitted: []
@@ -66,20 +51,6 @@ concepts:
   part-of: []
   with: []
   definition: A **compound** is a component made of a root and named parts.
-- id: compound-part
-  preferred: compound's part
-  admitted: []
-  kind-of: component
-  part-of: [compound]
-  with: []
-  definition: A **compound's part** is a component of a compound that its caller renders inside the compound's root.
-- id: compound-root
-  preferred: compound's root
-  admitted: []
-  kind-of: component
-  part-of: [compound]
-  with: []
-  definition: A **compound's root** is the component of a compound that its caller renders around the compound's parts.
 - id: control
   preferred: control
   admitted: []
@@ -88,14 +59,6 @@ concepts:
   with: []
   definition: A **control** is a component through which a person acts on the program or enters a value, such as a button,
     a field, a choice or a check.
-- id: controllable-value
-  preferred: controllable value
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **controllable value** is a value a component holds that its caller can control through props or leave to
-    the component.
 - id: design-token
   preferred: design token
   admitted: []
@@ -112,13 +75,6 @@ concepts:
   with: []
   definition: A **destructive action** is an occurrence, an action of a person, that deletes the person's data, spends their
     money or commits them to an agreement.
-- id: fast-source
-  preferred: fast source
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: A **fast source** is what sends a screen events many times a second, such as a resize, a scroll or a stream.
 - id: field
   preferred: field
   admitted: []
@@ -128,6 +84,15 @@ concepts:
   definition: A **field** is a control that holds one value a person types in or picks, as a form's input does, such as a
     text field, a select, a checkbox or a radio group; a set of buttons that each add a part to a value, such as an on-screen
     keypad, is none.
+- id: form
+  preferred: form
+  admitted: []
+  kind-of: component
+  part-of: []
+  with: []
+  definition: A **form** is a component that gathers a set of values a person submits together, to the program or to another
+    party's server, those they enter in it and any it holds for them, such as a sign-up, a checkout or a search; a lone control
+    that sends values it holds on a press, outside any form element, such as a one-tap order or a share button, is none.
 - id: interaction
   preferred: interaction
   admitted: []
@@ -176,6 +141,22 @@ concepts:
   with: []
   definition: A **motion** is an occurrence in which what a screen shows changes over time, such as a slide, a scale, a turn
     or a fade.
+- id: optimistic-change
+  preferred: optimistic change
+  admitted: []
+  kind-of: data-change
+  part-of: []
+  with: []
+  definition: An **optimistic change** is a change of the program's data that a screen shows before the system it is sent
+    to confirms it.
+- id: optimistic-write
+  preferred: optimistic write
+  admitted: []
+  kind-of: write
+  part-of: []
+  with: []
+  definition: An **optimistic write** is a write whose change of the program's data a screen shows before the system it is
+    sent to confirms it.
 - id: overlay
   preferred: overlay
   admitted: []
@@ -191,6 +172,14 @@ concepts:
   part-of: []
   with: []
   definition: A component's **own variant** is a component variant that only its root needs.
+- id: pending-item
+  preferred: pending item
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **pending item** is a value, an item the program asks a system to create, or sets out to ask, before that
+    system answers.
 - id: pointer-target
   preferred: pointer target
   admitted: []
@@ -214,6 +203,13 @@ concepts:
   with: []
   definition: '**Revealed content** is text or non-text content that appears when the pointer hovers over its trigger or the
     trigger takes focus, such as a tooltip, a hover card or a submenu.'
+- id: screen-spec
+  preferred: screen spec
+  admitted: []
+  kind-of: spec
+  part-of: []
+  with: []
+  definition: A **screen spec** is a spec of a screen.
 - id: status-message
   preferred: status message
   admitted: []
@@ -222,14 +218,6 @@ concepts:
   with: []
   definition: A **status message** is text or non-text content that the interface shows to tell the person of an error or
     of a change of status, such as an item added, a save, a wait or a failure.
-- id: task-a-person-waits-on
-  preferred: task a person waits on
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **task a person waits on** is an occurrence that the program runs or waits for while a person waits on the
-    interface for its outcome, such as an upload, an export, a payment's check or a report's generation.
 - id: third-party-content
   preferred: third-party content
   admitted: []
@@ -261,36 +249,5 @@ concepts:
   with: []
   definition: A **visual size** is a quality of what a screen shows, how large it is drawn there, such as a font's, an icon's
     or a pointer target's.
-- id: optimistic-change
-  preferred: optimistic change
-  admitted: []
-  kind-of: data-change
-  part-of: []
-  with: []
-  definition: An **optimistic change** is a change of the program's data that a screen shows before the system it is sent
-    to confirms it.
-- id: pending-item
-  preferred: pending item
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **pending item** is a value, an item the program asks a system to create, or sets out to ask, before that
-    system answers.
-- id: optimistic-write
-  preferred: optimistic write
-  admitted: []
-  kind-of: write
-  part-of: []
-  with: []
-  definition: An **optimistic write** is a write whose change of the program's data a screen shows before the system it is
-    sent to confirms it.
-- id: screen-spec
-  preferred: screen spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: A **screen spec** is a spec of a screen.
 fact-types: []
 parameters: []

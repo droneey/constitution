@@ -5,7 +5,7 @@ linter-rules-turned-on-by-name:
       no-duplicate-container-names: 2
       no-duplicate-exported-ports: 2
       no-quotes-in-volumes: 2
-ambiguous-scalar-quoted:
+reader-resolves-scalars-by-the-core-schema:
 - .dclintrc.yaml:
     rules:
       require-quotes-in-ports:
@@ -15,3 +15,7 @@ download-pinned-to-its-version:
 - .dclintrc.yaml:
     rules:
       service-image-require-explicit-tag: 2
+deprecated-form-never-used:
+- .dclintrc.yaml:
+    rules:
+      no-version-field: 2

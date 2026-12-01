@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: bundle}
-with: [server]
+about:
+  role: reacher
+  concept: bundle
+with:
+- server
 tightens: null
 ---
 

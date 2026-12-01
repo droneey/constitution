@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { BookLiterals } from '../book-literals.value-object';
-import { contentsLiterals, markerOf } from './book-contents.fixtures';
+import { buildMarker, contentsLiterals } from './book-contents.fixtures';
 
 describe('BookLiterals.listParameterValues', () => {
   it.each<{
@@ -138,7 +138,7 @@ describe('BookLiterals.listParameterSubjects of a marker of no concept', () => {
       ...contentsLiterals,
       markers: [
         {
-          ...markerOf('layer.words'),
+          ...buildMarker('layer.words'),
           concept: undefined,
         },
       ],

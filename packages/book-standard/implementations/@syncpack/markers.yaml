@@ -1,11 +1,17 @@
 - id: config-file.syncpack.syncpackrc-yaml
   concept: config-file
-  glob: ['**/.syncpackrc.yaml']
-  pos: [a/.syncpackrc.yaml]
-  neg: [a/.syncpackrc.yaml.bak, a/syncpackrc.yaml]
+  glob:
+  - '**/.syncpackrc.yaml'
+  pos:
+  - a/.syncpackrc.yaml
+  neg:
+  - a/.syncpackrc.yaml.bak
+  - a/syncpackrc.yaml
 - id: dependency.syncpack.syncpack
   concept: dependency
   host: manifest
   regex: '"syncpack"\s*:'
-  pos: ['{"dependencies": {"syncpack": "1.0.0"}}']
-  neg: ['{"dependencies": {"syncpack-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"syncpack": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"syncpack-extra": "1.0.0"}}'

@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-reaches-outside-system
-about: {role: system, concept: remote-system}
+about:
+  role: system
+  concept: remote-system
 with: []
 tightens: null
 ---

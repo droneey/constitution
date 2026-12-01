@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: name-ends-with-word
-about: {role: name, concept: error-name}
+about:
+  role: name
+  concept: error-name
 with: []
 tightens: null
 ---

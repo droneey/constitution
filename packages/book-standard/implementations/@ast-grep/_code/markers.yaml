@@ -1,11 +1,11 @@
-- id: own-ast-grep-rule.is
-  concept: own-ast-grep-rule
-  host: config-file
-  regex: ^(?=[\s\S]*^id:\s*\S)(?=[\s\S]*^language:\s*\S)(?=[\s\S]*^rule:)
-  pos: ["id: no-money-as-number@typescript\nlanguage: Tsx\nfiles:\n  - src/features/**/domain/**/*.ts\nrule:\n  pattern: 'amount:\
-      \ number'\n"]
-  neg: ["ruleDirs:\n  - ast-grep\n  - ast-grep.gen\n", 'name: ci
-
-      on: push
-
-      ']
+- id: lint-rule.is.ast-grep
+  concept: lint-rule
+  glob:
+  - '**/ast-grep/**/*.yml'
+  - '**/ast-grep/**/*.yaml'
+  pos:
+  - src/ast-grep/src/a.yml
+  neg:
+  - src/ast-grep/a.ts
+  - src/rules/a.yml
+  - src/ast-grep.yml

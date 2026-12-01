@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: rule-lies-in-artefact
-about: {role: rule, concept: rule}
+about:
+  role: rule
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,23 +17,31 @@ A rule filed with core or a general chapter binds every project that holds it, t
 ## Examples
 
 ```text title="Avoid"
-languages/@typescript/_code/rules/type-only-import-written-by-biome.md      with: [biome]
-implementations/@js-runtime/@bun/_code/rules/coverage-gate-set-for-the-specs.md   with: []   holds only beside bun-test
+languages/@typescript/_code/rules/type-only-import-written-by-biome.md
+  with:
+  - biome
+implementations/@js-runtime/@bun/_code/rules/coverage-gate-set-for-the-specs.md
+  with: []   holds only beside bun-test
 ```
 
 ```text title="Prefer"
-implementations/@biome/_code/rules/type-only-import-written-by-biome.md     with: [typescript]
-implementations/@js-runtime/@bun/@bun-test/_code/rules/coverage-gate-set-for-the-specs.md    with: []
+implementations/@biome/_code/rules/type-only-import-written-by-biome.md
+  with:
+  - typescript
+implementations/@js-runtime/@bun/@bun-test/_code/rules/coverage-gate-set-for-the-specs.md
+  with: []
 ```
 
 ```text title="Avoid"
 implementations/@js-runtime/@bun/@bun-test/_code/rules/compound-spec-renders-its-root.md
-  with: [lingui]
-  tightens: compound-part-reached-only-through-its-root       a react rule
+  with:
+  - lingui
+  tightens: component-api-follows-the-headless-patterns       a react rule
 ```
 
 ```text title="Prefer"
 implementations/@js-runtime/@bun/@bun-test/_code/rules/compound-spec-renders-its-root.md
-  with: [react]
-  tightens: compound-part-reached-only-through-its-root
+  with:
+  - react
+  tightens: component-api-follows-the-headless-patterns
 ```

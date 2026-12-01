@@ -29,14 +29,6 @@ concepts:
   with: []
   definition: A **message body** is information that an HTTP request or an answer over HTTP carries after its header fields,
     what RFC 9110 calls its content.
-- id: shared-cache
-  preferred: shared cache
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **shared cache** is a runtime entity that keeps answers to serve them again to more than one caller, such
-    as a content delivery network's cache or a proxy's (RFC 9111).
 - id: status
   preferred: status
   admitted: []
@@ -61,5 +53,13 @@ concepts:
   with: []
   definition: An **HTTP answer** is an answer that a program gives an HTTP request, with its status, its header fields and
     its message body.
+- id: shared-cache
+  preferred: shared cache
+  admitted: []
+  kind-of: runtime-entity
+  part-of: []
+  with: []
+  definition: A **shared cache** is a runtime entity that keeps answers to serve them again to more than one caller, such
+    as a content delivery network's cache or a proxy's (RFC 9111).
 fact-types: []
 parameters: []

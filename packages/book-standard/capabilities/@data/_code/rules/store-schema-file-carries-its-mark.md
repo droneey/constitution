@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: name-ends-with-word
-about: {role: word, concept: role-word}
+about:
+  role: word
+  concept: role-word
 with: []
 tightens: role-word-ends-the-name
 ---

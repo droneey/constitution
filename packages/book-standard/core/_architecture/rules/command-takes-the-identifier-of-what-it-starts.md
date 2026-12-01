@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: function-takes-parameter
-about: {role: function, concept: command}
+about:
+  role: function
+  concept: command
 with: []
 tightens: null
 ---
 
-Every **command** that starts something takes the **identifier** of what it starts from its caller, who makes it even where an **outside system** mints its own.
+Every **command** that starts something takes the **identifier** of what it starts from its caller, as an **idempotency key**. Its caller makes it even where an **outside system** mints its own. When a **command** starts something under an **identifier** already taken, with the **operation input** that start carries, it changes nothing, whatever moves that thing made since, raising no **failure** and yielding no **event**. When it starts one under an **identifier** taken with another **operation input**, it changes nothing and fails as a **clash**.
 
 ## Why
 
-An identifier the caller makes lets it retry the command safely and find what the command started even when the answer to the first attempt was lost — command–query separation, in its strict form.
+An identifier the caller makes lets it retry safely and find what it started when the first answer was lost, while a retried start that creates a second thing, fails falsely, or overwrites another caller's data turns every lost answer into a duplicate or a loss — the idempotent receiver.
 
 ## Examples
 

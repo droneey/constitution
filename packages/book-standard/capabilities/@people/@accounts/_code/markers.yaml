@@ -2,5 +2,11 @@
   concept: sign-in
   host: program-file
   regex: (?i:\bsign_?in\w*|\blog_?in(?:_?(?:with|form|request|page|screen|handler))?\b|\bauthenticate\w*\s*\(|\bredirect_uri\b|\bcode_(?:challenge|verifier)\b|\bpasskeys?\b|\bwebauthn\b)
-  pos: ['export const signIn = async (input: SignInInput) => {', 'def sign_in(email: str, password: str) -> Session:', 'redirect_uri=settings.callback_url, code_challenge=challenge']
-  neg: ['const assign = 1;', 'const design = input.design;', 'const blogIndex = 3;']
+  pos:
+  - 'export const signIn = async (input: SignInInput) => {'
+  - 'def sign_in(email: str, password: str) -> Session:'
+  - 'redirect_uri=settings.callback_url, code_challenge=challenge'
+  neg:
+  - 'const assign = 1;'
+  - 'const design = input.design;'
+  - 'const blogIndex = 3;'

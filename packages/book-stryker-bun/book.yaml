@@ -1,0 +1,5 @@
+# The book of this repository's Stryker setup: mutants run by the bun-specs runner of
+# @droneey/stryker-bun, and that runner loaded from the installed package, beside book-standard.
+id: stryker-bun
+requires:
+  - book-standard:code

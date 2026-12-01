@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-extends-code
-about: {role: extending, concept: port}
+about:
+  role: extending
+  concept: port
 with: []
 tightens: null
 ---

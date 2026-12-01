@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: call-carries-value
-about: {role: call, concept: remote-data-read}
+about:
+  role: call
+  concept: remote-data-read
 with: []
 tightens: null
 ---
@@ -12,7 +14,7 @@ Every **remote-data read** superseded for its key is cancelled, so only the late
 
 An answer that arrives late otherwise overwrites a newer one, and the program shows data it no longer asked for.
 
-It builds on `outside-call-can-be-cancelled`.
+It builds on `outside-call-has-a-timeout`.
 
 ## Examples
 

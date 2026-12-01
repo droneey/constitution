@@ -1,7 +1,6 @@
 export {
   headingTextOf,
   isHeading,
-  isSectionHeading,
   summaryOf,
   textNode,
   titleOf,
@@ -12,4 +11,3 @@ export {
   SUBSECTION_HEADING_DEPTH,
 } from './markdown.constants';
 export { replaceFencedBlocks } from './replace-fenced-blocks.adapter';
-export { idMarkOf, takeTermIds } from './term-ids.adapter';

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: openapi-document}
+about:
+  role: artefact
+  concept: openapi-document
 with: []
 tightens: contract-published-machine-readable
 ---

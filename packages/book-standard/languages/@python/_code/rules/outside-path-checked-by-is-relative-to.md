@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: value, concept: path}
+about:
+  role: value
+  concept: path
 with: []
 tightens: outside-path-confined-to-its-root
 ---

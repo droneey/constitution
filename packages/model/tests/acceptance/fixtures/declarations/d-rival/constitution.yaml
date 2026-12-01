@@ -1,6 +1,9 @@
 # two packs neither of which requires the other: P4 set-clash on clash-word (max-lines is ordered,
 # so corp's 75 and rival's 65 combine)
-books: [fixture/_foundation, corp, rival]
+books:
+  - fixture:foundation
+  - corp
+  - rival
 chapters: []
-data: []
+exclude: []
 overrides: []

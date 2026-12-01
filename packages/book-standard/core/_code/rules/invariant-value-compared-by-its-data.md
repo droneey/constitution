@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-compared-by-value
-about: {role: value, concept: invariant-value}
+about:
+  role: value
+  concept: invariant-value
 with: []
 tightens: null
 ---

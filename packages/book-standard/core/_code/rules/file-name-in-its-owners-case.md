@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: name-written-in-case
-about: {role: name, concept: name}
+about:
+  role: name
+  concept: name
 with: []
 tightens: null
 ---

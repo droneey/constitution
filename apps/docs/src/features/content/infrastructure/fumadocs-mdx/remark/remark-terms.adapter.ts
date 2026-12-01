@@ -1,13 +1,12 @@
 import type { PhrasingContent, Root, Table, TableCell, TableRow } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 
-import type { Term } from '../../../domain/term/entities';
-import { TermKind } from '../../../domain/term/entities';
-import { replaceFencedBlocks, takeTermIds, textNode } from '../markdown';
+import { replaceFencedBlocks, textNode } from '../markdown';
+import type { BookTerm } from '../repository';
 import { TERMS_HEADER, TERMS_LANGUAGE } from './remark-terms.constants';
 
 interface TermsOptions {
-  terms: readonly Term[];
+  terms: readonly BookTerm[];
 }
 
 const cellOf = (children: PhrasingContent[]): TableCell => ({
@@ -21,63 +20,40 @@ const rowOf = (cells: TableCell[]): TableRow => ({
   type: 'tableRow',
 });
 
-const definitionOf = (sentence: string): PhrasingContent[] => {
-  const tree = fromMarkdown(sentence);
-  const [paragraph] = tree.children;
+// Why: a definition names other concepts in bold, which the table keeps; it holds no block, so one paragraph.
+const definitionOf = (definition: string): PhrasingContent[] => {
+  const [paragraph] = fromMarkdown(definition).children;
 
-  // Why: a term's id is the anchor of its own page, so the sentence drops it.
-  takeTermIds(tree);
-
-  const phrasing =
-    paragraph?.type === 'paragraph'
-      ? paragraph.children
-      : [
-          textNode(sentence),
-        ];
-
-  // Why: a link of the sentence leads from its block's file, not from this page, so it keeps only
-  // its words.
-  return phrasing.flatMap((child) =>
-    child.type === 'link'
-      ? child.children
-      : [
-          child,
-        ],
-  );
+  return paragraph?.type === 'paragraph' ? paragraph.children : [];
 };
 
-const nameOf = (term: Term): PhrasingContent =>
-  term.kind === TermKind.Concept || term.kind === TermKind.Brand
-    ? textNode(term.name)
-    : {
-        type: 'inlineCode',
-        value: term.name,
-      };
-
-const termRowOf = (term: Term): TableRow =>
+const termRowOf = (term: BookTerm): TableRow =>
   rowOf([
     cellOf([
       {
         children: [
-          nameOf(term),
+          textNode(term.preferred),
         ],
         type: 'link',
         url: term.address,
       },
     ]),
     cellOf([
-      textNode(term.kind),
+      textNode(term.admitted.join(', ')),
     ]),
     cellOf([
-      textNode(term.blockId),
+      textNode(term.kindOf),
     ]),
     cellOf([
-      textNode(term.axis),
+      {
+        type: 'inlineCode',
+        value: term.place,
+      },
     ]),
-    cellOf(definitionOf(term.sentence)),
+    cellOf(definitionOf(term.definition)),
   ]);
 
-const tableOf = (terms: readonly Term[]): Table => ({
+const tableOf = (terms: readonly BookTerm[]): Table => ({
   children: [
     rowOf(
       TERMS_HEADER.map((title) =>

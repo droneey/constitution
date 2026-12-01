@@ -1,0 +1,4 @@
+'*':
+- ${unit.top}/mise.toml:
+    tool_config:
+      locked: true

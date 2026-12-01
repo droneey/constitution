@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: app-manifest}
+about:
+  role: artefact
+  concept: app-manifest
 with: []
 tightens: null
 ---

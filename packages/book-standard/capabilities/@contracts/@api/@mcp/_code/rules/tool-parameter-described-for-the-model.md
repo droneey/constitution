@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-takes-parameter
-about: {role: function, concept: mcp-tool}
+about:
+  role: function
+  concept: mcp-tool
 with: []
 tightens: null
 ---

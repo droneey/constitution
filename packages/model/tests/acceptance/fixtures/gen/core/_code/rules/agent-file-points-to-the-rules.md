@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-meets-its-demand
-about: {role: artefact, concept: agent-file}
+about:
+  role: artefact
+  concept: agent-file
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referent, concept: lint-rule}
+about:
+  role: referent
+  concept: lint-rule
 with: []
 tightens: null
 ---

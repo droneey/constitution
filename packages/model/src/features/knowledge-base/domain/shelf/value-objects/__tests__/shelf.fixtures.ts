@@ -1,7 +1,7 @@
 import type { Shelf } from '../shelf.value-object';
 import { BookId, ChapterId, Requirement } from '../shelf.value-object';
 
-const bookIdOf = (text: string): BookId => {
+const buildBookId = (text: string): BookId => {
   const id = BookId.read(text);
 
   if (id === undefined) {
@@ -11,7 +11,7 @@ const bookIdOf = (text: string): BookId => {
   return id;
 };
 
-const requirementOf = (text: string): Requirement => {
+const buildRequirement = (text: string): Requirement => {
   const requirement = Requirement.read(text);
 
   if (requirement === undefined) {
@@ -25,13 +25,13 @@ type Book = NonNullable<ReturnType<Shelf['books']['get']>>;
 
 type Chapter = NonNullable<ReturnType<Shelf['chapters']['get']>>;
 
-const chapterOf = (rank: number, requires: string[] = [], parents: string[] = []): Chapter => ({
-  parents: new Set(parents.map(ChapterId.of)),
+const buildChapter = (rank: number, requires: string[] = [], parents: string[] = []): Chapter => ({
+  parents: new Set(parents.map(ChapterId.create)),
   rank,
-  requires: new Set(requires.map(ChapterId.of)),
+  requires: new Set(requires.map(ChapterId.create)),
 });
 
-const book = (
+const buildBook = (
   ...requires: {
     readonly book: string;
     readonly slice: string | undefined;
@@ -39,7 +39,7 @@ const book = (
 ): Book => ({
   requires: new Set(
     requires.map((requirement) => ({
-      book: bookIdOf(requirement.book),
+      book: buildBookId(requirement.book),
       slice: requirement.slice,
     })),
   ),
@@ -49,19 +49,19 @@ const book = (
 const shelf: Shelf = {
   books: new Map<BookId | undefined, Book>([
     [
-      bookIdOf('std'),
-      book(),
+      buildBookId('std'),
+      buildBook(),
     ],
     [
-      bookIdOf('acme'),
-      book({
+      buildBookId('acme'),
+      buildBook({
         book: 'std',
         slice: '_code',
       }),
     ],
     [
-      bookIdOf('lean'),
-      book({
+      buildBookId('lean'),
+      buildBook({
         book: 'std',
         slice: undefined,
       }),
@@ -69,32 +69,32 @@ const shelf: Shelf = {
   ]),
   chapters: new Map<ChapterId, Chapter>([
     [
-      ChapterId.of('javascript'),
-      chapterOf(3),
+      ChapterId.create('javascript'),
+      buildChapter(3),
     ],
     [
-      ChapterId.of('typescript'),
-      chapterOf(3, [
+      ChapterId.create('typescript'),
+      buildChapter(3, [
         'javascript',
       ]),
     ],
     [
-      ChapterId.of('react'),
-      chapterOf(4, [
+      ChapterId.create('react'),
+      buildChapter(4, [
         'typescript',
       ]),
     ],
     [
-      ChapterId.of('python'),
-      chapterOf(3),
+      ChapterId.create('python'),
+      buildChapter(3),
     ],
     [
-      ChapterId.of('web'),
-      chapterOf(1),
+      ChapterId.create('web'),
+      buildChapter(1),
     ],
     [
-      ChapterId.of('web-http'),
-      chapterOf(
+      ChapterId.create('web-http'),
+      buildChapter(
         1,
         [],
         [
@@ -105,7 +105,7 @@ const shelf: Shelf = {
   ]),
 };
 
-const shelfWith = (chapters: Readonly<Record<string, Chapter>>): Shelf => ({
+const buildShelf = (chapters: Readonly<Record<string, Chapter>>): Shelf => ({
   books: shelf.books,
   chapters: new Map([
     ...shelf.chapters,
@@ -114,14 +114,14 @@ const shelfWith = (chapters: Readonly<Record<string, Chapter>>): Shelf => ({
         ChapterId,
         Chapter,
       ] => [
-        ChapterId.of(id),
+        ChapterId.create(id),
         found,
       ],
     ),
   ]),
 });
 
-const shelfWithBooks = (
+const buildBookShelf = (
   books: readonly (readonly [
     string | undefined,
     readonly string[],
@@ -134,9 +134,9 @@ const shelfWithBooks = (
         BookId | undefined,
         Book,
       ] => [
-        id === undefined ? undefined : bookIdOf(id),
+        id === undefined ? undefined : buildBookId(id),
         {
-          requires: new Set(requires.map(requirementOf)),
+          requires: new Set(requires.map(buildRequirement)),
         },
       ],
     ),
@@ -144,4 +144,4 @@ const shelfWithBooks = (
   chapters: shelf.chapters,
 });
 
-export { bookIdOf, chapterOf, requirementOf, shelf, shelfWith, shelfWithBooks };
+export { buildBookId, buildBookShelf, buildChapter, buildRequirement, buildShelf, shelf };

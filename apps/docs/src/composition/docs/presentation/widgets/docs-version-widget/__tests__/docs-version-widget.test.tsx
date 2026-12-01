@@ -45,7 +45,7 @@ const unreachable = (): VersionsError =>
 const onGuidePage = (): ReactElement => (
   <DocsLocationContext
     value={{
-      href: '/docs/guides/write-a-pack',
+      href: '/docs/guides/write-a-book',
     }}
   >
     <DocsVersionWidget />
@@ -133,7 +133,7 @@ describe('DocsVersionWidget', () => {
     await releasesSettled();
 
     // Assert
-    expect(noticeAddress()).toBe('/v0.70.0/docs/guides/write-a-pack');
+    expect(noticeAddress()).toBe('/v0.70.0/docs/guides/write-a-book');
   });
 
   it.each([

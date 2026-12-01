@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-beside-artefact
-about: {role: artefact, concept: spec}
+about:
+  role: artefact
+  concept: spec
 with: []
 tightens: spec-found-from-its-units-path
 ---

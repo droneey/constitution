@@ -7,58 +7,5 @@ concepts:
   with: []
   definition: A **stored record** is a value that a store keeps as one unit of the program's data, such as a row, a document
     or an entry.
-- id: stored-change-event
-  preferred: event of a stored change
-  admitted: []
-  kind-of: event
-  part-of: []
-  with: []
-  definition: An **event of a stored change** is an event that announces a **stored change**.
-- id: held-event
-  preferred: held event
-  admitted: []
-  kind-of: stored-change-event
-  part-of: []
-  with: []
-  definition: A **held event** is an event of a stored change that waits for its operator's command to hand it on again or
-    give it up.
-- id: event-outbox
-  preferred: event outbox
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: An **event outbox** is a runtime entity, a record of the messages a write announces, kept in the store the write
-    changes and written in its transaction, from which a later step sends them on.
-- id: outbox-entry
-  preferred: outbox entry
-  admitted: []
-  kind-of: stored-record
-  part-of: [event-outbox]
-  with: []
-  definition: An **outbox entry** is a stored record of an event outbox that holds one of the messages it announces.
-- id: outbox-relay
-  preferred: relay
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: An event outbox's **relay** is a runtime entity that reads the event outbox's entries once their transaction
-    commits and hands each on, to what reacts within the program or to a broker, such as a unit the program starts or a connector
-    its platform runs.
-- id: program-release
-  preferred: release of the program
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **release of the program** is an artefact, one version of the program built and shipped, that runs in a deployment environment, an older release beside a newer one during a rolling deploy.
-- id: schema-migration
-  preferred: schema migration
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **schema migration** is code that takes a store's schema one step, kept in the project's files and applied in its place in one order.
 fact-types: []
 parameters: []

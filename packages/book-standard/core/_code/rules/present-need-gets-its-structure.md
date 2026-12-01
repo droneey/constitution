@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: artefact-justified-by-need
-about: {role: need, concept: present-need}
+about:
+  role: need
+  concept: present-need
 with: []
 tightens: null
 ---
 
-Every **present need** has the **structure** it demands for as long as the need stands, never a **concept** or a **decision** left as a plain **string**, a flag or a repeated **branch**.
+Every **present need** has the **structure** it demands for as long as the need stands, never a **concept** or a **decision** left as a plain **string**, a flag or a repeated **branch**. A **present need** that a known pattern answers takes that pattern, never one invented for it.
 
 ## Why
 

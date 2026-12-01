@@ -51,6 +51,8 @@ import { trackedForUse } from '#/libs/ui';
 import { DOCS_ROUTE } from '#/shared/constants';
 import browserCollections from '#collections/browser';
 
+import bookBodies from 'virtual:book/bodies';
+
 interface ServerContent {
   readonly getFullText: GetFullText;
   readonly getNavigation: GetNavigation<SerializedPageTree>;
@@ -82,8 +84,10 @@ const serverContent = createServerOnlyFn(
         import('#/features/content/infrastructure/fumadocs'),
         import('#/features/content/infrastructure/fumadocs-mdx'),
         import('#collections/server'),
-      ]).then(([{ createFumadocsContent }, { siteLayoutOf }, collections]) => {
+        import('virtual:book/pages'),
+      ]).then(([{ createFumadocsContent }, { siteLayoutOf }, collections, { default: book }]) => {
         const content = createFumadocsContent({
+          book,
           collections,
           layout: siteLayoutOf(DOCS_ROUTE),
           siteBasePath,
@@ -168,7 +172,14 @@ const routerContext: RouterContext = {
 
       return page;
     },
-    getPageBody: createGetPageBody(createPageBodies(browserCollections)),
+    getPageBody: createGetPageBody(
+      createPageBodies({
+        ...browserCollections,
+        book: {
+          raw: bookBodies,
+        },
+      }),
+    ),
     loadNavigation: onceSucceeded(() => trackedForUse(readNavigation())),
   },
 };

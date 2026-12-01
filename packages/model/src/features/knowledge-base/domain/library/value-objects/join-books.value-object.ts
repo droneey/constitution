@@ -10,14 +10,12 @@ import type { BookId, ChapterId } from '../../shelf/value-objects';
 import { Requirement } from '../../shelf/value-objects';
 
 interface JoinedBook {
-  /** The books every requirement reached names that the library lacks; a found book that lacks a slice is not one. */
   readonly absent: readonly BookId[];
   readonly findings: readonly Finding[];
   readonly missing: readonly Requirement[];
   readonly read: ReadBook;
 }
 
-/** A book of the library that holds its record. */
 interface FoundBook {
   readonly book: BookRecord;
   readonly read: ReadBook;
@@ -86,7 +84,6 @@ const findRequiredBooks = (
   }
 
   return {
-    // Why: a requirement is reached where the own book or a found one states it, the order the walk reaches them in.
     absent: [
       ...new Set(
         [
@@ -121,7 +118,7 @@ const joinChapters = (
       chapter,
     ]),
   );
-  const context = new Set<ChapterId>();
+  const contextChapters = new Set<ChapterId>();
   const findings: Finding[] = [];
 
   for (const { book: record, read } of required) {
@@ -133,14 +130,14 @@ const joinChapters = (
       const held = chapters.get(chapter.id);
 
       if (held === undefined) {
-        context.add(chapter.id);
+        contextChapters.add(chapter.id);
         chapters.set(chapter.id, {
           ...chapter,
           sets: new Map(),
         });
       } else {
         if (
-          !context.has(chapter.id) &&
+          !contextChapters.has(chapter.id) &&
           (held.layer !== chapter.layer || held.parent !== chapter.parent)
         ) {
           findings.push(
@@ -171,7 +168,7 @@ const joinChapters = (
     chapters: [
       ...chapters.values(),
     ],
-    context,
+    context: contextChapters,
     findings,
   };
 };

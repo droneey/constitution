@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: part, concept: state}
-with: [presentation]
+about:
+  role: part
+  concept: state
+with:
+- presentation
 tightens: null
 ---
 

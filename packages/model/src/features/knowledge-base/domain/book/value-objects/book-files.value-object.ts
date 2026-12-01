@@ -1,7 +1,7 @@
 import type { RuleFileParts } from '../../rule/value-objects';
 import type { BookFileAt, BookTree } from './book-tree.value-object';
 
-/** A file of a book: its path from the book's top and its text. */
+/** A file of a book, its path from the book's top. */
 interface BookFile {
   readonly path: string;
   readonly text: string;

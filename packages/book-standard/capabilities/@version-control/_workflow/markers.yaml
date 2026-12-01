@@ -1,25 +1,103 @@
 - id: commit-hook.holds
   concept: commit-hook
-  glob: ['**/lefthook.yml', '**/lefthook.yaml', '**/.lefthook.yml', '**/.lefthook.yaml', '**/.pre-commit-config.yml', '**/.pre-commit-config.yaml', '**/.husky/pre-commit', '**/.husky/commit-msg', '**/.husky/prepare-commit-msg']
-  pos: [lefthook.yml, .pre-commit-config.yaml, .husky/commit-msg]
-  neg: [.github/workflows/ci.yml, scripts/commit.sh]
-- id: release-automation.holds
-  concept: release-automation
-  glob: ['**/.releaserc', '**/.releaserc.json', '**/.releaserc.yml', '**/.releaserc.yaml', '**/.releaserc.js', '**/.releaserc.cjs', '**/.releaserc.mjs', '**/release.config.js', '**/release.config.cjs', '**/release.config.mjs', '**/release-please-config.json', '**/.release-please-manifest.json', '**/.changeset/config.json']
-  pos: [.releaserc.json, release-please-config.json, .changeset/config.json]
-  neg: [package.json, docs/release-notes.md]
-- id: update-bot.holds
-  concept: update-bot
-  glob: ['**/renovate.json', '**/renovate.json5', '**/.renovaterc', '**/.renovaterc.json', '**/.renovaterc.json5', '**/.github/renovate.json', '**/.github/renovate.json5', '**/.github/dependabot.yml', '**/.github/dependabot.yaml']
-  pos: [renovate.json, .github/dependabot.yml, .renovaterc.json]
-  neg: [.github/workflows/ci.yml, package.json]
+  glob:
+  - '**/lefthook.yml'
+  - '**/lefthook.yaml'
+  - '**/.lefthook.yml'
+  - '**/.lefthook.yaml'
+  - '**/.pre-commit-config.yml'
+  - '**/.pre-commit-config.yaml'
+  - '**/.husky/pre-commit'
+  - '**/.husky/commit-msg'
+  - '**/.husky/prepare-commit-msg'
+  pos:
+  - lefthook.yml
+  - .pre-commit-config.yaml
+  - .husky/commit-msg
+  neg:
+  - .github/workflows/ci.yml
+  - scripts/commit.sh
 - id: ignore-list.is
   concept: ignore-list
-  glob: ['**/.gitignore', '**/.hgignore']
-  pos: [.gitignore, apps/orders/.gitignore, .hgignore]
-  neg: [.gitattributes, .dockerignore, docs/gitignore.md]
+  glob:
+  - '**/.gitignore'
+  - '**/.hgignore'
+  pos:
+  - .gitignore
+  - apps/orders/.gitignore
+  - .hgignore
+  neg:
+  - .gitattributes
+  - .dockerignore
+  - docs/gitignore.md
+- id: local-environment-file.is
+  concept: local-environment-file
+  glob:
+  - '**/.env'
+  - '**/.env.*'
+  - '**/.envrc.local'
+  - '!**/.env.example'
+  - '!**/.env.sample'
+  - '!**/.env.template'
+  - '!**/.env.dist'
+  pos:
+  - .env
+  - apps/orders/.env.local
+  - .env.development.local
+  - .envrc.local
+  neg:
+  - .env.example
+  - apps/orders/.env.sample
+  - src/config/env.ts
+- id: release-automation.holds
+  concept: release-automation
+  glob:
+  - '**/.releaserc'
+  - '**/.releaserc.json'
+  - '**/.releaserc.yml'
+  - '**/.releaserc.yaml'
+  - '**/.releaserc.js'
+  - '**/.releaserc.cjs'
+  - '**/.releaserc.mjs'
+  - '**/release.config.js'
+  - '**/release.config.cjs'
+  - '**/release.config.mjs'
+  - '**/release-please-config.json'
+  - '**/.release-please-manifest.json'
+  - '**/.changeset/config.json'
+  pos:
+  - .releaserc.json
+  - release-please-config.json
+  - .changeset/config.json
+  neg:
+  - package.json
+  - docs/release-notes.md
+- id: update-bot.holds
+  concept: update-bot
+  glob:
+  - '**/renovate.json'
+  - '**/renovate.json5'
+  - '**/.renovaterc'
+  - '**/.renovaterc.json'
+  - '**/.renovaterc.json5'
+  - '**/.github/renovate.json'
+  - '**/.github/renovate.json5'
+  - '**/.github/dependabot.yml'
+  - '**/.github/dependabot.yaml'
+  pos:
+  - renovate.json
+  - .github/dependabot.yml
+  - .renovaterc.json
+  neg:
+  - .github/workflows/ci.yml
+  - package.json
 - id: working-notes-folder.path
   concept: working-notes-folder
-  glob: ['**/${parameter.working-notes-folder}/**']
-  pos: [src/local/a.ts]
-  neg: [src/locale/a.ts, src/local.ts, src/locals/a.ts]
+  glob:
+  - '**/${parameter.working-notes-folder}/**'
+  pos:
+  - src/local/a.ts
+  neg:
+  - src/locale/a.ts
+  - src/local.ts
+  - src/locals/a.ts

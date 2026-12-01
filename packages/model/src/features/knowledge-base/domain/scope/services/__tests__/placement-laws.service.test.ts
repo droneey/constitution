@@ -3,17 +3,20 @@ import { describe, expect, it } from 'bun:test';
 import type { Reference } from '../../../contents/value-objects';
 import { RecordKind, ReferenceVia } from '../../../contents/value-objects';
 import type { RecordOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
-import { contentsOf, recordsOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import {
+  buildContents,
+  buildRecords,
+} from '../../../contents/value-objects/__tests__/contents.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
-import { chapterOf, shelfWith } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildChapter, buildShelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import {
   listMisplacedFindings,
   listScopeFindings,
   listWithImpliedFindings,
 } from '../placement-laws.service';
 
-const scopeRecords = recordsOf(
+const scopeRecords = buildRecords(
   {
     home: 'typescript',
     id: 'r',
@@ -205,7 +208,7 @@ describe('listScopeFindings', () => {
     },
   ])('should find a reference outside the scope $condition', ({ found, reference }) => {
     // Arrange
-    const contents = contentsOf({
+    const contents = buildContents({
       records: scopeRecords,
       references: [
         reference,
@@ -321,8 +324,8 @@ describe('listMisplacedFindings', () => {
     },
   ])('should find a record misplaced $condition', ({ found, record }) => {
     // Arrange
-    const contents = contentsOf({
-      records: recordsOf(record),
+    const contents = buildContents({
+      records: buildRecords(record),
     });
 
     // Act
@@ -452,8 +455,8 @@ describe('listWithImpliedFindings', () => {
     },
   ])('should find a with item implied $condition', ({ found, record }) => {
     // Arrange
-    const contents = contentsOf({
-      records: recordsOf(record),
+    const contents = buildContents({
+      records: buildRecords(record),
     });
 
     // Act
@@ -465,8 +468,8 @@ describe('listWithImpliedFindings', () => {
 
   it('should find no with item implied by itself when its chapter requires itself', () => {
     // Arrange
-    const contents = contentsOf({
-      records: recordsOf({
+    const contents = buildContents({
+      records: buildRecords({
         home: 'web',
         id: 'loop',
         slice: '_code',
@@ -474,8 +477,8 @@ describe('listWithImpliedFindings', () => {
           'loop',
         ],
       }),
-      shelf: shelfWith({
-        loop: chapterOf(1, [
+      shelf: buildShelf({
+        loop: buildChapter(1, [
           'loop',
         ]),
       }),

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: parse-parses-value
-about: {role: from, concept: httpx2-response}
+about:
+  role: from
+  concept: httpx2-response
 with: []
 tightens: null
 ---

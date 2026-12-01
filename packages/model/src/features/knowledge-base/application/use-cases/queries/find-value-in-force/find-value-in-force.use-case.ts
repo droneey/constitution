@@ -1,7 +1,7 @@
 import { findBookValueInForce } from '../../../../domain/parameter/services';
 import type { ValueReading, ValuesInForce } from '../../../../domain/parameter/value-objects';
 import type { ParsedInput } from '../../shared/parse-chapters';
-import { parseChapters } from '../../shared/parse-chapters';
+import { InputStatus, parseChapters } from '../../shared/parse-chapters';
 import type { BookAndLibrary } from '../../shared/read-joined-book';
 import { createReadJoinedBook } from '../../shared/read-joined-book';
 import type { ReadingDependencies } from '../read-book';
@@ -38,7 +38,7 @@ const parseValueQuestion = (unvalidated: UnvalidatedValueQuestion): ParsedInput<
 
   return problems.length > 0
     ? {
-        isParsed: false,
+        status: InputStatus.Refused,
         problems,
       }
     : {
@@ -51,7 +51,7 @@ const parseValueQuestion = (unvalidated: UnvalidatedValueQuestion): ParsedInput<
             path: reading.path,
           },
         },
-        isParsed: true,
+        status: InputStatus.Parsed,
       };
 };
 

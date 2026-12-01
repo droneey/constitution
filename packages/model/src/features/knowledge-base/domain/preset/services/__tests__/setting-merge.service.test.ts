@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
-import { PresetTag } from '../../value-objects';
-import { taggedOf } from '../../value-objects/__tests__/preset-settings.fixtures';
+import { buildTagged } from '../../value-objects/__tests__/preset-settings.fixtures';
 import type { SettingWrite } from '../setting-merge.service';
-import { decideWrites, mergeWrites } from '../setting-merge.service';
+import { decideSettingWrites, mergeSettingWrites } from '../setting-merge.service';
 
 const KEY = 'tool.json';
 
@@ -22,7 +21,7 @@ const typed = new Set([
   'typescript',
 ]);
 
-const entryWrite = (
+const buildEntryWrite = (
   rule: string,
   conditions: ReadonlySet<string>,
   written: YamlValue,
@@ -35,7 +34,7 @@ const entryWrite = (
   value: written,
 });
 
-const baseWrite = (
+const buildBaseWrite = (
   file: string,
   conditions: ReadonlySet<string>,
   written: YamlValue,
@@ -48,22 +47,22 @@ const baseWrite = (
   value: written,
 });
 
-const keyedItemOf = (field: string, member: YamlValue): YamlValue =>
-  taggedOf(
+const buildKeyedItem = (field: string, member: YamlValue): YamlValue =>
+  buildTagged(
     'keyed-item',
-    mapOf({
+    buildMap({
       field,
       item: member,
     }),
   );
 
-const leafClashOf = (detail: readonly string[], subject: string): Finding =>
+const buildLeafClash = (detail: readonly string[], subject: string): Finding =>
   createFinding(LawFamily.PresetEntries, FindingCode.LeafClash, {
     detail,
     subject,
   });
 
-describe('mergeWrites', () => {
+describe('mergeSettingWrites', () => {
   it.each<{
     readonly condition: string;
     readonly findings: readonly Finding[];
@@ -74,25 +73,25 @@ describe('mergeWrites', () => {
       condition: "when maps merge by key at their first writer's place and lists form a union",
       findings: [],
       values: [
-        mapOf({
-          rules: mapOf({
+        buildMap({
+          rules: buildMap({
             names: [
               'todo',
               'foo',
             ],
             recommended: true,
           }),
-          workspaces: mapOf({
+          workspaces: buildMap({
             mode: 'isolated',
           }),
         }),
       ],
       writes: [
-        baseWrite(
+        buildBaseWrite(
           'tool/presets/tool.yaml',
           plain,
-          mapOf({
-            rules: mapOf({
+          buildMap({
+            rules: buildMap({
               names: [
                 'todo',
               ],
@@ -100,25 +99,130 @@ describe('mergeWrites', () => {
             }),
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
-            workspaces: mapOf({
+          buildMap({
+            workspaces: buildMap({
               mode: 'isolated',
             }),
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-b',
           plain,
-          mapOf({
-            rules: mapOf({
+          buildMap({
+            rules: buildMap({
               names: [
                 'foo',
                 'todo',
               ],
             }),
+          }),
+        ),
+      ],
+    },
+    {
+      condition: 'when one entry writes a list alone and its repeats stay as written',
+      findings: [],
+      values: [
+        buildMap({
+          groups: [
+            'a',
+            ':BLANK_LINE:',
+            'b',
+            ':BLANK_LINE:',
+            'a',
+          ],
+        }),
+      ],
+      writes: [
+        buildEntryWrite(
+          'r-a',
+          plain,
+          buildMap({
+            groups: [
+              'a',
+              ':BLANK_LINE:',
+              'b',
+              ':BLANK_LINE:',
+              'a',
+            ],
+          }),
+        ),
+      ],
+    },
+    {
+      condition: 'when two entries write a list and one of them repeats an item',
+      findings: [
+        buildLeafClash(
+          [
+            'r-b',
+            `${KEY}:groups`,
+            'tool/presets/tool.yaml#r-a',
+          ],
+          'r-a',
+        ),
+      ],
+      values: [
+        buildMap({}),
+      ],
+      writes: [
+        buildEntryWrite(
+          'r-a',
+          plain,
+          buildMap({
+            groups: [
+              'x',
+              'y',
+            ],
+          }),
+        ),
+        buildEntryWrite(
+          'r-b',
+          typed,
+          buildMap({
+            groups: [
+              'y',
+              'x',
+              'x',
+            ],
+          }),
+        ),
+      ],
+    },
+    {
+      condition: 'when a base and an entry write a list and the base repeats an item',
+      findings: [
+        createFinding(LawFamily.Presets, FindingCode.BaseClash, {
+          detail: [
+            'tool/presets/tool.yaml#r-a',
+            `${KEY}:groups`,
+          ],
+          subject: 'tool/presets/tool.yaml',
+        }),
+      ],
+      values: [
+        buildMap({}),
+      ],
+      writes: [
+        buildBaseWrite(
+          'tool/presets/tool.yaml',
+          plain,
+          buildMap({
+            groups: [
+              'x',
+              'x',
+            ],
+          }),
+        ),
+        buildEntryWrite(
+          'r-a',
+          plain,
+          buildMap({
+            groups: [
+              'y',
+            ],
           }),
         ),
       ],
@@ -131,42 +235,8 @@ describe('mergeWrites', () => {
         'error',
       ],
       writes: [
-        entryWrite('r-a', plain, 'warn'),
-        entryWrite('r-a', typed, 'error'),
-      ],
-    },
-    {
-      condition: 'when a leaf the project keeps once written and a plain one write one value apart',
-      findings: [],
-      values: [
-        'b',
-      ],
-      writes: [
-        entryWrite('r-a', plain, taggedOf(PresetTag.Default, 'a')),
-        entryWrite('r-a', typed, 'b'),
-      ],
-    },
-    {
-      condition:
-        'when a leaf the project keeps once written and a plain one write the same value apart',
-      findings: [],
-      values: [
-        'a',
-      ],
-      writes: [
-        entryWrite('r-a', plain, taggedOf(PresetTag.Default, 'a')),
-        entryWrite('r-a', typed, 'a'),
-      ],
-    },
-    {
-      condition: 'when two leaves the project keeps once written write values apart',
-      findings: [],
-      values: [
-        taggedOf(PresetTag.Default, 'b'),
-      ],
-      writes: [
-        entryWrite('r-a', plain, taggedOf(PresetTag.Default, 'a')),
-        entryWrite('r-a', typed, taggedOf(PresetTag.Default, 'b')),
+        buildEntryWrite('r-a', plain, 'warn'),
+        buildEntryWrite('r-a', typed, 'error'),
       ],
     },
     {
@@ -176,8 +246,8 @@ describe('mergeWrites', () => {
         'same',
       ],
       writes: [
-        baseWrite('tool/presets/tool.yaml', plain, 'same'),
-        entryWrite('r-a', plain, 'same'),
+        buildBaseWrite('tool/presets/tool.yaml', plain, 'same'),
+        buildEntryWrite('r-a', plain, 'same'),
       ],
     },
     {
@@ -187,14 +257,14 @@ describe('mergeWrites', () => {
         'double',
       ],
       writes: [
-        baseWrite('tool/presets/tool.yaml', typed, 'single'),
-        entryWrite('r-a', plain, 'double'),
+        buildBaseWrite('tool/presets/tool.yaml', typed, 'single'),
+        buildEntryWrite('r-a', plain, 'double'),
       ],
     },
     {
       condition: 'when two entries write a scalar apart under the same conditions',
       findings: [
-        leafClashOf(
+        buildLeafClash(
           [
             'r-b',
             `${KEY}:`,
@@ -205,8 +275,8 @@ describe('mergeWrites', () => {
       ],
       values: [],
       writes: [
-        entryWrite('r-b', plain, 'roomy'),
-        entryWrite('r-a', plain, 'compact'),
+        buildEntryWrite('r-b', plain, 'roomy'),
+        buildEntryWrite('r-a', plain, 'compact'),
       ],
     },
     {
@@ -222,14 +292,14 @@ describe('mergeWrites', () => {
       ],
       values: [],
       writes: [
-        baseWrite('tool/presets/tool.yaml#1', plain, 1),
-        baseWrite('tool/presets/tool.yaml#2', plain, 2),
+        buildBaseWrite('tool/presets/tool.yaml#1', plain, 1),
+        buildBaseWrite('tool/presets/tool.yaml#2', plain, 2),
       ],
     },
     {
       condition: 'when two entries write a map and a scalar at one place under the same conditions',
       findings: [
-        leafClashOf(
+        buildLeafClash(
           [
             'r-b',
             `${KEY}:message`,
@@ -239,21 +309,21 @@ describe('mergeWrites', () => {
         ),
       ],
       values: [
-        mapOf({}),
+        buildMap({}),
       ],
       writes: [
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
+          buildMap({
             message: 'short',
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-b',
           plain,
-          mapOf({
-            message: mapOf({
+          buildMap({
+            message: buildMap({
               text: 'short',
             }),
           }),
@@ -264,13 +334,13 @@ describe('mergeWrites', () => {
       condition: 'when entries fill one item of a list by its field beside a plain item',
       findings: [],
       values: [
-        mapOf({
+        buildMap({
           forbidden: [
-            keyedItemOf(
+            buildKeyedItem(
               'name',
-              mapOf({
+              buildMap({
                 name: 'no-cycle',
-                from: mapOf({
+                from: buildMap({
                   path: '^a',
                 }),
                 severity: 'error',
@@ -281,31 +351,31 @@ describe('mergeWrites', () => {
         }),
       ],
       writes: [
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
-            'forbidden[name=no-cycle]': mapOf({
-              from: mapOf({
+          buildMap({
+            'forbidden[name=no-cycle]': buildMap({
+              from: buildMap({
                 path: '^a',
               }),
             }),
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-b',
           plain,
-          mapOf({
+          buildMap({
             forbidden: [
               'plain',
             ],
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           typed,
-          mapOf({
-            'forbidden[name=no-cycle]': mapOf({
+          buildMap({
+            'forbidden[name=no-cycle]': buildMap({
               severity: 'error',
             }),
           }),
@@ -316,11 +386,11 @@ describe('mergeWrites', () => {
       condition: 'as one item where a plain item has the field a key selects',
       findings: [],
       values: [
-        mapOf({
+        buildMap({
           forbidden: [
-            keyedItemOf(
+            buildKeyedItem(
               'name',
-              mapOf({
+              buildMap({
                 name: 'no-cycle',
                 severity: 'error',
               }),
@@ -329,23 +399,23 @@ describe('mergeWrites', () => {
         }),
       ],
       writes: [
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
+          buildMap({
             forbidden: [
-              mapOf({
+              buildMap({
                 name: 'no-cycle',
                 severity: 'warn',
               }),
             ],
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-b',
           typed,
-          mapOf({
-            'forbidden[name=no-cycle]': mapOf({
+          buildMap({
+            'forbidden[name=no-cycle]': buildMap({
               severity: 'error',
             }),
           }),
@@ -356,11 +426,11 @@ describe('mergeWrites', () => {
       condition: 'as an item that holds only its field where a key writes it a scalar',
       findings: [],
       values: [
-        mapOf({
+        buildMap({
           forbidden: [
-            keyedItemOf(
+            buildKeyedItem(
               'name',
-              mapOf({
+              buildMap({
                 name: 'no-cycle',
               }),
             ),
@@ -368,10 +438,10 @@ describe('mergeWrites', () => {
         }),
       ],
       writes: [
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
+          buildMap({
             'forbidden[name=no-cycle]': 'error',
           }),
         ),
@@ -381,18 +451,18 @@ describe('mergeWrites', () => {
       condition: 'as two items where keys select two values of a field',
       findings: [],
       values: [
-        mapOf({
+        buildMap({
           forbidden: [
-            keyedItemOf(
+            buildKeyedItem(
               'name',
-              mapOf({
+              buildMap({
                 name: 'no-cycle',
                 severity: 'error',
               }),
             ),
-            keyedItemOf(
+            buildKeyedItem(
               'name',
-              mapOf({
+              buildMap({
                 name: 'no-orphan',
                 severity: 'warn',
               }),
@@ -401,14 +471,14 @@ describe('mergeWrites', () => {
         }),
       ],
       writes: [
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
-            'forbidden[name=no-cycle]': mapOf({
+          buildMap({
+            'forbidden[name=no-cycle]': buildMap({
               severity: 'error',
             }),
-            'forbidden[name=no-orphan]': mapOf({
+            'forbidden[name=no-orphan]': buildMap({
               severity: 'warn',
             }),
           }),
@@ -418,7 +488,7 @@ describe('mergeWrites', () => {
     {
       condition: 'with the clash of two entries in an item a key selects, named by the key',
       findings: [
-        leafClashOf(
+        buildLeafClash(
           [
             'r-b',
             `${KEY}:forbidden[name=no-cycle].severity`,
@@ -428,11 +498,11 @@ describe('mergeWrites', () => {
         ),
       ],
       values: [
-        mapOf({
+        buildMap({
           forbidden: [
-            keyedItemOf(
+            buildKeyedItem(
               'name',
-              mapOf({
+              buildMap({
                 name: 'no-cycle',
               }),
             ),
@@ -440,20 +510,20 @@ describe('mergeWrites', () => {
         }),
       ],
       writes: [
-        entryWrite(
+        buildEntryWrite(
           'r-a',
           plain,
-          mapOf({
-            'forbidden[name=no-cycle]': mapOf({
+          buildMap({
+            'forbidden[name=no-cycle]': buildMap({
               severity: 'error',
             }),
           }),
         ),
-        entryWrite(
+        buildEntryWrite(
           'r-b',
           plain,
-          mapOf({
-            'forbidden[name=no-cycle]': mapOf({
+          buildMap({
+            'forbidden[name=no-cycle]': buildMap({
               severity: 'warn',
             }),
           }),
@@ -462,7 +532,7 @@ describe('mergeWrites', () => {
     },
   ])('should merge what a file is written $condition', ({ findings, values, writes }) => {
     // Act
-    const merged = mergeWrites([], writes);
+    const merged = mergeSettingWrites([], writes);
 
     // Assert
     expect(merged).toStrictEqual({
@@ -472,17 +542,17 @@ describe('mergeWrites', () => {
   });
 });
 
-describe('decideWrites', () => {
+describe('decideSettingWrites', () => {
   it('should keep every write that agrees with the one that holds, by the key it is given', () => {
     // Arrange
-    const held = entryWrite('r-a', typed, 'a');
-    const agreeing = baseWrite('tool/presets/tool.yaml', plain, 'a');
+    const held = buildEntryWrite('r-a', typed, 'a');
+    const agreeing = buildBaseWrite('tool/presets/tool.yaml', plain, 'a');
 
     // Act
-    const decided = decideWrites(
+    const decided = decideSettingWrites(
       [],
       [
-        entryWrite('r-b', plain, 'b'),
+        buildEntryWrite('r-b', plain, 'b'),
         held,
         agreeing,
       ],

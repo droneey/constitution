@@ -1,7 +1,7 @@
 import type { YamlValue } from '@droneey/constitution-model';
 
 import { DifferenceKind } from '../../drift/value-objects';
-import { EditKind, LeafPath, Tree } from '../../shared/value-objects';
+import { EditKind, FindStatus, LeafPath, Tree } from '../../shared/value-objects';
 import { AnswerLeaf } from './answer-leaves.value-object';
 import type { DeclinedLeaf } from './declined-leaves.value-object';
 import type { Walk } from './target-walk.value-object';
@@ -9,12 +9,18 @@ import { TargetWalk } from './target-walk.value-object';
 
 interface DroppedItems {
   readonly list: LeafPath;
-  readonly values: DeclinedLeaf[];
+  readonly values: readonly DeclinedLeaf[];
 }
 
 const removeDroppedItems = (walk: Walk, current: YamlValue, dropped: DroppedItems): void => {
   const found = LeafPath.find(current, dropped.list);
-  const list = found.isFound && Array.isArray(found.value) ? found.value : [];
+  // Stryker disable next-line ConditionalExpression: a missing node holds no value, so it is no list either
+  const list = found.status === FindStatus.Found ? found.value : undefined;
+
+  if (!Array.isArray(list)) {
+    return;
+  }
+
   const removed = new Set(
     list.flatMap((listed, index) =>
       dropped.values.some(({ value: declined }) => Tree.checkIsEqual(declined, listed))
@@ -37,7 +43,6 @@ const removeDroppedItems = (walk: Walk, current: YamlValue, dropped: DroppedItem
   TargetWalk.removeItems(
     walk,
     {
-      answer: [],
       current: list,
       path: dropped.list,
     },
@@ -51,45 +56,33 @@ const checkIsItem = (leaf: LeafPath): boolean => {
   return last !== undefined && 'i' in last;
 };
 
-// Why: a list item is known by its value, so the items a list drops are removed together, by their indices.
-const collectItems = (
-  items: Map<string, DroppedItems>,
-  dropped: {
-    readonly leaf: LeafPath;
-    readonly values: readonly DeclinedLeaf[];
-  },
-): void => {
-  const list = dropped.leaf.slice(0, -1);
-  const listKey = LeafPath.writeKey(list);
-  const held = items.get(listKey) ?? {
-    list,
-    values: [],
-  };
+interface UnownedLeaf {
+  readonly leaf: LeafPath;
+  readonly values: readonly DeclinedLeaf[];
+}
 
-  held.values.push(...dropped.values);
+interface TreePair {
+  readonly answer: YamlValue;
+  readonly current: YamlValue;
+}
 
-  items.set(listKey, held);
-};
-
-// Why: a declined leaf goes only while it still holds its declined value; otherwise it stays, the project's, and is
-// reported `left` (CLI-PRESETS-DESIGN §2, invariant 12).
-const dropUnowned = (walk: Walk, answer: YamlValue, current: YamlValue): readonly LeafPath[] => {
+const dropUnowned = (walk: Walk, { answer, current }: TreePair): readonly LeafPath[] => {
   const answered = new Set(
     AnswerLeaf.listLeaves(answer, []).map(({ path }) => LeafPath.writeKey(path)),
   );
-  const replaced = walk.edits.flatMap((edit) =>
-    edit.kind === EditKind.Set
-      ? [
-          edit.path,
-        ]
-      : [],
-  );
+  const replaced = walk.edits.filter((edit) => edit.kind === EditKind.Set).map(({ path }) => path);
   const unowned = [
     ...walk.declined,
-  ].flatMap(([key, values]) => {
+  ].flatMap(([key, values]): readonly UnownedLeaf[] => {
     const leaf = LeafPath.readKey(key);
 
-    return answered.has(key) || replaced.some((path) => LeafPath.checkStartsWith(leaf, path))
+    return answered.has(key) ||
+      replaced.some((path) =>
+        LeafPath.checkStartsWith({
+          path: leaf,
+          start: path,
+        }),
+      )
       ? []
       : [
           {
@@ -98,31 +91,38 @@ const dropUnowned = (walk: Walk, answer: YamlValue, current: YamlValue): readonl
           },
         ];
   });
-  const items = new Map<string, DroppedItems>();
+  const items: UnownedLeaf[] = [];
   const left: LeafPath[] = [];
 
   for (const dropped of unowned) {
     const found = LeafPath.find(current, dropped.leaf);
-    const held = found.isFound
-      ? dropped.values.find(({ value: declined }) => Tree.checkIsEqual(declined, found.value))
-      : undefined;
+    const held =
+      found.status === FindStatus.Found
+        ? dropped.values.find(({ value: declined }) => Tree.checkIsEqual(declined, found.value))
+        : undefined;
 
     if (checkIsItem(dropped.leaf)) {
-      collectItems(items, dropped);
+      items.push(dropped);
     } else if (held !== undefined) {
       walk.edits.push({
         kind: EditKind.Remove,
         path: dropped.leaf,
       });
       TargetWalk.report(walk, DifferenceKind.Declined, dropped.leaf);
-    } else if (found.isFound) {
+    } else if (found.status === FindStatus.Found) {
       left.push(dropped.leaf);
     }
   }
 
-  for (const [listKey, dropped] of items) {
+  // Why: a list item is known by its value, so the items a list drops are removed together, by their indices.
+  const lists = Map.groupBy(items, ({ leaf }) => LeafPath.writeKey(leaf.slice(0, -1)));
+
+  for (const [listKey, dropped] of lists) {
     if (!walk.lists.has(listKey)) {
-      removeDroppedItems(walk, current, dropped);
+      removeDroppedItems(walk, current, {
+        list: LeafPath.readKey(listKey),
+        values: dropped.flatMap(({ values }) => values),
+      });
     }
   }
 

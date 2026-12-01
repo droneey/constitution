@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: process-receives-value
-about: {role: value, concept: outside-input}
+about:
+  role: value
+  concept: outside-input
 with: []
 tightens: null
 ---

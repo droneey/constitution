@@ -3,103 +3,167 @@ import type { Finding } from '../../domain/finding/value-objects';
 import { FindingCode, FindingReason } from '../../domain/finding/value-objects';
 import type { VariedCode } from './finding.messages';
 import {
-  backreferenceWithoutInstanceMessage,
   codeMessages,
-  formatUnknownMessage,
-  joinUnwritableMessage,
-  layoutRestatedMessage,
-  levelMissingMessage,
-  missingFieldMessage,
-  missingFieldsMessage,
-  notListMessage,
-  notRecordMessage,
-  overrideNotLowerMessage,
-  recordMisplacedMessage,
-  setWithoutEffectMessage,
-  unreadableMessage,
-  wrongTypeMessage,
+  writeBackreferenceWithoutInstanceMessage,
+  writeFormatUnknownMessage,
+  writeJoinUnwritableMessage,
+  writeLayoutRestatedMessage,
+  writeLevelMissingMessage,
+  writeMissingFieldMessage,
+  writeMissingFieldsMessage,
+  writeNotListMessage,
+  writeNotRecordMessage,
+  writeOverrideNotLowerMessage,
+  writeRecordMisplacedMessage,
+  writeSetWithoutEffectMessage,
+  writeUnreadableMessage,
+  writeWrongTypeMessage,
 } from './finding.messages';
 import type { Describe } from './finding-reason.messages';
 import {
-  givenNotAllowedMessage,
   kindMessages,
-  placedRefusalMessage,
   reasonMessages,
-  reasonValueMessage,
   refusalMessages,
-  taggedKindMessage,
-  unknownKindMessage,
-  unknownRefusalMessage,
-  valueMessage,
-  valueNotAllowedMessage,
+  writeGivenNotAllowedMessage,
+  writePlacedRefusalMessage,
+  writeReasonValueMessage,
+  writeTaggedKindMessage,
+  writeUnknownKindMessage,
+  writeUnknownRefusalMessage,
+  writeValueMessage,
+  writeValueNotAllowedMessage,
 } from './finding-reason.messages';
 
 const describeKind = (values: readonly string[]): string => {
   const [kind, tag] = values;
   const known = Object.values(YamlKind).find((member) => member === kind);
-  const text = known === undefined ? unknownKindMessage(values) : kindMessages[known];
+  const text = known === undefined ? writeUnknownKindMessage(values) : kindMessages[known];
 
-  return tag === undefined ? text : taggedKindMessage(text, values);
+  return tag === undefined ? text : writeTaggedKindMessage(text, values);
 };
 
 const describeRefusal = (values: readonly string[]): string => {
   const [cause, line] = values;
   const known = Object.values(YamlRefusal).find((member) => member === cause);
-  const text = known === undefined ? unknownRefusalMessage(values) : refusalMessages[known];
+  const text = known === undefined ? writeUnknownRefusalMessage(values) : refusalMessages[known];
 
-  return line === undefined ? text : placedRefusalMessage(text, values);
+  return line === undefined ? text : writePlacedRefusalMessage(text, values);
 };
 
 const findReason = (code: string | undefined): FindingReason | undefined =>
   Object.values(FindingReason).find((member) => member === code);
 
-const reasonTexts: Readonly<Record<FindingReason, Describe>> = {
+const reasonTexts = {
   ...reasonMessages,
   [FindingReason.ValueNotAllowed]: (subject, values) =>
     values[1] === undefined
-      ? valueNotAllowedMessage(subject, values)
-      : givenNotAllowedMessage(subject, values),
-};
+      ? writeValueNotAllowedMessage(subject, values)
+      : writeGivenNotAllowedMessage(subject, values),
+} satisfies Readonly<Record<FindingReason, Describe>>;
 
-// Why: a reason that stands in the place of a value is read as the words it names, any other value as itself.
 const writeValue = (written: string | undefined): string => {
   const reason = findReason(written);
 
-  return reason === undefined ? valueMessage(written) : reasonValueMessage(reasonTexts[reason]);
+  return reason === undefined
+    ? writeValueMessage(written)
+    : writeReasonValueMessage(reasonTexts[reason]);
 };
 
-const variedTexts: Readonly<Record<VariedCode, Describe>> = {
+// Why: a split is written as globs, never as a regex, so each of its kinds names what breaks it in words of its own.
+const splitTexts: ReadonlyMap<string | undefined, Describe> = new Map(
+  [
+    FindingReason.Leak,
+    FindingReason.Mixed,
+    FindingReason.Partial,
+  ].map((reason) => [
+    reason,
+    reasonTexts[reason],
+  ]),
+);
+
+const joinUnwritableText: Describe = (subject, values) =>
+  writeJoinUnwritableMessage(
+    {
+      form: writeValue(values[1]),
+      subject,
+    },
+    values,
+  );
+
+const variedTexts = {
   [FindingCode.BackreferenceWithoutInstance]: (subject, values) =>
-    backreferenceWithoutInstanceMessage(subject, values, writeValue(values[0])),
+    writeBackreferenceWithoutInstanceMessage(
+      {
+        concept: writeValue(values[0]),
+        subject,
+      },
+      values,
+    ),
   [FindingCode.FormatUnknown]: (subject, values) =>
-    formatUnknownMessage(subject, values, describeKind(values.slice(1))),
+    writeFormatUnknownMessage(
+      {
+        kind: describeKind(values.slice(1)),
+        subject,
+      },
+      values,
+    ),
   [FindingCode.JoinUnwritable]: (subject, values) =>
-    joinUnwritableMessage(subject, values, writeValue(values[1])),
+    (splitTexts.get(values[1]) ?? joinUnwritableText)(subject, values),
   [FindingCode.LayoutRestated]: (subject, values) =>
-    layoutRestatedMessage(subject, values, writeValue(values[2])),
+    writeLayoutRestatedMessage(
+      {
+        subject,
+        where: writeValue(values[2]),
+      },
+      values,
+    ),
   [FindingCode.MissingField]: (subject, fields) =>
     fields.length > 1
-      ? missingFieldsMessage(subject, fields)
-      : missingFieldMessage(subject, fields),
-  [FindingCode.NotList]: (subject, kind) => notListMessage(subject, describeKind(kind)),
-  [FindingCode.NotRecord]: (subject, kind) => notRecordMessage(subject, describeKind(kind)),
+      ? writeMissingFieldsMessage(subject, fields)
+      : writeMissingFieldMessage(subject, fields),
+  [FindingCode.NotList]: (subject, kind) =>
+    writeNotListMessage({
+      kind: describeKind(kind),
+      subject,
+    }),
+  [FindingCode.NotRecord]: (subject, kind) =>
+    writeNotRecordMessage({
+      kind: describeKind(kind),
+      subject,
+    }),
   [FindingCode.OverrideNotLower]: (subject, values) =>
     values[1] === undefined
-      ? levelMissingMessage(subject, values)
-      : overrideNotLowerMessage(subject, values),
+      ? writeLevelMissingMessage(subject, values)
+      : writeOverrideNotLowerMessage(subject, values),
   [FindingCode.RecordMisplaced]: (subject, values) =>
-    recordMisplacedMessage(subject, values, writeValue(values[1])),
+    writeRecordMisplacedMessage(
+      {
+        place: writeValue(values[1]),
+        subject,
+      },
+      values,
+    ),
   [FindingCode.SetWithoutEffect]: (subject, values) =>
-    setWithoutEffectMessage(subject, values, values.slice(1).map(writeValue)),
-  [FindingCode.Unreadable]: (subject, cause) => unreadableMessage(subject, describeRefusal(cause)),
+    writeSetWithoutEffectMessage(
+      {
+        subject,
+        under: values.slice(1).map(writeValue),
+      },
+      values,
+    ),
+  [FindingCode.Unreadable]: (subject, cause) =>
+    writeUnreadableMessage({
+      cause: describeRefusal(cause),
+      subject,
+    }),
   [FindingCode.ValueOfWrongType]: (subject, [setter, ...rest]) =>
-    wrongTypeMessage(subject, reasonTexts[findReason(setter) ?? FindingReason.Default], rest),
-};
+    writeWrongTypeMessage(subject, reasonTexts[findReason(setter) ?? FindingReason.Default], rest),
+} satisfies Readonly<Record<VariedCode, Describe>>;
 
-const codeTexts: Readonly<Record<FindingCode, Describe>> = {
+const codeTexts = {
   ...codeMessages,
   ...variedTexts,
-};
+} satisfies Readonly<Record<FindingCode, Describe>>;
 
 // Why: these laws name the situation they found first, before the values, and the words for it say the rest.
 const reasonedCodes: ReadonlySet<FindingCode> = new Set([

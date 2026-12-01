@@ -3,5 +3,5 @@ import { runSyntaxTreesSuite } from './syntax-trees.suite';
 
 runSyntaxTreesSuite({
   name: 'the syntax trees fake',
-  treesOf: createSyntaxTreesFake,
+  buildTrees: createSyntaxTreesFake,
 });

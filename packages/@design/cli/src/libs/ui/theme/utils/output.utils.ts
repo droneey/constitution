@@ -32,11 +32,11 @@ const forcedLevelOf = (variableValue: string | undefined): ColourLevel | undefin
 };
 
 const terminalLevelOf = (env: OutputInput['env']): ColourLevel => {
-  if (env['COLORTERM'] === 'truecolor' || env['COLORTERM'] === '24bit') {
+  if (env.COLORTERM === 'truecolor' || env.COLORTERM === '24bit') {
     return ColourLevel.TrueColour;
   }
 
-  return env['TERM']?.includes('256') === true ? ColourLevel.Ansi256 : ColourLevel.Basic;
+  return env.TERM?.includes('256') === true ? ColourLevel.Ansi256 : ColourLevel.Basic;
 };
 
 const colourLevelOf = (
@@ -45,7 +45,7 @@ const colourLevelOf = (
   },
 ): ColourLevel => {
   const { env, flags } = input;
-  const forcedLevel = forcedLevelOf(env['FORCE_COLOR']);
+  const forcedLevel = forcedLevelOf(env.FORCE_COLOR);
 
   if (flags.colour === false) {
     return ColourLevel.None;
@@ -55,7 +55,7 @@ const colourLevelOf = (
     return Math.max(forcedLevel ?? ColourLevel.None, terminalLevelOf(env));
   }
 
-  if (isSet(env['NO_COLOR'])) {
+  if (isSet(env.NO_COLOR)) {
     return ColourLevel.None;
   }
 
@@ -68,13 +68,12 @@ const colourLevelOf = (
 
 const chooseOutput = (input: OutputInput): Output => {
   const { env, flags } = input;
-  const isPlain =
-    flags.plain === true || !input.isTerminal || env['TERM'] === 'dumb' || isSet(env['CI']);
+  const isPlain = flags.plain === true || !input.isTerminal || env.TERM === 'dumb' || isSet(env.CI);
   const colourLevel = colourLevelOf({
     ...input,
     isPlain,
   });
-  const backgroundColour = env['COLORFGBG']?.split(';').at(-1);
+  const backgroundColour = env.COLORFGBG?.split(';').at(-1);
 
   return {
     colourLevel,

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: code}
+about:
+  role: reacher
+  concept: code
 with: []
 tightens: null
 ---
@@ -21,7 +23,7 @@ It builds on `rule-held-by-a-tool-where-one-can`.
 pre-commit:
   commands:
     format:
-      run: for file in {staged_files}; do biome format --write $file; done
+      run: for file in {staged_files}; do biome format $file; done
 ```
 
 ```yaml title="Prefer"
@@ -29,5 +31,5 @@ pre-commit:
 pre-commit:
   commands:
     format:
-      run: scripts/format-staged.sh {staged_files}
+      run: scripts/check-format.sh {staged_files}
 ```

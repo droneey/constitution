@@ -6,13 +6,6 @@ concepts:
   part-of: []
   with: []
   definition: An **annotation** is code that states the type of a name, a parameter or a return for a type checker to read.
-- id: blocking-call
-  preferred: blocking call
-  admitted: []
-  kind-of: call
-  part-of: []
-  with: []
-  definition: 'A **blocking call** is a call that holds its thread until an answer comes: a synchronous read of a file or of the network, `time.sleep`, or a call of a synchronous client.'
 - id: catch-clause
   preferred: catch clause
   admitted: []
@@ -20,13 +13,14 @@ concepts:
   part-of: []
   with: []
   definition: 'A **catch clause** is code, a clause of a `try` statement, that catches a failure: an `except` clause, or an `except*` clause, which catches the members of an exception group.'
-- id: docstring
-  preferred: docstring
+- id: dataclass
+  preferred: dataclass
   admitted: []
-  kind-of: documentation
+  kind-of: class
   part-of: []
   with: []
-  definition: A **docstring** is documentation written as the string literal that opens the body of the declaration it documents, such as a class or a function.
+  definition: A **dataclass** is a class declared by `@dataclasses.dataclass`, whose fields the decorator turns into its constructor,
+    its equality and its representation.
 - id: exception
   preferred: exception
   admitted: []
@@ -48,12 +42,5 @@ concepts:
   part-of: []
   with: []
   definition: A **task group** is a concurrency scope that an async library gives as one object, such as `asyncio.TaskGroup`.
-- id: yaml-document
-  preferred: YAML document
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'A **YAML document** is a value the code parses as YAML: one document of a YAML stream, which a YAML loader such as PyYAML or ruamel.yaml turns into Python values.'
 fact-types: []
 parameters: []

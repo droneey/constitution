@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reached, concept: host-setting}
-with: [deployment]
+about:
+  role: reached
+  concept: host-setting
+with:
+- deployment
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every **tab** reads each **setting its host hands** the **program** once, before
 
 A tab has no environment variables of its host to read, so a setting not taken from what its host serves, a file beside the bundle or the document its server renders, is built into the bundle and carries one deployment environment's values wherever the bundle goes, while settings read once before the program starts fail at its start, not in the middle of a session — the twelve-factor app.
 
-It builds on `environment-setting-reaches-the-artefact-from-its-host`.
+It builds on `one-artefact-serves-every-environment`.
 
 ## Examples
 

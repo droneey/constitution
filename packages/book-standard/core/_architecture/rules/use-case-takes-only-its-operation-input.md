@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: function-takes-parameter
-about: {role: function, concept: use-case}
+about:
+  role: function
+  concept: use-case
 with: []
 tightens: null
 ---
 
-Every **use case** takes only its **operation input** and the **call context**.
+Every **use case** takes only its **operation input** and the **call context**, and parses nothing itself. No **unvalidated input** reaches it.
 
 ## Why
 

@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-receives-dependency
-about: {role: code, concept: query}
+about:
+  role: code
+  concept: query
 with: []
 tightens: null
 ---
 
-No **query** takes a **port** that changes something, as a mailer, the **event port**, the **progress reporter** or a **port** that writes files does, which a clock and the **fault reporter** do not.
+No **query** takes a **port** that changes something, as a mailer, the **event port**, the **progress reporter** or a **port** that writes files does, which a clock and the **fault reporter** do not. Nor does it call a **command**: a **composition module**'s **query** calls only the **queries** of the **features** it composes and the **ports** of its **composition module**'s own **read side** through which it reads its own **saga**'s **state**.
 
 ## Why
 

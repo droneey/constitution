@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-calls-code
-about: {role: caller, concept: binding-unit}
+about:
+  role: caller
+  concept: binding-unit
 with: []
 tightens: null
 ---

@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: set-has-member
-about: {role: set, concept: map-of-exit-codes}
+about:
+  role: set
+  concept: map-of-exit-codes
 with: []
 tightens: null
 ---
 
-Every **program**'s **map of exit codes** gives the conventional codes their conventional meanings. In it 0 is success, and every other code a **failure** or an outcome a caller branches on that the map names, such as a change a plan finds. Of those codes, 2 is a usage **error**, such as an unknown **subcommand**, a bad **flag** or a missing answer, and 128 plus the number of the signal that ended a **run** is that **run**'s code, such as 130 for an interrupt, 141 for a closed pipe and 143 for a termination **request**.
+Every **program**'s **map of exit codes** follows the conventional codes. 0 is success, and every other code is a **failure** or an outcome a caller branches on, each such outcome with a code of its own. 2 is a usage **error**, kept over sysexits' 64. 1 is a **failure** the **user** can act on that no other code names, and 70 is a **program** **defect**. 128 plus the signal's number ends a **run** that a signal ends, such as 130 for an interrupt and 141 for a closed pipe, which ends the **run** with no stack trace. Each code keeps the meaning it was released with, never reused for another outcome.
 
 ## Why
 
-Shells and scripts read these codes alike across programs, so a program that ends a usage error with 64 or an interrupt with 1 is read wrong by every caller that knows them; 2 is the usage code of the shell's utilities, which the map keeps over sysexits' 64, and 130 is how shells report an interrupt, 128 plus the signal's number.
+Shells and scripts read these codes alike across programs, so a usage error ended with 64, a bug ended with 1 or an interrupt ended with 1 is read wrong by every caller that knows them — POSIX shell utilities and sysexits.
 
 ## Examples
 
@@ -32,5 +34,16 @@ export enum ExitCode {
   Interrupted = 130,
   ClosedPipe = 141,
   Terminated = 143,
+}
+```
+
+```ts title="Prefer"
+export enum ExitCode {
+  Success = 0,
+  Failure = 1,
+  Usage = 2,
+  /** @deprecated No longer returned; kept so the code is never reused. */
+  StoreLocked = 3,
+  ChangesFound = 4,
 }
 ```

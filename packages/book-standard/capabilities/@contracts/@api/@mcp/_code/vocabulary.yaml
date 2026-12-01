@@ -14,14 +14,6 @@ concepts:
   with: []
   definition: An **effect hint** is a value among an MCP tool's annotations, `readOnlyHint`, `destructiveHint`, `idempotentHint`
     or `openWorldHint`, that tells a client what a call of the MCP tool may change.
-- id: input-schema
-  preferred: input schema
-  admitted: [inputSchema]
-  kind-of: schema
-  part-of: []
-  with: []
-  definition: An MCP tool's **input schema** is a schema, its `inputSchema`, that its definition declares for the arguments
-    of a call of it.
 - id: list-of-tools
   preferred: list of tools
   admitted: []
@@ -30,6 +22,22 @@ concepts:
   with: []
   definition: 'A tool server''s **list of tools** is the answer it gives a caller to `tools/list`: the definitions of the
     MCP tools it serves to that caller, in their order.'
+- id: mcp-result
+  preferred: MCP result
+  admitted: []
+  kind-of: answer
+  part-of: []
+  with: []
+  definition: An **MCP result** is an answer that a program gives a request of the Model Context Protocol, the protocol's
+    `result`, such as a list of tools, a resource read or a tool result.
+- id: mcp-tool
+  preferred: MCP tool
+  admitted: []
+  kind-of: operation
+  part-of: []
+  with: []
+  definition: An **MCP tool** is an operation that a program serves over the Model Context Protocol, for a language model
+    to call through its client; core's tools chapter counts it as no tool.
 - id: proxy-tool-server
   preferred: proxy tool server
   admitted: []
@@ -39,7 +47,8 @@ concepts:
   definition: A **proxy tool server** is a tool server that reaches a third party's API under one client id of its own.
 - id: request-state
   preferred: request state
-  admitted: [requestState]
+  admitted:
+  - requestState
   kind-of: value
   part-of: []
   with: []
@@ -76,13 +85,5 @@ concepts:
   with: []
   definition: A **URL elicitation** is a call that a tool server makes through its client, the protocol's `elicitation/create`
     in its `url` mode, asking the user to open a URL.
-- id: mcp-result
-  preferred: MCP result
-  admitted: []
-  kind-of: answer
-  part-of: []
-  with: []
-  definition: An **MCP result** is an answer that a program gives a request of the Model Context Protocol, the protocol's
-    `result`, such as a list of tools, a resource read or a tool result.
 fact-types: []
 parameters: []

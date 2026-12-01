@@ -1,12 +1,12 @@
 import type { Place } from '../../record/value-objects';
 
-/** A role of a fact type: its id and the concept that plays it. */
+/** A role of a fact type. */
 interface Role {
   readonly concept: string;
   readonly id: string;
 }
 
-/** A fact type as its vocabulary writes it: its id, roles, reading, the chapters it is read with and its place. */
+/** A fact type as its vocabulary writes it. */
 interface FactTypeRecord {
   readonly id: string;
   readonly place: Place;

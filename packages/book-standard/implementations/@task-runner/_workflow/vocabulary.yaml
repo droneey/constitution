@@ -13,13 +13,6 @@ concepts:
   part-of: []
   with: []
   definition: A **group task** is a runner task named by its action alone, such as `check`. Its prefix is its name and a colon, such as `check:`, and its group is the tasks named under that prefix.
-- id: kind-of-check
-  preferred: kind of check
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **kind of check** is a quality, what a check task finds, or a fix task fixes, whatever tool runs it, such as `lint`, a broken rule; `format`, a file left unformatted; `types`, a type error; `unused`, dead code; `architecture`, a crossed layer; and `duplicates`, a copy.
 - id: runner-task
   preferred: runner task
   admitted: []

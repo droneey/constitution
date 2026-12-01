@@ -1,19 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
 import type { Value } from '../../../parameter/value-objects';
 import { ValueKind } from '../../../parameter/value-objects';
-import { PRESETS_FOLDER, PresetTag, SpliceForm } from '../../value-objects';
+import { PRESETS_FOLDER, SpliceForm } from '../../value-objects';
 import {
-  markerOf,
-  parameterOf,
-  regexOf,
-  taggedOf,
+  buildMarker,
+  buildParameter,
+  buildRegex,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
 import type { SettingFill } from '../setting-fill.service';
-import { fillSetting, fillText } from '../setting-fill.service';
+import { fillSetting, fillSettingText } from '../setting-fill.service';
 
 const values: ReadonlyMap<string, Value> = new Map<string, Value>([
   [
@@ -61,22 +60,40 @@ const globs: ReadonlyMap<string, readonly string[]> = new Map([
     'unset',
     [
       'lib/**',
-      `${parameterOf('unset')}/**`,
+      `${buildParameter('unset')}/**`,
     ],
   ],
 ]);
 
 const fill: SettingFill = {
+  exclude: [
+    'vendor/**',
+    'fixtures/*.gen',
+  ],
   findValue: (parameter) => values.get(parameter),
   members: [
     'lib',
     'svc/inner',
   ],
   programPath: 'vendor/program',
-  // Why: a place that holds a `!` cannot be negated or used as keys (MODEL, Presets, Writing a join).
-  splice: (concept, form) =>
-    concept === 'code' && form !== SpliceForm.Plain ? undefined : globs.get(concept),
-  translate: (place) => (place === markerOf('code') ? '^code' : undefined),
+  // Why: a place that holds a `!` cannot be negated or used as keys; a part is its
+  // globs of one sign, and test's exclude part stands for one with no form.
+  splice: (concept, form) => {
+    const place = globs.get(concept) ?? [];
+
+    if (form === SpliceForm.Include) {
+      return place.filter((glob) => !glob.startsWith('!'));
+    }
+
+    if (form === SpliceForm.Exclude) {
+      return concept === 'test'
+        ? undefined
+        : place.filter((glob) => glob.startsWith('!')).map((glob) => glob.slice(1));
+    }
+
+    return concept === 'code' && form !== SpliceForm.Plain ? undefined : globs.get(concept);
+  },
+  translate: (place) => (place === buildMarker('code') ? '^code' : undefined),
 };
 
 describe('fillSetting', () => {
@@ -90,7 +107,7 @@ describe('fillSetting', () => {
       filled: [
         2,
       ],
-      raw: parameterOf('max'),
+      raw: buildParameter('max'),
     },
     {
       condition: 'when a whole value reads a list',
@@ -100,26 +117,26 @@ describe('fillSetting', () => {
           'bar',
         ],
       ],
-      raw: parameterOf('words'),
+      raw: buildParameter('words'),
     },
     {
       condition: 'when a whole value reads a parameter with no value in force',
       filled: [],
-      raw: parameterOf('unset'),
+      raw: buildParameter('unset'),
     },
     {
       condition: 'when a longer text reads a number and generator values',
       filled: [
         `at most 2 in ${PRESETS_FOLDER} by vendor/program`,
       ],
-      raw: `at most ${parameterOf('max')} in ${writeVariable('constitution.presets')} by ${writeVariable('constitution.path')}`,
+      raw: `at most ${buildParameter('max')} in ${writeVariable('constitution.presets')} by ${writeVariable('constitution.path')}`,
     },
     {
       condition: 'when a longer text reads a list',
       filled: [
         '^(?:(?:foo|bar))$',
       ],
-      raw: `^(?:${parameterOf('words')})$`,
+      raw: `^(?:${buildParameter('words')})$`,
     },
     {
       condition: "when a whole value reads a concept's place",
@@ -129,12 +146,12 @@ describe('fillSetting', () => {
           '!**/*.test.ts',
         ],
       ],
-      raw: markerOf('code'),
+      raw: buildMarker('code'),
     },
     {
       condition: 'when a whole value reads a place no list writes exactly',
       filled: [],
-      raw: `!${markerOf('code')}`,
+      raw: `!${buildMarker('code')}`,
     },
     {
       condition:
@@ -155,14 +172,30 @@ describe('fillSetting', () => {
       ],
       raw: [
         'todo',
-        parameterOf('words'),
+        buildParameter('words'),
         `/${writeVariable('unit.members')}/**`,
-        `!${markerOf('test')}`,
-        `!${markerOf('code')}`,
-        parameterOf('unset'),
-        parameterOf('max'),
-        parameterOf('folder'),
+        `!${buildMarker('test')}`,
+        `!${buildMarker('code')}`,
+        buildParameter('unset'),
+        buildParameter('max'),
+        buildParameter('folder'),
         true,
+      ],
+    },
+    {
+      condition:
+        "when list items read the unit's exclude, plain and with the item's text around it",
+      filled: [
+        [
+          '!vendor/**',
+          '!fixtures/*.gen',
+          'vendor/**',
+          'fixtures/*.gen',
+        ],
+      ],
+      raw: [
+        `!${writeVariable('unit.exclude')}`,
+        writeVariable('unit.exclude'),
       ],
     },
     {
@@ -172,27 +205,45 @@ describe('fillSetting', () => {
         [],
       ],
       raw: [
-        markerOf('unset'),
+        buildMarker('unset'),
+      ],
+    },
+    {
+      condition:
+        'when list items read the parts of places, one with no form and one reading an unset parameter',
+      filled: [
+        [
+          '**/*.ts',
+          'src/**',
+          '**/*.test.ts',
+        ],
+      ],
+      raw: [
+        buildMarker('code.include'),
+        `${buildParameter('folder')}/**`,
+        buildMarker('code.exclude'),
+        buildMarker('test.exclude'),
+        buildMarker('unset.include'),
       ],
     },
     {
       condition: 'when a key reads a place, and a value is left out',
       filled: [
-        mapOf({
-          '**/*.test.ts': mapOf({
+        buildMap({
+          '**/*.test.ts': buildMap({
             relaxed: true,
           }),
-          '**/test_*.py': mapOf({
+          '**/test_*.py': buildMap({
             relaxed: true,
           }),
         }),
       ],
-      raw: mapOf({
-        [markerOf('test')]: mapOf({
+      raw: buildMap({
+        [buildMarker('test')]: buildMap({
           relaxed: true,
         }),
-        [markerOf('code')]: true,
-        unset: parameterOf('unset'),
+        [buildMarker('code')]: true,
+        unset: buildParameter('unset'),
       }),
     },
     {
@@ -203,16 +254,22 @@ describe('fillSetting', () => {
         ],
       ],
       raw: [
-        regexOf(markerOf('code')),
-        regexOf(markerOf('test')),
+        buildRegex(buildMarker('code')),
+        buildRegex(buildMarker('test')),
       ],
     },
     {
-      condition: 'when a leaf is written only where the project lacks it',
+      condition:
+        "when `!regex` reads the unit's exclude, one regex for each glob, as a place's glob translates",
       filled: [
-        taggedOf(PresetTag.Default, 2),
+        [
+          '^vendor/.*?(?:/|$)',
+          String.raw`^fixtures/[^/]*\.gen(?:/|$)`,
+        ],
       ],
-      raw: taggedOf(PresetTag.Default, parameterOf('max')),
+      raw: [
+        buildRegex(writeVariable('unit.exclude')),
+      ],
     },
   ])('should fill a setting for its unit $condition', ({ filled, raw }) => {
     // Act
@@ -221,9 +278,30 @@ describe('fillSetting', () => {
     // Assert
     expect(written).toStrictEqual(filled);
   });
+
+  it("should give no item for the unit's exclude when it is empty, and keep the list", () => {
+    // Act
+    const written = fillSetting(
+      [
+        'todo',
+        `!${writeVariable('unit.exclude')}`,
+      ],
+      {
+        ...fill,
+        exclude: [],
+      },
+    );
+
+    // Assert
+    expect(written).toStrictEqual([
+      [
+        'todo',
+      ],
+    ]);
+  });
 });
 
-describe('fillText', () => {
+describe('fillSettingText', () => {
   it.each<{
     readonly condition: string;
     readonly filled: string | undefined;
@@ -232,16 +310,16 @@ describe('fillText', () => {
     {
       condition: 'when it reads a text parameter',
       filled: 'src/reset.d.ts',
-      text: `${parameterOf('folder')}/reset.d.ts`,
+      text: `${buildParameter('folder')}/reset.d.ts`,
     },
     {
       condition: 'when it reads a parameter with no value in force',
       filled: undefined,
-      text: `${parameterOf('unset')}/reset.d.ts`,
+      text: `${buildParameter('unset')}/reset.d.ts`,
     },
   ])('should fill a text for its unit $condition', ({ filled, text }) => {
     // Act
-    const written = fillText(text, fill);
+    const written = fillSettingText(text, fill);
 
     // Assert
     expect(written).toBe(filled);

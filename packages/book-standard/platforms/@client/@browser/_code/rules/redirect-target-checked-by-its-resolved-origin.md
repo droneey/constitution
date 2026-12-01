@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: value, concept: address}
+about:
+  role: value
+  concept: address
 with: []
 tightens: outside-address-followed-only-from-an-allowlist
 ---

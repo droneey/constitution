@@ -1,68 +1,12 @@
 {
+  "extends": [
+    "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
+  ],
   "compilerOptions": {
     "paths": {
       "#/*": [
         "./src/*"
       ]
-    },
-
-    // biome
-    "allowUnreachableCode": true,
-    "allowUnusedLabels": true,
-
-    // tsc
-    "noUnusedLocals": true,
-
-    // biome
-    "noUnusedParameters": false,
-
-    // tsc
-    "strictNullChecks": true,
-    "noUncheckedIndexedAccess": true,
-    "strict": true,
-    "noImplicitOverride": true,
-    "exactOptionalPropertyTypes": true,
-    "verbatimModuleSyntax": true,
-
-    // js-runtime/bun
-    "types": [
-      "bun"
-    ],
-
-    // tsc
-    "lib": [
-      "ESNext"
-    ],
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "moduleDetection": "force",
-
-    // workspace
-    "noEmit": false,
-
-    // tsc
-    "allowJs": true,
-    "checkJs": true,
-    "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "noUncheckedSideEffectImports": true,
-    "skipLibCheck": true,
-    "noFallthroughCasesInSwitch": true,
-    "noImplicitReturns": true,
-
-    // workspace
-    "composite": true,
-    "emitDeclarationOnly": true,
-    "outDir": "${configDir}/tsc-cache.gen"
-  },
-
-  // tsc
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.tsx",
-    "scripts/**/*.ts",
-    "tests/**/*.ts",
-    "tests/**/*.tsx"
-  ]
+    }
+  }
 }

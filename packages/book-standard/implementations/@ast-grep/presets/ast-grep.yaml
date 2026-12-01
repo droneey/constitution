@@ -2,14 +2,16 @@
 - sgconfig.yaml:
     ruleDirs:
     - ${constitution.presets}/ast-grep/rules
-- with: [typescript]
+- with:
+  - typescript
   sgconfig.yaml:
     languageGlobs:
       tsx:
       - '*.ts'
       - '*.mts'
       - '*.cts'
-- with: [json]
+- with:
+  - json
   sgconfig.yaml:
     languageGlobs:
       json:

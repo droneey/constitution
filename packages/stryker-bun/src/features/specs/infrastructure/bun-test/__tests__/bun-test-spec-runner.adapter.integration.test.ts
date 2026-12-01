@@ -47,7 +47,7 @@ const runnerIn = (files: Files) => {
       env: Object.fromEntries([
         [
           'PATH',
-          process.env['PATH'] ?? '',
+          process.env.PATH ?? '',
         ],
       ]),
       outputLimitBytes: 1_048_576,
@@ -83,7 +83,7 @@ describe('bunTestSpecRunner', () => {
 
   it('should fail with its own code when the unit holds no configuration of its mutation specs', async () => {
     // Arrange
-    const { ['bunfig.mutation.toml']: _configText, ...filesWithoutConfig } = UNIT;
+    const { 'bunfig.mutation.toml': _configText, ...filesWithoutConfig } = UNIT;
     const { runner } = runnerIn(filesWithoutConfig);
 
     // Act

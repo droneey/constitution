@@ -4,10 +4,12 @@ import type { YamlValue } from '@droneey/constitution-model';
 
 import type { Edit } from '../../../shared/value-objects';
 import { EditKind } from '../../../shared/value-objects';
+import { ParseStatus, RenderStatus, SpliceStatus } from '..';
+import type { Rendered } from '../file-text.value-object';
 import { IniText } from '../ini-text.value-object';
 import { spliceAll } from './splice.fixtures';
 
-const top = (
+const buildTop = (
   key: string,
 ): readonly {
   readonly k: string;
@@ -20,7 +22,7 @@ const top = (
   },
 ];
 
-const section = (
+const buildSection = (
   name: string,
 ): readonly {
   readonly k: string;
@@ -30,7 +32,7 @@ const section = (
   },
 ];
 
-const inSection = (
+const buildInSection = (
   name: string,
   key: string,
 ): readonly {
@@ -95,7 +97,66 @@ describe('IniText.parse', () => {
       ]),
     },
     {
-      condition: 'when a section is empty and a line is a comment',
+      condition: 'when a value only looks like a number or is false',
+      text: 'n = -1\nh = 0x1\nm = 12\nf = false\nk = a]\n#x = 1\nabc\n',
+      tree: new Map<string, YamlValue>([
+        [
+          '',
+          new Map<string, YamlValue>([
+            [
+              'n',
+              '-1',
+            ],
+            [
+              'h',
+              '0x1',
+            ],
+            [
+              'm',
+              12,
+            ],
+            [
+              'f',
+              false,
+            ],
+            [
+              'k',
+              'a]',
+            ],
+          ]),
+        ],
+      ]),
+    },
+    {
+      condition: 'when a header is indented, holds an equals sign, or is empty after a section',
+      text: ' [s] \nk = 1\n[a=b]\n[t]\n[ab\n[]\nj = 2\n',
+      tree: new Map<string, YamlValue>([
+        [
+          's',
+          new Map([
+            [
+              'k',
+              1,
+            ],
+          ]),
+        ],
+        [
+          'a=b',
+          new Map(),
+        ],
+        [
+          't',
+          new Map([
+            [
+              'j',
+              2,
+            ],
+          ]),
+        ],
+      ]),
+    },
+    {
+      condition: 'when a buildSection is empty and a line is a comment',
       text: '; c\n[e]\r\n',
       tree: new Map([
         [
@@ -110,7 +171,7 @@ describe('IniText.parse', () => {
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: true,
+      status: ParseStatus.Parsed,
       tree,
     });
   });
@@ -119,19 +180,26 @@ describe('IniText.parse', () => {
 describe('IniText.render', () => {
   it.each<{
     readonly condition: string;
-    readonly text: string | undefined;
+    readonly rendered: Rendered;
     readonly tree: YamlValue;
   }>([
     {
       condition: 'when the preamble comes before sections',
-      text: 'a = 1\n\n[s]\nb = false\n',
+      rendered: {
+        status: RenderStatus.Rendered,
+        text: 'a = 1\n\n[s]\nb = false\nc = x\n',
+      },
       tree: new Map<string, YamlValue>([
         [
           's',
-          new Map([
+          new Map<string, YamlValue>([
             [
               'b',
               false,
+            ],
+            [
+              'c',
+              'x',
             ],
           ]),
         ],
@@ -148,7 +216,10 @@ describe('IniText.render', () => {
     },
     {
       condition: 'when it holds only a section',
-      text: '[s]\nb = x\n',
+      rendered: {
+        status: RenderStatus.Rendered,
+        text: '[s]\nb = x\n',
+      },
       tree: new Map([
         [
           's',
@@ -162,9 +233,20 @@ describe('IniText.render', () => {
       ]),
     },
     {
-      condition: 'when a key outside a section holds a scalar',
-      text: undefined,
-      tree: new Map([
+      condition: 'when a key outside a buildSection holds a scalar',
+      rendered: {
+        status: RenderStatus.Unrendered,
+      },
+      tree: new Map<string, YamlValue>([
+        [
+          's',
+          new Map([
+            [
+              'b',
+              'x',
+            ],
+          ]),
+        ],
         [
           'a',
           1,
@@ -172,12 +254,18 @@ describe('IniText.render', () => {
       ]),
     },
     {
-      condition: 'when a section holds a map',
-      text: undefined,
+      condition: 'when a buildSection holds a map',
+      rendered: {
+        status: RenderStatus.Unrendered,
+      },
       tree: new Map([
         [
           's',
-          new Map([
+          new Map<string, YamlValue>([
+            [
+              'a',
+              1,
+            ],
             [
               'b',
               new Map(),
@@ -188,24 +276,80 @@ describe('IniText.render', () => {
     },
     {
       condition: 'when the tree is a list',
-      text: undefined,
+      rendered: {
+        status: RenderStatus.Unrendered,
+      },
       tree: [],
     },
-  ])('should write the file $condition', ({ text, tree }) => {
+    {
+      condition: 'when the preamble comes between sections',
+      rendered: {
+        status: RenderStatus.Rendered,
+        text: 'a = 1\n\n[s]\nb = 2\n\n[t]\nc = 3\n',
+      },
+      tree: new Map<string, YamlValue>([
+        [
+          's',
+          new Map([
+            [
+              'b',
+              2,
+            ],
+          ]),
+        ],
+        [
+          '',
+          new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        ],
+        [
+          't',
+          new Map([
+            [
+              'c',
+              3,
+            ],
+          ]),
+        ],
+      ]),
+    },
+    {
+      condition: 'when the preamble comes first',
+      rendered: {
+        status: RenderStatus.Rendered,
+        text: 'a = 1\n\n[s]\nb = 2\n',
+      },
+      tree: new Map<string, YamlValue>([
+        [
+          '',
+          new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        ],
+        [
+          's',
+          new Map([
+            [
+              'b',
+              2,
+            ],
+          ]),
+        ],
+      ]),
+    },
+  ])('should write the file $condition', ({ rendered, tree }) => {
     // Act
-    const rendered = IniText.render(tree);
+    const written = IniText.render(tree);
 
     // Assert
-    expect(rendered).toStrictEqual(
-      text === undefined
-        ? {
-            isRendered: false,
-          }
-        : {
-            isRendered: true,
-            text,
-          },
-    );
+    expect(written).toStrictEqual(rendered);
   });
 });
 
@@ -217,11 +361,11 @@ describe('IniText.splice', () => {
     readonly text: string;
   }>([
     {
-      condition: 'when a key in a section changes',
+      condition: 'when a key in a buildSection changes',
       edits: [
         {
           kind: EditKind.Set,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
           value: 2,
         },
       ],
@@ -233,7 +377,7 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Set,
-          path: inSection('s', 'b'),
+          path: buildInSection('s', 'b'),
           value: 'x',
         },
       ],
@@ -241,11 +385,11 @@ describe('IniText.splice', () => {
       text: '[s]\na = 1\n\n[t]\n',
     },
     {
-      condition: 'when a key is added to a section that holds none',
+      condition: 'when a key is added to a buildSection that holds none',
       edits: [
         {
           kind: EditKind.Set,
-          path: inSection('s', 'b'),
+          path: buildInSection('s', 'b'),
           value: true,
         },
       ],
@@ -257,7 +401,7 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Set,
-          path: top('k'),
+          path: buildTop('k'),
           value: 1,
         },
       ],
@@ -265,11 +409,11 @@ describe('IniText.splice', () => {
       text: '[s]\n',
     },
     {
-      condition: 'when a new section goes before the first section',
+      condition: 'when a new buildSection goes before the first section',
       edits: [
         {
           kind: EditKind.Set,
-          path: section('n'),
+          path: buildSection('n'),
           value: new Map([
             [
               'a',
@@ -282,11 +426,11 @@ describe('IniText.splice', () => {
       text: 'x = 1\n[s]\n',
     },
     {
-      condition: 'when a new section goes into a file with none',
+      condition: 'when a new buildSection goes into a file with none',
       edits: [
         {
           kind: EditKind.Set,
-          path: section('n'),
+          path: buildSection('n'),
           value: new Map([
             [
               'a',
@@ -303,18 +447,206 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Remove,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
         },
       ],
       spliced: '[s]\nb = 2\n',
       text: '[s]\na = 1\nb = 2\n',
     },
     {
-      condition: 'when the section is held twice',
+      condition: 'when a key with an empty value changes',
       edits: [
         {
           kind: EditKind.Set,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
+          value: 2,
+        },
+      ],
+      spliced: '[s]\na =2\n',
+      text: '[s]\na =\n',
+    },
+    {
+      condition: 'when another section holds the key',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: buildInSection('s', 'a'),
+          value: 2,
+        },
+      ],
+      spliced: '[s]\na = 2\n[t]\na = 1\n',
+      text: '[s]\n[t]\na = 1\n',
+    },
+    {
+      condition: 'when a preamble goes into a file of comments',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: buildSection(''),
+          value: new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        },
+      ],
+      spliced: 'a = 1\n\n; c\n',
+      text: '; c\n',
+    },
+    {
+      condition: 'when a preamble goes before a comment and a section',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: buildSection(''),
+          value: new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        },
+      ],
+      spliced: 'a = 1\n\n; c\n[s]\n',
+      text: '; c\n[s]\n',
+    },
+    {
+      condition: 'when a new preamble meets keys before the first section',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: buildSection(''),
+          value: new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        },
+      ],
+      spliced: undefined,
+      text: 'x = 1\n; c\n',
+    },
+    {
+      condition: 'when a key held twice is set',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: buildInSection('s', 'a'),
+          value: 3,
+        },
+      ],
+      spliced: undefined,
+      text: '[s]\na = 1\na = 2\n',
+    },
+    {
+      condition: 'when a key of a buildSection held twice is removed',
+      edits: [
+        {
+          kind: EditKind.Remove,
+          path: buildInSection('s', 'a'),
+        },
+      ],
+      spliced: undefined,
+      text: '[s]\na = 1\n[s]\n',
+    },
+    {
+      condition: 'when a scalar is set at a list item of a section',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: [
+            ...buildSection('s'),
+            {
+              i: 0,
+            },
+          ],
+          value: 1,
+        },
+      ],
+      spliced: undefined,
+      text: '[s]\n',
+    },
+    {
+      condition: 'when a map is set at a list item of a section',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: [
+            ...buildSection('s'),
+            {
+              i: 0,
+            },
+          ],
+          value: new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        },
+      ],
+      spliced: undefined,
+      text: '',
+    },
+    {
+      condition: 'when a scalar is set deeper than a key',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: [
+            ...buildInSection('s', 'a'),
+            {
+              k: 'b',
+            },
+          ],
+          value: 1,
+        },
+      ],
+      spliced: undefined,
+      text: '[s]\n',
+    },
+    {
+      condition: 'when a scalar is set at a list item of a key',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: [
+            ...buildInSection('s', 'a'),
+            {
+              i: 0,
+            },
+          ],
+          value: 1,
+        },
+      ],
+      spliced: undefined,
+      text: '[s]\n',
+    },
+    {
+      condition: 'when a map is set at the empty path',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: [],
+          value: new Map([
+            [
+              'a',
+              1,
+            ],
+          ]),
+        },
+      ],
+      spliced: undefined,
+      text: '',
+    },
+    {
+      condition: 'when the buildSection is held twice',
+      edits: [
+        {
+          kind: EditKind.Set,
+          path: buildInSection('s', 'a'),
           value: 2,
         },
       ],
@@ -326,7 +658,7 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Remove,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
         },
       ],
       spliced: undefined,
@@ -337,18 +669,18 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Remove,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
         },
       ],
       spliced: undefined,
       text: '[s]\n',
     },
     {
-      condition: 'when the section of a new key is absent',
+      condition: 'when the buildSection of a new key is absent',
       edits: [
         {
           kind: EditKind.Set,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
           value: 1,
         },
       ],
@@ -360,7 +692,7 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Set,
-          path: top('a'),
+          path: buildTop('a'),
           value: [],
         },
       ],
@@ -368,11 +700,11 @@ describe('IniText.splice', () => {
       text: '',
     },
     {
-      condition: 'when a new section is already held',
+      condition: 'when a new buildSection is already held',
       edits: [
         {
           kind: EditKind.Set,
-          path: section('s'),
+          path: buildSection('s'),
           value: new Map(),
         },
       ],
@@ -380,11 +712,11 @@ describe('IniText.splice', () => {
       text: '[s]\n',
     },
     {
-      condition: 'when a new section holds a map',
+      condition: 'when a new buildSection holds a map',
       edits: [
         {
           kind: EditKind.Set,
-          path: section('s'),
+          path: buildSection('s'),
           value: new Map([
             [
               'a',
@@ -401,7 +733,7 @@ describe('IniText.splice', () => {
       edits: [
         {
           kind: EditKind.Set,
-          path: inSection('s', 'a'),
+          path: buildInSection('s', 'a'),
           value: new Map(),
         },
       ],
@@ -414,7 +746,7 @@ describe('IniText.splice', () => {
         {
           kind: EditKind.Remove,
           path: [
-            ...inSection('s', 'a'),
+            ...buildInSection('s', 'a'),
             {
               k: 'b',
             },
@@ -464,7 +796,7 @@ describe('IniText.splice', () => {
         },
         {
           kind: EditKind.Set,
-          path: top('a'),
+          path: buildTop('a'),
           value: 1,
         },
       ],
@@ -480,5 +812,26 @@ describe('IniText.splice', () => {
 
     // Assert
     expect(answer).toStrictEqual(spliced);
+  });
+});
+
+describe('IniText.spliceEdit', () => {
+  it('should refuse the edit when an item is inserted', () => {
+    // Act
+    const spliced = IniText.spliceEdit({
+      edit: {
+        index: 0,
+        kind: EditKind.InsertItem,
+        leaf: [],
+        list: [],
+        value: 'a',
+      },
+      text: '',
+    });
+
+    // Assert
+    expect(spliced).toStrictEqual({
+      status: SpliceStatus.Refused,
+    });
   });
 });

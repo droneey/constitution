@@ -5,3 +5,10 @@ unit-checked-by-its-own-tools:
       deply:
         exclude_files:
         - ^${unit.members}/
+one-check-runs-every-tool:
+- with: []
+  pyproject.toml:
+    tool:
+      deply:
+        exclude_files:
+        - !regex '${unit.exclude}'

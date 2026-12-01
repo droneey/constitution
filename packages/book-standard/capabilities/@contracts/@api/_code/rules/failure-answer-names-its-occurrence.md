@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-holds-value
-about: {role: whole, concept: answer}
+about:
+  role: whole
+  concept: answer
 with: []
 tightens: null
 ---

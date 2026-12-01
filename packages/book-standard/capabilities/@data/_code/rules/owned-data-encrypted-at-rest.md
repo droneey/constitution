@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: runtime-entity-has-quality
-about: {role: entity, concept: store}
+about:
+  role: entity
+  concept: store
 with: []
 tightens: null
 ---
 
-Every **store** the **program** owns is encrypted at rest.
+Every **store** the **program** owns, and every **backup** of one, is encrypted at rest.
 
 ## Why
 

@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  chapterFileOf,
+  buildChapterFile,
+  buildMap,
+  buildReadBook,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { listApplyingUnit, listShelfBooks } from '../applying-records.service';
-import { emptyVocabularyFile, noMarkers, ruleOf } from './preset-laws.fixtures';
+import { buildRule, emptyVocabularyFile, noMarkers } from './preset-laws.fixtures';
 import {
   BASE_FILE,
+  buildFolder,
+  buildRecord,
   CORE_BASE_FILE,
   ENTRY_FILE,
-  folderOf,
   library,
-  recordOf,
 } from './unit-files.fixtures';
 
 const books = listShelfBooks(library);
@@ -24,23 +24,22 @@ const OTHER_BASE_FILE = 'core/presets/zz.yaml';
 
 const OTHER_ENTRY_FILE = 'core/_code/presets/zz.yaml';
 
-// Why: a book listed before std whose base lies in std's core chapter too, under a name that sorts after std's.
 const otherLibrary = [
-  readBookOf('aa', {
+  buildReadBook('aa', {
     'book.yaml': {
-      yaml: mapOf({
+      yaml: buildMap({
         id: 'aa',
         requires: [],
       }),
     },
     'core/_code/markers.yaml': noMarkers,
-    'core/_code/rules/r-z.md': ruleOf({
+    'core/_code/rules/r-z.md': buildRule({
       about: undefined,
       statement: 'Keep it.',
       with: [],
     }),
     'core/_code/vocabulary.yaml': emptyVocabularyFile,
-    'core/chapter.yaml': chapterFileOf({
+    'core/chapter.yaml': buildChapterFile({
       requires: [],
     }),
     'core/markers.yaml': noMarkers,
@@ -48,20 +47,20 @@ const otherLibrary = [
       yaml: emptyVocabulary,
     },
     [OTHER_BASE_FILE]: {
-      yaml: mapOf({
+      yaml: buildMap({
         '*': [
-          mapOf({
-            'aa.json': mapOf({}),
+          buildMap({
+            'aa.json': buildMap({}),
             with: [],
           }),
         ],
       }),
     },
     [OTHER_ENTRY_FILE]: {
-      yaml: mapOf({
+      yaml: buildMap({
         'r-z': [
-          mapOf({
-            'aa.json': mapOf({}),
+          buildMap({
+            'aa.json': buildMap({}),
             with: [],
           }),
         ],
@@ -76,12 +75,12 @@ describe('listShelfBooks', () => {
     // Act
     const shelved = listShelfBooks([
       ...library,
-      readBookOf('nameless', {}),
+      buildReadBook('nameless', {}),
     ]);
 
     // Assert
     expect(shelved.map(({ id }) => id)).toStrictEqual([
-      bookIdOf('std'),
+      buildBookId('std'),
     ]);
   });
 });
@@ -132,11 +131,65 @@ describe('listApplyingUnit', () => {
       // Act
       const unit = listApplyingUnit(
         {
-          folder: folderOf(''),
-          record: recordOf(chapters),
+          folder: buildFolder(''),
+          library,
+          record: buildRecord(chapters),
         },
         books,
-        library,
+      );
+
+      // Assert
+      expect(unit.writers.map(({ record }) => record.file)).toStrictEqual([
+        ...files,
+      ]);
+    },
+  );
+
+  it.each<{
+    readonly book: string;
+    readonly files: readonly string[];
+  }>([
+    {
+      book: 'std',
+      files: [
+        CORE_BASE_FILE,
+      ],
+    },
+    {
+      book: 'aa',
+      files: [
+        CORE_BASE_FILE,
+        `${BASE_FILE}#1`,
+        `${ENTRY_FILE}#1`,
+        `${ENTRY_FILE}#2`,
+      ],
+    },
+  ])(
+    "should list std's base and entries of ruff only while std's own ruff is on, when $book's ruff is turned off",
+    ({ book, files }) => {
+      // Arrange
+      const declared = buildRecord([
+        'ruff',
+      ]);
+
+      // Act
+      const unit = listApplyingUnit(
+        {
+          folder: buildFolder(''),
+          library,
+          record: {
+            ...declared,
+            overrides: [
+              ...declared.overrides,
+              {
+                chapter: `${book}/ruff`,
+                level: 'off',
+                reason: 'the project configures ruff itself',
+              },
+            ],
+          },
+        },
+        books,
       );
 
       // Assert
@@ -148,27 +201,27 @@ describe('listApplyingUnit', () => {
 
   it('should list the bases of every book, by chapter, then by book, before the entries of every book', () => {
     // Arrange
-    const declared = recordOf([
+    const declared = buildRecord([
       'ruff',
     ]);
 
     // Act
     const unit = listApplyingUnit(
       {
-        folder: folderOf(''),
+        folder: buildFolder(''),
+        library: otherLibrary,
         record: {
           ...declared,
           books: [
             ...declared.books,
             {
-              book: bookIdOf('aa'),
+              book: buildBookId('aa'),
               slice: '_code',
             },
           ],
         },
       },
       listShelfBooks(otherLibrary),
-      otherLibrary,
     );
 
     // Assert
@@ -186,16 +239,16 @@ describe('listApplyingUnit', () => {
     // Act
     const unit = listApplyingUnit(
       {
-        folder: folderOf('gone'),
+        folder: buildFolder('gone'),
+        library,
         record: undefined,
       },
       books,
-      library,
     );
 
     // Assert
     expect(unit).toStrictEqual({
-      folder: folderOf('gone'),
+      folder: buildFolder('gone'),
       reading: undefined,
       records: new Set(),
       writers: [],

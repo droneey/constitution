@@ -4,12 +4,31 @@
 
 setup:
   books:
-    - {name: gen, at: .droneey/constitution/vendor/books/gen, layers: [gen]}
-    - {name: gen-other, at: .droneey/constitution/books/gen-other, layers: [gen-other]}   # the project's own book
+    - name: gen
+      at: .droneey/constitution/vendor/books/gen
+      layers:
+        - gen
+    - name: gen-other
+      at: .droneey/constitution/books/gen-other
+      layers:
+        - gen-other
+      # the project's own book
+    - name: gen
+      at: svc/node_modules/gen
+      layers:
+        - gen
+      # svc names it by the path its package manager installed it at
+    - name: gen
+      at: svc/inner/.droneey/constitution/vendor/books/gen
+      layers:
+        - gen
+      # svc/inner, by id, from its own folder
 
 cases:
   - id: write
-    invariants: [inv5CheckIsPure, inv21RefusalWritesNothing]
+    invariants:
+      - inv5CheckIsPure
+      - inv21RefusalWritesNothing
     start: project
     steps:
       - check:
@@ -18,10 +37,20 @@ cases:
             code: findings
             paths: []
             leaves: []
-            findings:                              # compared as a multiset
-              - [T5, leaf-clash, config-follows-the-team-style]   # rules.max-params-message: a text and a map
-              - [T5, leaf-clash, config-follows-the-team-style]   # rules.style, within gen-other
-              - [T5, leaf-clash, config-follows-the-team-style]   # workspaces.mode, across books
+            findings:
+              # compared as a multiset
+              - - T5
+                - leaf-clash
+                - config-follows-the-team-style
+                # rules.max-params-message: a text and a map
+              - - T5
+                - leaf-clash
+                - config-follows-the-team-style
+                # rules.style, within gen-other
+              - - T5
+                - leaf-clash
+                - config-follows-the-team-style
+                # workspaces.mode, across books
       - write:
           exit: 1
           refusal:
@@ -29,7 +58,14 @@ cases:
             paths: []
             leaves: []
             findings:
-              - [T5, leaf-clash, config-follows-the-team-style]
-              - [T5, leaf-clash, config-follows-the-team-style]
-              - [T5, leaf-clash, config-follows-the-team-style]
-    final: {tree: start}
+              - - T5
+                - leaf-clash
+                - config-follows-the-team-style
+              - - T5
+                - leaf-clash
+                - config-follows-the-team-style
+              - - T5
+                - leaf-clash
+                - config-follows-the-team-style
+    final:
+      tree: start

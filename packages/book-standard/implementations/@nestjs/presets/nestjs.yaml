@@ -1,5 +1,6 @@
 '*':
-- with: [typescript]
+- with:
+  - typescript
   .swcrc: !json
     $schema: https://swc.rs/schema.json
     jsc:
@@ -9,7 +10,9 @@
       target: es2023
       keepClassNames: true
     minify: false
-- with: [react, typescript]
+- with:
+  - react
+  - typescript
   .swcrc: !json
     jsc:
       parser:

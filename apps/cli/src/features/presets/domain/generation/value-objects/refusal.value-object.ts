@@ -1,12 +1,11 @@
 import type { Finding } from '@droneey/constitution-model';
+import { LawFamily } from '@droneey/constitution-model';
 
 import type { LeafPath } from '../../shared/value-objects';
 
-/** Why a write, or a check, refuses the project, each member's value the code it reports. */
 enum RefusalCode {
   BookNotFound = 'book-not-found',
   ChangedDuringWrite = 'changed-during-write',
-  DefaultUnderPresets = 'default-under-presets',
   FileTooLarge = 'file-too-large',
   Findings = 'findings',
   PathOutside = 'path-outside',
@@ -16,7 +15,6 @@ enum RefusalCode {
   Unrenderable = 'unrenderable',
 }
 
-/** A refusal: its code, the failing findings, and the paths and leaves it names; a refused write writes nothing. */
 interface Refusal {
   readonly code: RefusalCode;
   readonly findings: readonly Finding[];
@@ -24,22 +22,55 @@ interface Refusal {
   readonly paths: readonly string[];
 }
 
+const create = (
+  code: RefusalCode,
+  paths: readonly string[],
+  leaves: readonly LeafPath[] = [],
+): Refusal => ({
+  code,
+  findings: [],
+  leaves,
+  paths: [
+    ...new Set(paths),
+  ].toSorted(),
+});
+
+const createFromFindings = (findings: readonly Finding[]): Refusal | undefined =>
+  findings.length === 0
+    ? undefined
+    : {
+        code: RefusalCode.Findings,
+        findings,
+        leaves: [],
+        paths: [],
+      };
+
+const createFromRecordFindings = (findings: readonly Finding[]): Refusal | undefined =>
+  createFromFindings(findings.filter(({ family }) => family === LawFamily.Records));
+
+const merge = (refusals: readonly Refusal[]): Refusal | undefined => {
+  const [first] = refusals;
+
+  if (first === undefined) {
+    return;
+  }
+
+  const same = refusals.filter(({ code }) => code === first.code);
+
+  return create(
+    first.code,
+    same.flatMap(({ paths }) => paths),
+    same.flatMap(({ leaves }) => leaves),
+  );
+};
+
 const Refusal = {
-  // Why: a refusal names each path once, in code-point order, whatever order the project was read in.
-  of: (code: RefusalCode, paths: readonly string[], leaves: readonly LeafPath[] = []): Refusal => ({
-    code,
-    findings: [],
-    leaves,
-    paths: [
-      ...new Set(paths),
-    ].toSorted((left, right) => (left < right ? -1 : Number(left > right))),
-  }),
-  ofFindings: (findings: readonly Finding[]): Refusal => ({
-    code: RefusalCode.Findings,
-    findings,
-    leaves: [],
-    paths: [],
-  }),
+  create,
+  createForPaths: (code: RefusalCode, paths: readonly string[]): Refusal | undefined =>
+    paths.length === 0 ? undefined : create(code, paths),
+  createFromFindings,
+  createFromRecordFindings,
+  merge,
 };
 
 export { Refusal, RefusalCode };

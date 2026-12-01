@@ -2,8 +2,7 @@ import type { Heading, RootContent, Text } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { toString as mdastTextOf } from 'mdast-util-to-string';
 
-import { SUBSECTION_HEADING_DEPTH, TITLE_HEADING_DEPTH } from './markdown.constants';
-import { takeTermIds } from './term-ids.adapter';
+import { TITLE_HEADING_DEPTH } from './markdown.constants';
 
 const headingTextOf = (heading: Heading): string =>
   mdastTextOf(heading, {
@@ -14,10 +13,6 @@ const isHeading = (node: RootContent, depth: number): node is Heading =>
   // Stryker disable next-line ConditionalExpression: only a heading has a depth, so checking its type only narrows it
   node.type === 'heading' && node.depth === depth;
 
-const isSectionHeading = (node: RootContent): node is Heading =>
-  // Stryker disable next-line ConditionalExpression: only a heading has a depth, so checking its type only narrows it
-  node.type === 'heading' && node.depth <= SUBSECTION_HEADING_DEPTH;
-
 const titleOf = (markdown: string): string | undefined => {
   const title = fromMarkdown(markdown).children.find((node) =>
     isHeading(node, TITLE_HEADING_DEPTH),
@@ -26,21 +21,15 @@ const titleOf = (markdown: string): string | undefined => {
   return title === undefined ? undefined : headingTextOf(title);
 };
 
-const summaryOf = (markdown: string): string | undefined => {
+const summaryOf = (markdown: string): string => {
   const tree = fromMarkdown(markdown);
   const [summary] = tree.children.flatMap((node) =>
     node.type === 'blockquote' ? node.children : [],
   );
 
-  if (summary === undefined) {
-    return;
-  }
-
-  takeTermIds(summary);
-
-  const [firstLine] = mdastTextOf(summary).split('\n', 1);
-
-  return firstLine;
+  // Why: a page with no quote has no summary, which reads as an empty line.
+  // Stryker disable next-line StringLiteral: a split into at most one part joins the same by any separator
+  return mdastTextOf(summary).split('\n', 1).join('');
 };
 
 const textNode = (words: string): Text => ({
@@ -49,4 +38,4 @@ const textNode = (words: string): Text => ({
   value: words,
 });
 
-export { headingTextOf, isHeading, isSectionHeading, summaryOf, textNode, titleOf };
+export { headingTextOf, isHeading, summaryOf, textNode, titleOf };

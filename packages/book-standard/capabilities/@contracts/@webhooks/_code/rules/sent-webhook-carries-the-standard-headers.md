@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: call-carries-value
-about: {role: call, concept: webhook}
+about:
+  role: call
+  concept: webhook
 with: []
 tightens: null
 ---
 
-Every **webhook** the **program** sends carries Standard **Webhooks**' headers. Its delivery **identifier** is in `webhook-id`, the **time** it was sent in `webhook-timestamp` as whole seconds since the epoch, and in `webhook-signature` its signature over `<id>.<timestamp>.<body>`, written `v1,` and the base64 of an HMAC-SHA256 or `v1a,` and the base64 of an Ed25519 signature. Exempt: a **webhook** to an **address** its **receiver** issued and verifies nothing by, such as a Slack incoming **webhook**'s.
+Every **webhook** the **program** sends follows Standard **Webhooks**. Its delivery **identifier** is in `webhook-id`, the **time** it was sent in `webhook-timestamp` as whole seconds since the epoch, and its signature over `<id>.<timestamp>.<body>` in `webhook-signature`, written `v1,` and the base64 of an HMAC-SHA256 or `v1a,` and the base64 of an Ed25519 signature. It is signed with a **secret** or a signing key of its **receiving endpoint**'s own. While that **secret** or key rotates, it is signed with the old and the new one, both listed in `webhook-signature`, separated by a space. Exempt: a **webhook** to an **address** its **receiver** issued and verifies nothing by, such as a Slack incoming **webhook**'s.
 
 ## Why
 
-A receiver cannot verify an unsigned webhook, refuse a replay without its time or drop a repeat without its identifier, and a format of the sender's own makes each receiver write a parser for it — Standard Webhooks.
+A receiver cannot verify an unsigned webhook, refuse a replay or drop a repeat; a shared secret lets receivers forge to each other, and one signed only with the new secret during a rotation fails at every receiver still on the old — Standard Webhooks.
 
 ## Examples
 

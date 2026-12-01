@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-decides-on-value
-about: {role: function, concept: operation}
+about:
+  role: function
+  concept: operation
 with: []
 tightens: null
 ---

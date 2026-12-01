@@ -7,12 +7,12 @@ import {
 } from '../../../../domain/marker/services';
 import { ChapterId } from '../../../../domain/shelf/value-objects';
 import type { InputRefusal, ParsedInput } from '../../shared/parse-chapters';
-import { InputProblemCode } from '../../shared/parse-chapters';
+import { InputProblemCode, InputStatus } from '../../shared/parse-chapters';
+import { createReadUnitBooks } from '../../shared/read-unit-books';
 import { createReadUnitDeclaration } from '../../shared/read-unit-declaration';
 import { runTreeQueries } from '../../shared/run-tree-queries';
 import type { CheckingDependencies } from '../check-book';
 import type { DeclarationAndLibrary } from '../check-declaration';
-import { createReadBook } from '../read-book';
 
 /** A unit's declaration, the books it may list, and the file or event asked of. */
 interface MarkingQuestion extends DeclarationAndLibrary {
@@ -47,7 +47,7 @@ const parseMarkingQuestion = (
         ...unvalidated,
         subject,
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     };
   }
 
@@ -55,7 +55,7 @@ const parseMarkingQuestion = (
 
   return chapter === undefined
     ? {
-        isParsed: false,
+        status: InputStatus.Refused,
         problems: [
           {
             path: 'subject.chapter',
@@ -71,14 +71,14 @@ const parseMarkingQuestion = (
             chapter,
           },
         },
-        isParsed: true,
+        status: InputStatus.Parsed,
       };
 };
 
 /**
  * Finds what marks a file or an event in a unit: the concepts its applying markers mark there, their genera included,
  * each with the markers that mark it, and the rules the unit binds that they bring, at their levels in force. It
- * answers `left-out` for a file the declaration's `data` holds, and `text-needed` for a file without its text that a
+ * answers `left-out` for a file the declaration's `exclude` holds, and `text-needed` for a file without its text that a
  * content marker reads; called again with the text, it decides. It refuses a declaration it cannot read.
  */
 const createFindConceptsMarking =
@@ -86,11 +86,12 @@ const createFindConceptsMarking =
   (input: MarkingQuestion): InputRefusal | Marking => {
     const declared = createReadUnitDeclaration(ports)('declaration', input.declaration);
 
-    if (!declared.isParsed) {
+    if (declared.status === InputStatus.Refused) {
       return declared;
     }
 
-    const marking = UnitMarking.read(declared.input, input.library.map(createReadBook(ports)));
+    const books = createReadUnitBooks(ports)(declared.input, input.library);
+    const marking = UnitMarking.read(books.record, books.library);
     const run = readMarkingRun(marking, input.subject);
 
     return findConceptsMarking(marking, run, runTreeQueries(ports.syntaxTrees, run.queries));

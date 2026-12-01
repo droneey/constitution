@@ -1,4 +1,8 @@
-books: [gen/_code]
-chapters: [typescript, jtool]
-data: []
+# the book its package manager installed in its own node_modules, named by that path
+books:
+  - ./node_modules/gen:code
+chapters:
+  - typescript
+  - jtool
+exclude: []
 overrides: []

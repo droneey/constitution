@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reached, concept: tool-server}
+about:
+  role: reached
+  concept: tool-server
 with: []
 tightens: null
 ---

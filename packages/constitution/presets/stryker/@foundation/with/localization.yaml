@@ -1,6 +1,0 @@
-stryker:
-  messages-file-left-out-by-mutate:
-    typescript:
-      stryker.${role.config-file}.json:
-        mutate:
-          - '!${role.source}/**/*.${role.message-file}.*'

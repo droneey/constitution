@@ -13,7 +13,7 @@ const ruleEnums: ReadonlyMap<RecordField, ReadonlySet<string>> = new Map([
 
 const buildRule = (entry: KeptEntry, parts: RuleFileParts): Built<RuleRecord> => {
   const about =
-    YamlValue.asMap(entry.fields.get(RecordField.About)) ?? new Map<string, YamlValue>();
+    YamlValue.readAsMap(entry.fields.get(RecordField.About)) ?? new Map<string, YamlValue>();
   const level: Level | undefined = YamlValue.findEnum(
     entry.fields.get(RecordField.Level),
     Object.values(Levels),
@@ -27,16 +27,16 @@ const buildRule = (entry: KeptEntry, parts: RuleFileParts): Built<RuleRecord> =>
     }),
     record: {
       about: {
-        concept: YamlValue.asText(about.get(RecordField.Concept)),
-        role: YamlValue.asText(about.get(RecordField.Role)),
+        concept: YamlValue.readAsText(about.get(RecordField.Concept)),
+        role: YamlValue.readAsText(about.get(RecordField.Role)),
       },
       examples: parts.examples,
-      factType: YamlValue.asText(entry.fields.get(RecordField.FactType)),
+      factType: YamlValue.readAsText(entry.fields.get(RecordField.FactType)),
       id: entry.id,
       level,
       place: entry.place,
       statement: parts.statement,
-      tightens: YamlValue.asText(entry.fields.get(RecordField.Tightens)),
+      tightens: YamlValue.readAsText(entry.fields.get(RecordField.Tightens)),
       why: parts.why,
       with: YamlValue.listTexts(entry.fields.get(RecordField.With)),
     },

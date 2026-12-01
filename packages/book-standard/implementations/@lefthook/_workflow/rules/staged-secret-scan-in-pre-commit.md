@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: run-executes-artefact
-about: {role: artefact, concept: lefthook-hook}
-with: [betterleaks]
+about:
+  role: artefact
+  concept: lefthook-hook
+with:
+- betterleaks
 tightens: null
 ---
 

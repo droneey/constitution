@@ -1,23 +1,21 @@
-name: '@droneey/constitution-workspace'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+chapters:
   - version-control
   - open-source
   - workspace
-platforms: []
-languages:
   - typescript
-  - python
   - json
   - toml
   - yaml
   - shell
   - markdown
-implementations:
+  - github-actions
   - actionlint
-  - js-runtime/bun
+  - js-runtime
+  - bun
   - task-runner
   - biome
   - syncpack
@@ -26,12 +24,15 @@ implementations:
   - betterleaks
   - mise
   - osv-scanner
-  - uv
   - shellcheck
   - shfmt
   - editorconfig
   - rumdl
   - yamllint
   - tombi
-packs: []
+  - claude-code
+  - renovate
+exclude: []
+hooks:
+  presets-written: bun run fix
 overrides: []

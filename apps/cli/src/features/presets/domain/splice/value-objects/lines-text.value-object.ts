@@ -14,7 +14,6 @@ import { TextLines } from './text-lines.value-object';
 // Why: a merge git left unresolved is no list of the project's items; reading its markers as items would hide it.
 const CONFLICT_MARKER = /^(?:<{7}|={7}|>{7}|\|{7})(?: |$)/;
 
-/** A line of a lines file: its text and where it lies, its end of line included. */
 interface Line {
   readonly end: number;
   readonly start: number;
@@ -31,7 +30,7 @@ const listLines = (text: string): readonly Line[] => {
     lines.push({
       end,
       start,
-      text: text.slice(start, end).replace(/\r?\n$/, ''),
+      text: text.slice(start, end).replace(/\r?\n/, ''),
     });
     start = end;
   }
@@ -39,13 +38,12 @@ const listLines = (text: string): readonly Line[] => {
   return lines;
 };
 
-// Why: a lines file is a list of plain items, one per line, a comment line among them (Ambiguity 22).
 const parse = (text: string): Parsed => {
   const lines = listLines(text).map((line) => line.text);
 
   return lines.some((line) => CONFLICT_MARKER.test(line))
     ? FileText.unparsed
-    : FileText.parsed(lines);
+    : FileText.createParsed(lines);
 };
 
 const writeItem = (listed: YamlValue): string | undefined =>
@@ -54,10 +52,14 @@ const writeItem = (listed: YamlValue): string | undefined =>
     : undefined;
 
 const render = (tree: YamlValue): Rendered => {
-  const lines = Array.isArray(tree) ? tree.map(writeItem) : [];
+  if (!Array.isArray(tree)) {
+    return FileText.unrendered;
+  }
 
-  return Array.isArray(tree) && lines.every((line) => line !== undefined)
-    ? FileText.rendered(lines.map((line) => `${line}\n`).join(''))
+  const lines = tree.map(writeItem);
+
+  return lines.every((line) => line !== undefined)
+    ? FileText.createRendered(lines.map((line) => `${line}\n`).join(''))
     : FileText.unrendered;
 };
 
@@ -68,16 +70,12 @@ const insertLine = (
     line: string;
   },
 ): EditSpliced => {
-  const lineEnd = TextLines.readLineEnd(text);
-  const lines = listLines(text);
-  const offset = lines[at.index]?.start ?? text.length;
-  const opening = offset === text.length && text !== '' && !text.endsWith('\n') ? lineEnd : '';
+  const offset = listLines(text)[at.index]?.start ?? text.length;
 
   return FileText.editSpliced(
-    TextLines.replace(text, {
-      end: offset,
-      start: offset,
-      text: `${opening}${at.line}${lineEnd}`,
+    TextLines.insertLines(text, {
+      lines: `${at.line}${TextLines.readLineEnd(text)}`,
+      offset,
     }),
     [
       {
@@ -134,10 +132,10 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
     : FileText.notSpliced;
 };
 
-const LinesText: FormatText = {
+const LinesText = {
   parse,
   render,
   spliceEdit,
-};
+} satisfies FormatText;
 
 export { LinesText };

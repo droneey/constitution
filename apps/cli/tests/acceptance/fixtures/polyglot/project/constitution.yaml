@@ -1,5 +1,9 @@
 # a TypeScript-only root, plugging in a second book that does not require gen
-books: [gen/_code, gen-other/_code]
-chapters: [typescript, jtool]
-data: []
+books:
+  - gen:code
+  - gen-other:code
+chapters:
+  - typescript
+  - jtool
+exclude: []
 overrides: []

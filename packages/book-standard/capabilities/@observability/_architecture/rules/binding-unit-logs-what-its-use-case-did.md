@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-logs-occurrence
-about: {role: writer, concept: driving-adapter}
+about:
+  role: writer
+  concept: driving-adapter
 with: []
 tightens: null
 ---

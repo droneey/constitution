@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: term-defined-in-artefact
-about: {role: term, concept: term}
+about:
+  role: term
+  concept: term
 with: []
 tightens: null
 ---

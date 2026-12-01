@@ -3,13 +3,12 @@ import { relative, resolve } from 'node:path';
 
 import { REPOSITORY_URL } from '#/shared/constants';
 
-import { Page } from '../../../domain/page/entities';
 import { withoutMarkdownExtension } from '../../../domain/page/utils';
 import { MARKDOWN_EXTENSION } from '../../../domain/shared/constants';
-import { BlockPath } from '../../../domain/shared/value-objects';
 import { AbsolutePath, RepositoryPath } from '../../../domain/source/value-objects';
+import { bookTargetOf } from './book-paths.adapter';
 import {
-  blocksFolderPath,
+  bookFolderPath,
   docsFolderPath,
   GLOSSARY,
   projectFilePath,
@@ -26,8 +25,8 @@ const repositoryRootPath = RepositoryPath.create('');
 const inRepository = (repositoryPath: RepositoryPath = repositoryRootPath): AbsolutePath =>
   AbsolutePath.create(resolve('../..', repositoryPath));
 
-const blockLayerOf = (repositoryPath: RepositoryPath): string | undefined => {
-  const layer = RepositoryPath.pathBelow(blocksFolderPath, repositoryPath);
+const bookLayerOf = (repositoryPath: RepositoryPath): string | undefined => {
+  const layer = RepositoryPath.pathBelow(bookFolderPath, repositoryPath);
 
   return siteLayers.find((siteLayer) => siteLayer === layer);
 };
@@ -76,10 +75,11 @@ const addressOf = (baseUrl: string, repositoryPath: RepositoryPath, hash: string
     return `${baseUrl}/${siteDocuments[repositoryPath]}${anchor}`;
   }
 
-  const blockPath = RepositoryPath.pathBelow(blocksFolderPath, repositoryPath);
+  const bookPath = RepositoryPath.pathBelow(bookFolderPath, repositoryPath);
+  const bookTarget = bookPath === undefined ? undefined : bookTargetOf(bookPath, hash);
 
-  if (BlockPath.is(blockPath)) {
-    return `${Page.addressOf(baseUrl, blockPath)}${anchor}`;
+  if (bookTarget !== undefined) {
+    return `${baseUrl}/${bookTarget.page}${bookTarget.hash === '' ? '' : `#${bookTarget.hash}`}`;
   }
 
   return githubAddressOf(repositoryPath) + anchor;
@@ -108,4 +108,4 @@ const linkTargetOf = (fromFilePath: AbsolutePath, url: string): LinkTarget | und
     : undefined;
 };
 
-export { addressOf, blockLayerOf, inRepository, linkTargetOf };
+export { addressOf, bookLayerOf, inRepository, linkTargetOf };

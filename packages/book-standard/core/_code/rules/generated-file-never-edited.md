@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-changes-artefact
-about: {role: artefact, concept: generated-file}
+about:
+  role: artefact
+  concept: generated-file
 with: []
 tightens: null
 ---

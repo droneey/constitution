@@ -3,18 +3,18 @@ import { isAlias, isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
 
 import type { YamlReader } from '../../application/contracts';
 import type { YamlPosition, YamlRead, YamlValue } from '../../domain/document/value-objects';
-import { YamlRefusal } from '../../domain/document/value-objects';
+import { YamlReadStatus, YamlRefusal } from '../../domain/document/value-objects';
 
 // Why: an alias expands its anchor's whole tree again, so a few lines of aliases can expand past any memory; a book's
 // largest file holds a few thousand nodes, aliases expanded.
 const MAX_EXPANDED_NODES = 100_000;
 
 // Why: a book's files nest a few dozen levels at most, and reading a tree recurses once a level.
-const MAX_DEPTH = 100;
+const MAX_NESTING_LEVELS = 100;
 
 // Why: the library reads a text whole before any other bound applies; a book's largest file holds a few hundred
 // kilobytes.
-const MAX_TEXT_LENGTH = 1_048_576;
+const MAX_TEXT_UTF16_UNITS = 1_048_576;
 
 const CORE_TAG = 'tag:yaml.org,2002:';
 
@@ -60,7 +60,7 @@ const readDocument = (document: Document): YamlRead => {
   };
 
   const findFailure = (node: unknown, depth: number): YamlRefusal | undefined => {
-    if (depth > MAX_DEPTH) {
+    if (depth > MAX_NESTING_LEVELS) {
       return YamlRefusal.TooDeep;
     }
 
@@ -122,12 +122,12 @@ const readDocument = (document: Document): YamlRead => {
 
   return state.failure === undefined
     ? {
-        isRead: true,
+        status: YamlReadStatus.Read,
         value: tree,
       }
     : {
         cause: state.failure,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       };
 };
 
@@ -147,21 +147,21 @@ const readUnparsable = (error: YAMLError): YamlRead => ({
   // Stryker disable next-line ConditionalExpression: the library places every error it gives by line and column
   ...(error.linePos === undefined ? {} : readAt(error.linePos[0])),
   cause: YamlRefusal.Unparsable,
-  isRead: false,
+  status: YamlReadStatus.Refused,
 });
 
 /**
- * The model's YAML reader over the `yaml` package. It refuses a text longer than 1,048,576 characters before it parses
+ * The model's YAML reader over the `yaml` package. It refuses a text longer than 1,048,576 UTF-16 code units before it parses
  * it, and a text that nests deeper than 100 levels, whose aliases expand past 100,000 nodes, or that holds an alias of
  * itself or a key that is no text, number or boolean; a text the library cannot parse is refused as unparsable, at the
  * line and column of its first error where the library gives them.
  */
 const createYamlReader = (): YamlReader => ({
   read: (text): YamlRead => {
-    if (text.length > MAX_TEXT_LENGTH) {
+    if (text.length > MAX_TEXT_UTF16_UNITS) {
       return {
         cause: YamlRefusal.TooLong,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       };
     }
 

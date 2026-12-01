@@ -25,12 +25,12 @@ interface Binding {
   }[];
 }
 
-const none: Binding = {
+const none = {
   rules: [],
   targetsUnbound: [],
   tightens: [],
   values: [],
-};
+} satisfies Binding;
 
 const Binding = {
   none,

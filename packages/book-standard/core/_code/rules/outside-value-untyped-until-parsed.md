@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: parse-parses-value
-about: {role: from, concept: from-outside}
+about:
+  role: from
+  concept: from-outside
 with: []
 tightens: null
 ---

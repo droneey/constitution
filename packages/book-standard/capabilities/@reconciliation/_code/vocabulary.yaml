@@ -20,6 +20,13 @@ concepts:
   part-of: []
   with: []
   definition: The program's **mark of ownership** is information, a sign, such as a label, that it puts on what it creates in the managed world, telling it from what others made.
+- id: observed-world
+  preferred: observed world
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: The **observed world** is a value, the managed world as the program reads it.
 - id: reconciliation-apply
   preferred: reconciliation apply
   admitted: []
@@ -27,6 +34,13 @@ concepts:
   part-of: []
   with: []
   definition: The **reconciliation apply** is the reconciliation stage that applies the changes.
+- id: reconciliation-plan
+  preferred: reconciliation plan
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **reconciliation plan** is a value, what the reconciliation stage that plans the changes makes.
 - id: reconciliation-run
   preferred: reconciliation run
   admitted: []
@@ -34,6 +48,13 @@ concepts:
   part-of: []
   with: []
   definition: A **reconciliation run** is a run, one invocation of the program over its config file.
+- id: reconciliation-stage
+  preferred: reconciliation stage
+  admitted: []
+  kind-of: code
+  part-of: []
+  with: []
+  definition: 'A **reconciliation stage** is code, one of the steps of a reconciliation run, in order: validating the config file, rendering what it implies, planning the changes and applying them.'
 - id: reconciliation-target
   preferred: reconciliation target
   admitted: []

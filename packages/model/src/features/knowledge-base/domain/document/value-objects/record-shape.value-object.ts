@@ -14,15 +14,17 @@ enum RecordField {
   About = 'about',
   Admitted = 'admitted',
   Books = 'books',
+  Chapter = 'chapter',
   Chapters = 'chapters',
   Concept = 'concept',
   Concepts = 'concepts',
-  Data = 'data',
   Default = 'default',
   Definition = 'definition',
+  Exclude = 'exclude',
   FactType = 'fact-type',
   FactTypes = 'fact-types',
   Grammars = 'grammars',
+  Hooks = 'hooks',
   Host = 'host',
   Id = 'id',
   In = 'in',
@@ -57,7 +59,7 @@ const WITH_SHAPES = [
   RecordShape.FactType,
 ] as const;
 
-const fieldsOfShape: Readonly<Record<RecordShape, readonly RecordField[]>> = {
+const fieldsOfShape = {
   [RecordShape.Rule]: [
     RecordField.Level,
     RecordField.FactType,
@@ -96,7 +98,7 @@ const fieldsOfShape: Readonly<Record<RecordShape, readonly RecordField[]>> = {
   [RecordShape.Declaration]: [
     RecordField.Books,
     RecordField.Chapters,
-    RecordField.Data,
+    RecordField.Exclude,
     RecordField.Overrides,
   ],
   [RecordShape.Parameter]: [
@@ -109,9 +111,9 @@ const fieldsOfShape: Readonly<Record<RecordShape, readonly RecordField[]>> = {
     RecordField.Id,
     RecordField.Concept,
   ],
-};
+} satisfies Readonly<Record<RecordShape, readonly RecordField[]>>;
 
-/** The form a marker matches by: an event, globs, a regex or a tree-sitter query. */
+/** The form a marker matches by. */
 enum MarkerForm {
   Event = 'event',
   Glob = 'glob',
@@ -132,7 +134,7 @@ const CONTENT_FORMS = [
   MarkerForm.TreeSitter,
 ] as const;
 
-const fieldsOfForm: Readonly<Record<MarkerForm, readonly RecordField[]>> = {
+const fieldsOfForm = {
   [MarkerForm.Event]: [],
   [MarkerForm.Glob]: [
     RecordField.Pos,
@@ -148,9 +150,9 @@ const fieldsOfForm: Readonly<Record<MarkerForm, readonly RecordField[]>> = {
     RecordField.Pos,
     RecordField.Neg,
   ],
-};
+} satisfies Readonly<Record<MarkerForm, readonly RecordField[]>>;
 
-const listFields: ReadonlySet<RecordField> = new Set([
+const fieldsHoldingLists: ReadonlySet<RecordField> = new Set([
   RecordField.With,
   RecordField.Admitted,
   RecordField.PartOf,
@@ -163,11 +165,17 @@ const listFields: ReadonlySet<RecordField> = new Set([
   RecordField.Requires,
   RecordField.Books,
   RecordField.Chapters,
-  RecordField.Data,
+  RecordField.Exclude,
   RecordField.Overrides,
 ]);
-const mapFields: ReadonlySet<RecordField> = new Set([
+// Why: a declaration that names no hook leaves `hooks` out, so it is the one field a declaration may omit.
+const DECLARATION_OPTIONAL_FIELDS = [
+  RecordField.Hooks,
+] as const;
+
+const fieldsHoldingMaps: ReadonlySet<RecordField> = new Set([
   RecordField.About,
+  RecordField.Hooks,
   RecordField.Sets,
 ]);
 const textFields: ReadonlySet<RecordField> = new Set([
@@ -180,35 +188,37 @@ const textFields: ReadonlySet<RecordField> = new Set([
   RecordField.Tighten,
   RecordField.Concept,
 ]);
-const nullableFields: Readonly<Record<RecordShape, ReadonlySet<RecordField>>> = {
-  [RecordShape.Book]: new Set(),
-  [RecordShape.Chapter]: new Set(),
-  [RecordShape.Concept]: new Set([
+
+const nullableFields = {
+  [RecordShape.Book]: new Set<RecordField>(),
+  [RecordShape.Chapter]: new Set<RecordField>(),
+  [RecordShape.Concept]: new Set<RecordField>([
     RecordField.KindOf,
     RecordField.Definition,
   ]),
-  [RecordShape.Declaration]: new Set(),
-  [RecordShape.FactType]: new Set(),
-  [RecordShape.Marker]: new Set([
+  [RecordShape.Declaration]: new Set<RecordField>(),
+  [RecordShape.FactType]: new Set<RecordField>(),
+  [RecordShape.Marker]: new Set<RecordField>([
     RecordField.Host,
   ]),
-  [RecordShape.Parameter]: new Set([
+  [RecordShape.Parameter]: new Set<RecordField>([
     RecordField.Tighten,
   ]),
-  [RecordShape.Rule]: new Set([
+  [RecordShape.Rule]: new Set<RecordField>([
     RecordField.Tightens,
   ]),
-  [RecordShape.Vocabulary]: new Set(),
-};
+  [RecordShape.Vocabulary]: new Set<RecordField>(),
+} satisfies Readonly<Record<RecordShape, ReadonlySet<RecordField>>>;
 
 export {
   CONTENT_FORMS,
+  DECLARATION_OPTIONAL_FIELDS,
+  fieldsHoldingLists,
+  fieldsHoldingMaps,
   fieldsOfForm,
   fieldsOfShape,
-  listFields,
   MARKER_FORMS,
   MarkerForm,
-  mapFields,
   nullableFields,
   RecordField,
   RecordShape,

@@ -21,7 +21,7 @@ interface EntriesAt {
   readonly where: string;
 }
 
-const listEntries = (
+const listRecordEntries = (
   raw: YamlValue,
   at: EntriesAt,
 ): {
@@ -112,4 +112,4 @@ const keepById = <
 };
 
 export type { Entry, KeptEntry };
-export { keepById, listEntries };
+export { keepById, listRecordEntries };

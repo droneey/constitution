@@ -1,2 +1,3 @@
-requires: [react-dom]
+requires:
+- react-dom
 sets: {}

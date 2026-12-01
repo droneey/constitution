@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: occurrence-has-quality
-about: {role: occurrence, concept: motion}
+about:
+  role: occurrence
+  concept: motion
 with: []
 tightens: null
 ---
 
-While the **person** asks for reduced **motion**, every **motion** that is not essential and that moves, scales or turns what the **screen** shows stops.
+While the **person** asks for reduced **motion**, every **motion** that is not essential and that moves, scales or turns what the **screen** shows stops. Where the **platform** offers no such request, the **program** declares an option or a **setting** for it.
 
 ## Why
 

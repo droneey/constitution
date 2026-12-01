@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: formatter-uses-setting
-about: {role: formatter, concept: formatter}
+about:
+  role: formatter
+  concept: formatter
 with: []
 tightens: null
 ---

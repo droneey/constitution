@@ -1,0 +1,28 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: nest-pause-for-routing-awaited-before-shutdown.shutdown-hooks@typescript
+language: Tsx
+severity: error
+message: >-
+  Enable the app's shutdown hooks with app.enableShutdownHooks() beside NestFactory, so a stop
+  closes its pools and its work in flight
+files:
+  - '**/*.ts'
+  - '**/*.tsx'
+rule:
+  kind: call_expression
+  has:
+    field: function
+    regex: ^NestFactory\s*\.\s*(?:create|createMicroservice|createApplicationContext)$
+  not:
+    inside:
+      stopBy: end
+      kind: program
+      has:
+        stopBy: end
+        kind: call_expression
+        has:
+          field: function
+          kind: member_expression
+          has:
+            field: property
+            regex: ^enableShutdownHooks$

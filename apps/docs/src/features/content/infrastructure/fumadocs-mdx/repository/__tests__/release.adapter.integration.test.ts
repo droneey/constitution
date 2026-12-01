@@ -16,11 +16,11 @@ describe('releaseOf', () => {
   it.each([
     '1.2.3',
     '10.20.30',
-  ])("should read the release %s from the Constitution's package", (version) => {
+  ])("should read the release %s from the standard book's package", (version) => {
     // Arrange
     repository.leave = enterRepository({
       files: {
-        'packages/constitution/package.json': `{ "name": "@droneey/constitution", "version": "${version}" }`,
+        'packages/book-standard/package.json': `{ "name": "@droneey/constitution-book-standard", "version": "${version}" }`,
       },
     }).leave;
 
@@ -35,7 +35,7 @@ describe('releaseOf', () => {
     {
       cause: 'ZodError',
       condition: 'the package has no version',
-      manifest: '{ "name": "@droneey/constitution" }',
+      manifest: '{ "name": "@droneey/constitution-book-standard" }',
     },
     {
       cause: 'ZodError',
@@ -61,7 +61,7 @@ describe('releaseOf', () => {
     // Arrange
     repository.leave = enterRepository({
       files: {
-        'packages/constitution/package.json': manifest,
+        'packages/book-standard/package.json': manifest,
       },
     }).leave;
 
@@ -73,7 +73,7 @@ describe('releaseOf', () => {
       cause,
       code: SourceFailure.FileMalformed,
       details: {
-        path: 'packages/constitution/package.json',
+        path: 'packages/book-standard/package.json',
       },
     });
   });

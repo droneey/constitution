@@ -18,11 +18,11 @@ describe('createGetPageMarkdown', () => {
     const markdown = await getPageMarkdown(
       PageSlugs.create([
         'guides',
-        'write-a-pack',
+        'write-a-book',
       ]),
     );
 
     // Assert
-    expect(markdown).toBe('guide:guides/write-a-pack.md');
+    expect(markdown).toBe('guide:guides/write-a-book.md');
   });
 });

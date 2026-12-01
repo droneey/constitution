@@ -12,7 +12,17 @@
       document-end: disable
       empty-lines:
         max: 1
-- with: [git]
+- with:
+  - git
   ${constitution.presets}/yamllint/.yamllint.yaml:
     ignore-from-file:
     - .gitignore
+- ${constitution.presets}/yamllint/.yamllint.yaml:
+    rules:
+      key-duplicates: enable
+- ${constitution.presets}/yamllint/.yamllint.yaml:
+    rules:
+      braces:
+        forbid: non-empty
+      brackets:
+        forbid: non-empty

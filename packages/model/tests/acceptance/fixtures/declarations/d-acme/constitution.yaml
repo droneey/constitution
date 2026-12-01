@@ -1,6 +1,10 @@
 # the values of a project's own book (acme, listed bare) and of two packs (corp, guild) reach
 # this book's readers, the book first; acme, which requires both packs, settles their error-suffix
-books: [fixture/_foundation, corp, guild, acme]
+books:
+  - fixture:foundation
+  - corp
+  - guild
+  - acme
 chapters: []
-data: []
+exclude: []
 overrides: []

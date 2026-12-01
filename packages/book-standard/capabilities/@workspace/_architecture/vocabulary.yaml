@@ -30,7 +30,30 @@ concepts:
   with: []
   definition: The **apps folder** is a folder at the repository's root that holds its packages, the ones it ships or runs
     for its users and nobody adds as a dependency.
+- id: group-folder
+  preferred: group folder
+  admitted: []
+  kind-of: folder
+  part-of: []
+  with: []
+  definition: A **group folder** is a folder that gathers the packages of one product or one cross-language purpose, as `<group>/<name>/`
+    inside the folder their deployment places them in; a group whose packages are placed in both such folders has a group
+    folder of its name in each.
+- id: shared-data-unit
+  preferred: shared package
+  admitted: []
+  kind-of: package
+  part-of: []
+  with: []
+  definition: A group's **shared package**, `<group>/shared/` in its group folder under the packages folder, is the package
+    of the data the group's languages share, such as schemas and conformance cases, which nobody deploys.
 fact-types: []
 parameters:
-- {id: dependency-unit, type: text, default: packages, tighten: null}
-- {id: deployed-unit, type: text, default: apps, tighten: null}
+- id: dependency-unit
+  type: text
+  default: packages
+  tighten: null
+- id: deployed-unit
+  type: text
+  default: apps
+  tighten: null

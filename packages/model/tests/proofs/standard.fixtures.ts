@@ -32,7 +32,8 @@ const declareStandardUnits = (): StandardUnits => {
     ),
   ];
   const chapters = read.chapters.map(({ id }) => id).filter((id) => id !== 'core');
-  const books = `[${slices.map((slice) => `book-standard/${slice}`).join(', ')}]`;
+  // Why: a place's slice keeps its folder's `_` mark, and a declaration names the slice bare after a colon.
+  const books = `[${slices.map((slice) => `book-standard:${slice.slice(1)}`).join(', ')}]`;
 
   const declare = (declared: readonly string[]): string =>
     `books: ${books}\nchapters: [${declared.join(', ')}]\ndata: []\noverrides: []\n`;

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-receives-dependency
-about: {role: code, concept: command}
+about:
+  role: code
+  concept: command
 with: []
 tightens: null
 ---

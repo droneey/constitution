@@ -1,37 +1,30 @@
-import type { SidebarFolder } from '#/shared/types';
+import type { Layer } from '@droneey/constitution-model';
 
-import { BlockLayer } from '../../../domain/block/entities';
+import type { SidebarFolder } from '#/shared/types';
 
 type FolderHeading = Pick<SidebarFolder, 'icon' | 'title'>;
 
 const LAYER_FOLDERS = {
-  [BlockLayer.Core]: {
+  core: {
     icon: 'ScrollText',
     title: 'Core',
   },
-  [BlockLayer.Domain]: {
+  capabilities: {
     icon: 'Shapes',
-    title: 'Domains',
+    title: 'Capabilities',
   },
-  [BlockLayer.Implementation]: {
+  implementations: {
     icon: 'Wrench',
     title: 'Implementations',
   },
-  [BlockLayer.Language]: {
+  languages: {
     icon: 'Code',
     title: 'Languages',
   },
-  [BlockLayer.Platform]: {
+  platforms: {
     icon: 'MonitorSmartphone',
     title: 'Platforms',
   },
-} as const satisfies Readonly<Record<BlockLayer, FolderHeading>>;
+} as const satisfies Readonly<Record<`${Layer}`, FolderHeading>>;
 
-const layerGroupFolders: Readonly<Record<string, FolderHeading>> = {
-  contexts: {
-    icon: 'Boxes',
-    title: 'Contexts',
-  },
-};
-
-export { LAYER_FOLDERS, layerGroupFolders };
+export { LAYER_FOLDERS };

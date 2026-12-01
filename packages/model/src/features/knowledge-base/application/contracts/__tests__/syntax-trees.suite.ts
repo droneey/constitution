@@ -12,9 +12,9 @@ interface SyntaxTreesCase {
 }
 
 interface SyntaxTreesSuiteInput {
-  readonly name: string;
   // Why: the cases read `typescript` and find `cobol` missing, so the trees hold the one grammar alone.
-  readonly treesOf: (known: readonly KnownGrammar[]) => SyntaxTrees;
+  readonly buildTrees: (known: readonly KnownGrammar[]) => SyntaxTrees;
+  readonly name: string;
 }
 
 const syntaxTreesCases: readonly SyntaxTreesCase[] = [
@@ -141,8 +141,6 @@ const syntaxTreesCases: readonly SyntaxTreesCase[] = [
   },
 ];
 
-// Why: what the typescript grammar gives for the cases' texts, never a case's whole reading, so a fake told it composes
-// each reading itself.
 const typescriptGrammar: KnownGrammar = {
   grammar: 'typescript',
   marks: new Map([
@@ -169,7 +167,7 @@ const runSyntaxTreesSuite = (input: SyntaxTreesSuiteInput): void => {
   describe(`${input.name}: the SyntaxTrees contract`, () => {
     it.each(syntaxTreesCases)('should read the texts in the grammar when $condition', (each) => {
       // Arrange
-      const trees = input.treesOf([
+      const trees = input.buildTrees([
         typescriptGrammar,
       ]);
 

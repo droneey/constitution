@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: deprecated-entry}
+about:
+  role: artefact
+  concept: deprecated-entry
 with: []
-tightens: retired-code-marked-deprecated
+tightens: null
 ---
 
-Every **deprecated entry** of a **distributed package** names the version that removes it.
+Every **deprecated entry** of a **distributed package** names the version that removes it. It also names its replacement, where one exists.
 
 ## Why
 
-A deprecation without a removal version never ends, so consumers never plan the move and the entry is kept for ever or removed by surprise.
+A deprecation without a removal version never ends, so consumers never plan the move — Semantic Versioning's deprecation advice.
 
 ## Examples
 

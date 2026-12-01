@@ -21,16 +21,11 @@ interface ProjectFile {
   readonly text: string | undefined;
 }
 
-/**
- * How a unit marks: its declared books joined, the chapters it holds, every marker the books hold, those that apply in
- * the unit, the unit's place of each concept, which its applying glob markers give, and the `data` list that leaves
- * paths out.
- */
 interface UnitMarking {
   readonly applying: readonly MarkerRecord[];
   readonly contents: Contents;
-  readonly data: readonly string[];
   readonly declaration: Declaration;
+  readonly exclude: readonly string[];
   readonly held: ReadonlySet<ChapterId>;
   readonly join: Join;
   readonly markers: readonly MarkerRecord[];
@@ -47,8 +42,8 @@ const readUnitMarking = (record: DeclarationRecord, library: readonly ReadBook[]
   return {
     applying,
     contents,
-    data: record.data,
     declaration,
+    exclude: record.exclude,
     held,
     join: BookValues.createJoin(
       contents,
@@ -61,10 +56,11 @@ const readUnitMarking = (record: DeclarationRecord, library: readonly ReadBook[]
   };
 };
 
-const checkIsData = (marking: UnitMarking, path: string): boolean =>
-  decideGlobList(marking.data, path).isMarked;
+const checkIsExcluded = (marking: UnitMarking, path: string): boolean =>
+  decideGlobList(marking.exclude, path).isMarked;
 
-/** A content marker to run on the text of a file its host's place holds. */
+const checkIsGenerated = (path: string): boolean => path.startsWith(`${PRESETS_FOLDER}/`);
+
 interface ContentCase {
   readonly marker: MarkerRecord;
   readonly path: string;
@@ -93,7 +89,12 @@ const createReadsCheck = (
       return true;
     }
 
-    const known = hosts.get(marker.host) ?? reach.join.decide(marker.host, path).isMarked;
+    const known =
+      hosts.get(marker.host) ??
+      reach.join.decide({
+        concept: marker.host,
+        path,
+      }).isMarked;
 
     // Stryker disable next-line CallExpression: a cache; the join decides the host the same again
     hosts.set(marker.host, known);
@@ -120,7 +121,6 @@ const listTextsNeeded = (reach: ContentReach): readonly string[] =>
     )
     .map(({ path }) => path);
 
-/** What a reach's content markers run on: its cases, and the tree-sitter queries they ask, each over its cases' texts. */
 interface ContentRun {
   readonly cases: readonly ContentCase[];
   readonly queries: readonly TreeQuery[];
@@ -135,7 +135,7 @@ const readContentRun = (values: BookValues, reach: ContentReach): ContentRun => 
     queries: listTreeQueries(values, [
       ...new Set(cases.map(({ marker }) => marker)),
     ]).map((query) =>
-      TreeQuery.withTexts(
+      TreeQuery.replaceTexts(
         query,
         cases.filter(({ marker }) => marker.id === query.marker).map(({ text }) => text),
       ),
@@ -167,7 +167,13 @@ const listMarkedCases = (
       // Stryker disable next-line CallExpression: a cache; the regex renders the same again
       regexes.set(id, regex);
 
-      return regex !== undefined && RegexMarker.marks(regex, each.text) === true;
+      return (
+        regex !== undefined &&
+        RegexMarker.checkMarks({
+          pattern: regex,
+          text: each.text,
+        }) === true
+      );
     }
 
     return trees.get(id)?.positives[index] === FixtureOutcome.Marked;
@@ -175,7 +181,8 @@ const listMarkedCases = (
 };
 
 const UnitMarking = {
-  checkIsData,
+  checkIsExcluded,
+  checkIsGenerated,
   listMarkedCases,
   listTextsNeeded,
   read: readUnitMarking,

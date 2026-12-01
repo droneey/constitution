@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: store-backed-up-by-backup
-about: {role: store, concept: store}
+about:
+  role: store
+  concept: store
 with: []
 tightens: null
 ---

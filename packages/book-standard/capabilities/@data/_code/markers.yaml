@@ -2,16 +2,41 @@
   concept: backup
   host: program-file
   regex: (?i:\bbackups?\b)
-  pos: [0 3 * * * pg_dump orders > /var/backups/orders.sql, BACKUP_BUCKET = "orders-backup"]
-  neg: [await db.restore(snapshotId);, const backupless = true;]
+  pos:
+  - 0 3 * * * pg_dump orders > /var/backups/orders.sql
+  - BACKUP_BUCKET = "orders-backup"
+  neg:
+  - await db.restore(snapshotId);
+  - const backupless = true;
 - id: backup.holds.2
   concept: backup
   host: config-file
   regex: (?i:\bbackups?\b)
-  pos: ['backup_bucket: orders-backup', 'schedule: nightly backup']
-  neg: ['restore_from: snapshot-1', 'backupless: true']
+  pos:
+  - 'backup_bucket: orders-backup'
+  - 'schedule: nightly backup'
+  neg:
+  - 'restore_from: snapshot-1'
+  - 'backupless: true'
+- id: schema-migration.in
+  concept: schema-migration
+  glob:
+  - '**/migrations/**'
+  pos:
+  - src/migrations/a.ts
+  neg:
+  - src/migration.ts
+  - src/migrations.ts
+  - src/data-migrations/a.sql
 - id: store-schema-file.is
   concept: store-schema-file
-  glob: ['**/*.schema.*', '!**/*.schema.json']
-  pos: [src/a.schema.a]
-  neg: [src/schema.ts, src/order-schema.ts, src/schemas/order.ts, contracts/order-placed.schema.json]
+  glob:
+  - '**/*.schema.*'
+  - '!**/*.schema.json'
+  pos:
+  - src/a.schema.a
+  neg:
+  - src/schema.ts
+  - src/order-schema.ts
+  - src/schemas/order.ts
+  - contracts/order-placed.schema.json

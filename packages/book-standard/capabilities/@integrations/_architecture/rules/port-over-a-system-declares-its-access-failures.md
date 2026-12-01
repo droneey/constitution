@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-declares-failure
-about: {role: code, concept: port}
+about:
+  role: code
+  concept: port
 with: []
 tightens: null
 ---

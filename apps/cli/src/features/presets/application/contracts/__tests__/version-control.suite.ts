@@ -1,28 +1,28 @@
 import { describe, expect, it } from 'bun:test';
 
-import { pathOf } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import type { ProjectFolder } from '../../../domain/shared/value-objects';
+import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import type { VersionControl } from '../version-control.port';
 
-/** A project laid for a case: its folder and the port over it. */
 interface LaidRepository {
-  readonly project: string;
+  readonly project: ProjectFolder;
   readonly versionControl: VersionControl;
 }
 
-/** What a case lays: files by path, the paths git ignores, and whether the folder is a repository. */
 interface RepositoryStart {
+  readonly committed: Readonly<Record<string, string>>;
   readonly files: Readonly<Record<string, string>>;
   readonly ignored: readonly string[];
   readonly isRepository: boolean;
 }
 
-/** The suite's input: its name and how it lays a project. */
 interface VersionControlSuiteInput {
   readonly lay: (start: RepositoryStart) => LaidRepository;
   readonly name: string;
 }
 
 const start: RepositoryStart = {
+  committed: {},
   files: {
     'a.txt': 'a',
     'b.log': 'b',
@@ -37,13 +37,12 @@ const start: RepositoryStart = {
 const listAll = ({ project, versionControl }: LaidRepository): readonly unknown[] => [
   versionControl.listFiles(project)?.filter((path) => !path.startsWith('.git')),
   versionControl.listIgnored(project, [
-    pathOf('a.txt'),
-    pathOf('b.log'),
+    buildPath('a.txt'),
+    buildPath('b.log'),
   ]),
   versionControl.listIgnored(project, []),
 ];
 
-/** Runs the contract every VersionControl keeps, over a project the input lays. */
 const runVersionControlSuite = ({ lay, name }: VersionControlSuiteInput): void => {
   describe(name, () => {
     it('should list the files it does not ignore and tell the ignored ones when the folder is a repository', () => {
@@ -53,12 +52,55 @@ const runVersionControlSuite = ({ lay, name }: VersionControlSuiteInput): void =
       // Assert
       expect(listed).toStrictEqual([
         [
-          pathOf('a.txt'),
-          pathOf('d/c.txt'),
+          buildPath('a.txt'),
+          buildPath('d/c.txt'),
         ],
         [
-          pathOf('b.log'),
+          buildPath('b.log'),
         ],
+        [],
+      ]);
+    });
+
+    it('should tell the files git cannot restore as they stand when they are untracked, ignored or changed since their commit', () => {
+      // Arrange
+      const { project, versionControl } = lay({
+        committed: {
+          'a.txt': 'a',
+          'd/c.txt': 'c',
+        },
+        files: {
+          'b.log': 'b',
+          'd/c.txt': 'changed',
+          'e.txt': 'e',
+        },
+        ignored: [
+          'b.log',
+        ],
+        isRepository: true,
+      });
+
+      // Act
+      const unrestorable = [
+        versionControl.listUnrestorable(
+          project,
+          [
+            'a.txt',
+            'b.log',
+            'd/c.txt',
+            'e.txt',
+          ].map(buildPath),
+        ),
+        versionControl.listUnrestorable(project, []),
+      ];
+
+      // Assert
+      expect(unrestorable).toStrictEqual([
+        [
+          'b.log',
+          'd/c.txt',
+          'e.txt',
+        ].map(buildPath),
         [],
       ]);
     });

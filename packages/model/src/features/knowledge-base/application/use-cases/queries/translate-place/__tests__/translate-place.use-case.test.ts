@@ -5,8 +5,8 @@ import { writeVariable } from '../../../../../domain/document/value-objects';
 import type { PlaceTranslation } from '../../../../../domain/place/value-objects';
 import { TranslationStatus } from '../../../../../domain/place/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
-import { bookOf, fakeLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode } from '../../../shared/parse-chapters';
+import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
 import { createTranslatePlace, parsePlaceQuestion } from '../translate-place.use-case';
 
 const translatePlace = createTranslatePlace(fakeLibrary.ports);
@@ -25,7 +25,7 @@ describe('createTranslatePlace', () => {
       condition: "when its marker's glob reads a parameter of the book it requires",
       declared: [],
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
       place: libMark,
       translation: {
@@ -39,7 +39,7 @@ describe('createTranslatePlace', () => {
         'python',
       ],
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
       place: libMark,
       translation: {
@@ -65,7 +65,7 @@ describe('createTranslatePlace', () => {
         'python',
       ],
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
       place: writeVariable('marker.module'),
       translation: {
@@ -79,7 +79,7 @@ describe('createTranslatePlace', () => {
         'python',
       ],
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
       place: true,
       translation: {
@@ -92,11 +92,11 @@ describe('createTranslatePlace', () => {
       // Act
       const translated = translatePlace({
         book: {
-          book: bookOf('corp'),
+          book: buildBook('corp'),
           library,
         },
         reading: {
-          declared: declared.map(ChapterId.of),
+          declared: declared.map(ChapterId.create),
           place,
         },
       });
@@ -111,7 +111,7 @@ describe('parsePlaceQuestion', () => {
   it("should parse the unit's chapters into their ids", () => {
     // Arrange
     const book = {
-      book: bookOf('corp'),
+      book: buildBook('corp'),
       library: [],
     };
 
@@ -132,12 +132,12 @@ describe('parsePlaceQuestion', () => {
         book,
         reading: {
           declared: [
-            ChapterId.of('python'),
+            ChapterId.create('python'),
           ],
           place: writeVariable('marker.module'),
         },
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     });
   });
 
@@ -145,7 +145,7 @@ describe('parsePlaceQuestion', () => {
     // Act
     const parsed = parsePlaceQuestion({
       book: {
-        book: bookOf('corp'),
+        book: buildBook('corp'),
         library: [],
       },
       reading: {
@@ -158,7 +158,7 @@ describe('parsePlaceQuestion', () => {
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path: 'reading.declared[1]',

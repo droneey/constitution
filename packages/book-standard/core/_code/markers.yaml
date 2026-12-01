@@ -2,309 +2,522 @@
   concept: access-identifier
   host: program-file
   regex: (?i:\b(user_?name|user_?id|e_?mail|login|tenant_?id|account_?id)\b)
-  pos: [const userName = form.get("username");, 'await db.users.findOne({ email });']
-  neg: [const total = price * quantity;, const mailbox = open();]
+  pos:
+  - const userName = form.get("username");
+  - 'await db.users.findOne({ email });'
+  neg:
+  - const total = price * quantity;
+  - const mailbox = open();
 - id: act-step.holds
   concept: act-step
   host: program-file
   regex: (?i:^\s*(//|#)\s*act\b)
-  pos: ['  // Act', '    # act']
-  neg: [// actual total is checked below, const act = run();]
-- id: act.holds
-  concept: act
-  host: program-file
-  regex: \b(const|let|function|def|fn)\s+_?(add|remove|open|close|start|stop|enable|disable|show|hide|attach|detach|lock|unlock|subscribe|unsubscribe|register|unregister|install|uninstall|insert|delete|mount|unmount|connect|disconnect|load|unload|apply|revert)([A-Z_]\w*)?\b\s*(=\s*(async\s*)?\(|\(|<)
-  pos: ['function addItem(cart, item) {', 'def remove_item(cart, item):']
-  neg: ['function additive(x) {', 'function getItem(id) {']
+  pos:
+  - '  // Act'
+  - '    # act'
+  neg:
+  - // actual total is checked below
+  - const act = run();
 - id: amount-of-money.holds
   concept: amount-of-money
   host: program-file
   regex: (?i:\b(amount|price|money|currency|cents)\b)
-  pos: ['const price = { amount: 1999, currency: "EUR" };', cents = 1999]
-  neg: [const label = "Order";, const quantity = 3;]
+  pos:
+  - 'const price = { amount: 1999, currency: "EUR" };'
+  - cents = 1999
+  neg:
+  - const label = "Order";
+  - const quantity = 3;
 - id: assertion.holds
   concept: assertion
   host: program-file
   regex: (\bexpect\(|^\s*assert\b|\bassert\w*\()
-  pos: [expect(total).toBe(30);, '    assert total == 30']
-  neg: [const expected = 30;, const actual = total;]
+  pos:
+  - expect(total).toBe(30);
+  - '    assert total == 30'
+  neg:
+  - const expected = 30;
+  - const actual = total;
 - id: boolean-name.holds
   concept: boolean-name
   host: program-file
   regex: (:\s*boolean\b|\bbool\b|\b(const|let|var)\s+\w+\s*=\s*(true|false)\b|\b(is|has|can|should)[A-Z]\w*\s*[:=(])
-  pos: [const isActive = true;, 'def can_ship(has_items: bool):']
-  neg: [const count = 3;, const issue = load();]
+  pos:
+  - const isActive = true;
+  - 'def can_ship(has_items: bool):'
+  neg:
+  - const count = 3;
+  - const issue = load();
 - id: business-term.holds
   concept: business-term
   host: program-file
   regex: (\b(type|interface|enum)\s+[A-Z]\w*|\bclass\s+[A-Z]\w*|^\s*[A-Z]\w*\s*=\s*(TypedDict|NamedTuple|Literal)\b)
-  pos: ['type Order = { id: OrderId; lines: Line[] };', 'class Invoice:']
-  neg: [const x = 1;, return order.lines;]
+  pos:
+  - 'type Order = { id: OrderId; lines: Line[] };'
+  - 'class Invoice:'
+  neg:
+  - const x = 1;
+  - return order.lines;
 - id: calendar-date.holds
   concept: calendar-date
   host: program-file
   regex: (PlainDate|toDateString|date\.today|datetime\.date|\.toISOString\(\)\.(slice|split)|\b\w*[Dd]ate\b\s*:\s*(string|Date))
-  pos: [const day = Temporal.PlainDate.from("2026-01-31");, today = date.today()]
-  neg: [const at = Temporal.Instant.from(s);, const total = 3;]
+  pos:
+  - const day = Temporal.PlainDate.from("2026-01-31");
+  - today = date.today()
+  neg:
+  - const at = Temporal.Instant.from(s);
+  - const total = 3;
 - id: call-across-a-process-boundary.holds
   concept: call-across-a-process-boundary
   host: program-file
   regex: (\bfetch\(|\baxios\b|\bgot\(|requests\.(get|post|put|delete|patch)|\bhttpx\b|urllib|http\.request|\bWebSocket\b|\bgrpc\b|\.query\(|\.execute\(|\bclient\.\w+\(|\bspawn(Sync)?\(|\bexecFile(Sync)?\(|\bexecSync\(|(?<![.\w])exec\(|\bsubprocess\b|child_process|Bun\.spawn|\bPopen\(|\bos\.system\()
-  pos: [const res = await fetch("/api/orders");, 'subprocess.run(["git", "status"])']
-  neg: ['const sum = items.reduce(add, 0);', const r = prefetch(x);]
+  pos:
+  - const res = await fetch("/api/orders");
+  - 'subprocess.run(["git", "status"])'
+  neg:
+  - 'const sum = items.reduce(add, 0);'
+  - const r = prefetch(x);
 - id: closed-set.holds
   concept: closed-set
   host: program-file
   regex: (\benum\s+\w+|\bLiteral\[|\(\w*Enum\)|\btype\s+\w+\s*=\s*\|?\s*['\"][^'\"]+['\"]\s*\|)
-  pos: ['enum Stage { Placed, Paid }', type Outcome = "landed" | "refused" | "failed";, 'Outcome = Literal["landed", "refused"]']
-  neg: [type Id = string;, const total = 3;]
+  pos:
+  - 'enum Stage { Placed, Paid }'
+  - type Outcome = "landed" | "refused" | "failed";
+  - 'Outcome = Literal["landed", "refused"]'
+  neg:
+  - type Id = string;
+  - const total = 3;
 - id: copy-of-a-fact.holds
   concept: copy-of-a-fact
   host: program-file
   regex: (?i:(\bcache\w*|\bmemoi[sz]\w*|denormali[sz]\w*))
-  pos: [const cachedTotal = order.total;, const cache = new Map();]
-  neg: [const total = sum(lines);, const price = 3;]
-- id: counterexample.holds
-  concept: counterexample
-  host: program-file
-  regex: (fast-check|\bfc\.\w+|\bhypothesis\b|@given\b)
-  pos: ['fc.assert(fc.property(fc.integer(), (n) => add(n, 0) === n));', '@given(st.integers())']
-  neg: ['expect(add(1, 0)).toBe(1);', const n = 1;]
+  pos:
+  - const cachedTotal = order.total;
+  - const cache = new Map();
+  neg:
+  - const total = sum(lines);
+  - const price = 3;
 - id: cryptography.holds
   concept: cryptography
   host: program-file
   regex: (?i:(\bcrypto\.\w+|from\s+['\"](node:)?crypto['\"]|\bimport\s+(hashlib|hmac)\b|createHash|createHmac|createCipher|\bhashlib\b|\bhmac\b|\bsha-?(1|256|512)\b|\bmd5\b|\baes\b|\brsa\b))
-  pos: [const digest = createHash("sha256").update(data).digest("hex");, import hashlib]
-  neg: [const aesthetic = true;, const total = sum(lines);]
-- id: deprecation-mark.holds
-  concept: deprecation-mark
-  host: program-file
-  regex: (@deprecated|DeprecationWarning|#\[deprecated)
-  pos: [/** @deprecated Use createOrder instead. */, 'warnings.warn("old", DeprecationWarning)']
-  neg: [/** Creates an order. */, const total = 3;]
+  pos:
+  - const digest = createHash("sha256").update(data).digest("hex");
+  - import hashlib
+  neg:
+  - const aesthetic = true;
+  - const total = sum(lines);
 - id: error-name.holds
   concept: error-name
   host: program-file
   regex: (\b(class|interface|type)\s+\w*(Error|Exception|Failure)\b|\bclass\s+\w+\(\w*(Error|Exception)\)|\bextends\s+\w*Error\b)
-  pos: ['class OrderNotFoundError extends Error {}', 'class OutOfStock(Exception):']
-  neg: ['class OrderService {}', 'class Errand {}']
-- id: expected-value.holds
-  concept: expected-value
-  host: program-file
-  regex: (\.(toBe|toEqual|toStrictEqual|toMatchObject)\(|^\s*assert\s+\w.*==|assertEqual\()
-  pos: [expect(total).toBe(30);, '    assert total == 30']
-  neg: [expect(total).toBeDefined();, const total = 30;]
+  pos:
+  - 'class OrderNotFoundError extends Error {}'
+  - 'class OutOfStock(Exception):'
+  neg:
+  - 'class OrderService {}'
+  - 'class Errand {}'
 - id: faked-contract.holds
   concept: faked-contract
   host: program-file
   regex: (\bFake[A-Z]\w*|\bcreateFake\w*|\bfake[A-Z]\w*)
-  pos: ['class FakeClock implements Clock { readTime() { return 0; } }', const clock = createFakeClock();]
-  neg: [const clock = systemClock;, 'import { faker } from "@faker-js/faker";']
+  pos:
+  - 'class FakeClock implements Clock { readTime() { return 0; } }'
+  - const clock = createFakeClock();
+  neg:
+  - const clock = systemClock;
+  - 'import { faker } from "@faker-js/faker";'
+- id: fixture.holds
+  concept: fixture
+  host: program-file
+  regex: (@pytest\.fixture|from\s+['\"][^'\"]*\.fixtures['\"]|\bfixtures?\b)
+  pos:
+  - "@pytest.fixture\ndef order():\n    return Order(id=1)"
+  - 'import { order } from "./order.fixtures";'
+  neg:
+  - "def test_total():\n    assert total([]) == 0"
+  - 'import { order } from "./order";'
 - id: formatter.holds
   concept: formatter
   host: config-file
   regex: (?i:(formatter|indentWidth|lineWidth|line-length|indent-width|indentStyle|indent_style|prettier|\bshfmt\b|\brumdl\b|\bdprint\b|\bruff
     format))
-  pos: ['{"formatter": {"indentWidth": 2, "lineWidth": 100}}', '[tool.ruff]
+  pos:
+  - '{"formatter": {"indentWidth": 2, "lineWidth": 100}}'
+  - '[tool.ruff]
 
-      line-length = 100']
-  neg: ['{"linter": {"enabled": true}}', '[project]
+    line-length = 100'
+  neg:
+  - '{"linter": {"enabled": true}}'
+  - '[project]
 
-      name = "app"']
+    name = "app"'
 - id: function-name.holds
   concept: function-name
   host: program-file
   regex: (\b(const|let)\s+\w+\s*=\s*(async\s*)?(\([^)]*\)|\w+)\s*(:\s*[^=]+)?=>|\bfunction\s+\w+|^\s*(async\s+)?def\s+\w+|\bfn\s+\w+)
-  pos: ['const addItem = (cart, item) => cart.concat(item);', 'def total(items):']
-  neg: [const total = 3;, 'import { total } from "./total";']
+  pos:
+  - 'const addItem = (cart, item) => cart.concat(item);'
+  - 'def total(items):'
+  neg:
+  - const total = 3;
+  - 'import { total } from "./total";'
 - id: generator.holds
   concept: generator
   host: program-file
   regex: (fast-check|\bfc\.\w+|\bhypothesis\b|@given\b|\bArbitrary\b)
-  pos: ['const orderArb = fc.record({ id: fc.uuid(), qty: fc.nat() });', '@given(st.integers())']
-  neg: ['const order = { id: "o1", qty: 2 };', 'expect(add(1, 0)).toBe(1);']
+  pos:
+  - 'const orderArb = fc.record({ id: fc.uuid(), qty: fc.nat() });'
+  - '@given(st.integers())'
+  neg:
+  - 'const order = { id: "o1", qty: 2 };'
+  - 'expect(add(1, 0)).toBe(1);'
 - id: heading.holds
   concept: heading
   host: document-file
   regex: (^#{1,6}\s|^\*\*[^*\n]+\*\*\s*$)
-  pos: ['## Install', '**Notes**']
-  neg: [Plain paragraph text., A sentence with **bold** in it.]
+  pos:
+  - '## Install'
+  - '**Notes**'
+  neg:
+  - Plain paragraph text.
+  - A sentence with **bold** in it.
 - id: key-agreement.holds
   concept: key-agreement
   host: program-file
   regex: (?i:(\becdh\b|x25519|diffie|key[_ ]?exchange|ml-kem|kyber))
-  pos: ['const secret = x25519(privateKey, peerPublicKey);', 'shared = ecdh(private_key, peer_public)']
-  neg: [const digest = sha256(data);, const total = 3;]
+  pos:
+  - 'const secret = x25519(privateKey, peerPublicKey);'
+  - 'shared = ecdh(private_key, peer_public)'
+  neg:
+  - const digest = sha256(data);
+  - const total = 3;
 - id: logic-under-coverage.holds.1
   concept: logic-under-coverage
   host: program-file
   regex: (\bif\s*\(|^\s*if\s|\bswitch\s*\(|\?\s[^:\n]+\s:\s|\bmatch\s+\w+\s*:)
-  pos: [if (order.total > MAX) reject(order);, "if age < 18:\n    deny()"]
-  neg: [export const total = 3;, const label = order.id;]
+  pos:
+  - if (order.total > MAX) reject(order);
+  - "if age < 18:\n    deny()"
+  neg:
+  - export const total = 3;
+  - const label = order.id;
 - id: logic-under-coverage.holds.2
   concept: logic-under-coverage
   host: config-file
   regex: (?i:\bcoverage\b)
-  pos: ['[tool.coverage.run]
+  pos:
+  - '[tool.coverage.run]
 
-      source = ["app"]', '{"coverage": {"include": ["src/**"]}}']
-  neg: ['[tool.ruff]
+    source = ["app"]'
+  - '{"coverage": {"include": ["src/**"]}}'
+  neg:
+  - '[tool.ruff]
 
-      line-length = 100', '{"name": "app"}']
+    line-length = 100'
+  - '{"name": "app"}'
 - id: look-alike-copy.holds
   concept: look-alike-copy
   host: program-file
   regex: \S
-  pos: ['const total = lines.reduce((sum, line) => sum + line.price, 0);', total = sum(line.price for line in lines)]
-  neg: ['', '   ']
+  pos:
+  - 'const total = lines.reduce((sum, line) => sum + line.price, 0);'
+  - total = sum(line.price for line in lines)
+  neg:
+  - ''
+  - '   '
 - id: loop.holds
   concept: loop
   host: program-file
   regex: (\bfor\s*\(|\bwhile\s*\(|\bfor\s+\w+(\s*,\s*\w+)*\s+in\b|\.forEach\(|\bfor await\b)
-  pos: ['for (const item of items) {', 'for i, line in enumerate(lines):']
-  neg: [const total = items.length;, const label = format(x);]
+  pos:
+  - 'for (const item of items) {'
+  - 'for i, line in enumerate(lines):'
+  neg:
+  - const total = items.length;
+  - const label = format(x);
 - id: machine-text.holds
   concept: machine-text
   host: program-file
   regex: (toLowerCase|toUpperCase|toLocale\w+|localeCompare|\bIntl\.|\.lower\(\)|\.upper\(\)|strftime|strptime|parseFloat|parseInt|\bNumber\(|\.toFixed\(|JSON\.stringify)
-  pos: [const key = name.toLowerCase();, 'const n = parseInt(text, 10);']
-  neg: [const total = 3;, return items.map(double);]
-- id: mapping-key.holds
-  concept: mapping-key
-  host: program-file
-  regex: (=\s*\{\s*$|\bdict\()
-  pos: ["const stock = {\n  apple: 3,\n};", stock = dict(apple=3)]
-  neg: [const stock = new Map();, const total = 3;]
-- id: member-name.holds
-  concept: member-name
-  host: program-file
-  regex: (^\s*(readonly\s+)?\w+\??\s*:\s*\S|\bself\.\w+\s*=|^\s*\w+\s*:\s*\w+\s*(=|$))
-  pos: ['  readonly total: number;', '        self.total = total']
-  neg: [const total = 3;, return total;]
+  pos:
+  - const key = name.toLowerCase();
+  - 'const n = parseInt(text, 10);'
+  neg:
+  - const total = 3;
+  - return items.map(double);
 - id: mutant.holds
   concept: mutant
   host: config-file
   regex: (?i:(\bstryker\b|\bmutmut\b|\bmutation\b|cosmic-ray))
-  pos: [npx stryker run, mutmut run]
-  neg: [npx vitest run, pytest -q]
+  pos:
+  - npx stryker run
+  - mutmut run
+  neg:
+  - npx vitest run
+  - pytest -q
 - id: non-text-content.holds.1
   concept: non-text-content
   host: document-file
   regex: (!\[|<img\b|<svg\b|<video\b|<picture\b)
-  pos: ['![Architecture diagram](docs/arch.png)', <img src="a.png" alt="Logo">]
-  neg: ['[Architecture](docs/arch.md)', A plain paragraph of text.]
+  pos:
+  - '![Architecture diagram](docs/arch.png)'
+  - <img src="a.png" alt="Logo">
+  neg:
+  - '[Architecture](docs/arch.md)'
+  - A plain paragraph of text.
 - id: non-text-content.holds.2
   concept: non-text-content
   host: program-file
   regex: (<img\b|<svg\b|<video\b|<Image\b)
-  pos: [<img src="logo.png" alt="Logo" />, '<Image src={logo} alt="Logo" />']
-  neg: [<Text>Logo</Text>, const total = 3;]
+  pos:
+  - <img src="logo.png" alt="Logo" />
+  - '<Image src={logo} alt="Logo" />'
+  neg:
+  - <Text>Logo</Text>
+  - const total = 3;
 - id: optional-part.holds
   concept: optional-part
   host: program-file
   regex: (?i:(\bbest[- ]effort\b|\boptional (part|feature|step)\b|\bnon-?critical\b))
-  pos: ['# best-effort: analytics must never block the request', '// optional feature: recommendations']
-  neg: ['// required: payment must succeed', const total = 3;]
+  pos:
+  - '# best-effort: analytics must never block the request'
+  - '// optional feature: recommendations'
+  neg:
+  - '// required: payment must succeed'
+  - const total = 3;
 - id: password.holds
   concept: password
   host: program-file
   regex: (?i:(password|passwd|bcrypt|argon2|scrypt|pbkdf2))
-  pos: ['const hash = await bcrypt.hash(password, 12);', 'passwd = request.form["passwd"]']
-  neg: [const username = "ada";, const total = 3;]
+  pos:
+  - 'const hash = await bcrypt.hash(password, 12);'
+  - 'passwd = request.form["passwd"]'
+  neg:
+  - const username = "ada";
+  - const total = 3;
 - id: person-set-time.holds
   concept: person-set-time
   host: program-file
   regex: (?i:(time_?zone|\btz\b|ZonedDateTime|zoneinfo|pytz|\biana\b|wall[_ ]?time))
-  pos: ['const at = Temporal.ZonedDateTime.from("2026-03-01T09:00[Europe/Warsaw]");', from zoneinfo import ZoneInfo]
-  neg: [const at = Temporal.Instant.from(s);, const total = 3;]
+  pos:
+  - 'const at = Temporal.ZonedDateTime.from("2026-03-01T09:00[Europe/Warsaw]");'
+  - from zoneinfo import ZoneInfo
+  neg:
+  - const at = Temporal.Instant.from(s);
+  - const total = 3;
 - id: rounding.holds
   concept: rounding
   host: program-file
   regex: (Math\.(round|floor|ceil)\(|\bround\(|\.toFixed\(|ROUND_|RoundingMode|\.quantize\()
-  pos: [const rounded = Math.round(total * 100) / 100;, 'amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)']
-  neg: [const total = a + b;, const label = format(x);]
+  pos:
+  - const rounded = Math.round(total * 100) / 100;
+  - 'amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_EVEN)'
+  neg:
+  - const total = a + b;
+  - const label = format(x);
 - id: security-check.holds
   concept: security-check
   host: program-file
   regex: (?i:\b(authori[sz]\w*|authenticat\w*|permission\w*|is_?allowed|can_?access|allow_?list|deny_?list|csrf)\b)
-  pos: ['if (!permissions.includes("orders:write")) throw new Forbidden();', 'if (!isAllowed(user, "orders:write")) return
-      deny();']
-  neg: [if (!order.lines.length) throw new EmptyOrder();, const total = 3;]
+  pos:
+  - 'if (!permissions.includes("orders:write")) throw new Forbidden();'
+  - 'if (!isAllowed(user, "orders:write")) return deny();'
+  neg:
+  - if (!order.lines.length) throw new EmptyOrder();
+  - const total = 3;
 - id: security-primitive.holds
   concept: security-primitive
   host: program-file
   regex: (?i:(\bcrypto\.\w+|from\s+['\"](node:)?crypto['\"]|createHash|createHmac|randomBytes|getRandomValues|secrets\.token|jsonwebtoken|\bjwt\b|bcrypt|argon2|hashlib))
-  pos: ['const digest = createHmac("sha256", key).update(body).digest("hex");', 'const hash = await bcrypt.hash(pw, 12);']
-  neg: [const total = sum(lines);, const hash = sum(lines);]
+  pos:
+  - 'const digest = createHmac("sha256", key).update(body).digest("hex");'
+  - 'const hash = await bcrypt.hash(pw, 12);'
+  neg:
+  - const total = sum(lines);
+  - const hash = sum(lines);
 - id: snapshot.holds
   concept: snapshot
   host: program-file
   regex: (toMatch(Inline)?Snapshot|\bsnapshot\b)
-  pos: [expect(render(order)).toMatchSnapshot();, snapshot = load_snapshot("order")]
-  neg: [expect(total).toBe(3);, const total = 3;]
+  pos:
+  - expect(render(order)).toMatchSnapshot();
+  - snapshot = load_snapshot("order")
+  neg:
+  - expect(total).toBe(3);
+  - const total = 3;
 - id: string.holds.1
   concept: string
   host: program-file
   regex: (['\"][^'\"\n]*\\\\[^'\"\n]*['\"]|\bencoding\b|utf-?8|\breadFile\w*\(|\bwriteFile\w*\(|TextDecoder|TextEncoder|\.decode\(|\.encode\()
-  pos: ['const dir = "C:\\temp\\out";', const text = new TextDecoder("utf-8").decode(bytes);]
-  neg: [const total = 3;, const dir = "/tmp/out";]
+  pos:
+  - 'const dir = "C:\\temp\\out";'
+  - const text = new TextDecoder("utf-8").decode(bytes);
+  neg:
+  - const total = 3;
+  - const dir = "/tmp/out";
 - id: string.holds.2
   concept: string
   host: config-file
   regex: '[''\"][^''\"\n]*\\\\[^''\"\n]*[''\"]'
-  pos: ['path: "C:\\temp\\out"']
-  neg: ['path: "/tmp/out"', 'port: 8080']
+  pos:
+  - 'path: "C:\\temp\\out"'
+  neg:
+  - 'path: "/tmp/out"'
+  - 'port: 8080'
 - id: structure.holds
   concept: structure
   host: program-file
   regex: (\babstract\s+class\b|\binterface\s+\w+|\bclass\s+\w+|\((Protocol|ABC)\))
-  pos: ['abstract class Shape {', 'class Store(Protocol):']
-  neg: [const total = 3;, return items.map(double);]
+  pos:
+  - 'abstract class Shape {'
+  - 'class Store(Protocol):'
+  neg:
+  - const total = 3;
+  - return items.map(double);
 - id: table-of-cases.holds
   concept: table-of-cases
   host: program-file
   regex: (\.each\(|\bparametrize\b)
-  pos: ['it.each([[1, 2], [2, 4]])("doubles %i", (n, want) => {', '@pytest.mark.parametrize("n,want", [(1, 2)])']
-  neg: ['it("doubles one", () => {', const total = 3;]
+  pos:
+  - 'it.each([[1, 2], [2, 4]])("doubles %i", (n, want) => {'
+  - '@pytest.mark.parametrize("n,want", [(1, 2)])'
+  neg:
+  - 'it("doubles one", () => {'
+  - const total = 3;
 - id: type-name.holds
   concept: type-name
   host: program-file
   regex: (\b(type|interface|enum)\s+[A-Z]\w*|\bclass\s+[A-Z]\w*|^\s*[A-Z]\w*\s*=\s*(TypedDict|NamedTuple|Literal)\b)
-  pos: ['interface OrderRepository {', 'enum Stage { Placed }']
-  neg: [const total = 3;, const typed = 1;]
+  pos:
+  - 'interface OrderRepository {'
+  - 'enum Stage { Placed }'
+  neg:
+  - const total = 3;
+  - const typed = 1;
 - id: build-code-folder.path
   concept: build-code-folder
-  glob: ['**/${parameter.build-code-folder}/**']
-  pos: [src/scripts/a.ts]
-  neg: [src/script/a.ts, src/scripts.ts, src/build-scripts/a.ts]
+  glob:
+  - '**/${parameter.build-code-folder}/**'
+  pos:
+  - src/scripts/a.ts
+  neg:
+  - src/script/a.ts
+  - src/scripts.ts
+  - src/build-scripts/a.ts
 - id: colocated-spec-folder.path
   concept: colocated-spec-folder
-  glob: ['**/${parameter.colocated-spec-folder}/**']
-  pos: [src/__tests__/a.ts]
-  neg: [src/tests/a.ts, src/__test__/a.ts, src/__mocks__/a.ts]
+  glob:
+  - '**/${parameter.colocated-spec-folder}/**'
+  pos:
+  - src/__tests__/a.ts
+  neg:
+  - src/tests/a.ts
+  - src/__test__/a.ts
+  - src/__mocks__/a.ts
 - id: critical-scenario.holds
   concept: critical-scenario
-  glob: ['**/PROJECT.md']
-  pos: [src/PROJECT.md]
-  neg: [src/PROJECTS.md, src/project.md, src/PROJECT.md.bak]
+  glob:
+  - '**/PROJECT.md'
+  pos:
+  - src/PROJECT.md
+  neg:
+  - src/PROJECTS.md
+  - src/project.md
+  - src/PROJECT.md.bak
 - id: end-to-end-spec-folder.path
   concept: end-to-end-spec-folder
-  glob: ['**/${parameter.separate-spec-folder}/${parameter.end-to-end-spec-folder}/**']
-  pos: [src/tests/e2e/a.ts]
-  neg: [src/e2e/a.ts, src/tests/integration/a.ts, src/tests/e2e.ts]
+  glob:
+  - '**/${parameter.separate-spec-folder}/${parameter.end-to-end-spec-folder}/**'
+  pos:
+  - src/tests/e2e/a.ts
+  neg:
+  - src/e2e/a.ts
+  - src/tests/integration/a.ts
+  - src/tests/e2e.ts
 - id: golden-file.path
   concept: golden-file
-  glob: ['**/*.${parameter.golden-file}.*']
-  pos: [src/a.golden.a]
-  neg: [src/golden.ts, src/a-golden.ts, src/goldens/a.ts]
+  glob:
+  - '**/*.${parameter.golden-file}.*'
+  pos:
+  - src/a.golden.a
+  neg:
+  - src/golden.ts
+  - src/a-golden.ts
+  - src/goldens/a.ts
 - id: separate-spec-folder.path
   concept: separate-spec-folder
-  glob: ['**/${parameter.separate-spec-folder}/**']
-  pos: [src/tests/a.ts]
-  neg: [src/test/a.ts, src/tests.ts, src/__tests__/a.ts]
+  glob:
+  - '**/${parameter.separate-spec-folder}/**'
+  pos:
+  - src/tests/a.ts
+  neg:
+  - src/test/a.ts
+  - src/tests.ts
+  - src/__tests__/a.ts
 - id: body.holds
   concept: body
   host: program-file
   regex: (=>|\bfunction\b|^\s*(async\s+)?def\s+\w+|\bfn\s+\w+\s*[(<]|\bfunc\s+\w+\s*\()
-  pos: [const double = (x) => x * 2;, "def run():\n    pass"]
-  neg: [const total = 3;, 'import { total } from "./total";']
+  pos:
+  - const double = (x) => x * 2;
+  - "def run():\n    pass"
+  neg:
+  - const total = 3;
+  - 'import { total } from "./total";'
+- id: checked-constructor.holds
+  concept: checked-constructor
+  host: program-file
+  regex: (\bstatic\s+(create|of|parse)\s*\(|^\s*create\s*:\s*\(|def\s+(create|of|parse)\s*\(\s*cls)
+  pos:
+  - 'static create(value: string): Result<Email, InvalidEmail> {'
+  - '    def create(cls, raw: str):'
+  neg:
+  - 'static fromJson(x: unknown) {'
+  - 'def create_order(items):'
+- id: from-outside.holds
+  concept: from-outside
+  host: program-file
+  regex: (JSON\.parse|yaml\.(load|parse|safe_load)|safe_load\(|toml\.(load|parse)|tomllib|parseYaml|parseToml|pickle\.load|XMLParser|DOMParser|\bstdin\b|process\.argv|sys\.argv|req(uest)?\.(body|query|params|json|form|args)|searchParams|\.json\(\)|\breadFile(Sync)?\(|\bread_text\(|\bopen\([^)]*\)\.read)|process\.env|os\.environ|getenv|\bfetch\(
+  pos:
+  - const body = req.body;
+  - const config = JSON.parse(await file.text());
+  neg:
+  - const total = sum(lines);
+  - return items.map(double);
+- id: literal.holds
+  concept: literal
+  host: program-file
+  regex: ^(?!\s*(import|export\s.*\sfrom|from|\}\s*from)\s).*((?<![\w.])(?!0\b|1\b)\d{2,}(_\d+)*(\.\d+)?\b|['\"][^'\"\s]{2,}['\"])
+  pos:
+  - const limit = 250;
+  - const name = "orders";
+  neg:
+  - 'import { total } from "./total";'
+  - const n = total + 1;
+- id: outside-input.holds
+  concept: outside-input
+  host: program-file
+  regex: (JSON\.parse|yaml\.(load|parse|safe_load)|safe_load\(|toml\.(load|parse)|tomllib|parseYaml|parseToml|pickle\.load|XMLParser|DOMParser|\bstdin\b|process\.argv|sys\.argv|req(uest)?\.(body|query|params|json|form|args)|searchParams|\.json\(\)|\breadFile(Sync)?\(|\bread_text\(|\bopen\([^)]*\)\.read)|\bspawn(Sync)?\(|\bexecFile(Sync)?\(|\bexecSync\(|(?<![.\w])exec\(|\bsubprocess\b|child_process|Bun\.spawn|\bPopen\(|\bos\.system\(|\beval\(|new Function\(
+  pos:
+  - const body = JSON.parse(req.body);
+  - 'argv = sys.argv[1:]'
+  neg:
+  - const total = sum(lines);
+  - return items.map(double);
+- id: lint-rule.holds
+  concept: lint-rule
+  host: config-file
+  regex: (\"rules\"\s*:|\[tool\.ruff|\blint(er)?\b|extend-select|^\s*select\s*=|\beslint\b|\bast-grep\b|^rule:|banned-api)
+  pos:
+  - '{"linter": {"rules": {"recommended": true}}}'
+  - '[tool.ruff.lint]
+
+    select = ["E", "F"]'
+  neg:
+  - '{"name": "app"}'
+  - '[project]
+
+    name = "app"'

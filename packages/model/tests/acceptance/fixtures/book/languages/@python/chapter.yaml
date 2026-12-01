@@ -3,7 +3,17 @@
 # clash-word, another parameter; ext-word holds in Python's files (in_force), and teapot-two.ext's
 # fixtures run with it (python's own conditions); suffix-word and clash-word hold in the whole unit
 sets:
-  suffix-word: {value: Exc, in: []}
-  clash-word: {value: Snake, in: []}
-  ext-word: {value: pyx, in: [py-file]}
-  crate-folder: {value: py_crates, in: [py-file]}
+  suffix-word:
+    value: Exc
+    in: []
+  clash-word:
+    value: Snake
+    in: []
+  ext-word:
+    value: pyx
+    in:
+    - py-file
+  crate-folder:
+    value: py_crates
+    in:
+    - py-file

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-type
-about: {role: value, concept: exact-quantity}
+about:
+  role: value
+  concept: exact-quantity
 with: []
 tightens: null
 ---

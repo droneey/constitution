@@ -2,9 +2,11 @@
   concept: webhook
   host: program-file
   regex: (?i:\bwebhook)
-  pos: ['headers: { ''webhook-id'': webhook.id, ''webhook-timestamp'': timestamp }
+  pos:
+  - 'headers: { ''webhook-id'': webhook.id, ''webhook-timestamp'': timestamp }
 
-      ']
-  neg: ['headers: { ''content-type'': ''application/json'' }
+    '
+  neg:
+  - 'headers: { ''content-type'': ''application/json'' }
 
-      ']
+    '

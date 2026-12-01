@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-written-in-format
-about: {role: value, concept: duration}
+about:
+  role: value
+  concept: duration
 with: []
 tightens: null
 ---

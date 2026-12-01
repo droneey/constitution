@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-lies-in-code
-about: {role: whole, concept: package}
+about:
+  role: whole
+  concept: package
 with: []
 tightens: null
 ---
 
-No **file** uses `require`, `module.exports`, `__dirname`, `import … = require()` or `export =`. Every **package** is an ES **module**. Exempt: a **configuration file** that a **tool** cannot load as an ES **module**, which its **chapter** names.
+Every **package** is an ES **module**, with no `require`, `module.exports`, `__dirname`, `import … = require()` or `export =`. Every **module** exports by **name**, never by default. No **type** of the **program** is declared ambient. Exempt: a **configuration file** a **tool** cannot load as ESM, and a default export a **framework** or a **tool** reads, under a **suppression**.
 
 ## Why
 
-One module system gives every import one meaning and one resolution in the program, its specs and its tools; CommonJS brings a second loader whose interop changes what an import returns.
+One module system gives every import one meaning, a default export takes a new name at each import, and an ambient type reaches every file unseen — ECMAScript modules.
 
 ## Examples
 
@@ -28,4 +30,15 @@ module.exports = {
 import { readFileSync } from 'node:fs';
 
 export const invoiceTemplate = readFileSync(new URL('invoice.html', import.meta.url), 'utf8');
+```
+
+```ts title="Avoid"
+// src/features/orders/application/use-cases/commands/cancel-order.use-case.ts
+export default ({ orderRepository }: CancelOrderDependencies) => createCancelOrderHandler(orderRepository);
+```
+
+```ts title="Prefer"
+// src/features/orders/application/use-cases/commands/cancel-order.use-case.ts
+export const createCancelOrder = ({ orderRepository }: CancelOrderDependencies) =>
+  createCancelOrderHandler(orderRepository);
 ```

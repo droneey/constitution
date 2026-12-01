@@ -1,3 +1,4 @@
+import type { StructuredData } from 'fumadocs-core/mdx-plugins/remark-structure';
 import { createFromSource } from 'fumadocs-core/search/server';
 import type { LLMsWithPages, MetaData, PageData, Source } from 'fumadocs-core/source';
 import { llms, loader } from 'fumadocs-core/source';
@@ -17,13 +18,13 @@ import {
   crossLinks,
   linksUnder,
   markdownOfPage,
-  passportAsIndex,
   textOfName,
 } from './pages.adapter';
 
 interface SitePageData extends PageData {
   readonly description: string;
   readonly getText: (kind: 'processed') => Promise<string>;
+  readonly structuredData?: StructuredData | (() => Promise<StructuredData>);
   readonly title: string;
 }
 
@@ -37,7 +38,6 @@ interface SiteCollection {
 }
 
 interface SiteCollections {
-  readonly blocks: SiteCollection;
   readonly documents: SiteCollection;
   readonly glossary: SiteCollection;
   readonly guide: SiteCollection;
@@ -45,15 +45,46 @@ interface SiteCollections {
   readonly quickStart: SiteCollection;
 }
 
+interface BookPage {
+  readonly body: () => Promise<{
+    readonly structuredData: StructuredData;
+  }>;
+  readonly description: string;
+  readonly markdown: string;
+  readonly path: string;
+  readonly slugs: readonly string[];
+  readonly title: string;
+}
+
 interface FumadocsContentInput {
+  readonly book: readonly BookPage[];
   readonly collections: SiteCollections;
   readonly layout: SiteLayout;
   readonly siteBasePath: SiteBasePath;
 }
 
+// Why: the book's pages are built in memory from the model, so the loader takes them as files no disk holds; each is
+// searched by the text its compiled body holds, as a collection's page is.
+const bookSourceOf = (pages: readonly BookPage[]): SiteSource => ({
+  files: pages.map(({ body, description, markdown, path, slugs, title }) => ({
+    data: {
+      description,
+      getText: () => Promise.resolve(markdown),
+      structuredData: async () => (await body()).structuredData,
+      title,
+    },
+    path,
+    slugs: [
+      ...slugs,
+    ],
+    type: 'page',
+  })),
+});
+
 // Why: the loader is built when first read, since building it reads the repository.
 const createFumadocsContent = ({
-  collections: { blocks, documents, glossary, guide, overview, quickStart },
+  book,
+  collections: { documents, glossary, guide, overview, quickStart },
   layout,
   siteBasePath,
 }: FumadocsContentInput): PageQueries<SerializedPageTree> & SearchIndex => {
@@ -67,7 +98,7 @@ const createFumadocsContent = ({
     };
 
     const sources = {
-      blocks: servedUnderSitePaths(blocks.toFumadocsSource(), passportAsIndex),
+      book: bookSourceOf(book),
       documents: servedUnderSitePaths(
         documents.toFumadocsSource(),
         (collectionPath) => `${layout.documents[collectionPath]}.md`,

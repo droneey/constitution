@@ -2,59 +2,74 @@
   concept: cookie
   host: program-file
   regex: \bSet-Cookie\b|\bcookies\s*\[|\bdocument\.cookie\b
-  pos: ['"Set-Cookie": "session=9f2c; Secure; HttpOnly",
+  pos:
+  - '"Set-Cookie": "session=9f2c; Secure; HttpOnly",
 
-      ', 'let session = readSession(request.cookies["session"])
+    '
+  - 'let session = readSession(request.cookies["session"])
 
-      ']
-  neg: ['let cookieBanner = renderBanner()
+    '
+  neg:
+  - 'let cookieBanner = renderBanner()
 
-      ']
+    '
 - id: credentialed-request.holds
   concept: credentialed-request
   host: program-file
   regex: \bAccess-Control-Allow-Credentials\b|\bcredentials\s*:\s*[\"']include[\"']
-  pos: ['"Access-Control-Allow-Credentials": "true",
+  pos:
+  - '"Access-Control-Allow-Credentials": "true",
 
-      ', 'fetch(url, { credentials: "include" })
+    '
+  - 'fetch(url, { credentials: "include" })
 
-      ']
-  neg: ['fetch(url)
+    '
+  neg:
+  - 'fetch(url)
 
-      ']
+    '
 - id: http-method.holds
   concept: http-method
   host: program-file
   regex: \b(app|router|server|routes)\.(get|post|put|patch|delete)\s*\(|\bmethod\s*(?:==|===|in|:)\s*\[?\s*[\"'](GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)[\"']
-  pos: ['router.post("/orders", onCreateOrder)
+  pos:
+  - 'router.post("/orders", onCreateOrder)
 
-      ', 'if request.method in ["GET", "HEAD", "OPTIONS"] then
+    '
+  - 'if request.method in ["GET", "HEAD", "OPTIONS"] then
 
-      ']
-  neg: ['let order = orders.get(orderId)
+    '
+  neg:
+  - 'let order = orders.get(orderId)
 
-      ']
+    '
 - id: status.holds
   concept: status
   host: program-file
   regex: \bstatus(?:Code)?\s*(?:\(|:|=)\s*[1-5]\d\d\b|\bHTTP/1\.1 [1-5]\d\d\b
-  pos: ['return status(403)
+  pos:
+  - 'return status(403)
 
-      ', 'response.statusCode = 404
+    '
+  - 'response.statusCode = 404
 
-      ']
-  neg: ['let orderStatus = "shipped"
+    '
+  neg:
+  - 'let orderStatus = "shipped"
 
-      ']
+    '
 - id: websocket.holds
   concept: websocket
-  host: program-file
+  host: production-code
   regex: \bWebSocket\b|\bonUpgrade\b|\bhandleUpgrade\b
-  pos: ['server.onUpgrade("/orders/live", function(request, socket)
+  pos:
+  - 'server.onUpgrade("/orders/live", function(request, socket)
 
-      ', 'let socket = new WebSocket(url)
+    '
+  - 'let socket = new WebSocket(url)
 
-      ']
-  neg: ['let socketPath = folder + "/agent.sock"
+    '
+  neg:
+  - 'let socketPath = folder + "/agent.sock"
 
-      ']
+    '

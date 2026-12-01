@@ -1,10 +1,12 @@
 entrypoint-never-imported:
-- with: [typescript]
+- with:
+  - typescript
   knip.jsonc:
     entry:
     - ${marker.entrypoint}!
 module-reached-only-through-its-surface:
-- with: [typescript]
+- with:
+  - typescript
   knip.jsonc:
     entry:
     - ${marker.surface}!
@@ -14,7 +16,8 @@ routes-registered-in-the-composition-root:
     entry:
     - '**/${parameter.composition-root}/${parameter.route-folder}/**/*.ts!'
     - '**/${parameter.composition-root}/${parameter.route-folder}/**/*.tsx!'
-- with: [tanstack-start]
+- with:
+  - tanstack-start
   knip.jsonc:
     entry:
     - '**/${parameter.composition-root}/router.ts!'

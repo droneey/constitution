@@ -40,6 +40,7 @@ enum FindingCode {
   BaseLiteralIsParameter = 'base-literal-is-parameter',
   BaseReadsRecord = 'base-reads-record',
   BoldNamesNothing = 'bold-names-nothing',
+  BookFoundTwice = 'book-found-twice',
   BookRecordMissing = 'book-record-missing',
   ChapterDiffers = 'chapter-differs',
   ChapterInCore = 'chapter-in-core',
@@ -86,6 +87,7 @@ enum FindingCode {
   NotRecord = 'not-a-record',
   NotRuleFile = 'not-a-rule-file',
   OverrideBindsNothing = 'override-binds-nothing',
+  OverrideInOffChapter = 'override-in-off-chapter',
   OverrideNotLower = 'override-not-lower',
   OverrideWithoutReason = 'override-without-reason',
   ParameterCollision = 'parameter-collision',
@@ -151,7 +153,6 @@ const createFinding = (family: LawFamily, code: FindingCode, where: FindingAt): 
   subject: where.subject,
 });
 
-// Why: a law that reaches one finding by two paths gives it once, since a book's findings are a set.
 const listDistinctFindings = (findings: readonly Finding[]): readonly Finding[] => [
   ...new Map(
     findings.map((finding) => [
@@ -166,9 +167,8 @@ const listDistinctFindings = (findings: readonly Finding[]): readonly Finding[] 
   ).values(),
 ];
 
-const SHOWN_LENGTH = 80;
+const SHOWN_UTF16_UNITS = 80;
 
-// Why: a finding spells an id a record leaves unwritten as the reference checker does, by the empty text.
 const ABSENT_ID = '';
 
 const writeFindingId = (id: string | undefined): string => id ?? ABSENT_ID;
@@ -179,6 +179,6 @@ export {
   FindingCode,
   LawFamily,
   listDistinctFindings,
-  SHOWN_LENGTH,
+  SHOWN_UTF16_UNITS,
   writeFindingId,
 };

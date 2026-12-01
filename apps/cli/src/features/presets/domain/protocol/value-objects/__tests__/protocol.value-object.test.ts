@@ -1,34 +1,36 @@
 import { describe, expect, it } from 'bun:test';
 
-import { pathOf } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
 import { Protocol } from '../protocol.value-object';
 import type { Step } from '../step.value-object';
 import { StepKind } from '../step.value-object';
 
-const tempFolder = pathOf('.droneey/constitution/presets.gen/.tmp');
+const temporaryFolder = buildPath('.droneey/constitution/presets.gen/.tmp');
 
-const generated = pathOf('.droneey/constitution/presets.gen/j/a.json');
+const generated = buildPath('.droneey/constitution/presets.gen/j/a.json');
 
-const file = pathOf('a.json');
+const file = buildPath('a.json');
 
-const extra = pathOf('.droneey/constitution/presets.gen/old.json');
+const dropped = buildPath('b.json');
 
-const link = pathOf('.droneey/constitution/presets.gen/link');
+const extra = buildPath('.droneey/constitution/presets.gen/old.json');
 
-describe('Protocol.steps', () => {
-  it('should write the generated files, then the root files, then remove every extra, when every kind of change is planned', () => {
+const link = buildPath('.droneey/constitution/presets.gen/link');
+
+describe('Protocol.listSteps', () => {
+  it('should write the generated files, then the root files, removing a dropped one, then remove every extra, when every kind of change is planned', () => {
     // Act
-    const steps = Protocol.steps({
+    const steps = Protocol.listSteps({
       removals: [
         {
           now: '{}\n',
           path: extra,
-          tempFolder,
+          temporaryFolder,
         },
         {
           now: undefined,
           path: link,
-          tempFolder,
+          temporaryFolder,
         },
       ],
       writes: [
@@ -36,13 +38,19 @@ describe('Protocol.steps', () => {
           next: '{"g": 1}\n',
           now: '{"g": 0}\n',
           path: generated,
-          tempFolder,
+          temporaryFolder,
         },
         {
           next: '{}\n',
           now: undefined,
           path: file,
-          tempFolder,
+          temporaryFolder,
+        },
+        {
+          next: undefined,
+          now: '{}\n',
+          path: dropped,
+          temporaryFolder,
         },
       ],
     });
@@ -53,49 +61,53 @@ describe('Protocol.steps', () => {
         expected: '{"g": 0}\n',
         kind: StepKind.WriteFile,
         path: generated,
-        tempFolder,
+        temporaryFolder,
         text: '{"g": 1}\n',
       },
       {
         expected: undefined,
         kind: StepKind.WriteFile,
         path: file,
-        tempFolder,
+        temporaryFolder,
         text: '{}\n',
       },
       {
         expected: '{}\n',
         kind: StepKind.RemoveFile,
+        path: dropped,
+        temporaryFolder,
+      },
+      {
+        expected: '{}\n',
+        kind: StepKind.RemoveFile,
         path: extra,
-        tempFolder,
-        text: undefined,
+        temporaryFolder,
       },
       {
         expected: undefined,
         kind: StepKind.RemoveFile,
         path: link,
-        tempFolder,
-        text: undefined,
+        temporaryFolder,
       },
     ]);
   });
 
   it('should plan no step when nothing changes', () => {
     // Act
-    const steps = Protocol.steps({
+    const steps = Protocol.listSteps({
       removals: [],
       writes: [
         {
           next: 'n\n',
           now: 'n\n',
           path: generated,
-          tempFolder,
+          temporaryFolder,
         },
         {
           next: undefined,
           now: undefined,
           path: file,
-          tempFolder,
+          temporaryFolder,
         },
       ],
     });
@@ -113,15 +125,14 @@ describe('Protocol.summarize', () => {
         expected: 'a',
         kind: StepKind.WriteFile,
         path: file,
-        tempFolder,
+        temporaryFolder,
         text: 'b',
       },
       {
         expected: 'g',
         kind: StepKind.RemoveFile,
         path: extra,
-        tempFolder,
-        text: undefined,
+        temporaryFolder,
       },
     ]);
 

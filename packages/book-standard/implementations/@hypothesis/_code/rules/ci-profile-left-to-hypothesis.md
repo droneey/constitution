@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: run-executes-artefact
-about: {role: run, concept: run}
+about:
+  role: run
+  concept: run
 with: []
 tightens: null
 ---

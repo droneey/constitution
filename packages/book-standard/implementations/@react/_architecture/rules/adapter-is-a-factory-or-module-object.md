@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-declares-declaration
-about: {role: code, concept: adapter}
+about:
+  role: code
+  concept: adapter
 with: []
 tightens: null
 ---

@@ -1,0 +1,49 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: shfmt
+      glob: "*.{sh,bash}"
+      run: shfmt -d {staged_files}
+      exclude:
+        - apps/cli/**
+        - apps/docs/**
+        - packages/@design/browser/**
+        - packages/@design/cli/**
+        - packages/@design/tokens/**
+        - packages/book-standard/**
+        - packages/brand/**
+        - packages/model/**
+        - packages/stryker-bun/**
+    - name: biome
+      run: bunx --bun biome check --no-errors-on-unmatched {staged_files}
+    - name: rumdl
+      glob: "*.md"
+      run: rumdl check {staged_files}
+    - name: tombi
+      glob: "*.toml"
+      run: tombi format --check {staged_files}
+    - name: shellcheck
+      glob: "*.{sh,bash}"
+      run: shellcheck {staged_files}
+      exclude:
+        - apps/cli/**
+        - apps/docs/**
+        - packages/@design/browser/**
+        - packages/@design/cli/**
+        - packages/@design/tokens/**
+        - packages/book-standard/**
+        - packages/brand/**
+        - packages/model/**
+        - packages/stryker-bun/**
+    - name: validate-branch
+      run: bash .droneey/constitution/presets.gen/lefthook/commit-header-follows-conventional-commits.branch-name.sh feature fix hotfix
+    - name: secrets
+      run: betterleaks git --pre-commit --staged --redact --no-banner
+commit-msg:
+  jobs:
+    - name: commit-header-length
+      run: bash .droneey/constitution/presets.gen/lefthook/commit-header-length.sh {1}
+    - name: commit-header-format
+      run: bash .droneey/constitution/presets.gen/lefthook/commit-header-follows-conventional-commits.sh {1}
+    - name: commit-body
+      run: bash .droneey/constitution/presets.gen/lefthook/commit-header-follows-conventional-commits.empty-body.sh {1}

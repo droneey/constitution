@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: parse-parses-value
-about: {role: from, concept: model-output}
+about:
+  role: from
+  concept: model-output
 with: []
 tightens: outside-value-untyped-until-parsed
 ---
 
-Every **model output** the **program** acts on is parsed by the **program**'s own closed **schema**, whatever structure its provider guarantees. Such a **model output** is a choice, a record or a **model tool**'s arguments.
+Every **model output** the **program** acts on is parsed by the **program**'s own closed **schema**, whatever structure its provider guarantees. Such a **model output** is a choice, a record or a **model tool**'s arguments. No **model output** that fails its **schema** is repaired by guessing what the **language model** meant.
 
 ## Why
 

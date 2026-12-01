@@ -1,67 +1,20 @@
 suppression-silences-one-finding:
-- .rumdl.toml:
+- ${constitution.presets}/rumdl/rumdl.toml:
     global:
       extend-enable:
       - MD087
-headings-in-order:
-- .rumdl.toml:
-    global:
-      extend-enable:
-      - MD001
-document-has-one-title-heading:
-- .rumdl.toml:
-    global:
-      extend-enable:
-      - MD025
-      extend-disable:
-      - MD041
-heading-never-faked-by-emphasis:
-- .rumdl.toml:
-    global:
-      extend-enable:
-      - MD036
 non-text-content-has-a-text-alternative:
-- .rumdl.toml:
+- ${constitution.presets}/rumdl/rumdl.toml:
     global:
       extend-enable:
       - MD045
-repository-link-resolves:
-- .rumdl.toml:
-    global:
-      extend-enable:
-      - MD051
-      - MD057
-    MD057:
-      absolute-links: relative_to_roots
 link-names-its-destination:
-- .rumdl.toml:
+- ${constitution.presets}/rumdl/rumdl.toml:
     global:
       extend-enable:
       - MD059
-heading-unique-among-its-siblings:
-- .rumdl.toml:
-    MD024:
-      siblings-only: true
 formatters-share-one-width:
-- .rumdl.toml:
+- ${constitution.presets}/rumdl/rumdl.toml:
     global:
       extend-disable:
       - MD013
-code-fence-names-its-language:
-- .rumdl.toml:
-    global:
-      extend-enable:
-      - MD040
-    MD046:
-      style: fenced
-raw-markup-only-where-markdown-has-no-form:
-- .rumdl.toml:
-    MD033:
-      allowed-elements:
-      - details
-      - summary
-      - kbd
-      - img
-    per-file-ignores:
-      ${marker.instruction-file}:
-      - MD033

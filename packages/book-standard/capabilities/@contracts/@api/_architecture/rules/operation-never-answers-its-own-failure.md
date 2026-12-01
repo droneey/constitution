@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: value, concept: answer}
+about:
+  role: value
+  concept: answer
 with: []
 tightens: missing-refused-or-failed-answered-in-the-presentation
 ---

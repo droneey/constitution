@@ -1,3 +1,6 @@
+<!-- Why: the brand's banner switches with the reader's theme and its badges sit centred, which Markdown cannot write. -->
+<!-- rumdl-disable-file MD033 -->
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".brand/banner-dark.svg">
@@ -9,12 +12,14 @@
   <img src=".brand/badges/claude-code.svg" alt="Made for Claude Code">&ensp;<a href="LICENSE.md"><img src=".brand/badges/license.svg" alt="License: PolyForm Internal Use"></a>
 </p>
 
-The Constitution is one set of engineering rules — how code is named, layered, tested, secured, reviewed and released — split into blocks. A project lists the blocks it follows in `constitution.yaml`, and each member of a workspace in one of its own. A Claude Code plugin gives an agent the rules that govern each action before it takes it, and holds the hand-back until the project's check passes and a fresh reviewer has judged the change. The configurations of the tools that hold the rules ship beside them.
+The Constitution is one set of engineering rules: how code is named, layered, tested, secured, reviewed and released. Its rules live in books, each rule in the chapter of the technology or subject it is about and in the slice of what it governs. A project declares in `constitution.yaml` the books, slices and chapters each of its units follows, and the `constitution` command line writes into the project's own tool settings what those books give, then checks that they still hold it.
 
-- **One standard for every repository.** A rule is written once, in the block that gives it meaning, and every project that takes the block follows it.
-- **Rules at the moment they matter.** The agent gets a digest when it starts, the rules of each file before it touches it, and a review before it hands back.
-- **Held by tools where a tool can hold them.** The executable writes the presets' settings into Biome's, dependency-cruiser's, knip's, Ruff's and the rest's configurations, so a broken rule fails the check.
-- **Pinned.** A project follows the release it names; a new release changes nothing until the project moves its pin.
+- **One standard for every repository.** A rule is written once, in the chapter whose loss would void it, and binds every unit that declares that chapter.
+- **Held by tools where a tool can hold them.** Each setting a book gives a tool is keyed by the rule it holds, so the project's own check fails on a breach, and an override takes the setting out with the rule.
+- **The project keeps its files.** The books' settings go into a generated folder the project's files import, or into the keys the books own in a project's file, beside the project's own keys, comments and order.
+- **Books build on books.** A company or a project writes a book of its own on top of the standard one, adding chapters and tightening rules, never loosening them.
+
+The quick start installs the Claude Code plugin of release `v0.95.0`, which brings the rules to an agent; [its subdomain](PROJECT.md#subdomains) says where that delivery stands.
 
 ## <img src=".brand/diamond.svg" width="18" height="18" alt=""> Quick start
 
@@ -25,7 +30,7 @@ You need Claude Code and [mise](https://mise.jdx.dev).
 1. Install the plugin, once per machine:
 
    ```bash
-   claude plugin marketplace add droneey/constitution
+   claude plugin marketplace add https://github.com/droneey/constitution.git#v0.95.0
    claude plugin install constitution@droneey
    ```
 
@@ -60,40 +65,40 @@ You need Claude Code and [mise](https://mise.jdx.dev).
 
 ### Start
 
-- [How it works](docs/how-it-works.md) — blocks, the plugin and the check
+- [How it works](docs/how-it-works.md) — the book, a project's declaration and the presets
 
 ### Guides
 
-- [Choose the blocks](docs/guides/choose-blocks.md) — what a project follows, and for which of its parts
-- [Wire the tools](docs/guides/wire-the-tools.md) — extend the tools' configurations from the release
-- [Override a rule](docs/guides/override-a-rule.md) — lower one rule, with a reason
-- [Write a pack](docs/guides/write-a-pack.md) — blocks of your own, beside the Constitution's
-- [Upgrade](docs/guides/upgrade.md) — move to a new release
-- [Run the check in CI](docs/guides/check-in-ci.md) — the same gate on every pull request and commit
+- [Declare the books](docs/guides/declare-the-books.md) — the books, slices and chapters each unit follows
+- [Wire the tools](docs/guides/wire-the-tools.md) — write the presets into the project's settings, beside its own
+- [Override a rule](docs/guides/override-a-rule.md) — lower a rule or a chapter, with a reason
+- [Write a book](docs/guides/write-a-book.md) — chapters and rules of your own, beside book-standard
+- [Run the check in CI](docs/guides/check-in-ci.md) — the project's check, with the presets proven current
+- [Upgrade](docs/guides/upgrade.md) — move to a new release of the plugin
 
 ### Reference
 
-- [`constitution.yaml`](docs/reference/constitution-yaml.md) — every key
-- [Presets](docs/reference/presets.md) — what each tool's presets configure
-- [Templates](docs/reference/templates.md) — the files ratify starts a project from
-- [Skills](docs/reference/skills.md) — what `/constitution:ratify`, `override` and `review` do and write
-- [The plugin](docs/reference/plugin.md) — skills, the reviewer and the hooks
-- [Block format](docs/reference/block-format.md) — how a block and its rules are written
-- [Terms](docs/reference/terms.md) — every term the blocks define, its owner, its axis and its definition
-- [Glossary](PROJECT.md#glossary) — the words the Constitution uses in one meaning each
+- [Declaration](docs/reference/declaration.md) — every key of a unit's `constitution.yaml`
+- [Book](docs/reference/book.md) — the folders, records and fields of a book
+- [Presets](docs/reference/presets.md) — a tool's settings in a book and in a project, and the command line that writes them
+- [Terms](docs/reference/terms.md) — every concept the book defines
+- [Glossary](PROJECT.md#glossary) — the words of the product itself
+- [Templates](docs/reference/templates.md) — the files ratify starts a project from, in release `v0.95.0`
+- [Skills](docs/reference/skills.md) — what the plugin's `/constitution:ratify`, `override` and `review` do
+- [The plugin](docs/reference/plugin.md) — skills, the reviewer and the hooks of release `v0.95.0`
 
 ### Explanation
 
-- [Where a rule goes](packages/constitution/blocks/core/@foundation/placement.md) — its rank, its axis, its chapter and its section
-- [Which rule wins](packages/constitution/blocks/core/core.md#precedence) — overrides, and what holds while two rules clash
+- [Where a rule goes](packages/book-standard/core/_authoring/rules/rule-placed-in-the-slice-of-what-it-governs.md) — its layer, its chapter and its slice, by the authoring rules
 - [Decisions](DECISIONS.md) — every choice between real alternatives, with what was rejected
 
-### Blocks
+### The book
 
-- [Core](packages/constitution/blocks/core/core.md) — what holds for any program
-- [Domains](packages/constitution/blocks/domains) — the aspects a product may have, whatever its technology
-- [Contexts](packages/constitution/blocks/contexts) — the platforms a program runs on and the languages it is written in
-- [Implementations](packages/constitution/blocks/implementations) — the libraries, tools and services a project uses
+- [Core](packages/book-standard/core) — what holds for any program
+- [Capabilities](packages/book-standard/capabilities) — what a project takes on by choice, whatever its technology
+- [Platforms](packages/book-standard/platforms) — what a program runs on
+- [Languages](packages/book-standard/languages) — what its files are written in
+- [Implementations](packages/book-standard/implementations) — the libraries, tools and services it installs, runs or reaches
 
 ## <img src=".brand/diamond.svg" width="18" height="18" alt=""> Contributing
 

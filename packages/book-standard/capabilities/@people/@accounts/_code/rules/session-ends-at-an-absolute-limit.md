@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: session}
+about:
+  role: value
+  concept: session
 with: []
 tightens: null
 ---
 
-Every **session** ends after a time since **sign-in** that the project sets, whatever its activity.
+Every **session** ends after a time since **sign-in** that the project sets, whatever its activity, and warns its **person** before it ends.
 
 ## Why
 

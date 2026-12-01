@@ -1,8 +1,0 @@
-tailwind:
-  class-names-only-semantic-colors:
-    typescript:
-      biome.jsonc:
-        linter:
-          rules:
-            nursery:
-              noTailwindRawColors: error

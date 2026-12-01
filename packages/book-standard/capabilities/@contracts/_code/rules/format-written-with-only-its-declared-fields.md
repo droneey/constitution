@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-written-in-format
-about: {role: format, concept: shared-format}
+about:
+  role: format
+  concept: shared-format
 with: []
 tightens: null
 ---

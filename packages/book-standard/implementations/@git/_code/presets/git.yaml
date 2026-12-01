@@ -1,6 +1,3 @@
-text-stored-with-one-line-ending:
-- ${unit.top}/.gitattributes:
-  - '* text=auto eol=lf'
 secret-never-in-the-repository:
 - .gitignore:
   - '*.pem'
@@ -11,12 +8,16 @@ secret-never-in-the-repository:
   - credentials.json
   - id_rsa
   - '*.secrets'
-- with: [bun, typescript]
+- with:
+  - bun
+  - typescript
   .gitignore:
   - .npmrc
 native-projects-never-committed:
 - .gitignore:
   - ${marker.native-project-file}
-declaration-cache-left-out-by-every-other-tool:
-- .gitignore:
+unit-built-as-a-composite-project:
+- with:
+  - workspace
+  .gitignore:
   - ${marker.declaration-cache}

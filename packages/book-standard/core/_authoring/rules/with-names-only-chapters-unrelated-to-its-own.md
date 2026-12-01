@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: rule}
+about:
+  role: referrer
+  concept: rule
 with: []
 tightens: null
 ---
@@ -15,19 +17,28 @@ A chapter already tightens what it requires or lies under with its own rules, an
 ## Examples
 
 ```text title="Avoid"
-implementations/@js-runtime/@bun/@bun-test/_code/rules/spec-run-by-the-bun-runtime.md   with: [bun]      bun-test lies under bun
-implementations/@js-runtime/@bun/@bun-test/_code/rules/spec-reads-no-locale.md          with: [core]
+implementations/@js-runtime/@bun/@bun-test/_code/rules/spec-run-by-the-bun-runtime.md
+  with:
+  - bun      bun-test lies under bun
+implementations/@js-runtime/@bun/@bun-test/_code/rules/spec-reads-no-locale.md
+  with:
+  - core
 ```
 
 ```text title="Prefer"
-implementations/@js-runtime/@bun/@bun-test/_code/rules/spec-run-by-the-bun-runtime.md   with: []
-implementations/@vite/_code/rules/macros-expanded-by-the-lingui-plugin.md   with: [lingui]   unrelated to vite
+implementations/@js-runtime/@bun/@bun-test/_code/rules/spec-run-by-the-bun-runtime.md
+  with: []
 ```
 
 ```text title="Avoid"
-implementations/@testing-library/_code/rules/spec-never-selects-from-the-document.md   with: [react, react-dom]
+implementations/@testing-library/_code/rules/spec-never-selects-from-the-document.md
+  with:
+  - react
+  - react-dom
 ```
 
 ```text title="Prefer"
-implementations/@testing-library/_code/rules/spec-never-selects-from-the-document.md   with: [react-dom]
+implementations/@testing-library/_code/rules/spec-never-selects-from-the-document.md
+  with:
+  - react-dom
 ```

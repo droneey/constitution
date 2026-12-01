@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-holds-occurrence-for-participant
-about: {role: held, concept: url-elicitation}
-with: [accounts]
+about:
+  role: held
+  concept: url-elicitation
+with:
+- accounts
 tightens: null
 ---
 

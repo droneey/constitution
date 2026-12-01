@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: chapter}
+about:
+  role: referrer
+  concept: chapter
 with: []
 tightens: null
 ---
@@ -16,10 +18,18 @@ Ordered values combine: the strictest of the default and of every value set wher
 
 ```yaml title="Avoid"
 # languages/@python/chapter.yaml, under core's max-positional-parameters: 3, tighten: lower
-sets: {max-positional-parameters: {value: 5, in: [python-module]}}
+sets:
+  max-positional-parameters:
+    value: 5
+    in:
+    - python-module
 ```
 
 ```yaml title="Prefer"
 # languages/@python/chapter.yaml
-sets: {max-positional-parameters: {value: 2, in: [python-module]}}
+sets:
+  max-positional-parameters:
+    value: 2
+    in:
+    - python-module
 ```

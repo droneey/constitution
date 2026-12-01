@@ -1,8 +1,0 @@
-vulture:
-  '*':
-    python:
-      pyproject.toml:
-        tool:
-          poe:
-            tasks:
-              check:unused: vulture

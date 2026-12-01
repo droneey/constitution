@@ -3,8 +3,12 @@
   concept: dependency
   host: manifest
   regex: '"ttool[<>=~"]'
-  pos: ['dependencies = ["ttool>=1"]', '{"devDependencies": {"ttool": "1.0.0"}}']
-  neg: ['dependencies = ["ttoolkit>=1"]', '[tool.ttool]']
+  pos:
+  - 'dependencies = ["ttool>=1"]'
+  - '{"devDependencies": {"ttool": "1.0.0"}}'
+  neg:
+  - 'dependencies = ["ttoolkit>=1"]'
+  - '[tool.ttool]'
 # the same event name as jtool's, in this tool's own chapter (MODEL 212)
 - id: hand-back.ttool
   concept: hand-back

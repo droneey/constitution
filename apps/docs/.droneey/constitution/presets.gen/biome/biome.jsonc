@@ -1,0 +1,772 @@
+{
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useOptionalChain": "error",
+        "noImportantStyles": "error",
+        "noVoid": "error",
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 15
+          }
+        },
+        "useMaxParams": {
+          "level": "error",
+          "options": {
+            "max": 3
+          }
+        },
+        "noStaticOnlyClass": "error",
+        "noBannedTypes": "error"
+      },
+      "nursery": {
+        "useNullishCoalescing": "error",
+        "usePromiseRejectErrors": "error",
+        "noUndeclaredCustomProperties": "off",
+        "noUndeclaredClasses": "off",
+        "noInvalidPropertyInitValue": "error",
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useExhaustiveSwitchCases": "error",
+        "noImpliedEval": "error",
+        "noUnusedClasses": "error",
+        "noObsoleteTags": "error",
+        "useReactNamingConvention": "error",
+        "noUnsafeTypeAssertion": "error",
+        "noMisplacedListElements": "error",
+        "useReactCompiler": "error",
+        "useDisposables": "error",
+        "noExtendNative": "error",
+        "useLayeredStyles": "error",
+        "useNamedLayer": "error",
+        "noTailwindRawColors": "error",
+        "noTailwindArbitraryValue": "error",
+        "noNonScalableViewport": "error",
+        "useControlLabel": "error"
+      },
+      "suspicious": {
+        "noDuplicateFields": "error",
+        "noDuplicateJsxProps": "error",
+        "noDuplicatedSpreadProps": "error",
+        "useBiomeIgnoreFolder": "error",
+        "noDoubleEquals": {
+          "level": "error",
+          "options": {
+            "ignoreNull": false
+          }
+        },
+        "noTsIgnore": "error",
+        "noConstEnum": "error",
+        "useBaseline": "error",
+        "noConditionalExpect": "error",
+        "noMisplacedAssertion": "error",
+        "useExpect": "error",
+        "noDuplicateEnumValues": "error",
+        "noUnusedExpressions": "error",
+        "noConstantBinaryExpressions": "error",
+        "noUnassignedVariables": "error",
+        "noUnnecessaryConditions": "error",
+        "noParametersOnlyUsedInRecursion": "error",
+        "noAlert": "error",
+        "noDebugger": "error",
+        "noReactNativeDeepImports": "error",
+        "noDeprecatedMediaType": "error",
+        "noOctalEscape": "error",
+        "noProto": "error",
+        "noDeprecatedImports": "error",
+        "noReactForwardRef": "error",
+        "noReactStringRefs": "error",
+        "useErrorMessage": "error",
+        "noExtraNonNullAssertion": "error",
+        "noSkippedTests": "error",
+        "noFocusedTests": "error",
+        "noEvolvingTypes": "error",
+        "noExplicitAny": "error"
+      },
+      "style": {
+        "useConsistentCurlyBraces": "error",
+        "useThrowOnlyError": "error",
+        "noDescendingSpecificity": "error",
+        "useImportType": {
+          "level": "error",
+          "options": {
+            "style": "separatedType"
+          }
+        },
+        "useExportType": {
+          "level": "error",
+          "options": {
+            "style": "separatedType"
+          }
+        },
+        "noNamespace": "error",
+        "useNodeAssertStrict": "error",
+        "useConsistentEnumValueType": "error",
+        "useEnumInitializers": "error",
+        "useLiteralEnumMembers": "error",
+        "noHexColors": "error",
+        "noSubstr": "error",
+        "useErrorCause": "error",
+        "noExcessiveClassesPerFile": "error",
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "conventions": [
+              {
+                "selector": {
+                  "kind": "typeParameter"
+                },
+                "match": "T([A-Z].*)?",
+                "formats": [
+                  "PascalCase"
+                ]
+              },
+              {
+                "selector": {
+                  "kind": "objectLiteralProperty"
+                },
+                "match": "[_$]*([^_$].*?)[_$]*",
+                "formats": [
+                  "camelCase",
+                  "PascalCase"
+                ]
+              },
+              {
+                "selector": {
+                  "kind": "typeProperty"
+                },
+                "match": "[_$]*([^_$].*?)[_$]*",
+                "formats": [
+                  "camelCase",
+                  "PascalCase"
+                ]
+              }
+            ]
+          }
+        },
+        "noNonNullAssertion": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "moment": "Use Temporal: date libraries wrap the Date it replaces",
+              "dayjs": "Use Temporal: date libraries wrap the Date it replaces",
+              "date-fns": "Use Temporal: date libraries wrap the Date it replaces",
+              "luxon": "Use Temporal: date libraries wrap the Date it replaces"
+            },
+            "patterns": [
+              {
+                "group": [
+                  "moment/**",
+                  "dayjs/**",
+                  "date-fns/**",
+                  "luxon/**"
+                ],
+                "message": "Use Temporal: date libraries wrap the Date it replaces"
+              }
+            ]
+          }
+        },
+        "noCommonJs": "error",
+        "noDefaultExport": "error",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": true,
+            "filenameCases": [
+              "kebab-case"
+            ]
+          }
+        },
+        "noReactNativeLiteralColors": "error",
+        "useConst": "error",
+        "useReadonlyClassProperties": "error"
+      },
+      "correctness": {
+        "noMissingVarFunction": "error",
+        "useImageSize": "error",
+        "noUnusedInstantiation": "error",
+        "noUnreachable": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedLabels": "error",
+        "noUnusedPrivateClassMembers": "error",
+        "noUnusedVariables": "error",
+        "useExhaustiveDependencies": "error",
+        "useUniqueElementIds": "error",
+        "noUndeclaredDependencies": "error",
+        "noGlobalDirnameFilename": "error"
+      },
+      "performance": {
+        "noReExportAll": "error",
+        "noAwaitInLoops": "error",
+        "noJsxPropsBind": "off",
+        "noDelete": "error"
+      },
+      "security": {
+        "noGlobalEval": "error",
+        "noDangerouslySetInnerHtml": "error",
+        "noDangerouslySetInnerHtmlWithChildren": "error",
+        "noSecrets": {
+          "level": "error",
+          "options": {
+            "entropyThreshold": 60
+          }
+        }
+      },
+      "a11y": {
+        "noRedundantRoles": "error",
+        "useButtonType": "error",
+        "useValidAnchor": "error",
+        "useSemanticElements": "error",
+        "noStaticElementInteractions": "error",
+        "noNoninteractiveElementInteractions": "error",
+        "noNoninteractiveElementToInteractiveRole": "error",
+        "noRedundantAlt": "error",
+        "useHeadingContent": "error",
+        "noAutofocus": "error",
+        "noPositiveTabindex": "error",
+        "noAriaHiddenOnFocusable": "error",
+        "useValidAutocomplete": "error",
+        "useAnchorContent": "error",
+        "useAltText": "error",
+        "noLabelWithoutControl": "error",
+        "useIframeTitle": "error",
+        "noSvgWithoutTitle": "error",
+        "useHtmlLang": "error",
+        "useAriaPropsForRole": "error",
+        "noInteractiveElementToNoninteractiveRole": "error",
+        "useValidAriaValues": "error",
+        "useValidAriaProps": "error",
+        "useValidAriaRole": "error",
+        "useFocusableInteractive": "error",
+        "useKeyWithClickEvents": "error"
+      }
+    }
+  },
+  "markdown": {
+    "linter": {
+      "enabled": false
+    },
+    "formatter": {
+      "enabled": false
+    }
+  },
+  "formatter": {
+    "lineEnding": "lf",
+    "attributePosition": "multiline",
+    "expand": "always",
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always",
+      "bracketSpacing": true,
+      "bracketSameLine": false,
+      "attributePosition": "multiline"
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "useSortedAttributes": "on",
+        "noDuplicateClasses": "on",
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "identifierOrder": "natural",
+            "groups": [
+              ":URL:",
+              ":BLANK_LINE:",
+              ":NODE:",
+              ":BLANK_LINE:",
+              ":BUN:",
+              ":BLANK_LINE:",
+              [
+                "@nest*",
+                "nest*"
+              ],
+              ":BLANK_LINE:",
+              [
+                "react",
+                "react/**",
+                "react-*"
+              ],
+              ":BLANK_LINE:",
+              "@tanstack/**",
+              ":BLANK_LINE:",
+              ":PACKAGE:",
+              ":BLANK_LINE:",
+              ":ALIAS:",
+              ":BLANK_LINE:",
+              ":PATH:"
+            ]
+          }
+        },
+        "useSortedInterfaceMembers": {
+          "level": "on"
+        }
+      }
+    }
+  },
+  "html": {
+    "assist": {
+      "enabled": false
+    }
+  },
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    },
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!**/*.gen/**",
+      "!**/*.gen.*",
+      "!.droneey/constitution/presets.gen/**",
+      "!!**/.mise/locks"
+    ]
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.jsonc"
+      ],
+      "json": {
+        "formatter": {
+          "trailingCommas": "all"
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/commands/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**"
+                    ],
+                    "importNamePattern": ".*Queries",
+                    "message": "A command's use case takes the repositories of the aggregates it loads, never a queries port."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/components/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "EventSource": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "WebSocket": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "XMLHttpRequest": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "fetch": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "indexedDB": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "localStorage": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "performance": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "process": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "caches": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "cookieStore": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "document": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "globalThis": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "navigator": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "self": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "window": "A component takes its data and callbacks as props; input and output go through binding units.",
+                  "sessionStorage": "A component takes its data and callbacks as props; input and output go through binding units."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/queries/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "**"
+                    ],
+                    "importNamePattern": ".*Repository",
+                    "message": "A query's use case reads through a queries port, never a repository."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**"
+      ],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noIdenticalTestTitle": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.d.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.ts"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "useExhaustiveDependencies": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noExcessiveLinesPerFile": {
+              "level": "error",
+              "options": {
+                "maxLines": 500
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/routes/**/*.ts",
+        "**/routes/**/*.tsx",
+        "**/routes/**/*.js",
+        "**/routes/**/*.jsx"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/__tests__/**",
+        "**/tests/e2e/**",
+        "**/tests/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": {
+              "level": "error",
+              "options": {
+                "filenameCases": [
+                  "kebab-case"
+                ],
+                "match": "([^.]+)[.]((?:[^.]+[.])?(?:integration[.]|e2e[.])?(?:test|fake|suite|fixtures)[.]tsx?)"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": {
+              "level": "error",
+              "options": {
+                "maxLines": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.d.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/.env",
+        "**/.env.*",
+        "**/.envrc.local",
+        "!**/.env.example",
+        "!**/.env.sample",
+        "!**/.env.template",
+        "!**/.env.dist",
+        "**/.dockerignore",
+        "**/compose.yaml",
+        "**/compose.yml",
+        "**/compose.*.yaml",
+        "**/compose.*.yml",
+        "**/docker-compose.yaml",
+        "**/docker-compose.yml",
+        "**/docker-compose.*.yaml",
+        "**/docker-compose.*.yml",
+        "**/sgconfig.yaml",
+        "**/sgconfig.yml",
+        "**/biome.json",
+        "**/biome.jsonc",
+        "**/bunfig.integration.toml",
+        "**/bunfig.toml",
+        "**/tsconfig.json",
+        "**/.dclintrc.yaml",
+        "**/.dependency-cruiser.jsonc",
+        "**/.dockerignore",
+        "**/.containerignore",
+        "**/.editorconfig",
+        "**/.gitattributes",
+        "**/.gitignore",
+        "**/.hadolint.yaml",
+        "**/.jscpd.json",
+        "**/*.json",
+        "**/*.jsonc",
+        "**/*.json",
+        "**/*.jsonc",
+        "**/*.json5",
+        "**/knip.json",
+        "**/knip.jsonc",
+        "**/mise.toml",
+        "**/.tool-versions",
+        "**/osv-scanner.toml",
+        "**/*.config.*",
+        "**/.rumdl.toml",
+        "**/.shellcheckrc",
+        "**/stryker.config.json",
+        "**/components.json",
+        "**/vite.config.ts",
+        "**/tombi.toml",
+        "**/*.toml",
+        "**/tsconfig.src.json",
+        "**/tsconfig.test.json",
+        "**/tsconfig.json",
+        "**/vite.config.ts",
+        "**/pnpm-workspace.yaml",
+        "**/*.yaml",
+        "**/*.yml",
+        "**/.yamlignore",
+        "**/.yamllint",
+        "**/.yamllint.yaml",
+        "**/Dockerfile",
+        "**/*.Dockerfile",
+        "**/Containerfile",
+        "**/*.Containerfile",
+        "**/bun.lock",
+        "**/mise.lock",
+        "**/package.json",
+        "**/*.tokens.json",
+        "**/.*rc.ts",
+        "**/.*rc.js",
+        "**/.*rc.mjs",
+        "**/.*rc.cjs"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.d.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/.dependency-cruiser.js",
+        "**/.dependency-cruiser.mjs",
+        "**/.dependency-cruiser.cjs"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/.dependency-cruiser.js",
+        "**/.dependency-cruiser.mjs",
+        "**/.dependency-cruiser.cjs"
+      ],
+      "linter": {
+        "rules": {
+          "security": {
+            "noSecrets": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "**/*.e2e.test.*",
+        "**/*.integration.test.*",
+        "**/*.test.*"
+      ],
+      "linter": {
+        "domains": {
+          "test": "all"
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "error"
+          }
+        }
+      }
+    }
+  ]
+}

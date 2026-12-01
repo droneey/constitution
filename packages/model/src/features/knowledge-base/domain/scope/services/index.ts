@@ -1,5 +1,5 @@
 export {
-  checkIsBound,
+  checkIsRuleBound,
   checkMarkerApplies,
   createDeclaredSetterCheck,
   getHeldChapters,

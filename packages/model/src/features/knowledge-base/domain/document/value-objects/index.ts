@@ -9,6 +9,10 @@ export {
   placeItemMark,
   readMark,
   referenceItem,
+  SplitPart,
+  splitItem,
+  splitMark,
+  splitVariable,
   variableMark,
   writeMark,
   writeMarkOpening,
@@ -16,15 +20,16 @@ export {
   writeVariable,
 } from './read-mark.value-object';
 export type { Entry, KeptEntry } from './record-entries.value-object';
-export { keepById, listEntries } from './record-entries.value-object';
+export { keepById, listRecordEntries } from './record-entries.value-object';
 export {
   CONTENT_FORMS,
+  DECLARATION_OPTIONAL_FIELDS,
+  fieldsHoldingLists,
+  fieldsHoldingMaps,
   fieldsOfForm,
   fieldsOfShape,
-  listFields,
   MARKER_FORMS,
   MarkerForm,
-  mapFields,
   nullableFields,
   RecordField,
   RecordShape,
@@ -32,4 +37,10 @@ export {
   WITH_SHAPES,
 } from './record-shape.value-object';
 export type { YamlMap, YamlPosition, YamlTagged } from './yaml-value.value-object';
-export { YamlKind, YamlRead, YamlRefusal, YamlValue } from './yaml-value.value-object';
+export {
+  YamlKind,
+  YamlRead,
+  YamlReadStatus,
+  YamlRefusal,
+  YamlValue,
+} from './yaml-value.value-object';

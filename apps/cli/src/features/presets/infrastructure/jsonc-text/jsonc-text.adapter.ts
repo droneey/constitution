@@ -1,6 +1,7 @@
 import type { YamlValue } from '@droneey/constitution-model';
 
 import type { JsonText } from '../../application/contracts';
+import type { Edit } from '../../domain/shared/value-objects';
 import { EditKind } from '../../domain/shared/value-objects';
 import type {
   EditQuestion,
@@ -8,19 +9,18 @@ import type {
   Parsed,
   Rendered,
 } from '../../domain/splice/value-objects';
-import { FileText } from '../../domain/splice/value-objects';
+import { FileText, RenderStatus } from '../../domain/splice/value-objects';
 import { JsonEntries } from './jsonc-entries.utils';
 import { JsonTree } from './jsonc-tree.utils';
 
-// Why: an empty file holds no setting yet, so it reads as an empty map the books' leaves go into.
 const parse = (text: string): Parsed => {
   if (text.trim() === '') {
-    return FileText.parsed(new Map());
+    return FileText.createParsed(new Map());
   }
 
   const node = JsonTree.parseNode(text);
 
-  return node === undefined ? FileText.unparsed : FileText.parsed(JsonTree.readNode(node));
+  return node === undefined ? FileText.unparsed : FileText.createParsed(JsonTree.readNode(node));
 };
 
 // Why: a number JSON cannot hold, such as NaN or an infinity, is refused rather than written as null.
@@ -30,51 +30,58 @@ const render = (tree: YamlValue): Rendered => {
     layout: JsonTree.defaultLayout,
   });
 
-  return written === undefined ? FileText.unrendered : FileText.rendered(`${written}\n`);
+  return written === undefined ? FileText.unrendered : FileText.createRendered(`${written}\n`);
 };
 
-// Why: an empty file takes the books' first key as a whole new map, there being no byte of the project's to keep.
-const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
-  const root = text.trim() === '' ? undefined : JsonTree.parseNode(text);
+const spliceIntoEmpty = (
+  text: string,
+  edit: Extract<
+    Edit,
+    {
+      kind: EditKind.Set;
+    }
+  >,
+): EditSpliced => {
+  const [first] = edit.path;
 
-  const [first] = edit.kind === EditKind.Set && edit.path.length === 1 ? edit.path : [];
-
-  if (text.trim() === '' && first !== undefined && 'k' in first && edit.kind === EditKind.Set) {
-    const rendered = render(
-      new Map([
-        [
-          first.k,
-          edit.value,
-        ],
-      ]),
-    );
-
-    return rendered.isRendered
-      ? FileText.editSpliced(rendered.text, [
-          {
-            end: text.length,
-            start: 0,
-          },
-        ])
-      : FileText.notSpliced;
+  if (first === undefined || edit.path.length > 1 || !('k' in first)) {
+    return FileText.notSpliced;
   }
 
-  return root === undefined
-    ? FileText.notSpliced
-    : JsonEntries.spliceIn(
+  const rendered = render(
+    new Map([
+      [
+        first.k,
+        edit.value,
+      ],
+    ]),
+  );
+
+  return rendered.status === RenderStatus.Rendered
+    ? FileText.editSpliced(rendered.text, [
         {
-          layout: JsonTree.readLayout(text),
-          root,
-          text,
+          end: text.length,
+          start: 0,
         },
-        edit,
-      );
+      ])
+    : FileText.notSpliced;
 };
 
-/**
- * Creates the JSON format over `jsonc-parser`, comments and trailing commas read: it splices by its nodes' offsets,
- * writing each new entry in the file's own layout, and never writes a file again.
- */
+const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
+  if (text.trim() === '') {
+    return edit.kind === EditKind.Set ? spliceIntoEmpty(text, edit) : FileText.notSpliced;
+  }
+
+  return JsonEntries.spliceIn(
+    {
+      layout: JsonTree.readLayout(text),
+      root: JsonTree.parseNode(text),
+      text,
+    },
+    edit,
+  );
+};
+
 const createJsoncText = (): JsonText => ({
   parse,
   render,

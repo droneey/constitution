@@ -3,6 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import type { Decision } from '../glob-list.value-object';
 import { createJoinView } from '../join.value-object';
 import type { PlaceItem } from '../place-items.value-object';
+import type { SplitList } from '../split.value-object';
 import { join, unscopedJoin } from './join.fixtures';
 
 describe('createJoin', () => {
@@ -98,7 +99,10 @@ describe('createJoin', () => {
     },
   ])("should decide $path by one marker's own list when $condition", ({ decision, path }) => {
     // Act
-    const decided = join.decideMarker('area', path);
+    const decided = join.decideMarker({
+      marker: 'area',
+      path,
+    });
 
     // Assert
     expect(decided).toStrictEqual(decision);
@@ -174,7 +178,10 @@ describe('createJoin', () => {
     'should decide whether $concept marks $path when $condition',
     ({ concept, decision, path }) => {
       // Act
-      const decided = join.decide(concept, path);
+      const decided = join.decide({
+        concept,
+        path,
+      });
 
       // Assert
       expect(decided).toStrictEqual(decision);
@@ -384,7 +391,8 @@ describe('createJoin', () => {
     readonly condition: string;
     readonly globs: readonly string[];
     readonly concept: string;
-    readonly isInexact: boolean;
+    readonly isBroken: boolean;
+    readonly isExact: boolean;
     readonly negations: number;
   }>([
     {
@@ -393,7 +401,8 @@ describe('createJoin', () => {
         '!src/**',
       ],
       negations: 1,
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
       concept: 'none',
     },
     {
@@ -402,7 +411,8 @@ describe('createJoin', () => {
         '!src/features/*/**',
       ],
       negations: 1,
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
       concept: 'neg-ref',
     },
     {
@@ -412,7 +422,8 @@ describe('createJoin', () => {
         '!src/**',
       ],
       negations: 1,
-      isInexact: true,
+      isBroken: false,
+      isExact: false,
       concept: 'bear',
     },
     {
@@ -421,28 +432,42 @@ describe('createJoin', () => {
         '!src/**',
       ],
       negations: 1,
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
       concept: 'bear-first',
     },
     {
       condition: 'no marker marks it',
       globs: [],
       negations: 0,
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
       concept: 'unknown',
     },
     {
       condition: 'it reads its own place',
       globs: [],
       negations: 0,
-      isInexact: true,
+      isBroken: true,
+      isExact: false,
       concept: 'loop',
+    },
+    {
+      condition: 'it reads, beside a glob, a place that reads its own place',
+      globs: [
+        'src/**',
+      ],
+      negations: 0,
+      isBroken: true,
+      isExact: false,
+      concept: 'loose',
     },
     {
       condition: 'it excludes the place of a concept no marker marks',
       globs: [],
       negations: 0,
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
       concept: 'neg-none',
     },
     {
@@ -451,7 +476,8 @@ describe('createJoin', () => {
         '!!src/**',
       ],
       negations: 1,
-      isInexact: true,
+      isBroken: true,
+      isExact: false,
       concept: 'neg-bear',
     },
     {
@@ -461,19 +487,21 @@ describe('createJoin', () => {
         '!b/**',
       ],
       negations: 1,
-      isInexact: true,
+      isBroken: false,
+      isExact: false,
       concept: 'twins',
     },
   ])(
-    'should splice $concept with $negations negations and inexact $isInexact when $condition',
-    ({ concept, globs, isInexact, negations }) => {
+    'should splice $concept with $negations negations, exact $isExact and broken $isBroken when $condition',
+    ({ concept, globs, isBroken, isExact, negations }) => {
       // Act
       const spliced = join.splice(concept);
 
       // Assert
       expect(spliced).toStrictEqual({
         globs,
-        isInexact,
+        isBroken,
+        isExact,
         negations,
       });
     },
@@ -489,10 +517,67 @@ describe('createJoin', () => {
         'src/features/*/**',
         '!src/features/old/**',
       ],
-      isInexact: false,
+      isBroken: false,
+      isExact: true,
       negations: 1,
     });
   });
+
+  it.each<{
+    readonly concept: string;
+    readonly condition: string;
+    readonly lists: readonly SplitList[];
+  }>([
+    {
+      concept: 'area',
+      condition: "it reads another marker's place and excludes a folder",
+      lists: [
+        [
+          {
+            isNegated: false,
+            lists: [
+              [
+                {
+                  glob: 'src/features/*/**',
+                  isNegated: false,
+                },
+              ],
+            ],
+          },
+          {
+            glob: 'src/features/old/**',
+            isNegated: true,
+          },
+        ],
+      ],
+    },
+    {
+      concept: 'loop',
+      condition: 'it reads its own place',
+      lists: [
+        [
+          {
+            isNegated: false,
+            lists: [],
+          },
+        ],
+      ],
+    },
+    {
+      concept: 'unknown',
+      condition: 'no marker marks it',
+      lists: [],
+    },
+  ])(
+    'should list the lists of $concept as a split reads them when $condition',
+    ({ concept, lists }) => {
+      // Act
+      const listed = join.listLists(concept);
+
+      // Assert
+      expect(listed).toStrictEqual(lists);
+    },
+  );
 
   it.each<{
     readonly captured: number | undefined;
@@ -549,9 +634,16 @@ describe('createJoinView', () => {
       view.checkIsEmpty('own/none'),
       view.checkIsMixed('own/mix'),
       view.checkIsRanked('own/spread'),
-      view.decide('own/feature', 'src/features/a/x.ts'),
-      view.decideMarker('feature', 'src/features/a/x.ts'),
+      view.decide({
+        concept: 'own/feature',
+        path: 'src/features/a/x.ts',
+      }),
+      view.decideMarker({
+        marker: 'feature',
+        path: 'src/features/a/x.ts',
+      }),
       view.listGlobs('feature'),
+      view.listLists('own/area'),
       view.listMembers('own/unit'),
       view.splice('own/area'),
     ];
@@ -571,9 +663,16 @@ describe('createJoinView', () => {
       join.checkIsEmpty('none'),
       join.checkIsMixed('mix'),
       join.checkIsRanked('spread'),
-      join.decide('feature', 'src/features/a/x.ts'),
-      join.decideMarker('feature', 'src/features/a/x.ts'),
+      join.decide({
+        concept: 'feature',
+        path: 'src/features/a/x.ts',
+      }),
+      join.decideMarker({
+        marker: 'feature',
+        path: 'src/features/a/x.ts',
+      }),
       join.listGlobs('feature'),
+      join.listLists('area'),
       join.listMembers('unit'),
       join.splice('area'),
     ]);

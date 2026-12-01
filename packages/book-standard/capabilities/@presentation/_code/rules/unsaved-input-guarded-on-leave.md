@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: outside-input}
+about:
+  role: value
+  concept: outside-input
 with: []
 tightens: null
 ---

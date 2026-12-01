@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: failure-handled-by-code
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
-tightens: failure-at-the-last-resort-turned-into-what-the-user-sees
+tightens: null
 ---
 
-Every **failure** a **screen**'s **code** leaves unhandled while it loads or renders shows in the place the **screen** renders in. The rest of the **program** stays usable.
+Every **failure** a **screen**'s **code** leaves unhandled while it loads or renders shows in the place the **screen** renders in. The rest of the **program** stays usable. An **expected failure** an **interaction** meets is handled by the **code** that handles that **interaction**, never left to fail the **screen**.
 
 ## Why
 

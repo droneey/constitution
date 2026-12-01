@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: suppression-silences-finding
-about: {role: suppression, concept: suppression}
+about:
+  role: suppression
+  concept: suppression
 with: []
 tightens: suppression-silences-one-finding
 ---

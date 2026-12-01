@@ -1,10 +1,13 @@
 - id: native-project-file.is
   concept: native-project-file
-  glob: ['ios/**', 'android/**']
-  pos: [ios/Podfile, ios/Shop/Info.plist, android/app/src/main/java/com/shop/ScannerModule.kt]
-  neg: [modules/scanner/ios/ScannerModule.swift, app.config.ts, src/app/index.tsx]
-- id: route-file.in
-  concept: route-file
-  glob: ['**/src/app/**']
-  pos: [src/app/_layout.tsx, apps/mobile/src/app/orders.tsx]
-  neg: [app/_layout.tsx, src/app.tsx, src/apps/a.ts, src/lib/app/a.ts]
+  glob:
+  - 'ios/**'
+  - 'android/**'
+  pos:
+  - ios/Podfile
+  - ios/Shop/Info.plist
+  - android/app/src/main/java/com/shop/ScannerModule.kt
+  neg:
+  - modules/scanner/ios/ScannerModule.swift
+  - app.config.ts
+  - src/app/index.tsx

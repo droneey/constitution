@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: release-published-with-credential
-about: {role: release, concept: version-of-a-distributed-package}
+about:
+  role: release
+  concept: version-of-a-distributed-package
 with: []
 tightens: null
 ---

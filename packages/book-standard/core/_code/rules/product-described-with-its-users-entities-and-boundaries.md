@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-refers-to-artefact
-about: {role: referent, concept: product}
+about:
+  role: referent
+  concept: product
 with: []
 tightens: null
 ---

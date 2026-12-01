@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-imports-artefact
-about: {role: importer, concept: nest-module}
+about:
+  role: importer
+  concept: nest-module
 with: []
 tightens: null
 ---
 
-No **feature**'s **Nest module** imports another **feature**'s **Nest module**. It imports only **Nest modules** of its own **feature**, of ${parameter.piece}/ and those an installed **library** ships.
+No **feature**'s **Nest module** imports another **feature**'s **Nest module**. It imports only **Nest modules** of its own **feature**, of ${parameter.piece}/ and those an installed **library** ships. No **module** is `@Global()`, but one a **library** ships that only the root's **module** imports.
 
 ## Why
 

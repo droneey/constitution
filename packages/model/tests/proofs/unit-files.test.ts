@@ -1,3 +1,6 @@
+// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
+// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
@@ -18,6 +21,7 @@ import {
   createYamlReader,
   FileBodyKind,
   FindingCode,
+  InputStatus,
   TranslationStatus,
 } from '@droneey/constitution-model';
 
@@ -73,9 +77,9 @@ const readProject = (
   return {
     declarations: listDeclarations(root).map((path) => ({
       folder: relative(root, dirname(path)),
+      library: books,
       text: readFileSync(path, 'utf8'),
     })),
-    library: books,
     programPath: PROGRAM_PATH,
   };
 };
@@ -83,7 +87,7 @@ const readProject = (
 const runProject = (project: UnvalidatedProjectAndLibrary): UnitFiles => {
   const parsed = parseProjectAndLibrary(project);
 
-  if (!parsed.isParsed) {
+  if (parsed.status === InputStatus.Refused) {
     throw new Error(JSON.stringify(parsed.problems));
   }
 
@@ -145,7 +149,7 @@ const writeFinding = (finding: Finding): readonly string[] => [
 ];
 
 const sortFindings = (findings: readonly (readonly string[])[]): readonly string[] =>
-  findings.map((finding) => finding.join('|')).sort((a, b) => a.localeCompare(b));
+  findings.map((finding) => finding.join('|')).sort();
 
 const writeFile = (file: UnitFile): unknown => ({
   body:
@@ -184,8 +188,17 @@ const listGoldenKeys = (field: string): readonly string[] => {
   return typeof held === 'object' && held !== null ? Object.keys(held) : [];
 };
 
+// Why: unit-files.expected.yaml writes a finding as {family, code, subject}.
 const readGoldenFindings = (findings: unknown): readonly string[] =>
-  sortFindings(readList(findings).map((finding) => readList(finding).map(String)));
+  sortFindings(
+    readList(findings).map((finding) =>
+      [
+        'family',
+        'code',
+        'subject',
+      ].map((field) => String(readField(finding, field))),
+    ),
+  );
 
 const readGoldenUnits = (name: string): unknown =>
   readList(readField(readField(readField(golden, 'projects'), name), 'units')).map((unit) => ({
@@ -198,7 +211,7 @@ const readGoldenUnits = (name: string): unknown =>
 const [genBook = readFiles(join(FIXTURES, 'gen')), ...otherBooks] = library;
 
 // Why: a start names the file in the outermost or an innermost unit, which in a project of one unit is the unit
-// itself, so with every start erased the one unit writes the same files (MODEL, Presets, Units).
+// itself, so with every start erased the one unit writes the same files.
 const eraseStarts = (book: BookFiles): BookFiles => ({
   files: book.files.map((file) => ({
     ...file,
@@ -210,7 +223,7 @@ const eraseStarts = (book: BookFiles): BookFiles => ({
 const readBook = createReadBook(ports);
 
 // Why: a `!regex` leaf is the one translation of its place over the unit's join, as the queries build it, read by the
-// names of the book that writes it (GD, invariant 3; MODEL 283, 316).
+// names of the book that writes it.
 const translateIn = (project: UnvalidatedProjectAndLibrary, folder: string): string => {
   const declared = project.declarations.find((unit) => unit.folder === folder);
   const { record } = readDeclaration(folder, ports.yamlReader.read(declared?.text ?? ''));
@@ -220,7 +233,7 @@ const translateIn = (project: UnvalidatedProjectAndLibrary, folder: string): str
     return '';
   }
 
-  const marking = UnitMarking.read(record, project.library.map(readBook));
+  const marking = UnitMarking.read(record, (declared?.library ?? []).map(readBook));
   const translation = translateRegexPlace(
     writeMarker('module'),
     createJoinView(marking.join, (concept) => RecordId.qualify(concept, book)),
@@ -232,8 +245,12 @@ const translateIn = (project: UnvalidatedProjectAndLibrary, folder: string): str
 const listRegexWrites = (name: string): readonly (readonly unknown[])[] => {
   const project = readProject(name);
 
+  // Why: a unit's declined files are written once their override is lifted, so their leaves are translations too.
   return runProject(project).units.flatMap((unit) =>
-    unit.files.flatMap((file) =>
+    [
+      ...unit.files,
+      ...unit.declined,
+    ].flatMap((file) =>
       file.body.kind === FileBodyKind.Copy
         ? []
         : listRegexLeaves(writePlain(file.body.settings)).map((leaf) => [
@@ -244,14 +261,20 @@ const listRegexWrites = (name: string): readonly (readonly unknown[])[] => {
   );
 };
 
+const listMistranslated = (
+  writes: readonly (readonly unknown[])[],
+): readonly (readonly unknown[])[] => writes.filter(([leaf, translated]) => leaf !== translated);
+
 const readStandardProject = (): UnvalidatedProjectAndLibrary => {
   const { declarations, standard } = readStandardUnits();
 
   return {
-    declarations,
-    library: [
-      standard,
-    ],
+    declarations: declarations.map((declaration) => ({
+      ...declaration,
+      library: [
+        standard,
+      ],
+    })),
     programPath: PROGRAM_PATH,
   };
 };
@@ -318,7 +341,7 @@ describe("listing a project's unit files", () => {
 
       // Assert
       expect(writes.length).toBeGreaterThan(0);
-      expect(writes.filter(([leaf, translated]) => leaf !== translated)).toStrictEqual([]);
+      expect(listMistranslated(writes)).toStrictEqual([]);
     },
   );
 });

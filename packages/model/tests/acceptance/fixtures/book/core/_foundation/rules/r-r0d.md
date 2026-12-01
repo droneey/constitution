@@ -1,8 +1,11 @@
 ---
 level: may
 fact-type: code-does-thing
-about: {role: code, concept: code}
-with: [3]
+about:
+  role: code
+  concept: code
+with:
+- 3
 tightens: null
 ---
 

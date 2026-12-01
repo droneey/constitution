@@ -1,3 +1,11 @@
-concepts: []
+concepts:
+- id: compose-file
+  preferred: Compose file
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: A **Compose file** is a configuration file that declares the services Docker Compose runs together, spelled
+    `compose.yaml` or `docker-compose.yaml` and their variants.
 fact-types: []
 parameters: []

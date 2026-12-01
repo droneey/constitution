@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: case-makes-assertion
-about: {role: case, concept: case}
+about:
+  role: case
+  concept: case
 with: []
 tightens: null
 ---
 
-Every **case** pins what a **text** means, never its wording: it reads a message, a report or a rendered **text** by what it means, such as its code, its subject and the **values** it names, and compares that whole. While the **unit** gives the **value** a **text** is rendered from, the **case** reads that meaning from the **value**, never from the rendered **text**. Exempt: a **case** of **code** whose one job is to render the **value** it is given as **text** or a screen for a **person** to read, or to **write** it in a file **format**, that compares its whole **output** with what it is expected to be.
+Every **case** pins what a **text** means, never its wording: it reads a message, a report or a rendered **text** by what it means, such as its code, its subject and the **values** it names, and compares that whole. While the **unit** gives the **value** a **text** is rendered from, the **case** reads that meaning from the **value**, never from the rendered **text**. Every **renderer**'s wording and layout are pinned once, by a **case** that compares its whole generated **output**. Exempt: a **case** of **code** whose one job is to render the **value** it is given as **text** or a screen for a **person** to read, or to **write** it in a file **format**, that compares its whole **output** with what it is expected to be.
 
 ## Why
 

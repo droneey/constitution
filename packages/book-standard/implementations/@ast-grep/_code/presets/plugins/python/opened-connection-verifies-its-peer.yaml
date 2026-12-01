@@ -5,7 +5,6 @@ severity: error
 message: >-
   A connection that skips its peer's certificate or name: keep ssl's verification on, and trust a
   private authority through cafile instead
-# Why: a spec's local connection to an engine it started on the loopback is the exempt one.
 rule:
   any:
     - kind: attribute

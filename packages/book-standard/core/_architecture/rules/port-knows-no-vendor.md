@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: port}
+about:
+  role: referrer
+  concept: port
 with: []
 tightens: null
 ---

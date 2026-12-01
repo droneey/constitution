@@ -1,3 +1,7 @@
 r-bold:
-  - with: [javascript]
-    biome.jsonc: {x: !place [shed, 'shared']}      # R0 bad-value: `!place` is no tag; a place is written `!regex`
+  - with:
+      - javascript
+    biome.jsonc: # R0 bad-value: `!place` is no tag; a place is written `!regex`
+      x: !place
+        - shed
+        - 'shared'

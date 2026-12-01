@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: package}
+about:
+  role: reacher
+  concept: package
 with: []
 tightens: dependency-points-toward-stability
 ---

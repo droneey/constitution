@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: holder, concept: output}
+about:
+  role: holder
+  concept: output
 with: []
 tightens: secret-kept-out-of-output
 ---

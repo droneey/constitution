@@ -1,3 +1,4 @@
+import { requireGroup } from '../../shared/utils';
 import { referenceItem } from './read-mark.value-object';
 
 const NEGATION = '!';
@@ -38,8 +39,7 @@ const GlobItem = {
           isNegated,
         }
       : {
-          // Stryker disable next-line OptionalChaining,StringLiteral: a match of referenceItem always holds its id group
-          concept: reference.groups?.id ?? '',
+          concept: requireGroup(reference, 'id'),
           isNegated,
         };
   },

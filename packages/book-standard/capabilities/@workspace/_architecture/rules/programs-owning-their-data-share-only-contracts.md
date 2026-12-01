@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-lies-in-artefact
-about: {role: container, concept: common-package}
-with: [data]
+about:
+  role: container
+  concept: common-package
+with:
+- data
 tightens: null
 ---
 

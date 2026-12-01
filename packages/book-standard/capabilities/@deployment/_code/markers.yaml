@@ -2,6 +2,10 @@
   concept: feature-flag
   host: program-file
   regex: \b(?:isFeatureEnabled|useFeatureFlag|getFeatureValue|featureFlags?|feature_flags?)\b|\bunleash\.isEnabled\(|\bldClient\.variation\(
-  pos: ['if (await flags.isFeatureEnabled("new-checkout")) {', const showBanner = useFeatureFlag("promo-banner");, feature_flags
-      = load_feature_flags(settings)]
-  neg: ['if (user.isAdmin) {', const flags = parseArgs(argv);]
+  pos:
+  - 'if (await flags.isFeatureEnabled("new-checkout")) {'
+  - const showBanner = useFeatureFlag("promo-banner");
+  - feature_flags = load_feature_flags(settings)
+  neg:
+  - 'if (user.isAdmin) {'
+  - const flags = parseArgs(argv);

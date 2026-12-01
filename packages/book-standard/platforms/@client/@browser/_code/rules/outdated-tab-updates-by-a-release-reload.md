@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: tab}
-with: [integrations]
-tightens: device-program-below-the-oldest-supported-release-updates-first
+about:
+  role: code
+  concept: tab
+with: []
+tightens: null
 ---
 
-Every **tab** below the oldest release its server supports loads the current release itself, by a **release reload**.
+Every **tab** handles release skew by a **release reload**, which waits for the next navigation or its **user**'s consent. The reload carries its **user**'s unsent input across. A **tab** below the oldest release its server supports loads the current release that way. A **service worker** that replaces another takes control of an open **page** only by one. A **tab** whose lazily loaded file is gone does a full load of the navigation that failed, or a **release reload**. Every fixed-name **served file** is revalidated on every use.
 
 ## Why
 
-A reload forced on its user mid-task interrupts them and one that drops what they typed costs them their work, so it waits for the next navigation or their consent and carries their unsent input across.
+A tab stays open across releases and asks for hashed files the new release no longer serves, while a reload forced mid-task costs its user their work — versioned deploys and version skew.
 
 ## Examples
 

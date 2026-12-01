@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-holds-rule
-about: {role: holder, concept: preset-entry}
+about:
+  role: holder
+  concept: preset-entry
 with: []
 tightens: null
 ---
@@ -20,23 +22,23 @@ lint-settings:
   biome.jsonc:
     linter:
       rules:
-        complexity:
-          noImportantStyles: error
+        suspicious:
+          noExplicitAny: error
 ```
 
 ```yaml title="Prefer"
 # implementations/@biome/_code/presets/biome.yaml
-declaration-never-important:
+unchecked-type-never-used:
   biome.jsonc:
     linter:
       rules:
-        complexity:
-          noImportantStyles: error
+        suspicious:
+          noExplicitAny: error
 ```
 
 ```yaml title="Avoid"
 # implementations/@biome/_code/presets/biome.yaml
-one-formatter-per-language:
+formatters-share-one-width:
   biome.jsonc:
     vcs:
       enabled: true

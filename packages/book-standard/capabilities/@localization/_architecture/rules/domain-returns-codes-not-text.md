@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-lives-in-layer
-about: {role: code, concept: code}
+about:
+  role: code
+  concept: code
 with: []
 tightens: code-placed-by-its-reason-to-change
 ---

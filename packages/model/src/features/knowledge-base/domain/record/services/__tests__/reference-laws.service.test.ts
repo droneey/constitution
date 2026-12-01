@@ -2,13 +2,16 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Reference } from '../../../contents/value-objects';
 import { RecordKind, ReferenceVia } from '../../../contents/value-objects';
-import { markerOf } from '../../../contents/value-objects/__tests__/book-contents.fixtures';
-import { contentsOf, recordsOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import { buildMarker } from '../../../contents/value-objects/__tests__/book-contents.fixtures';
+import {
+  buildContents,
+  buildRecords,
+} from '../../../contents/value-objects/__tests__/contents.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
 import { listConceptlessFindings, listNothingFindings } from '../reference-laws.service';
 
-const records = recordsOf(
+const records = buildRecords(
   {
     home: 'core',
     id: 'keep-it',
@@ -282,7 +285,7 @@ describe('listNothingFindings', () => {
     },
   ])('should find a reference that names nothing when $condition', ({ found, reference }) => {
     // Arrange
-    const contents = contentsOf({
+    const contents = buildContents({
       records,
       references: [
         reference,
@@ -301,14 +304,14 @@ describe('listConceptlessFindings', () => {
   it('should find a marker that writes no concept naming nothing', () => {
     // Arrange
     const marker = {
-      ...markerOf('feature.folder'),
+      ...buildMarker('feature.folder'),
       concept: undefined,
     };
 
     // Act
     const findings = listConceptlessFindings([
       marker,
-      markerOf('module.folder'),
+      buildMarker('module.folder'),
     ]);
 
     // Assert

@@ -1,11 +1,18 @@
 - id: config-file.vite.vite-config-ts
   concept: config-file
-  glob: ['**/vite.config.ts']
-  pos: [a/vite.config.ts]
-  neg: [a/vitest.config.ts, a/vite.config.ts.timestamp-1700000000000.mjs, a/vite.config.test.ts]
+  glob:
+  - '**/vite.config.ts'
+  pos:
+  - a/vite.config.ts
+  neg:
+  - a/vitest.config.ts
+  - a/vite.config.ts.timestamp-1700000000000.mjs
+  - a/vite.config.test.ts
 - id: dependency.vite.vite
   concept: dependency
   host: manifest
   regex: '"vite"\s*:'
-  pos: ['{"dependencies": {"vite": "1.0.0"}}']
-  neg: ['{"dependencies": {"vite-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"vite": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"vite-extra": "1.0.0"}}'

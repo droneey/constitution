@@ -1,0 +1,22 @@
+# jtool's base, as gen's, plus a root JSON list of two globs in the books' order (switch dry run, defect 2)
+'*':
+  - with: []
+    jtool.json:
+      extends:
+        - './${constitution.presets}/jtool/jtool.json'
+    ${constitution.presets}/jtool/jtool.json:
+      rules:
+        recommended: true
+        banned-names:
+          - todo
+    ${constitution.presets}/jtool/plugin.js: !copy copied/plugin.js
+    .jscpd.json:
+      ignore:
+        - '**/*.gen/**'
+        - '**/*.gen.*'
+  - with:
+      - typescript
+    ${constitution.presets}/jtool/jtool.json:
+      languages:
+        typescript:
+          quotes: single

@@ -44,9 +44,8 @@ type GrammarReading =
       readonly syntaxErrors: readonly number[];
     };
 
-/** A grammar's reading of one query: whether it loaded, and each fixture's mark and syntax errors in that grammar. */
 interface QueryReading {
-  readonly isQueryLoaded: boolean;
+  readonly isLoaded: boolean;
   readonly texts: readonly {
     readonly isMarked: boolean;
     readonly syntaxErrors: number;
@@ -98,7 +97,7 @@ const readQuery = (
   const marks = reading.queries[question.queries.indexOf(query.query)];
 
   return {
-    isQueryLoaded: marks !== undefined,
+    isLoaded: marks !== undefined,
     texts: listFixtures(query).map((text) => {
       const index = question.indexes.get(text) ?? -1;
 
@@ -106,6 +105,7 @@ const readQuery = (
         isMarked: marks?.[index] === true,
         syntaxErrors: requireDefined(
           reading.syntaxErrors[index],
+          // Stryker disable next-line StringLiteral: the message only a person reads
           'a grammar reading lacks a text it was asked',
         ),
       };
@@ -114,7 +114,7 @@ const readQuery = (
 };
 
 // Why: a text is read in the grammar whose tree holds the fewest syntax errors, the first among equals, and a query
-// that does not load there marks nothing (MODEL, Marker, tree-sitter).
+// that does not load there marks nothing.
 const decideTreeRun = (
   query: TreeQuery,
   readings: readonly (QueryReading | undefined)[],
@@ -122,8 +122,7 @@ const decideTreeRun = (
   const missingGrammars = query.grammars.filter((_, index) => readings[index] === undefined);
   const installed = readings.filter((reading): reading is QueryReading => reading !== undefined);
   const isRunnable =
-    installed.length === query.grammars.length &&
-    installed.some((reading) => reading.isQueryLoaded);
+    installed.length === query.grammars.length && installed.some((reading) => reading.isLoaded);
 
   const decide = (index: number): FixtureOutcome => {
     if (!isRunnable) {
@@ -147,7 +146,6 @@ const decideTreeRun = (
   };
 };
 
-/** Decides each query's run, by its marker, from what each grammar it names answered of the question asked of it. */
 const decideTreeRuns = (
   queries: readonly TreeQuery[],
   questions: readonly GrammarQuestion[],
@@ -189,7 +187,7 @@ const decideTreeRuns = (
 const TreeQuery = {
   decideRuns: decideTreeRuns,
   listGrammarQuestions,
-  withTexts: (query: TreeQuery, texts: readonly string[]): TreeQuery => ({
+  replaceTexts: (query: TreeQuery, texts: readonly string[]): TreeQuery => ({
     ...query,
     negatives: [],
     positives: texts,
@@ -198,9 +196,14 @@ const TreeQuery = {
 
 const checkIsSyntaxError = (error: unknown): boolean => error instanceof SyntaxError;
 
+interface RegexMarking {
+  readonly pattern: string;
+  readonly text: string;
+}
+
 const RegexMarker = {
-  marks: (rendered: string, text: string): boolean | undefined =>
-    buildRefusable(() => new RegExp(rendered, 'm'), checkIsSyntaxError)?.test(text),
+  checkMarks: ({ pattern, text }: RegexMarking): boolean | undefined =>
+    buildRefusable(() => new RegExp(pattern, 'm'), checkIsSyntaxError)?.test(text),
 };
 
 export type { GrammarQuestion, GrammarReading, TreeRun };

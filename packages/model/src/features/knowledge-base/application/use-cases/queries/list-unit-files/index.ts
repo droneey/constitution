@@ -1,11 +1,12 @@
 export type {
-  DataQuestion,
+  ExcludeQuestion,
+  MissingBooks,
   ProjectAndLibrary,
   UnitDeclaration,
   UnvalidatedProjectAndLibrary,
 } from './list-unit-files.use-case';
 export {
-  createCheckIsUnderData,
+  createCheckIsExcluded,
   createListMissingBooks,
   createListUnitFiles,
   createParseProjectAndLibrary,

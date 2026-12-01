@@ -2,5 +2,12 @@
   concept: personal-data
   host: program-file
   regex: (?i:\b(?:\w*_)?(?:e_?mail(?:_?address)?|phone(?:_?number)?|(?:first|last|full|family|given)_?name|date_?of_?birth|birth_?date|postal_?address|(?:street|billing|shipping)_?address|passport(?:_?number)?|national_?id|ip_?address|health_?record)s?\b)
-  pos: ['  email: text("email").notNull(),', 'phone_number: str', 'const { firstName, lastName } = customer;', 'customer_email = row["email"]']
-  neg: ['const total = 3;', 'const fileName = path.basename(file);', 'const emailer = createMailer();']
+  pos:
+  - '  email: text("email").notNull(),'
+  - 'phone_number: str'
+  - 'const { firstName, lastName } = customer;'
+  - 'customer_email = row["email"]'
+  neg:
+  - 'const total = 3;'
+  - 'const fileName = path.basename(file);'
+  - 'const emailer = createMailer();'

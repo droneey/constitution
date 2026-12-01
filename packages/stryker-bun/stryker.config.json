@@ -1,5 +1,21 @@
 {
   "mutate": [
+    "{src,lib}/**/!(*.+(s|S)pec|*.+(t|T)est).+(cjs|mjs|js|ts|cts|mts|jsx|tsx|html|vue|svelte)",
+    "!**/*.suite.*",
+    "!**/*.e2e.test.*",
+    "!**/*.fake.*",
+    "!**/*.fixtures.*",
+    "!**/*.golden.*",
+    "!**/*.integration.test.*",
+    "!**/__snapshots__/*.snap",
+    "!**/*.test.*",
+    "!**/*.gen/**",
+    "!**/*.gen.*",
+    "!.droneey/constitution/presets.gen/**",
+    "!**/main.ts",
+    "!**/entrypoints/**",
+    "!**/integrations/**",
+    "!**/*.messages.*",
     "src/**/*.{ts,tsx}",
     "!src/**/__tests__/**",
     "!src/main.{ts,tsx}",
@@ -18,7 +34,7 @@
     "low": 100
   },
   "ignorePatterns": [
-    "/.droneey",
+    "/.droneey/constitution/vendor/program",
     "*/worktrees"
   ],
   "incremental": false,
@@ -40,12 +56,5 @@
   "coverageAnalysis": "off",
   "plugins": [
     "./src/integrations/stryker/main.ts"
-  ],
-  "ignorers": [
-    "diagnostics"
-  ],
-  "diagnosticsTextArguments": {
-    "new *Error": 0,
-    "super": 0
-  }
+  ]
 }

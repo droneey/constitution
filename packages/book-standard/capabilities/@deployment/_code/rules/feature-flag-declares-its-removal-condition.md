@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: knowledge-recorded-in-artefact
-about: {role: artefact, concept: feature-flag}
+about:
+  role: artefact
+  concept: feature-flag
 with: []
 tightens: null
 ---
 
-Every **feature flag**'s **declaration** records the condition for its removal.
+Every **feature flag**'s **declaration** records the condition for its removal. Once it serves one **value** everywhere, it is removed with the **branch** it no longer takes.
 
 ## Why
 

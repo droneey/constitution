@@ -1,2 +1,4 @@
-requires: [react-dom, tailwind]
+requires:
+- react-dom
+- tailwind
 sets: {}

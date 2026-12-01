@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { YamlReadStatus } from '..';
 import type { YamlMap, YamlTagged } from '../yaml-value.value-object';
 import { YamlKind, YamlRead, YamlRefusal, YamlValue } from '../yaml-value.value-object';
 
@@ -15,7 +16,7 @@ const tagged: YamlTagged = {
   value: 'spoon',
 };
 
-describe('YamlValue.asList', () => {
+describe('YamlValue.readAsList', () => {
   it.each<{
     readonly condition: string;
     readonly node: YamlValue;
@@ -42,14 +43,14 @@ describe('YamlValue.asList', () => {
     },
   ])('should read a node as $read when $condition', ({ node, read }) => {
     // Act
-    const list = YamlValue.asList(node);
+    const list = YamlValue.readAsList(node);
 
     // Assert
     expect(list).toStrictEqual(read);
   });
 });
 
-describe('YamlValue.asMap', () => {
+describe('YamlValue.readAsMap', () => {
   it.each<{
     readonly condition: string;
     readonly node: YamlValue;
@@ -72,14 +73,14 @@ describe('YamlValue.asMap', () => {
     },
   ])('should read a node as $read when $condition', ({ node, read }) => {
     // Act
-    const found = YamlValue.asMap(node);
+    const found = YamlValue.readAsMap(node);
 
     // Assert
     expect(found).toStrictEqual(read);
   });
 });
 
-describe('YamlValue.asTagged', () => {
+describe('YamlValue.readAsTagged', () => {
   it.each<{
     readonly condition: string;
     readonly node: YamlValue;
@@ -107,14 +108,14 @@ describe('YamlValue.asTagged', () => {
     },
   ])('should read a node as $read when $condition', ({ node, read }) => {
     // Act
-    const found = YamlValue.asTagged(node);
+    const found = YamlValue.readAsTagged(node);
 
     // Assert
     expect(found).toStrictEqual(read);
   });
 });
 
-describe('YamlValue.asText', () => {
+describe('YamlValue.readAsText', () => {
   it.each<{
     readonly condition: string;
     readonly node: YamlValue;
@@ -137,7 +138,7 @@ describe('YamlValue.asText', () => {
     },
   ])('should read a node as $read when $condition', ({ node, read }) => {
     // Act
-    const text = YamlValue.asText(node);
+    const text = YamlValue.readAsText(node);
 
     // Assert
     expect(text).toBe(read);
@@ -335,7 +336,7 @@ describe('YamlRead.listRefusal', () => {
     readonly refused: Extract<
       YamlRead,
       {
-        readonly isRead: false;
+        readonly status: YamlReadStatus.Refused;
       }
     >;
   }>([
@@ -352,7 +353,7 @@ describe('YamlRead.listRefusal', () => {
           line: 2,
         },
         cause: YamlRefusal.Unparsable,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
     },
     {
@@ -362,7 +363,7 @@ describe('YamlRead.listRefusal', () => {
       ],
       refused: {
         cause: YamlRefusal.AliasCycle,
-        isRead: false,
+        status: YamlReadStatus.Refused,
       },
     },
   ])(

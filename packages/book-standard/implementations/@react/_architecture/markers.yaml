@@ -2,11 +2,29 @@
   concept: caller-outside-react
   host: program-file
   regex: \b(loader|beforeLoad|guard|canActivate)\b\s*[:=(]
-  pos: ['export const Route = createFileRoute("/orders")({ loader: async () => fetchOrders() });', 'beforeLoad: () => requireUser(),']
-  neg: [const loaderData = 1;, const total = 3;]
+  pos:
+  - 'export const Route = createFileRoute("/orders")({ loader: async () => fetchOrders() });'
+  - 'beforeLoad: () => requireUser(),'
+  neg:
+  - const loaderData = 1;
+  - const total = 3;
 - id: effect-hook.holds
   concept: effect-hook
   host: program-file
   regex: \buse(Layout|Insertion)?Effect\s*\(
-  pos: ['useEffect(() => { document.title = title; }, [title]);', 'useLayoutEffect(() => measure(), []);']
-  neg: ['const [n, setN] = useState(0);', 'const total = useMemo(() => sum(lines), [lines]);']
+  pos:
+  - 'useEffect(() => { document.title = title; }, [title]);'
+  - 'useLayoutEffect(() => measure(), []);'
+  neg:
+  - 'const [n, setN] = useState(0);'
+  - 'const total = useMemo(() => sum(lines), [lines]);'
+- id: react-context.holds
+  concept: react-context
+  host: program-file
+  regex: \bcreateContext\s*[<(]|\buse(Context)?\s*\(\s*\w+Context\b|<\w+Context[\s.>]
+  pos:
+  - const ThemeContext = createContext<Theme>("light");
+  - const theme = use(ThemeContext);
+  neg:
+  - 'const [n, setN] = useState(0);'
+  - const total = 3;

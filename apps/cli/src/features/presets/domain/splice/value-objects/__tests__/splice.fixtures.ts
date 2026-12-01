@@ -1,14 +1,13 @@
 import type { Edit } from '../../../shared/value-objects';
+import { ParseStatus, SpliceStatus } from '..';
 import type { FormatText } from '../file-text.value-object';
 import { Splice } from '../splice.value-object';
 
-/** A text and the edits a case splices into it, in order. */
 interface SpliceCase {
   readonly edits: readonly Edit[];
   readonly text: string;
 }
 
-/** Splices a case's edits one by one, each kept to the bytes it owns, into a text its format reads; else none. */
 const spliceAll = (format: FormatText, { edits, text }: SpliceCase): string | undefined => {
   const spliced = edits.reduce<string | undefined>((before, edit) => {
     const one =
@@ -20,13 +19,19 @@ const spliceAll = (format: FormatText, { edits, text }: SpliceCase): string | un
           });
 
     return before !== undefined &&
-      one?.isSpliced === true &&
-      Splice.checkKeepsOutside(before, one.text, one.owned)
+      one?.status === SpliceStatus.Spliced &&
+      Splice.checkKeepsOutside({
+        after: one.text,
+        before,
+        owned: one.owned,
+      })
       ? one.text
       : undefined;
   }, text);
 
-  return spliced !== undefined && format.parse(spliced).isParsed ? spliced : undefined;
+  return spliced !== undefined && format.parse(spliced).status === ParseStatus.Parsed
+    ? spliced
+    : undefined;
 };
 
 export { spliceAll };

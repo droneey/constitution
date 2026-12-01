@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-changes-artefact
-about: {role: artefact, concept: release-tag}
+about:
+  role: artefact
+  concept: release-tag
 with: []
 tightens: null
 ---

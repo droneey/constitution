@@ -1,3 +1,6 @@
+**/*.gen/**
+**/*.gen.*
+.droneey/constitution/presets.gen/**
 # ast-grep
 ast-grep.gen/
 ast-grep-utils.gen/

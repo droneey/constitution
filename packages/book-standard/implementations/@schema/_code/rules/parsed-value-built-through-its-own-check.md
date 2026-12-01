@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-built-by-code
-about: {role: value, concept: value}
+about:
+  role: value
+  concept: value
 with: []
 tightens: invariant-checked-at-construction
 ---

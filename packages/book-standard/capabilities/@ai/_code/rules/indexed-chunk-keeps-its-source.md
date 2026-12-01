@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: indexed-chunk}
+about:
+  role: referrer
+  concept: indexed-chunk
 with: []
 tightens: null
 ---

@@ -1,8 +1,16 @@
 # bun-test
 [test]
-preload = ["./src/__tests__/sandbox.fixtures.ts"]
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+]
 randomize = true
-pathIgnorePatterns = ["tests/**", "**/*.integration.test.*", "**/*.proof.test.*"]
+pathIgnorePatterns = [
+  "tests/**",
+  "**/tests/**",
+  "**/*.integration.test.*",
+  "tests/acceptance/books/**",
+  "tests/acceptance/fixtures/**",
+]
 coverage = false
 
 # js-runtime/bun

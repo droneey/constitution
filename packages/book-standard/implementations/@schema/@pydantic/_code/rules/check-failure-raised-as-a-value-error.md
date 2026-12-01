@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: failure, concept: failure}
+about:
+  role: failure
+  concept: failure
 with: []
-tightens: check-failure-reported-as-a-parse-problem
+tightens: null
 ---
 
 Every **failure** of a **value**'s own check inside a **pydantic model** is raised again as a `ValueError` or a `PydanticCustomError`.

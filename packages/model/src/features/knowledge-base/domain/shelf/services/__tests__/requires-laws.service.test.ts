@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import type { Shelf } from '../../value-objects';
-import { chapterOf, shelf, shelfWith } from '../../value-objects/__tests__/shelf.fixtures';
+import { buildChapter, buildShelf, shelf } from '../../value-objects/__tests__/shelf.fixtures';
 import { listRequiresFindings } from '../requires-laws.service';
 
 describe('listRequiresFindings', () => {
@@ -30,8 +30,8 @@ describe('listRequiresFindings', () => {
           subject: 'python',
         },
       ],
-      given: shelfWith({
-        python: chapterOf(3, [
+      given: buildShelf({
+        python: buildChapter(3, [
           'react',
         ]),
       }),
@@ -48,8 +48,8 @@ describe('listRequiresFindings', () => {
           subject: 'web-http',
         },
       ],
-      given: shelfWith({
-        'web-http': chapterOf(
+      given: buildShelf({
+        'web-http': buildChapter(
           1,
           [
             'web',
@@ -80,8 +80,8 @@ describe('listRequiresFindings', () => {
           subject: 'typescript',
         },
       ],
-      given: shelfWith({
-        javascript: chapterOf(3, [
+      given: buildShelf({
+        javascript: buildChapter(3, [
           'typescript',
         ]),
       }),
@@ -99,8 +99,8 @@ describe('listRequiresFindings', () => {
           subject: 'react',
         },
       ],
-      given: shelfWith({
-        react: chapterOf(4, [
+      given: buildShelf({
+        react: buildChapter(4, [
           'typescript',
           'javascript',
         ]),
@@ -119,8 +119,8 @@ describe('listRequiresFindings', () => {
           subject: 'react-dom',
         },
       ],
-      given: shelfWith({
-        'react-dom': chapterOf(
+      given: buildShelf({
+        'react-dom': buildChapter(
           4,
           [
             'javascript',

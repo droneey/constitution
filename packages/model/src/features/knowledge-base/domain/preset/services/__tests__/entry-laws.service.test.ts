@@ -1,29 +1,37 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { writeVariable } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import {
-  markerOf,
-  parameterOf,
-  regexOf,
+  buildMarker,
+  buildParameter,
+  buildRegex,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
 import {
   listLeafClashFindings,
   listLiteralFindings,
   listReadFindings,
 } from '../entry-laws.service';
-import { entryOf, globMarkerOf, presetBookOf, ruleOf } from './preset-laws.fixtures';
+import { buildEntry, buildGlobMarker, buildPresetBook, buildRule } from './preset-laws.fixtures';
 
 const FILE_A = 'core/_code/presets/tool.yaml#r-a';
 
+const checkNamesOnlyCodeOfRuleA = ({
+  concept,
+  rule,
+}: {
+  readonly concept: string;
+  readonly rule: string;
+}): boolean => rule === 'r-a' && concept === 'code';
+
 const FILE_B = 'core/_code/presets/tool.yaml#r-b';
 
-const book = presetBookOf({
+const book = buildPresetBook({
   'core/_code/markers.yaml': {
     yaml: [
-      globMarkerOf({
+      buildGlobMarker({
         concept: 'src-file',
         globs: [
           'src/**',
@@ -36,14 +44,14 @@ const book = presetBookOf({
       }),
     ],
   },
-  'core/_code/rules/r-b.md': ruleOf({
+  'core/_code/rules/r-b.md': buildRule({
     about: 'code',
-    statement: `Keep ${parameterOf('keep-list')} in ${parameterOf('folder-name')}, never ${parameterOf('ghost')}.`,
+    statement: `Keep ${buildParameter('keep-list')} in ${buildParameter('folder-name')}, never ${buildParameter('ghost')}.`,
     with: [],
   }),
 });
 
-const findingOf = (code: FindingCode, subject: string, detail: readonly string[]): Finding => ({
+const createFinding = (code: FindingCode, subject: string, detail: readonly string[]): Finding => ({
   code,
   detail,
   family: LawFamily.PresetEntries,
@@ -54,14 +62,14 @@ describe('listReadFindings', () => {
   it('should find each parameter its rule never reads and each marker its rule never names', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
-            k: `${parameterOf('max-lines')} ${parameterOf('keep-list')}`,
+        files: buildMap({
+          'a.json': buildMap({
+            k: `${buildParameter('max-lines')} ${buildParameter('keep-list')}`,
             l: [
-              markerOf('src-file'),
-              markerOf('code'),
+              buildMarker('src-file'),
+              buildMarker('code'),
             ],
           }),
         }),
@@ -69,10 +77,10 @@ describe('listReadFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': parameterOf('keep-list'),
+        files: buildMap({
+          'a.json': buildParameter('keep-list'),
         }),
         rule: 'r-nope',
         slice: '_code',
@@ -82,17 +90,17 @@ describe('listReadFindings', () => {
 
     // Act
     const findings = listReadFindings(book, {
-      checkNames: (rule, concept) => rule === 'r-a' && concept === 'code',
+      checkNames: checkNamesOnlyCodeOfRuleA,
       entries,
     });
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.PresetReadsForeignParameter, 'r-a', [
+      createFinding(FindingCode.PresetReadsForeignParameter, 'r-a', [
         'keep-list',
         FILE_A,
       ]),
-      findingOf(FindingCode.PresetReadsForeignMarker, 'r-a', [
+      createFinding(FindingCode.PresetReadsForeignMarker, 'r-a', [
         'src-file',
         FILE_A,
       ]),
@@ -102,14 +110,14 @@ describe('listReadFindings', () => {
   it('should find the foreign parameters and markers of an entry in code-point order when it reads them out of order', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
-            k: `${parameterOf('keep-list')} ${parameterOf('folder-name')}`,
+        files: buildMap({
+          'a.json': buildMap({
+            k: `${buildParameter('keep-list')} ${buildParameter('folder-name')}`,
             l: [
-              markerOf('src-file'),
-              markerOf('code'),
+              buildMarker('src-file'),
+              buildMarker('code'),
             ],
           }),
         }),
@@ -127,19 +135,19 @@ describe('listReadFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.PresetReadsForeignParameter, 'r-a', [
+      createFinding(FindingCode.PresetReadsForeignParameter, 'r-a', [
         'folder-name',
         FILE_A,
       ]),
-      findingOf(FindingCode.PresetReadsForeignParameter, 'r-a', [
+      createFinding(FindingCode.PresetReadsForeignParameter, 'r-a', [
         'keep-list',
         FILE_A,
       ]),
-      findingOf(FindingCode.PresetReadsForeignMarker, 'r-a', [
+      createFinding(FindingCode.PresetReadsForeignMarker, 'r-a', [
         'code',
         FILE_A,
       ]),
-      findingOf(FindingCode.PresetReadsForeignMarker, 'r-a', [
+      createFinding(FindingCode.PresetReadsForeignMarker, 'r-a', [
         'src-file',
         FILE_A,
       ]),
@@ -151,16 +159,16 @@ describe('listLeafClashFindings', () => {
   it('should find two entries that write a scalar leaf apart under the same conditions, once a pair', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 1,
             list: [
               1,
             ],
-            m: mapOf({}),
-            r: regexOf([
+            m: buildMap({}),
+            r: buildRegex([
               'x',
             ]),
           }),
@@ -169,10 +177,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 1,
           }),
         }),
@@ -180,15 +188,15 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 2,
             list: [
               2,
             ],
-            r: regexOf([
+            r: buildRegex([
               'y',
             ]),
           }),
@@ -197,10 +205,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 5,
           }),
         }),
@@ -208,10 +216,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 3,
           }),
         }),
@@ -228,17 +236,17 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:k',
         FILE_A,
       ]),
-      findingOf(FindingCode.LeafClash, 'r-b', [
+      createFinding(FindingCode.LeafClash, 'r-b', [
         'r-b',
         'a.json:k',
         FILE_B,
       ]),
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:r',
         FILE_A,
@@ -249,11 +257,11 @@ describe('listLeafClashFindings', () => {
   it('should find two entries that give one place two shapes under the same conditions', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
-            shape: mapOf({
+        files: buildMap({
+          'a.json': buildMap({
+            shape: buildMap({
               a: 1,
             }),
           }),
@@ -262,10 +270,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             shape: 3,
           }),
         }),
@@ -280,7 +288,7 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:shape',
         FILE_A,
@@ -291,10 +299,10 @@ describe('listLeafClashFindings', () => {
   it('should find the clashes of an entry in code-point order of their leaves when it writes them out of order', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             z: 1,
             b: 1,
           }),
@@ -303,10 +311,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             z: 2,
             b: 2,
           }),
@@ -322,12 +330,12 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:b',
         FILE_A,
       ]),
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:z',
         FILE_A,
@@ -338,10 +346,10 @@ describe('listLeafClashFindings', () => {
   it('should find each pair of entries that write a leaf apart once, in the order the entries come', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 1,
           }),
         }),
@@ -349,10 +357,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 2,
           }),
         }),
@@ -360,10 +368,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 3,
           }),
         }),
@@ -378,17 +386,17 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:k',
         FILE_A,
       ]),
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-c',
         'a.json:k',
         FILE_A,
       ]),
-      findingOf(FindingCode.LeafClash, 'r-b', [
+      createFinding(FindingCode.LeafClash, 'r-b', [
         'r-c',
         'a.json:k',
         FILE_B,
@@ -399,10 +407,10 @@ describe('listLeafClashFindings', () => {
   it('should find a clash of a leaf written from a unit start and without one once, by the first name', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          [`${writeVariable('unit.top')}/a.json`]: mapOf({
+        files: buildMap({
+          [`${writeVariable('unit.top')}/a.json`]: buildMap({
             k: 1,
           }),
         }),
@@ -410,10 +418,10 @@ describe('listLeafClashFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 2,
           }),
         }),
@@ -428,7 +436,7 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         `${writeVariable('unit.top')}/a.json:k`,
         FILE_A,
@@ -439,21 +447,21 @@ describe('listLeafClashFindings', () => {
   it('should find an empty map against a scalar once, as a clash of shapes', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
-            m: mapOf({}),
+        files: buildMap({
+          'a.json': buildMap({
+            m: buildMap({}),
           }),
         }),
         rule: 'r-a',
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             m: 3,
           }),
         }),
@@ -468,7 +476,7 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:m',
         FILE_A,
@@ -479,10 +487,10 @@ describe('listLeafClashFindings', () => {
   it('should name the clash by the rule that sorts first when its entry comes later from a file that sorts later', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: 2,
           }),
         }),
@@ -491,10 +499,10 @@ describe('listLeafClashFindings', () => {
         with: [],
       }),
       {
-        ...entryOf({
+        ...buildEntry({
           chapter: 'core',
-          files: mapOf({
-            'a.json': mapOf({
+          files: buildMap({
+            'a.json': buildMap({
               k: 1,
             }),
           }),
@@ -511,7 +519,7 @@ describe('listLeafClashFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.LeafClash, 'r-a', [
+      createFinding(FindingCode.LeafClash, 'r-a', [
         'r-b',
         'a.json:k',
         'core/_code/presets/z-tool.yaml#r-a',
@@ -524,17 +532,17 @@ describe('listLiteralFindings', () => {
   it("should find a literal that writes a value in force of its rule's parameters, or a glob of a concept it names", () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             l: 101,
             k: '100',
             globs: [
               'src/**',
               '!lib/**',
               'lib/',
-              `${markerOf('src-file')}/**`,
+              `${buildMarker('src-file')}/**`,
               'other/*',
             ],
           }),
@@ -543,10 +551,10 @@ describe('listLiteralFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'b.json': mapOf({
+        files: buildMap({
+          'b.json': buildMap({
             k: [
               'kb',
               'ka',
@@ -560,9 +568,9 @@ describe('listLiteralFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
+        files: buildMap({
           'c.json': 100,
         }),
         rule: 'r-nope',
@@ -586,27 +594,27 @@ describe('listLiteralFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-a', [
         'max-lines',
         '100',
         FILE_A,
       ]),
-      findingOf(FindingCode.EntryLiteralIsPlace, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsPlace, 'r-a', [
         'code',
         'src/**',
         FILE_A,
       ]),
-      findingOf(FindingCode.EntryLiteralIsPlace, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsPlace, 'r-a', [
         'code',
         '!lib/**',
         FILE_A,
       ]),
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-b', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-b', [
         'folder-name',
         'shared',
         FILE_B,
       ]),
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-b', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-b', [
         'keep-list',
         JSON.stringify([
           'ka',
@@ -620,10 +628,10 @@ describe('listLiteralFindings', () => {
   it("should find no literal in a list that holds a word of its rule's parameter inside a list", () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             k: [
               'ka',
               [
@@ -650,18 +658,18 @@ describe('listLiteralFindings', () => {
 
   it("should find a list of numbers that writes the words of its rule's list parameter", () => {
     // Arrange
-    const portBook = presetBookOf({
-      'core/_code/rules/r-c.md': ruleOf({
+    const portBook = buildPresetBook({
+      'core/_code/rules/r-c.md': buildRule({
         about: 'code',
-        statement: `Listen on ${parameterOf('port-list')}.`,
+        statement: `Listen on ${buildParameter('port-list')}.`,
         with: [],
       }),
       'core/_code/vocabulary.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           concepts: [],
           'fact-types': [],
           parameters: [
-            mapOf({
+            buildMap({
               default: [
                 '80',
                 '443',
@@ -675,10 +683,10 @@ describe('listLiteralFindings', () => {
       },
     });
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'c.json': mapOf({
+        files: buildMap({
+          'c.json': buildMap({
             ports: [
               443,
               80,
@@ -699,7 +707,7 @@ describe('listLiteralFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-c', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-c', [
         'port-list',
         JSON.stringify([
           '443',
@@ -713,10 +721,10 @@ describe('listLiteralFindings', () => {
   it("should find a number or a padded text that writes its rule's number parameter, and no other number or a list", () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             l: 100,
           }),
         }),
@@ -724,10 +732,10 @@ describe('listLiteralFindings', () => {
         slice: '_code',
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'b.json': mapOf({
+        files: buildMap({
+          'b.json': buildMap({
             l: ' 100 ',
           }),
         }),
@@ -735,10 +743,10 @@ describe('listLiteralFindings', () => {
         slice: undefined,
         with: [],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'c.json': mapOf({
+        files: buildMap({
+          'c.json': buildMap({
             l: 101,
             m: [],
           }),
@@ -757,12 +765,12 @@ describe('listLiteralFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-a', [
         'max-lines',
         '100',
         FILE_A,
       ]),
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-a', [
         'max-lines',
         '100',
         'core/presets/tool.yaml#r-a',
@@ -773,10 +781,10 @@ describe('listLiteralFindings', () => {
   it("should find no list that holds only some of its rule's list parameter's words or a word it lacks", () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             some: [
               'ka',
             ],
@@ -804,18 +812,18 @@ describe('listLiteralFindings', () => {
 
   it("should find a list in any order or a text with slashes that writes its rule's parameter, and no empty list or blank text", () => {
     // Arrange
-    const valueBook = presetBookOf({
-      'core/_code/rules/r-c.md': ruleOf({
+    const valueBook = buildPresetBook({
+      'core/_code/rules/r-c.md': buildRule({
         about: 'code',
-        statement: `Keep ${parameterOf('loose-list')}, ${parameterOf('none-list')}, ${parameterOf('blank-name')} and ${parameterOf('folder-path')}.`,
+        statement: `Keep ${buildParameter('loose-list')}, ${buildParameter('none-list')}, ${buildParameter('blank-name')} and ${buildParameter('folder-path')}.`,
         with: [],
       }),
       'core/_code/vocabulary.yaml': {
-        yaml: mapOf({
+        yaml: buildMap({
           concepts: [],
           'fact-types': [],
           parameters: [
-            mapOf({
+            buildMap({
               default: [
                 'kb',
                 'ka',
@@ -824,19 +832,19 @@ describe('listLiteralFindings', () => {
               tighten: undefined,
               type: 'list',
             }),
-            mapOf({
+            buildMap({
               default: [],
               id: 'none-list',
               tighten: 'subset',
               type: 'list',
             }),
-            mapOf({
+            buildMap({
               default: ' ',
               id: 'blank-name',
               tighten: undefined,
               type: 'text',
             }),
-            mapOf({
+            buildMap({
               default: 'src/lib',
               id: 'folder-path',
               tighten: undefined,
@@ -847,10 +855,10 @@ describe('listLiteralFindings', () => {
       },
     });
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'c.json': mapOf({
+        files: buildMap({
+          'c.json': buildMap({
             blank: ' ',
             folder: 'src/lib',
             loose: [
@@ -874,12 +882,12 @@ describe('listLiteralFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-c', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-c', [
         'folder-path',
         'src/lib',
         'core/_code/presets/tool.yaml#r-c',
       ]),
-      findingOf(FindingCode.EntryLiteralIsParameter, 'r-c', [
+      createFinding(FindingCode.EntryLiteralIsParameter, 'r-c', [
         'loose-list',
         JSON.stringify([
           'kb',
@@ -893,10 +901,10 @@ describe('listLiteralFindings', () => {
   it('should find a key that writes a glob of each concept its rule names, in code-point order of the concepts', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({
-          'a.json': mapOf({
+        files: buildMap({
+          'a.json': buildMap({
             'src/**': 1,
           }),
         }),
@@ -922,12 +930,12 @@ describe('listLiteralFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      findingOf(FindingCode.EntryLiteralIsPlace, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsPlace, 'r-a', [
         'code',
         'src/**',
         FILE_A,
       ]),
-      findingOf(FindingCode.EntryLiteralIsPlace, 'r-a', [
+      createFinding(FindingCode.EntryLiteralIsPlace, 'r-a', [
         'src-file',
         'src/**',
         FILE_A,

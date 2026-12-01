@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: runtime-entity-has-quality
-about: {role: entity, concept: backup}
-with: [people]
+about:
+  role: entity
+  concept: backup
+with:
+- people
 tightens: null
 ---
 

@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-declares-declaration
-about: {role: code, concept: code}
-with: [presentation]
+about:
+  role: code
+  concept: code
+with:
+- presentation
 tightens: null
 ---
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-copies-artefact
-about: {role: copy, concept: look-alike-copy}
+about:
+  role: copy
+  concept: look-alike-copy
 with: []
 tightens: copies-joined-when-they-change-together
 ---

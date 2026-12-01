@@ -2,4 +2,10 @@
 # P4 set-clash on max-lines beside corp's 75: ordered values combine; P4 set-clash on clash-word,
 # a core-level parameter it sees, beside corp's Fault in d-rival
 requires: []
-sets: {fixture/max-lines: {value: 65, in: []}, fixture/clash-word: {value: Fiasco, in: []}}
+sets:
+  fixture/max-lines:
+    value: 65
+    in: []
+  fixture/clash-word:
+    value: Fiasco
+    in: []

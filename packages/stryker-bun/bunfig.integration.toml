@@ -1,10 +1,31 @@
 [test]
-coveragePathIgnorePatterns = ["**/root/**", "**/__tests__/**", "**/main.*", "**/*.gen.*", "../**"]
+coveragePathIgnorePatterns = [
+  "**/root/**",
+  "**/__tests__/**",
+  "**/main.*",
+  "**/*.suite.*",
+  "**/*.e2e.test.*",
+  "**/*.fake.*",
+  "**/*.fixtures.*",
+  "**/*.golden.*",
+  "**/*.integration.test.*",
+  "**/__snapshots__/*.snap",
+  "**/*.test.*",
+  "**/*.gen/**",
+  "**/*.gen.*",
+  ".droneey/constitution/presets.gen/**",
+  "**/main.ts",
+  "**/entrypoints/**",
+  "**/integrations/**",
+  "../**"
+]
 
 # bun-test
-preload = []
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+]
 randomize = true
-pathIgnorePatterns = ["tests/**"]
+pathIgnorePatterns = ["**/tests/**", "tests/**"]
 coverage = true
 coverageReporter = ["text"]
 coverageSkipTestFiles = true

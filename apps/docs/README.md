@@ -1,8 +1,8 @@
 # Site
 
-> The Constitution's site: its documentation and its blocks, rendered from the repository.
+> The Constitution's site: its documentation and its book, rendered from the repository.
 
-The site reads the repository's Markdown as GitHub shows it — the README, `docs/`, `PROJECT.md`'s glossary, `DECISIONS.md`, `CONTRIBUTING.md` and the blocks — and prerenders every page into a static site. The README's Documentation section is its sidebar; a link between two files becomes a link between their pages, and a link to a file the site does not render leads to GitHub.
+The site reads the repository's Markdown as GitHub shows it — the README, `docs/`, `PROJECT.md`'s glossary, `DECISIONS.md` and `CONTRIBUTING.md` — and the book, `packages/book-standard`, through the model, which it builds in memory into a page for each chapter and one for each of its slices, at `/docs/<layer>/<chapter path>:<slice>`, as `/docs/languages/typescript:code`, and prerenders every page into a static site. The README's Documentation section is its sidebar; a link between two files becomes a link between their pages, a paragraph that holds only an [include link](../../CONTRIBUTING.md#change-a-document) becomes the text it links to, and a link to a file the site does not render leads to GitHub.
 
 ## Run it
 
@@ -11,7 +11,7 @@ bun --cwd=apps/docs run run:dev   # the site with live reload, at localhost:3000
 bun --cwd=apps/docs run build     # the static site, in apps/docs/.output/public
 ```
 
-The site builds from its own folder, two levels below the repository's root, where it finds the files it renders. It is served under `/v<version>/`, the version of `@droneey/constitution`, as a release ships it; the dev server serves it there too and redirects `/` to it.
+The site builds from its own folder, two levels below the repository's root, where it finds the files it renders. It is served under `/v<version>/`, the version of `@droneey/constitution-book-standard`, as a release ships it; the dev server serves it there too and redirects `/` to it.
 
 ### In Docker
 
@@ -33,7 +33,7 @@ Each release attaches its site as `constitution-docs.tar.gz` with its checksum. 
 |---|---|
 | `src/root` | the wiring of every adapter and use case, the routes, the router and the document, which hand each screen its data |
 | `src/composition/docs` | the documentation's screens, widgets and components, the styles of rendered rules, and the document's frame, which the sidebar marks |
-| `src/features/content` | the pages and their search, behind ports: `infrastructure/fumadocs-mdx` compiles the collections at build time — the remark plugins, the repository's sidebar, the schema — `infrastructure/fumadocs` serves them on the server, and `infrastructure/fumadocs-browser` loads their bodies and searches their index in the tab |
+| `src/features/content` | the pages and their search, behind ports: `infrastructure/fumadocs-mdx` compiles the collections at build time — the remark plugins, the repository's sidebar, the schema, and `bookModules`, the Vite plugin that serves the book's pages from memory — `infrastructure/fumadocs` serves them on the server, and `infrastructure/fumadocs-browser` loads their bodies and searches their index in the tab |
 | `src/features/versions` | the releases the version menu lists, read from the host's `versions.json` |
 | `src/libs/ui` | the Fumadocs components the site composes, from the library it installs, and its skin: the stylesheets that map Fumadocs onto the design system's tokens, and `keepOneLayout` |
 | `docker`, `compose.yaml`, `scripts` | the image, its Compose services, the script that runs them and the one that lays out the releases' sites |

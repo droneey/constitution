@@ -1,17 +1,23 @@
 - id: config-file.jscpd.jscpd-json
   concept: config-file
-  glob: ['**/.jscpd.json']
-  pos: [a/.jscpd.json]
-  neg: [a/jscpd.json, a/.jscpd.json.bak]
+  glob:
+  - '**/.jscpd.json'
+  pos:
+  - a/.jscpd.json
+  neg:
+  - a/jscpd.json
+  - a/.jscpd.json.bak
 - id: suppression.holds.jscpd
   concept: suppression
   host: program-file
   regex: jscpd:ignore-start\b
-  pos: ['// jscpd:ignore-start: the two mappers only look alike; each follows its own provider''s format
+  pos:
+  - '// jscpd:ignore-start: the two mappers only look alike; each follows its own provider''s format
 
-      export const toInvoice = (row: Row): Invoice => ({
+    export const toInvoice = (row: Row): Invoice => ({
 
-      ']
-  neg: ['// Why: the two mappers only look alike
+    '
+  neg:
+  - '// Why: the two mappers only look alike
 
-      ']
+    '

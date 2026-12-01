@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: function-returns-value
-about: {role: function, concept: operation}
+about:
+  role: function
+  concept: operation
 with: []
 tightens: null
 ---
 
-Every REST **operation** being retired answers with `Deprecation` (RFC 9745) and `Sunset` (RFC 8594), its sunset no earlier than its deprecation.
+Every part a **REST API** retires is announced where its callers' tools read it. An **operation** being retired answers with `Deprecation` (RFC 9745) and `Sunset` (RFC 8594), its sunset no earlier than its deprecation. A retired field is marked `deprecated` in the **OpenAPI document**, naming its replacement and its removal date.
 
 ## Why
 
-A retirement announced only in documents is missed by a caller's monitoring, which first learns of it from the removal that breaks it — RFC 9745 and RFC 8594.
+A retirement announced only in documents is missed by a caller's monitoring and by a generated client, which first learn of it from the removal that breaks them — RFC 9745 and RFC 8594.
 
 ## Examples
 

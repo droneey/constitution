@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: chapter}
+about:
+  role: artefact
+  concept: chapter
 with: []
 tightens: null
 ---
@@ -18,12 +20,14 @@ A file kind no chapter marks is a plain file to every check, so the rules about 
 # core/markers.yaml
 - id: program-file.py
   concept: program-file
-  glob: ['**/*.py']
+  glob:
+  - '**/*.py'
 ```
 
 ```yaml title="Prefer"
 # languages/@python/markers.yaml
 - id: python-module.path
   concept: python-module
-  glob: ['**/*.py']
+  glob:
+  - '**/*.py'
 ```

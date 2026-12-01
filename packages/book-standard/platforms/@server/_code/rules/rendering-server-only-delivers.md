@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: program-holds-capability
-about: {role: program, concept: rendering-server}
-with: [browser]
+about:
+  role: program
+  concept: rendering-server
+with:
+- browser
 tightens: null
 ---
 

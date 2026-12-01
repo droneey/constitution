@@ -2,77 +2,83 @@
   concept: effect-hint
   host: program-file
   regex: \b(readOnlyHint|destructiveHint|idempotentHint|openWorldHint)\b
-  pos: ['"destructiveHint": true,
+  pos:
+  - '"destructiveHint": true,
 
-      ']
-  neg: ['"description": "Lists the orders.",
+    '
+  neg:
+  - '"description": "Lists the orders.",
 
-      ']
-- id: input-schema.holds
-  concept: input-schema
-  host: program-file
-  regex: \binputSchema\b
-  pos: ['"inputSchema": {
-
-      ']
-  neg: ['"outputSchema": {
-
-      ']
+    '
 - id: list-of-tools.holds
   concept: list-of-tools
   host: program-file
   regex: \btools/list\b|\blistTools\b
-  pos: ['let tools = client.listTools()
+  pos:
+  - 'let tools = client.listTools()
 
-      ', 'tools/list answer for a store manager
+    '
+  - 'tools/list answer for a store manager
 
-      ']
-  neg: ['let tools = registry.all()
+    '
+  neg:
+  - 'let tools = registry.all()
 
-      ']
+    '
 - id: request-state.holds
   concept: request-state
   host: program-file
   regex: \brequestState\b
-  pos: ['let raw = params.requestState
+  pos:
+  - 'let raw = params.requestState
 
-      ', 'return { resultType: "incomplete", requestState: sealed }
+    '
+  - 'return { resultType: "incomplete", requestState: sealed }
 
-      ']
-  neg: ['let state = store.getState()
+    '
+  neg:
+  - 'let state = store.getState()
 
-      ']
+    '
 - id: tool-result.holds
   concept: tool-result
   host: program-file
   regex: \bisError\b|\bstructuredContent\b
-  pos: ['"isError": true,
+  pos:
+  - '"isError": true,
 
-      ', '"structuredContent": { "orderId": "ord_8f2k" }
+    '
+  - '"structuredContent": { "orderId": "ord_8f2k" }
 
-      ']
-  neg: ['"error": { "code": -32602 }
+    '
+  neg:
+  - '"error": { "code": -32602 }
 
-      ']
+    '
 - id: tool-server.holds
   concept: tool-server
   host: program-file
   regex: \bMcpServer\b|@modelcontextprotocol/|\bcreateToolServer\b|\bregisterTool\s*\(
-  pos: ['let server = createToolServer({ name: "shop" })
+  pos:
+  - 'let server = createToolServer({ name: "shop" })
 
-      ', 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+    '
+  - 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 
-      ']
-  neg: ['let server = new HttpServer({ handler: routes })
+    '
+  neg:
+  - 'let server = new HttpServer({ handler: routes })
 
-      ']
+    '
 - id: url-elicitation.holds
   concept: url-elicitation
   host: program-file
   regex: '[\"'']?mode[\"'']?\s*:\s*[\"'']url[\"'']'
-  pos: ['"mode": "url",
+  pos:
+  - '"mode": "url",
 
-      ']
-  neg: ['"mode": "form",
+    '
+  neg:
+  - '"mode": "form",
 
-      ']
+    '

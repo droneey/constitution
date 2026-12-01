@@ -1,25 +1,45 @@
 - id: marker.path
   concept: marker
-  glob: ['**/markers.yaml']
-  pos: [core/markers.yaml, implementations/@react/_code/markers.yaml]
-  neg: [implementations/@react/chapter.yaml]
+  glob:
+  - '**/markers.yaml'
+  pos:
+  - core/markers.yaml
+  - implementations/@react/_code/markers.yaml
+  neg:
+  - implementations/@react/chapter.yaml
 - id: preset-entry.path
   concept: preset-entry
-  glob: ['**/presets/*.yaml']
-  pos: [implementations/@biome/_code/presets/biome.yaml, core/_code/presets/core.yaml]
-  neg: [implementations/@biome/_code/presets/plugins/typescript/rule.yml]
+  glob:
+  - '**/presets/*.yaml'
+  pos:
+  - implementations/@biome/_code/presets/biome.yaml
+  - core/_code/presets/core.yaml
+  neg:
+  - implementations/@biome/_code/presets/plugins/typescript/rule.yml
 - id: book.path
   concept: book
-  glob: ['**/book.yaml']
-  pos: [book.yaml, packages/book-acme/book.yaml]
-  neg: [packages/book-acme/core/vocabulary.yaml]
+  glob:
+  - '**/book.yaml'
+  pos:
+  - book.yaml
+  - packages/book-acme/book.yaml
+  neg:
+  - packages/book-acme/core/vocabulary.yaml
 - id: record.vocabulary
   concept: record
-  glob: ['**/vocabulary.yaml']
-  pos: [core/vocabulary.yaml, languages/@python/_code/vocabulary.yaml]
-  neg: [languages/@python/chapter.yaml]
+  glob:
+  - '**/vocabulary.yaml'
+  pos:
+  - core/vocabulary.yaml
+  - languages/@python/_code/vocabulary.yaml
+  neg:
+  - languages/@python/chapter.yaml
 - id: record.markers
   concept: record
-  glob: ['**/markers.yaml']
-  pos: [core/markers.yaml, languages/@python/_code/markers.yaml]
-  neg: [languages/@python/chapter.yaml]
+  glob:
+  - '**/markers.yaml'
+  pos:
+  - core/markers.yaml
+  - languages/@python/_code/markers.yaml
+  neg:
+  - languages/@python/chapter.yaml

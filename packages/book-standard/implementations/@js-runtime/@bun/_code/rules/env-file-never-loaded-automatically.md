@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: run-executes-artefact
-about: {role: artefact, concept: file}
-with: [deployment]
+about:
+  role: artefact
+  concept: file
+with:
+- deployment
 tightens: null
 ---
 

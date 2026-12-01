@@ -1,9 +1,11 @@
 ---
 level: should
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: served-file}
+about:
+  role: artefact
+  concept: served-file
 with: []
-tightens: hashed-file-cached-as-immutable
+tightens: null
 ---
 
 Every **served file** that is a hashed asset is served `immutable` with a year's `max-age`.

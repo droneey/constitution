@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: command-report}
+about:
+  role: value
+  concept: command-report
 with: []
 tightens: null
 ---

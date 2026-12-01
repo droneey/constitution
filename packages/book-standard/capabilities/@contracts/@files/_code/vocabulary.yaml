@@ -6,6 +6,13 @@ concepts:
   part-of: []
   with: []
   definition: 'The **editor schema** is the schema that editors read to check and complete the config file, wherever the file''s format has a schema language: a JSON Schema for a file in JSON, YAML or TOML.'
+- id: run-config-file
+  preferred: config file
+  admitted: []
+  kind-of: from-outside
+  part-of: []
+  with: []
+  definition: The **config file** is a value from outside, a file its user writes and hands a run, by its path or where the program looks for it, to tell the program what to do, such as its options or a declaration of the state it is to reach. A file of settings that the program's host serves beside its code is no config file.
 - id: secret-reference
   preferred: secret reference
   admitted: []

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: app}
+about:
+  role: code
+  concept: app
 with: []
 tightens: null
 ---

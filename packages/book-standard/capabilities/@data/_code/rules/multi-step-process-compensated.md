@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: process-compensates-step
-about: {role: process, concept: multi-step-process}
+about:
+  role: process
+  concept: multi-step-process
 with: []
 tightens: null
 ---
 
-Every **multi-step process** is unwound once one of its steps is refused or abandoned: for each earlier step that may have taken effect and that the business does not yet count as done, it runs a compensating step that undoes what that step wrote.
+Every **multi-step process** runs as a saga, its **state** kept in a **store**, never in memory alone. It is unwound once one of its steps is refused or abandoned. For each earlier step that may have taken effect and that the business does not yet count as done, it runs a compensating step that undoes what that step wrote. Exempt: from keeping its **state** in a **store**, a **multi-step process** that a durable record outside it runs again from its first step until it ends, such as a message redelivered until it is settled or a schedule that runs it again, while every step of it is idempotent.
 
 ## Why
 
-No transaction spans programs, so a process that fails midway is either undone step by step or left half done, while a step undone on a failure a retry may still clear, or after the business counts it as done, takes back what should have stood — the compensating transaction pattern.
+No transaction spans programs, so a process that fails midway is either undone step by step from a record that outlived its program or left half done — the compensating transaction pattern.
 
 ## Examples
 

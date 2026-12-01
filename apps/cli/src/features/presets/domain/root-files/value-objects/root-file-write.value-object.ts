@@ -1,50 +1,64 @@
-import type { FileFormat } from '@droneey/constitution-model';
+import type { FileFormat, YamlValue } from '@droneey/constitution-model';
 
 import type { Difference } from '../../drift/value-objects';
 import { DifferenceKind } from '../../drift/value-objects';
-import type { RootFilePlan } from '../../generation/value-objects';
+import type { GeneratedFile, RootFilePlan } from '../../generation/value-objects';
 import { GenerationPlan, Refusal, RefusalCode } from '../../generation/value-objects';
-import type { LeafPath, ProjectPath } from '../../shared/value-objects';
+import type { ProjectPath } from '../../shared/value-objects';
+import { FindStatus, LeafPath } from '../../shared/value-objects';
 import type { FormatText } from '../../splice/value-objects';
-import { Splice } from '../../splice/value-objects';
+import { ParseStatus, RenderStatus, Splice, SpliceStatus } from '../../splice/value-objects';
 import { DeclinedLeaves } from './declined-leaves.value-object';
 import type { CurrentTree } from './root-file-target.value-object';
-import { RootFileTarget } from './root-file-target.value-object';
+import { RootFileTarget, TreeStatus } from './root-file-target.value-object';
+import { ShadowedLeaves } from './shadowed-leaves.value-object';
 
-/** A root file as a write leaves it: its path, its text now and after the write, and what the write makes of it. */
 interface RootFileOutcome {
+  readonly current: YamlValue;
   readonly next: string | undefined;
   readonly now: string | undefined;
   readonly path: ProjectPath;
+  readonly shadowed: readonly Difference[];
   readonly target: RootFileTarget;
-  readonly tempFolder: ProjectPath;
+  readonly temporaryFolder: ProjectPath;
 }
 
-/** What a write makes of a root file is read from: its plan, its text now, and the formats. */
 interface RootWriteQuestion {
   readonly formats: (format: FileFormat) => FormatText;
+  readonly generated: readonly GeneratedFile[];
   readonly now: string | undefined;
   readonly plan: RootFilePlan;
 }
 
-/** A root file a write makes, or the refusal of the file. */
+enum WriteStatus {
+  Refused = 'refused',
+  Written = 'written',
+}
+
 type RootWrite =
   | {
-      readonly isWritten: true;
+      readonly status: WriteStatus.Written;
       readonly root: RootFileOutcome;
     }
   | {
-      readonly isWritten: false;
+      readonly status: WriteStatus.Refused;
       readonly refusal: Refusal;
     };
+
+type Refused = Extract<
+  RootWrite,
+  {
+    readonly status: WriteStatus.Refused;
+  }
+>;
 
 const refuse = (
   code: RefusalCode,
   path: ProjectPath,
   leaves: RootFileTarget['left'] = [],
-): RootWrite => ({
-  isWritten: false,
-  refusal: Refusal.of(
+): Refused => ({
+  status: WriteStatus.Refused,
+  refusal: Refusal.create(
     code,
     [
       path,
@@ -58,31 +72,28 @@ const readCurrent = (text: string | undefined, format: FormatText): CurrentTree 
 
   if (parsed === undefined) {
     return {
-      isPresent: false,
+      status: TreeStatus.Absent,
     };
   }
 
-  return parsed.isParsed
+  return parsed.status === ParseStatus.Parsed
     ? {
-        isPresent: true,
+        status: TreeStatus.Present,
         tree: parsed.tree,
       }
     : undefined;
 };
 
-/** A root file's next text, or the refusal of a file no format can write or no splice can change. */
 type NextText =
   | {
-      readonly isWritten: false;
-      readonly refusal: RootWrite;
+      readonly status: WriteStatus.Refused;
+      readonly refusal: Refused;
     }
   | {
-      readonly isWritten: true;
+      readonly status: WriteStatus.Written;
       readonly text: string | undefined;
     };
 
-// Why: a root file is never written again whole: an absent one is created, any other spliced, each edit touching only
-// what it owns and the text read back as the target (V#1).
 const writeText = (
   question: RootWriteQuestion,
   format: FormatText,
@@ -92,13 +103,13 @@ const writeText = (
   const rendered = target.isCreated ? format.render(target.tree) : undefined;
 
   if (now === undefined) {
-    return rendered?.isRendered === false
+    return rendered?.status === RenderStatus.Unrendered
       ? {
-          isWritten: false,
+          status: WriteStatus.Refused,
           refusal: refuse(RefusalCode.Unrenderable, plan.path),
         }
       : {
-          isWritten: true,
+          status: WriteStatus.Written,
           text: rendered?.text,
         };
   }
@@ -109,24 +120,20 @@ const writeText = (
     text: now,
   });
 
-  return spliced.isSpliced
+  return spliced.status === SpliceStatus.Spliced
     ? {
-        isWritten: true,
+        status: WriteStatus.Written,
         text: spliced.text,
       }
     : {
-        isWritten: false,
+        status: WriteStatus.Refused,
         refusal: refuse(RefusalCode.RootFileUneditable, plan.path, [
           spliced.leaf,
         ]),
       };
 };
 
-/**
- * Gives what a write makes of a root file: its tree read in its format, its target, and its next text, spliced or
- * created; or the refusal of a file it cannot read, write or splice.
- */
-const of = (question: RootWriteQuestion): RootWrite => {
+const create = (question: RootWriteQuestion): RootWrite => {
   const format = question.formats(question.plan.format);
   const current = readCurrent(question.now, format);
 
@@ -134,49 +141,69 @@ const of = (question: RootWriteQuestion): RootWrite => {
     return refuse(RefusalCode.RootFileUnreadable, question.plan.path);
   }
 
-  const target = RootFileTarget.target({
+  const target = RootFileTarget.decideTarget({
     answer: question.plan.answer,
     current,
-    declined: DeclinedLeaves.of(question.plan),
+    declined: DeclinedLeaves.create(question.plan),
   });
   const next = writeText(question, format, target);
 
-  return next.isWritten
+  return next.status === WriteStatus.Written
     ? {
-        isWritten: true,
+        status: WriteStatus.Written,
         root: {
+          // Stryker disable next-line ConditionalExpression: an absent file has no tree, and no leaf of it is overwritten
+          current: current.status === TreeStatus.Present ? current.tree : undefined,
           next: next.text,
           now: question.now,
           path: question.plan.path,
+          shadowed: ShadowedLeaves.create({
+            answer: question.plan.answer,
+            generated: question.generated,
+            path: question.plan.path,
+            tree: target.tree,
+            unit: question.plan.unit,
+          }),
           target,
-          tempFolder: GenerationPlan.tempFolderOf(question.plan.unit),
+          temporaryFolder: GenerationPlan.buildTemporaryFolder(question.plan.unit),
         },
       }
     : next.refusal;
 };
 
-/** A root file's leaf a write reports: the file and the leaf. */
 interface ReportedLeaf {
   readonly leaf: LeafPath;
   readonly path: ProjectPath;
 }
 
-// Why: one difference per pair of path and kind, so a root file can be overwritten and lack a default at once.
-const listDifferences = ({ path, target }: RootFileOutcome): readonly Difference[] =>
-  [
+interface OverwrittenLeaf extends ReportedLeaf {
+  readonly after: YamlValue;
+  readonly before: YamlValue;
+}
+
+const readLeaf = (tree: YamlValue, leaf: LeafPath): YamlValue => {
+  const found = LeafPath.find(tree, leaf);
+
+  // Stryker disable next-line ConditionalExpression: a missing leaf has no value to give
+  return found.status === FindStatus.Found ? found.value : undefined;
+};
+
+const listDifferences = ({ path, shadowed, target }: RootFileOutcome): readonly Difference[] => [
+  ...[
     ...new Set(target.reports.map(({ kind }) => kind)),
   ].map((kind) => ({
     kind,
     leaves: target.reports.filter((report) => report.kind === kind).map(({ leaf }) => leaf),
     path,
-  }));
+  })),
+  ...shadowed,
+];
 
-/** The project's values a write overwrote, and the declined leaves it left as the project's. */
 const listReported = (
   roots: readonly RootFileOutcome[],
 ): {
   readonly left: readonly ReportedLeaf[];
-  readonly overwritten: readonly ReportedLeaf[];
+  readonly overwritten: readonly OverwrittenLeaf[];
 } => ({
   left: roots.flatMap(({ path, target }) =>
     target.left.map((leaf) => ({
@@ -184,10 +211,12 @@ const listReported = (
       path,
     })),
   ),
-  overwritten: roots.flatMap(({ path, target }) =>
+  overwritten: roots.flatMap(({ current, path, target }) =>
     target.reports
       .filter(({ kind }) => kind === DifferenceKind.Overwrite)
       .map(({ leaf }) => ({
+        after: readLeaf(target.tree, leaf),
+        before: readLeaf(current, leaf),
         leaf,
         path,
       })),
@@ -197,8 +226,8 @@ const listReported = (
 const RootFileWrite = {
   listDifferences,
   listReported,
-  of,
+  create,
 };
 
-export type { ReportedLeaf, RootFileOutcome, RootWrite };
-export { RootFileWrite };
+export type { OverwrittenLeaf, ReportedLeaf, RootFileOutcome, RootWrite };
+export { RootFileWrite, WriteStatus };

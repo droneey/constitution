@@ -3,7 +3,7 @@ import type { PlaceTranslation } from '../../../../domain/place/value-objects';
 import { translateBookPlace } from '../../../../domain/preset/services';
 import type { PlaceReading } from '../../../../domain/preset/value-objects';
 import type { ParsedInput } from '../../shared/parse-chapters';
-import { parseChapters } from '../../shared/parse-chapters';
+import { InputStatus, parseChapters } from '../../shared/parse-chapters';
 import type { BookAndLibrary } from '../../shared/read-joined-book';
 import { createReadJoinedBook } from '../../shared/read-joined-book';
 import type { ReadingDependencies } from '../read-book';
@@ -33,7 +33,7 @@ const parsePlaceQuestion = (unvalidated: UnvalidatedPlaceQuestion): ParsedInput<
 
   return declared.problems.length > 0
     ? {
-        isParsed: false,
+        status: InputStatus.Refused,
         problems: declared.problems,
       }
     : {
@@ -44,7 +44,7 @@ const parsePlaceQuestion = (unvalidated: UnvalidatedPlaceQuestion): ParsedInput<
             place: reading.place,
           },
         },
-        isParsed: true,
+        status: InputStatus.Parsed,
       };
 };
 

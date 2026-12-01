@@ -12,19 +12,16 @@ import type {
 import { FileText } from './file-text.value-object';
 import { TextLines } from './text-lines.value-object';
 
-const LINE_END = /\r?\n$/;
+const LINE_END = /\r?\n/;
 
 const WHOLE_NUMBER = /^\d+$/;
 
-/** The marks that open a comment line, and the one between a key and its value. */
-const COMMENT_MARKS = '#;';
+const KEY_START = /^[^#;]/;
 
 const EQUALS = '=';
 
-/** The keys before a file's first header: the section `''`, written first with no header. */
 const PREAMBLE = '';
 
-/** A line of an INI file: where it lies, its section, and, for a `key = value` line, its key and value's span. */
 interface IniLine {
   readonly end: number;
   readonly isHeader: boolean;
@@ -35,7 +32,6 @@ interface IniLine {
   readonly valueStart: number;
 }
 
-/** Where a key lies: its section, `''` before the first header, and its name. */
 interface IniPlace {
   readonly key: string;
   readonly section: string;
@@ -50,7 +46,7 @@ const readScalar = (raw: string): YamlValue => {
   return WHOLE_NUMBER.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : raw;
 };
 
-// Why: a header is a line of `[name]` alone, its name not empty, read by its ends so its length cannot slow it.
+// Why: a header is read by its ends, never by a pattern, so a long line cannot slow it.
 const readHeader = (line: string): string | undefined => {
   const trimmed = line.trim();
 
@@ -59,20 +55,20 @@ const readHeader = (line: string): string | undefined => {
     : undefined;
 };
 
-/** A `key = value` line's key, its value, and where the value starts in the line. */
 interface IniPair {
   readonly key: string;
   readonly value: string;
   readonly valueOffset: number;
 }
 
-// Why: a key runs to the line's first `=` and opens with no comment mark, as INI's readers take it.
+// Why: a key runs to the line's first `=` and opens with no comment mark, as INI's readers take it; a line with no `=`
+// holds the empty key, which opens with no mark at all.
 const readPair = (line: string): IniPair | undefined => {
   const equals = line.indexOf(EQUALS);
   const key = line.slice(0, Math.max(equals, 0)).trim();
   const rest = line.slice(equals + 1);
 
-  if (equals < 0 || key === '' || COMMENT_MARKS.includes(key.charAt(0))) {
+  if (!KEY_START.test(key)) {
     return;
   }
 
@@ -101,13 +97,14 @@ const readLine = (
     key: pair?.key,
     section: header ?? at.section,
     start: at.start,
+    // Stryker disable next-line StringLiteral: a line with no key has no value anything reads
     value: pair?.value ?? '',
     valueStart: at.start + (pair?.valueOffset ?? 0),
   };
 };
 
-// Why: a file is read by line: a header opens a section, and a `key = value` line sets a key of it.
 const listLines = (text: string): readonly IniLine[] => {
+  // Stryker disable next-line ArrayDeclaration: a stray item holds no header and no key, so no reader tells it apart
   const lines: IniLine[] = [];
   let at = {
     section: PREAMBLE,
@@ -127,7 +124,6 @@ const listLines = (text: string): readonly IniLine[] => {
   return lines;
 };
 
-// Why: the keys before the first header are the section `''`, present once it holds a key.
 const parse = (text: string): Parsed => {
   const sections = new Map<string, Map<string, YamlValue>>();
 
@@ -143,7 +139,7 @@ const parse = (text: string): Parsed => {
     }
   }
 
-  return FileText.parsed(new Map<string, YamlValue>(sections));
+  return FileText.createParsed(new Map<string, YamlValue>(sections));
 };
 
 const writeScalar = (setting: YamlValue): string | undefined =>
@@ -163,7 +159,13 @@ const writePairs = (pairs: YamlMap, lineEnd: string): string | undefined => {
   return lines.every((line) => line !== undefined) ? lines.join('') : undefined;
 };
 
-const writeSection = (name: string, pairs: YamlValue, lineEnd: string): string | undefined => {
+interface SectionText {
+  readonly lineEnd: string;
+  readonly name: string;
+  readonly pairs: YamlValue;
+}
+
+const writeSection = ({ lineEnd, name, pairs }: SectionText): string | undefined => {
   const written = pairs instanceof Map ? writePairs(pairs, lineEnd) : undefined;
 
   if (written === undefined) {
@@ -173,20 +175,27 @@ const writeSection = (name: string, pairs: YamlValue, lineEnd: string): string |
   return name === PREAMBLE ? written : `[${name}]${lineEnd}${written}`;
 };
 
-// Why: an INI file holds sections of keys, its preamble the section `''` written first with no header.
 const render = (tree: YamlValue): Rendered => {
-  const entries =
-    tree instanceof Map
-      ? [
-          ...tree,
-        ]
-      : [];
-  const parts = entries
-    .toSorted(([left], [right]) => Number(left !== PREAMBLE) - Number(right !== PREAMBLE))
-    .map(([name, pairs]) => writeSection(name, pairs, '\n'));
+  if (!(tree instanceof Map)) {
+    return FileText.unrendered;
+  }
 
-  return tree instanceof Map && parts.every((part) => part !== undefined)
-    ? FileText.rendered(parts.join('\n'))
+  const entries = [
+    ...tree,
+  ];
+  const parts = [
+    ...entries.filter(([name]) => name === PREAMBLE),
+    ...entries.filter(([name]) => name !== PREAMBLE),
+  ].map(([name, pairs]) =>
+    writeSection({
+      lineEnd: '\n',
+      name,
+      pairs,
+    }),
+  );
+
+  return parts.every((part) => part !== undefined)
+    ? FileText.createRendered(parts.join('\n'))
     : FileText.unrendered;
 };
 
@@ -201,7 +210,7 @@ interface Splicing {
   readonly text: string;
 }
 
-const inserted = (
+const createInserted = (
   text: string,
   at: {
     offset: number;
@@ -226,7 +235,7 @@ const insertPair = ({ lines, text }: Splicing, place: IniPlace, written: string)
     return FileText.notSpliced;
   }
 
-  return inserted(text, {
+  return createInserted(text, {
     lines: pair,
     offset: last?.end ?? header?.end ?? 0,
   });
@@ -261,18 +270,20 @@ const setPair = (splicing: Splicing, place: IniPlace, setting: YamlValue): EditS
   );
 };
 
-// Why: a new section goes before the file's first section, after the preamble, so the project's own sections follow
-// it; a new preamble goes at the top.
-const addSection = ({ lines, text }: Splicing, section: string, pairs: YamlMap): EditSpliced => {
+const insertSection = ({ lines, text }: Splicing, section: string, pairs: YamlMap): EditSpliced => {
   const lineEnd = TextLines.readLineEnd(text);
-  const written = writeSection(section, pairs, lineEnd);
+  const written = writeSection({
+    lineEnd,
+    name: section,
+    pairs,
+  });
   const first = lines.find((line) => line.isHeader);
 
   if (written === undefined) {
     return FileText.notSpliced;
   }
 
-  return inserted(text, {
+  return createInserted(text, {
     lines: `${written}${first === undefined && section !== PREAMBLE ? '' : lineEnd}`,
     offset: section === PREAMBLE ? 0 : (first?.start ?? text.length),
   });
@@ -308,7 +319,9 @@ const readPlace = (path: LeafPath): IniPlace | undefined => {
 
   return keys.length === 2 &&
     keys.length === path.length &&
+    // Stryker disable next-line ConditionalExpression: two keys are both defined; the check only narrows their type
     section !== undefined &&
+    // Stryker disable next-line ConditionalExpression: two keys are both defined; the check only narrows their type
     key !== undefined
     ? {
         key,
@@ -318,9 +331,9 @@ const readPlace = (path: LeafPath): IniPlace | undefined => {
 };
 
 const readSection = (path: LeafPath): string | undefined => {
-  const [segment] = path;
+  const [segment, ...rest] = path;
 
-  return path.length === 1 && segment !== undefined && 'k' in segment ? segment.k : undefined;
+  return segment !== undefined && rest.length === 0 && 'k' in segment ? segment.k : undefined;
 };
 
 // Why: a key in a section the file holds twice, or a key it holds twice, cannot be told apart, so it is refused.
@@ -330,20 +343,23 @@ const spliceIn = (splicing: Splicing, edit: Edit): EditSpliced => {
   }
 
   const place = readPlace(edit.path);
-  const section = readSection(edit.path);
+  const isPlaced = place !== undefined && findHeaders(splicing.lines, place.section).length < 2;
 
-  if (place !== undefined && findHeaders(splicing.lines, place.section).length < 2) {
-    return edit.kind === EditKind.Remove
-      ? removePair(splicing, place)
-      : setPair(splicing, place, edit.value);
+  if (edit.kind === EditKind.Remove) {
+    return isPlaced ? removePair(splicing, place) : FileText.notSpliced;
   }
 
-  return edit.kind === EditKind.Set &&
-    section !== undefined &&
+  if (isPlaced) {
+    return setPair(splicing, place, edit.value);
+  }
+
+  const section = readSection(edit.path);
+
+  return section !== undefined &&
     edit.value instanceof Map &&
     findHeaders(splicing.lines, section).length === 0 &&
     splicing.lines.every((line) => line.section !== section || line.key === undefined)
-    ? addSection(splicing, section, edit.value)
+    ? insertSection(splicing, section, edit.value)
     : FileText.notSpliced;
 };
 
@@ -356,10 +372,10 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced =>
     edit,
   );
 
-const IniText: FormatText = {
+const IniText = {
   parse,
   render,
   spliceEdit,
-};
+} satisfies FormatText;
 
 export { IniText };

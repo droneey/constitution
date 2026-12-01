@@ -10,7 +10,7 @@ import {
 import { Placed } from '../../record/value-objects';
 import { checkIsMember } from '../../shared/utils';
 import { Shelf } from '../../shelf/value-objects';
-import { checkIsInScope, checkIsPlaceSeen, getConditions } from '../value-objects';
+import { checkIsInScope, checkIsPlaceSeen, getPlacedConditions } from '../value-objects';
 
 const listScopeFindings = (contents: Contents): readonly Finding[] =>
   contents.references
@@ -19,13 +19,20 @@ const listScopeFindings = (contents: Contents): readonly Finding[] =>
       const from = contents.records.get(RecordKey.getName(reference.from))?.placed;
       const to = contents.records.get(RecordKey.getName(reference.to))?.placed;
 
-      if (from === undefined || to === undefined || checkIsInScope(contents.shelf, from, to)) {
+      if (
+        from === undefined ||
+        to === undefined ||
+        checkIsInScope(contents.shelf, {
+          reader: from,
+          named: to,
+        })
+      ) {
         return [];
       }
 
-      const conditions = getConditions(contents.shelf, from);
+      const conditions = getPlacedConditions(contents.shelf, from);
 
-      const findingOf = (place: string): Finding =>
+      const createScopeFinding = (place: string): Finding =>
         createFinding(LawFamily.Scope, FindingCode.RefersOutsideScope, {
           detail: [
             reference.via,
@@ -37,16 +44,24 @@ const listScopeFindings = (contents: Contents): readonly Finding[] =>
 
       // Why: a place at the chapter level is named as its chapter, which its with may name as well.
       return listDistinctFindings([
-        ...(checkIsPlaceSeen(contents.shelf, from, to)
+        ...(checkIsPlaceSeen(contents.shelf, {
+          reader: from,
+          named: to,
+        })
           ? []
           : [
-              findingOf(Placed.getPlaceName(from, to)),
+              createScopeFinding(
+                Placed.getPlaceName({
+                  reader: from,
+                  named: to,
+                }),
+              ),
             ]),
         ...[
           ...to.with,
         ]
           .filter((chapter) => !conditions.has(chapter))
-          .map(findingOf),
+          .map(createScopeFinding),
       ]);
     });
 
@@ -62,7 +77,12 @@ const listMisplacedFindings = (contents: Contents): readonly Finding[] =>
         ...placed.with,
         ...placed.ruleConditions,
       ]
-        .filter((chapter) => Shelf.checkIsMoreSpecific(contents.shelf, chapter, placed.home))
+        .filter((chapter) =>
+          Shelf.checkIsMoreSpecific(contents.shelf, {
+            chapter,
+            than: placed.home,
+          }),
+        )
         .map((chapter) =>
           createFinding(LawFamily.Books, FindingCode.Misplaced, {
             detail: [
@@ -86,7 +106,7 @@ const listWithImpliedFindings = (contents: Contents): readonly Finding[] =>
       placed.home,
     ]);
 
-    const findingOf = (detail: readonly string[]): Finding =>
+    const createWithFinding = (detail: readonly string[]): Finding =>
       createFinding(LawFamily.With, FindingCode.WithImplied, {
         detail,
         subject: key.id,
@@ -96,7 +116,7 @@ const listWithImpliedFindings = (contents: Contents): readonly Finding[] =>
       ...items
         .filter((chapter) => home.has(chapter))
         .map((chapter) =>
-          findingOf([
+          createWithFinding([
             chapter,
             placed.home,
           ]),
@@ -107,7 +127,7 @@ const listWithImpliedFindings = (contents: Contents): readonly Finding[] =>
             (other) => other !== chapter && Shelf.closeRequires(contents.shelf, other).has(chapter),
           )
           .map((other) =>
-            findingOf([
+            createWithFinding([
               chapter,
               other,
             ]),

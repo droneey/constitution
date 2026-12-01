@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: participant-checks-artefact
-about: {role: checked, concept: component}
+about:
+  role: checked
+  concept: component
 with: []
 tightens: null
 ---
 
-Every new interactive **component** is checked by hand before it ships. A **person** operates it with the keyboard or a switch, and with a screen reader: focus reaches it in visual order, the **platform**'s activation input activates it, its dismissal input closes what it opened, and focus returns to what opened it, as Tab, Enter or Space, and Escape do on a keyboard.
+Every new interactive **component** is checked by hand before it ships. A **person** operates it with the keyboard or a switch, and with a screen reader, on each **platform** the **program** runs on: focus reaches it in visual order, the **platform**'s activation input activates it, its dismissal input closes what it opened, and focus returns to what opened it, as Tab, Enter or Space, and Escape do on a keyboard.
 
 ## Why
 

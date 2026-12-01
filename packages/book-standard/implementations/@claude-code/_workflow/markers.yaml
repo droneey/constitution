@@ -1,18 +1,47 @@
 - id: agent-limit.is.claude-code
   concept: agent-limit
-  glob: ['**/.claude/settings*.json']
-  pos: [src/.claude/settingsa.json]
-  neg: [src/claude/settings.json, src/.claude/agents/settings.json, src/.claude/settings.json.bak]
+  glob:
+  - '**/.claude/settings*.json'
+  pos:
+  - src/.claude/settingsa.json
+  neg:
+  - src/claude/settings.json
+  - src/.claude/agents/settings.json
+  - src/.claude/settings.json.bak
 - id: agents-context.holds.claude-code
   concept: agents-context
-  glob: ['**/.claude/**']
-  pos: [src/.claude/a.ts]
-  neg: [src/claude/a.ts, src/.claude.json, src/.clauderc]
+  glob:
+  - '**/.claude/**'
+  pos:
+  - src/.claude/a.ts
+  neg:
+  - src/claude/a.ts
+  - src/.claude.json
+  - src/.clauderc
 - id: hand-back.claude-code
   concept: hand-back
   event: Stop
 - id: extension-of-an-agent.is.claude-code
   concept: extension-of-an-agent
-  glob: ['**/.mcp.json']
-  pos: [src/.mcp.json]
-  neg: [src/mcp.json, src/.mcp.json.bak, src/.cursor/mcp.json]
+  glob:
+  - '**/.mcp.json'
+  pos:
+  - src/.mcp.json
+  neg:
+  - src/mcp.json
+  - src/.mcp.json.bak
+  - src/.cursor/mcp.json
+- id: instruction-file.claude-code.claude-md
+  concept: instruction-file
+  glob:
+  - '**/CLAUDE.md'
+  pos:
+  - a/CLAUDE.md
+  - src/CLAUDE.md
+  neg:
+  - a/AGENTS.md
+  - a/CLAUDE.txt
+  - a/CLAUDE.md.bak
+  - src/AGENTS.md
+  - src/CLAUDE.txt
+  - src/CLAUDE.md.bak

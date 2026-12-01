@@ -1,0 +1,83 @@
+id: effects-held-only-by-the-edge.bun-modules@typescript
+language: Tsx
+severity: error
+message: "An effect reached through Bun outside the edge: reach it through a port its adapter implements"
+files:
+  - src/**
+ignores:
+  - "**/*.suite.*"
+  - "**/*.e2e.test.*"
+  - "**/*.fake.*"
+  - "**/*.fixtures.*"
+  - "**/*.golden.*"
+  - "**/*.integration.test.*"
+  - "**/__snapshots__/*.snap"
+  - "**/*.test.*"
+  - "**/*.gen/**"
+  - "**/*.gen.*"
+  - .droneey/constitution/presets.gen/**
+  - "**/infrastructure/**"
+  - "**/libs/**"
+  - "**/root/**"
+  - "**/main.ts"
+  - src/client.tsx
+  - src/server.ts
+  - "**/entrypoints/**"
+  - "**/integrations/**"
+utils:
+  effect-member:
+    regex: ^(?:\$|argv|build|connect|dns|env|file|gc|listen|mmap|nanoseconds|openInEditor|randomUUIDv7|redis|RedisClient|resolve|resolveSync|s3|S3Client|serve|sleep|sleepSync|spawn|spawnSync|sql|SQL|stderr|stdin|stdout|udpSocket|which|write)$
+  effect-module:
+    kind: string
+    regex: ^["']bun:(?:ffi|sqlite)["']$
+  bun-module:
+    kind: string
+    regex: ^["']bun["']$
+  type-only:
+    any:
+      - regex: ^import\s+type\b
+      - regex: ^export\s+type\b
+rule:
+  any:
+    - matches: effect-module
+      any:
+        - inside:
+            kind: import_statement
+            field: source
+            not:
+              matches: type-only
+        - inside:
+            kind: export_statement
+            field: source
+            not:
+              matches: type-only
+        - inside:
+            kind: arguments
+            inside:
+              kind: call_expression
+              has:
+                field: function
+                kind: import
+    - kind: import_specifier
+      not:
+        regex: ^type\s
+      has:
+        field: name
+        matches: effect-member
+      inside:
+        stopBy: end
+        kind: import_statement
+        not:
+          matches: type-only
+        has:
+          field: source
+          matches: bun-module
+    - kind: member_expression
+      all:
+        - has:
+            field: object
+            kind: identifier
+            regex: ^Bun$
+        - has:
+            field: property
+            matches: effect-member

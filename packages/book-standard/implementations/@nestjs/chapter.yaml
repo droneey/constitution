@@ -1,2 +1,5 @@
-requires: [tsc, api, server]
+requires:
+- tsc
+- api
+- server
 sets: {}

@@ -10,7 +10,6 @@ import { FindingCode, FindingReason, LawFamily } from '../../../domain/finding/v
 import { RuleSection } from '../../../domain/rule/value-objects';
 import { describeFinding } from '../finding.renderer';
 
-// Why: this table pins the renderer's wording, once; every other spec compares a finding's code and values.
 describe('describeFinding', () => {
   it.each<{
     readonly code: FindingCode;
@@ -161,6 +160,16 @@ describe('describeFinding', () => {
       text: 'spoon: its bold `ladle` names no concept',
     },
     {
+      code: FindingCode.BookFoundTwice,
+      condition: 'when the finding is book-found-twice',
+      detail: [
+        'std',
+        './node_modules/std',
+        'std',
+      ],
+      text: 'spoon: the books its `books` names at `./node_modules/std`, `std` are one book, `std`, found twice',
+    },
+    {
       code: FindingCode.BookRecordMissing,
       condition: 'when the finding is book-record-missing',
       detail: [],
@@ -274,9 +283,9 @@ describe('describeFinding', () => {
       condition: 'when the finding is entry-outside-scope',
       detail: [
         'base/r-arch-b',
-        'base:core/_architecture',
+        'base/core:architecture',
       ],
-      text: 'spoon: its entry of `base/r-arch-b` names a rule of `base:core/_architecture`, outside what the book requires',
+      text: 'spoon: its entry of `base/r-arch-b` names a rule of `base/core:architecture`, outside what the book requires',
     },
     {
       code: FindingCode.EventInCore,
@@ -320,7 +329,7 @@ describe('describeFinding', () => {
         'makefile',
         YamlKind.Map,
       ],
-      text: 'spoon: `makefile` holds a map under a name with no extension the program writes; tag a map with its format (!json, !yaml, !toml, !ini), or write lines, !copy or !default',
+      text: 'spoon: `makefile` holds a map under a name with no extension the program writes; tag a map with its format (!json, !ini), or write lines or !copy',
     },
     {
       code: FindingCode.FormatUnknown,
@@ -329,7 +338,7 @@ describe('describeFinding', () => {
         'makefile',
         'other',
       ],
-      text: 'spoon: `makefile` holds `other` under a name with no extension the program writes; tag a map with its format (!json, !yaml, !toml, !ini), or write lines, !copy or !default',
+      text: 'spoon: `makefile` holds `other` under a name with no extension the program writes; tag a map with its format (!json, !ini), or write lines or !copy',
     },
     {
       code: FindingCode.GenusCycle,
@@ -384,6 +393,36 @@ describe('describeFinding', () => {
         'core/presets/tool.yaml',
       ],
       text: 'spoon: in `core/presets/tool.yaml`, no regex writes the place of `module` by its instance',
+    },
+    {
+      code: FindingCode.JoinUnwritable,
+      condition: 'when the finding is join-unwritable by a split that leaks',
+      detail: [
+        'module',
+        FindingReason.Leak,
+        'core/presets/tool.yaml',
+      ],
+      text: 'spoon: in `core/presets/tool.yaml`, the split of `module` leaks: a list misses a `!` glob of the split or holds a glob after a `!`',
+    },
+    {
+      code: FindingCode.JoinUnwritable,
+      condition: 'when the finding is join-unwritable by a partial split',
+      detail: [
+        'module',
+        FindingReason.Partial,
+        'core/presets/tool.yaml',
+      ],
+      text: 'spoon: in `core/presets/tool.yaml`, the split of `module` writes one form without the other, or both in one list',
+    },
+    {
+      code: FindingCode.JoinUnwritable,
+      condition: 'when the finding is join-unwritable by a mixed split',
+      detail: [
+        '!gen/**',
+        FindingReason.Mixed,
+        'core/presets/tool.yaml',
+      ],
+      text: 'spoon: in `core/presets/tool.yaml`, `!gen/**` starts with `!` beside a split, whose tool reads it as a name',
     },
     {
       code: FindingCode.LayoutRestated,
@@ -601,6 +640,14 @@ describe('describeFinding', () => {
         'std/keep-it',
       ],
       text: 'spoon: its override of `std/keep-it` binds no rule',
+    },
+    {
+      code: FindingCode.OverrideInOffChapter,
+      condition: 'when the finding is override-in-off-chapter',
+      detail: [
+        'std/keep-it',
+      ],
+      text: 'spoon: its override of `std/keep-it` lies in a chapter it turns off',
     },
     {
       code: FindingCode.OverrideNotLower,
@@ -861,9 +908,9 @@ describe('describeFinding', () => {
       condition: 'when the finding is tightens-outside-scope',
       detail: [
         'keep-it',
-        'python/_code',
+        'python:code',
       ],
-      text: 'spoon: tightens `keep-it`, whose `python/_code` is outside its scope',
+      text: 'spoon: tightens `keep-it`, whose `python:code` is outside its scope',
     },
     {
       code: FindingCode.UnknownFile,
@@ -1024,7 +1071,7 @@ describe('describeFinding', () => {
         FindingReason.BookPartExpected,
         'requires[2]',
       ],
-      text: 'spoon: `requires[2]` is `<book>` or `<book>/_<slice>`',
+      text: 'spoon: `requires[2]` is `<book>` or `<book>:<slice>`',
     },
     {
       code: FindingCode.BadValue,
@@ -1115,22 +1162,6 @@ describe('describeFinding', () => {
       text: "spoon: core's `requires` is empty, since core requires nothing",
     },
     {
-      code: FindingCode.BadValue,
-      condition: 'when default under presets leads BadValue',
-      detail: [
-        FindingReason.DefaultUnderPresets,
-      ],
-      text: `spoon: a \`!default\` is written only in a root file the project owns, never under ${writeVariable('constitution.presets')}`,
-    },
-    {
-      code: FindingCode.BadValue,
-      condition: 'when default with whole leads BadValue',
-      detail: [
-        FindingReason.DefaultWithWhole,
-      ],
-      text: 'spoon: a `!default` holds no rule, so its entry has no `whole`',
-    },
-    {
       code: FindingCode.WrongType,
       condition: 'when entries expected leads WrongType',
       detail: [
@@ -1196,9 +1227,9 @@ describe('describeFinding', () => {
       condition: 'when glob expected leads BadValue',
       detail: [
         FindingReason.GlobExpected,
-        'data[1]',
+        'exclude[1]',
       ],
-      text: 'spoon: `data[1]` is a glob',
+      text: 'spoon: `exclude[1]` is a glob',
     },
     {
       code: FindingCode.BadValue,
@@ -1371,36 +1402,40 @@ describe('describeFinding', () => {
     },
     {
       code: FindingCode.BadValue,
-      condition: 'when members in file key leads BadValue',
+      condition: 'when a unit list in a file key leads BadValue',
       detail: [
-        FindingReason.MembersInFileKey,
+        FindingReason.UnitListInFileKey,
+        writeVariable('unit.members'),
         writeVariable('unit.members'),
       ],
       text: `spoon: \`${writeVariable('unit.members')}\`: ${writeVariable('unit.members')} is only a whole list item, never a file key`,
     },
     {
       code: FindingCode.BadValue,
-      condition: 'when members in scalar leads BadValue',
+      condition: 'when a unit list in a scalar leads BadValue',
       detail: [
-        FindingReason.MembersInScalar,
+        FindingReason.UnitListInScalar,
+        writeVariable('unit.members'),
         writeVariable('unit.members'),
       ],
       text: `spoon: \`${writeVariable('unit.members')}\`: ${writeVariable('unit.members')} is only a whole list item, never a scalar value`,
     },
     {
       code: FindingCode.BadValue,
-      condition: 'when members in setting key leads BadValue',
+      condition: 'when a unit list in a setting key leads BadValue',
       detail: [
-        FindingReason.MembersInSettingKey,
-        writeVariable('unit.members'),
+        FindingReason.UnitListInSettingKey,
+        writeVariable('unit.exclude'),
+        writeVariable('unit.exclude'),
       ],
-      text: `spoon: \`${writeVariable('unit.members')}\`: ${writeVariable('unit.members')} is only a whole list item, never a setting key`,
+      text: `spoon: \`${writeVariable('unit.exclude')}\`: ${writeVariable('unit.exclude')} is only a whole list item, never a setting key`,
     },
     {
       code: FindingCode.BadValue,
-      condition: 'when members twice leads BadValue',
+      condition: 'when a unit list twice leads BadValue',
       detail: [
-        FindingReason.MembersTwice,
+        FindingReason.UnitListTwice,
+        writeVariable('unit.members'),
         writeVariable('unit.members'),
       ],
       text: `spoon: \`${writeVariable('unit.members')}\`: ${writeVariable('unit.members')} is written once in an item`,
@@ -1445,7 +1480,7 @@ describe('describeFinding', () => {
         FindingReason.OverrideExpected,
         'overrides[1]',
       ],
-      text: 'spoon: `overrides[1]` is `{ rule, level, reason }`',
+      text: 'spoon: `overrides[1]` is `{ rule | chapter, level, reason }`',
     },
     {
       code: FindingCode.BadValue,
@@ -1455,7 +1490,7 @@ describe('describeFinding', () => {
         'overrides',
         'keep-short',
       ],
-      text: 'spoon: `overrides` names `keep-short` bare; write `<book>/<rule id>`',
+      text: 'spoon: `overrides` names `keep-short` bare; write `<book>/<rule id>` or `<book>/<chapter>`',
     },
     {
       code: FindingCode.WrongType,
@@ -1485,12 +1520,21 @@ describe('describeFinding', () => {
     },
     {
       code: FindingCode.BadValue,
-      condition: 'when reference in data leads BadValue',
+      condition: 'when negation in exclude leads BadValue',
       detail: [
-        FindingReason.ReferenceInData,
-        'data[1]',
+        FindingReason.NegationInExclude,
+        'exclude[1]',
       ],
-      text: 'spoon: a glob of `data[1]` holds no reference to a marker',
+      text: 'spoon: a glob of `exclude[1]` only leaves a path out, so it never starts with `!`',
+    },
+    {
+      code: FindingCode.BadValue,
+      condition: 'when reference in exclude leads BadValue',
+      detail: [
+        FindingReason.ReferenceInExclude,
+        'exclude[1]',
+      ],
+      text: 'spoon: a glob of `exclude[1]` holds no reference to a marker',
     },
     {
       code: FindingCode.BadValue,
@@ -1500,6 +1544,24 @@ describe('describeFinding', () => {
         MarkerForm.Glob,
       ],
       text: 'spoon: in `glob`, a reference to a marker is a whole item, never part of a glob',
+    },
+    {
+      code: FindingCode.BadValue,
+      condition: 'when a part of a place that is no whole item leads BadValue',
+      detail: [
+        FindingReason.SplitNotWhole,
+        `!${writeVariable('marker.code.include')}`,
+      ],
+      text: `spoon: \`!${writeVariable('marker.code.include')}\`: ${writeVariable('marker.<concept>.include')} and ${writeVariable('marker.<concept>.exclude')} are only a whole list item`,
+    },
+    {
+      code: FindingCode.BadValue,
+      condition: 'when an unknown part of a place leads BadValue',
+      detail: [
+        FindingReason.SplitPartUnknown,
+        writeVariable('marker.code.other'),
+      ],
+      text: `spoon: \`${writeVariable('marker.code.other')}\` is no part of a place; the parts are ${writeVariable('marker.<concept>.include')} and ${writeVariable('marker.<concept>.exclude')}`,
     },
     {
       code: FindingCode.BadValue,
@@ -1519,7 +1581,7 @@ describe('describeFinding', () => {
         FindingReason.RegexPlaceExpected,
         '!regex',
       ],
-      text: `spoon: \`!regex\` is '${writeVariable('marker.<concept>')}', '${writeVariable('marker.<whole>')}/${writeVariable('marker.<part>')}', a list of them or {of: '${writeVariable('marker.<concept>')}', instance: '$2'}`,
+      text: `spoon: \`!regex\` is '${writeVariable('marker.<concept>')}', '${writeVariable('marker.<whole>')}/${writeVariable('marker.<part>')}', a list of them, or '${writeVariable('unit.exclude')}'`,
     },
     {
       code: FindingCode.WrongType,
@@ -1634,7 +1696,7 @@ describe('describeFinding', () => {
         FindingReason.TagUnknown,
         'zzz',
       ],
-      text: 'spoon: `!zzz` is no tag of the closed set: !regex, !copy, !default, !json, !yaml, !toml, !ini',
+      text: 'spoon: `!zzz` is no tag of the closed set: !regex, !copy, !json, !ini',
     },
     {
       code: FindingCode.BadValue,
@@ -1643,7 +1705,7 @@ describe('describeFinding', () => {
         FindingReason.TagUnknownOnKey,
         'zzz',
       ],
-      text: 'spoon: `!zzz` is no tag of the closed set: !regex, !copy, !default',
+      text: 'spoon: `!zzz` is no tag of the closed set: !regex, !copy',
     },
     {
       code: FindingCode.BadValue,
@@ -1718,7 +1780,7 @@ describe('describeFinding', () => {
         FindingReason.UnitValuesClosed,
         writeVariable('unit.other'),
       ],
-      text: `spoon: \`${writeVariable('unit.other')}\` is no unit value; the unit values are ${writeVariable('unit.top')}, ${writeVariable('unit.leaf')} and ${writeVariable('unit.members')}`,
+      text: `spoon: \`${writeVariable('unit.other')}\` is no unit value; the unit values are ${writeVariable('unit.top')}, ${writeVariable('unit.leaf')}, ${writeVariable('unit.members')} and ${writeVariable('unit.exclude')}`,
     },
     {
       code: FindingCode.BadValue,

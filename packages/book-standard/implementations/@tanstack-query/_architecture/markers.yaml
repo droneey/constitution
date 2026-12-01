@@ -1,5 +1,10 @@
 - id: key-factory.in.tanstack-query
   concept: key-factory
-  glob: ['**/${parameter.presentation-folder}/${parameter.binding-unit}/${parameter.piece}/cache.ts']
-  pos: [src/features/orders/presentation/bindings/shared/cache.ts]
-  neg: [src/features/orders/presentation/bindings/cache.ts, src/features/orders/presentation/bindings/shared/cache.test.ts, src/features/orders/presentation/shared/cache.ts]
+  glob:
+  - '**/${parameter.presentation-folder}/${parameter.binding-unit}/${parameter.piece}/cache.ts'
+  pos:
+  - src/features/orders/presentation/bindings/shared/cache.ts
+  neg:
+  - src/features/orders/presentation/bindings/cache.ts
+  - src/features/orders/presentation/bindings/shared/cache.test.ts
+  - src/features/orders/presentation/shared/cache.ts

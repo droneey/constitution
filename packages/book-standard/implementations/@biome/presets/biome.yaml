@@ -5,7 +5,7 @@
   ${constitution.presets}/biome/biome.jsonc:
     linter:
       rules:
-        recommended: true
+        preset: recommended
     markdown:
       linter:
         enabled: false
@@ -15,13 +15,15 @@
       lineEnding: lf
       attributePosition: multiline
       expand: always
-- with: [git]
+- with:
+  - git
   ${constitution.presets}/biome/biome.jsonc:
     vcs:
       enabled: true
       clientKind: git
       useIgnoreFile: true
-- with: [typescript]
+- with:
+  - typescript
   ${constitution.presets}/biome/biome.jsonc:
     javascript:
       formatter:
@@ -36,29 +38,217 @@
     assist:
       actions:
         source:
-          useSortedAttributes:
-            level: 'on'
-            options: {}
-          noDuplicateClasses:
-            level: 'on'
-            options: {}
-- with: [nestjs, typescript]
+          useSortedAttributes: 'on'
+          noDuplicateClasses: 'on'
+    # Why: Biome runs its assist on every file it reads, markup included, and these actions are for
+    # TypeScript's elements.
+    html:
+      assist:
+        enabled: false
+- with:
+  - nestjs
+  - typescript
   ${constitution.presets}/biome/biome.jsonc:
     javascript:
       parser:
         unsafeParameterDecoratorsEnabled: true
-- with: [css]
+- with:
+  - css
   ${constitution.presets}/biome/biome.jsonc:
     css:
       formatter:
         quoteStyle: single
-- with: [css, tailwind]
+- with:
+  - css
+  - tailwind
   ${constitution.presets}/biome/biome.jsonc:
     css:
       parser:
         tailwindDirectives: true
-- with: [yaml]
+- with:
+  - yaml
   ${constitution.presets}/biome/biome.jsonc:
     yaml:
       formatter:
         quoteStyle: single
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        complexity:
+          useOptionalChain: error
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        nursery:
+          useNullishCoalescing: error
+- ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        suspicious:
+          noDuplicateFields: error
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        suspicious:
+          noDuplicateJsxProps: error
+          noDuplicatedSpreadProps: error
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    assist:
+      actions:
+        source:
+          organizeImports:
+            level: 'on'
+            options:
+              identifierOrder: natural
+              groups:
+              - ':URL:'
+              - ':BLANK_LINE:'
+              - ':NODE:'
+              - ':BLANK_LINE:'
+              - ':BUN:'
+              - ':BLANK_LINE:'
+              - - '@nest*'
+                - nest*
+              - ':BLANK_LINE:'
+              - - react
+                - react/**
+                - react-*
+              - ':BLANK_LINE:'
+              - '@tanstack/**'
+              - ':BLANK_LINE:'
+              - ':PACKAGE:'
+              - ':BLANK_LINE:'
+              - ':ALIAS:'
+              - ':BLANK_LINE:'
+              - ':PATH:'
+          useSortedInterfaceMembers:
+            level: 'on'
+    linter:
+      rules:
+        style:
+          useConsistentCurlyBraces: error
+- ${constitution.presets}/biome/biome.jsonc:
+    files:
+      ignoreUnknown: true
+      includes:
+      - '**'
+    linter:
+      rules:
+        suspicious:
+          useBiomeIgnoreFolder: error
+    overrides:
+    - includes:
+      - '**/*.jsonc'
+      json:
+        formatter:
+          trailingCommas: all
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        style:
+          useThrowOnlyError: error
+        nursery:
+          usePromiseRejectErrors: error
+- with:
+  - css
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        complexity:
+          noImportantStyles: error
+- with:
+  - css
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        correctness:
+          noMissingVarFunction: error
+        nursery:
+          noUndeclaredCustomProperties: error
+- with:
+  - tailwind
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        nursery:
+          noUndeclaredCustomProperties: 'off'
+- with:
+  - css
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        style:
+          noDescendingSpecificity: error
+- with:
+  - css
+  - html
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        nursery:
+          noUndeclaredClasses: error
+- with:
+  - html
+  - tailwind
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        nursery:
+          noUndeclaredClasses: 'off'
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        suspicious:
+          noDoubleEquals:
+            level: error
+            options:
+              ignoreNull: false
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        suspicious:
+          noTsIgnore: error
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        suspicious:
+          noConstEnum: error
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        style:
+          useImportType:
+            level: error
+            options:
+              style: separatedType
+          useExportType:
+            level: error
+            options:
+              style: separatedType
+- with:
+  - typescript
+  ${constitution.presets}/biome/biome.jsonc:
+    linter:
+      rules:
+        style:
+          noNamespace: error

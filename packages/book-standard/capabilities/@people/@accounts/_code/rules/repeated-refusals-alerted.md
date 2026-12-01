@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: occurrence-causes-occurrence
-about: {role: cause, concept: occurrence}
+about:
+  role: cause
+  concept: occurrence
 with: []
 tightens: null
 ---

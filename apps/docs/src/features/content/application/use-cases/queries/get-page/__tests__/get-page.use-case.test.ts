@@ -18,7 +18,7 @@ describe('createGetPage', () => {
     const page = await getPage(
       PageSlugs.create([
         'guides',
-        'write-a-pack',
+        'write-a-book',
       ]),
     );
 

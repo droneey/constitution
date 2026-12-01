@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: eval-holds-eval-case
-about: {role: case, concept: eval-case}
-with: [people]
+about:
+  role: case
+  concept: eval-case
+with:
+- people
 tightens: null
 ---
 

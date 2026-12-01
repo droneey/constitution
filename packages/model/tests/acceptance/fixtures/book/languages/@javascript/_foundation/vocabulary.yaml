@@ -8,7 +8,8 @@ concepts:
   admitted: []
   kind-of: invoice
   part-of: []
-  with: [payments]
+  with:
+  - payments
   definition: A **brew row** is an **invoice** that one row of a brew writes.
 # P2 with-not-needed: payments has words in its scope, and neither its genus nor its definition needs one
 - id: idle-row
@@ -16,7 +17,8 @@ concepts:
   admitted: []
   kind-of: code
   part-of: []
-  with: [payments]
+  with:
+  - payments
   definition: An **idle row** is code that waits.
 # P1 names-nothing: a `with` naming a slice names no chapter; it is the concept's finding
 # alone, and no reader's S (r-seam-ok reads it and passes S)
@@ -25,15 +27,20 @@ concepts:
   admitted: []
   kind-of: code
   part-of: []
-  with: [_foundation]
+  with:
+  - _foundation
   definition: A **slab row** is code that holds rows.
 fact-types:
 # a fact type with `with`, needed by its bill role (passes S, P2 with-not-needed); P2
 # with-implied: its own chapter in `with`
 - id: brew-row-bills
   roles:
-  - {id: row, concept: brew-row}
-  - {id: bill, concept: invoice}
+  - id: row
+    concept: brew-row
+  - id: bill
+    concept: invoice
   reading: <row> bills <bill>
-  with: [payments, javascript]
+  with:
+  - payments
+  - javascript
 parameters: []

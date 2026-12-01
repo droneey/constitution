@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: knowledge-recorded-in-artefact
-about: {role: artefact, concept: override}
+about:
+  role: artefact
+  concept: override
 with: []
 tightens: null
 ---

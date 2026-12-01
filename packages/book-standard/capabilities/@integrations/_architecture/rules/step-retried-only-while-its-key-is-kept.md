@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: code-retries-occurrence
-about: {role: retried, concept: saga-step}
+about:
+  role: retried
+  concept: saga-step
 with: []
 tightens: null
 ---
 
-Every **retry** limit of a **saga's step** or **compensation** whose outcome is **in doubt** ends with its **key retention**. Once that retention, as its **port** declares it, has passed since the step or **compensation** was first made due, neither the **saga**'s schedule nor its **reactions** make an **attempt** of it due, and it is **spent**.
+Every **saga's step** or **compensation** whose outcome is **in doubt** is retried only while its **key retention** lasts. Every **port** through which a **saga's call** reaches a **remote system** under a **step key** declares that **key retention**, counted from when the step or **compensation** was first made due. Once it has passed, neither the **saga**'s schedule nor its **reactions** make an **attempt** of it due, it is **spent**, and its **operator**'s **revival** of it is refused. Where its **remote system** can cancel a **call** in flight by key, every **compensation** of a step of **unknown outcome** cancels it under the step's **identifiers**.
 
 ## Why
 
-A retry under a key its remote system no longer keeps is taken as a new call, so a charge or a booking whose lost answer had landed is made a second time — the idempotent receiver.
+A retry, a revival or a late call under a key its remote system no longer keeps is taken as a new call, so a charge or a booking whose lost answer had landed is made twice or lands after its compensation — the idempotent receiver.
 
 ## Examples
 

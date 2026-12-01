@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: container, concept: configuration}
+about:
+  role: container
+  concept: configuration
 with: []
 tightens: null
 ---
@@ -28,11 +30,25 @@ apps/shop-api/lint.json
 
 ```yaml title="Avoid"
 # constitution.yaml
-books: [book-standard/_code, book-standard/_architecture, book-standard/_workflow]
-chapters: [workspace, version-control, biome, browser, presentation, javascript, typescript, js-runtime, react, vite]  # all but the first three: only apps/shop-web needs them
+books:
+- book-standard:code
+- book-standard:architecture
+- book-standard:workflow
+chapters: # all but the first three: only apps/shop-web needs them
+- workspace
+- version-control
+- biome
+- browser
+- presentation
+- javascript
+- typescript
+- js-runtime
+- react
+- vite
 ```
 
-```text title="Prefer"./lint.json                  includes: *.json
+```text title="Prefer"
+./lint.json                  includes: *.json
 apps/shop-api/lint.json      includes: src/**
 packages/money/lint.json     includes: lib/**
 
@@ -40,11 +56,29 @@ $ lint in apps/shop-api
 $ lint in packages/money
 ```
 
-```yaml title="Prefer"# constitution.yaml
-books: [book-standard/_code, book-standard/_architecture, book-standard/_workflow]
-chapters: [workspace, version-control, biome]
+```yaml title="Prefer"
+# constitution.yaml
+books:
+- book-standard:code
+- book-standard:architecture
+- book-standard:workflow
+chapters:
+- workspace
+- version-control
+- biome
 ---
 # apps/shop-web/constitution.yaml
-books: [book-standard/_code, book-standard/_architecture, book-standard/_workflow]
-chapters: [browser, presentation, javascript, typescript, js-runtime, biome, react, vite]
+books:
+- book-standard:code
+- book-standard:architecture
+- book-standard:workflow
+chapters:
+- browser
+- presentation
+- javascript
+- typescript
+- js-runtime
+- biome
+- react
+- vite
 ```

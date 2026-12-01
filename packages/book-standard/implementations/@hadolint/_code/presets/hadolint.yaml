@@ -1,0 +1,3 @@
+download-pinned-to-its-version:
+- .hadolint.yaml:
+    failure-threshold: style

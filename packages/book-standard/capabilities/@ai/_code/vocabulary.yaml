@@ -147,14 +147,6 @@ fact-types:
     concept: occurrence
   reading: <person> approves <occurrence>
   with: []
-- id: run-grant-bounds-occurrence
-  roles:
-  - id: grant
-    concept: run-grant
-  - id: occurrence
-    concept: occurrence
-  reading: <grant> bounds <occurrence>
-  with: []
 - id: search-ranks-document
   roles:
   - id: search

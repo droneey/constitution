@@ -1,2 +1,3 @@
-requires: [react]
+requires:
+- react
 sets: {}

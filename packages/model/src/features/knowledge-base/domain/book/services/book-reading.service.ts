@@ -5,10 +5,11 @@ import type { Built, Entry, KeptEntry } from '../../document/value-objects';
 import {
   createRecordFinding,
   keepById,
-  listEntries,
+  listRecordEntries,
   RecordField,
   RecordShape,
   YamlRead,
+  YamlReadStatus,
   YamlValue,
 } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
@@ -47,7 +48,7 @@ interface Gathered {
   })[];
 }
 
-const withId = (
+const addId = (
   entry: Entry,
 ): Entry & {
   readonly id: YamlValue;
@@ -66,7 +67,7 @@ const readDecodedTree = (texts: BookTexts, path: string): Built<YamlValue> => {
     };
   }
 
-  return decoded.isRead
+  return decoded.status === YamlReadStatus.Read
     ? {
         findings: [],
         record: decoded.value,
@@ -96,7 +97,7 @@ const readBookFile = (texts: BookTexts, file: BookFileAt): Built<BookRecord | un
     };
   }
 
-  const id = BookId.read(YamlValue.asText(tree.get(RecordField.Id)) ?? '');
+  const id = BookId.read(YamlValue.readAsText(tree.get(RecordField.Id)) ?? '');
 
   return {
     findings: [
@@ -119,7 +120,7 @@ const readSets = (subject: string, raw: YamlValue): Built<ReadonlyMap<string, Se
   const findings: Finding[] = [];
   const sets = new Map<string, SetItem>();
 
-  for (const [parameter, setting] of YamlValue.asMap(raw) ?? []) {
+  for (const [parameter, setting] of YamlValue.readAsMap(raw) ?? []) {
     if (!YamlValue.checkIsMap(setting)) {
       findings.push(
         createRecordFinding(FindingCode.WrongType, subject, [
@@ -265,25 +266,25 @@ const gatherVocabulary = (texts: BookTexts, file: BookFileAt, gathered: Gathered
       gathered.parameters,
     ],
   ] as const) {
-    const listed = listEntries(tree.get(field), {
+    const listed = listRecordEntries(tree.get(field), {
       place: file.place,
       where: `${file.path}:${field}`,
     });
 
     gathered.findings.push(...listed.findings);
-    into.push(...listed.entries.map(withId));
+    into.push(...listed.entries.map(addId));
   }
 };
 
 const gatherMarkers = (texts: BookTexts, file: BookFileAt, gathered: Gathered): void => {
   const decoded = readDecodedTree(texts, file.path);
-  const listed = listEntries(decoded.record, {
+  const listed = listRecordEntries(decoded.record, {
     place: file.place,
     where: file.path,
   });
 
   gathered.findings.push(...decoded.findings, ...listed.findings);
-  gathered.markers.push(...listed.entries.map(withId));
+  gathered.markers.push(...listed.entries.map(addId));
 };
 
 const gatherRule = (texts: BookTexts, cut: CutRule, gathered: Gathered): void => {
@@ -301,7 +302,7 @@ const gatherRule = (texts: BookTexts, cut: CutRule, gathered: Gathered): void =>
     return;
   }
 
-  if (!front.isRead) {
+  if (front.status === YamlReadStatus.Refused) {
     gathered.findings.push(
       createRecordFinding(FindingCode.Unreadable, id, YamlRead.listRefusal(front)),
     );

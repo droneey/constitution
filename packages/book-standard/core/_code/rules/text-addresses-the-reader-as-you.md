@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: text-contains-word
-about: {role: text, concept: copy}
+about:
+  role: text
+  concept: copy
 with: []
 tightens: null
 ---

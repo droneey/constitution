@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: element}
-with: [presentation]
+about:
+  role: artefact
+  concept: element
+with:
+- presentation
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every **element** that stays in view while its scroll container scrolls reserves
 
 Focus moved under a sticky header is focus the user cannot see, while a reserved padding makes the browser scroll a focused element clear of it — WCAG 2.2, Focus Not Obscured (Minimum).
 
-It builds on `focus-never-obscured`.
+It builds on `wcag-aa-conformance`.
 
 ## Examples
 

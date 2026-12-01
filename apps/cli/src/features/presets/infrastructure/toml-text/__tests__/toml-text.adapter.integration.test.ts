@@ -6,7 +6,8 @@ import { FORMAT_CASES } from '../../../application/contracts/__tests__/format-te
 import { runFormatTextSuite } from '../../../application/contracts/__tests__/format-text.suite';
 import type { Edit, LeafPath } from '../../../domain/shared/value-objects';
 import { EditKind } from '../../../domain/shared/value-objects';
-import type { Parsed, Rendered } from '../../../domain/splice/value-objects';
+import type { EditSpliced, Parsed, Rendered } from '../../../domain/splice/value-objects';
+import { spliceAll } from '../../../domain/splice/value-objects/__tests__/splice.fixtures';
 import { createTomlText } from '../toml-text.adapter';
 
 const tomlText = createTomlText();
@@ -17,7 +18,7 @@ runFormatTextSuite({
   name: 'the TOML text adapter over toml-eslint-parser and smol-toml',
 });
 
-const at = (...keys: readonly string[]): LeafPath =>
+const readAt = (...keys: readonly string[]): LeafPath =>
   keys.map((k) => ({
     k,
   }));
@@ -43,7 +44,7 @@ const removeAt = (list: LeafPath, index: number): Edit => ({
   list,
 });
 
-import { spliceAll } from '../../../domain/splice/value-objects/__tests__/splice.fixtures';
+import { ParseStatus, RenderStatus, SpliceStatus } from '../../../domain/splice/value-objects';
 
 describe('tomlText.parse', () => {
   it.each<{
@@ -54,7 +55,7 @@ describe('tomlText.parse', () => {
     {
       condition: 'when the text is TOML',
       parsed: {
-        isParsed: true,
+        status: ParseStatus.Parsed,
         tree: new Map([
           [
             't',
@@ -72,7 +73,7 @@ describe('tomlText.parse', () => {
     {
       condition: 'when the text is not TOML',
       parsed: {
-        isParsed: false,
+        status: ParseStatus.Unparsed,
       },
       text: 'a = = 1',
     },
@@ -94,8 +95,8 @@ describe('tomlText.render', () => {
     {
       condition: 'when the tree is a map',
       rendered: {
-        isRendered: true,
-        text: 'a = 1\n\n[t]\nb = [ 1 ]\n',
+        status: RenderStatus.Rendered,
+        text: 'a = 1\n\n[t]\nb = [\n  1,\n]\n',
       },
       tree: new Map<string, YamlValue>([
         [
@@ -116,16 +117,35 @@ describe('tomlText.render', () => {
       ]),
     },
     {
+      condition: 'when a list holds lists',
+      rendered: {
+        status: RenderStatus.Rendered,
+        text: 'a = [\n  [\n    1,\n    2,\n  ],\n  [],\n]\n',
+      },
+      tree: new Map<string, YamlValue>([
+        [
+          'a',
+          [
+            [
+              1,
+              2,
+            ],
+            [],
+          ],
+        ],
+      ]),
+    },
+    {
       condition: 'when the tree is a list',
       rendered: {
-        isRendered: false,
+        status: RenderStatus.Unrendered,
       },
       tree: [],
     },
     {
       condition: 'when a leaf is none',
       rendered: {
-        isRendered: false,
+        status: RenderStatus.Unrendered,
       },
       tree: new Map([
         [
@@ -155,7 +175,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when a value changes, its comment kept',
       edits: [
-        setAt(at('t', 'a'), 2),
+        setAt(readAt('t', 'a'), 2),
       ],
       spliced: '[t]\n  a = 2 # c\n',
       text: '[t]\n  a = 1 # c\n',
@@ -163,7 +183,7 @@ describe('tomlText.splice', () => {
     {
       condition: "when a key goes after its table's last key",
       edits: [
-        setAt(at('t', 'b'), 'x'),
+        setAt(readAt('t', 'b'), 'x'),
       ],
       spliced: '[t]\r\n  a = 1\r\n  b = "x"\r\n\r\n[u]\r\n',
       text: '[t]\r\n  a = 1\r\n\r\n[u]\r\n',
@@ -171,7 +191,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when a key goes into a table that holds none',
       edits: [
-        setAt(at('t', 'b'), true),
+        setAt(readAt('t', 'b'), true),
       ],
       spliced: '[t]\nb = true\n',
       text: '[t]\n',
@@ -179,7 +199,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when a key goes to the top of a file of tables',
       edits: [
-        setAt(at('k'), 1),
+        setAt(readAt('k'), 1),
       ],
       spliced: 'k = 1\n[t]\n',
       text: '[t]\n',
@@ -187,16 +207,16 @@ describe('tomlText.splice', () => {
     {
       condition: 'when a key goes after the top keys',
       edits: [
-        setAt(at('k'), 1),
+        setAt(readAt('k'), 1),
       ],
       spliced: 'j = 0\nk = 1\n',
       text: 'j = 0\n',
     },
     {
-      condition: 'when a new table goes at the end, with its own tables and a quoted key',
+      condition: 'when a new table goes readAt the end, with its own tables and a quoted key',
       edits: [
         setAt(
-          at('n'),
+          readAt('n'),
           new Map<string, YamlValue>([
             [
               'a b',
@@ -222,16 +242,16 @@ describe('tomlText.splice', () => {
       edits: [
         {
           kind: EditKind.Remove,
-          path: at('t', 'a'),
+          path: readAt('t', 'a'),
         },
       ],
       spliced: '[t]\nb = 2\n',
       text: '[t]\na = 1 # c\nb = 2\n',
     },
     {
-      condition: 'when an item goes before the item at its index',
+      condition: 'when an item goes before the item readAt its index',
       edits: [
-        insertAt(at('l'), 0, 'z'),
+        insertAt(readAt('l'), 0, 'z'),
       ],
       spliced: 'l = ["z", "a"]\n',
       text: 'l = ["a"]\n',
@@ -239,7 +259,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when an item goes after the last item',
       edits: [
-        insertAt(at('l'), 1, 'z'),
+        insertAt(readAt('l'), 1, 'z'),
       ],
       spliced: 'l = ["a", "z"]\n',
       text: 'l = ["a"]\n',
@@ -247,15 +267,46 @@ describe('tomlText.splice', () => {
     {
       condition: 'when an item goes into an empty list',
       edits: [
-        insertAt(at('l'), 0, 1),
+        insertAt(readAt('l'), 0, 1),
       ],
-      spliced: 'l = [1]\n',
+      spliced: 'l = [\n  1,\n]\n',
       text: 'l = []\n',
+    },
+    {
+      condition: 'when an item goes after the last item of a list of one item a line',
+      edits: [
+        insertAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: 'l = [\n  "a",\n  "z",\n]\n',
+      text: 'l = [\n  "a",\n]\n',
+    },
+    {
+      condition: 'when an indented value of a CRLF file becomes a list',
+      edits: [
+        setAt(readAt('t', 'l'), [
+          'a',
+        ]),
+      ],
+      spliced: '[t]\r\n  l = [\r\n    "a",\r\n  ]\r\n',
+      text: '[t]\r\n  l = 1\r\n',
+    },
+    {
+      condition: 'when a new key holds a list',
+      edits: [
+        setAt(
+          readAt('b'),
+          [
+            1,
+          ],
+        ),
+      ],
+      spliced: 'a = 1\nb = [\n  1,\n]\n',
+      text: 'a = 1\n',
     },
     {
       condition: 'when an item before another is removed',
       edits: [
-        removeAt(at('l'), 0),
+        removeAt(readAt('l'), 0),
       ],
       spliced: 'l = [2]\n',
       text: 'l = [1, 2]\n',
@@ -263,7 +314,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when the last item is removed',
       edits: [
-        removeAt(at('l'), 1),
+        removeAt(readAt('l'), 1),
       ],
       spliced: 'l = [1]\n',
       text: 'l = [1, 2]\n',
@@ -271,7 +322,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when the only item is removed',
       edits: [
-        removeAt(at('l'), 0),
+        removeAt(readAt('l'), 0),
       ],
       spliced: 'l = []\n',
       text: 'l = [1]\n',
@@ -279,7 +330,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when the removed item is absent',
       edits: [
-        removeAt(at('l'), 3),
+        removeAt(readAt('l'), 3),
       ],
       spliced: undefined,
       text: 'l = [1]\n',
@@ -287,7 +338,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when the list is absent',
       edits: [
-        insertAt(at('l'), 0, 1),
+        insertAt(readAt('l'), 0, 1),
       ],
       spliced: undefined,
       text: 'l = 1\n',
@@ -295,7 +346,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when the item cannot be written',
       edits: [
-        insertAt(at('l'), 0, undefined),
+        insertAt(readAt('l'), 0, undefined),
       ],
       spliced: undefined,
       text: 'l = []\n',
@@ -318,7 +369,7 @@ describe('tomlText.splice', () => {
     {
       condition: "when a new key's value cannot be written",
       edits: [
-        setAt(at('t', 'b'), undefined),
+        setAt(readAt('t', 'b'), undefined),
       ],
       spliced: undefined,
       text: '[t]\n',
@@ -326,7 +377,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when the value is an inline table',
       edits: [
-        setAt(at('t'), 1),
+        setAt(readAt('t'), 1),
       ],
       spliced: undefined,
       text: 't = {a = 1}\n',
@@ -334,7 +385,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when a key inside an inline table changes',
       edits: [
-        setAt(at('t', 'a'), 2),
+        setAt(readAt('t', 'a'), 2),
       ],
       spliced: undefined,
       text: 't = {a = 1}\n',
@@ -342,7 +393,7 @@ describe('tomlText.splice', () => {
     {
       condition: 'when a held key would take a table',
       edits: [
-        setAt(at('a'), new Map()),
+        setAt(readAt('a'), new Map()),
       ],
       spliced: undefined,
       text: 'a = 1\n',
@@ -376,7 +427,7 @@ describe('tomlText.splice', () => {
       edits: [
         {
           kind: EditKind.Remove,
-          path: at('a'),
+          path: readAt('a'),
         },
       ],
       spliced: undefined,
@@ -398,9 +449,168 @@ describe('tomlText.splice', () => {
       text: '',
     },
     {
+      condition: 'when a quoted key changes',
+      edits: [
+        setAt(readAt('a b'), 2),
+      ],
+      spliced: '"a b" = 2\n',
+      text: '"a b" = 1\n',
+    },
+    {
+      condition: 'when a new key needs quotes',
+      edits: [
+        setAt(readAt('t', 'a b'), 1),
+      ],
+      spliced: '[t]\n"a b" = 1\n',
+      text: '[t]\n',
+    },
+    {
+      condition: 'when a new key of several letters is bare',
+      edits: [
+        setAt(readAt('t', 'ab'), 1),
+      ],
+      spliced: '[t]\nab = 1\n',
+      text: '[t]\n',
+    },
+    {
+      condition: 'when a key goes into an empty file',
+      edits: [
+        setAt(readAt('k'), 1),
+      ],
+      spliced: 'k = 1\n',
+      text: '',
+    },
+    {
+      condition: 'when a key goes before another table of a file without a last end of line',
+      edits: [
+        setAt(readAt('t', 'c'), 3),
+      ],
+      spliced: '[t]\na = 1\nc = 3\n[u]\nb = 2',
+      text: '[t]\na = 1\n[u]\nb = 2',
+    },
+    {
+      condition: "when a key's table is named only by an item of an array of tables",
+      edits: [
+        setAt(readAt('t', '0', 'b'), 2),
+      ],
+      spliced: '[[t]]\na = 1\n\n[t.0]\nb = 2\n',
+      text: '[[t]]\na = 1\n',
+    },
+    {
+      condition: 'when the removed path runs through a list item past a key',
+      edits: [
+        {
+          kind: EditKind.Remove,
+          path: [
+            {
+              k: 'a',
+            },
+            {
+              i: 0,
+            },
+          ],
+        },
+      ],
+      spliced: undefined,
+      text: 'a = 1\n',
+    },
+    {
+      condition: 'when the list runs through a list item of a file holding keys',
+      edits: [
+        removeAt(
+          [
+            {
+              i: 'a',
+            },
+          ],
+          0,
+        ),
+      ],
+      spliced: undefined,
+      text: 'a = [1]\n',
+    },
+    {
+      condition: "when the list's key is absent",
+      edits: [
+        insertAt(readAt('l'), 0, 1),
+      ],
+      spliced: undefined,
+      text: '',
+    },
+    {
+      condition: 'when a list goes after the last item of a list of one item a line',
+      edits: [
+        insertAt(
+          readAt('l'),
+          1,
+          [
+            1,
+          ],
+        ),
+      ],
+      spliced: 'l = [\n  "a",\n  [\n    1,\n  ],\n]\n',
+      text: 'l = [\n  "a",\n]\n',
+    },
+    {
+      condition: 'when the last item is removed and another list follows',
+      edits: [
+        removeAt(readAt('l'), 1),
+      ],
+      spliced: 'l = [1]\nm = [3, 4]\n',
+      text: 'l = [1, 2]\nm = [3, 4]\n',
+    },
+    {
+      condition: 'when an item is removed with the blank before its comma',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: 'l = [2]\n',
+      text: 'l = [1 , 2]\n',
+    },
+    {
+      condition: 'when an item is removed with the blanks after its comma',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: 'l = [2]\n',
+      text: 'l = [1,  2]\n',
+    },
+    {
+      condition: 'when an item is removed with no blank after its comma',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: 'l = [2, 3]\n',
+      text: 'l = [1,2, 3]\n',
+    },
+    {
+      condition: 'when a middle item is removed with the blank after its comma',
+      edits: [
+        removeAt(readAt('l'), 1),
+      ],
+      spliced: 'l = [1,  3]\n',
+      text: 'l = [1,  2, 3]\n',
+    },
+    {
+      condition: 'when an item first on its line is removed and its comment stays',
+      edits: [
+        removeAt(readAt('x'), 0),
+      ],
+      spliced: 'x = [\n  # c\n  "b",\n]\n',
+      text: 'x = [\n  "a",  # c\n  "b",\n]\n',
+    },
+    {
+      condition: 'when an item that ends its line after the bracket is removed',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: 'l = [\n  2]\n',
+      text: 'l = [1,\n  2]\n',
+    },
+    {
       condition: 'when the text is no TOML',
       edits: [
-        setAt(at('a'), 1),
+        setAt(readAt('a'), 1),
       ],
       spliced: undefined,
       text: 'a = = 1',
@@ -409,7 +619,7 @@ describe('tomlText.splice', () => {
       condition: 'when an edit follows a refused one',
       edits: [
         setAt([], 1),
-        setAt(at('a'), 1),
+        setAt(readAt('a'), 1),
       ],
       spliced: undefined,
       text: '',
@@ -419,6 +629,200 @@ describe('tomlText.splice', () => {
     const answer = spliceAll(tomlText, {
       edits,
       text,
+    });
+
+    // Assert
+    expect(answer).toStrictEqual(spliced);
+  });
+});
+
+// Why: a text nested past the stack, and a tree nested past what smol-toml writes, are no TOML a book gives: the
+// model reads no setting deeper than a hundred levels.
+const DEEP_LEVELS = 100_000;
+
+const WRITTEN_LEVELS = 1001;
+
+const nestList = (levels: number): YamlValue =>
+  Array.from({
+    length: levels,
+  }).reduce<YamlValue>(
+    (inner) => [
+      inner,
+    ],
+    1,
+  );
+
+describe('tomlText, failing past what it refuses', () => {
+  it('should fail rather than call a text unreadable when the parser fails past its own refusal', () => {
+    // Act
+    const parsed = (): unknown =>
+      tomlText.parse(`a = ${'['.repeat(DEEP_LEVELS)}${']'.repeat(DEEP_LEVELS)}`);
+
+    // Assert
+    expect(parsed).toThrow(RangeError);
+  });
+
+  it('should fail rather than call a tree unrenderable when the writer fails past its own refusal', () => {
+    // Act
+    const rendered = (): unknown =>
+      tomlText.render(
+        new Map([
+          [
+            'a',
+            nestList(WRITTEN_LEVELS),
+          ],
+        ]),
+      );
+
+    // Assert
+    expect(rendered).toThrow(Error);
+  });
+});
+
+const removeItemAt = (list: LeafPath, index: number): Edit => ({
+  index,
+  kind: EditKind.RemoveItem,
+  leaf: [],
+  list,
+});
+
+const insertItemAt = (list: LeafPath, index: number, inserted: YamlValue): Edit => ({
+  index,
+  kind: EditKind.InsertItem,
+  leaf: [],
+  list,
+  value: inserted,
+});
+
+describe("the TOML editor on the review's root files", () => {
+  it.each<{
+    readonly condition: string;
+    readonly edits: readonly Edit[];
+    readonly spliced: string | undefined;
+    readonly text: string;
+  }>([
+    {
+      condition: 'when a key goes into a table only sub-tables define (#2)',
+      edits: [
+        setAt(readAt('tool', 'pytest', 'minversion'), '8'),
+      ],
+      spliced: '[tool.pytest.ini_options]\naddopts = "-q"\n\n[tool.pytest]\nminversion = "8"\n',
+      text: '[tool.pytest.ini_options]\naddopts = "-q"\n',
+    },
+    {
+      condition: 'when a key goes into a table only an array of tables defines (#2)',
+      edits: [
+        setAt(readAt('tool', 'uv', 'exclude-newer'), 'x'),
+      ],
+      spliced: '[[tool.uv.index]]\nname = "a"\n\n[tool.uv]\nexclude-newer = "x"\n',
+      text: '[[tool.uv.index]]\nname = "a"\n',
+    },
+    {
+      condition: 'when an item goes and a project item keeps its comment (#5)',
+      edits: [
+        removeItemAt(readAt('x'), 1),
+      ],
+      spliced: 'x = [\n  "build",  # ours\n]\n',
+      text: 'x = [\n  "build",  # ours\n  "dist",\n]\n',
+    },
+    {
+      condition: 'when an item goes and the comment line after it stays (#5)',
+      edits: [
+        removeItemAt(readAt('x'), 0),
+      ],
+      spliced: 'x = [\n  # the project\'s own:\n  "build",\n]\n',
+      text: 'x = [\n  "dist",\n  # the project\'s own:\n  "build",\n]\n',
+    },
+    {
+      condition: 'when an item goes first on a list of items each on its line',
+      edits: [
+        insertItemAt(readAt('x'), 0, 'z'),
+      ],
+      spliced: 'x = [\n  "z",\n  "dist",\n]\n',
+      text: 'x = [\n  "dist",\n]\n',
+    },
+    {
+      condition: 'when the last item of a one-line list without a comma goes',
+      edits: [
+        removeItemAt(readAt('x'), 1),
+      ],
+      spliced: 'x = ["a"]\n',
+      text: 'x = ["a", "b"]\n',
+    },
+  ])('should splice the edits $condition', ({ edits, spliced, text }) => {
+    // Act
+    const answer = spliceAll(tomlText, {
+      edits,
+      text,
+    });
+
+    // Assert
+    expect(answer).toStrictEqual(spliced);
+  });
+});
+
+describe('the TOML editor, refusing what it cannot write', () => {
+  it.each<{
+    readonly condition: string;
+    readonly edits: readonly Edit[];
+    readonly text: string;
+  }>([
+    {
+      condition: 'when a new table holds what TOML cannot',
+      edits: [
+        setAt(
+          readAt('t'),
+          new Map([
+            [
+              'a',
+              [
+                undefined,
+              ],
+            ],
+          ]),
+        ),
+      ],
+      text: '',
+    },
+  ])('should refuse the edit $condition', ({ edits, text }) => {
+    // Act
+    const answer = spliceAll(tomlText, {
+      edits,
+      text,
+    });
+
+    // Assert
+    expect(answer).toBeUndefined();
+  });
+});
+
+describe('tomlText.spliceEdit, refusing', () => {
+  it.each<{
+    readonly condition: string;
+    readonly edit: Edit;
+    readonly spliced: EditSpliced;
+  }>([
+    {
+      condition: 'when the item cannot be written',
+      edit: insertAt(readAt('l'), 0, undefined),
+      spliced: {
+        status: SpliceStatus.Refused,
+      },
+    },
+    {
+      condition: 'when the item holds a none',
+      edit: insertAt(readAt('l'), 0, [
+        undefined,
+      ]),
+      spliced: {
+        status: SpliceStatus.Refused,
+      },
+    },
+  ])('should refuse the edit $condition', ({ edit, spliced }) => {
+    // Act
+    const answer = tomlText.spliceEdit({
+      edit,
+      text: 'l = []\n',
     });
 
     // Assert

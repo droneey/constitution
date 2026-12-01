@@ -2,5 +2,7 @@
   concept: dependency
   host: manifest
   regex: '"@tanstack/react\-form"\s*:'
-  pos: ['{"dependencies": {"@tanstack/react-form": "1.0.0"}}']
-  neg: ['{"dependencies": {"@tanstack/react-form-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@tanstack/react-form": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@tanstack/react-form-extra": "1.0.0"}}'

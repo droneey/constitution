@@ -1,19 +1,26 @@
 import type { YamlMap, YamlTagged } from '../../document/value-objects';
-import { markerMark, referenceItem, YamlValue } from '../../document/value-objects';
+import {
+  markerMark,
+  referenceItem,
+  SplitPart,
+  splitItem,
+  YamlValue,
+} from '../../document/value-objects';
 import type { Join } from '../../place/value-objects';
-import { compareCodePoints } from '../../shared/utils';
+import { readSplitParts } from '../../place/value-objects';
+import { compareCodePoints, requireGroup } from '../../shared/utils';
 import { checkIsFormatTag, GUARD, getFilePath, PresetTag } from './preset-vocabulary.value-object';
 
 type SettingMap = YamlMap;
 
 const readRegex = (raw: YamlValue): YamlTagged | undefined => {
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
 
   return tagged?.tag === PresetTag.Regex ? tagged : undefined;
 };
 
 const unwrapSetting = (raw: YamlValue): YamlValue => {
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
 
   return tagged === undefined || tagged.tag === PresetTag.Regex ? raw : tagged.value;
 };
@@ -75,12 +82,12 @@ const listSettingTexts = (raw: YamlValue): readonly string[] =>
   });
 
 const writeCanonical = (raw: YamlValue): string => {
-  const normal = (node: YamlValue): unknown => {
+  const normalize = (node: YamlValue): unknown => {
     const regex = readRegex(node);
     const built = regex === undefined ? unwrapSetting(node) : regex.value;
 
     if (Array.isArray(built)) {
-      return built.map(normal);
+      return built.map(normalize);
     }
 
     return YamlValue.checkIsMap(built)
@@ -91,16 +98,15 @@ const writeCanonical = (raw: YamlValue): string => {
             .sort(compareCodePoints)
             .map((key) => [
               key,
-              normal(built.get(key)),
+              normalize(built.get(key)),
             ]),
         )
       : built;
   };
 
-  return JSON.stringify(normal(raw));
+  return JSON.stringify(normalize(raw));
 };
 
-/** A setting key `<list>[<field>=<value>]`: the item of a list of maps whose field has that value. */
 interface ItemKey {
   readonly equals: string;
   readonly field: string;
@@ -122,9 +128,8 @@ const readItemKey = (key: string): ItemKey | undefined => {
       };
 };
 
-// Why: a key's value is text, so a plain item whose field writes that text is the item the key selects (MODEL 340).
 const checkIsSelected = (key: ItemKey, member: YamlValue): boolean => {
-  const field = YamlValue.asMap(member)?.get(key.field);
+  const field = YamlValue.readAsMap(member)?.get(key.field);
 
   return (
     (typeof field === 'string' || typeof field === 'number' || typeof field === 'boolean') &&
@@ -132,14 +137,13 @@ const checkIsSelected = (key: ItemKey, member: YamlValue): boolean => {
   );
 };
 
-/** The shape a write gives a place of a file: a list, a map, or a scalar, as a tagged value always is. */
 enum Shape {
   List = 'list',
   Map = 'map',
   Scalar = 'scalar',
 }
 
-const readShape = (raw: YamlValue): Shape => {
+const readSettingShape = (raw: YamlValue): Shape => {
   if (Array.isArray(raw)) {
     return Shape.List;
   }
@@ -147,18 +151,13 @@ const readShape = (raw: YamlValue): Shape => {
   return YamlValue.checkIsMap(raw) ? Shape.Map : Shape.Scalar;
 };
 
-/** A file's setting as its writes merge: its format tag, which names only how the file is written, taken off. */
 const unwrapFormat = (raw: YamlValue): YamlValue => {
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
 
   return tagged !== undefined && checkIsFormatTag(tagged.tag) ? tagged.value : raw;
 };
 
-/**
- * Lists each place a setting writes, from its path, with the shape it gives it, as the merge reads them: a key
- * `<list>[<field>=<value>]` gives its list a list.
- */
-const listShapes = (
+const listSettingShapes = (
   raw: YamlValue,
   path: readonly string[],
 ): readonly {
@@ -167,15 +166,15 @@ const listShapes = (
 }[] => [
   {
     path,
-    shape: readShape(raw),
+    shape: readSettingShape(raw),
   },
   ...[
-    ...(YamlValue.asMap(raw) ?? []),
+    ...(YamlValue.readAsMap(raw) ?? []),
   ].flatMap(([key, setting]) => {
     const selector = readItemKey(key);
 
     return selector === undefined
-      ? listShapes(setting, [
+      ? listSettingShapes(setting, [
           ...path,
           key,
         ])
@@ -205,7 +204,10 @@ const writeLeafKey = (path: readonly string[]): string =>
 const writeLeafName = (path: readonly string[]): string =>
   `${path[0] ?? ''}:${path.slice(1).join('.')}`;
 
-const listLeaves = (raw: YamlValue, path: readonly string[] = []): readonly SettingLeaf[] => {
+const listSettingLeaves = (
+  raw: YamlValue,
+  path: readonly string[] = [],
+): readonly SettingLeaf[] => {
   const map = readSettingMap(raw);
 
   if (
@@ -217,7 +219,7 @@ const listLeaves = (raw: YamlValue, path: readonly string[] = []): readonly Sett
     return [
       ...map,
     ].flatMap(([key, setting]) =>
-      listLeaves(setting, [
+      listSettingLeaves(setting, [
         ...path,
         key,
       ]),
@@ -234,8 +236,8 @@ const listLeaves = (raw: YamlValue, path: readonly string[] = []): readonly Sett
       ];
 };
 
-const listNodes = (raw: YamlValue): readonly YamlValue[] => {
-  const tagged = YamlValue.asTagged(raw);
+const listSettingNodes = (raw: YamlValue): readonly YamlValue[] => {
+  const tagged = YamlValue.readAsTagged(raw);
   const inner = YamlValue.untag(raw);
   const entries = YamlValue.checkIsMap(inner)
     ? [
@@ -246,17 +248,43 @@ const listNodes = (raw: YamlValue): readonly YamlValue[] => {
 
   return [
     raw,
-    ...(tagged === undefined || tagged.tag !== PresetTag.Regex ? children.flatMap(listNodes) : []),
+    ...(tagged === undefined || tagged.tag !== PresetTag.Regex
+      ? children.flatMap(listSettingNodes)
+      : []),
   ];
 };
 
 enum SpliceForm {
+  Exclude = 'exclude',
+  Include = 'include',
   Key = 'key',
   Negated = 'negated',
   Plain = 'plain',
 }
 
-const listSplices = (
+const readSplitItem = (
+  raw: YamlValue,
+):
+  | {
+      readonly concept: string;
+      readonly form: SpliceForm.Exclude | SpliceForm.Include;
+    }
+  | undefined => {
+  // Stryker disable next-line ConditionalExpression: a mark anchored at both ends matches no other value's text
+  const match = typeof raw === 'string' ? (splitItem.exec(raw) ?? undefined) : undefined;
+
+  return match === undefined
+    ? undefined
+    : {
+        concept: requireGroup(match, 'id'),
+        form:
+          requireGroup(match, 'part') === SplitPart.Include
+            ? SpliceForm.Include
+            : SpliceForm.Exclude,
+      };
+};
+
+const listSettingSplices = (
   raw: YamlValue,
 ): readonly {
   readonly concept: string;
@@ -272,16 +300,23 @@ const listSplices = (
       ...[
         ...key.matchAll(markerMark),
       ].map((match) => ({
-        // Stryker disable next-line OptionalChaining,StringLiteral: the pattern always sets its group id
-        concept: match.groups?.id ?? '',
+        concept: requireGroup(match, 'id'),
         form: SpliceForm.Key,
       })),
-      ...listSplices(setting),
+      ...listSettingSplices(setting),
     ]);
   }
 
   if (list !== undefined) {
-    return list.flatMap(listSplices);
+    return list.flatMap((member) => {
+      const split = readSplitItem(member);
+
+      return split === undefined
+        ? listSettingSplices(member)
+        : [
+            split,
+          ];
+    });
   }
 
   const built = unwrapSetting(raw);
@@ -292,43 +327,45 @@ const listSplices = (
 
   const reference = referenceItem.exec(built);
 
-  // Stryker disable next-line OptionalChaining: the pattern always sets its group negated
-  return reference !== null && reference.groups?.negated === '!'
+  return reference !== null && requireGroup(reference, 'negated') === '!'
     ? [
         {
-          // Stryker disable next-line OptionalChaining,StringLiteral: the pattern always sets its group id
-          concept: reference.groups?.id ?? '',
+          concept: requireGroup(reference, 'id'),
           form: SpliceForm.Negated,
         },
       ]
     : [
         ...built.matchAll(markerMark),
       ].map((match) => ({
-        // Stryker disable next-line OptionalChaining,StringLiteral: the pattern always sets its group id
-        concept: match.groups?.id ?? '',
+        concept: requireGroup(match, 'id'),
         form: SpliceForm.Plain,
       }));
 };
 
-/**
- * Reads how an entry's splice of a concept's place is written in a form: the joined globs, and whether no list can
- * write the place exactly there (two markers holding `!`, or a `!`-holding place negated or used as keys).
- */
 const readSplice = (
   join: Join,
   concept: string,
   form: SpliceForm,
 ): {
   readonly globs: readonly string[];
-  readonly isUnwritable: boolean;
+  readonly isWritable: boolean;
 } => {
   const spliced = join.splice(concept);
 
+  if (form === SpliceForm.Include || form === SpliceForm.Exclude) {
+    const parts = readSplitParts(join.listLists(concept));
+
+    return {
+      globs: form === SpliceForm.Include ? parts.include : parts.exclude,
+      isWritable: !spliced.isBroken,
+    };
+  }
+
   return {
     globs: spliced.globs,
-    isUnwritable:
-      spliced.isInexact ||
-      (form === SpliceForm.Plain ? spliced.negations > 1 : spliced.negations > 0),
+    isWritable:
+      spliced.isExact &&
+      (form === SpliceForm.Plain ? spliced.negations <= 1 : spliced.negations === 0),
   };
 };
 
@@ -338,7 +375,7 @@ const listSettingLiterals = (
   readonly keys: readonly string[];
   readonly values: readonly YamlValue[];
 } => {
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
 
   if (tagged?.tag === PresetTag.Copy || tagged?.tag === PresetTag.Regex) {
     return {
@@ -394,19 +431,20 @@ const listSettingLiterals = (
 export type { ItemKey };
 export {
   checkIsSelected,
-  listLeaves,
-  listNodes,
   listPlainTexts,
+  listSettingLeaves,
   listSettingLiterals,
+  listSettingNodes,
+  listSettingShapes,
+  listSettingSplices,
   listSettingTexts,
-  listShapes,
-  listSplices,
   readItemKey,
   readRegex,
   readSettingList,
   readSettingMap,
-  readShape,
+  readSettingShape,
   readSplice,
+  readSplitItem,
   Shape,
   SpliceForm,
   unwrapFormat,

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: command-report}
+about:
+  role: whole
+  concept: command-report
 with: []
 tightens: null
 ---

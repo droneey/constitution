@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-makes-call
-about: {role: code, concept: loop}
+about:
+  role: code
+  concept: loop
 with: []
 tightens: null
 ---

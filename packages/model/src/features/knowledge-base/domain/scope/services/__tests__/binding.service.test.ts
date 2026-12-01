@@ -4,37 +4,52 @@ import type { Declaration } from '../../../declaration/value-objects';
 import type { BookId } from '../../../shelf/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import {
-  bookIdOf,
-  requirementOf,
+  buildBookId,
+  buildRequirement,
   shelf,
 } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
-import { checkIsBound, checkMarkerApplies, createDeclaredSetterCheck } from '../binding.service';
+import {
+  checkIsRuleBound,
+  checkMarkerApplies,
+  createDeclaredSetterCheck,
+} from '../binding.service';
 
 const declaration: Declaration = {
   books: [
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       slice: '_code',
     },
   ],
   chapters: new Set([
-    ChapterId.of('react'),
-    ChapterId.of('web-http'),
+    ChapterId.create('react'),
+    ChapterId.create('web-http'),
   ]),
   lowered: [],
+  loweredChapters: [],
   off: [
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       rule: 'off-rule',
     },
     {
-      book: bookIdOf('acme'),
+      book: buildBookId('acme'),
       rule: 'acme-off-rule',
+    },
+  ],
+  offChapters: [
+    {
+      book: buildBookId('std'),
+      chapter: 'web-http',
+    },
+    {
+      book: buildBookId('acme'),
+      chapter: 'react',
     },
   ],
 };
 
-describe('checkIsBound', () => {
+describe('checkIsRuleBound', () => {
   it.each<{
     condition: string;
     home: string;
@@ -86,6 +101,22 @@ describe('checkIsBound', () => {
       with: [],
     },
     {
+      condition: 'the declaration turns off the chapter of its book',
+      home: 'web-http',
+      id: 'r',
+      isBoundThere: false,
+      slice: '_code',
+      with: [],
+    },
+    {
+      condition: 'the declaration turns off a chapter of its id in another book',
+      home: 'react',
+      id: 'r',
+      isBoundThere: true,
+      slice: '_code',
+      with: [],
+    },
+    {
       condition: 'its with names a chapter the declaration does not hold',
       home: 'typescript',
       id: 'r',
@@ -110,19 +141,19 @@ describe('checkIsBound', () => {
       const rule = {
         id,
         placed: {
-          book: bookIdOf('std'),
-          home: ChapterId.of(home),
+          book: buildBookId('std'),
+          home: ChapterId.create(home),
           ruleConditions: new Set<ChapterId>(),
           slice,
-          with: new Set(withChapters.map(ChapterId.of)),
+          with: new Set(withChapters.map(ChapterId.create)),
         },
       };
 
       // Act
-      const bound = checkIsBound(shelf, declaration, rule);
+      const isRuleBound = checkIsRuleBound(shelf, declaration, rule);
 
       // Assert
-      expect(bound).toBe(isBoundThere);
+      expect(isRuleBound).toBe(isBoundThere);
     },
   );
 
@@ -131,8 +162,8 @@ describe('checkIsBound', () => {
     const rule = {
       id: 'r',
       placed: {
-        book: bookIdOf('std'),
-        home: ChapterId.of('typescript'),
+        book: buildBookId('std'),
+        home: ChapterId.create('typescript'),
         ruleConditions: new Set<ChapterId>(),
         slice: undefined,
         with: new Set<ChapterId>(),
@@ -140,19 +171,19 @@ describe('checkIsBound', () => {
     };
 
     // Act
-    const bound = checkIsBound(
+    const isRuleBound = checkIsRuleBound(
       shelf,
       {
         ...declaration,
         books: [
-          requirementOf('std'),
+          buildRequirement('std'),
         ],
       },
       rule,
     );
 
     // Assert
-    expect(bound).toBe(false);
+    expect(isRuleBound).toBe(false);
   });
 });
 
@@ -168,7 +199,7 @@ describe('checkMarkerApplies', () => {
     {
       book: 'std',
       books: [
-        requirementOf('std'),
+        buildRequirement('std'),
       ],
       condition: 'it lies at a chapter level of a book listed bare',
       home: 'typescript',
@@ -178,7 +209,7 @@ describe('checkMarkerApplies', () => {
     {
       book: 'std',
       books: [
-        requirementOf('acme/_code'),
+        buildRequirement('acme:code'),
       ],
       condition: 'it lies in a slice a listed book requires',
       home: 'typescript',
@@ -188,7 +219,7 @@ describe('checkMarkerApplies', () => {
     {
       book: 'std',
       books: [
-        requirementOf('std'),
+        buildRequirement('std'),
       ],
       condition: 'it lies in a slice no listed book brings',
       home: 'typescript',
@@ -198,8 +229,8 @@ describe('checkMarkerApplies', () => {
     {
       book: 'std',
       books: [
-        requirementOf('lean'),
-        requirementOf('acme/_code'),
+        buildRequirement('lean'),
+        buildRequirement('acme:code'),
       ],
       condition: 'it lies in a slice only the second listed book requires',
       home: 'typescript',
@@ -209,7 +240,7 @@ describe('checkMarkerApplies', () => {
     {
       book: 'std',
       books: [
-        requirementOf('std/_code'),
+        buildRequirement('std:code'),
       ],
       condition: 'its chapter is not held',
       home: 'python',
@@ -219,8 +250,8 @@ describe('checkMarkerApplies', () => {
   ])('should apply $isApplying when $condition', ({ book, books, home, isApplying, slice }) => {
     // Arrange
     const placed = {
-      book: bookIdOf(book),
-      home: ChapterId.of(home),
+      book: buildBookId(book),
+      home: ChapterId.create(home),
       ruleConditions: new Set<ChapterId>(),
       slice,
       with: new Set<ChapterId>(),
@@ -249,25 +280,25 @@ describe('createDeclaredSetterCheck', () => {
     readonly isDeclared: boolean;
   }>([
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       chapter: 'core',
       condition: 'when a declared book sets it in core',
       isDeclared: true,
     },
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       chapter: 'react',
       condition: 'when a declared book sets it in a declared chapter',
       isDeclared: true,
     },
     {
-      book: bookIdOf('std'),
+      book: buildBookId('std'),
       chapter: 'python',
       condition: 'when a declared book sets it in a chapter not declared',
       isDeclared: false,
     },
     {
-      book: bookIdOf('acme'),
+      book: buildBookId('acme'),
       chapter: 'react',
       condition: 'when a book not declared sets it',
       isDeclared: false,
@@ -285,7 +316,7 @@ describe('createDeclaredSetterCheck', () => {
     // Act
     const answer = checkIsDeclared({
       book,
-      chapter: ChapterId.of(chapter),
+      chapter: ChapterId.create(chapter),
     });
 
     // Assert

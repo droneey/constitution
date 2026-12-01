@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: program-holds-capability
-about: {role: program, concept: program}
+about:
+  role: program
+  concept: program
 with: []
 tightens: null
 ---
@@ -22,6 +24,8 @@ user: root
 ```text title="Prefer"
 service: invoices
 user: invoices
-readOnly: [/srv/invoices/templates]
-writable: [/var/invoices]
+readOnly:
+- /srv/invoices/templates
+writable:
+- /var/invoices
 ```

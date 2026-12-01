@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { ChapterWords } from '../chapter-words.value-object';
 import { WordIndex } from '../word-index.value-object';
-import { ruleOf } from './vocabulary.fixtures';
+import { buildRule } from './vocabulary.fixtures';
 
 const chapters = [
   'typescript',
@@ -21,7 +21,7 @@ const source = {
     },
   ]),
   rules: [
-    ruleOf({
+    buildRule({
       id: 'keep-layers-apart',
       statement: 'Keep the rest of the web http layer apart. Use `python` here.',
       why: 'A rule holds.',
@@ -51,12 +51,12 @@ describe('ChapterWords.create', () => {
     const created = ChapterWords.create(chapters, {
       index: source.index,
       rules: [
-        ruleOf({
+        buildRule({
           id: 'read-on',
           statement: 'Keep it.',
           why: 'Read on',
         }),
-        ruleOf({
+        buildRule({
           id: 'keep-it',
           statement: 'rest here.',
           why: 'It holds.',
@@ -204,7 +204,10 @@ describe('ChapterWords.checkNamesChapter', () => {
     },
   ])('should hold the chapter named: $isNamed $condition', ({ chapter, isNamed, text }) => {
     // Act
-    const named = ChapterWords.checkNamesChapter(words, chapter, text);
+    const named = ChapterWords.checkNamesChapter(words, {
+      chapter,
+      text,
+    });
 
     // Assert
     expect(named).toBe(isNamed);

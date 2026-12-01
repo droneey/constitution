@@ -1,8 +1,5 @@
-/**
- * A project held in memory: its files by path, the paths git ignores, its links, the paths git tracks that the disk
- * lacks, and whether it is a repository.
- */
 interface MemoryProject {
+  readonly committed: ReadonlyMap<string, string>;
   readonly files: Map<string, string>;
   readonly ignored: Set<string>;
   readonly isRepository: boolean;
@@ -10,8 +7,8 @@ interface MemoryProject {
   readonly tracked: Set<string>;
 }
 
-/** What a memory project starts with; every part is optional. */
 interface MemoryStart {
+  readonly committed?: Readonly<Record<string, string>>;
   readonly files?: Readonly<Record<string, string>>;
   readonly ignored?: readonly string[];
   readonly isRepository?: boolean;
@@ -21,11 +18,13 @@ interface MemoryStart {
 
 const createMemoryProject = ({
   files = {},
+  committed = files,
   ignored = [],
   isRepository = true,
   links = [],
   tracked = [],
 }: MemoryStart): MemoryProject => ({
+  committed: new Map(Object.entries(committed)),
   files: new Map(Object.entries(files)),
   ignored: new Set(ignored),
   isRepository,

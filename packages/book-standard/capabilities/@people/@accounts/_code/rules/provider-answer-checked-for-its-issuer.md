@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-compares-value
-about: {role: value, concept: value}
+about:
+  role: value
+  concept: value
 with: []
 tightens: null
 ---

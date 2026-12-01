@@ -29,22 +29,22 @@ const SERVED = {
       name: 'Constitution',
     },
   },
-  fullText: '# Overview (/docs)\n\n# Write a pack (/docs/guides/write-a-pack)',
-  guide: '# Write a pack (/docs/guides/write-a-pack)',
+  fullText: '# Overview (/docs)\n\n# Write a book (/docs/guides/write-a-book)',
+  guide: '# Write a book (/docs/guides/write-a-book)',
   overview: '# Overview (/docs)',
   pageCatalog: {
-    'guides/write-a-pack': {
+    'guides/write-a-book': {
       collection: 'guide',
       description: 'How a project adds blocks of its own.',
-      path: 'guides/write-a-pack.md',
-      title: 'Write a pack',
+      path: 'guides/write-a-book.md',
+      title: 'Write a book',
     },
   },
-  pageIndex: '- [Overview](/docs)\n- [Write a pack](/docs/guides/write-a-pack)',
+  pageIndex: '- [Overview](/docs)\n- [Write a book](/docs/guides/write-a-book)',
   searchIndex: {
     ids: [
       '/docs',
-      '/docs/guides/write-a-pack',
+      '/docs/guides/write-a-book',
     ],
   },
 } as const;
@@ -55,7 +55,7 @@ const markdownBySlugs = new Map([
     SERVED.overview,
   ],
   [
-    'guides/write-a-pack',
+    'guides/write-a-book',
     SERVED.guide,
   ],
 ]);

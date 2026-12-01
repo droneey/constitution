@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: code, concept: telemetry-pipelines-mask}
-with: [people]
+about:
+  role: code
+  concept: telemetry-pipelines-mask
+with:
+- people
 tightens: null
 ---
 

@@ -1,19 +1,19 @@
-name: '@droneey/constitution-brand'
-axes: []
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+chapters:
   - version-control
   - workspace
-platforms: []
-languages:
   - typescript
   - json
   - toml
   - yaml
-implementations:
-  - js-runtime/bun
+  - js-runtime
+  - bun
   - task-runner
   - ast-grep
   - biome
   - git
-packs: []
+exclude: []
+hooks:
+  presets-written: bun run fix
 overrides: []

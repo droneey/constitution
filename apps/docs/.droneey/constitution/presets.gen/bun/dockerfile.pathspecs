@@ -1,0 +1,4 @@
+:(glob)**/Dockerfile
+:(glob)**/*.Dockerfile
+:(glob)**/Containerfile
+:(glob)**/*.Containerfile

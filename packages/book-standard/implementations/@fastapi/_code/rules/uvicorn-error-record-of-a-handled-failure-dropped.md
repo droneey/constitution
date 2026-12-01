@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: code-logs-occurrence
-about: {role: logged, concept: failure}
-with: [observability]
+about:
+  role: logged
+  concept: failure
+with:
+- observability
 tightens: failure-logged-once
 ---
 

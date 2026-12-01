@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: password}
+about:
+  role: value
+  concept: password
 with: []
 tightens: password-stored-only-hashed
 ---

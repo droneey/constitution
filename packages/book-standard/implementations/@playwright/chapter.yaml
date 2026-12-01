@@ -1,2 +1,5 @@
-requires: [browser, presentation, js-runtime]
+requires:
+- browser
+- presentation
+- js-runtime
 sets: {}

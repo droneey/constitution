@@ -15,8 +15,8 @@ type Loaded = Awaited<ReturnType<PageBody['load']>>;
 const pageFixture = (overrides: Partial<Page> = {}): Page => ({
   collection: 'guide',
   description: 'How a project adds blocks of its own.',
-  path: 'guides/write-a-pack.md',
-  title: 'Write a pack',
+  path: 'guides/write-a-book.md',
+  title: 'Write a book',
   ...overrides,
 });
 
@@ -32,9 +32,9 @@ const navigationFixture = (): SerializedPageTree => ({
         url: '/docs',
       },
       {
-        name: 'Write a pack',
+        name: 'Write a book',
         type: 'page',
-        url: '/docs/guides/write-a-pack',
+        url: '/docs/guides/write-a-book',
       },
     ],
     name: 'Constitution',
@@ -82,7 +82,7 @@ const docsContentFake = (): DocsContentFake => {
       quickStart,
     ],
     [
-      'guides/write-a-pack',
+      'guides/write-a-book',
       guide,
     ],
     [

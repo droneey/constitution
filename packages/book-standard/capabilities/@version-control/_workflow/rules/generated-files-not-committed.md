@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: change-includes-artefact
-about: {role: artefact, concept: generated-file}
+about:
+  role: artefact
+  concept: generated-file
 with: []
 tightens: null
 ---
 
-No **generated file** is committed. Exempt: a **file** the **code** imports that a **check** of a fresh **clone** needs before any step runs, and a copy kept for readers outside the **code**, such as a **schema** an editor fetches by its **address**.
+The **repository history** holds no **generated file**, no **file** local to one machine and no **working note**. Files local to one machine, such as the **local environment file** and a **person**'s overrides of the project's **tools**, are on the **ignore list**. **Working notes** live in the **working-notes folder**, ${parameter.working-notes-folder}/. A committed example of the **local environment file** holds only placeholders, never a real **value**. Exempt: a **generated file** the **code** imports that a **check** of a fresh **clone** needs, a copy kept for readers outside the **code**, and a **working note** kept as an **entry of the decision record**.
 
 ## Why
 
-A committed build output drifts from its source and fills every diff, while a fresh clone's type check needs the generated files the code imports, and a reader outside the code finds a copy only where it is committed.
+A committed build output drifts from its source, a machine's file overwrites everyone else's setup, and a working note committed misleads every later reader.
 
 ## Examples
 

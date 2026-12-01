@@ -9,7 +9,7 @@ import {
 import { ChapterId } from '../../../shelf/value-objects';
 import { MarkerPattern, MarkerRecord } from '../marker-record.value-object';
 
-const markerOf = (pattern: MarkerPattern | undefined): MarkerRecord => ({
+const buildMarker = (pattern: MarkerPattern | undefined): MarkerRecord => ({
   concept: 'spoon',
   fixtureCounts: {
     negatives: 0,
@@ -20,7 +20,7 @@ const markerOf = (pattern: MarkerPattern | undefined): MarkerRecord => ({
   negatives: [],
   pattern,
   place: {
-    chapter: ChapterId.of('python'),
+    chapter: ChapterId.create('python'),
     slice: undefined,
   },
   positives: [],
@@ -69,7 +69,7 @@ describe('MarkerRecord.checkIsContent', () => {
     },
   ])('should answer $isContent when $condition', ({ isContent, pattern }) => {
     // Act
-    const answer = MarkerRecord.checkIsContent(markerOf(pattern));
+    const answer = MarkerRecord.checkIsContent(buildMarker(pattern));
 
     // Assert
     expect(answer).toBe(isContent);

@@ -1,5 +1,8 @@
 # the gen book with the acceptance overlay gen-extra: a keyed item and a YAML root file
-books: [gen/_code]
-chapters: [typescript, jtool]
-data: []
+books:
+  - gen:code
+chapters:
+  - typescript
+  - jtool
+exclude: []
 overrides: []

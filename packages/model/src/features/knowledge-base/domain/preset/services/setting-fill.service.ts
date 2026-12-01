@@ -10,20 +10,20 @@ import {
 } from '../../document/value-objects';
 import type { Value } from '../../parameter/value-objects';
 import { ValueKind } from '../../parameter/value-objects';
+import { translateGlob } from '../../place/services';
+import { requireGroup } from '../../shared/utils';
 import {
+  excludeVariable,
   membersVariable,
   PRESETS_FOLDER,
   PresetTag,
   presetsVariable,
+  readSplitItem,
   SpliceForm,
 } from '../value-objects';
 
-/**
- * What a unit gives an entry's settings: the folders of the units it holds, from its own; the program's path; the
- * value in force of a parameter, none where none or several are; a concept's place as globs, none where no list writes
- * it exactly in that form; and a `!regex` place's one translation.
- */
 interface SettingFill {
+  readonly exclude: readonly string[];
   readonly findValue: (parameter: string) => Value | undefined;
   readonly members: readonly string[];
   readonly programPath: string;
@@ -36,13 +36,7 @@ const pathVariable = writeMark(MarkNamespace.Constitution, 'path');
 const wholeParameter = new RegExp(`^${parameterMark.source}$`);
 
 const listMarkIds = (text: string, mark: RegExp): ReadonlySet<string> =>
-  new Set(
-    Array.from(
-      text.matchAll(mark),
-      // Stryker disable next-line OptionalChaining,StringLiteral: the pattern always sets its group id
-      (match) => match.groups?.id ?? '',
-    ),
-  );
+  new Set(Array.from(text.matchAll(mark), (match) => requireGroup(match, 'id')));
 
 const writeTyped = (inForce: Value): YamlValue => {
   switch (inForce.kind) {
@@ -55,11 +49,7 @@ const writeTyped = (inForce: Value): YamlValue => {
   }
 };
 
-/**
- * Fills a text for a unit: its generator values, and each parameter's value as a marker's pattern writes it, a list
- * as its items' alternation; none where one is unset.
- */
-const fillText = (text: string, fill: SettingFill): string | undefined => {
+const fillSettingText = (text: string, fill: SettingFill): string | undefined => {
   let filled = text
     .replaceAll(presetsVariable, PRESETS_FOLDER)
     .replaceAll(pathVariable, fill.programPath);
@@ -77,8 +67,8 @@ const fillText = (text: string, fill: SettingFill): string | undefined => {
   return filled;
 };
 
-// Why: a text that splices a place or the unit's members is one text for each glob or member, and none of them is
-// written where the place cannot be written exactly in that form or a parameter it reads is unset.
+// Why: a text that splices a place or a unit list (its members, its `exclude`) is one text for each glob or member, and
+// none of them is written where the place cannot be written exactly in that form or a parameter it reads is unset.
 const fillTexts = (
   text: string,
   form: SpliceForm,
@@ -99,34 +89,57 @@ const fillTexts = (
     texts = texts.flatMap((each) => globs.map((glob) => each.replaceAll(mark, glob)));
   }
 
-  const filled = texts
-    .flatMap((each) =>
-      each.includes(membersVariable)
-        ? fill.members.map((member) => each.replaceAll(membersVariable, member))
+  for (const [variable, members] of [
+    [
+      membersVariable,
+      fill.members,
+    ],
+    [
+      excludeVariable,
+      fill.exclude,
+    ],
+  ] as const) {
+    texts = texts.flatMap((each) =>
+      each.includes(variable)
+        ? members.map((member) => each.replaceAll(variable, member))
         : [
             each,
           ],
-    )
-    .map((each) => fillText(each, fill));
+    );
+  }
+
+  const filled = texts.map((each) => fillSettingText(each, fill));
 
   return filled.every((each): each is string => each !== undefined) ? filled : undefined;
 };
 
-const readTextForm = (text: string): SpliceForm =>
-  // Stryker disable next-line OptionalChaining: the pattern always sets its group negated
-  referenceItem.exec(text)?.groups?.negated === '!' ? SpliceForm.Negated : SpliceForm.Plain;
+const readTextForm = (text: string): SpliceForm => {
+  const found = referenceItem.exec(text);
 
-const readWholeParameter = (text: string): string | undefined =>
-  // Stryker disable next-line OptionalChaining: the pattern always sets its group id
-  wholeParameter.exec(text)?.groups?.id;
+  return found !== null && requireGroup(found, 'negated') === '!'
+    ? SpliceForm.Negated
+    : SpliceForm.Plain;
+};
 
-/**
- * Fills a list item for a unit: a whole `${parameter.x}` gives its value, a list's items one each; a place or the
- * unit's members give one item each, with the item's text around them; none where its value is unset.
- */
+const readWholeParameter = (text: string): string | undefined => {
+  const found = wholeParameter.exec(text);
+
+  return found === null ? undefined : requireGroup(found, 'id');
+};
+
 const fillItem = (member: YamlValue, fill: SettingFill): readonly YamlValue[] => {
   if (typeof member !== 'string') {
     return fillSetting(member, fill);
+  }
+
+  const split = readSplitItem(member);
+
+  if (split !== undefined) {
+    const filled = (fill.splice(split.concept, split.form) ?? []).map((glob) =>
+      fillSettingText(glob, fill),
+    );
+
+    return filled.every((each): each is string => each !== undefined) ? filled : [];
   }
 
   const parameter = readWholeParameter(member);
@@ -148,12 +161,12 @@ const fillItem = (member: YamlValue, fill: SettingFill): readonly YamlValue[] =>
       ];
 };
 
-/**
- * Fills a setting for a unit: its parameters, places, members and generator values written in, `!regex` translated
- * and `!default` kept as its tag; none where a value it reads is unset or a place cannot be written exactly.
- */
 function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
+
+  if (tagged?.tag === PresetTag.Regex && tagged.value === excludeVariable) {
+    return fill.exclude.map(translateGlob);
+  }
 
   if (tagged?.tag === PresetTag.Regex) {
     const regex = fill.translate(tagged.value);
@@ -163,13 +176,6 @@ function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
       : [
           regex,
         ];
-  }
-
-  if (tagged !== undefined) {
-    return fillSetting(tagged.value, fill).map((filled) => ({
-      tag: tagged.tag,
-      value: filled,
-    }));
   }
 
   if (Array.isArray(raw)) {
@@ -218,7 +224,7 @@ function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
 
   const text = raw.includes(writeMarkOpening(MarkNamespace.Marker))
     ? fillTexts(raw, readTextForm(raw), fill)
-    : fillText(raw, fill);
+    : fillSettingText(raw, fill);
 
   return text === undefined
     ? []
@@ -228,4 +234,4 @@ function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
 }
 
 export type { SettingFill };
-export { fillSetting, fillText };
+export { fillSetting, fillSettingText };

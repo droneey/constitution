@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-measure
-about: {role: artefact, concept: toast}
+about:
+  role: artefact
+  concept: toast
 with: []
 tightens: null
 ---

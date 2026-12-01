@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-holds-rule
-about: {role: holder, concept: preset-entry}
+about:
+  role: holder
+  concept: preset-entry
 with: []
 tightens: null
 ---
@@ -16,7 +18,7 @@ An agent is given a rule an entry marks whole as its catalogue line alone, and t
 
 ```yaml title="Avoid"
 # implementations/@biome/_code/presets/biome.yaml
-any-never-written:
+unchecked-type-never-used:
   whole: true      # the lint fails on `any` written, never on a parameter left untyped
   biome.jsonc:
     linter:
@@ -26,10 +28,9 @@ any-never-written:
 ```
 
 ```yaml title="Prefer"
-# implementations/@yamllint/_code/presets/yamllint.yaml
-mapping-key-unique:
+# implementations/@ruff/_code/presets/ruff.yaml
+formatters-share-one-width:
   whole: true
-  .yamllint.yaml:
-    rules:
-      key-duplicates: enable
+  ruff.toml:
+    line-length: ${parameter.max-line-width}
 ```

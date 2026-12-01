@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-held-in-runtime-entity
-about: {role: value, concept: credential}
+about:
+  role: value
+  concept: credential
 with: []
 tightens: credential-stored-only-in-the-protected-store
 ---

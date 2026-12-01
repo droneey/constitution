@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: issued-key}
+about:
+  role: changed
+  concept: issued-key
 with: []
 tightens: null
 ---
 
-Every **issued key** can be revoked by its owner.
+Every **issued key** can be revoked by its owner. It expires within a bound the project sets.
 
 ## Why
 

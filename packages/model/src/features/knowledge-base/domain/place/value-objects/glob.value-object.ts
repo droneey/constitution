@@ -2,18 +2,12 @@ import { GlobItem } from '../../document/value-objects';
 
 const metaCharacters = new Set(String.raw`\.^$*+?()[]{}|`);
 
-// Why: `**/` is lazy for the outermost instance and greedy for the nearest, so each end of a path is found.
+// Why: `**/` is lazy, so the outermost instance of a path is found.
 const LAZY_LEAD = '(?:|.*?/)';
-const GREEDY_LEAD = '(?:.*/|)';
 
 const NEVER = '(?!)';
 
 const ATOM = /^[A-Za-z0-9_-]+$/;
-
-enum Lead {
-  Greedy = 'greedy',
-  Lazy = 'lazy',
-}
 
 const ANY_FOLDERS = '**/';
 const ANY_PATH = '**';
@@ -35,20 +29,20 @@ interface GlobStep {
   readonly written: string;
 }
 
-const readStep = (glob: string, lead: Lead): GlobStep => {
+const readStep = (glob: string): GlobStep => {
   const closing = glob.indexOf('}');
 
   if (glob.startsWith(ANY_FOLDERS)) {
     return {
       length: ANY_FOLDERS.length,
-      written: lead === Lead.Greedy ? GREEDY_LEAD : LAZY_LEAD,
+      written: LAZY_LEAD,
     };
   }
 
   if (glob.startsWith(ANY_PATH)) {
     return {
       length: ANY_PATH.length,
-      written: lead === Lead.Greedy ? '.*' : '.*?',
+      written: '.*?',
     };
   }
 
@@ -56,7 +50,7 @@ const readStep = (glob: string, lead: Lead): GlobStep => {
     const alternatives = glob
       .slice(1, closing)
       .split(',')
-      .map((alternative) => writeGlobBody(alternative, lead));
+      .map((alternative) => writeGlobBody(alternative));
 
     return {
       length: closing + 1,
@@ -71,14 +65,14 @@ const readStep = (glob: string, lead: Lead): GlobStep => {
 };
 
 // Why: each step reads the head of what is left, so the glob shortens on every call and the reading ends.
-function writeGlobBody(glob: string, lead = Lead.Lazy): string {
+function writeGlobBody(glob: string): string {
   if (glob === '') {
     return '';
   }
 
-  const step = readStep(glob, lead);
+  const step = readStep(glob);
 
-  return `${step.written}${writeGlobBody(glob.slice(step.length), lead)}`;
+  return `${step.written}${writeGlobBody(glob.slice(step.length))}`;
 }
 
 const createGlobRegex = (glob: string): RegExp =>
@@ -100,10 +94,8 @@ export {
   ATOM,
   checkIsLedTail,
   createGlobRegex,
-  GREEDY_LEAD,
   getFolder,
   LAZY_LEAD,
-  Lead,
   NEVER,
   writeGlobBody,
 };

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: setting-lies-in-file
-about: {role: setting, concept: own-setting}
+about:
+  role: setting
+  concept: own-setting
 with: []
 tightens: own-settings-only-add
 ---

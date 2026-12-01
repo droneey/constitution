@@ -7,9 +7,24 @@ requires: []
 # marks; V5 names-nothing: ghost-place
 # R0 wrong-type: max-share, an item that is no {value, in}; R0 missing-field twice and extra-field: width's {val: 2}
 sets:
-  ghost-param: {value: 3, in: []}
-  ext-word: {value: jsx, in: [js-file]}
-  clash-word: {value: Jay, in: [js-file]}
-  allocators: {value: [jsalloc], in: [file, js-word, ghost-place]}
+  ghost-param:
+    value: 3
+    in: []
+  ext-word:
+    value: jsx
+    in:
+    - js-file
+  clash-word:
+    value: Jay
+    in:
+    - js-file
+  allocators:
+    value:
+    - jsalloc
+    in:
+    - file
+    - js-word
+    - ghost-place
   max-share: 0.5
-  width: {val: 2}
+  width:
+    val: 2

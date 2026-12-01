@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
-  chmodSync,
   existsSync,
+  fchmodSync,
   fsyncSync,
   lstatSync,
   mkdirSync,
@@ -16,14 +16,16 @@ import {
 import { dirname, join } from 'node:path';
 
 import type { StepRunner, StepsRun } from '../../application/contracts';
+import { RunStatus } from '../../application/contracts';
 import { FileTooLargeError } from '../../domain/generation/errors';
 import { Refusal, RefusalCode } from '../../domain/generation/value-objects';
 import type { Step } from '../../domain/protocol/value-objects';
 import { StepKind } from '../../domain/protocol/value-objects';
+import type { ProjectFolder } from '../../domain/shared/value-objects';
 import { holdDescriptor, readDiskText } from './disk-text.utils';
 
 // Why: a file grown past the read bound since it was read is no longer the text the step expects.
-const checkIsUnchanged = (project: string, step: Step): boolean => {
+const checkIsUnchanged = (project: ProjectFolder, step: Step): boolean => {
   try {
     return readDiskText(project, step.path) === step.expected;
   } catch (error) {
@@ -35,45 +37,84 @@ const checkIsUnchanged = (project: string, step: Step): boolean => {
   }
 };
 
-// Why: the staged text reaches the disk before its rename, so a power loss cannot leave the target empty (inv. 26).
-const writeDurably = (path: string, text: string): void => {
-  using file = holdDescriptor(openSync(path, 'w'));
+// Why: a new file takes the mode the process's umask leaves of this one, as any file it creates.
+const NEW_FILE_MODE = 0o666;
 
-  writeSync(file.descriptor, text);
+// Why: `.tmp/` holds a file of the project only while its step runs, which no other user reads.
+const TEMPORARY_FOLDER_MODE = 0o700;
+
+const PERMISSION_BITS = 0o7777;
+
+interface StagedFile {
+  readonly mode: number | undefined;
+  readonly path: string;
+  readonly text: string;
+}
+
+// Why: the staged file is made anew, never one planted at its name, with its target's mode from the start, so a 0600
+// file is never readable by others; its text reaches the disk before its rename, so a power loss cannot leave the
+// target empty.
+const writeDurably = ({ mode, path, text }: StagedFile): void => {
+  // Stryker disable next-line LogicalOperator: the mode is set again below before any byte lands, so only another user racing the open could tell
+  using file = holdDescriptor(openSync(path, 'wx', mode ?? NEW_FILE_MODE));
+
+  if (mode !== undefined) {
+    fchmodSync(file.descriptor, mode);
+  }
+
+  // Stryker disable next-line StringLiteral: an empty encoding is read as utf8, the encoding named, so no text tells them apart
+  writeSync(file.descriptor, text, undefined, 'utf8');
+  // Stryker disable next-line CallExpression: only a power loss between the write and the rename could tell
   fsyncSync(file.descriptor);
 };
 
-const readMode = (path: string): number | undefined =>
-  statSync(path, {
+const readMode = (path: string): number | undefined => {
+  const stats = statSync(path, {
     throwIfNoEntry: false,
-  })?.mode;
+  });
 
-/** How the runner reads the device a path lies on; the disk's own by default. */
+  return stats === undefined ? undefined : stats.mode & PERMISSION_BITS;
+};
+
 interface StepRunnerSettings {
   readonly readDevice: (path: string) => number;
 }
 
-const diskSettings: StepRunnerSettings = {
+const diskSettings = {
+  // Stryker disable next-line ArrowFunction: a spec lays a project on one device only, so every device it reads is the same
   readDevice: (path) => statSync(path).dev,
-};
+} satisfies StepRunnerSettings;
 
-// Why: a file renamed in from another device is copied, never renamed whole, so the step refuses it (V#8, §4).
-const writeThroughTemp = (
-  project: string,
-  step: Step,
+// Why: a file renamed in from another device is copied, never renamed whole, so the step refuses it.
+const writeThroughTemporaryFolder = (
+  project: ProjectFolder,
+  step: Extract<
+    Step,
+    {
+      kind: StepKind.WriteFile;
+    }
+  >,
   settings: StepRunnerSettings,
 ): readonly RefusalCode[] => {
   const target = join(project, step.path);
-  const folder = join(project, step.tempFolder);
+  const folder = join(project, step.temporaryFolder);
   const staged = join(folder, randomUUID());
 
+  mkdirSync(dirname(folder), {
+    recursive: true,
+  });
   mkdirSync(folder, {
+    mode: TEMPORARY_FOLDER_MODE,
     recursive: true,
   });
   mkdirSync(dirname(target), {
     recursive: true,
   });
-  writeDurably(staged, step.text ?? '');
+  writeDurably({
+    mode: readMode(target),
+    path: staged,
+    text: step.text,
+  });
 
   if (settings.readDevice(staged) !== settings.readDevice(dirname(target))) {
     unlinkSync(staged);
@@ -91,20 +132,13 @@ const writeThroughTemp = (
     ];
   }
 
-  const mode = readMode(target);
-
-  // Why: a root file keeps its own mode, a 0600 `.npmrc` staying unreadable to others.
-  if (mode !== undefined) {
-    chmodSync(staged, mode);
-  }
-
   renameSync(staged, target);
 
   return [];
 };
 
 // Why: a link in a synced folder is no text to compare, so it goes as it is; any other file only while unchanged.
-const removeChecked = (project: string, step: Step): readonly RefusalCode[] => {
+const removeChecked = (project: ProjectFolder, step: Step): readonly RefusalCode[] => {
   const target = join(project, step.path);
   const isLink = lstatSync(target, {
     throwIfNoEntry: false,
@@ -122,52 +156,52 @@ const removeChecked = (project: string, step: Step): readonly RefusalCode[] => {
 };
 
 const runSteps = (
-  project: string,
+  project: ProjectFolder,
   steps: readonly Step[],
   settings: StepRunnerSettings,
 ): StepsRun => {
-  const run: Step[] = [];
+  const done: Step[] = [];
 
   for (const step of steps) {
     const [code] =
       step.kind === StepKind.WriteFile
-        ? writeThroughTemp(project, step, settings)
+        ? writeThroughTemporaryFolder(project, step, settings)
         : removeChecked(project, step);
 
     if (code !== undefined) {
       return {
-        isRun: false,
-        refusal: Refusal.of(code, [
+        status: RunStatus.Stopped,
+        refusal: Refusal.create(code, [
           step.path,
         ]),
-        run,
+        done,
       };
     }
 
-    run.push(step);
+    done.push(step);
   }
 
   return {
-    isRun: true,
-    run,
+    status: RunStatus.Run,
+    done,
   };
 };
 
-// Why: a unit's `.tmp/` holds a staged file only while its step runs, so a run leaves no empty one behind.
-const removeEmptyTemps = (project: string, steps: readonly Step[]): void => {
-  for (const folder of new Set(steps.map(({ tempFolder }) => join(project, tempFolder)))) {
+const removeEmptyTemporaryFolders = (project: ProjectFolder, steps: readonly Step[]): void => {
+  for (const folder of new Set(
+    steps.map(({ temporaryFolder }) => join(project, temporaryFolder)),
+  )) {
     if (existsSync(folder) && readdirSync(folder).length === 0) {
       rmdirSync(folder);
     }
   }
 };
 
-/** Creates the step runner over the disk: each write through its unit's `.tmp/`, read again, then renamed (V#8). */
 const createStepRunner = (settings: StepRunnerSettings = diskSettings): StepRunner => ({
   run: (project, steps): StepsRun => {
     const run = runSteps(project, steps, settings);
 
-    removeEmptyTemps(project, steps);
+    removeEmptyTemporaryFolders(project, steps);
 
     return run;
   },

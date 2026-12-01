@@ -1,5 +1,6 @@
 '*':
-- with: [json]
+- with:
+  - json
   .syncpackrc.yaml:
     formatBugs: false
     formatRepository: false
@@ -11,6 +12,7 @@
     - keywords
     - peerDependencies
     - resolutions
+    - scripts
     sortFirst:
     - name
     - version

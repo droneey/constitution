@@ -7,6 +7,7 @@ class UnknownDefaultModeError extends Error {
 
   public constructor(modeName: string) {
     super(
+      // Stryker disable next-line StringLiteral: the message only a person reads
       `the theme modifier of the tokens names the default ${modeName}, which is none of its contexts`,
     );
     this.modeName = modeName;

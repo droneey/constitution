@@ -1,11 +1,4 @@
 concepts:
-- id: base-image
-  preferred: base image
-  admitted: []
-  kind-of: download
-  part-of: []
-  with: []
-  definition: A **base image** is a download, an image that a `FROM` names for its build stage to start from.
 - id: build-context
   preferred: build context
   admitted: []
@@ -28,13 +21,5 @@ concepts:
   part-of: []
   with: []
   definition: A **build stage** is an artefact, one `FROM` of the file with the instructions after it, up to the next `FROM`.
-- id: system-package
-  preferred: system package
-  admitted: []
-  kind-of: shipped-artefact
-  part-of: []
-  with: []
-  definition: A **system package** is a shipped artefact, software that an image's operating system installs through its own
-    package manager, such as `apt-get` or `apk`.
 fact-types: []
 parameters: []

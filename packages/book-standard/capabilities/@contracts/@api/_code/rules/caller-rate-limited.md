@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: occurrence-has-measure
-about: {role: occurrence, concept: api-request}
+about:
+  role: occurrence
+  concept: api-request
 with: []
 tightens: null
 ---
 
-Every caller's **API requests** are limited by rate, per caller, and an **API request** over the limit is refused as rate-limited.
+Every caller's **API requests** are rate-limited per caller, and an **API request** over the limit is refused as rate-limited. Every costly **operation** has a limit tighter than its caller's general one.
 
 ## Why
 
-One caller, a runaway script or an attacker, otherwise takes the capacity every other caller needs.
+One caller, a runaway script or an attacker, otherwise takes the capacity every other caller needs, and a limit set for cheap requests lets a costly one spend many times what it meant to give — the token bucket.
 
 ## Examples
 

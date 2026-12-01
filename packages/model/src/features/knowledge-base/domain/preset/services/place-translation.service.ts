@@ -7,7 +7,6 @@ import { readRegexPlace, TranslationStatus } from '../../place/value-objects';
 import { Shelf } from '../../shelf/value-objects';
 import type { PlaceReading } from '../value-objects';
 
-/** Translates a `!regex` value over a join: `no-place` where it is no place, else the place's one translation. */
 const translateRegexPlace = (raw: YamlValue, join: Join): PlaceTranslation => {
   const place = readRegexPlace(raw);
 

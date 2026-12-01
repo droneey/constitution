@@ -7,7 +7,7 @@ import { findBookValueInForce, findUnitValueInForce } from '../../parameter/serv
 import type { ValuesInForce } from '../../parameter/value-objects';
 import { Placed, RecordId } from '../../record/value-objects';
 import type { RuleRecord } from '../../rule/value-objects';
-import { getConditions } from '../../scope/value-objects';
+import { getPlacedConditions } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import type { BookId } from '../../shelf/value-objects';
 import { BookWords, RuleTerms } from '../../vocabulary/value-objects';
@@ -56,9 +56,8 @@ type Statement =
       readonly status: StatementStatus.Unknown;
     };
 
-/** A statement asked of: the rule by `<book>/<id>`, and the unit's declaration and the file it is read for, or none. */
-interface StatementReading {
-  readonly rule: string;
+interface StatementsReading {
+  readonly rules: readonly string[];
   readonly unit:
     | {
         readonly path: string | undefined;
@@ -67,27 +66,37 @@ interface StatementReading {
     | undefined;
 }
 
+interface UnitReading {
+  readonly marking: UnitMarking;
+  readonly path: string | undefined;
+}
+
 type FindValue = (parameter: string) => ValuesInForce;
+
+// Why: joining a book with those it requires, and reading its values and words, is done once for all its rules.
+interface JoinedBook {
+  readonly read: ReadBook;
+  readonly values: BookValues;
+  readonly words: BookWords;
+}
 
 interface RuleReading {
   readonly book: BookId;
-  readonly library: readonly ReadBook[];
-  readonly read: ReadBook;
+  readonly joined: JoinedBook;
   readonly rule: RuleRecord;
-  readonly values: BookValues;
 }
 
-const createFindValue = (reading: RuleReading, unit: StatementReading['unit']): FindValue => {
-  const { book, read } = reading;
+const createFindValue = (reading: RuleReading, unit: UnitReading | undefined): FindValue => {
+  const { book, joined } = reading;
   const placed = Placed.create(book, reading.rule);
 
   if (unit === undefined) {
     const conditions = [
-      ...getConditions(reading.values.shelf, placed),
+      ...getPlacedConditions(joined.values.shelf, placed),
     ];
 
     return (parameter) =>
-      findBookValueInForce(read, {
+      findBookValueInForce(joined.read, {
         conditions,
         declared: conditions,
         parameter,
@@ -95,8 +104,8 @@ const createFindValue = (reading: RuleReading, unit: StatementReading['unit']): 
       });
   }
 
-  const marking = UnitMarking.read(unit.record, reading.library);
-  const conditions = getConditions(marking.contents.shelf, placed);
+  const { marking } = unit;
+  const conditions = getPlacedConditions(marking.contents.shelf, placed);
 
   return (parameter) =>
     findUnitValueInForce(marking.contents, marking.declaration, {
@@ -146,49 +155,62 @@ const fillSpan = (span: StatementSpan, filling: Filling): StatementPart => {
   }
 };
 
-const unknown: Statement = {
+const unknown = {
   status: StatementStatus.Unknown,
+} satisfies Statement;
+
+const joinBook = (library: readonly ReadBook[], book: BookId): JoinedBook | undefined => {
+  const own = library.find((each) => each.book?.id === book);
+
+  if (own === undefined) {
+    return;
+  }
+
+  const { read } = joinRequiredBooks(own, library);
+  const values = BookValues.create(read);
+
+  return {
+    read,
+    values,
+    words: BookWords.create(read, values),
+  };
 };
 
-/**
- * Reads a rule's statement as a value: each part in order, each bold term resolved in the rule's scope, each parameter
- * with its values in force, read for no file under the rule's conditions, or in the unit for its file or none. It
- * answers `unknown` where no book of the library holds the rule.
- */
-const readStatement = (library: readonly ReadBook[], reading: StatementReading): Statement => {
-  const qualified = RecordId.readQualified(reading.rule);
+interface StatementsContext {
+  readonly books: ReadonlyMap<BookId, JoinedBook | undefined>;
+  readonly unit: UnitReading | undefined;
+}
+
+const readOne = (context: StatementsContext, id: string): Statement => {
+  const qualified = RecordId.readQualified(id);
 
   if (qualified === undefined) {
     return unknown;
   }
 
-  const own = library.find((each) => each.book?.id === qualified.book);
+  const joined = context.books.get(qualified.book);
 
-  if (own === undefined) {
+  if (joined === undefined) {
     return unknown;
   }
 
-  const { read } = joinRequiredBooks(own, library);
-  const rule = read.rules.find(({ id }) => id === qualified.local);
+  const rule = joined.read.rules.find(({ id: local }) => local === qualified.local);
 
   if (rule === undefined) {
     return unknown;
   }
 
-  const values = BookValues.create(read);
   const filling: Filling = {
     book: qualified.book,
     findValue: createFindValue(
       {
         book: qualified.book,
-        library,
-        read,
+        joined,
         rule,
-        values,
       },
-      reading.unit,
+      context.unit,
     ),
-    terms: RuleTerms.read(BookWords.create(read, values), rule).terms,
+    terms: RuleTerms.read(joined.words, rule).terms,
   };
   const spans = listStatementSpans(rule.statement);
 
@@ -199,5 +221,34 @@ const readStatement = (library: readonly ReadBook[], reading: StatementReading):
   };
 };
 
-export type { InlinePart, Statement, StatementPart };
-export { readStatement, StatementStatus };
+const readStatements = (
+  library: readonly ReadBook[],
+  reading: StatementsReading,
+): readonly Statement[] => {
+  const asked = new Set(
+    // Stryker disable next-line ArrayDeclaration: a book no rule is asked of is joined for nothing, and read by none
+    reading.rules.flatMap((rule) => RecordId.readQualified(rule)?.book ?? []),
+  );
+  const context: StatementsContext = {
+    books: new Map(
+      [
+        ...asked,
+      ].map((book) => [
+        book,
+        joinBook(library, book),
+      ]),
+    ),
+    unit:
+      reading.unit === undefined
+        ? undefined
+        : {
+            marking: UnitMarking.read(reading.unit.record, library),
+            path: reading.unit.path,
+          },
+  };
+
+  return reading.rules.map((rule) => readOne(context, rule));
+};
+
+export type { InlinePart, Statement, StatementPart, StatementsReading };
+export { readStatements, StatementStatus };

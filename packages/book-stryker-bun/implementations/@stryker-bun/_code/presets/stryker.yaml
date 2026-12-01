@@ -1,0 +1,5 @@
+mutants-run-by-the-bun-specs-runner:
+  - with:
+      - typescript
+    stryker.config.json:
+      testRunner: bun-specs

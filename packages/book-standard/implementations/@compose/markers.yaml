@@ -1,21 +1,42 @@
-- id: config-file.compose.compose-yaml
-  concept: config-file
-  glob: ['**/compose.yaml']
-  pos: [a/compose.yaml]
-  neg: [a/compose.yaml.bak, a/compose.ts, a/compose/a.yaml]
+- id: compose-file.path
+  concept: compose-file
+  glob:
+  - '**/compose.yaml'
+  - '**/compose.yml'
+  - '**/compose.*.yaml'
+  - '**/compose.*.yml'
+  - '**/docker-compose.yaml'
+  - '**/docker-compose.yml'
+  - '**/docker-compose.*.yaml'
+  - '**/docker-compose.*.yml'
+  pos:
+  - a/compose.yaml
+  - compose.yml
+  - a/compose.test.yaml
+  - docker-compose.yml
+  - a/docker-compose.override.yaml
+  neg:
+  - a/compose.yaml.bak
+  - a/compose.ts
+  - a/compose/a.yaml
+  - a/my-compose.yaml
 - id: digest.holds.compose
   concept: digest
-  host: config-file
+  host: compose-file
   regex: '@sha256:[0-9a-f]{64}\b'
-  pos: ['image: postgres:17.2-bookworm@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  pos:
+  - 'image: postgres:17.2-bookworm@sha256:0000000000000000000000000000000000000000000000000000000000000000
 
-      ']
-  neg: ['image: postgres:17.2-bookworm
+    '
+  neg:
+  - 'image: postgres:17.2-bookworm
 
-      ']
+    '
 - id: download.holds.compose
   concept: download
-  host: config-file
+  host: compose-file
   regex: ^\s+image:\s*\S
-  pos: ["services:\n  db:\n    image: postgres:17.2-bookworm@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"]
-  neg: ["services:\n  api:\n    build: .\n"]
+  pos:
+  - "services:\n  db:\n    image: postgres:17.2-bookworm@sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+  neg:
+  - "services:\n  api:\n    build: .\n"

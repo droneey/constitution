@@ -2,63 +2,56 @@ import { describe, expect, it } from 'bun:test';
 
 import { goldenText } from '#/__tests__/golden.fixtures';
 
-import { Axis } from '../../../../domain/block/entities';
-import { Term, TermKind } from '../../../../domain/term/entities';
+import type { BookTerm } from '../../repository';
 import { remarkTerms } from '../remark-terms.adapter';
 import type { MarkdownVariant } from './html.fixtures';
 import { htmlOfVariants } from './html.fixtures';
 
-const bun = Term.create({
-  address: '/docs/implementations/bun',
-  axis: Axis.Foundation,
-  blockId: 'bun',
-  kind: TermKind.Brand,
-  name: 'Bun',
-  sentence: '**Bun**{#runtime} runs the program, as [its docs](https://bun.sh) say.',
-});
+const valueTerm: BookTerm = {
+  address: '/docs/core:code#value',
+  admitted: [],
+  definition: 'A **value** is a piece of data a program holds.',
+  kindOf: '',
+  place: 'core:code',
+  preferred: 'value',
+};
 
-const widgets = Term.create({
-  address: '/docs/domains/ui/architecture/components',
-  axis: Axis.Architecture,
-  blockId: 'ui',
-  kind: TermKind.Folder,
-  name: 'widgets/',
-  sentence: '### The **widgets/** folder',
-});
+const amount: BookTerm = {
+  address: '/docs/core:code#amount-of-money',
+  admitted: [
+    'money',
+    'sum',
+  ],
+  definition:
+    'An **amount of money** is an exact quantity of one currency, as [its kind](#value) says.',
+  kindOf: 'exact quantity',
+  place: 'core',
+  preferred: 'amount of money',
+};
 
-const bindingUnit = Term.create({
-  address: '/docs/core/architecture/layout',
-  axis: Axis.Architecture,
-  blockId: 'core',
-  kind: TermKind.Concept,
-  name: 'binding unit',
-  sentence: 'A binding unit binds.',
-});
-
-const viewSuffix = Term.create({
-  address: '/docs/domains/ui/architecture/screens',
-  axis: Axis.Architecture,
-  blockId: 'ui',
-  kind: TermKind.Suffix,
-  name: '.view',
-  sentence: '',
-});
+const undefinedTerm: BookTerm = {
+  address: '/docs/core#ghost',
+  admitted: [],
+  definition: '',
+  kindOf: '',
+  place: 'core',
+  preferred: 'ghost',
+};
 
 describe('remarkTerms', () => {
   it('should set the table of terms the golden file shows where a page holds the block of terms, and leave other code', async () => {
     // Arrange
     const variants = {
-      'terms defined in prose, in a heading and nowhere, beside other code': {
+      'terms defined, with their words and kinds, and one with no definition, beside other code': {
         markdown: '# Terms\n\n```terms\nThe table.\n```\n\n```ts\nconst terms = 1;\n```\n',
         plugins: [
           [
             remarkTerms,
             {
               terms: [
-                bun,
-                widgets,
-                bindingUnit,
-                viewSuffix,
+                amount,
+                undefinedTerm,
+                valueTerm,
               ],
             },
           ],

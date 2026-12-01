@@ -1,34 +1,39 @@
 import type { YamlValue } from '@droneey/constitution-model';
 import type { Node, ParseError } from 'jsonc-parser';
-import { parseTree } from 'jsonc-parser';
+import { parseTree, visit } from 'jsonc-parser';
 
 import { Tree } from '../../domain/shared/value-objects';
+import type { Span } from '../../domain/splice/value-objects';
 import { TextLines } from '../../domain/splice/value-objects';
 
-const INDENT_WIDTH = 2;
+const INDENT_SPACES = 2;
 
 const INDENT = /^([ \t]+)\S/m;
+
+// Stryker disable next-line ArrayDeclaration: only an object, an array or a property is asked for its children, and each holds them
+const readChildren = (node: Node): readonly Node[] => node.children ?? [];
+
+// Stryker disable next-line OptionalChaining: a property of a text without errors always holds its key
+const readKey = (property: Node): string => String(readChildren(property)[0]?.value);
+
+const readValueNode = (node: Node): Node =>
+  node.type === 'property' ? (readChildren(node)[1] ?? node) : node;
 
 const readNode = (node: Node): YamlValue => {
   if (node.type === 'object') {
     return new Map(
-      // Why: a text with errors is refused before, so every property holds its key and its value.
-      (node.children ?? []).map((property) => {
-        const [key, child] = property.children ?? [];
-
-        return [
-          String(key?.value),
-          child === undefined ? undefined : readNode(child),
-        ];
-      }),
+      readChildren(node).map((property) => [
+        readKey(property),
+        readNode(readValueNode(property)),
+      ]),
     );
   }
 
   if (node.type === 'array') {
-    return (node.children ?? []).map(readNode);
+    return readChildren(node).map(readNode);
   }
 
-  return Tree.fromPlain(node.value);
+  return Tree.convertFromPlain(node.value);
 };
 
 const parseNode = (text: string): Node | undefined => {
@@ -40,7 +45,6 @@ const parseNode = (text: string): Node | undefined => {
   return errors.length > 0 ? undefined : node;
 };
 
-/** How a file lays its JSON out: one indent step and its end of line. */
 interface Layout {
   readonly lineEnd: string;
   readonly unit: string;
@@ -48,7 +52,7 @@ interface Layout {
 
 const readLayout = (text: string): Layout => ({
   lineEnd: TextLines.readLineEnd(text),
-  unit: INDENT.exec(text)?.[1] ?? ' '.repeat(INDENT_WIDTH),
+  unit: INDENT.exec(text)?.[1] ?? ' '.repeat(INDENT_SPACES),
 });
 
 // Why: the walk writes what `JSON.stringify(tree, null, 2)` writes, keeping the tree's key order whatever the keys,
@@ -106,16 +110,34 @@ const write = (
   return node === undefined ? 'null' : JSON.stringify(node);
 };
 
-const defaultLayout: Layout = {
+const defaultLayout = {
   lineEnd: '\n',
-  unit: ' '.repeat(INDENT_WIDTH),
+  unit: ' '.repeat(INDENT_SPACES),
+} satisfies Layout;
+
+// Why: a comment is told by the parser's own tokens, so `/*` inside a string, a glob such as `**/*.ts`, is none; the
+// scanner reports every comment whatever the commas around it.
+const checkHoldsComment = (text: string, span: Span): boolean => {
+  let isHeld = false;
+
+  visit(text, {
+    onComment: (offset, length) => {
+      isHeld ||= offset < span.end && offset + length > span.start;
+    },
+  });
+
+  return isHeld;
 };
 
 const JsonTree = {
+  checkHoldsComment,
   defaultLayout,
   parseNode,
+  readChildren,
+  readKey,
   readLayout,
   readNode,
+  readValueNode,
   write,
 };
 

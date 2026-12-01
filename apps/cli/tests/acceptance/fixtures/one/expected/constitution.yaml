@@ -1,5 +1,10 @@
 # the root unit alone: every start names the file in the root, and ${unit.members} is empty
-books: [gen/_code]
-chapters: [typescript, python, jtool, ttool]
-data: []
+books:
+  - gen:code
+chapters:
+  - typescript
+  - python
+  - jtool
+  - ttool
+exclude: []
 overrides: []

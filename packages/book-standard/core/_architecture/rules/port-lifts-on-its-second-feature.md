@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-lies-in-artefact
-about: {role: code, concept: port}
+about:
+  role: code
+  concept: port
 with: []
 tightens: null
 ---

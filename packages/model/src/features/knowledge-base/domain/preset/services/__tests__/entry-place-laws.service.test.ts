@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { presetsVariable } from '../../value-objects';
 import {
-  markerOf,
-  parameterOf,
-  regexOf,
+  buildMarker,
+  buildParameter,
+  buildRegex,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
 import {
   listEntryNameFindings,
@@ -17,63 +17,63 @@ import {
   listWithImpliedFindings,
 } from '../entry-place-laws.service';
 import {
-  baseOf,
-  chapterOf,
+  buildBase,
+  buildChapter,
+  buildEntry,
+  buildJoinedPresetBook,
+  buildPresetBook,
+  buildRule,
   emptyVocabularyFile,
-  entryOf,
-  joinedPresetBookOf,
   noMarkers,
-  presetBookOf,
-  ruleOf,
 } from './preset-laws.fixtures';
 
-const book = presetBookOf({});
+const book = buildPresetBook({});
 
 describe('listSliceFindings', () => {
   it('should find an entry at a chapter level or in another slice than its rule, and a base in a slice', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           hasWhole: false,
           slice: '_code',
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           hasWhole: false,
           slice: undefined,
           with: [],
         }),
       ],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: undefined,
           with: [],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: '_code',
           with: [],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: '_other',
           with: [],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-nope',
           slice: '_other',
           with: [],
@@ -99,7 +99,7 @@ describe('listSliceFindings', () => {
         code: FindingCode.RecordMisplaced,
         detail: [
           'r-a',
-          '_code',
+          'code',
         ],
         family: LawFamily.Books,
         subject: 'core/_other/presets/tool.yaml#r-a',
@@ -108,7 +108,7 @@ describe('listSliceFindings', () => {
         code: FindingCode.RecordMisplaced,
         detail: [
           '*',
-          '_code',
+          'code',
         ],
         family: LawFamily.Books,
         subject: 'core/_code/presets/tool.yaml#',
@@ -122,18 +122,18 @@ describe('listMisplacedFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           hasWhole: false,
           slice: undefined,
           with: [
             'python',
           ],
         }),
-        baseOf({
+        buildBase({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           hasWhole: false,
           slice: '_code',
           with: [
@@ -142,9 +142,9 @@ describe('listMisplacedFindings', () => {
         }),
       ],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: '_code',
           with: [
@@ -152,9 +152,9 @@ describe('listMisplacedFindings', () => {
             'nope',
           ],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'ruff',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: '_code',
           with: [
@@ -196,9 +196,9 @@ describe('listMisplacedFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({}),
+          files: buildMap({}),
           hasWhole: false,
           slice: undefined,
           with: [
@@ -221,9 +221,9 @@ describe('listWithImpliedFindings', () => {
   it('should find each condition its chapter or another condition already implies once', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'ruff',
-        files: mapOf({}),
+        files: buildMap({}),
         rule: 'r-a',
         slice: '_code',
         with: [
@@ -231,9 +231,9 @@ describe('listWithImpliedFindings', () => {
           'ruff',
         ],
       }),
-      entryOf({
+      buildEntry({
         chapter: 'core',
-        files: mapOf({}),
+        files: buildMap({}),
         rule: 'r-a',
         slice: '_code',
         with: [
@@ -276,9 +276,9 @@ describe('listWithImpliedFindings', () => {
   it('should find no condition that neither its chapter nor another condition implies', () => {
     // Arrange
     const entries = [
-      entryOf({
+      buildEntry({
         chapter: 'ruff',
-        files: mapOf({}),
+        files: buildMap({}),
         rule: 'r-a',
         slice: '_code',
         with: [
@@ -300,9 +300,9 @@ describe('listEntryNameFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           hasWhole: false,
           slice: undefined,
           with: [
@@ -311,13 +311,13 @@ describe('listEntryNameFindings', () => {
         }),
       ],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({
-            'a.json': mapOf({
-              k: `${parameterOf('max-lines')} ${parameterOf('nope')}`,
-              l: markerOf('src-file'),
-              m: markerOf('nope'),
+          files: buildMap({
+            'a.json': buildMap({
+              k: `${buildParameter('max-lines')} ${buildParameter('nope')}`,
+              l: buildMarker('src-file'),
+              m: buildMarker('nope'),
             }),
           }),
           rule: 'r-nope',
@@ -390,13 +390,13 @@ describe('listEntryNameFindings', () => {
 
   it("should find an entry of a required book's rule that lies outside what its place sees", () => {
     // Arrange
-    const joined = joinedPresetBookOf(
+    const joined = buildJoinedPresetBook(
       {
         'book.yaml': {
-          yaml: mapOf({
+          yaml: buildMap({
             id: 'std',
             requires: [
-              'lib/_code',
+              'lib:code',
             ],
           }),
         },
@@ -404,26 +404,26 @@ describe('listEntryNameFindings', () => {
       {
         lib: {
           'book.yaml': {
-            yaml: mapOf({
+            yaml: buildMap({
               id: 'lib',
               requires: [],
             }),
           },
           'core/_code/markers.yaml': noMarkers,
-          'core/_code/rules/r-in.md': ruleOf({
+          'core/_code/rules/r-in.md': buildRule({
             about: 'code',
             statement: 'Keep it in.',
             with: [],
           }),
           'core/_code/vocabulary.yaml': emptyVocabularyFile,
           'core/_other/markers.yaml': noMarkers,
-          'core/_other/rules/r-out.md': ruleOf({
+          'core/_other/rules/r-out.md': buildRule({
             about: 'code',
             statement: 'Keep it out.',
             with: [],
           }),
           'core/_other/vocabulary.yaml': emptyVocabularyFile,
-          'core/chapter.yaml': chapterOf([]),
+          'core/chapter.yaml': buildChapter([]),
           'core/markers.yaml': noMarkers,
           'core/vocabulary.yaml': emptyVocabularyFile,
         },
@@ -432,23 +432,23 @@ describe('listEntryNameFindings', () => {
     const presets = {
       bases: [],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'lib/r-in',
           slice: '_code',
           with: [],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'lib/r-out',
           slice: '_code',
           with: [],
         }),
-        entryOf({
+        buildEntry({
           chapter: 'core',
-          files: mapOf({}),
+          files: buildMap({}),
           rule: 'r-a',
           slice: '_code',
           with: [],
@@ -465,7 +465,7 @@ describe('listEntryNameFindings', () => {
         code: FindingCode.EntryOutsideScope,
         detail: [
           'lib/r-out',
-          'lib:core/_other',
+          'lib/core:other',
         ],
         family: LawFamily.Names,
         subject: 'core/_code/presets/tool.yaml#lib/r-out',
@@ -479,9 +479,9 @@ describe('listFileFindings', () => {
     // Arrange
     const presets = {
       bases: [
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
+          files: buildMap({
             'a.txt': [
               'see .droneey here',
               3,
@@ -491,9 +491,9 @@ describe('listFileFindings', () => {
           slice: undefined,
           with: [],
         }),
-        baseOf({
+        buildBase({
           chapter: 'ruff',
-          files: mapOf({
+          files: buildMap({
             'b.txt': '.droneey',
           }),
           hasWhole: false,
@@ -502,12 +502,12 @@ describe('listFileFindings', () => {
         }),
       ],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'ruff',
-          files: mapOf({
-            [`${presetsVariable}/python/x.json !json`]: mapOf({}),
-            [`${presetsVariable}/ruff/y.json`]: mapOf({
-              '.droneey': regexOf('.droneey'),
+          files: buildMap({
+            [`${presetsVariable}/python/x.json !json`]: buildMap({}),
+            [`${presetsVariable}/ruff/y.json`]: buildMap({
+              '.droneey': buildRegex('.droneey'),
             }),
           }),
           rule: 'r-a',
@@ -559,9 +559,9 @@ describe('listFileFindings', () => {
     const presets = {
       bases: [],
       entries: [
-        entryOf({
+        buildEntry({
           chapter: 'ruff',
-          files: mapOf({
+          files: buildMap({
             'a.txt': `.droneey ${'x'.repeat(80)}`,
           }),
           rule: 'r-a',

@@ -1,3 +1,7 @@
+export type { SiteBook } from './book.adapter';
+export { readSiteBook, readStandardBook } from './book.adapter';
+export type { BookPage, BookTerm } from './book-pages.adapter';
+export { bookPagesOf, bookTermsOf } from './book-pages.adapter';
 export { taglineOf } from './brand.adapter';
 export { siteLayoutOf } from './folders.adapter';
 export { documentIconOf, guideIconOf, sectionSummaryOf, sidebarOf } from './navigation.adapter';
@@ -9,4 +13,3 @@ export {
   GLOSSARY,
   QUICK_START,
 } from './repository.constants';
-export { termsOf } from './terms.adapter';

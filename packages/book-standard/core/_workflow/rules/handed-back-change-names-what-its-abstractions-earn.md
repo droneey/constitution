@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: activity-gives-knowledge
-about: {role: activity, concept: hand-back}
+about:
+  role: activity
+  concept: hand-back
 with: []
 tightens: null
 ---

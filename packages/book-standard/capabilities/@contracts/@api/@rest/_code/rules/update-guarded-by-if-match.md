@@ -1,16 +1,18 @@
 ---
 level: must
 fact-type: occurrence-changes-runtime-entity
-about: {role: changed, concept: rest-resource}
+about:
+  role: changed
+  concept: rest-resource
 with: []
 tightens: null
 ---
 
-Every `PUT`, `PATCH` or `DELETE` of a **REST resource** several callers may change honours `If-Match`. It answers `412` when the tag no longer matches. Exempt: a `DELETE` of a **REST resource** already gone, answered as its first `DELETE`, and an **API write** its key decides before any other check: a repeat of an `Idempotency-Key` or of a creation's own **identifier**, answered from that key's record or refused as a reused key.
+Every **REST resource** several callers may change is written by HTTP's conditional requests. It answers with an `ETag`. Every `PUT`, `PATCH` or `DELETE` of it honours `If-Match` and answers `412` when the tag no longer matches. One of an existing **REST resource** that carries no `If-Match` is answered `428`. Exempt: from the third and fourth sentences, a `DELETE` of a **REST resource** already gone, answered as its first `DELETE`, and an **API write** its key decides before any other check: a repeat of an `Idempotency-Key` or of a creation's own **identifier**, answered from that key's record, or refused, never run, when it comes with other input.
 
 ## Why
 
-A write made on a stale read otherwise overwrites the change between, and the tag is how HTTP carries the version read — RFC 9110.
+A write made on a stale read, or on no read anyone can check, overwrites the change between, and the tag is how HTTP carries the version read — RFC 9110 and RFC 6585.
 
 ## Examples
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-type
-about: {role: value, concept: event-stream}
+about:
+  role: value
+  concept: event-stream
 with: []
 tightens: null
 ---

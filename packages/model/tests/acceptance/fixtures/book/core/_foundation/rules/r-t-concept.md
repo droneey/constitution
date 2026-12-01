@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-does-thing
-about: {role: code, concept: contract}
+about:
+  role: code
+  concept: contract
 with: []
 tightens: r-t-ok
 ---

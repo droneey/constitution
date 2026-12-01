@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: function-changes-runtime-entity
-about: {role: changed, concept: value}
+about:
+  role: changed
+  concept: value
 with: []
 tightens: null
 ---
 
-Every **value** is immutable by default. Changing a **value** makes a new one, and mutation stays local and deliberate.
+Every **value** is immutable by default. Changing a **value** makes a new one, and mutation stays local and deliberate. The type of every **entity** and **value object** is read-only.
 
 ## Why
 

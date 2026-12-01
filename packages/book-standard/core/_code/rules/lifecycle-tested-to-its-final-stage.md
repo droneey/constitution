@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: case-exercises-value
-about: {role: value, concept: stage}
+about:
+  role: value
+  concept: stage
 with: []
 tightens: null
 ---

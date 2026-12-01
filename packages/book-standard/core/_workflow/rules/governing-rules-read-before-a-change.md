@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-precedes-activity
-about: {role: later, concept: change}
+about:
+  role: later
+  concept: change
 with: []
 tightens: null
 ---

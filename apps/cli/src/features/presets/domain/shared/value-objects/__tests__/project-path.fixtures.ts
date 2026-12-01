@@ -1,7 +1,6 @@
 import { ProjectPath } from '../project-path.value-object';
 
-/** Reads a fixture's path, which is always a path from the project's root. */
-const pathOf = (text: string): ProjectPath => {
+const buildPath = (text: string): ProjectPath => {
   const path = ProjectPath.read(text);
 
   if (path === undefined) {
@@ -11,4 +10,4 @@ const pathOf = (text: string): ProjectPath => {
   return path;
 };
 
-export { pathOf };
+export { buildPath };

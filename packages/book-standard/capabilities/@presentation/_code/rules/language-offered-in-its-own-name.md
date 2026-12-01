@@ -1,8 +1,11 @@
 ---
 level: should
 fact-type: artefact-has-name
-about: {role: artefact, concept: control}
-with: [localization]
+about:
+  role: artefact
+  concept: control
+with:
+- localization
 tightens: null
 ---
 

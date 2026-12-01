@@ -3,17 +3,17 @@ import { describe, expect, it } from 'bun:test';
 import { writeVariable } from '../../../document/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { membersVariable, presetsVariable } from '../../value-objects';
-import { badValue, checkText, TextPlace } from '../preset-text-check.service';
+import { excludeVariable, membersVariable, presetsVariable } from '../../value-objects';
+import { checkPresetText, createBadValueFinding, TextPlace } from '../preset-text-check.service';
 
 const unitTop = writeVariable('unit.top');
 
 const unitLeaf = writeVariable('unit.leaf');
 
-describe('badValue', () => {
+describe('createBadValueFinding', () => {
   it('should give a bad-value finding of the records on its subject', () => {
     // Act
-    const finding = badValue('r-a', [
+    const finding = createBadValueFinding('r-a', [
       FindingReason.SlotGone,
     ]);
 
@@ -29,7 +29,7 @@ describe('badValue', () => {
   });
 });
 
-describe('checkText', () => {
+describe('checkPresetText', () => {
   it.each<{
     readonly condition: string;
     readonly detail: readonly string[];
@@ -125,11 +125,32 @@ describe('checkText', () => {
     {
       condition: 'a value reads the members twice',
       detail: [
-        FindingReason.MembersInScalar,
+        FindingReason.UnitListInScalar,
         `${membersVariable} ${membersVariable}`,
+        membersVariable,
       ],
       text: `${membersVariable} ${membersVariable}`,
       where: TextPlace.Value,
+    },
+    {
+      condition: "a value reads the unit's exclude",
+      detail: [
+        FindingReason.UnitListInScalar,
+        `x/${excludeVariable}`,
+        excludeVariable,
+      ],
+      text: `x/${excludeVariable}`,
+      where: TextPlace.Value,
+    },
+    {
+      condition: "a file key reads the unit's exclude",
+      detail: [
+        FindingReason.UnitListInFileKey,
+        `${excludeVariable}.json`,
+        excludeVariable,
+      ],
+      text: `${excludeVariable}.json`,
+      where: TextPlace.File,
     },
     {
       condition: 'a key keeps a guard',
@@ -180,19 +201,41 @@ describe('checkText', () => {
     {
       condition: "a key reads the unit's members",
       detail: [
-        FindingReason.MembersInSettingKey,
+        FindingReason.UnitListInSettingKey,
+        membersVariable,
         membersVariable,
       ],
       text: membersVariable,
       where: TextPlace.Key,
     },
     {
+      condition: "a key reads the unit's exclude",
+      detail: [
+        FindingReason.UnitListInSettingKey,
+        excludeVariable,
+        excludeVariable,
+      ],
+      text: excludeVariable,
+      where: TextPlace.Key,
+    },
+    {
       condition: 'an item reads the members twice',
       detail: [
-        FindingReason.MembersTwice,
+        FindingReason.UnitListTwice,
         `${membersVariable} ${membersVariable}`,
+        membersVariable,
       ],
       text: `${membersVariable} ${membersVariable}`,
+      where: TextPlace.Item,
+    },
+    {
+      condition: 'an item reads the exclude twice',
+      detail: [
+        FindingReason.UnitListTwice,
+        `${excludeVariable}/${excludeVariable}`,
+        excludeVariable,
+      ],
+      text: `${excludeVariable}/${excludeVariable}`,
       where: TextPlace.Item,
     },
     {
@@ -248,9 +291,49 @@ describe('checkText', () => {
       text: writeVariable('constitution.nope'),
       where: TextPlace.Item,
     },
+    {
+      condition: 'a marker names a part no place has',
+      detail: [
+        FindingReason.SplitPartUnknown,
+        writeVariable('marker.src-file.other'),
+      ],
+      text: writeVariable('marker.src-file.other'),
+      where: TextPlace.Item,
+    },
+    {
+      condition: 'an item writes text around a part of a place',
+      detail: [
+        FindingReason.SplitNotWhole,
+        `!${writeVariable('marker.src-file.include')}`,
+      ],
+      text: `!${writeVariable('marker.src-file.include')}`,
+      where: TextPlace.Item,
+    },
+    {
+      condition: 'a key reads a part of a place',
+      detail: [
+        FindingReason.SplitNotWhole,
+        writeVariable('marker.src-file.exclude'),
+      ],
+      text: writeVariable('marker.src-file.exclude'),
+      where: TextPlace.Key,
+    },
+    {
+      condition: 'a scalar value reads a part of a place',
+      detail: [
+        FindingReason.SplitNotWhole,
+        writeVariable('marker.src-file.include'),
+      ],
+      text: writeVariable('marker.src-file.include'),
+      where: TextPlace.Value,
+    },
   ])('should find one bad value when $condition', ({ detail, text, where }) => {
     // Act
-    const findings = checkText('r-a', text, where);
+    const findings = checkPresetText({
+      subject: 'r-a',
+      text,
+      where,
+    });
 
     // Assert
     expect(readMeanings(findings)).toStrictEqual([
@@ -347,7 +430,11 @@ describe('checkText', () => {
     },
   ])('should find each bad value when $condition', ({ found, text, where }) => {
     // Act
-    const findings = checkText('r-a', text, where);
+    const findings = checkPresetText({
+      subject: 'r-a',
+      text,
+      where,
+    });
 
     // Assert
     expect(readMeanings(findings)).toStrictEqual(found);
@@ -383,9 +470,18 @@ describe('checkText', () => {
       text: 'a !text',
       where: TextPlace.Value,
     },
+    {
+      condition: 'an item is a whole part of a qualified place',
+      text: writeVariable('marker.book/src-file.exclude'),
+      where: TextPlace.Item,
+    },
   ])('should find nothing when $condition', ({ text, where }) => {
     // Act
-    const findings = checkText('r-a', text, where);
+    const findings = checkPresetText({
+      subject: 'r-a',
+      text,
+      where,
+    });
 
     // Assert
     expect(findings).toStrictEqual([]);
@@ -396,7 +492,11 @@ describe('checkText', () => {
     const text = `${writeVariable('parameter.x')} ${writeVariable('env.HOME')} ${presetsVariable}`;
 
     // Act
-    const findings = checkText('r-a', text, TextPlace.Value);
+    const findings = checkPresetText({
+      subject: 'r-a',
+      text,
+      where: TextPlace.Value,
+    });
 
     // Assert
     expect(findings).toStrictEqual([]);

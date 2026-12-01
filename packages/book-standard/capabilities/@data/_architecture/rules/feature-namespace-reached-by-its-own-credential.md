@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: credential-carries-permission
-about: {role: credential, concept: credential}
+about:
+  role: credential
+  concept: credential
 with: []
 tightens: null
 ---

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import type { BookId } from '../../../shelf/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { Place } from '../place.value-object';
 
 describe('Place.getName', () => {
@@ -18,13 +18,13 @@ describe('Place.getName', () => {
     },
     {
       condition: 'the place is a slice',
-      name: 'react/_code',
+      name: 'react:code',
       slice: '_code',
     },
   ])('should name the place $name when $condition', ({ name, slice }) => {
     // Act
     const written = Place.getName({
-      chapter: ChapterId.of('react'),
+      chapter: ChapterId.create('react'),
       slice,
     });
 
@@ -40,20 +40,20 @@ describe('Place.getQualifiedName', () => {
     readonly name: string;
   }>([
     {
-      book: bookIdOf('base'),
+      book: buildBookId('base'),
       condition: 'the place lies in a required book',
-      name: 'base:react/_code',
+      name: 'base/react:code',
     },
     {
       book: undefined,
       condition: 'the place lies in the book being read',
-      name: 'react/_code',
+      name: 'react:code',
     },
   ])('should name the place $name when $condition', ({ book, name }) => {
     // Act
     const written = Place.getQualifiedName(
       {
-        chapter: ChapterId.of('react'),
+        chapter: ChapterId.create('react'),
         slice: '_code',
       },
       book,
@@ -73,7 +73,7 @@ describe('Place.writeSlice', () => {
     {
       condition: 'the place is a slice',
       slice: '_code',
-      text: '_code',
+      text: 'code',
     },
     {
       condition: 'the place is the chapter level',
@@ -83,7 +83,7 @@ describe('Place.writeSlice', () => {
   ])("should write the place's slice as $text when $condition", ({ slice, text }) => {
     // Act
     const written = Place.writeSlice({
-      chapter: ChapterId.of('react'),
+      chapter: ChapterId.create('react'),
       slice,
     });
 

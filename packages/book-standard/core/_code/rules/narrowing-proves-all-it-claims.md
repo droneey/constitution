@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-lies-in-code
-about: {role: whole, concept: code}
+about:
+  role: whole
+  concept: code
 with: []
 tightens: null
 ---
 
-All **code** claims only the **types** and presences a check proved: no **cast** stands in for a check, and a narrowing that claims a **type** checks every property of it, as running the **type**'s whole **schema** does.
+All **code** claims only the **types** and presences a check proved: no **cast** stands in for a check, and a narrowing that claims a **type** checks every property of it, as running the **type**'s whole **schema** does. Where the **language** ties a claim to its check, by a **type** **predicate** or an assertion **function**, no **cast** is written at all. Exempt: a **cast** that only narrows a **literal** to the value it spells.
 
 ## Why
 

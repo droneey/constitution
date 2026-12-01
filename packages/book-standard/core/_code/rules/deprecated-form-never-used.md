@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-reaches-artefact
-about: {role: reacher, concept: code}
+about:
+  role: reacher
+  concept: code
 with: []
 tightens: null
 ---
 
-All new **code** uses only forms nothing marks deprecated. It calls nothing a **dependency** or the **program** marks deprecated, and uses no form deprecated in favour of another.
+All new **code** uses only forms nothing marks deprecated. It calls nothing a **dependency** or the **program** marks deprecated, and uses no form deprecated in favour of another. Nor does it use a form its maker marks legacy or announces it will deprecate.
 
 ## Why
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: term-defined-in-artefact
-about: {role: term, concept: term}
+about:
+  role: term
+  concept: term
 with: []
 tightens: null
 ---
@@ -18,7 +20,7 @@ A term defined inside one rule is missed by the reader of every other rule that 
 <!-- core/_code/rules/case-builds-through-a-fixture.md -->
 Every **case** builds its values through a fixture, a function that builds a valid value of a type for a spec.
 
-<!-- core/_code/rules/fixture-takes-the-values-a-case-sets.md -->
+<!-- core/_code/rules/case-holds-no-logic.md -->
 Every fixture takes the values a **case** sets as overrides.
 ```
 
@@ -30,6 +32,6 @@ Every fixture takes the values a **case** sets as overrides.
 <!-- core/_code/rules/case-builds-through-a-fixture.md -->
 Every **case** builds its values through a **fixture**.
 
-<!-- core/_code/rules/fixture-takes-the-values-a-case-sets.md -->
+<!-- core/_code/rules/case-holds-no-logic.md -->
 Every **fixture** takes the values a **case** sets as overrides.
 ```

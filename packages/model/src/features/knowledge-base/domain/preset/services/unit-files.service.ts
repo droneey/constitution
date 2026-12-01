@@ -1,4 +1,3 @@
-import type { ReadBook } from '../../book/value-objects';
 import { OverrideLevel } from '../../declaration/value-objects';
 import { YamlValue } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
@@ -25,18 +24,17 @@ import {
   unwrapFormat,
 } from '../value-objects';
 import type { ApplyingUnit, ProjectUnit, Writer } from './applying-records.service';
-import { listApplyingUnit, listShelfBooks } from './applying-records.service';
-import { listPlaceFindings } from './place-laws.service';
+import { listApplyingUnit, listShelfBooks, writeRecordKey } from './applying-records.service';
+import type { SplitWrite } from './place-laws.service';
+import { listPlaceFindings, listSplitFindings } from './place-laws.service';
 import { translateRegexPlace } from './place-translation.service';
 import { resolveCopy } from './preset-vocabulary-check.service';
 import type { SettingFill } from './setting-fill.service';
-import { fillSetting, fillText } from './setting-fill.service';
+import { fillSetting, fillSettingText } from './setting-fill.service';
 import type { SettingWrite } from './setting-merge.service';
-import { decideWrites, mergeWrites } from './setting-merge.service';
+import { decideSettingWrites, mergeSettingWrites } from './setting-merge.service';
 
-/** A project's units, the books they may list, read, and the program's path (`${constitution.path}`). */
 interface Project {
-  readonly library: readonly ReadBook[];
   readonly programPath: string;
   readonly units: readonly ProjectUnit[];
 }
@@ -77,7 +75,7 @@ const checkIsWrittenHere = (
       : UnitFolder.checkHolds(folder, other.folder),
   );
 
-  return start === undefined || !others.some((other) => other.records.has(writer.record));
+  return start === undefined || !others.some((other) => other.records.has(writeRecordKey(writer)));
 };
 
 const readWriterJoin = (view: UnitView, writer: Writer): Join =>
@@ -87,6 +85,7 @@ const createFill = (view: UnitView, writer: Writer, join: Join): SettingFill => 
   const { contents, declaration } = view.reading;
 
   return {
+    exclude: view.reading.exclude,
     findValue: (id): Value | undefined => {
       const inForce = findUnitValueInForce(contents, declaration, {
         conditions: new Set(ChapterId.readAll(writer.conditions)),
@@ -104,7 +103,7 @@ const createFill = (view: UnitView, writer: Writer, join: Join): SettingFill => 
     splice: (concept, form): readonly string[] | undefined => {
       const spliced = readSplice(join, concept, form);
 
-      return spliced.isUnwritable ? undefined : spliced.globs;
+      return spliced.isWritable ? spliced.globs : undefined;
     },
     translate: (place): string | undefined => {
       const translation = translateRegexPlace(place, join);
@@ -115,37 +114,31 @@ const createFill = (view: UnitView, writer: Writer, join: Join): SettingFill => 
   };
 };
 
-const fillFile = (raw: YamlValue, fill: SettingFill): readonly YamlValue[] => {
-  const tagged = YamlValue.asTagged(raw);
-
-  if (tagged?.tag === PresetTag.Copy) {
-    return [
-      raw,
-    ];
-  }
-
-  return fillSetting(unwrapFormat(raw), fill);
-};
-
 interface FileWrites {
   readonly copies: Map<SettingWrite, CopyReference | undefined>;
   readonly file: Omit<UnitFile, 'body'>;
+  readonly splits: SplitWrite[];
   readonly writes: SettingWrite[];
 }
 
 const readCopy = (writer: Writer, raw: YamlValue): CopyReference | undefined => {
-  const tagged = YamlValue.asTagged(raw);
+  const tagged = YamlValue.readAsTagged(raw);
 
   return tagged?.tag === PresetTag.Copy
     ? {
         book: writer.book.id,
-        path: resolveCopy(writer.record.presetFile, String(tagged.value)) ?? '',
+        path:
+          resolveCopy({
+            presetFile: writer.record.presetFile,
+            target: String(tagged.value),
+          }) ?? '',
       }
     : undefined;
 };
 
 interface FileWritten {
   readonly fill: SettingFill;
+  readonly join: Join;
   readonly key: string;
   readonly raw: YamlValue;
   readonly writer: Writer;
@@ -156,9 +149,9 @@ const addFileWrites = (
   view: UnitView,
   written: FileWritten,
 ): void => {
-  const { fill, key, raw, writer } = written;
+  const { fill, join, key, raw, writer } = written;
   const { path, start } = splitUnitStart(key);
-  const id = fillText(path, fill);
+  const id = fillSettingText(path, fill);
   const format = readFileFormat(path, raw);
 
   if (id === undefined || !checkIsWrittenHere(view, writer, start) || format === undefined) {
@@ -174,11 +167,26 @@ const addFileWrites = (
         path: id,
       },
     },
+    splits: [],
     writes: [],
   };
   const copy = readCopy(writer, raw);
 
-  for (const filled of fillFile(raw, fill)) {
+  if (writer.entry !== undefined) {
+    known.splits.push({
+      file: writer.entry.file,
+      files: new Map([
+        [
+          id,
+          raw,
+        ],
+      ]),
+      join,
+      rule: writer.entry.rule,
+    });
+  }
+
+  for (const filled of fillSetting(unwrapFormat(raw), fill)) {
     const write: SettingWrite = {
       conditions: writer.conditions,
       file: writer.record.file,
@@ -199,11 +207,13 @@ const listFileWrites = (view: UnitView): readonly FileWrites[] => {
   const files = new Map<string, FileWrites>();
 
   for (const writer of view.unit.writers) {
-    const fill = createFill(view, writer, readWriterJoin(view, writer));
+    const join = readWriterJoin(view, writer);
+    const fill = createFill(view, writer, join);
 
     for (const [key, raw] of writer.record.files) {
       addFileWrites(files, view, {
         fill,
+        join,
         key,
         raw,
         writer,
@@ -216,21 +226,17 @@ const listFileWrites = (view: UnitView): readonly FileWrites[] => {
   ];
 };
 
-const readBodyKind = (write: SettingWrite): FileBodyKind.Default | FileBodyKind.Settings =>
-  YamlValue.asTagged(write.value)?.tag === PresetTag.Default
-    ? FileBodyKind.Default
-    : FileBodyKind.Settings;
-
 const writeFile = (
   file: FileWrites,
 ): {
   readonly files: readonly UnitFile[];
   readonly findings: readonly Finding[];
 } => {
-  const decided = decideWrites([], file.writes, (write) => {
+  const decided = decideSettingWrites([], file.writes, (write) => {
     const copy = file.copies.get(write);
 
-    return copy === undefined ? readBodyKind(write) : JSON.stringify(copy);
+    // Stryker disable next-line ConditionalExpression: a settings write's key need only differ from every copy's
+    return copy === undefined ? FileBodyKind.Settings : JSON.stringify(copy);
   });
   const [first] = decided.held;
 
@@ -258,21 +264,13 @@ const writeFile = (
     };
   }
 
-  const kind = readBodyKind(first);
-  const isDefault = kind === FileBodyKind.Default;
-  const merged = mergeWrites(
-    [],
-    decided.held.map((write) => ({
-      ...write,
-      value: isDefault ? YamlValue.untag(write.value) : write.value,
-    })),
-  );
+  const merged = mergeSettingWrites([], decided.held);
 
   return {
     files: merged.values.map((settings) => ({
       ...file.file,
       body: {
-        kind,
+        kind: FileBodyKind.Settings,
         settings,
       },
     })),
@@ -281,7 +279,8 @@ const writeFile = (
 };
 
 const writeUnit = (view: UnitView): Omit<WrittenUnit, 'declined'> => {
-  const written = listFileWrites(view).map(writeFile);
+  const fileWrites = listFileWrites(view);
+  const written = fileWrites.map(writeFile);
   const placeFindings = view.unit.writers.flatMap((writer) =>
     writer.entry === undefined
       ? []
@@ -304,14 +303,14 @@ const writeUnit = (view: UnitView): Omit<WrittenUnit, 'declined'> => {
     findings: listDistinctFindings([
       ...written.flatMap((each) => each.findings),
       ...placeFindings,
+      ...listSplitFindings(fileWrites.flatMap((each) => each.splits)),
     ]),
     folder: view.unit.folder,
   };
 };
 
 const writeUnits = (project: Project): readonly Omit<WrittenUnit, 'declined'>[] => {
-  const books = listShelfBooks(project.library);
-  const units = project.units.map((unit) => listApplyingUnit(unit, books, project.library));
+  const units = project.units.map((unit) => listApplyingUnit(unit, listShelfBooks(unit.library)));
 
   return units
     .flatMap((unit) =>
@@ -335,6 +334,7 @@ const writeUnits = (project: Project): readonly Omit<WrittenUnit, 'declined'>[] 
 
 const liftOff = (unit: ProjectUnit): ProjectUnit => ({
   folder: unit.folder,
+  library: unit.library,
   record:
     unit.record === undefined
       ? undefined
@@ -347,13 +347,6 @@ const liftOff = (unit: ProjectUnit): ProjectUnit => ({
         },
 });
 
-/**
- * Lists what every unit of a project writes: for each, the files its applying bases and entries write, each with its
- * key, format and merged settings, and the clashes of the merge and the place findings of its joins. A unit writes a
- * file at a unit start only where it is the outermost, or an innermost, of the units the record applies in. Its
- * `declined` files are the same answer over the same units with every `off` override lifted in each of them, the
- * findings of that answer left out.
- */
 const listUnitFiles = (project: Project): UnitFiles => {
   const declined = writeUnits({
     ...project,
@@ -363,6 +356,7 @@ const listUnitFiles = (project: Project): UnitFiles => {
   return {
     units: writeUnits(project).map((unit, index) => ({
       ...unit,
+      // Stryker disable next-line StringLiteral: the message only a person reads
       declined: requireDefined(declined[index], 'lifting an override keeps every unit').files,
     })),
   };

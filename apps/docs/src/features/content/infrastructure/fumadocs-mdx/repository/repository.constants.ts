@@ -1,9 +1,10 @@
-import { BlockLayer } from '../../../domain/block/entities';
+import type { Layer } from '@droneey/constitution-model';
+
 import { RepositoryPath } from '../../../domain/source/value-objects';
 
-const blockLayers: readonly string[] = Object.values(BlockLayer);
+const bookFolderPath = RepositoryPath.create('packages/book-standard');
 
-const blocksFolderPath = RepositoryPath.create('packages/constitution/blocks');
+const bookManifestPath = RepositoryPath.create('packages/book-standard/package.json');
 
 const docsFolderPath = RepositoryPath.create('docs');
 
@@ -20,13 +21,18 @@ const siteDocuments: Readonly<Record<string, string>> = {
   'DECISIONS.md': 'decisions',
 };
 
+// Why: the book's layers are its pages' top folders; written out, so the site's server holds none of the model.
 const siteLayers: readonly string[] = [
-  ...new Set(blockLayers.map((layer) => layer.replace(/\/.*/, ''))),
-];
+  'core',
+  'capabilities',
+  'platforms',
+  'languages',
+  'implementations',
+] satisfies readonly `${Layer}`[];
 
 export {
-  blockLayers,
-  blocksFolderPath,
+  bookFolderPath,
+  bookManifestPath,
   docsFolderPath,
   GLOSSARY,
   projectFilePath,

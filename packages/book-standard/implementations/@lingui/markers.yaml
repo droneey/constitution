@@ -2,25 +2,16 @@
   concept: dependency
   host: manifest
   regex: '"@lingui/core"\s*:'
-  pos: ['{"dependencies": {"@lingui/core": "1.0.0"}}']
-  neg: ['{"dependencies": {"@lingui/core-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@lingui/core": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@lingui/core-extra": "1.0.0"}}'
 - id: config-file.lingui.lingui-config-ts
   concept: config-file
-  glob: ['**/lingui.config.ts']
-  pos: [a/lingui.config.ts]
-  neg: [a/lingui.config.test.ts, a/lingui.ts]
-- id: config-file.lingui.vite-config-ts
-  concept: config-file
-  glob: ['**/vite.config.ts']
-  pos: [a/vite.config.ts]
-  neg: [a/vitest.config.ts, a/vite.config.ts.timestamp-1700000000000.mjs, a/vite.config.test.ts]
-- id: config-file.lingui.bunfig-toml
-  concept: config-file
-  glob: ['**/bunfig.toml']
-  pos: [a/bunfig.toml]
-  neg: [a/bunfig.integration.toml, a/bunfig.toml.bak, a/bunfig.json]
-- id: config-file.lingui.bunfig-integration-toml
-  concept: config-file
-  glob: ['**/bunfig.integration.toml']
-  pos: [a/bunfig.integration.toml]
-  neg: [a/bunfig.toml, a/bunfig.integration.toml.bak, a/bunfig.e2e.toml]
+  glob:
+  - '**/lingui.config.ts'
+  pos:
+  - a/lingui.config.ts
+  neg:
+  - a/lingui.config.test.ts
+  - a/lingui.ts

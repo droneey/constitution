@@ -2,11 +2,17 @@
   concept: dependency
   host: manifest
   regex: '"@bunli/core"\s*:'
-  pos: ['{"dependencies": {"@bunli/core": "1.0.0"}}']
-  neg: ['{"dependencies": {"@bunli/core-extra": "1.0.0"}}']
+  pos:
+  - '{"dependencies": {"@bunli/core": "1.0.0"}}'
+  neg:
+  - '{"dependencies": {"@bunli/core-extra": "1.0.0"}}'
 - id: subcommand.holds.bunli
   concept: subcommand
   host: program-file
   regex: '\bdefineCommand\s*\(|\bdefineGroup\s*\(|\bcli\.command\s*\(|\bcreateCLI\s*\('
-  pos: ['export const exportOrders = defineCommand({ name: "export" });', 'cli.command(exportOrders);']
-  neg: ['const command = input.command;', 'await commands.run(order);']
+  pos:
+  - 'export const exportOrders = defineCommand({ name: "export" });'
+  - 'cli.command(exportOrders);'
+  neg:
+  - 'const command = input.command;'
+  - 'await commands.run(order);'

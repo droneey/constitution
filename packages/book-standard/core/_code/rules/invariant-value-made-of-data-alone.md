@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-holds-value
-about: {role: whole, concept: invariant-value}
+about:
+  role: whole
+  concept: invariant-value
 with: []
 tightens: null
 ---

@@ -1,22 +1,29 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: effect, concept: exit}
+about:
+  role: effect
+  concept: exit
 with: []
 tightens: null
 ---
 
-Every usage **failure** bunli answers exits with the usage code `2`. The **program** turns an **exit** `1` given before any **handler** starts, bunli's **answer** to an unknown **subcommand**, an unknown **flag** or a **flag**'s bad **value**, into `2`, such as by a listener on the **process**'s `exit`.
+Every bunli **program** is configured in **code** through `createCLI`, keeping no `bunli.config.*`. It turns bunli's own usage **exit** `1` into `2`. Each **subcommand**'s **spec** runs it by `createCLI` with the prompt session and terminal injected, or by `createTestCLI`.
 
 ## Why
 
-Bunli ends its own usage failures with `process.exit(1)`, the code the map gives a failure the user can act on, and offers no hook to change it, so a script reads a mistyped flag as a failure of the run.
-
-It builds on `exit-code-map-keeps-the-conventional-codes`.
+Bunli merges a config file it finds, ends usage failures with 1, and a spec of the handler alone misses parsing and exit — bunli.
 
 ## Examples
 
 ```ts title="Avoid"
+// bunli.config.ts
+export default defineConfig({
+  name: 'shop',
+  version: '2.4.0',
+  description: 'Manage the shop from the terminal',
+});
+
 // src/main.ts
 const { cli } = await createShopProgram();
 
@@ -24,6 +31,14 @@ await cli.run();
 ```
 
 ```ts title="Prefer"
+// src/root/cli.ts
+export const createShopCli = () =>
+  createCLI({
+    name: 'shop',
+    version: '2.4.0',
+    description: 'Manage the shop from the terminal',
+  });
+
 // src/main.ts
 const { cli, lastResort } = await createShopProgram();
 
@@ -34,4 +49,33 @@ process.on('exit', (code) => {
 });
 
 await cli.run();
+```
+
+```ts title="Avoid"
+test('should cancel the order when its id is given', async () => {
+  // Arrange
+  const dependencies = createFakeOrderDependencies();
+  const command = createCancelOrderCommand(dependencies);
+
+  // Act
+  await command.handler(createHandlerArgs({ flags: { order: 'order-1' } }));
+
+  // Assert
+  expect(dependencies.cancelledOrderIds).toStrictEqual(['order-1']);
+});
+```
+
+```ts title="Prefer"
+test('should cancel the order when its id is given', async () => {
+  // Arrange
+  const cli = await createTestCLI({
+    commands: [createCancelOrderCommand(createFakeOrderDependencies())],
+  });
+
+  // Act
+  const result = await cli.run(['cancel', '--order', 'order-1']);
+
+  // Assert
+  expect([result.exitCode, result.stdout]).toStrictEqual([0, 'Order order-1 cancelled']);
+});
 ```

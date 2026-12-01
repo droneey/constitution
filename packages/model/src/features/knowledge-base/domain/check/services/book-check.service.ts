@@ -17,9 +17,9 @@ interface BookCheckQuestion {
 
 const checkBook = (joined: JoinedBook, { trees, values }: BookCheckQuestion): CheckFindings => {
   const { read } = joined;
-  const isContext = ReadBook.createContextCheck(read);
+  const checkIsContext = ReadBook.createContextCheck(read);
 
-  const isOwn = (finding: Finding): boolean => !isContext(finding);
+  const checkIsOwn = (finding: Finding): boolean => !checkIsContext(finding);
 
   const words = BookWords.create(read, values);
   const wording = listWordingFindings(read, words);
@@ -44,12 +44,12 @@ const checkBook = (joined: JoinedBook, { trees, values }: BookCheckQuestion): Ch
           values,
         }),
         ...presets.findings,
-      ].filter(isOwn),
+      ].filter(checkIsOwn),
     ],
     notes: [
       ...wording.notes,
       ...presets.notes,
-    ].filter(isOwn),
+    ].filter(checkIsOwn),
   };
 };
 

@@ -60,7 +60,8 @@ concepts:
   preferred: dependency
   admitted: []
   kind-of: artefact
-  part-of: [manifest]
+  part-of:
+  - manifest
   with: []
   definition: A **dependency** is an artefact a **manifest** names that the project did not write.
 # an event concept, marked by the tools that raise it (MODEL 212, 244)
@@ -74,13 +75,18 @@ concepts:
 fact-types:
 - id: artefact-meets-its-demand
   roles:
-  - {id: artefact, concept: artefact}
+  - id: artefact
+    concept: artefact
   reading: <artefact> meets its demand
   with: []
 - id: moment-meets-its-demand
   roles:
-  - {id: moment, concept: hand-back}
+  - id: moment
+    concept: hand-back
   reading: <moment> meets its demand
   with: []
 parameters:
-- {id: module-folder, type: text, default: mods, tighten: null}
+- id: module-folder
+  type: text
+  default: mods
+  tighten: null

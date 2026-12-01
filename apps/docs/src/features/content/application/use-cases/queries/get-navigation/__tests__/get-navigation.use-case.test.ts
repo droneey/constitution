@@ -18,7 +18,7 @@ describe('createGetNavigation', () => {
 
     // Assert
     expect(navigation).toStrictEqual([
-      'guide:guides/write-a-pack.md',
+      'guide:guides/write-a-book.md',
       'overview:README.md',
     ]);
   });

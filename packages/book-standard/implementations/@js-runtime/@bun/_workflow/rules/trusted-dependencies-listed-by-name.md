@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: run-executes-artefact
-about: {role: artefact, concept: dependency}
+about:
+  role: artefact
+  concept: dependency
 with: []
 tightens: install-scripts-run-only-for-listed-dependencies
 ---

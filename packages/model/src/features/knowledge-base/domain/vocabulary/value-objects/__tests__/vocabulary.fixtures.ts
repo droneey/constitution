@@ -3,7 +3,7 @@ import type { Place } from '../../../record/value-objects';
 import { Placed } from '../../../record/value-objects';
 import type { RuleRecord } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { BookWords } from '../book-words.value-object';
 import { WordIndex } from '../word-index.value-object';
 
@@ -12,8 +12,8 @@ interface PlaceOf {
   readonly slice: string | undefined;
 }
 
-const placeOf = (where: PlaceOf): Place => ({
-  chapter: ChapterId.of(where.chapter),
+const findPlace = (where: PlaceOf): Place => ({
+  chapter: ChapterId.create(where.chapter),
   slice: where.slice,
 });
 
@@ -28,13 +28,13 @@ interface ConceptOf {
   readonly with?: readonly string[];
 }
 
-const conceptRecordOf = (of: ConceptOf): ConceptRecord => ({
+const buildConceptRecord = (of: ConceptOf): ConceptRecord => ({
   admitted: of.admitted ?? [],
   definition: of.definition,
   id: of.id,
   kindOf: of.kindOf,
   partOf: [],
-  place: placeOf({
+  place: findPlace({
     chapter: of.chapter ?? 'core',
     slice: of.slice,
   }),
@@ -54,7 +54,7 @@ interface RuleOf {
   readonly with?: readonly string[];
 }
 
-const ruleOf = (of: RuleOf): RuleRecord => ({
+const buildRule = (of: RuleOf): RuleRecord => ({
   about: of.about ?? {
     concept: undefined,
     role: undefined,
@@ -63,7 +63,7 @@ const ruleOf = (of: RuleOf): RuleRecord => ({
   factType: of.factType,
   id: of.id,
   level: undefined,
-  place: placeOf({
+  place: findPlace({
     chapter: of.chapter ?? 'typescript',
     slice: 'slice' in of ? of.slice : '_code',
   }),
@@ -75,8 +75,8 @@ const ruleOf = (of: RuleOf): RuleRecord => ({
 
 const STD = 'std';
 
-const bookWordsOf = (concepts: readonly ConceptRecord[]): BookWords => {
-  const book = bookIdOf(STD);
+const buildBookWords = (concepts: readonly ConceptRecord[]): BookWords => {
+  const book = buildBookId(STD);
 
   return {
     book,
@@ -110,4 +110,4 @@ const bookWordsOf = (concepts: readonly ConceptRecord[]): BookWords => {
   };
 };
 
-export { bookWordsOf, conceptRecordOf, ruleOf };
+export { buildBookWords, buildConceptRecord, buildRule };

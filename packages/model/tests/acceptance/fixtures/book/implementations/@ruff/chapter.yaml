@@ -1,4 +1,12 @@
-requires: [python]
+requires:
+- python
 # ext-word in py-file, python's concept, so a reader of python's conditions read for no file
 # takes it where ruff is declared (in_force); ruff outranks python, a later layer
-sets: {max-lines: {value: 120, in: []}, ext-word: {value: rx, in: [py-file]}}
+sets:
+  max-lines:
+    value: 120
+    in: []
+  ext-word:
+    value: rx
+    in:
+    - py-file

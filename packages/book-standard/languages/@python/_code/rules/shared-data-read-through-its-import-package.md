@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-reached-through-artefact
-about: {role: reacher, concept: package}
-with: [workspace]
+about:
+  role: reacher
+  concept: package
+with:
+- workspace
 tightens: null
 ---
 
@@ -12,7 +15,7 @@ Every Python **package**, such as one of a **language workspace**, reads another
 
 A path reaches the data only where the working tree lays it out, so the installed package misses it, and a name in a string hides the dependency from the checker of declared dependencies.
 
-It builds on `file-lives-once-across-units`.
+It builds on `fact-has-one-source`.
 
 ## Examples
 

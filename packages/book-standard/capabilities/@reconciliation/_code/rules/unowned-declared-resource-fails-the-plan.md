@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: failure-carried-by-value
-about: {role: carrier, concept: reconciliation-plan}
+about:
+  role: carrier
+  concept: reconciliation-plan
 with: []
 tightens: null
 ---

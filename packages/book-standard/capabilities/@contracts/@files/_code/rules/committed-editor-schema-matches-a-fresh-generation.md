@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-copies-artefact
-about: {role: copy, concept: editor-schema}
+about:
+  role: copy
+  concept: editor-schema
 with: []
 tightens: null
 ---

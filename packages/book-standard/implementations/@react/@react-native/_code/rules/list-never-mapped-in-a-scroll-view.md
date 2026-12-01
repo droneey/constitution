@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-lies-in-code
-about: {role: part, concept: code}
+about:
+  role: part
+  concept: code
 with: []
 tightens: null
 ---
@@ -11,8 +13,6 @@ No list that can grow is mapped by **code** inside a `ScrollView`.
 ## Why
 
 A `ScrollView` mounts every child at once, so a mapped list in it renders every row however long it grows.
-
-It builds on `long-lists-virtualised`.
 
 ## Examples
 

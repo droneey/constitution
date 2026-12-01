@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: code-declares-failure
-about: {role: failure, concept: expected-failure}
+about:
+  role: code
+  concept: function
 with: []
-tightens: expected-failure-documented-where-no-signature-names-it
+tightens: expected-failure-named-by-its-function
 ---
 
-Every **expected failure** a **function** throws is named in a `@throws` tag of its **JSDoc**. The tag gives the **failure**'s **type** in braces and then its condition: `@throws {<Error>} when <condition>`.
+Every **function** of a **typed file** names each **expected failure** it throws in a `@throws` tag of its JSDoc. The tag gives the **failure**'s **type** in braces and then its condition: `@throws {<Error>} when <condition>`.
 
 ## Why
 

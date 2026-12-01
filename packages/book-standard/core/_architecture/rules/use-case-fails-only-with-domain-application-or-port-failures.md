@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: function-fails-with-failure
-about: {role: function, concept: use-case}
+about:
+  role: function
+  concept: use-case
 with: []
 tightens: null
 ---

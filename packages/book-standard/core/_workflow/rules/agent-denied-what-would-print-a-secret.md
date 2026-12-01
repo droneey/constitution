@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: participant-holds-capability
-about: {role: participant, concept: agent}
+about:
+  role: participant
+  concept: agent
 with: []
 tightens: null
 ---

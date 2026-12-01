@@ -2,5 +2,9 @@
   concept: processing-consent
   host: program-file
   regex: (?i:consent)
-  pos: ['const consent = await consents.findByPurpose(person.id, "newsletter");', 'if not consent_given(person, purpose):']
-  neg: ['const content = render(page);', 'const agreed = true;']
+  pos:
+  - 'const consent = await consents.findByPurpose(person.id, "newsletter");'
+  - 'if not consent_given(person, purpose):'
+  neg:
+  - 'const content = render(page);'
+  - 'const agreed = true;'

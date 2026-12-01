@@ -8,25 +8,18 @@ import { FileText, TextLines } from '../../domain/splice/value-objects';
 import type { Layout } from './jsonc-tree.utils';
 import { JsonTree } from './jsonc-tree.utils';
 
-const COMMENT = /\/[/*]/;
-
 const checkIsAloneBefore = (text: string, offset: number): boolean =>
   text.slice(TextLines.findLineStart(text, offset), offset).trim() === '';
 
 const readIndent = (text: string, offset: number): string =>
-  text.slice(TextLines.findLineStart(text, offset), offset).replaceAll(/\S.*$/g, '');
+  text.slice(TextLines.findLineStart(text, offset), offset).replaceAll(/\S.*/g, '');
 
-const findNext = (text: string, from: number): number => {
-  const match = /\S/.exec(text.slice(from));
+const findNext = (text: string, from: number): number =>
+  text.length - text.slice(from).trimStart().length;
 
-  return match === null ? text.length : from + match.index;
-};
+const findNodeEnd = (node: Node): number => node.offset + node.length;
 
-const nodeEnd = (node: Node): number => node.offset + node.length;
-
-const readChildren = (node: Node): readonly Node[] => node.children ?? [];
-
-const readKey = (property: Node): string => String(readChildren(property)[0]?.value);
+const { readChildren, readKey, readValueNode } = JsonTree;
 
 const stepTo = (node: Node, segment: LeafPath[number]): Node | undefined => {
   if ('k' in segment) {
@@ -50,11 +43,7 @@ const stepTo = (node: Node, segment: LeafPath[number]): Node | undefined => {
     : items.find((each) => Tree.checkIsEqual(JsonTree.readNode(each), segment.i));
 };
 
-const readValueNode = (node: Node): Node =>
-  node.type === 'property' ? (readChildren(node)[1] ?? node) : node;
-
-// Why: a path steps from a property to its value before its next step, and ends at the entry it names.
-const findEntry = (root: Node, path: LeafPath): Node | undefined =>
+const findEntry = (root: Node | undefined, path: LeafPath): Node | undefined =>
   path.reduce<Node | undefined>(
     (node, segment) => (node === undefined ? undefined : stepTo(readValueNode(node), segment)),
     root,
@@ -62,11 +51,11 @@ const findEntry = (root: Node, path: LeafPath): Node | undefined =>
 
 interface Splicing {
   readonly layout: Layout;
-  readonly root: Node;
+  readonly root: Node | undefined;
   readonly text: string;
 }
 
-const spliced = (
+const createSpliced = (
   splicing: Splicing,
   replacements: readonly (Span & {
     readonly text: string;
@@ -88,16 +77,15 @@ const setValue = (splicing: Splicing, entry: Node, setting: YamlValue): EditSpli
 
   return written === undefined
     ? FileText.notSpliced
-    : spliced(splicing, [
+    : createSpliced(splicing, [
         {
-          end: nodeEnd(node),
+          end: findNodeEnd(node),
           start: node.offset,
           text: written,
         },
       ]);
 };
 
-/** A new entry of a container: its text, written at the indent of its siblings. */
 interface NewEntry {
   readonly container: Node;
   readonly entry: (indent: string) => string | undefined;
@@ -108,16 +96,22 @@ const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
   const { lineEnd, unit } = splicing.layout;
   const { container } = added;
   const outer = readIndent(splicing.text, container.offset);
-  const interior = splicing.text.slice(container.offset + 1, nodeEnd(container) - 1);
-  const closing = nodeEnd(container) - 1;
+  const interior = splicing.text.slice(container.offset + 1, findNodeEnd(container) - 1);
+  const closing = findNodeEnd(container) - 1;
   const entry = added.entry(`${outer}${unit}`);
 
-  if (entry === undefined || COMMENT.test(interior)) {
+  if (
+    entry === undefined ||
+    JsonTree.checkHoldsComment(splicing.text, {
+      end: closing,
+      start: container.offset + 1,
+    })
+  ) {
     return FileText.notSpliced;
   }
 
   if (container.type === 'array' || !interior.includes('\n')) {
-    return spliced(splicing, [
+    return createSpliced(splicing, [
       {
         end: closing,
         start: container.offset + 1,
@@ -129,7 +123,7 @@ const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
     ]);
   }
 
-  return spliced(splicing, [
+  return createSpliced(splicing, [
     {
       end: TextLines.findLineStart(splicing.text, closing),
       start: TextLines.findLineStart(splicing.text, closing),
@@ -138,8 +132,47 @@ const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
   ]);
 };
 
-// Why: a new entry goes after its last sibling, or before the sibling at its index, on its own line where they are on
-// theirs; a comment after the sibling stays on the sibling's line, the comma before it.
+interface LineAt {
+  readonly container: Node;
+  readonly offset: number;
+}
+
+const findLineBreak = ({ layout, text }: Splicing, at: LineAt): number => {
+  const lineEnd = TextLines.findLineEnd(text, at.offset);
+
+  return Math.min(
+    lineEnd - (text[lineEnd - 1] === '\n' ? layout.lineEnd.length : 0),
+    findNodeEnd(at.container) - 1,
+  );
+};
+
+// Why: a trailing comma stays the file's own style, so the new entry goes after it, on its own line where its
+// sibling is on its, and takes a comma of its own.
+const insertAfterComma = (
+  splicing: Splicing,
+  after: {
+    readonly comma: number;
+    readonly container: Node;
+    readonly isOwnLine: boolean;
+    readonly text: string;
+  },
+): EditSpliced => {
+  const at = after.isOwnLine
+    ? findLineBreak(splicing, {
+        container: after.container,
+        offset: after.comma,
+      })
+    : after.comma + 1;
+
+  return createSpliced(splicing, [
+    {
+      end: at,
+      start: at,
+      text: after.text,
+    },
+  ]);
+};
+
 const insertEntry = (splicing: Splicing, added: NewEntry): EditSpliced => {
   const { text } = splicing;
   const siblings = readChildren(added.container);
@@ -161,7 +194,7 @@ const insertEntry = (splicing: Splicing, added: NewEntry): EditSpliced => {
   }
 
   if (next !== undefined) {
-    return spliced(splicing, [
+    return createSpliced(splicing, [
       {
         end: next.offset,
         start: next.offset,
@@ -170,31 +203,44 @@ const insertEntry = (splicing: Splicing, added: NewEntry): EditSpliced => {
     ]);
   }
 
-  const afterLast = findNext(text, nodeEnd(last));
-  const lineEnd = TextLines.findLineEnd(text, nodeEnd(last));
-  const rest = text.slice(nodeEnd(last), lineEnd);
+  const afterLast = findNext(text, findNodeEnd(last));
+  const lineEnd = TextLines.findLineEnd(text, findNodeEnd(last));
+  const hasComment = JsonTree.checkHoldsComment(text, {
+    end: lineEnd,
+    start: findNodeEnd(last),
+  });
 
   if (text[afterLast] === ',') {
-    return FileText.notSpliced;
+    return insertAfterComma(splicing, {
+      comma: afterLast,
+      container: added.container,
+      isOwnLine,
+      text: `${gap}${entry},`,
+    });
   }
 
-  return isOwnLine && COMMENT.test(rest)
-    ? spliced(splicing, [
+  const lineBreak = findLineBreak(splicing, {
+    container: added.container,
+    offset: findNodeEnd(last),
+  });
+
+  return isOwnLine && hasComment
+    ? createSpliced(splicing, [
         {
-          end: nodeEnd(last),
-          start: nodeEnd(last),
+          end: findNodeEnd(last),
+          start: findNodeEnd(last),
           text: ',',
         },
         {
-          end: lineEnd - (text[lineEnd - 1] === '\n' ? splicing.layout.lineEnd.length : 0),
-          start: lineEnd - (text[lineEnd - 1] === '\n' ? splicing.layout.lineEnd.length : 0),
+          end: lineBreak,
+          start: lineBreak,
           text: `${gap}${entry}`,
         },
       ])
-    : spliced(splicing, [
+    : createSpliced(splicing, [
         {
-          end: nodeEnd(last),
-          start: nodeEnd(last),
+          end: findNodeEnd(last),
+          start: findNodeEnd(last),
           text: `,${gap}${entry}`,
         },
       ]);
@@ -206,11 +252,11 @@ const findComma = (text: string, from: number): number | undefined => {
   return text[at] === ',' ? at : undefined;
 };
 
-// Why: an entry alone on its lines takes them whole; one sharing its line takes the blanks after it, not a comment.
 const takeLine = (text: string, span: Span): Span => {
   const lineEnd = TextLines.findLineEnd(text, span.end);
   const isLineRest = text.slice(span.end, lineEnd).trim() === '';
-  const blanks = /^[ \t]*/.exec(text.slice(span.end))?.[0].length ?? 0;
+  const rest = text.slice(span.end);
+  const blanks = rest.length - rest.replace(/^[ \t]+/, '').length;
 
   return checkIsAloneBefore(text, span.start) && isLineRest
     ? {
@@ -224,9 +270,9 @@ const takeLine = (text: string, span: Span): Span => {
 };
 
 const removeSpan = (splicing: Splicing, spans: readonly Span[]): EditSpliced =>
-  spans.some((span) => COMMENT.test(splicing.text.slice(span.start, span.end)))
+  spans.some((span) => JsonTree.checkHoldsComment(splicing.text, span))
     ? FileText.notSpliced
-    : spliced(
+    : createSpliced(
         splicing,
         spans.map((span) => ({
           ...span,
@@ -234,23 +280,26 @@ const removeSpan = (splicing: Splicing, spans: readonly Span[]): EditSpliced =>
         })),
       );
 
-// Why: an entry goes with its own lines and its comma, never a neighbour's comment; the only item of a list leaves
-// `[]`, the only key of a map its braces' own lines (as jsonc-parser leaves them, Ambiguity 9).
-const removeEntry = (splicing: Splicing, container: Node, entry: Node): EditSpliced => {
+interface HeldEntry {
+  readonly container: Node;
+  readonly entry: Node;
+}
+
+const removeEntry = (splicing: Splicing, { container, entry }: HeldEntry): EditSpliced => {
   const { text } = splicing;
   const siblings = readChildren(container);
   const index = siblings.indexOf(entry);
   const previous = siblings[index - 1];
-  const comma = findComma(text, nodeEnd(entry));
+  const comma = findComma(text, findNodeEnd(entry));
   const own = takeLine(text, {
-    end: comma === undefined ? nodeEnd(entry) : comma + 1,
+    end: comma === undefined ? findNodeEnd(entry) : comma + 1,
     start: entry.offset,
   });
 
   if (siblings.length === 1 && container.type === 'array') {
     return removeSpan(splicing, [
       {
-        end: nodeEnd(container) - 1,
+        end: findNodeEnd(container) - 1,
         start: container.offset + 1,
       },
     ]);
@@ -262,7 +311,7 @@ const removeEntry = (splicing: Splicing, container: Node, entry: Node): EditSpli
     ]);
   }
 
-  const previousComma = findComma(text, nodeEnd(previous)) ?? nodeEnd(previous);
+  const previousComma = findComma(text, findNodeEnd(previous)) ?? findNodeEnd(previous);
   const gap = text.slice(previousComma + 1, own.start);
 
   return !gap.includes('\n') && gap.trim() === ''
@@ -281,8 +330,8 @@ const removeEntry = (splicing: Splicing, container: Node, entry: Node): EditSpli
       ]);
 };
 
-const parentOf = (root: Node, path: LeafPath): Node | undefined => {
-  const parent = path.length === 1 ? root : findEntry(root, path.slice(0, -1));
+const findParent = (root: Node | undefined, path: LeafPath): Node | undefined => {
+  const parent = findEntry(root, path.slice(0, -1));
 
   return parent === undefined ? undefined : readValueNode(parent);
 };
@@ -309,7 +358,7 @@ const setEdit = (
 ): EditSpliced => {
   const entry = findEntry(splicing.root, edit.path);
   const last = edit.path.at(-1);
-  const parent = edit.path.length === 0 ? undefined : parentOf(splicing.root, edit.path);
+  const parent = findParent(splicing.root, edit.path);
 
   if (entry !== undefined && edit.path.length > 0) {
     return setValue(splicing, entry, edit.value);
@@ -325,7 +374,7 @@ const setEdit = (
 };
 
 const findList = (splicing: Splicing, list: LeafPath): Node | undefined => {
-  const entry = list.length === 0 ? splicing.root : findEntry(splicing.root, list);
+  const entry = findEntry(splicing.root, list);
   const node = entry === undefined ? undefined : readValueNode(entry);
 
   return node?.type === 'array' ? node : undefined;
@@ -348,7 +397,12 @@ const spliceItem = (
   }
 
   if (edit.kind === EditKind.RemoveItem) {
-    return listed === undefined ? FileText.notSpliced : removeEntry(splicing, list, listed);
+    return listed === undefined
+      ? FileText.notSpliced
+      : removeEntry(splicing, {
+          container: list,
+          entry: listed,
+        });
   }
 
   return insertEntry(splicing, {
@@ -364,11 +418,17 @@ const spliceItem = (
 
 const removeKey = (splicing: Splicing, path: LeafPath): EditSpliced => {
   const entry = findEntry(splicing.root, path);
-  const parent = parentOf(splicing.root, path);
+  const parent = findParent(splicing.root, path);
 
-  return entry === undefined || parent === undefined || path.length === 0
+  return entry === undefined ||
+    // Stryker disable next-line ConditionalExpression: an entry found has its parent found too, the path to it a part of its own
+    parent === undefined ||
+    path.length === 0
     ? FileText.notSpliced
-    : removeEntry(splicing, parent, entry);
+    : removeEntry(splicing, {
+        container: parent,
+        entry,
+      });
 };
 
 const spliceIn = (splicing: Splicing, edit: Edit): EditSpliced => {

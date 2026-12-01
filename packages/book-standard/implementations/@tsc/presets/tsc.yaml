@@ -2,8 +2,19 @@
 - tsconfig.json:
     extends:
     - ./${constitution.presets}/tsc/tsconfig.json
-- with: [bun]
+- with:
+  - bun
   ${constitution.presets}/tsc/tsconfig.json:
     compilerOptions:
       types:
       - bun
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      noFallthroughCasesInSwitch: true
+      noImplicitReturns: true
+      verbatimModuleSyntax: true
+- with: []
+  ${constitution.presets}/tsc/tsconfig.json:
+    compilerOptions:
+      verbatimModuleSyntax: true

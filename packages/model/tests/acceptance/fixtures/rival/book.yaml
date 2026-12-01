@@ -1,3 +1,4 @@
 # another pack beside corp; it requires the fixture bare, so it sees no slice's parameter
 id: rival
-requires: [fixture]
+requires:
+- fixture

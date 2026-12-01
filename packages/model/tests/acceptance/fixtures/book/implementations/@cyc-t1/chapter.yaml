@@ -1,2 +1,3 @@
-requires: [cyc-t2]
+requires:
+- cyc-t2
 sets: {}

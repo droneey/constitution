@@ -1,9 +1,11 @@
 ---
 level: should
 fact-type: name-conveys-meaning
-about: {role: name, concept: name}
+about:
+  role: name
+  concept: name
 with: []
-tightens: event-name-in-past-tense
+tightens: null
 ---
 
 Every **analytics event**'s **name** is built from its object and the action done to it.

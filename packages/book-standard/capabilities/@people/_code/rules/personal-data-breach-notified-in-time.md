@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: participant-told-of-occurrence
-about: {role: occurrence, concept: personal-data-breach}
+about:
+  role: occurrence
+  concept: personal-data-breach
 with: []
 tightens: null
 ---

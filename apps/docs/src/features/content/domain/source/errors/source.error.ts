@@ -2,15 +2,25 @@ import type { ProgramErrorInput } from '#/kernel/errors';
 import { ProgramError } from '#/kernel/errors';
 
 enum SourceFailure {
-  ChapterListMismatch = 'chapter-list-mismatch',
+  BookUnreadable = 'book-unreadable',
   FileMalformed = 'file-malformed',
+  IncludeCycle = 'include-cycle',
+  IncludeUnresolved = 'include-unresolved',
   ReadmeSectionMissing = 'readme-section-missing',
 }
 
-interface ChapterListGaps {
-  readonly missing: readonly string[];
-  readonly repeated: readonly string[];
-  readonly unknown: readonly string[];
+interface UnreadableBook {
+  readonly findings: readonly string[];
+  readonly path: string;
+}
+
+interface IncludeChain {
+  readonly paths: readonly string[];
+}
+
+interface IncludeTarget {
+  readonly anchor: string;
+  readonly path: string;
 }
 
 interface MalformedFile {
@@ -23,8 +33,10 @@ interface MissingSection {
 }
 
 type SourceFailed =
-  | ProgramErrorInput<SourceFailure.ChapterListMismatch, ChapterListGaps>
+  | ProgramErrorInput<SourceFailure.BookUnreadable, UnreadableBook>
   | ProgramErrorInput<SourceFailure.FileMalformed, MalformedFile>
+  | ProgramErrorInput<SourceFailure.IncludeCycle, IncludeChain>
+  | ProgramErrorInput<SourceFailure.IncludeUnresolved, IncludeTarget>
   | ProgramErrorInput<SourceFailure.ReadmeSectionMissing, MissingSection>;
 
 class SourceError extends ProgramError<SourceFailure, SourceFailed['details']> {
@@ -35,5 +47,4 @@ class SourceError extends ProgramError<SourceFailure, SourceFailed['details']> {
   }
 }
 
-export type { ChapterListGaps };
 export { SourceError, SourceFailure };

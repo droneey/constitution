@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: marker}
+about:
+  role: artefact
+  concept: marker
 with: []
 tightens: null
 ---
@@ -17,15 +19,22 @@ A marker decides where its concept's rules are served and checked, so a pattern 
 ```yaml title="Avoid"
 - id: passport.is
   concept: passport
-  glob: ['**/<block>/<name>.md']     # placeholders read as folder names: finds no real path
-  pos: [src/x/x.md]
-  neg: [zzq/zzq.zzq]
+  glob: # placeholders read as folder names: finds no real path
+  - '**/<block>/<name>.md'
+  pos:
+  - src/x/x.md
+  neg:
+  - zzq/zzq.zzq
 ```
 
 ```yaml title="Prefer"
 - id: book.path
   concept: book
-  glob: ['**/book.yaml']
-  pos: [book.yaml, packages/book-acme/book.yaml]
-  neg: [packages/book-acme/core/vocabulary.yaml]
+  glob:
+  - '**/book.yaml'
+  pos:
+  - book.yaml
+  - packages/book-acme/book.yaml
+  neg:
+  - packages/book-acme/core/vocabulary.yaml
 ```

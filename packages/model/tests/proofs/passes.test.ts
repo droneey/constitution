@@ -1,3 +1,6 @@
+// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
+// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';

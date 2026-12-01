@@ -3,7 +3,6 @@ import type { YamlValue } from '@droneey/constitution-model';
 import type { Segment } from './leaf-path.value-object';
 import { LeafPath } from './leaf-path.value-object';
 
-/** What an edit does to a file's tree, each member's value its name. */
 enum EditKind {
   InsertItem = 'insert-item',
   Remove = 'remove',
@@ -11,10 +10,6 @@ enum EditKind {
   Set = 'set',
 }
 
-/**
- * One change to a root file, by its leaves: a value set at a path whose parent holds it, a key or a keyed item's field
- * removed, or a list item inserted or removed at its index, with the leaf it is reported by.
- */
 type Edit =
   | {
       readonly index: number;
@@ -39,22 +34,26 @@ type Edit =
       readonly value: YamlValue;
     };
 
-/** A node an update keeps, with its new value, or drops. */
+enum UpdateStatus {
+  Dropped = 'dropped',
+  Kept = 'kept',
+}
+
 type Updated =
   | {
-      readonly isKept: false;
+      readonly status: UpdateStatus.Dropped;
     }
   | {
-      readonly isKept: true;
+      readonly status: UpdateStatus.Kept;
       readonly value: YamlValue;
     };
 
-const dropped: Updated = {
-  isKept: false,
-};
+const dropped = {
+  status: UpdateStatus.Dropped,
+} satisfies Updated;
 
 const keep = (kept: YamlValue): Updated => ({
-  isKept: true,
+  status: UpdateStatus.Kept,
   value: kept,
 });
 
@@ -74,24 +73,16 @@ const updateChild = (
     }
 
     const updated = update(node.get(segment.k));
-    const entries = [
-      ...node,
-    ].filter(([key]) => key !== segment.k || updated.isKept);
 
-    return new Map(
-      updated.isKept && !node.has(segment.k)
-        ? [
-            ...entries,
-            [
-              segment.k,
-              updated.value,
-            ],
-          ]
-        : entries.map(([key, child]) => [
-            key,
-            key === segment.k && updated.isKept ? updated.value : child,
-          ]),
-    );
+    if (updated.status === UpdateStatus.Dropped) {
+      return new Map(
+        [
+          ...node,
+        ].filter(([key]) => key !== segment.k),
+      );
+    }
+
+    return new Map(node).set(segment.k, updated.value);
   }
 
   if (!(Array.isArray(node) && 'f' in segment)) {
@@ -101,7 +92,7 @@ const updateChild = (
   const index = node.findIndex((listed) => LeafPath.checkIsKeyedMatch(listed, segment));
   const updated = update(node[index]);
 
-  return index < 0 || !updated.isKept ? node : node.with(index, updated.value);
+  return index < 0 || updated.status !== UpdateStatus.Kept ? node : node.with(index, updated.value);
 };
 
 const updateAt = (node: YamlValue, { change, path }: Update): Updated => {
@@ -124,7 +115,7 @@ const changeList =
   (node: YamlValue): Updated =>
     keep(Array.isArray(node) ? change(node) : node);
 
-const changeOf = (edit: Edit): Update => {
+const readChange = (edit: Edit): Update => {
   switch (edit.kind) {
     case EditKind.Set:
       return {
@@ -149,19 +140,17 @@ const changeOf = (edit: Edit): Update => {
   }
 };
 
-// Why: a removed whole text leaves an empty file, never no file.
 const apply = (tree: YamlValue, edit: Edit): YamlValue => {
-  const updated = updateAt(tree, changeOf(edit));
+  const updated = updateAt(tree, readChange(edit));
 
-  return updated.isKept ? updated.value : '';
+  return updated.status === UpdateStatus.Kept ? updated.value : '';
 };
 
 const Edit = {
   apply,
   applyAll: (tree: YamlValue, edits: readonly Edit[]): YamlValue => edits.reduce(apply, tree),
-  // Why: an edit that cannot be spliced is reported by the leaf it changes.
-  leafOf: (edit: Edit): LeafPath =>
+  readLeaf: (edit: Edit): LeafPath =>
     edit.kind === EditKind.InsertItem || edit.kind === EditKind.RemoveItem ? edit.leaf : edit.path,
 };
 
-export { Edit, EditKind };
+export { Edit, EditKind, UpdateStatus };

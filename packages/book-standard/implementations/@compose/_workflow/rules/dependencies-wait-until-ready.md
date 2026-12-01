@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: occurrence-precedes-occurrence
-about: {role: later, concept: run}
+about:
+  role: later
+  concept: run
 with: []
 tightens: null
 ---
@@ -16,8 +18,10 @@ Compose starts a service once the containers it depends on have started, not onc
 
 ```yaml title="Avoid"
 x-hardened: &hardened
-  security_opt: ['no-new-privileges:true']
-  cap_drop: [ALL]
+  security_opt:
+    - 'no-new-privileges:true'
+  cap_drop:
+    - ALL
   read_only: true
 
 services:
@@ -32,7 +36,11 @@ services:
     volumes:
       - orders-data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD', 'pg_isready', '-U', 'orders']
+      test:
+        - 'CMD'
+        - 'pg_isready'
+        - '-U'
+        - 'orders'
     <<: *hardened
     tmpfs:
       - /tmp
@@ -40,7 +48,8 @@ services:
     environment:
       POSTGRES_USER: orders
       POSTGRES_PASSWORD_FILE: /run/secrets/orders-db-password
-    secrets: [orders-db-password]
+    secrets:
+      - orders-db-password
 
 volumes:
   orders-data:
@@ -52,8 +61,10 @@ secrets:
 
 ```yaml title="Prefer"
 x-hardened: &hardened
-  security_opt: ['no-new-privileges:true']
-  cap_drop: [ALL]
+  security_opt:
+    - 'no-new-privileges:true'
+  cap_drop:
+    - ALL
   read_only: true
 
 services:
@@ -69,7 +80,11 @@ services:
     volumes:
       - orders-data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD', 'pg_isready', '-U', 'orders']
+      test:
+        - 'CMD'
+        - 'pg_isready'
+        - '-U'
+        - 'orders'
       interval: 2s
       retries: 15
     <<: *hardened
@@ -79,7 +94,8 @@ services:
     environment:
       POSTGRES_USER: orders
       POSTGRES_PASSWORD_FILE: /run/secrets/orders-db-password
-    secrets: [orders-db-password]
+    secrets:
+      - orders-db-password
 
 volumes:
   orders-data:

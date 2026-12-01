@@ -5,28 +5,26 @@ import type { BookFiles } from '@droneey/constitution-model';
 import { FileTooLargeError, MAX_TEXT_BYTES } from '../../../domain/generation/errors';
 import type { Inspection } from '../../../domain/generation/value-objects';
 import { PathKind } from '../../../domain/generation/value-objects';
-import { pathOf } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import type { ProjectFolder } from '../../../domain/shared/value-objects';
+import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import type { ProjectFiles } from '../project-files.port';
 
-/** A project laid for a case: its folder and the port over it. */
-interface LaidFiles {
+interface LaidProject {
   readonly files: ProjectFiles;
-  readonly project: string;
+  readonly project: ProjectFolder;
 }
 
-/** What a case lays: files by path, and links by path to their target. */
 interface FilesStart {
   readonly files: Readonly<Record<string, string>>;
   readonly links?: Readonly<Record<string, string>>;
 }
 
-/** The suite's input: its name and how it lays a project. */
 interface ProjectFilesSuiteInput {
-  readonly lay: (start: FilesStart) => LaidFiles;
+  readonly lay: (start: FilesStart) => LaidProject;
   readonly name: string;
 }
 
-const BOOK = '.droneey/constitution/vendor/books/b';
+const BOOK = 'node_modules/b';
 
 const start: FilesStart = {
   files: {
@@ -49,49 +47,48 @@ const oversized: FilesStart = {
   },
 };
 
-const readEdge = ({ files, project }: LaidFiles): number | undefined =>
-  files.readText(project, pathOf('edge.txt'))?.length;
+const readEdge = ({ files, project }: LaidProject): number | undefined =>
+  files.readText(project, buildPath('edge.txt'))?.length;
 
 const readBig =
-  ({ files, project }: LaidFiles) =>
+  ({ files, project }: LaidProject) =>
   (): unknown =>
-    files.readText(project, pathOf('big.txt'));
+    files.readText(project, buildPath('big.txt'));
 
 const findBig =
-  ({ files, project }: LaidFiles) =>
+  ({ files, project }: LaidProject) =>
   (): unknown =>
-    files.findBook(project, 'b');
+    files.findBook(project, buildPath(BOOK), './node_modules/b');
 
-const readAll = ({ files, project }: LaidFiles): readonly unknown[] => [
-  files.readText(project, pathOf('a/a.txt')),
-  files.readText(project, pathOf('a/none.txt')),
-  files.listFolder(project, pathOf('a')),
-  files.listFolder(project, pathOf('none')),
+const readAll = ({ files, project }: LaidProject): readonly unknown[] => [
+  files.readText(project, buildPath('a/a.txt')),
+  files.readText(project, buildPath('a/none.txt')),
+  files.listFolder(project, buildPath('a')),
+  files.listFolder(project, buildPath('none')),
 ];
 
-const inspectAll = ({ files, project }: LaidFiles): readonly Inspection[] =>
+const inspectAll = ({ files, project }: LaidProject): readonly Inspection[] =>
   [
     'real.txt',
     'none/x.txt',
     'a/b',
-  ].map((path) => files.inspect(project, pathOf(path)));
+  ].map((path) => files.inspect(project, buildPath(path)));
 
-const findBooks = ({ files, project }: LaidFiles): readonly (BookFiles | undefined)[] => [
-  files.findBook(project, 'b'),
-  files.findBook(project, 'none'),
+const findBooks = ({ files, project }: LaidProject): readonly (BookFiles | undefined)[] => [
+  files.findBook(project, buildPath(BOOK), './node_modules/b'),
+  files.findBook(project, buildPath('node_modules/none'), 'none'),
 ];
 
-const checkIsLinkSeen = ({ files, project }: LaidFiles): boolean => {
-  const inspection = files.inspect(project, pathOf('link.txt'));
+const checkIsLinkSeen = ({ files, project }: LaidProject): boolean => {
+  const inspection = files.inspect(project, buildPath('link.txt'));
 
   return (
     inspection.kind === PathKind.Link &&
-    inspection.realPath !== pathOf('link.txt') &&
-    files.readText(project, pathOf('link.txt')) === undefined
+    inspection.realPath !== buildPath('link.txt') &&
+    files.readText(project, buildPath('link.txt')) === undefined
   );
 };
 
-/** Runs the contract every ProjectFiles keeps, over a project the input lays. */
 const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
   describe(name, () => {
     it('should read a file, none for an absent one, and list a folder at any depth when the project holds them', () => {
@@ -118,15 +115,15 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
       expect(inspections).toStrictEqual([
         {
           kind: PathKind.File,
-          realPath: pathOf('real.txt'),
+          realPath: buildPath('real.txt'),
         },
         {
           kind: PathKind.Absent,
-          realPath: pathOf('none/x.txt'),
+          realPath: buildPath('none/x.txt'),
         },
         {
           kind: PathKind.Other,
-          realPath: pathOf('a/b'),
+          realPath: buildPath('a/b'),
         },
       ]);
     });
@@ -139,7 +136,7 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
       expect(isSeen).toBe(true);
     });
 
-    it('should find a vendored book with its texts alone, and none for an absent one, when books are asked for', () => {
+    it('should find a book in its folder with its texts alone, named as it was asked for, and none in an absent folder', () => {
       // Act
       const books = findBooks(lay(start));
 
@@ -152,7 +149,7 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
               text: 'id: b\n',
             },
           ],
-          name: 'b',
+          name: './node_modules/b',
         },
         undefined,
       ]);

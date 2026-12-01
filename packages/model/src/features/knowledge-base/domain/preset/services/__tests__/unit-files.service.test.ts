@@ -1,35 +1,44 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import {
+  createFinding,
+  FindingCode,
+  FindingReason,
+  LawFamily,
+} from '../../../finding/value-objects';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { UnitFile } from '../../value-objects';
 import { FileBodyKind, FileFormat, FileKeyKind, PRESETS_FOLDER } from '../../value-objects';
-import { parameterOf, taggedOf } from '../../value-objects/__tests__/preset-settings.fixtures';
+import {
+  buildParameter,
+  buildTagged,
+} from '../../value-objects/__tests__/preset-settings.fixtures';
 import type { UnitFiles } from '../unit-files.service';
 import { listUnitFiles } from '../unit-files.service';
-import { ENTRY_FILE, folderOf, library, recordOf } from './unit-files.fixtures';
+import { buildFolder, buildRecord, ENTRY_FILE, library, readLibrary } from './unit-files.fixtures';
 
-// Why: the root holds `sub`, which declares the base's seam chapter too, and `gone`, whose declaration cannot be read.
 const listFixtureUnits = (): UnitFiles =>
   listUnitFiles({
-    library,
     programPath: 'vendor/program',
     units: [
       {
-        folder: folderOf('sub'),
-        record: recordOf([
+        folder: buildFolder('sub'),
+        library: readLibrary(),
+        record: buildRecord([
           'ruff',
           'toml',
         ]),
       },
       {
-        folder: folderOf('gone'),
+        folder: buildFolder('gone'),
+        library: [],
         record: undefined,
       },
       {
-        folder: folderOf(''),
-        record: recordOf([
+        folder: buildFolder(''),
+        library,
+        record: buildRecord([
           'ruff',
         ]),
       },
@@ -40,6 +49,12 @@ const findFile = (answer: UnitFiles, folder: string, path: string): UnitFile | u
   answer.units.find((unit) => unit.folder === folder)?.files.find((file) => file.key.path === path);
 
 const writeKey = (file: UnitFile): string => file.key.path;
+
+const listDeclinedBesides = (answer: UnitFiles, path: string): readonly (readonly UnitFile[])[] =>
+  answer.units.map((unit) => unit.declined.filter((file) => writeKey(file) !== path));
+
+const findDeclined = (answer: UnitFiles, path: string): UnitFile | undefined =>
+  answer.units[0]?.declined.find((file) => writeKey(file) === path);
 
 describe('listUnitFiles', () => {
   it('should write each readable unit, by its folder, its files by path', () => {
@@ -56,7 +71,6 @@ describe('listUnitFiles', () => {
       {
         files: [
           `${PRESETS_FOLDER}/ruff/x.txt`,
-          'AGENTS.md',
           'clash.json',
           'core.json',
           'empty.json',
@@ -64,6 +78,7 @@ describe('listUnitFiles', () => {
           'kept.txt',
           'mixed.json',
           'ruff.toml',
+          'split.json',
           'tagged.json',
           'top.json',
         ],
@@ -72,7 +87,6 @@ describe('listUnitFiles', () => {
       {
         files: [
           `${PRESETS_FOLDER}/ruff/x.txt`,
-          'AGENTS.md',
           'clash.json',
           'core.json',
           'empty.json',
@@ -82,6 +96,7 @@ describe('listUnitFiles', () => {
           'leaf.json',
           'mixed.json',
           'ruff.toml',
+          'split.json',
           'tagged.json',
         ],
         folder: 'sub',
@@ -103,7 +118,6 @@ describe('listUnitFiles', () => {
       {
         declined: [
           `${PRESETS_FOLDER}/ruff/x.txt`,
-          'AGENTS.md',
           'clash.json',
           'core.json',
           'empty.json',
@@ -112,6 +126,7 @@ describe('listUnitFiles', () => {
           'mixed.json',
           'off.json',
           'ruff.toml',
+          'split.json',
           'tagged.json',
           'top.json',
         ],
@@ -120,7 +135,6 @@ describe('listUnitFiles', () => {
       {
         declined: [
           `${PRESETS_FOLDER}/ruff/x.txt`,
-          'AGENTS.md',
           'clash.json',
           'core.json',
           'empty.json',
@@ -131,6 +145,7 @@ describe('listUnitFiles', () => {
           'mixed.json',
           'off.json',
           'ruff.toml',
+          'split.json',
           'tagged.json',
         ],
         folder: 'sub',
@@ -143,17 +158,15 @@ describe('listUnitFiles', () => {
     const answer = listFixtureUnits();
 
     // Assert
-    expect(
-      answer.units.map((unit) => unit.declined.filter((file) => writeKey(file) !== 'off.json')),
-    ).toStrictEqual(
+    expect(listDeclinedBesides(answer, 'off.json')).toStrictEqual(
       answer.units.map((unit) => [
         ...unit.files,
       ]),
     );
-    expect(answer.units[0]?.declined.find((file) => writeKey(file) === 'off.json')).toStrictEqual({
+    expect(findDeclined(answer, 'off.json')).toStrictEqual({
       body: {
         kind: FileBodyKind.Settings,
-        settings: mapOf({
+        settings: buildMap({
           off: true,
         }),
       },
@@ -173,7 +186,7 @@ describe('listUnitFiles', () => {
     expect(file).toStrictEqual({
       body: {
         kind: FileBodyKind.Settings,
-        settings: mapOf({
+        settings: buildMap({
           line: 1,
           quote: 'double',
           toml: true,
@@ -192,6 +205,30 @@ describe('listUnitFiles', () => {
     });
   });
 
+  it('should write at the top start in a held unit whose record no unit that holds it applies', () => {
+    // Act
+    const answer = listUnitFiles({
+      programPath: 'vendor/program',
+      units: [
+        {
+          folder: buildFolder('sub'),
+          library: readLibrary(),
+          record: buildRecord([
+            'ruff',
+          ]),
+        },
+        {
+          folder: buildFolder(''),
+          library,
+          record: buildRecord([]),
+        },
+      ],
+    });
+
+    // Assert
+    expect(findFile(answer, 'sub', 'top.json')?.key.path).toBe('top.json');
+  });
+
   it('should write at the top start the members of the outermost unit, whatever they declare', () => {
     // Act
     const file = findFile(listFixtureUnits(), '', 'top.json');
@@ -199,7 +236,7 @@ describe('listUnitFiles', () => {
     // Assert
     expect(file?.body).toStrictEqual({
       kind: FileBodyKind.Settings,
-      settings: mapOf({
+      settings: buildMap({
         ignore: [
           '/gone/**',
           '/sub/**',
@@ -216,7 +253,7 @@ describe('listUnitFiles', () => {
     {
       body: {
         copy: {
-          book: bookIdOf('std'),
+          book: buildBookId('std'),
           path: 'implementations/@ruff/presets/x.txt',
         },
         kind: FileBodyKind.Copy,
@@ -226,17 +263,9 @@ describe('listUnitFiles', () => {
     },
     {
       body: {
-        kind: FileBodyKind.Default,
-        settings: 'Read the rules.',
-      },
-      condition: "when the entry's whole value is written only where the project lacks the file",
-      path: 'AGENTS.md',
-    },
-    {
-      body: {
         copy: {
-          book: bookIdOf('std'),
-          path: `implementations/@ruff/_code/presets/${parameterOf('nowhere')}/x.txt`,
+          book: buildBookId('std'),
+          path: `implementations/@ruff/_code/presets/${buildParameter('nowhere')}/x.txt`,
         },
         kind: FileBodyKind.Copy,
       },
@@ -246,7 +275,7 @@ describe('listUnitFiles', () => {
     {
       body: {
         copy: {
-          book: bookIdOf('std'),
+          book: buildBookId('std'),
           path: '',
         },
         kind: FileBodyKind.Copy,
@@ -256,21 +285,10 @@ describe('listUnitFiles', () => {
     },
     {
       body: {
-        kind: FileBodyKind.Default,
-        settings: mapOf({
-          entry: true,
-        }),
-      },
-      condition:
-        'when an entry writes it only where the project lacks it over the settings of a base',
-      path: 'mixed.json',
-    },
-    {
-      body: {
         kind: FileBodyKind.Settings,
-        settings: taggedOf(
+        settings: buildTagged(
           'text',
-          mapOf({
+          buildMap({
             kept: true,
           }),
         ),
@@ -293,7 +311,7 @@ describe('listUnitFiles', () => {
     // Assert
     expect(file?.body).toStrictEqual({
       kind: FileBodyKind.Settings,
-      settings: mapOf({}),
+      settings: buildMap({}),
     });
   });
 
@@ -330,6 +348,14 @@ describe('listUnitFiles', () => {
       createFinding(LawFamily.PresetEntries, FindingCode.JoinEmpty, {
         detail: [
           'nothing',
+          `${ENTRY_FILE}#2`,
+        ],
+        subject: 'r-a',
+      }),
+      createFinding(LawFamily.PresetEntries, FindingCode.JoinUnwritable, {
+        detail: [
+          '!gen/**',
+          FindingReason.Mixed,
           `${ENTRY_FILE}#2`,
         ],
         subject: 'r-a',

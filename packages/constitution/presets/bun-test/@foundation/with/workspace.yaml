@@ -1,7 +1,0 @@
-bun-test:
-  coverage-gate-on-the-unit-alone:
-    typescript: !whole
-      bunfig.integration.toml ? !${workspace.isRoot}:
-        test:
-          coveragePathIgnorePatterns:
-            - ../**

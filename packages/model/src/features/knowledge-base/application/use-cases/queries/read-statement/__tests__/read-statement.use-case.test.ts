@@ -4,13 +4,18 @@ import { ParameterStatus, ValueKind } from '../../../../../domain/parameter/valu
 import type { Statement } from '../../../../../domain/statement/services';
 import { StatementStatus } from '../../../../../domain/statement/services';
 import { PartKind } from '../../../../../domain/statement/value-objects';
-import { bookIn, declarationOf, markLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode } from '../../../shared/parse-chapters';
+import {
+  buildBookAt,
+  buildDeclaration,
+  markLibrary,
+  requireBook,
+} from '../../../__tests__/books.fixtures';
+import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
 import { createReadStatement } from '../read-statement.use-case';
 
 const readStatement = createReadStatement(markLibrary.ports);
 
-const statementOf = (width: number): Statement => ({
+const buildStatement = (width: number): Statement => ({
   demand: [
     {
       kind: PartKind.Text,
@@ -97,7 +102,7 @@ describe('createReadStatement', () => {
     {
       condition: 'a unit reads it for a file',
       unit: {
-        declaration: declarationOf('python'),
+        declaration: buildDeclaration('python'),
         path: 'src/a.py',
       },
       width: 4,
@@ -106,27 +111,44 @@ describe('createReadStatement', () => {
     // Act
     const statement = readStatement({
       library: [
-        bookIn(markLibrary, 'mark'),
+        requireBook(markLibrary, 'mark'),
       ],
       rule: 'mark/code-kept',
       unit,
     });
 
     // Assert
-    expect(statement).toStrictEqual(statementOf(width));
+    expect(statement).toStrictEqual(buildStatement(width));
+  });
+
+  it('should read a statement in a unit that names its book by the path it was found at', () => {
+    // Act
+    const statement = readStatement({
+      library: [
+        buildBookAt('mark', './node_modules/mark', markLibrary),
+      ],
+      rule: 'mark/code-kept',
+      unit: {
+        declaration: buildDeclaration('python-at'),
+        path: 'src/a.py',
+      },
+    });
+
+    // Assert
+    expect(statement).toStrictEqual(buildStatement(4));
   });
 
   it("should refuse a unit's declaration whose text it cannot read", () => {
     // Act
     const answer = readStatement({
       library: [
-        bookIn(markLibrary, 'mark'),
+        requireBook(markLibrary, 'mark'),
       ],
       rule: 'mark/code-kept',
       unit: {
         declaration: {
           name: 'constitution.yaml',
-          text: 'books: [mark/_code',
+          text: 'books: [mark:code',
         },
         path: undefined,
       },
@@ -134,7 +156,7 @@ describe('createReadStatement', () => {
 
     // Assert
     expect(answer).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems: [
         {
           path: 'unit.declaration',

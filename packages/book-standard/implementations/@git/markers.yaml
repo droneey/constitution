@@ -1,10 +1,20 @@
 - id: config-file.git.gitignore
   concept: config-file
-  glob: ['**/.gitignore']
-  pos: [a/.gitignore]
-  neg: [a/.gitignore.bak, a/gitignore, a/.dockerignore]
+  glob:
+  - '**/.gitignore'
+  pos:
+  - a/.gitignore
+  neg:
+  - a/.gitignore.bak
+  - a/gitignore
+  - a/.dockerignore
 - id: config-file.git.gitattributes
   concept: config-file
-  glob: ['**/.gitattributes']
-  pos: [a/.gitattributes]
-  neg: [a/.gitattributes.bak, a/gitattributes, a/.gitignore]
+  glob:
+  - '**/.gitattributes'
+  pos:
+  - a/.gitattributes
+  neg:
+  - a/.gitattributes.bak
+  - a/gitattributes
+  - a/.gitignore

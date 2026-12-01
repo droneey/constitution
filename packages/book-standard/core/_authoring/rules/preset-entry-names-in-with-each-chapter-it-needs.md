@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-holds-rule
-about: {role: holder, concept: preset-entry}
+about:
+  role: holder
+  concept: preset-entry
 with: []
 tightens: null
 ---
@@ -17,15 +19,22 @@ An entry that lacks in its `with` a chapter it needs applies where that chapter 
 ```yaml title="Avoid"
 # implementations/@biome/_code/presets/biome.yaml: the test domain needs bun-test
 test-runs-unconditionally:
-  - with: [typescript]
+  - with:
+      - typescript
     biome.jsonc:
-      linter: {domains: {test: all}}
+      linter:
+        domains:
+          test: all
 ```
 
 ```yaml title="Prefer"
 # implementations/@biome/_code/presets/biome.yaml
 test-runs-unconditionally:
-  - with: [typescript, bun-test]
+  - with:
+      - typescript
+      - bun-test
     biome.jsonc:
-      linter: {domains: {test: all}}
+      linter:
+        domains:
+          test: all
 ```

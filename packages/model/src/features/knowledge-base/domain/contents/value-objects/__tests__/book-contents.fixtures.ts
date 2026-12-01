@@ -1,25 +1,25 @@
 import type { ReadBook } from '../../../book/value-objects';
 import {
-  conceptOf,
+  buildConcept,
+  buildMap,
+  buildReadBook,
+  buildRuleFile,
   emptyVocabulary,
-  mapOf,
-  readBookOf,
-  ruleFileOf,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
 import type { MarkerRecord } from '../../../marker/value-objects';
 import type { BookLiterals } from '../book-literals.value-object';
 
-const settingOf = (set: YamlValue, holdsIn: readonly YamlValue[]): YamlValue =>
-  mapOf({
+const buildSetting = (set: YamlValue, holdsIn: readonly YamlValue[]): YamlValue =>
+  buildMap({
     in: holdsIn,
     value: set,
   });
 
-const contentsBook: ReadBook = readBookOf('std', {
+const contentsBook: ReadBook = buildReadBook('std', {
   'book.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       id: 'std',
       requires: [],
     }),
@@ -27,9 +27,9 @@ const contentsBook: ReadBook = readBookOf('std', {
   'core/_code/markers.yaml': {
     yaml: [],
   },
-  'core/_code/rules/keep-it.md': ruleFileOf({
+  'core/_code/rules/keep-it.md': buildRuleFile({
     front: {
-      about: mapOf({
+      about: buildMap({
         concept: 'code',
         role: 'caller',
       }),
@@ -42,9 +42,9 @@ const contentsBook: ReadBook = readBookOf('std', {
     },
     statement: `Every **code** keeps ${writeVariable('parameter.width')} spaces.`,
   }),
-  'core/_code/rules/name-it.md': ruleFileOf({
+  'core/_code/rules/name-it.md': buildRuleFile({
     front: {
-      about: mapOf({
+      about: buildMap({
         concept: 'module',
         role: 'callee',
       }),
@@ -55,7 +55,7 @@ const contentsBook: ReadBook = readBookOf('std', {
     },
     statement: 'Every **module** is named.',
   }),
-  'core/_code/rules/say-it.md': ruleFileOf({
+  'core/_code/rules/say-it.md': buildRuleFile({
     front: {
       about: undefined,
       'fact-type': undefined,
@@ -69,12 +69,12 @@ const contentsBook: ReadBook = readBookOf('std', {
     yaml: emptyVocabulary,
   },
   'core/chapter.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       requires: [],
-      sets: mapOf({
-        ext: settingOf('js', []),
-        shape: settingOf(
-          mapOf({
+      sets: buildMap({
+        ext: buildSetting('js', []),
+        shape: buildSetting(
+          buildMap({
             a: 1,
           }),
           [],
@@ -84,7 +84,7 @@ const contentsBook: ReadBook = readBookOf('std', {
   },
   'core/markers.yaml': {
     yaml: [
-      mapOf({
+      buildMap({
         concept: 'module',
         glob: [
           `src/${writeVariable('parameter.folder')}/*/`,
@@ -95,14 +95,14 @@ const contentsBook: ReadBook = readBookOf('std', {
           'ghost',
         ],
       }),
-      mapOf({
+      buildMap({
         concept: 'feature',
         glob: [
           'src/features/*/',
         ],
         id: 'feature.folder',
       }),
-      mapOf({
+      buildMap({
         concept: 'layer',
         glob: [
           writeVariable('marker.feature'),
@@ -110,69 +110,69 @@ const contentsBook: ReadBook = readBookOf('std', {
         ],
         id: 'layer.words',
       }),
-      mapOf({
+      buildMap({
         concept: 'code',
         host: 'module',
         id: 'code.regex',
         regex: String.raw`\.${writeVariable('parameter.ext')}$`,
       }),
-      mapOf({
+      buildMap({
         concept: 'code',
         id: 'code.tree',
-        'tree-sitter': mapOf({
+        'tree-sitter': buildMap({
           grammars: [
             'typescript',
           ],
           query: `(call ${writeVariable('parameter.width')})`,
         }),
       }),
-      mapOf({
+      buildMap({
         concept: 'code',
         event: `save-${writeVariable('parameter.ext')}`,
         id: 'code.event',
       }),
-      mapOf({
+      buildMap({
         concept: 'artefact',
         id: 'artefact.none',
       }),
     ],
   },
   'core/vocabulary.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       concepts: [
-        conceptOf({
+        buildConcept({
           id: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'code',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'feature',
           kindOf: 'artefact',
         }),
-        conceptOf({
+        buildConcept({
           id: 'module',
           kindOf: 'code',
           partOf: [
             'feature',
           ],
         }),
-        conceptOf({
+        buildConcept({
           id: 'layer',
           kindOf: 'artefact',
         }),
       ],
       'fact-types': [
-        mapOf({
+        buildMap({
           id: 'code-calls-code',
           reading: '<caller> calls <callee>',
           roles: [
-            mapOf({
+            buildMap({
               concept: 'code',
               id: 'caller',
             }),
-            mapOf({
+            buildMap({
               concept: 'code',
               id: 'callee',
             }),
@@ -183,19 +183,19 @@ const contentsBook: ReadBook = readBookOf('std', {
         }),
       ],
       parameters: [
-        mapOf({
+        buildMap({
           default: 'ts',
           id: 'ext',
           tighten: undefined,
           type: 'text',
         }),
-        mapOf({
+        buildMap({
           default: 2,
           id: 'width',
           tighten: undefined,
           type: 'number',
         }),
-        mapOf({
+        buildMap({
           default: [
             'a',
             'b',
@@ -204,13 +204,13 @@ const contentsBook: ReadBook = readBookOf('std', {
           tighten: undefined,
           type: 'list',
         }),
-        mapOf({
+        buildMap({
           default: 'lib',
           id: 'folder',
           tighten: undefined,
           type: 'text',
         }),
-        mapOf({
+        buildMap({
           default: [
             ' tab ',
             '  ',
@@ -225,9 +225,9 @@ const contentsBook: ReadBook = readBookOf('std', {
     }),
   },
   'implementations/@react/@next/chapter.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       requires: [],
-      sets: mapOf({}),
+      sets: buildMap({}),
     }),
   },
   'implementations/@react/@next/markers.yaml': {
@@ -237,15 +237,15 @@ const contentsBook: ReadBook = readBookOf('std', {
     yaml: emptyVocabulary,
   },
   'implementations/@react/chapter.yaml': {
-    yaml: mapOf({
+    yaml: buildMap({
       requires: [
         'next',
       ],
-      sets: mapOf({
-        ext: settingOf('tsx', [
+      sets: buildMap({
+        ext: buildSetting('tsx', [
           'code',
         ]),
-        folder: settingOf('app', []),
+        folder: buildSetting('app', []),
       }),
     }),
   },
@@ -274,7 +274,7 @@ const contentsLiterals: BookLiterals = {
   rules: contentsBook.rules,
 };
 
-const markerOf = (id: string): MarkerRecord => {
+const buildMarker = (id: string): MarkerRecord => {
   const found = contentsBook.markers.find((marker) => marker.id === id);
 
   if (found === undefined) {
@@ -284,4 +284,4 @@ const markerOf = (id: string): MarkerRecord => {
   return found;
 };
 
-export { contentsBook, contentsLiterals, markerOf };
+export { buildMarker, contentsBook, contentsLiterals };

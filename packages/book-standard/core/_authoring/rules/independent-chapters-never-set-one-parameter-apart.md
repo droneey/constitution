@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-refers-to-artefact
-about: {role: referrer, concept: chapter}
+about:
+  role: referrer
+  concept: chapter
 with: []
 tightens: null
 ---
@@ -16,14 +18,26 @@ Of unordered values the one the most specific chapter in a rule's reach sets hol
 
 ```yaml title="Avoid"
 # implementations/@jest/chapter.yaml
-sets: {spec: {value: test, in: []}}
+sets:
+  spec:
+    value: test
+    in: []
 # implementations/@vitest/chapter.yaml, beside jest in one rule's `with`
-sets: {spec: {value: spec, in: []}}
+sets:
+  spec:
+    value: spec
+    in: []
 ```
 
 ```yaml title="Prefer"
 # implementations/@jest/chapter.yaml
-sets: {spec: {value: test, in: []}}
+sets:
+  spec:
+    value: test
+    in: []
 # implementations/@vitest/chapter.yaml
-sets: {spec: {value: test, in: []}}
+sets:
+  spec:
+    value: test
+    in: []
 ```

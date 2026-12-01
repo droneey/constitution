@@ -15,4 +15,3 @@
 **/.source/
 **/.stryker-tmp/
 **/coverage/
-packages/constitution/tools/*/dist/

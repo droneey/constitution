@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: name}
+about:
+  role: artefact
+  concept: name
 with: []
 tightens: null
 ---
@@ -17,14 +19,21 @@ A name a tool, a language or a standard reads cannot be set otherwise by a chapt
 ```yaml title="Avoid"
 # languages/@python/vocabulary.yaml
 parameters:
-- {id: manifest-file-name, type: text, default: pyproject.toml, tighten: null}
+- id: manifest-file-name
+  type: text
+  default: pyproject.toml
+  tighten: null
 ```
 
 ```yaml title="Prefer"
 # languages/@python/markers.yaml
 - id: manifest.pyproject
   concept: manifest
-  glob: ['**/pyproject.toml']
-  pos: [pyproject.toml, apps/api/pyproject.toml]
-  neg: [apps/api/pyproject.toml.bak]
+  glob:
+  - '**/pyproject.toml'
+  pos:
+  - pyproject.toml
+  - apps/api/pyproject.toml
+  neg:
+  - apps/api/pyproject.toml.bak
 ```

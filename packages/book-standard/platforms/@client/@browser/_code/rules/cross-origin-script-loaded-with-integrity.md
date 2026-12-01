@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-pinned-to-release
-about: {role: artefact, concept: cross-origin-script}
+about:
+  role: artefact
+  concept: cross-origin-script
 with: []
 tightens: download-checked-against-its-digest
 ---

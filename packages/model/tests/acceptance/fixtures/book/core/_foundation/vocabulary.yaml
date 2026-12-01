@@ -17,7 +17,9 @@ concepts:
   preferred: case
   admitted: []
   kind-of: code
-  part-of: [test, case]   # passes V3 part-cycle: a case of cases is recursion
+  part-of: # passes V3 part-cycle: a case of cases is recursion
+  - test
+  - case
   with: []
   definition: A **case** is code inside a test.
 - id: contract
@@ -57,14 +59,16 @@ concepts:
   definition: A **function name** is a name a function bears.
 - id: give-up
   preferred: give-up
-  admitted: [give up]
+  admitted:
+  - give up
   kind-of: artefact
   part-of: []
   with: []
   definition: A **give-up** is an artefact left when its owner stops a module.
 - id: house-rule
   preferred: rule of the house
-  admitted: [house rule]
+  admitted:
+  - house rule
   kind-of: code
   part-of: []
   with: []
@@ -99,14 +103,16 @@ concepts:
   definition: A **name** is an artefact that code gives a thing.
 - id: test
   preferred: test
-  admitted: [spec]
+  admitted:
+  - spec
   kind-of: code
   part-of: []
   with: []
   definition: A **test** is code that proves a behaviour.
 - id: thrown-error
   preferred: thrown error
-  admitted: [error]
+  admitted:
+  - error
   kind-of: error
   part-of: []
   with: []
@@ -129,7 +135,9 @@ concepts:
   preferred: hut
   admitted: []
   kind-of: code
-  part-of: [plot, yard]
+  part-of:
+  - plot
+  - yard
   with: []
   definition: A **hut** is **code** that holds tools.
 - id: plot
@@ -191,33 +199,75 @@ concepts:
 fact-types:
 - id: code-calls-code
   roles:
-  - {id: caller, concept: code}
-  - {id: callee, concept: code}
+  - id: caller
+    concept: code
+  - id: callee
+    concept: code
   reading: <caller> calls <callee>
   with: []
 - id: code-has-name
   roles:
-  - {id: owner, concept: code}
-  - {id: name, concept: name}
+  - id: owner
+    concept: code
+  - id: name
+    concept: name
   reading: <owner> has <name>
   with: []
 - id: ft-bad-reading
   roles:
-  - {id: x, concept: artefact}
+  - id: x
+    concept: artefact
   reading: <y> is read
   with: []
 parameters:
-- {id: error-suffix, type: text, default: Error, tighten: null}
-- {id: max-lines, type: number, default: 100, tighten: lower}
+- id: error-suffix
+  type: text
+  default: Error
+  tighten: null
+- id: max-lines
+  type: number
+  default: 100
+  tighten: lower
 # legal and illegal pairs of a type and a direction (read by r-values)
-- {id: keep-list, type: list, default: [ka, kb], tighten: subset}   # passes R0: a list takes subset
-- {id: order-list, type: list, default: [oa, ob], tighten: null}    # passes R0: a list takes null, its order its meaning
-- {id: wordy, type: text, default: wd, tighten: lower}              # R0 bad-value: a text takes null only
-- {id: countish, type: number, default: 41, tighten: subset}        # R0 bad-value: a number takes lower, higher or null
-- {id: growth, type: enum, default: gn, tighten: null}              # R0 bad-value: no type `enum`
+# passes R0: a list takes subset
+- id: keep-list
+  type: list
+  default:
+  - ka
+  - kb
+  tighten: subset
+# passes R0: a list takes null, its order its meaning
+- id: order-list
+  type: list
+  default:
+  - oa
+  - ob
+  tighten: null
+# R0 bad-value: a text takes null only
+- id: wordy
+  type: text
+  default: wd
+  tighten: lower
+# R0 bad-value: a number takes lower, higher or null
+- id: countish
+  type: number
+  default: 41
+  tighten: subset
+# R0 bad-value: no type `enum`
+- id: growth
+  type: enum
+  default: gn
+  tighten: null
 # the book gives no value; a written declaration under which r-owed binds owes one (P4 value-unset)
-- {id: owed-limit, type: number, default: null, tighten: lower}
-- {id: vendor-folder, type: text, default: third/party, tighten: null}   # no atom: R0 on the glob that reads it
+- id: owed-limit
+  type: number
+  default: null
+  tighten: lower
+# no atom: R0 on the glob that reads it
+- id: vendor-folder
+  type: text
+  default: third/party
+  tighten: null
 
 - id: shared-folder-name
   type: text

@@ -13,5 +13,12 @@ concepts:
   part-of: []
   with: []
   definition: An **effect hook** is a React hook that runs a React effect, one of `useEffect`, `useLayoutEffect` and `useInsertionEffect`.
+- id: react-context
+  preferred: React context
+  admitted: []
+  kind-of: value
+  part-of: []
+  with: []
+  definition: A **React context** is a value that a provider hands to every component below it that reads it, made by `createContext`.
 fact-types: []
 parameters: []

@@ -218,6 +218,39 @@ describe('Edit.apply', () => {
       edited: tree,
     },
     {
+      condition: 'when a keyed item is set below a scalar',
+      edit: {
+        kind: EditKind.Set,
+        path: [
+          {
+            k: 'a',
+          },
+          {
+            f: 'n',
+            v: 'x',
+          },
+        ],
+        value: 1,
+      },
+      edited: tree,
+    },
+    {
+      condition: 'when a keyed item is removed by its key',
+      edit: {
+        kind: EditKind.Remove,
+        path: [
+          {
+            k: 'l',
+          },
+          {
+            f: 'n',
+            v: 'x',
+          },
+        ],
+      },
+      edited: tree,
+    },
+    {
       condition: 'when the keyed item is absent',
       edit: {
         kind: EditKind.Remove,
@@ -270,7 +303,7 @@ describe('Edit.apply', () => {
   it('should report an edit by the leaf it changes when it is an item or a key', () => {
     // Act
     const leaves = [
-      Edit.leafOf({
+      Edit.readLeaf({
         index: 0,
         kind: EditKind.RemoveItem,
         leaf: [
@@ -280,7 +313,7 @@ describe('Edit.apply', () => {
         ],
         list: [],
       }),
-      Edit.leafOf({
+      Edit.readLeaf({
         kind: EditKind.Remove,
         path: [
           {

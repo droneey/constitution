@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-has-name
-about: {role: artefact, concept: package}
+about:
+  role: artefact
+  concept: package
 with: []
 tightens: null
 ---

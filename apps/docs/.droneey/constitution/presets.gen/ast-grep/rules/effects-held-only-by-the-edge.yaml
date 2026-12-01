@@ -1,0 +1,46 @@
+id: effects-held-only-by-the-edge@typescript
+language: Tsx
+severity: error
+message: "An effect outside the edge: the clock, randomness and identifiers reach this code through a port"
+files:
+  - src/**
+ignores:
+  - "**/*.suite.*"
+  - "**/*.e2e.test.*"
+  - "**/*.fake.*"
+  - "**/*.fixtures.*"
+  - "**/*.golden.*"
+  - "**/*.integration.test.*"
+  - "**/__snapshots__/*.snap"
+  - "**/*.test.*"
+  - "**/*.gen/**"
+  - "**/*.gen.*"
+  - .droneey/constitution/presets.gen/**
+  - "**/infrastructure/**"
+  - "**/libs/**"
+  - "**/root/**"
+  - "**/main.ts"
+  - src/client.tsx
+  - src/server.ts
+  - "**/entrypoints/**"
+  - "**/integrations/**"
+rule:
+  any:
+    - pattern: Date.now()
+    - pattern: Date()
+    - pattern: new Date()
+    - pattern: randomUUID($$$)
+    - pattern: randomBytes($$$)
+    - pattern: randomInt($$$)
+    - pattern: randomFill($$$)
+    - pattern: randomFillSync($$$)
+    - pattern: generateKey($$$)
+    - pattern: generateKeySync($$$)
+    - pattern: generateKeyPair($$$)
+    - pattern: generateKeyPairSync($$$)
+    - pattern: generatePrime($$$)
+    - pattern: crypto.subtle.generateKey($$$)
+    - pattern: Math.random()
+    - pattern: crypto.randomUUID()
+    - pattern: crypto.getRandomValues($ARRAY)
+    - pattern: Temporal.Now.$METHOD($$$)

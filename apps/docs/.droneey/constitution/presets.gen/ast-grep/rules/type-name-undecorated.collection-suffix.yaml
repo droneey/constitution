@@ -1,0 +1,40 @@
+id: type-name-undecorated.collection-suffix@typescript
+language: Tsx
+severity: error
+message: "A type named with a collection suffix: name the one thing it is, and leave the suffix to its file's name"
+files:
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.mts"
+  - "**/*.cts"
+utils:
+  suffixed:
+    regex: "[a-z0-9](?:Utils|Types|Constants|Messages)$"
+  declared-name:
+    any:
+      - kind: type_identifier
+        any:
+          - inside:
+              field: name
+              kind: class_declaration
+          - inside:
+              field: name
+              kind: abstract_class_declaration
+          - inside:
+              field: name
+              kind: interface_declaration
+          - inside:
+              field: name
+              kind: type_alias_declaration
+      - kind: identifier
+        inside:
+          field: name
+          kind: enum_declaration
+rule:
+  matches: declared-name
+  all:
+    - matches: suffixed
+    - not:
+        inside:
+          stopBy: end
+          kind: ambient_declaration

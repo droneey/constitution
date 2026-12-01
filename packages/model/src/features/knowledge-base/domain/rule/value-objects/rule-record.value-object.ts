@@ -1,7 +1,7 @@
 import type { Place } from '../../record/value-objects';
 import type { Level } from './rule.value-object';
 
-/** A rule as its file writes it: its front matter, statement, reasons and examples, and its place. */
+/** A rule as its file writes it. */
 interface RuleRecord {
   readonly about: {
     readonly concept: string | undefined;

@@ -1,3 +1,6 @@
+// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
+// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -9,6 +12,7 @@ import {
   createFindValueInForce,
   createListBoundRules,
   createYamlReader,
+  InputStatus,
   ParameterStatus,
   parseValueQuestion,
 } from '@droneey/constitution-model';
@@ -69,34 +73,34 @@ const listAnswers = (): ReadonlySet<string> => {
     return [
       ...binding.rules.map(({ level, rule }) =>
         write('binding', name, {
-          binds: [
-            readBare(rule),
+          binds: {
+            rule: readBare(rule),
             level,
-          ],
+          },
         }),
       ),
       ...binding.tightens.map(([rule, target]) =>
         write('binding', name, {
-          tightens: [
-            readBare(rule),
-            readBare(target),
-          ],
+          tightens: {
+            rule: readBare(rule),
+            target: readBare(target),
+          },
         }),
       ),
       ...binding.targetsUnbound.map(([rule, target]) =>
         write('binding', name, {
-          [TARGET_UNBOUND]: [
-            readBare(rule),
-            readBare(target),
-          ],
+          [TARGET_UNBOUND]: {
+            rule: readBare(rule),
+            target: readBare(target),
+          },
         }),
       ),
       ...binding.values.map(({ parameter, value: strictest }) =>
         write('binding', name, {
-          value: [
-            readBare(parameter),
-            writeValue(strictest),
-          ],
+          value: {
+            parameter: readBare(parameter),
+            value: writeValue(strictest),
+          },
         }),
       ),
     ];
@@ -107,9 +111,9 @@ const listAnswers = (): ReadonlySet<string> => {
     ...answers.candidates.map(([a, b]) => write('candidates', a, b)),
     ...answers.unreached.map(({ about, isHeldWhole, rule }) =>
       write('metric', rule, {
-        [isHeldWhole ? 'unreached_held_whole' : 'unreached']: [
-          about,
-        ],
+        [isHeldWhole ? 'unreached_held_whole' : 'unreached']: {
+          concept: about,
+        },
       }),
     ),
     ...answers.conceptsWithoutContent.map((concept) =>
@@ -120,16 +124,19 @@ const listAnswers = (): ReadonlySet<string> => {
   ]);
 };
 
+const readField = (entry: unknown, field: string): unknown =>
+  typeof entry === 'object' && entry !== null ? Reflect.get(entry, field) : undefined;
+
+// Why: expected.yaml writes an answer as {question, subject, detail}, a detail's fields in the order the answers above
+// are written, so the two compare as JSON.
 const readEntries = (key: string): readonly string[] =>
-  readExpectedEntries(key)
-    .filter((entry): entry is readonly unknown[] => Array.isArray(entry))
-    .map(([question, subject, detail]) =>
-      [
-        String(question),
-        String(subject),
-        JSON.stringify(detail),
-      ].join('|'),
-    );
+  readExpectedEntries(key).map((entry) =>
+    [
+      String(readField(entry, 'question')),
+      String(readField(entry, 'subject')),
+      JSON.stringify(readField(entry, 'detail')),
+    ].join('|'),
+  );
 
 interface InForceRow {
   readonly conditions: readonly string[];
@@ -141,25 +148,26 @@ interface InForceRow {
 
 const readTexts = (raw: unknown): readonly string[] => (Array.isArray(raw) ? raw.map(String) : []);
 
+// Why: expected.yaml writes a row as {parameter, conditions, chapters, file, values}, the unit's chapters being what it
+// declares and the file the path read for.
 const readInForce = (): readonly InForceRow[] =>
-  readExpectedEntries('in_force')
-    .filter((entry): entry is readonly unknown[] => Array.isArray(entry))
-    .map(([parameter, conditions, declared, path, values]) => ({
-      conditions: readTexts(conditions),
-      declared: readTexts(declared),
-      parameter: String(parameter),
+  readExpectedEntries('in_force').map((entry) => {
+    const path = readField(entry, 'file');
+
+    return {
+      conditions: readTexts(readField(entry, 'conditions')),
+      declared: readTexts(readField(entry, 'chapters')),
+      parameter: String(readField(entry, 'parameter')),
       path: typeof path === 'string' ? path : undefined,
       values: [
-        ...readTexts(values),
-      ].sort((a, b) => a.localeCompare(b)),
-    }));
+        ...readTexts(readField(entry, 'values')),
+      ].sort(),
+    };
+  });
 
 const writeInForce = (answer: ValuesInForce): readonly string[] =>
   answer.status === ParameterStatus.Known
-    ? answer.values
-        .map(writeValue)
-        .map(String)
-        .sort((a, b) => a.localeCompare(b))
+    ? answer.values.map(writeValue).map(String).sort()
     : [
         answer.status,
       ];
@@ -171,7 +179,7 @@ const findInForce = (row: InForceRow): readonly string[] => {
     reading: row,
   });
 
-  return question.isParsed
+  return question.status === InputStatus.Parsed
     ? writeInForce(createFindValueInForce(ports)(question.input))
     : question.problems.map((problem) => problem.path);
 };

@@ -1,9 +1,7 @@
-/**
- * The golden file at the URL, without the final newline every file of the repository ends with; a
- * run with `UPDATE_GOLDEN=1` first writes the text a case rendered into it
- */
+// Why: `UPDATE_GOLDEN=1` rewrites the file from what a case rendered, so a changed rendering is
+// reviewed as the file's diff; the file ends in the newline every file of the repository ends with.
 export const goldenText = async (url: URL, rendered: string): Promise<string> => {
-  if (process.env['UPDATE_GOLDEN'] === '1') {
+  if (process.env.UPDATE_GOLDEN === '1') {
     await Bun.write(url, `${rendered}\n`);
   }
 

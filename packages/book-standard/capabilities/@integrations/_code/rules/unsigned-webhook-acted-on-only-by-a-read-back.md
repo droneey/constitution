@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-causes-occurrence
-about: {role: cause, concept: webhook}
+about:
+  role: cause
+  concept: webhook
 with: []
 tightens: null
 ---

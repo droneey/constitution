@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ProjectPath } from '../project-path.value-object';
-import { pathOf } from './project-path.fixtures';
+import { buildPath } from './project-path.fixtures';
 
 const joinAndWrite = (folder: string, path: string): readonly (string | undefined)[] => {
-  const joined = ProjectPath.join(pathOf(folder), path);
+  const joined = ProjectPath.join(buildPath(folder), path);
 
   return [
     joined,
-    joined === undefined ? undefined : ProjectPath.writeFrom(pathOf(folder), joined),
+    joined === undefined
+      ? undefined
+      : ProjectPath.writeFrom({
+          folder: buildPath(folder),
+          path: joined,
+        }),
   ];
 };
 
@@ -85,7 +90,10 @@ describe('ProjectPath companions', () => {
     },
   ])('should tell whether a path lies inside a folder $condition', ({ folder, isInside, path }) => {
     // Act
-    const inside = ProjectPath.checkIsInside(pathOf(path), pathOf(folder));
+    const inside = ProjectPath.checkIsInside({
+      folder: buildPath(folder),
+      path: buildPath(path),
+    });
 
     // Assert
     expect(inside).toBe(isInside);
@@ -117,7 +125,7 @@ describe('ProjectPath companions', () => {
     },
   ])('should compare paths by code point $condition', ({ compared, left, right }) => {
     // Act
-    const order = ProjectPath.compare(pathOf(left), pathOf(right));
+    const order = ProjectPath.compare(buildPath(left), buildPath(right));
 
     // Assert
     expect(order).toBe(compared);
@@ -162,9 +170,9 @@ describe('ProjectPath companions', () => {
 describe('ProjectPath.require', () => {
   it("should fail when a path built from the project's own paths would leave it", () => {
     // Act
-    const required = (): unknown => ProjectPath.requireIn(pathOf('a'), '../../b');
+    const requirePath = (): unknown => ProjectPath.requireIn(buildPath('a'), '../../b');
 
     // Assert
-    expect(required).toThrow();
+    expect(requirePath).toThrow();
   });
 });

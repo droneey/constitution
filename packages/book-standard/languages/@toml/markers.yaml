@@ -2,37 +2,63 @@
   concept: schema
   host: config-file
   regex: ^#:schema\s+\S
-  pos: ['#:schema https://json.schemastore.org/pyproject.json
+  pos:
+  - '#:schema https://json.schemastore.org/pyproject.json
 
-      [project]
+    [project]
 
-      name = "shop"
+    name = "shop"
 
-      ']
-  neg: ['# the shop''s settings
+    '
+  neg:
+  - '# the shop''s settings
 
-      [project]
+    [project]
 
-      name = "shop"
+    name = "shop"
 
-      ']
+    '
 - id: config-file.toml
   concept: config-file
-  glob: ['**/*.toml']
-  pos: [src/a.toml, pyproject.toml, packages/a/mise.toml]
-  neg: [src/a.toml.bak, src/a.ini, src/a.tml, docs/toml-intro.md, src/toml.ts]
+  glob:
+  - '**/*.toml'
+  pos:
+  - src/a.toml
+  - pyproject.toml
+  - packages/a/mise.toml
+  neg:
+  - src/a.toml.bak
+  - src/a.ini
+  - src/a.tml
+  - docs/toml-intro.md
+  - src/toml.ts
 - id: configuration.is.toml
   concept: configuration
-  glob: ['**/*.toml']
-  pos: [src/a.toml]
-  neg: [src/a.toml.bak, src/a.ini, src/a.tml]
+  glob:
+  - '**/*.toml'
+  pos:
+  - src/a.toml
+  neg:
+  - src/a.toml.bak
+  - src/a.ini
+  - src/a.tml
 - id: setting.holds.toml
   concept: setting
-  glob: ['**/*.toml']
-  pos: [src/a.toml]
-  neg: [src/a.toml.bak, src/a.ini, src/a.tml]
+  glob:
+  - '**/*.toml'
+  pos:
+  - src/a.toml
+  neg:
+  - src/a.toml.bak
+  - src/a.ini
+  - src/a.tml
 - id: own-setting.holds.toml
   concept: own-setting
-  glob: ['**/*.toml']
-  pos: [src/a.toml]
-  neg: [src/a.toml.bak, src/a.ini, src/a.tml]
+  glob:
+  - '**/*.toml'
+  pos:
+  - src/a.toml
+  neg:
+  - src/a.toml.bak
+  - src/a.ini
+  - src/a.tml

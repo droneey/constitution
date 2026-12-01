@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-has-concern
-about: {role: artefact, concept: folder}
+about:
+  role: artefact
+  concept: folder
 with: []
 tightens: null
 ---

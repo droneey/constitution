@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-imports-dependency
-about: {role: importer, concept: production-code}
+about:
+  role: importer
+  concept: production-code
 with: []
 tightens: null
 ---

@@ -5,17 +5,36 @@ severity: error
 message: >-
   A catch with no statement is empty: handle the failure, rethrow it, or suppress
   this rule with the reason
-rule:
-  kind: catch_clause
-  has:
-    field: body
+utils:
+  # Why: a block's braces are its unnamed children, beside its statements and its comments.
+  empty-block:
     kind: statement_block
-    has:
-      kind: comment
-    # Why: a block's braces are its unnamed children, beside its statements and its comments.
     not:
       has:
         not:
           any:
             - kind: comment
             - regex: ^[{}]$
+rule:
+  any:
+    - kind: catch_clause
+      has:
+        field: body
+        matches: empty-block
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            kind: member_expression
+            has:
+              field: property
+              regex: ^catch$
+        - has:
+            field: arguments
+            has:
+              any:
+                - kind: arrow_function
+                - kind: function_expression
+              has:
+                field: body
+                matches: empty-block

@@ -24,7 +24,7 @@ const markdownSchema =
     const icon = iconOf(filePath);
 
     return pageSchema.extend({
-      description: z.string().default(summaryOf(markdown) ?? ''),
+      description: z.string().default(summaryOf(markdown)),
       icon: icon === undefined ? z.string().optional() : z.string().default(icon),
       title: z.string().default(titleOf(markdown) ?? filePath),
     });

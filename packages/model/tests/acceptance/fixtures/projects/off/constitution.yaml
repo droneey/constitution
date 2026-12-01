@@ -1,0 +1,22 @@
+# a book's chapters overridden (MODEL, Declaration): jtool declared and gen's jtool turned off, so
+# its presets are not written, only declined; python turned off, so tests/test_a.py is no evidence
+# of an undeclared chapter; typescript turned off with no file of its own, so it lacks evidence;
+# core lowered, so its MUST rules bind as SHOULD
+books:
+- gen:code
+chapters:
+- jtool
+exclude: []
+overrides:
+- chapter: gen/jtool
+  level: 'off'
+  reason: the project configures jtool itself
+- chapter: gen/python
+  level: 'off'
+  reason: the project checks Python with its own book
+- chapter: gen/typescript
+  level: 'off'
+  reason: no TypeScript yet
+- chapter: gen/core
+  level: should
+  reason: a legacy code base

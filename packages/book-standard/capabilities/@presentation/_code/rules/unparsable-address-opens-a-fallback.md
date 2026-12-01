@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-uses-value
-about: {role: value, concept: screen-address}
+about:
+  role: value
+  concept: screen-address
 with: []
 tightens: null
 ---

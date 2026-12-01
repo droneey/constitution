@@ -20,7 +20,7 @@ const pageResult = (content: string, breadcrumbs: string[] = []): SearchResult =
   content,
   id: content,
   kind: SearchResultKind.Page,
-  url: '/docs/guides/write-a-pack',
+  url: '/docs/guides/write-a-book',
 });
 
 const partRow = (row: string): SearchResult => ({
@@ -29,14 +29,14 @@ const partRow = (row: string): SearchResult => ({
   id: row,
   kind: SearchResultKind.Text,
   table: 'parts',
-  url: '/docs/guides/write-a-pack#parts',
+  url: '/docs/guides/write-a-book#parts',
 });
 
 const searchPagesOf = (results: readonly SearchResult[]): SearchPages =>
   createSearchPages(createFakePageSearch(results));
 
 const guides = searchPagesOf([
-  pageResult('Write a pack'),
+  pageResult('Write a book'),
   pageResult('Choose blocks'),
 ]);
 
@@ -68,12 +68,12 @@ describe('DocsSearchWidget', () => {
     });
 
     // Act
-    await typeQuery('pack');
+    await typeQuery('book');
 
     // Assert
     await waitFor(() =>
       expect(optionTexts()).toStrictEqual([
-        'Write a pack',
+        'Write a book',
       ]),
     );
   });
@@ -82,7 +82,7 @@ describe('DocsSearchWidget', () => {
     // Arrange
     await openSearch({
       searchPages: searchPagesOf([
-        pageResult('Write a pack', [
+        pageResult('Write a book', [
           'Guides',
           'Packs',
         ]),
@@ -90,12 +90,12 @@ describe('DocsSearchWidget', () => {
     });
 
     // Act
-    await typeQuery('pack');
+    await typeQuery('book');
 
     // Assert
     await waitFor(() =>
       expect(optionTexts()).toStrictEqual([
-        'GuidesPacksWrite a pack',
+        'GuidesPacksWrite a book',
       ]),
     );
   });
@@ -110,7 +110,7 @@ describe('DocsSearchWidget', () => {
     });
 
     // Act
-    await typeQuery('pa');
+    await typeQuery('o');
 
     // Assert
     await waitFor(() =>
@@ -129,7 +129,7 @@ describe('DocsSearchWidget', () => {
     });
 
     // Act
-    await typeQuery('pack');
+    await typeQuery('book');
 
     // Assert
     expect(await screen.findByText('No results found')).not.toBeNull();
@@ -143,7 +143,7 @@ describe('DocsSearchWidget', () => {
     const rendered = await renderInDocs(<FullSearchTrigger />, providers);
 
     await userEvent.click(screen.getByRole('button'));
-    await typeQuery('pack');
+    await typeQuery('book');
     await screen.findByText('No results found');
     providers.searchPages = guides;
 
@@ -153,7 +153,7 @@ describe('DocsSearchWidget', () => {
     // Assert
     await waitFor(() =>
       expect(optionTexts()).toStrictEqual([
-        'Write a pack',
+        'Write a book',
       ]),
     );
   });
@@ -199,7 +199,7 @@ describe('DocsSearchWidget', () => {
     await openSearch({
       searchPages,
     });
-    await typeQuery('pa');
+    await typeQuery('o');
     await settled();
 
     // Act

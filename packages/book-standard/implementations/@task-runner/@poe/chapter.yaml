@@ -1,2 +1,3 @@
-requires: [python]
+requires:
+- python
 sets: {}

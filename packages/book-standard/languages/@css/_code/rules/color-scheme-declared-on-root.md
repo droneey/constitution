@@ -1,18 +1,19 @@
 ---
 level: must
 fact-type: value-written-in-artefact
-about: {role: artefact, concept: document}
-with: [presentation]
+about:
+  role: artefact
+  concept: document
+with:
+- presentation
 tightens: null
 ---
 
-Every **document**'s root `color-scheme` names the schemes in force: each scheme the **theme** supports until its **user** chooses one, then the chosen one alone.
+Every **theme**'s colours follow the **theme mode** the browser resolves. The **document**'s root `color-scheme` names each scheme the **theme** supports until its **user** chooses one, then that one alone. A **colour** **design token** that differs only between light and dark is declared once as `light-dark(<light>, <dark>)`. Every **colour** the **theme** writes is `oklch()`.
 
 ## Why
 
-Without it, native controls, scrollbars and the page's canvas keep the browser's light scheme under a dark theme.
-
-It builds on `theme-follows-system-until-chosen`.
+Without `color-scheme`, native controls stay light under a dark theme, a token declared per mode is missed in one, and outside OKLCH one lightness differs in contrast from hue to hue — CSS Color Adjustment and CSS Color Level 4.
 
 ## Examples
 

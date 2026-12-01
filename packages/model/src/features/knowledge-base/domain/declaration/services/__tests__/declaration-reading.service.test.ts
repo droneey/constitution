@@ -1,24 +1,29 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import type { YamlValue } from '../../../document/value-objects';
-import { writeVariable, YamlKind, YamlRefusal } from '../../../document/value-objects';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import type { YamlRead, YamlValue } from '../../../document/value-objects';
 import {
-  drawRecordOf,
+  writeVariable,
+  YamlKind,
+  YamlReadStatus,
+  YamlRefusal,
+} from '../../../document/value-objects';
+import {
+  drawRecord,
   drawYamlValue,
 } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { listOfCode } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
 import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
-import { requirementOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
-import { readDeclaration } from '../declaration-reading.service';
+import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { readDeclaration, readHooks } from '../declaration-reading.service';
 
-const recordOf = (fields: Readonly<Record<string, YamlValue>>): ReadonlyMap<string, YamlValue> =>
-  mapOf({
+const buildRecord = (fields: Readonly<Record<string, YamlValue>>): ReadonlyMap<string, YamlValue> =>
+  buildMap({
     books: [],
     chapters: [],
-    data: [],
+    exclude: [],
     overrides: [],
     ...fields,
   });
@@ -27,26 +32,26 @@ describe('readDeclaration', () => {
   it('should read every field of a declaration that keeps the record laws, with no finding', () => {
     // Act
     const read = readDeclaration('d-ok', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         books: [
-          'std/_code',
+          'std:code',
           'corp',
         ],
         chapters: [
           'python',
         ],
-        data: [
+        exclude: [
           'vendor/**',
-          '!vendor/ours/**',
+          'tests/fixtures/',
         ],
         overrides: [
-          mapOf({
+          buildMap({
             level: 'should',
             reason: 'a legacy module',
             rule: 'std/keep-short',
           }),
-          mapOf({
+          buildMap({
             level: 'off',
             reason: 'the project ships no such file',
             rule: 'std/keep-named',
@@ -60,15 +65,15 @@ describe('readDeclaration', () => {
       findings: [],
       record: {
         books: [
-          requirementOf('std/_code'),
-          requirementOf('corp'),
+          buildRequirement('std:code'),
+          buildRequirement('corp'),
         ],
         chapters: [
           'python',
         ],
-        data: [
+        exclude: [
           'vendor/**',
-          '!vendor/ours/**',
+          'tests/fixtures/',
         ],
         name: 'd-ok',
         overrides: [
@@ -97,7 +102,7 @@ describe('readDeclaration', () => {
     },
     {
       condition: 'writes a map',
-      level: mapOf({
+      level: buildMap({
         should: true,
       }),
     },
@@ -110,10 +115,10 @@ describe('readDeclaration', () => {
   ])("should read an override's level as none when it $condition", ({ level }) => {
     // Act
     const read = readDeclaration('d-level', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         overrides: [
-          mapOf({
+          buildMap({
             level,
             reason: 'a legacy module',
             rule: 'std/keep-short',
@@ -128,7 +133,7 @@ describe('readDeclaration', () => {
       record: {
         books: [],
         chapters: [],
-        data: [],
+        exclude: [],
         name: 'd-level',
         overrides: [
           {
@@ -145,7 +150,7 @@ describe('readDeclaration', () => {
     // Act
     const read = readDeclaration('d-bad', {
       cause: YamlRefusal.Unparsable,
-      isRead: false,
+      status: YamlReadStatus.Refused,
     });
 
     // Assert
@@ -167,7 +172,7 @@ describe('readDeclaration', () => {
   it('should find a declaration that is no map not a record, with no record', () => {
     // Act
     const read = readDeclaration('d-list', {
-      isRead: true,
+      status: YamlReadStatus.Read,
       value: [],
     });
 
@@ -196,7 +201,7 @@ describe('readDeclaration', () => {
       condition: 'it is no text',
       detail: [
         FindingReason.GlobExpected,
-        'data[1]',
+        'exclude[1]',
       ],
       glob: 3,
     },
@@ -204,32 +209,40 @@ describe('readDeclaration', () => {
       condition: 'it is only negations',
       detail: [
         FindingReason.GlobExpected,
-        'data[1]',
+        'exclude[1]',
       ],
       glob: '!!',
+    },
+    {
+      condition: 'it starts with a negation',
+      detail: [
+        FindingReason.NegationInExclude,
+        'exclude[1]',
+      ],
+      glob: '!vendor/ours/**',
     },
     {
       condition: 'it writes alternatives in braces',
       detail: [
         FindingReason.BraceInGlob,
-        'data[1]',
+        'exclude[1]',
       ],
       glob: '**/{a,b}',
     },
     {
       condition: 'it names a marker',
       detail: [
-        FindingReason.ReferenceInData,
-        'data[1]',
+        FindingReason.ReferenceInExclude,
+        'exclude[1]',
       ],
       glob: `${writeVariable('marker.vendor')}/**`,
     },
-  ])('should find a data glob a bad value when $condition', ({ detail, glob }) => {
+  ])('should find an exclude glob a bad value when $condition', ({ detail, glob }) => {
     // Act
-    const read = readDeclaration('d-data', {
-      isRead: true,
-      value: recordOf({
-        data: [
+    const read = readDeclaration('d-exclude', {
+      status: YamlReadStatus.Read,
+      value: buildRecord({
+        exclude: [
           glob,
         ],
       }),
@@ -241,7 +254,7 @@ describe('readDeclaration', () => {
         code: FindingCode.BadValue,
         detail,
         family: LawFamily.Records,
-        subject: 'd-data',
+        subject: 'd-exclude',
       },
     ]);
   });
@@ -249,11 +262,11 @@ describe('readDeclaration', () => {
   it('should find a book that is neither a book nor its slice of the wrong type', () => {
     // Act
     const read = readDeclaration('d-books', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         books: [
           'std',
-          mapOf({
+          buildMap({
             std: [
               '_code',
             ],
@@ -289,11 +302,11 @@ describe('readDeclaration', () => {
   it('should keep a book of the wrong type out of the record', () => {
     // Act
     const read = readDeclaration('d-books', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         books: [
           'std',
-          mapOf({
+          buildMap({
             std: [
               '_code',
             ],
@@ -306,34 +319,158 @@ describe('readDeclaration', () => {
     // Assert
     expect(read.record).toStrictEqual({
       books: [
-        requirementOf('std'),
+        buildRequirement('std'),
       ],
       chapters: [],
-      data: [],
+      exclude: [],
       name: 'd-books',
       overrides: [],
     });
   });
 
+  it("should read a book named by its path, and find one whose path leaves its unit or ends at a slice's folder of the wrong type", () => {
+    // Act
+    const read = readDeclaration('d-paths', {
+      status: YamlReadStatus.Read,
+      value: buildRecord({
+        books: [
+          './node_modules/acme:code',
+          '../acme:code',
+          './node_modules/acme/_code',
+        ],
+      }),
+    });
+
+    // Assert
+    expect(read).toStrictEqual({
+      findings: [
+        {
+          code: FindingCode.WrongType,
+          detail: [
+            FindingReason.BookPartExpected,
+            'books[2]',
+          ],
+          family: LawFamily.Records,
+          subject: 'd-paths',
+        },
+        {
+          code: FindingCode.WrongType,
+          detail: [
+            FindingReason.BookPartExpected,
+            'books[3]',
+          ],
+          family: LawFamily.Records,
+          subject: 'd-paths',
+        },
+      ],
+      record: {
+        books: [
+          {
+            path: './node_modules/acme',
+            slice: '_code',
+          },
+        ],
+        chapters: [],
+        exclude: [],
+        name: 'd-paths',
+        overrides: [],
+      },
+    });
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly detail: readonly string[];
+    readonly hooks: YamlValue;
+  }>([
+    {
+      condition: 'an event the program has none of',
+      detail: [
+        'hooks.presets-read',
+      ],
+      hooks: buildMap({
+        'presets-read': 'bun run fix',
+      }),
+    },
+    {
+      condition: 'a command that is no text',
+      detail: [
+        FindingReason.TextExpected,
+        'hooks.presets-written',
+      ],
+      hooks: buildMap({
+        'presets-written': [
+          'bun',
+        ],
+      }),
+    },
+    {
+      condition: 'a blank command',
+      detail: [
+        FindingReason.TextExpected,
+        'hooks.presets-written',
+      ],
+      hooks: buildMap({
+        'presets-written': ' ',
+      }),
+    },
+    {
+      condition: 'hooks that are no map',
+      detail: [
+        FindingReason.MapExpected,
+        'hooks',
+      ],
+      hooks: 'bun run fix',
+    },
+  ])('should find in its hooks $condition', ({ detail, hooks }) => {
+    // Act
+    const read = readDeclaration('d-hooks', {
+      status: YamlReadStatus.Read,
+      value: buildRecord({
+        hooks,
+      }),
+    });
+
+    // Assert
+    expect(read.findings.map((finding) => finding.detail)).toStrictEqual([
+      detail,
+    ]);
+  });
+
+  it('should find nothing in hooks that name the one event with a command', () => {
+    // Act
+    const read = readDeclaration('d-hooks', {
+      status: YamlReadStatus.Read,
+      value: buildRecord({
+        hooks: buildMap({
+          'presets-written': 'bun run fix',
+        }),
+      }),
+    });
+
+    // Assert
+    expect(read.findings).toStrictEqual([]);
+  });
+
   it('should find an override that is no rule, level and reason of the wrong type', () => {
     // Act
     const read = readDeclaration('d-low', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         overrides: [
           'std/keep-short',
-          mapOf({
+          buildMap({
             level: 'should',
             reason: 'extra',
             rule: 'std/keep-short',
             since: 'today',
           }),
-          mapOf({
+          buildMap({
             level: 'should',
             reason: '  ',
             rule: 'std/keep-named',
           }),
-          mapOf({
+          buildMap({
             level: 'off',
             rule: 'std/keep-typed',
           }),
@@ -367,22 +504,22 @@ describe('readDeclaration', () => {
   it('should find an override with no reason or a blank one', () => {
     // Act
     const read = readDeclaration('d-low', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         overrides: [
           'std/keep-short',
-          mapOf({
+          buildMap({
             level: 'should',
             reason: 'extra',
             rule: 'std/keep-short',
             since: 'today',
           }),
-          mapOf({
+          buildMap({
             level: 'should',
             reason: '  ',
             rule: 'std/keep-named',
           }),
-          mapOf({
+          buildMap({
             level: 'off',
             rule: 'std/keep-typed',
           }),
@@ -414,10 +551,10 @@ describe('readDeclaration', () => {
   it('should find an override that names no rule of the wrong type and keep it out of the record', () => {
     // Act
     const read = readDeclaration('d-low', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         overrides: [
-          mapOf({
+          buildMap({
             level: 'off',
             reason: 'no rule named',
           }),
@@ -448,22 +585,22 @@ describe('readDeclaration', () => {
   it('should keep only the overrides of a rule, a level and a reason in the record', () => {
     // Act
     const read = readDeclaration('d-low', {
-      isRead: true,
-      value: recordOf({
+      status: YamlReadStatus.Read,
+      value: buildRecord({
         overrides: [
           'std/keep-short',
-          mapOf({
+          buildMap({
             level: 'should',
             reason: 'extra',
             rule: 'std/keep-short',
             since: 'today',
           }),
-          mapOf({
+          buildMap({
             level: 'should',
             reason: '  ',
             rule: 'std/keep-named',
           }),
-          mapOf({
+          buildMap({
             level: 'off',
             rule: 'std/keep-typed',
           }),
@@ -475,7 +612,7 @@ describe('readDeclaration', () => {
     expect(read.record).toStrictEqual({
       books: [],
       chapters: [],
-      data: [],
+      exclude: [],
       name: 'd-low',
       overrides: [
         {
@@ -491,29 +628,205 @@ describe('readDeclaration', () => {
       ],
     });
   });
+
+  it('should read an override of a chapter, and find one that names a rule and a chapter, or a chapter of no text, of the wrong type', () => {
+    // Act
+    const read = readDeclaration('d-off', {
+      status: YamlReadStatus.Read,
+      value: buildRecord({
+        overrides: [
+          buildMap({
+            chapter: 'std/python',
+            level: 'off',
+            reason: 'its own book',
+          }),
+          buildMap({
+            chapter: 'std/python',
+            level: 'off',
+            reason: 'both',
+            rule: 'std/keep-short',
+          }),
+          buildMap({
+            chapter: 3,
+            level: 'off',
+            reason: 'a rule and a chapter of no text',
+            rule: 'std/keep-short',
+          }),
+          buildMap({
+            chapter: 'std/python',
+            level: 'off',
+            reason: 'a chapter and a rule of no text',
+            rule: 3,
+          }),
+          buildMap({
+            chapter: 3,
+            level: 'off',
+            reason: 'a chapter of no text',
+          }),
+          buildMap({
+            chapter: 'std/web',
+            level: 'should',
+          }),
+        ],
+      }),
+    });
+
+    // Assert
+    expect([
+      listOfCode(read.findings, FindingCode.WrongType).map(({ detail }) => detail),
+      listOfCode(read.findings, FindingCode.OverrideWithoutReason).map(({ detail }) => detail),
+      read.record?.overrides,
+    ]).toStrictEqual([
+      [
+        [
+          FindingReason.OverrideExpected,
+          'overrides[2]',
+        ],
+        [
+          FindingReason.OverrideExpected,
+          'overrides[3]',
+        ],
+        [
+          FindingReason.OverrideExpected,
+          'overrides[4]',
+        ],
+        [
+          FindingReason.OverrideExpected,
+          'overrides[5]',
+        ],
+      ],
+      [
+        [
+          'std/web',
+        ],
+      ],
+      [
+        {
+          chapter: 'std/python',
+          level: 'off',
+          reason: 'its own book',
+        },
+        {
+          chapter: 'std/web',
+          level: 'should',
+          reason: undefined,
+        },
+      ],
+    ]);
+  });
 });
 
 const DECLARATION_FIELDS = [
   'books',
   'chapters',
-  'data',
+  'exclude',
+  'hooks',
   'overrides',
 ] as const;
 
 const drawDeclarationValue = (draw: Draw): YamlValue =>
   draw.pick([
     drawYamlValue(draw),
-    drawRecordOf(draw, DECLARATION_FIELDS),
+    drawRecord(draw, DECLARATION_FIELDS),
   ]);
 
 const checkReadsOrSaysWhy = (drawn: YamlValue): boolean => {
   const read = readDeclaration('d', {
-    isRead: true,
+    status: YamlReadStatus.Read,
     value: drawn,
   });
 
   return read.record !== undefined || read.findings.length > 0;
 };
+
+describe('readHooks', () => {
+  it.each<{
+    readonly condition: string;
+    readonly decoded: YamlRead;
+    readonly presetsWritten: string | undefined;
+  }>([
+    {
+      condition: 'when its hooks name a command after a write',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildRecord({
+          hooks: buildMap({
+            'presets-written': 'bun run fix',
+          }),
+        }),
+      },
+      presetsWritten: 'bun run fix',
+    },
+    {
+      condition: 'when its command after a write is blank',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildRecord({
+          hooks: buildMap({
+            'presets-written': ' ',
+          }),
+        }),
+      },
+      presetsWritten: undefined,
+    },
+    {
+      condition: 'when its command after a write is no text',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildRecord({
+          hooks: buildMap({
+            'presets-written': [
+              'bun',
+            ],
+          }),
+        }),
+      },
+      presetsWritten: undefined,
+    },
+    {
+      condition: 'when it names no hooks',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildRecord({}),
+      },
+      presetsWritten: undefined,
+    },
+    {
+      condition: 'when its hooks are no map',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildRecord({
+          hooks: 'bun run fix',
+        }),
+      },
+      presetsWritten: undefined,
+    },
+    {
+      condition: 'when it is no map',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: 'hooks',
+      },
+      presetsWritten: undefined,
+    },
+    {
+      condition: 'when it cannot be read',
+      decoded: {
+        cause: YamlRefusal.Unparsable,
+        status: YamlReadStatus.Refused,
+      },
+      presetsWritten: undefined,
+    },
+  ])('should read the command $presetsWritten $condition', ({ decoded, presetsWritten }) => {
+    // Act
+    const hooks = readHooks(decoded);
+
+    // Assert
+    expect(hooks).toStrictEqual({
+      presetsWritten,
+    });
+  });
+});
 
 describe('readDeclaration, for any YAML value', () => {
   it(`should read a record, or find why it reads none (seed ${propertySeed})`, () => {

@@ -1,26 +1,27 @@
-name: '@droneey/design-tokens'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+  - ./node_modules/@droneey/design-book:code
+chapters:
   - version-control
   - workspace
-  - presentation/design-system
-platforms: []
-languages:
   - typescript
   - json
-  - toml
   - yaml
   - markdown
-implementations:
-  - js-runtime/bun
+  - js-runtime
+  - bun
   - task-runner
+  - git
+  - presentation
+  - design-system
+  - toml
   - tsc
   - ast-grep
   - biome
   - dependency-cruiser
-  - git
   - knip
   - jscpd
   - rumdl
@@ -28,11 +29,10 @@ implementations:
   - tombi
   - bun-test
   - stryker
-packs:
-  - pack
-overrides:
-  - rule: scoped-resource-held-by-using
-    level: SHOULD
-    # Why: constitution reads an override's reason from its one line.
-    # yamllint disable-line rule:line-length
-    reason: "dependency-cruiser 18's swc visitor fails on UsingDeclaration and its tsc and acorn parsers drop type-only dependencies, so write.utils.ts, which must pass check:architecture, removes its pending file with try/finally; removed with #186 (parser tsc on TypeScript 7.1)"
+  - stryker-bun
+  - stryker-bun-installed
+  - design-packages
+exclude: []
+hooks:
+  presets-written: bun run fix
+overrides: []

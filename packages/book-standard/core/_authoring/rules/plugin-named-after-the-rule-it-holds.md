@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-named-after-artefact
-about: {role: named, concept: plugin}
+about:
+  role: named
+  concept: plugin
 with: []
 tightens: null
 ---
@@ -21,5 +23,5 @@ implementations/@lefthook/_workflow/presets/plugins/shell/
 
 ```text title="Prefer"
 implementations/@lefthook/_workflow/presets/plugins/shell/
-└── commit-body-left-empty.sh
+└── commit-header-follows-conventional-commits.sh
 ```

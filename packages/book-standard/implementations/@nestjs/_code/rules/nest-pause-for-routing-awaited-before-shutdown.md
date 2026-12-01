@@ -1,18 +1,63 @@
 ---
 level: must
 fact-type: code-runs-work
-about: {role: runner, concept: server}
+about:
+  role: runner
+  concept: server
 with: []
 tightens: server-stop-waits-out-its-pause-for-routing
 ---
 
-Every Nest **server** waits out its **pause for routing** in a `beforeApplicationShutdown` hook, which Nest awaits before it closes its connections.
+Every Nest **server** enables `app.enableShutdownHooks()` and waits out its **pause for routing** in `beforeApplicationShutdown`. It closes its pools and **clients** in `onApplicationShutdown`, never earlier.
 
 ## Why
 
-Nest closes its connections once its `beforeApplicationShutdown` hooks complete, so a server that awaits no pause there refuses the requests its routers still send it (NestJS, lifecycle events).
+Nest runs no hook on `SIGTERM` until shutdown hooks are enabled, and it closes its connections after `beforeApplicationShutdown` and before `onApplicationShutdown` — NestJS lifecycle events.
 
 ## Examples
+
+```ts title="Avoid"
+// src/main.ts
+const app = await NestFactory.create(RootModule);
+
+await app.listen(config.port);
+
+// src/root/providers/database-pool.ts
+@Injectable()
+export class DatabasePool implements OnModuleDestroy {
+  readonly pool: Pool;
+
+  constructor(@Inject(DATABASE_CONFIG) config: DatabaseConfig) {
+    this.pool = new Pool({ connectionString: config.databaseUrl });
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pool.end();
+  }
+}
+```
+
+```ts title="Prefer"
+// src/main.ts
+const app = await NestFactory.create(RootModule);
+
+app.enableShutdownHooks();
+await app.listen(config.port);
+
+// src/root/providers/database-pool.ts
+@Injectable()
+export class DatabasePool implements OnApplicationShutdown {
+  readonly pool: Pool;
+
+  constructor(@Inject(DATABASE_CONFIG) config: DatabaseConfig) {
+    this.pool = new Pool({ connectionString: config.databaseUrl });
+  }
+
+  async onApplicationShutdown(): Promise<void> {
+    await this.pool.end();
+  }
+}
+```
 
 ```ts title="Avoid"
 @Injectable()

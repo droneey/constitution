@@ -2,27 +2,46 @@
   concept: runner-task
   host: manifest
   regex: '"scripts"\s*:\s*\{'
-  pos: ['{"scripts": {"check": "bun run --sequential ''check:*''"}}', '  "scripts" : {']
-  neg: ['{"dependencies": {"react": "19.0.0"}}', '{"name": "scripts", "files": ["scripts"]}']
-  with: [task-runner]
+  pos:
+  - '{"scripts": {"check": "bun run --sequential ''check:*''"}}'
+  - '  "scripts" : {'
+  neg:
+  - '{"dependencies": {"react": "19.0.0"}}'
+  - '{"name": "scripts", "files": ["scripts"]}'
+  with:
+  - task-runner
 - id: group-task.holds.js-runtime
   concept: group-task
   host: manifest
   regex: '"(?:check|test|fix)"\s*:\s*"'
-  pos: ['{"scripts": {"check": "bun run --sequential ''check:*''"}}', '    "test": "bun test",', '"fix" : "bun run fix:lint"']
-  neg: ['{"scripts": {"check:lint": "biome check", "build": "tsc"}}', '{"dependencies": {"check": {"version": "1"}}}']
-  with: [task-runner]
+  pos:
+  - '{"scripts": {"check": "bun run --sequential ''check:*''"}}'
+  - '    "test": "bun test",'
+  - '"fix" : "bun run fix:lint"'
+  neg:
+  - '{"scripts": {"check:lint": "biome check", "build": "tsc"}}'
+  - '{"dependencies": {"check": {"version": "1"}}}'
+  with:
+  - task-runner
 - id: version-of-a-distributed-package.holds.js-runtime
   concept: version-of-a-distributed-package
   host: config-file
   regex: '\b(?:npm|pnpm|yarn)\s+(?:\S+\s+)*publish\b'
-  pos: ['- run: npm publish ./shop-money-1.2.0.tgz --provenance', '- run: pnpm -r publish']
-  neg: ['- run: npm run build', '{"scripts": {"publish-docs": "docs build"}}']
-  with: [distribution]
+  pos:
+  - '- run: npm publish ./shop-money-1.2.0.tgz --provenance'
+  - '- run: pnpm -r publish'
+  neg:
+  - '- run: npm run build'
+  - '{"scripts": {"publish-docs": "docs build"}}'
+  with:
+  - distribution
 - id: version-of-a-distributed-package.holds.js-runtime.2
   concept: version-of-a-distributed-package
   host: manifest
   regex: '"(?:prepublishOnly|publishConfig)"\s*:'
-  pos: ['{"publishConfig": {"access": "public"}}']
-  neg: ['{"scripts": {"publish-docs": "docs build"}}']
-  with: [distribution]
+  pos:
+  - '{"publishConfig": {"access": "public"}}'
+  neg:
+  - '{"scripts": {"publish-docs": "docs build"}}'
+  with:
+  - distribution

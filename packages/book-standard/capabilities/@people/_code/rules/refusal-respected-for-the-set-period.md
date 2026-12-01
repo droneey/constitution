@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: occurrence-precedes-occurrence
-about: {role: earlier, concept: refusal}
+about:
+  role: earlier
+  concept: refusal
 with: []
 tightens: null
 ---

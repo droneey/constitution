@@ -38,7 +38,7 @@ const overviewKey = Page.keyOf({
 const overview = pageEntryFixture();
 const guide = pageEntryFixture({
   description: 'How a project adds blocks of its own.',
-  title: 'Write a pack',
+  title: 'Write a book',
 });
 
 const overviewPage = (): ReactElement => (
@@ -52,11 +52,11 @@ const overviewPage = (): ReactElement => (
 
 const guidePage = (): ReactElement => (
   <DocsPageScreen
-    href='/docs/guides/write-a-pack'
+    href='/docs/guides/write-a-book'
     page={guide}
     pageKey={Page.keyOf({
       collection: 'guide',
-      path: 'guides/write-a-pack.md',
+      path: 'guides/write-a-book.md',
     })}
     pageTree={pageTreeFixture()}
   />
@@ -219,7 +219,7 @@ describe('DocsPageScreen', () => {
     await navigate(rendered, guidePage());
 
     // Assert
-    expect(document.activeElement).toBe(headingOf('Write a pack'));
+    expect(document.activeElement).toBe(headingOf('Write a book'));
   });
 
   it('should leave the scroll to the router when the heading takes focus', async () => {
@@ -299,7 +299,7 @@ describe('DocsPageScreen', () => {
           name: 'v0.69.2',
         })
       ).getAttribute('href'),
-    ).toBe('/v0.69.2/docs/guides/write-a-pack');
+    ).toBe('/v0.69.2/docs/guides/write-a-book');
   });
 
   it('should keep the sidebar on the frame when the site opens on a wide screen', async () => {

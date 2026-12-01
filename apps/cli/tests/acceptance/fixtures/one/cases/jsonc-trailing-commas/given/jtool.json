@@ -1,0 +1,6 @@
+{
+  // the project's own, as biome writes it
+  "rules": {
+    "a": true,
+  },
+}

@@ -1,4 +1,11 @@
 concepts:
+- id: event-callback
+  preferred: event callback
+  admitted: []
+  kind-of: prop
+  part-of: []
+  with: []
+  definition: An **event callback** is a prop a component calls to tell its caller that something happened.
 - id: presentational-component
   preferred: presentational component
   admitted: []
@@ -13,6 +20,13 @@ concepts:
   part-of: []
   with: []
   definition: A **screen piece** is a presentational component a screen's layout is composed of.
+- id: slot-prop
+  preferred: slot prop
+  admitted: []
+  kind-of: prop
+  part-of: []
+  with: []
+  definition: A **slot prop** is a prop that takes content to render, such as children or a named part.
 - id: state-store
   preferred: state store
   admitted: []
@@ -30,5 +44,11 @@ concepts:
   definition: A **widget** is a component in the role folder of widgets, which loads its own data through binding units.
 fact-types: []
 parameters:
-- {id: widget, type: text, default: widgets, tighten: null}
-- {id: presentational-component, type: text, default: components, tighten: null}
+- id: widget
+  type: text
+  default: widgets
+  tighten: null
+- id: presentational-component
+  type: text
+  default: components
+  tighten: null

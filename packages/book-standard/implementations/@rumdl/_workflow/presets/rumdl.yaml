@@ -1,5 +1,10 @@
 unit-checked-by-its-own-tools:
-- .rumdl.toml:
+- ${constitution.presets}/rumdl/rumdl.toml:
     global:
       exclude:
       - ${unit.members}/**
+one-check-runs-every-tool:
+- ${constitution.presets}/rumdl/rumdl.toml:
+    global:
+      exclude:
+      - ${unit.exclude}

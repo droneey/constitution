@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: function-fails-with-failure
-about: {role: function, concept: parse}
+about:
+  role: function
+  concept: parse
 with: []
 tightens: null
 ---

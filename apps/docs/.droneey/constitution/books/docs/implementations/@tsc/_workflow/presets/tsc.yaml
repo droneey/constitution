@@ -1,0 +1,9 @@
+docs-config-files-type-checked:
+  - ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        types:
+          - vite/client
+      include:
+        - ${configDir}/vite.config.ts
+        - ${configDir}/source.config.ts
+        - ${configDir}/.source/*.ts

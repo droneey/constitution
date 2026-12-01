@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: config-keeps-a-style
-about: {role: config, concept: config}
+about:
+  role: config
+  concept: config
 with: []
 tightens: null
 ---

@@ -1,12 +1,15 @@
 ---
 level: must
 fact-type: call-carries-value
-about: {role: value, concept: http-answer}
-with: [accounts]
+about:
+  role: value
+  concept: http-answer
+with:
+- accounts
 tightens: caller-shaped-result-never-served-from-a-cache-to-another
 ---
 
-Every **HTTP answer** shaped by its caller, such as one of their own data, their rights or their tenant, sets `Cache-Control: private` or `no-store`.
+Every **HTTP answer** shaped by its caller, such as one of their own data, their rights or their tenant, sets `Cache-Control: private` or `no-store`. No **shared cache** in front of the server, such as a content delivery network's or a proxy's, is given a rule that stores such an **answer**.
 
 ## Why
 

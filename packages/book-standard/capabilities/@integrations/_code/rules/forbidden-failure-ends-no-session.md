@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-causes-occurrence
-about: {role: cause, concept: forbidden-failure}
-with: [accounts]
+about:
+  role: cause
+  concept: forbidden-failure
+with:
+- accounts
 tightens: null
 ---
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-performs-effect
-about: {role: code, concept: reconciliation-apply}
+about:
+  role: code
+  concept: reconciliation-apply
 with: []
 tightens: null
 ---

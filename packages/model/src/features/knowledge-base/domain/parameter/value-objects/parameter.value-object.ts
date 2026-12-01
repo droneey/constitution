@@ -23,8 +23,7 @@ interface ConceptPlaces {
   readonly places: ReadonlyMap<ConceptId, ReadonlySet<PathId>>;
 }
 
-// Why: a value is read for one file, so each place a setter's `in` names holds that file or nothing.
-const atPath = (
+const listPlacesAtPath = (
   setters: readonly Setter[],
   join: Pick<Join, 'decide'>,
   path: PathId | undefined,
@@ -36,7 +35,11 @@ const atPath = (
       ].map((concept) => [
         concept,
         new Set(
-          path !== undefined && join.decide(concept, path).isMarked
+          path !== undefined &&
+            join.decide({
+              concept,
+              path,
+            }).isMarked
             ? [
                 path,
               ]
@@ -47,7 +50,7 @@ const atPath = (
   );
 
 const ConceptPlaces = {
-  atPath,
+  listPlacesAtPath,
 };
 
 export type { Parameter, PathId, Setter };

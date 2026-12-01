@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: container, concept: configuration}
+about:
+  role: container
+  concept: configuration
 with: []
 tightens: null
 ---
@@ -21,7 +23,9 @@ lint.json
 ```
 
 ```text title="Prefer"
-$ constitution presets apply
-wrote lint.json, 14 settings
-wrote constitution.lock
+$ constitution presets write
+written lint.json
+$ constitution presets check
+$ echo $?
+0
 ```

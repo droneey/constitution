@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-does-thing
-about: {role: code, concept: js-file}
+about:
+  role: code
+  concept: js-file
 with: []
 tightens: null
 ---

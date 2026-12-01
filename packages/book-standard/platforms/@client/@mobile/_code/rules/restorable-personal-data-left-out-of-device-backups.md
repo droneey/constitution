@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: personal-data}
-with: [people]
+about:
+  role: artefact
+  concept: personal-data
+with:
+- people
 tightens: null
 ---
 

@@ -2,11 +2,7 @@ formatters-share-one-indent:
 - .editorconfig: !ini
     '*':
       indent_style: space
-      indent_size: 2
-text-stored-with-one-line-ending:
-- .editorconfig: !ini
-    '*':
-      end_of_line: lf
+      indent_size: ${parameter.indent-width}
 text-encoded-as-utf-8:
 - .editorconfig: !ini
     '*':

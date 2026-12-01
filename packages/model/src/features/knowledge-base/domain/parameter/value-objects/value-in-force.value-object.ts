@@ -3,17 +3,25 @@ import { coreChapter, Shelf } from '../../shelf/value-objects';
 import type { ConceptPlaces, Parameter, PathId, Setter } from './parameter.value-object';
 import { Tighten, Value } from './value.value-object';
 
-const checkOutranks = (shelf: Shelf, a: Setter, b: Setter): boolean => {
-  if (a.book !== b.book) {
-    const required: ReadonlySet<BookId | undefined> = Shelf.listRequiredBooks(shelf, a.book);
+interface Ranking {
+  readonly over: Setter;
+  readonly setter: Setter;
+}
 
-    return required.has(b.book);
+const checkSetterOutranks = (shelf: Shelf, { over, setter }: Ranking): boolean => {
+  if (setter.book !== over.book) {
+    const required: ReadonlySet<BookId | undefined> = Shelf.listRequiredBooks(shelf, setter.book);
+
+    return required.has(over.book);
   }
 
-  const rankA = Shelf.getRank(shelf, a.chapter);
-  const rankB = Shelf.getRank(shelf, b.chapter);
+  const setterRank = Shelf.getRank(shelf, setter.chapter);
+  const overRank = Shelf.getRank(shelf, over.chapter);
 
-  return rankA > rankB || (rankA === rankB && Shelf.getAncestors(shelf, a.chapter).has(b.chapter));
+  return (
+    setterRank > overRank ||
+    (setterRank === overRank && Shelf.getAncestors(shelf, setter.chapter).has(over.chapter))
+  );
 };
 
 interface Reading {
@@ -97,7 +105,14 @@ const findValuesInForce = (shelf: Shelf, question: ValueInForceQuestion): readon
 
   const mostSpecific = candidates.filter(
     (setter) =>
-      !candidates.some((other) => other !== setter && checkOutranks(shelf, other, setter)),
+      !candidates.some(
+        (other) =>
+          other !== setter &&
+          checkSetterOutranks(shelf, {
+            setter: other,
+            over: setter,
+          }),
+      ),
   );
 
   return mostSpecific.length === 0
@@ -105,4 +120,4 @@ const findValuesInForce = (shelf: Shelf, question: ValueInForceQuestion): readon
     : Value.listDistinct(mostSpecific.map((setter) => setter.value));
 };
 
-export { checkOutranks, findValuesInForce };
+export { checkSetterOutranks, findValuesInForce };

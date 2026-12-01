@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-lies-in-code
-about: {role: whole, concept: screen}
+about:
+  role: whole
+  concept: screen
 with: []
 tightens: null
 ---

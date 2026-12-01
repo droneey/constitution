@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { FindingCode, FindingReason } from '../../../finding/value-objects';
 import type { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
@@ -9,7 +9,7 @@ import { Level } from '../../value-objects';
 import { buildRule } from '../rule-reading.service';
 
 const place: Place = {
-  chapter: ChapterId.of('python'),
+  chapter: ChapterId.create('python'),
   slice: '_code',
 };
 
@@ -24,8 +24,8 @@ const parts: RuleFileParts = {
 describe('buildRule', () => {
   it('should build a rule from its fields and its parts', () => {
     // Arrange
-    const fields = mapOf({
-      about: mapOf({
+    const fields = buildMap({
+      about: buildMap({
         concept: 'spoon',
         role: 'tool',
       }),
@@ -73,7 +73,7 @@ describe('buildRule', () => {
 
   it('should read an unknown level as none and find it, and an about it lacks as none', () => {
     // Arrange
-    const fields = mapOf({
+    const fields = buildMap({
       'fact-type': 'holds',
       level: 'may',
       tightens: undefined,

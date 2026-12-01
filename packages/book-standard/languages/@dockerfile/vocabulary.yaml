@@ -1,3 +1,11 @@
-concepts: []
+concepts:
+- id: dockerfile
+  preferred: Dockerfile
+  admitted: []
+  kind-of: config-file
+  part-of: []
+  with: []
+  definition: A **Dockerfile** is a configuration file of the instructions a builder follows to build an image, spelled
+    `Dockerfile`, `Containerfile` or with either as its ending.
 fact-types: []
 parameters: []

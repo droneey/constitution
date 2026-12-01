@@ -5,7 +5,12 @@ import { YamlRefusal } from '../../../../../domain/document/value-objects';
 import { FindingCode } from '../../../../../domain/finding/value-objects';
 import { readMeanings } from '../../../../../domain/finding/value-objects/__tests__/finding.fixtures';
 import { Level } from '../../../../../domain/rule/value-objects';
-import { bookIn, bookOf, createFakeBooks, fakeLibrary } from '../../../__tests__/books.fixtures';
+import {
+  buildBook,
+  createFakeBooks,
+  fakeLibrary,
+  requireBook,
+} from '../../../__tests__/books.fixtures';
 import { createReadBook } from '../read-book.use-case';
 
 const bareRuled = createFakeBooks(
@@ -26,7 +31,7 @@ describe('createReadBook', () => {
     const readBook = createReadBook(fakeLibrary.ports);
 
     // Act
-    const read = readBook(bookOf('std'));
+    const read = readBook(buildBook('std'));
 
     // Assert
     expect(
@@ -55,7 +60,7 @@ describe('createReadBook', () => {
     const readBook = createReadBook(bareRuled.ports);
 
     // Act
-    const read = readBook(bookIn(bareRuled, 'std'));
+    const read = readBook(requireBook(bareRuled, 'std'));
 
     // Assert
     expect(readMeanings(read.findings)).toStrictEqual([
@@ -71,7 +76,7 @@ describe('createReadBook', () => {
     const readBook = createReadBook(fakeLibrary.ports);
 
     // Act
-    const read = readBook(bookOf('broken'));
+    const read = readBook(buildBook('broken'));
 
     // Assert
     expect(readMeanings(read.findings)).toStrictEqual([

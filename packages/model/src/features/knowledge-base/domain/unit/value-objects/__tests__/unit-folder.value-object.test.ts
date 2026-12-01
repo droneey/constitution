@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { requireDefined } from '../../../shared/utils';
 import { UnitFolder } from '../unit-folder.value-object';
 
-const folderOf = (text: string): UnitFolder =>
+const buildFolder = (text: string): UnitFolder =>
   requireDefined(UnitFolder.read(text), 'a fixture folder is relative');
 
 describe('UnitFolder.read', () => {
@@ -84,7 +84,7 @@ describe('UnitFolder.checkHolds', () => {
     },
   ])('should answer $isHeld $condition', ({ held, holder, isHeld }) => {
     // Act
-    const answer = UnitFolder.checkHolds(folderOf(holder), folderOf(held));
+    const answer = UnitFolder.checkHolds(buildFolder(holder), buildFolder(held));
 
     // Assert
     expect(answer).toBe(isHeld);
@@ -114,7 +114,7 @@ describe('UnitFolder.writeFrom', () => {
     "should write a held unit's folder from its holder $condition",
     ({ held, holder, written }) => {
       // Act
-      const relative = UnitFolder.writeFrom(folderOf(holder), folderOf(held));
+      const relative = UnitFolder.writeFrom(buildFolder(holder), buildFolder(held));
 
       // Assert
       expect(relative).toBe(written);

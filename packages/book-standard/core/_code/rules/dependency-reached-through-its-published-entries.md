@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: code-imports-dependency
-about: {role: dependency, concept: dependency}
+about:
+  role: dependency
+  concept: dependency
 with: []
 tightens: null
 ---
 
-Every **dependency** is reached only through its **published entries**, never through its internal **paths**.
+Every **dependency** is reached only through its **published entries**, never through its internal **paths**. Every **package** others import declares its **published entries** in its **manifest**, so that no other **path** of it can be imported.
 
 ## Why
 

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-recorded-in-artefact
-about: {role: occurrence, concept: personal-data-breach}
+about:
+  role: occurrence
+  concept: personal-data-breach
 with: []
 tightens: null
 ---

@@ -1,3 +1,4 @@
+import { ProjectFolder } from '../../../domain/shared/value-objects';
 import { createMemoryProject } from './memory-project.fixtures';
 import { createProjectFilesFake } from './project-files.fake';
 import { runProjectFilesSuite } from './project-files.suite';
@@ -10,7 +11,7 @@ runProjectFilesSuite({
         links: Object.keys(links),
       }),
     ),
-    project: '/memory',
+    project: ProjectFolder.require('/memory'),
   }),
   name: 'the project files fake',
 });

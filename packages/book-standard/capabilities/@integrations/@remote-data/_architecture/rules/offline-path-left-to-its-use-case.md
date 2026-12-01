@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-runs-work
-about: {role: runner, concept: query-library}
+about:
+  role: runner
+  concept: query-library
 with: []
 tightens: null
 ---

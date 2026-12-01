@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: set-has-member
-about: {role: set, concept: set}
+about:
+  role: set
+  concept: set
 with: []
 tightens: null
 ---

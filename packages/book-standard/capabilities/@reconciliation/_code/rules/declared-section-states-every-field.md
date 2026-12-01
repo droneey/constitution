@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-type
-about: {role: value, concept: config-file-section}
+about:
+  role: value
+  concept: config-file-section
 with: []
 tightens: absence-shown-by-the-type
 ---

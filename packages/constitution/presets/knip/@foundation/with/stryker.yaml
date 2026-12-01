@@ -1,6 +1,0 @@
-stryker:
-  '*':
-    typescript:
-      knip.jsonc:
-        ignoreDependencies:
-          - '@stryker-mutator/command-runner'

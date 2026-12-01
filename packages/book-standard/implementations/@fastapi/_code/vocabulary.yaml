@@ -1,18 +1,3 @@
-concepts:
-- id: fastapi-dependency
-  preferred: FastAPI dependency
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **FastAPI dependency** is code that FastAPI calls through `Depends`, a function, a class or a callable object,
-    declared in a parameter or in a route's, a router's or the app's `dependencies`.
-- id: fastapi-spec
-  preferred: FastAPI spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: A **FastAPI spec** is a spec that sends requests to a FastAPI app.
+concepts: []
 fact-types: []
 parameters: []

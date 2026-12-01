@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-carries-mark
-about: {role: artefact, concept: copy-of-a-fact}
+about:
+  role: artefact
+  concept: copy-of-a-fact
 with: []
 tightens: null
 ---

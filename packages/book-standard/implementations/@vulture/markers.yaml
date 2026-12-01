@@ -2,22 +2,27 @@
   concept: dependency
   host: manifest
   regex: '["'']vulture(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
-  pos: ['dependencies = ["vulture>=1"]']
-  neg: ['dependencies = ["vulturex>=1"]']
+  pos:
+  - 'dependencies = ["vulture>=1"]'
+  neg:
+  - 'dependencies = ["vulturex>=1"]'
 - id: suppression.holds.vulture
   concept: suppression
   host: config-file
   regex: ^\s*ignore_(?:names|decorators)\s*=
-  pos: ["[tool.vulture]\npaths = [\"src\"]\nignore_decorators = [\n  \"@router.get\",  # Why: FastAPI calls a route.\n]\n",
-    'ignore_names = ["lifespan"]
+  pos:
+  - "[tool.vulture]\npaths = [\"src\"]\nignore_decorators = [\n  \"@router.get\",  # Why: FastAPI calls a route.\n]\n"
+  - 'ignore_names = ["lifespan"]
 
-      ']
-  neg: ['[tool.vulture]
+    '
+  neg:
+  - '[tool.vulture]
 
-      paths = ["src"]
+    paths = ["src"]
 
-      min_confidence = 60
+    min_confidence = 60
 
-      ', 'ignore_errors = true
+    '
+  - 'ignore_errors = true
 
-      ']
+    '

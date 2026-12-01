@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: search-ranks-document
-about: {role: search, concept: document-search}
-with: [accounts]
+about:
+  role: search
+  concept: document-search
+with:
+- accounts
 tightens: null
 ---
 

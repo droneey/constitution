@@ -215,7 +215,7 @@ const readLevelFolder = (walk: Walk, level: LevelAt, name: string): void => {
     readLevel(walk, {
       chain: [
         ...level.chain,
-        ChapterId.of(name.slice(1)),
+        ChapterId.create(name.slice(1)),
       ],
       layer: level.layer,
       path: full,
@@ -307,7 +307,7 @@ const readLayer = (walk: Walk, layer: Layer): void => {
     if (checkIsChapterName(name)) {
       readLevel(walk, {
         chain: [
-          ChapterId.of(name.slice(1)),
+          ChapterId.create(name.slice(1)),
         ],
         layer,
         path: join(layer, name),
@@ -322,7 +322,7 @@ const readLayer = (walk: Walk, layer: Layer): void => {
   }
 };
 
-const readTree = (name: string, paths: readonly string[]): BookTree => {
+const readBookTree = (name: string, paths: readonly string[]): BookTree => {
   const walk: Walk = {
     chapters: new Map(),
     files: [],
@@ -368,4 +368,4 @@ const readTree = (name: string, paths: readonly string[]): BookTree => {
   };
 };
 
-export { readTree };
+export { readBookTree };

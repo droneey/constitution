@@ -1,12 +1,6 @@
-tools-pinned-in-dev-dependencies:
-- with: [json]
-  .syncpackrc.yaml:
-    semverGroups[label=Pin the tools exactly]:
-      range: ''
-      dependencyTypes:
-      - dev
 dependency-installed-only-from-a-registry:
-- with: [json]
+- with:
+  - json
   .syncpackrc.yaml:
     versionGroups[label=A dependency comes only from a registry]:
       dependencyTypes:
@@ -18,8 +12,13 @@ dependency-installed-only-from-a-registry:
       - url
       isBanned: true
 packages-required-at-workspace-caret:
-- with: [json]
+- with:
+  - json
   .syncpackrc.yaml:
+    customTypes:
+      optional:
+        path: optionalDependencies
+        strategy: versionsByName
     versionGroups[label=The repository's own units use the workspace protocol]:
       dependencies:
       - $LOCAL

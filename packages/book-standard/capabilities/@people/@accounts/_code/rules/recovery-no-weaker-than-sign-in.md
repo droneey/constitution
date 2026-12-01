@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-takes-factor
-about: {role: occurrence, concept: account-recovery}
+about:
+  role: occurrence
+  concept: account-recovery
 with: []
 tightens: null
 ---

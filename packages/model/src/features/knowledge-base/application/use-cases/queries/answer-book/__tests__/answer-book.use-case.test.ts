@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { BookAnswers, BookFiles } from '../../../../../domain/book/value-objects';
-import { bookOf, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
 import { createAnswerBook } from '../answer-book.use-case';
 
 const answerBook = createAnswerBook(fakeLibrary.ports);
@@ -37,7 +37,7 @@ describe('createAnswerBook', () => {
       },
       condition: 'when the library holds the book it requires',
       library: [
-        bookOf('std'),
+        buildBook('std'),
       ],
     },
     {
@@ -69,7 +69,7 @@ describe('createAnswerBook', () => {
     ({ answers, library }) => {
       // Act
       const answered = answerBook({
-        book: bookOf('corp'),
+        book: buildBook('corp'),
         library,
       });
 

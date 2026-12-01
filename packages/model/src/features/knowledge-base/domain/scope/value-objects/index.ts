@@ -4,5 +4,5 @@ export {
   checkIsPlaceSeen,
   createPlaceSight,
   createSight,
-  getConditions,
+  getPlacedConditions,
 } from './sight.value-object';

@@ -1,2 +1,4 @@
-requires: [presentation, typescript]
+requires:
+- presentation
+- typescript
 sets: {}

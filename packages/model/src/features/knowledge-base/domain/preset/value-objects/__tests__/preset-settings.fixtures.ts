@@ -2,19 +2,19 @@ import type { YamlValue } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
 import { PresetTag } from '../preset-vocabulary.value-object';
 
-const taggedOf = (tag: string, setting: YamlValue): YamlValue => ({
+const buildTagged = (tag: string, setting: YamlValue): YamlValue => ({
   tag,
   value: setting,
 });
 
-const regexOf = (setting: YamlValue): YamlValue => taggedOf(PresetTag.Regex, setting);
+const buildRegex = (setting: YamlValue): YamlValue => buildTagged(PresetTag.Regex, setting);
 
-const copyOf = (setting: YamlValue): YamlValue => taggedOf(PresetTag.Copy, setting);
+const buildCopy = (setting: YamlValue): YamlValue => buildTagged(PresetTag.Copy, setting);
 
-const jsonOf = (setting: YamlValue): YamlValue => taggedOf(PresetTag.Json, setting);
+const buildJson = (setting: YamlValue): YamlValue => buildTagged(PresetTag.Json, setting);
 
-const markerOf = (concept: string): string => writeVariable(`marker.${concept}`);
+const buildMarker = (concept: string): string => writeVariable(`marker.${concept}`);
 
-const parameterOf = (id: string): string => writeVariable(`parameter.${id}`);
+const buildParameter = (id: string): string => writeVariable(`parameter.${id}`);
 
-export { copyOf, jsonOf, markerOf, parameterOf, regexOf, taggedOf };
+export { buildCopy, buildJson, buildMarker, buildParameter, buildRegex, buildTagged };

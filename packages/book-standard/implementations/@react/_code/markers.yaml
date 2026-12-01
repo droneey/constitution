@@ -1,73 +1,69 @@
-- id: children.holds
-  concept: children
-  host: program-file
-  regex: \bchildren\b
-  pos: ['function Card({ children }: Props) { return <section>{children}</section>; }']
-  neg: ['function Card({ title }: Props) { return <h2>{title}</h2>; }', const childrenCount = 3;]
-- id: compound-part.holds
-  concept: compound-part
-  host: program-file
-  regex: <[A-Z]\w*\.[A-Z]\w*[\s/>]|\bObject\.assign\s*\(\s*[A-Z]\w*\s*,\s*\{
-  pos: [<Select.Option value="a" />, 'Object.assign(Select, { Option, Group });']
-  neg: [<Select value="a" />, 'const merged = Object.assign({}, a, b);']
-- id: compound-root.holds
-  concept: compound-root
-  host: program-file
-  regex: \bObject\.assign\s*\(\s*[A-Z]\w*\s*,\s*\{
-  pos: ['export const Tabs = Object.assign(TabsRoot, { List: TabsList, Tab: TabsTab });']
-  neg: ['const merged = Object.assign({}, a, b);', <Tabs.List />]
-- id: compound.holds
-  concept: compound
-  host: program-file
-  regex: \bObject\.assign\s*\(\s*[A-Z]\w*\s*,\s*\{|<[A-Z]\w*\.[A-Z]\w*[\s/>]
-  pos: ['Object.assign(Select, { Option, Group });', <Select.Option value="a" />]
-  neg: ['Object.assign(target, source);', <Select value="a" />]
 - id: control.holds
   concept: control
   host: program-file
   regex: <(button|input|select|textarea|label)\b|\baria-role=|\brole=["'](button|checkbox|radio|switch|textbox|combobox|slider)
-  pos: ['<button onClick={save}>Save</button>', <input type="text" name="email" />]
-  neg: [<p>Saved</p>, <section>Orders</section>]
-- id: controllable-value.holds
-  concept: controllable-value
-  host: program-file
-  regex: '\bdefault[A-Z]\w*\??\s*:|\bon[A-Z]\w*Change\??\s*:'
-  pos: ['type Props = { defaultValue?: string; onValueChange?: (v: string) => void };']
-  neg: ['type Props = { label: string };', const value = props.value;]
+  pos:
+  - '<button onClick={save}>Save</button>'
+  - <input type="text" name="email" />
+  neg:
+  - <p>Saved</p>
+  - <section>Orders</section>
 - id: error-boundary.holds
   concept: error-boundary
   host: program-file
   regex: \bErrorBoundary\b|\bgetDerivedStateFromError\b|\bcomponentDidCatch\b|\bon(Uncaught|Caught|Recoverable)Error\b
-  pos: ['<ErrorBoundary fallback={<Oops />}><Page /></ErrorBoundary>', 'static getDerivedStateFromError(error) { return {
-      failed: true }; }']
-  neg: ['<Suspense fallback={<Spinner />}><Page /></Suspense>', const total = 3;]
+  pos:
+  - '<ErrorBoundary fallback={<Oops />}><Page /></ErrorBoundary>'
+  - 'static getDerivedStateFromError(error) { return { failed: true }; }'
+  neg:
+  - '<Suspense fallback={<Spinner />}><Page /></Suspense>'
+  - const total = 3;
 - id: external-store.holds
   concept: external-store
   host: program-file
   regex: \buseSyncExternalStore\b|\bsubscribe\s*=\s*\(
-  pos: ['const state = useSyncExternalStore(store.subscribe, store.getSnapshot);']
-  neg: ['const [n, setN] = useState(0);', 'const total = useMemo(() => sum(lines), [lines]);']
+  pos:
+  - 'const state = useSyncExternalStore(store.subscribe, store.getSnapshot);'
+  neg:
+  - 'const [n, setN] = useState(0);'
+  - 'const total = useMemo(() => sum(lines), [lines]);'
 - id: react-effect.holds
   concept: react-effect
   host: program-file
   regex: \buse(Layout|Insertion)?Effect\s*\(
-  pos: ['useEffect(() => { document.title = title; }, [title]);', 'useLayoutEffect(() => measure(), []);']
-  neg: ['const total = useMemo(() => sum(lines), [lines]);', 'const [n, setN] = useState(0);']
+  pos:
+  - 'useEffect(() => { document.title = title; }, [title]);'
+  - 'useLayoutEffect(() => measure(), []);'
+  neg:
+  - 'const total = useMemo(() => sum(lines), [lines]);'
+  - 'const [n, setN] = useState(0);'
 - id: react-root.holds
   concept: react-root
   host: program-file
   regex: \b(createRoot|hydrateRoot)\s*\(|\brender\s*\(\s*<
-  pos: [createRoot(document.getElementById("root")!).render(<App />);, 'hydrateRoot(el, <App />);']
-  neg: [const el = document.getElementById("root");, const total = 3;]
+  pos:
+  - createRoot(document.getElementById("root")!).render(<App />);
+  - 'hydrateRoot(el, <App />);'
+  neg:
+  - const el = document.getElementById("root");
+  - const total = 3;
 - id: render-error.holds
   concept: render-error
   host: program-file
   regex: \bgetDerivedStateFromError\b|\bcomponentDidCatch\b|\bon(Uncaught|Caught|Recoverable)Error\b
-  pos: ['static getDerivedStateFromError(error) { return { failed: true }; }', 'createRoot(el, { onUncaughtError: report });']
-  neg: [const total = 3;, 'const [n, setN] = useState(0);']
+  pos:
+  - 'static getDerivedStateFromError(error) { return { failed: true }; }'
+  - 'createRoot(el, { onUncaughtError: report });'
+  neg:
+  - const total = 3;
+  - 'const [n, setN] = useState(0);'
 - id: render.holds
   concept: render
   host: program-file
   regex: \b(ReactElement|ReactNode|JSX\.Element)\b|\breturn\s*\(?\s*<[A-Za-z>]|=>\s*\(?\s*<[A-Za-z>]
-  pos: ['function Card({ title }) { return <section>{title}</section>; }', 'const Row = (p: Props): JSX.Element => <tr />;']
-  neg: [const total = sum(lines);, 'const isSmall = (a, b) => a < b;']
+  pos:
+  - 'function Card({ title }) { return <section>{title}</section>; }'
+  - 'const Row = (p: Props): JSX.Element => <tr />;'
+  neg:
+  - const total = sum(lines);
+  - 'const isSmall = (a, b) => a < b;'

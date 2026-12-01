@@ -1,16 +1,19 @@
 ---
 level: must
 fact-type: diagnostic-written-in-format
-about: {role: diagnostic, concept: span}
-with: [ai]
+about:
+  role: diagnostic
+  concept: span
+with:
+- ai
 tightens: null
 ---
 
-Every field of a **language-model call**'s **span** takes the **name** the version of OpenTelemetry's GenAI conventions the project pins gives it.
+Every **language-model call**'s **span** carries its usage under the field **names** of the version of OpenTelemetry's GenAI conventions the project pins.
 
 ## Why
 
-Conventions still in development rename their fields, so names taken from no pinned version change under every query — OpenTelemetry's GenAI conventions.
+Without usage, cost and a change of behaviour cannot be traced to a model and a prompt, and names from no pinned version change under every query — OpenTelemetry's GenAI conventions.
 
 ## Examples
 

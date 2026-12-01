@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: occurrence-has-quality
-about: {role: occurrence, concept: request}
+about:
+  role: occurrence
+  concept: request
 with: []
 tightens: null
 ---
 
-Every **request** its caller sent over plain HTTP, on a **connection** other than a **local connection**, is refused, never served or redirected. The refusal is the **program**'s own or that of a proxy its **host** runs for it. Exempt: a **request** a browser sends to navigate to a **page**, and a certificate authority's `http-01` challenge **request**.
+No **request** its caller sent over plain HTTP, on a **connection** other than a **local connection**, is served. A **request** a browser sends so to navigate to a **page**, and a certificate authority's `http-01` challenge **request** sent so, is redirected to the same **address** over TLS. Every other such **request** is refused, never redirected, by the **program** itself or by a proxy its **host** runs for it.
 
 ## Why
 

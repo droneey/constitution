@@ -1,10 +1,15 @@
 # stryker
 [test]
 root = "."
-preload = ["./src/__tests__/dom.fixtures.ts", "./src/__tests__/sandbox.fixtures.ts"]
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/dom.ts",
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+  "./src/__tests__/dom.fixtures.ts",
+  "./src/__tests__/sandbox.fixtures.ts"
+]
 
 coverage = false
-pathIgnorePatterns = ["tests/**"]
+pathIgnorePatterns = ["**/tests/**", "tests/**"]
 
 [run]
 bun = true

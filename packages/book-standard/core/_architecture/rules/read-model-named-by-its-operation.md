@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-named-after-artefact
-about: {role: named, concept: read-model}
+about:
+  role: named
+  concept: read-model
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-lies-in-code
-about: {role: whole, concept: branded-type}
+about:
+  role: whole
+  concept: branded-type
 with: []
 tightens: null
 ---

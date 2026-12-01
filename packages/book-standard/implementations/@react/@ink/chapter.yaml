@@ -1,2 +1,3 @@
-requires: [cli]
+requires:
+- cli
 sets: {}

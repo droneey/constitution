@@ -1,0 +1,3 @@
+requires:
+  - stryker-bun
+sets: {}

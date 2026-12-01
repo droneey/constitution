@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: processing-consent-allows-processing
-about: {role: consent, concept: processing-consent}
+about:
+  role: consent
+  concept: processing-consent
 with: []
 tightens: null
 ---

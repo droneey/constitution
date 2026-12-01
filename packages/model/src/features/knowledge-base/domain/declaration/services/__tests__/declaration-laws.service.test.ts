@@ -1,23 +1,30 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  chapterOf,
-  declarationOf,
-  markersOf,
+  buildChapter,
+  buildDeclaration,
+  buildMarkers,
+  buildVocabulary,
   readStdWith,
-  vocabularyOf,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { RecordOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
-import { contentsOf, recordsOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import {
+  buildContents,
+  buildRecords,
+} from '../../../contents/value-objects/__tests__/contents.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { Level } from '../../../rule/value-objects';
-import { bookIdOf, requirementOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import {
+  buildBookId,
+  buildRequirement,
+} from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { DeclarationRecord } from '../../value-objects';
 import { Declaration } from '../../value-objects';
 import {
   listIdleOverrideFindings,
   listNamesFindings,
+  listOffChapterFindings,
   listOverrideFindings,
   listUnmetFindings,
 } from '../declaration-laws.service';
@@ -25,20 +32,20 @@ import { readDeclaredBooks } from '../declared-books.service';
 
 const library = [
   readStdWith({
-    'implementations/@django/chapter.yaml': chapterOf({}, [
+    'implementations/@django/chapter.yaml': buildChapter({}, [
       'python',
     ]),
-    'implementations/@django/markers.yaml': markersOf(),
-    'implementations/@django/vocabulary.yaml': vocabularyOf({}),
+    'implementations/@django/markers.yaml': buildMarkers(),
+    'implementations/@django/vocabulary.yaml': buildVocabulary({}),
   }),
 ];
 
 describe('listUnmetFindings', () => {
   it('should find a declared chapter whose required chapter the declaration leaves out, an unknown chapter skipped', () => {
     // Arrange
-    const record = declarationOf({
+    const record = buildDeclaration({
       books: [
-        requirementOf('std/_code'),
+        buildRequirement('std:code'),
       ],
       chapters: [
         'django',
@@ -66,9 +73,9 @@ describe('listUnmetFindings', () => {
 
   it('should find nothing when the declaration holds every chapter its chapters require', () => {
     // Arrange
-    const record = declarationOf({
+    const record = buildDeclaration({
       books: [
-        requirementOf('std/_code'),
+        buildRequirement('std:code'),
       ],
       chapters: [
         'django',
@@ -88,10 +95,10 @@ describe('listUnmetFindings', () => {
 describe('listIdleOverrideFindings', () => {
   it('should note an override of a rule the declaration would not bind anyway, and none of a bound or unknown rule', () => {
     // Arrange
-    const record = declarationOf({
+    const record = buildDeclaration({
       books: [
-        requirementOf('std/_code'),
-        requirementOf('std/_style'),
+        buildRequirement('std:code'),
+        buildRequirement('std:style'),
       ],
       overrides: [
         {
@@ -168,8 +175,8 @@ describe('listIdleOverrideFindings of hand-made contents', () => {
     },
   ])('should note no override when $condition', ({ book, records }) => {
     // Arrange
-    const contents = contentsOf({
-      records: recordsOf(...records),
+    const contents = buildContents({
+      records: buildRecords(...records),
       rules: new Map([
         [
           'std/r',
@@ -191,12 +198,14 @@ describe('listIdleOverrideFindings of hand-made contents', () => {
       books: [],
       chapters: new Set(),
       lowered: [],
+      loweredChapters: [],
       off: [
         {
-          book: bookIdOf(book),
+          book: buildBookId(book),
           rule: 'std/r',
         },
       ],
+      offChapters: [],
     });
 
     // Assert
@@ -322,12 +331,78 @@ describe('listOverrideFindings', () => {
         rule: 'std/keep-short',
       },
     },
+    {
+      condition: 'when it lowers a chapter to SHOULD',
+      found: [],
+      override: {
+        chapter: 'std/python',
+        level: 'should',
+        reason: 'a legacy module',
+      },
+    },
+    {
+      condition: 'when it names its chapter without the book',
+      found: [
+        {
+          code: FindingCode.BadValue,
+          detail: [
+            FindingReason.OverrideNotQualified,
+            'overrides',
+            'python',
+          ],
+          family: LawFamily.Records,
+          subject: 'd',
+        },
+      ],
+      override: {
+        chapter: 'python',
+        level: 'off',
+        reason: 'its own book',
+      },
+    },
+    {
+      condition: 'when the level of a chapter is no override level',
+      found: [
+        {
+          code: FindingCode.OverrideNotLower,
+          detail: [
+            'std/python',
+            'may',
+          ],
+          family: LawFamily.Records,
+          subject: 'd',
+        },
+      ],
+      override: {
+        chapter: 'std/python',
+        level: 'may',
+        reason: 'a legacy module',
+      },
+    },
+    {
+      condition: 'when it gives a chapter no level',
+      found: [
+        {
+          code: FindingCode.OverrideNotLower,
+          detail: [
+            'std/python',
+          ],
+          family: LawFamily.Records,
+          subject: 'd',
+        },
+      ],
+      override: {
+        chapter: 'std/python',
+        level: undefined,
+        reason: 'a legacy module',
+      },
+    },
   ])('should find an override that lowers nothing $condition', ({ found, override }) => {
     // Arrange
-    const record = declarationOf({
+    const record = buildDeclaration({
       books: [
-        requirementOf('std/_code'),
-        requirementOf('std/_style'),
+        buildRequirement('std:code'),
+        buildRequirement('std:style'),
       ],
       overrides: [
         override,
@@ -409,20 +484,177 @@ describe('listNamesFindings', () => {
         ],
       },
     },
+    {
+      condition: 'when it overrides a chapter its book holds',
+      found: [],
+      record: {
+        overrides: [
+          {
+            chapter: 'std/python',
+            level: 'off',
+            reason: 'its own book',
+          },
+        ],
+      },
+    },
+    {
+      condition: 'when it overrides a chapter its book does not hold, or a book it does not list',
+      found: [
+        {
+          code: FindingCode.NamesNothing,
+          detail: [
+            'declaration',
+            'overrides',
+            'std/ghost',
+          ],
+          family: LawFamily.Names,
+          subject: 'd',
+        },
+        {
+          code: FindingCode.NamesNothing,
+          detail: [
+            'declaration',
+            'overrides',
+            'corp/python',
+          ],
+          family: LawFamily.Names,
+          subject: 'd',
+        },
+      ],
+      record: {
+        overrides: [
+          {
+            chapter: 'std/ghost',
+            level: 'off',
+            reason: 'no such chapter',
+          },
+          {
+            chapter: 'corp/python',
+            level: 'off',
+            reason: 'no such book',
+          },
+        ],
+      },
+    },
   ])('should find a name of the declaration that names nothing $condition', ({ found, record }) => {
     // Arrange
-    const declared = declarationOf({
+    const declared = buildDeclaration({
       books: [
-        requirementOf('std/_code'),
+        buildRequirement('std:code'),
       ],
       ...record,
     });
-    const { contents } = readDeclaredBooks(declared, library);
+    const { contents, read } = readDeclaredBooks(declared, library);
 
     // Act
-    const findings = listNamesFindings(declared, contents);
+    const findings = listNamesFindings(declared, contents, read.context.settings);
 
     // Assert
     expect(findings).toStrictEqual(found);
+  });
+});
+
+describe('listOffChapterFindings', () => {
+  it('should find an override of a rule in a chapter of its book the declaration turns off, and none of another rule', () => {
+    // Arrange
+    const record = buildDeclaration({
+      books: [
+        buildRequirement('std:code'),
+        buildRequirement('std:style'),
+      ],
+      chapters: [
+        'python',
+      ],
+      overrides: [
+        {
+          chapter: 'std/python',
+          level: 'off',
+          reason: 'its own book',
+        },
+        {
+          level: 'off',
+          reason: 'nothing here retries',
+          rule: 'std/keep-retrying',
+        },
+        {
+          level: 'should',
+          reason: 'a legacy module',
+          rule: 'std/keep-named',
+        },
+        {
+          level: 'should',
+          reason: 'a legacy module',
+          rule: 'std/keep-short',
+        },
+        {
+          level: 'off',
+          reason: 'no such rule',
+          rule: 'std/keep-ghost',
+        },
+      ],
+    });
+    const { contents } = readDeclaredBooks(record, library);
+
+    // Act
+    const findings = listOffChapterFindings(contents, 'd', Declaration.create(record));
+
+    // Assert
+    expect(findings).toStrictEqual([
+      {
+        code: FindingCode.OverrideInOffChapter,
+        detail: [
+          'std/keep-retrying',
+        ],
+        family: LawFamily.Records,
+        subject: 'd',
+      },
+      {
+        code: FindingCode.OverrideInOffChapter,
+        detail: [
+          'std/keep-named',
+        ],
+        family: LawFamily.Records,
+        subject: 'd',
+      },
+    ]);
+  });
+
+  it('should find no override of a rule that lies in another book than the override names', () => {
+    // Arrange
+    const contents = buildContents({
+      records: buildRecords({
+        book: 'acme',
+        home: 'python',
+        id: 'std/r',
+        slice: '_code',
+      }),
+    });
+
+    // Act
+    const findings = listOffChapterFindings(contents, 'd', {
+      books: [],
+      chapters: new Set(),
+      lowered: [],
+      loweredChapters: [],
+      off: [
+        {
+          book: buildBookId('std'),
+          rule: 'std/r',
+        },
+      ],
+      offChapters: [
+        {
+          book: buildBookId('acme'),
+          chapter: 'python',
+        },
+        {
+          book: buildBookId('std'),
+          chapter: 'python',
+        },
+      ],
+    });
+
+    // Assert
+    expect(findings).toStrictEqual([]);
   });
 });

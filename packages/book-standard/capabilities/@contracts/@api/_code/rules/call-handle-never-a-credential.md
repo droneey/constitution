@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: function-decides-on-value
-about: {role: value, concept: call-handle}
+about:
+  role: value
+  concept: call-handle
 with: []
 tightens: null
 ---
 
-No **call handle** ever authenticates its caller by itself.
+No **call handle** ever authenticates its caller by itself. Every **call handle** comes from a cryptographic random source.
 
 ## Why
 

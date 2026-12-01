@@ -45,7 +45,7 @@ describe('DocsVersionMenu', () => {
       render(
         <DocsVersionMenu
           currentVersion={currentVersion}
-          pageHref='/docs/guides/write-a-pack'
+          pageHref='/docs/guides/write-a-book'
           versionsState={loaded}
         />,
       );
@@ -81,7 +81,7 @@ describe('DocsVersionMenu', () => {
       render(
         <DocsVersionMenu
           currentVersion={Version.create('0.70.0')}
-          pageHref='/docs/guides/write-a-pack'
+          pageHref='/docs/guides/write-a-book'
           versionsState={versionsState}
         />,
       );
@@ -96,7 +96,7 @@ describe('DocsVersionMenu', () => {
           name: 'Versions',
         }).textContent,
       ]).toStrictEqual([
-        '/v0.70.0/docs/guides/write-a-pack',
+        '/v0.70.0/docs/guides/write-a-book',
         `v0.70.0${notice}`,
       ]);
     },
@@ -107,7 +107,7 @@ describe('DocsVersionMenu', () => {
     render(
       <DocsVersionMenu
         currentVersion={Version.create('0.70.0')}
-        pageHref='/docs/guides/write-a-pack'
+        pageHref='/docs/guides/write-a-book'
         versionsState={loaded}
       />,
     );
@@ -117,8 +117,8 @@ describe('DocsVersionMenu', () => {
 
     // Assert
     expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toStrictEqual([
-      '/v0.70.0/docs/guides/write-a-pack',
-      '/v0.69.2/docs/guides/write-a-pack',
+      '/v0.70.0/docs/guides/write-a-book',
+      '/v0.69.2/docs/guides/write-a-book',
     ]);
   });
 
@@ -127,7 +127,7 @@ describe('DocsVersionMenu', () => {
     render(
       <DocsVersionMenu
         currentVersion={Version.create('0.69.2')}
-        pageHref='/docs/guides/write-a-pack'
+        pageHref='/docs/guides/write-a-book'
         versionsState={loaded}
       />,
     );
@@ -147,7 +147,7 @@ describe('DocsVersionMenu', () => {
     render(
       <DocsVersionMenu
         currentVersion={Version.create('0.69.2')}
-        pageHref='/docs/guides/write-a-pack'
+        pageHref='/docs/guides/write-a-book'
         versionsState={loaded}
       />,
     );
@@ -170,7 +170,7 @@ describe('DocsVersionMenu', () => {
     render(
       <DocsVersionMenu
         currentVersion={Version.create('0.69.2')}
-        pageHref='/docs/guides/write-a-pack'
+        pageHref='/docs/guides/write-a-book'
         versionsState={loaded}
       />,
     );
@@ -193,7 +193,7 @@ describe('DocsVersionMenu', () => {
     render(
       <DocsVersionMenu
         currentVersion={Version.create('0.69.2')}
-        pageHref='/docs/guides/write-a-pack'
+        pageHref='/docs/guides/write-a-book'
         versionsState={loaded}
       />,
     );

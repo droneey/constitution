@@ -1,24 +1,3 @@
-concepts:
-- id: reconciliation-stage
-  preferred: reconciliation stage
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: 'A **reconciliation stage** is code, one of the steps of a reconciliation run, in order: validating the config file, rendering what it implies, planning the changes and applying them.'
-- id: reconciliation-plan
-  preferred: reconciliation plan
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **reconciliation plan** is a value, what the reconciliation stage that plans the changes makes.
-- id: observed-world
-  preferred: observed world
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: The **observed world** is a value, the managed world as the program reads it.
+concepts: []
 fact-types: []
 parameters: []

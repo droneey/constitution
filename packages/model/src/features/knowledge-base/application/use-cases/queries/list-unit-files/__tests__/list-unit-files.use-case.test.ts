@@ -1,13 +1,24 @@
 import { describe, expect, it } from 'bun:test';
 
+import type { BookFiles } from '../../../../../domain/book/value-objects';
+import { buildMap } from '../../../../../domain/book/value-objects/__tests__/read-book.fixtures';
+import { stdPresetFiles } from '../../../../../domain/preset/services/__tests__/unit-files.fixtures';
 import { requireDefined } from '../../../../../domain/shared/utils';
-import { bookIdOf } from '../../../../../domain/shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../../../domain/shelf/value-objects/__tests__/shelf.fixtures';
 import { UnitFolder } from '../../../../../domain/unit/value-objects';
-import { bookOf, declarationOf, fakeLibrary, markLibrary } from '../../../__tests__/books.fixtures';
-import type { InputProblem } from '../../../shared/parse-chapters';
-import { InputProblemCode } from '../../../shared/parse-chapters';
 import {
-  createCheckIsUnderData,
+  buildBook,
+  buildBookAt,
+  buildDeclaration,
+  createFakeBooks,
+  fakeLibrary,
+  markLibrary,
+  requireBook,
+} from '../../../__tests__/books.fixtures';
+import type { InputProblem } from '../../../shared/parse-chapters';
+import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
+import {
+  createCheckIsExcluded,
   createListMissingBooks,
   createListUnitFiles,
   createParseProjectAndLibrary,
@@ -17,7 +28,7 @@ const listUnitFiles = createListUnitFiles(fakeLibrary.ports);
 
 const parseProjectAndLibrary = createParseProjectAndLibrary(fakeLibrary.ports);
 
-const folderOf = (text: string): UnitFolder =>
+const buildFolder = (text: string): UnitFolder =>
   requireDefined(UnitFolder.read(text), 'a fixture folder is relative');
 
 describe('createListUnitFiles', () => {
@@ -26,17 +37,20 @@ describe('createListUnitFiles', () => {
     const answer = listUnitFiles({
       declarations: [
         {
-          folder: folderOf('apps/bad'),
-          text: declarationOf('bad').text,
+          folder: buildFolder('apps/bad'),
+          library: [
+            buildBook('corp'),
+          ],
+          text: buildDeclaration('bad').text,
         },
         {
-          folder: folderOf(''),
-          text: declarationOf('python').text,
+          folder: buildFolder(''),
+          library: [
+            buildBook('corp'),
+            buildBook('std'),
+          ],
+          text: buildDeclaration('python').text,
         },
-      ],
-      library: [
-        bookOf('corp'),
-        bookOf('std'),
       ],
       programPath: 'vendor/program',
     });
@@ -55,6 +69,69 @@ describe('createListUnitFiles', () => {
   });
 });
 
+describe('createListUnitFiles, each unit over its own library', () => {
+  const presetBooks = createFakeBooks(
+    {
+      std: stdPresetFiles,
+    },
+    {
+      'ruff-at': {
+        yaml: buildMap({
+          books: [
+            './node_modules/std:code',
+          ],
+          chapters: [
+            'ruff',
+          ],
+          exclude: [],
+          overrides: [],
+        }),
+      },
+    },
+  );
+
+  it('should write a unit from the books found at the paths it names, and nothing from a library it lacks', () => {
+    // Act
+    const answer = createListUnitFiles(presetBooks.ports)({
+      declarations: [
+        {
+          folder: buildFolder(''),
+          library: [
+            {
+              ...requireBook(presetBooks, 'std'),
+              name: './node_modules/std',
+            },
+          ],
+          text: buildDeclaration('ruff-at').text,
+        },
+        {
+          folder: buildFolder('bare'),
+          library: [],
+          text: buildDeclaration('ruff-at').text,
+        },
+      ],
+      programPath: 'vendor/program',
+    });
+
+    // Assert
+    expect(
+      answer.units.map((unit) => ({
+        folder: unit.folder,
+        isWriting: unit.files.length > 0,
+      })),
+    ).toStrictEqual([
+      {
+        folder: '',
+        isWriting: true,
+      },
+      {
+        folder: 'bare',
+        isWriting: false,
+      },
+    ]);
+  });
+});
+
 describe('createParseProjectAndLibrary', () => {
   it("should parse a project's folders into units", () => {
     // Act
@@ -62,14 +139,17 @@ describe('createParseProjectAndLibrary', () => {
       declarations: [
         {
           folder: '',
+          library: [],
           text: 'root',
         },
         {
           folder: 'apps/a',
+          library: [
+            buildBook('corp'),
+          ],
           text: 'a',
         },
       ],
-      library: [],
       programPath: 'vendor/program',
     });
 
@@ -78,35 +158,39 @@ describe('createParseProjectAndLibrary', () => {
       input: {
         declarations: [
           {
-            folder: folderOf(''),
+            folder: buildFolder(''),
+            library: [],
             text: 'root',
           },
           {
-            folder: folderOf('apps/a'),
+            folder: buildFolder('apps/a'),
+            library: [
+              buildBook('corp'),
+            ],
             text: 'a',
           },
         ],
-        library: [],
         programPath: 'vendor/program',
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     });
   });
 
-  it('should leave out a declaration under the data of a unit that holds it, as no unit', () => {
+  it('should leave out a declaration under the exclude of a unit that holds it, as no unit', () => {
     // Act
     const parsed = createParseProjectAndLibrary(markLibrary.ports)({
       declarations: [
         {
           folder: 'vendor/lib',
+          library: [],
           text: 'lib',
         },
         {
           folder: '',
-          text: declarationOf('python').text,
+          library: [],
+          text: buildDeclaration('python').text,
         },
       ],
-      library: [],
       programPath: 'vendor/program',
     });
 
@@ -115,14 +199,14 @@ describe('createParseProjectAndLibrary', () => {
       input: {
         declarations: [
           {
-            folder: folderOf(''),
-            text: declarationOf('python').text,
+            folder: buildFolder(''),
+            library: [],
+            text: buildDeclaration('python').text,
           },
         ],
-        library: [],
         programPath: 'vendor/program',
       },
-      isParsed: true,
+      status: InputStatus.Parsed,
     });
   });
 
@@ -175,47 +259,47 @@ describe('createParseProjectAndLibrary', () => {
     const parsed = parseProjectAndLibrary({
       declarations: folders.map((folder) => ({
         folder,
+        library: [],
         text: '',
       })),
-      library: [],
       programPath: 'vendor/program',
     });
 
     // Assert
     expect(parsed).toStrictEqual({
-      isParsed: false,
+      status: InputStatus.Refused,
       problems,
     });
   });
 });
 
-describe('createCheckIsUnderData', () => {
+describe('createCheckIsExcluded', () => {
   it.each<{
     readonly condition: string;
     readonly isUnder: boolean;
     readonly path: string;
   }>([
     {
-      condition: "when the root's data holds it",
+      condition: "when the root's exclude holds it",
       isUnder: true,
       path: 'vendor/lib/.droneey/constitution/presets.gen/biome.jsonc',
     },
     {
-      condition: 'when no data holds it',
+      condition: 'when no exclude holds it',
       isUnder: false,
       path: 'apps/a/.droneey/constitution/presets.gen/biome.jsonc',
     },
   ])('should answer $isUnder $condition', ({ isUnder, path }) => {
     // Act
-    const answer = createCheckIsUnderData(markLibrary.ports)({
+    const answer = createCheckIsExcluded(markLibrary.ports)({
       declarations: [
         {
-          folder: folderOf(''),
-          text: declarationOf('python').text,
+          folder: buildFolder(''),
+          text: buildDeclaration('python').text,
         },
         {
-          folder: folderOf('apps/a'),
-          text: declarationOf('bad').text,
+          folder: buildFolder('apps/a'),
+          text: buildDeclaration('bad').text,
         },
       ],
       path,
@@ -230,57 +314,93 @@ describe('createListMissingBooks', () => {
   it.each<{
     readonly condition: string;
     readonly declaration: string;
-    readonly library: readonly string[];
-    readonly missing: readonly string[];
+    readonly ids: readonly string[];
+    readonly library: readonly BookFiles[];
+    readonly paths: readonly string[];
   }>([
     {
       condition: 'that a found book requires',
       declaration: 'bare',
+      ids: [
+        'std',
+      ],
       library: [
-        'corp',
+        buildBook('corp'),
       ],
-      missing: [
-        'std',
-      ],
+      paths: [],
     },
     {
-      condition: 'that the units list, each once in code-point order',
+      condition: 'that the unit lists, each once in code-point order',
       declaration: 'python',
-      library: [],
-      missing: [
+      ids: [
         'corp',
         'std',
+      ],
+      library: [],
+      paths: [],
+    },
+    {
+      condition: 'that the unit lists out of code-point order, in code-point order',
+      declaration: 'listed',
+      ids: [
+        'corp',
+        'std',
+      ],
+      library: [],
+      paths: [],
+    },
+    {
+      condition: 'and each path no book was found at, each once in code-point order',
+      declaration: 'found',
+      ids: [
+        'std',
+      ],
+      library: [],
+      paths: [
+        './node_modules/corp',
+        './node_modules/std',
+        './vendor/nope',
       ],
     },
     {
-      condition: 'that the units list out of code-point order, in code-point order',
-      declaration: 'listed',
-      library: [],
-      missing: [
-        'corp',
+      condition: 'that a book found at a path requires, and no path a book was found at',
+      declaration: 'found',
+      ids: [
         'std',
       ],
+      library: [
+        buildBookAt('corp', './node_modules/corp'),
+      ],
+      paths: [
+        './node_modules/std',
+        './vendor/nope',
+      ],
     },
-  ])(
-    'should list each book $condition, and none for a declaration it cannot read',
-    ({ declaration, library, missing }) => {
-      // Act
-      const answer = createListMissingBooks(fakeLibrary.ports)({
-        declarations: [
-          {
-            folder: folderOf(''),
-            text: declarationOf(declaration).text,
-          },
-          {
-            folder: folderOf('apps/bad'),
-            text: declarationOf('bad').text,
-          },
-        ],
-        library: library.map(bookOf),
-      });
+  ])('should list each book $condition', ({ declaration, ids, library, paths }) => {
+    // Act
+    const answer = createListMissingBooks(fakeLibrary.ports)({
+      declaration: buildDeclaration(declaration),
+      library,
+    });
 
-      // Assert
-      expect(answer).toStrictEqual(missing.map(bookIdOf));
-    },
-  );
+    // Assert
+    expect(answer).toStrictEqual({
+      ids: ids.map(buildBookId),
+      paths,
+    });
+  });
+
+  it('should list none for a declaration it cannot read', () => {
+    // Act
+    const answer = createListMissingBooks(fakeLibrary.ports)({
+      declaration: buildDeclaration('bad'),
+      library: [],
+    });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      ids: [],
+      paths: [],
+    });
+  });
 });

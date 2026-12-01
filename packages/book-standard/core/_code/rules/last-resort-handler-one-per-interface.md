@@ -1,12 +1,14 @@
 ---
 level: must
 fact-type: artefact-has-artefact
-about: {role: artefact, concept: interface}
+about:
+  role: artefact
+  concept: interface
 with: []
 tightens: null
 ---
 
-Each **interface** of the **program** has one **handler of last resort**.
+Each **interface** of the **program** has one **handler of last resort**. Every **defect** caught anywhere in that **interface**, however many places catch **failures** there, is handed to its **handler of last resort**. It turns every **failure** that reaches it into what that **interface**'s **user** sees.
 
 ## Why
 

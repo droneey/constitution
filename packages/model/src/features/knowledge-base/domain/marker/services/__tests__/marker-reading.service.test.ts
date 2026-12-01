@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { mapOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import { MarkerForm, writeVariable } from '../../../document/value-objects';
 import { FindingCode, FindingReason } from '../../../finding/value-objects';
@@ -12,13 +12,13 @@ import type { MarkerPattern } from '../../value-objects';
 import { buildMarker } from '../marker-reading.service';
 
 const place: Place = {
-  chapter: ChapterId.of('python'),
+  chapter: ChapterId.create('python'),
   slice: undefined,
 };
 
-const markerOf = (form: Readonly<Record<string, YamlValue>>) =>
+const buildFormMarker = (form: Readonly<Record<string, YamlValue>>) =>
   buildMarker({
-    fields: mapOf({
+    fields: buildMap({
       concept: 'spoon',
       id: 'spoon.path',
       ...form,
@@ -31,7 +31,7 @@ const markerOf = (form: Readonly<Record<string, YamlValue>>) =>
 describe('buildMarker', () => {
   it('should build a glob marker with its fixtures, each list read for its texts and counted whole', () => {
     // Act
-    const built = markerOf({
+    const built = buildFormMarker({
       glob: [
         '**/*.spn',
       ],
@@ -83,7 +83,7 @@ describe('buildMarker', () => {
     {
       condition: 'a tree-sitter query',
       form: {
-        'tree-sitter': mapOf({
+        'tree-sitter': buildMap({
           grammars: [
             'python',
           ],
@@ -144,7 +144,7 @@ describe('buildMarker', () => {
     },
   ])('should read the pattern when the marker writes $condition', ({ form, pattern }) => {
     // Act
-    const built = markerOf(form);
+    const built = buildFormMarker(form);
 
     // Assert
     expect(built.record.pattern).toStrictEqual(pattern);
@@ -155,7 +155,7 @@ describe('buildMarker', () => {
     const home = writeVariable('env.HOME');
 
     // Act
-    const built = markerOf({
+    const built = buildFormMarker({
       glob: [
         `${home}/**`,
         `**/${writeVariable('parameter.ext-word')}`,

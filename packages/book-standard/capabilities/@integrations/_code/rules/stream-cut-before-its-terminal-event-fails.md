@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: failure-carried-by-value
-about: {role: carrier, concept: event-stream}
+about:
+  role: carrier
+  concept: event-stream
 with: []
 tightens: null
 ---

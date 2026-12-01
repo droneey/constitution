@@ -1,4 +1,0 @@
-const RELATIVE_PREFIX = './';
-const SKILL_FILE_NAME = 'SKILL.md';
-
-export { RELATIVE_PREFIX, SKILL_FILE_NAME };

@@ -1,9 +1,11 @@
 ---
 level: must
 fact-type: failure-carried-by-value
-about: {role: failure, concept: defect}
+about:
+  role: failure
+  concept: defect
 with: []
-tightens: failure-shown-without-internals
+tightens: failure-shown-as-what-happened-and-what-next
 ---
 
 Every **defect** of an **API request** reaches its caller masked, with no message, **class**, stack trace or cause of it.

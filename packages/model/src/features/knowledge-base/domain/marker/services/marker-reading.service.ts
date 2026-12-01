@@ -11,6 +11,7 @@ import {
   YamlValue,
 } from '../../document/value-objects';
 import { FindingCode, FindingReason } from '../../finding/value-objects';
+import { requireGroup } from '../../shared/utils';
 import type { MarkerPattern, MarkerRecord } from '../value-objects';
 
 const readPattern = (fields: Fields): MarkerPattern | undefined => {
@@ -33,18 +34,20 @@ const readPattern = (fields: Fields): MarkerPattern | undefined => {
     return {
       form: written,
       grammars: YamlValue.checkIsMap(raw) ? YamlValue.listTexts(raw.get(RecordField.Grammars)) : [],
-      query: YamlValue.checkIsMap(raw) ? YamlValue.asText(raw.get(RecordField.Query)) : undefined,
+      query: YamlValue.checkIsMap(raw)
+        ? YamlValue.readAsText(raw.get(RecordField.Query))
+        : undefined,
     };
   }
 
   return written === MarkerForm.Regex
     ? {
         form: written,
-        regex: YamlValue.asText(raw),
+        regex: YamlValue.readAsText(raw),
       }
     : {
         form: written,
-        name: YamlValue.asText(raw),
+        name: YamlValue.readAsText(raw),
       };
 };
 
@@ -53,13 +56,15 @@ const listForeignVariables = (globs: readonly string[]): readonly string[] =>
     [
       ...glob.matchAll(variableMark),
     ]
-      .filter(
-        // Stryker disable next-line StringLiteral: a match of variableMark always holds its name and namespace groups
-        ({ groups: { name = '', namespace = '' } = {} }) =>
+      .filter((match) => {
+        const namespace = requireGroup(match, 'namespace');
+
+        return (
           namespace !== MarkNamespace.Parameter &&
           namespace !== MarkNamespace.Marker &&
-          `${namespace}.${name}` !== `${MarkNamespace.Constitution}.presets`,
-      )
+          `${namespace}.${requireGroup(match, 'name')}` !== `${MarkNamespace.Constitution}.presets`
+        );
+      })
       .map(([variable]) => variable),
   );
 
@@ -82,12 +87,12 @@ const buildMarker = (entry: KeptEntry): Built<MarkerRecord> => {
       ),
     ],
     record: {
-      concept: YamlValue.asText(entry.fields.get(RecordField.Concept)),
+      concept: YamlValue.readAsText(entry.fields.get(RecordField.Concept)),
       fixtureCounts: {
         negatives: YamlValue.listItems(entry.fields.get(RecordField.Neg)).length,
         positives: YamlValue.listItems(entry.fields.get(RecordField.Pos)).length,
       },
-      host: YamlValue.asText(entry.fields.get(RecordField.Host)),
+      host: YamlValue.readAsText(entry.fields.get(RecordField.Host)),
       id: entry.id,
       negatives: YamlValue.listTexts(entry.fields.get(RecordField.Neg)),
       pattern,

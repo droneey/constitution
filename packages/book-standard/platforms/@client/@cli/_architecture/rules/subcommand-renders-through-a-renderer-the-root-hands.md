@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: code-receives-dependency
-about: {role: code, concept: binding-unit}
-with: [presentation]
+about:
+  role: code
+  concept: binding-unit
+with:
+- presentation
 tightens: null
 ---
 

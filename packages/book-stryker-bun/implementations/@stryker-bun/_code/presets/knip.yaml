@@ -1,0 +1,7 @@
+mutants-run-by-the-bun-specs-runner:
+  - with:
+      - knip
+      - typescript
+    knip.jsonc:
+      ignoreDependencies:
+        - '@stryker-mutator/bun-specs-runner'

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-has-measure
-about: {role: artefact, concept: function}
+about:
+  role: artefact
+  concept: function
 with: []
 tightens: null
 ---

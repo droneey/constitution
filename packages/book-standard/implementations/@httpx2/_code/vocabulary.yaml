@@ -10,7 +10,8 @@ concepts:
   preferred: response body
   admitted: []
   kind-of: value
-  part-of: [httpx2-response]
+  part-of:
+  - httpx2-response
   with: []
   definition: A **response body** is a value, the content an httpx2 response carries after its status and its headers, whose bytes its `content` holds.
 fact-types: []

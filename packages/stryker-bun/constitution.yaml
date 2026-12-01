@@ -1,31 +1,34 @@
-name: '@droneey/stryker-bun'
-axes:
-  - architecture
-  - workflow
-domains:
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+chapters:
   - version-control
   - workspace
-platforms: []
-languages:
   - typescript
   - json
-  - toml
   - yaml
-implementations:
-  - js-runtime/bun
+  - markdown
+  - js-runtime
+  - bun
   - task-runner
+  - git
+  - toml
   - tsc
   - ast-grep
   - biome
   - dependency-cruiser
-  - git
   - knip
   - jscpd
   - yamllint
   - tombi
   - bun-test
   - stryker
-  - schema/zod
-packs:
-  - pack
+  - schema
+  - zod
+  - stryker-bun
+exclude: []
+hooks:
+  presets-written: bun run fix
 overrides: []

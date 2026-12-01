@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: occurrence-causes-occurrence
-about: {role: cause, concept: change-to-an-account}
+about:
+  role: cause
+  concept: change-to-an-account
 with: []
 tightens: null
 ---

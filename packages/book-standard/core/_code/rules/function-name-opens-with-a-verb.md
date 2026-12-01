@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: name-opens-with-word
-about: {role: name, concept: function-name}
+about:
+  role: name
+  concept: function-name
 with: []
 tightens: null
 ---

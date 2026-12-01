@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: run-reports-knowledge
-about: {role: run, concept: check}
+about:
+  role: run
+  concept: check
 with: []
 tightens: null
 ---

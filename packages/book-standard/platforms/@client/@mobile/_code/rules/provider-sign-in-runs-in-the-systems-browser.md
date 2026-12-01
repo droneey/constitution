@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: occurrence-has-quality
-about: {role: occurrence, concept: sign-in}
-with: [accounts]
+about:
+  role: occurrence
+  concept: sign-in
+with:
+- accounts
 tightens: sign-in-through-a-provider-uses-code-with-pkce
 ---
 

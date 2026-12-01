@@ -4,35 +4,40 @@
       poe:
         executor: simple
   ${constitution.presets}/poe/run-on-files.sh: !copy ../../../../core/_code/presets/plugins/shell/run-on-files.sh
-- with: [biome]
+- with:
+  - biome
   pyproject.toml:
     tool:
       poe:
         tasks:
           fix:lint:biome: bunx --bun biome check --write
           fix:format:biome: bunx --bun biome format --write
-- with: [ruff]
+- with:
+  - ruff
   pyproject.toml:
     tool:
       poe:
         tasks:
           fix:lint:ruff: ruff check --fix
           fix:format:ruff: ruff format
-- with: [rumdl]
+- with:
+  - rumdl
   pyproject.toml:
     tool:
       poe:
         tasks:
           fix:lint:rumdl: rumdl check --fix .
           fix:format:rumdl: rumdl fmt .
-- with: [shfmt]
+- with:
+  - shfmt
   pyproject.toml:
     tool:
       poe:
         tasks:
           fix:format:shfmt:
             shell: bash ${constitution.presets}/poe/run-on-files.sh '*.sh' '*.bash' -- shfmt -w
-- with: [tombi]
+- with:
+  - tombi
   pyproject.toml:
     tool:
       poe:

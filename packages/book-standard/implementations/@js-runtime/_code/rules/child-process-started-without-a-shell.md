@@ -1,8 +1,11 @@
 ---
 level: must
 fact-type: process-receives-value
-about: {role: process, concept: process}
-with: [typescript]
+about:
+  role: process
+  concept: process
+with:
+- typescript
 tightens: null
 ---
 

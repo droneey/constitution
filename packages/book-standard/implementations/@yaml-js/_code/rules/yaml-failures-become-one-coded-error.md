@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-maps-value
-about: {role: mapper, concept: code}
+about:
+  role: mapper
+  concept: code
 with: []
 tightens: dependency-failure-mapped-where-it-is-wrapped
 ---

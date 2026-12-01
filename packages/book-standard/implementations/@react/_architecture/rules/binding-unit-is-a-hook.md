@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: code-receives-dependency
-about: {role: code, concept: binding-unit}
+about:
+  role: code
+  concept: binding-unit
 with: []
 tightens: unit-handed-its-dependencies
 ---

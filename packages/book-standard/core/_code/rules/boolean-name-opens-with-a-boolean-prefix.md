@@ -1,12 +1,14 @@
 ---
 level: should
 fact-type: name-opens-with-word
-about: {role: name, concept: boolean-name}
+about:
+  role: name
+  concept: boolean-name
 with: []
 tightens: null
 ---
 
-Every **boolean name** opens with a **boolean prefix**: one of ${parameter.boolean-prefixes}, or `with` for an option that adds a part to what it configures. Exempt: an **imposed name**.
+Every **boolean name** opens with a **boolean prefix**: one of ${parameter.boolean-prefixes}, or `with` for an option that adds a part to what it configures. It is a positive **predicate**, never a negated one. Exempt: from the first sentence, an **imposed name**.
 
 ## Why
 

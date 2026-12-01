@@ -1,4 +1,6 @@
-books: [fixture/_foundation]
-chapters: [biome]
-data: []
+books:
+  - fixture:foundation
+chapters:
+  - biome
+exclude: []
 overrides: []

@@ -1,30 +1,22 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
 import type { BookFiles } from '@droneey/constitution-model';
+import { readBookFolder } from '@droneey/constitution-model/book-folder';
 
 import { FIXTURES } from './acceptance.fixtures';
 
 const declarationsFolder = join(FIXTURES, 'declarations');
 
-const listFiles = (folder: string): string[] =>
-  readdirSync(folder).flatMap((name) => {
-    const full = join(folder, name);
+const readFiles = (folder: string): BookFiles => {
+  const book = readBookFolder(folder, basename(folder));
 
-    return statSync(full).isDirectory()
-      ? listFiles(full)
-      : [
-          full,
-        ];
-  });
+  if (book === undefined) {
+    throw new Error(`no book lies in ${folder}`);
+  }
 
-const readFiles = (folder: string): BookFiles => ({
-  files: listFiles(folder).map((full) => ({
-    path: relative(folder, full),
-    text: readFileSync(full, 'utf8'),
-  })),
-  name: basename(folder),
-});
+  return book;
+};
 
 const readLibrary = (folder: string): readonly BookFiles[] =>
   readdirSync(dirname(folder))
@@ -32,12 +24,25 @@ const readLibrary = (folder: string): readonly BookFiles[] =>
     .filter((other) => other !== folder && existsSync(join(other, 'book.yaml')))
     .map(readFiles);
 
-const checkIsTriples = (raw: unknown): raw is readonly (readonly string[])[] =>
-  Array.isArray(raw) &&
-  raw.every(
-    (triple: unknown) =>
-      Array.isArray(triple) && triple.every((word: unknown) => typeof word === 'string'),
-  );
+// Why: expected.yaml writes a finding as {law, code, subject}; one that misses a field fails the read, so a misspelled
+// row is never left out of a compare unseen.
+const readTriple = (raw: unknown): readonly string[] =>
+  [
+    'law',
+    'code',
+    'subject',
+  ].map((field) => {
+    const word: unknown =
+      typeof raw === 'object' && raw !== null ? Reflect.get(raw, field) : undefined;
+
+    if (typeof word !== 'string') {
+      throw new TypeError(
+        `expected.yaml writes a finding without its ${field}: ${JSON.stringify(raw)}`,
+      );
+    }
+
+    return word;
+  });
 
 enum Side {
   Findings = 'findings',
@@ -51,9 +56,9 @@ const readExpectedKey = (key: string): unknown => {
 };
 
 const readTriples = (key: string): readonly (readonly string[])[] => {
-  const triples = readExpectedKey(key);
+  const findings = readExpectedKey(key);
 
-  return checkIsTriples(triples) ? triples : [];
+  return Array.isArray(findings) ? findings.map(readTriple) : [];
 };
 
 const readExpectedEntries = (key: string): readonly unknown[] => {
@@ -62,9 +67,7 @@ const readExpectedEntries = (key: string): readonly unknown[] => {
   return Array.isArray(entries) ? entries : [];
 };
 
-const declarationNames: readonly string[] = readdirSync(declarationsFolder).sort((a, b) =>
-  a.localeCompare(b),
-);
+const declarationNames: readonly string[] = readdirSync(declarationsFolder).sort();
 
 export {
   declarationNames,

@@ -1,3 +1,6 @@
 unit-checked-by-its-own-tools:
 - .yamlignore:
   - /${unit.members}/**
+one-check-runs-every-tool:
+- .yamlignore:
+  - ${unit.exclude}

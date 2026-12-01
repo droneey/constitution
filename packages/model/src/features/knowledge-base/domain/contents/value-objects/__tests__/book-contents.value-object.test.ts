@@ -2,11 +2,11 @@ import { describe, expect, it } from 'bun:test';
 
 import { Level } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { bookIdOf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { createBookContents } from '../book-contents.value-object';
 import { BookValues } from '../book-values.value-object';
 import { RecordKind, ReferenceVia } from '../contents.value-object';
-import { contentsBook, markerOf } from './book-contents.fixtures';
+import { buildMarker, contentsBook } from './book-contents.fixtures';
 
 const values = BookValues.create(contentsBook);
 
@@ -79,13 +79,13 @@ describe('createBookContents', () => {
           kind: RecordKind.Marker,
         },
         placed: {
-          book: bookIdOf('std'),
-          home: ChapterId.of('core'),
+          book: buildBookId('std'),
+          home: ChapterId.create('core'),
           ruleConditions: new Set(),
           slice: undefined,
           with: new Set([
-            ChapterId.of('react'),
-            ChapterId.of('ghost'),
+            ChapterId.create('react'),
+            ChapterId.create('ghost'),
           ]),
         },
       },
@@ -95,12 +95,12 @@ describe('createBookContents', () => {
           kind: RecordKind.Rule,
         },
         placed: {
-          book: bookIdOf('std'),
-          home: ChapterId.of('core'),
+          book: buildBookId('std'),
+          home: ChapterId.create('core'),
           ruleConditions: new Set(),
           slice: '_code',
           with: new Set([
-            ChapterId.of('react'),
+            ChapterId.create('react'),
           ]),
         },
       },
@@ -121,8 +121,8 @@ describe('createBookContents', () => {
         kind: RecordKind.Chapter,
       },
       placed: {
-        book: bookIdOf('std'),
-        home: ChapterId.of('react'),
+        book: buildBookId('std'),
+        home: ChapterId.create('react'),
         ruleConditions: new Set(),
         slice: undefined,
         with: new Set(),
@@ -561,7 +561,7 @@ describe('createBookContents', () => {
       factTypes: [],
       markers: [
         {
-          ...markerOf('feature.folder'),
+          ...buildMarker('feature.folder'),
           concept: undefined,
         },
       ],

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-written-in-artefact
-about: {role: value, concept: entity}
+about:
+  role: value
+  concept: entity
 with: []
 tightens: null
 ---

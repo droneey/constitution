@@ -1,5 +1,6 @@
 '*':
-- with: [typescript]
+- with:
+  - typescript
   stryker.config.json:
     reporters:
     - clear-text
@@ -12,19 +13,31 @@
     concurrency: 50%
     ignorePatterns:
     - /${constitution.path}
-- with: [git, typescript]
+- with:
+  - git
+  - typescript
   stryker.config.json:
     ignorePatterns:
     - '*/worktrees'
-- with: [tanstack-router, typescript]
+- with:
+  - tanstack-router
+  - typescript
   stryker.config.json:
     ignorePatterns:
     - .tanstack
-- with: [tanstack-start, typescript]
+- with:
+  - tanstack-start
+  - typescript
   stryker.config.json:
     ignorePatterns:
     - .output
-- with: [typescript, uv]
+- with:
+  - typescript
+  - uv
   stryker.config.json:
     ignorePatterns:
     - /.venv
+- with:
+  - typescript
+  stryker.config.json:
+    incremental: false

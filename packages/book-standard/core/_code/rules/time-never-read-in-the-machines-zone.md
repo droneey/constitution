@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-interpreted-under-ambient-value
-about: {role: value, concept: time}
+about:
+  role: value
+  concept: time
 with: []
 tightens: null
 ---

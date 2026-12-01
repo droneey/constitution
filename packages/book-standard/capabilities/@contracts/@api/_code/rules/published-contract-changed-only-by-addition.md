@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: activity-changes-artefact
-about: {role: artefact, concept: api-contract}
+about:
+  role: artefact
+  concept: api-contract
 with: []
 tightens: format-changed-in-steps
 ---

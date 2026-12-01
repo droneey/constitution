@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: code-logs-occurrence
-about: {role: logged, concept: failure}
+about:
+  role: logged
+  concept: failure
 with: []
 tightens: null
 ---

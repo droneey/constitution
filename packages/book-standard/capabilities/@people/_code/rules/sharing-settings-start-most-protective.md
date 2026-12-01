@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: value-has-measure
-about: {role: value, concept: sharing-setting}
+about:
+  role: value
+  concept: sharing-setting
 with: []
 tightens: null
 ---

@@ -1,7 +1,9 @@
 ---
 level: must
 fact-type: artefact-lies-in-artefact
-about: {role: artefact, concept: preset-entry}
+about:
+  role: artefact
+  concept: preset-entry
 with: []
 tightens: null
 ---
@@ -16,7 +18,7 @@ An entry filed apart from its reader is not found where the reader's configurati
 
 ```yaml title="Avoid"
 # implementations/@dependency-cruiser/_code/presets/dependency-cruiser.yaml
-domain-imports-only-itself-and-the-kernel:
+import-points-inward:
   .dependency-cruiser.jsonc:
     forbidden[name=domain-reaches-only-itself-and-the-kernel]:
       severity: error
@@ -24,7 +26,7 @@ domain-imports-only-itself-and-the-kernel:
 
 ```yaml title="Prefer"
 # implementations/@dependency-cruiser/_architecture/presets/dependency-cruiser.yaml
-domain-imports-only-itself-and-the-kernel:
+import-points-inward:
   .dependency-cruiser.jsonc:
     forbidden[name=domain-reaches-only-itself-and-the-kernel]:
       severity: error

@@ -11,8 +11,8 @@ languageGlobs:
 
 # ast-grep
 ruleDirs:
-  - ast-grep.gen
+  - .droneey/constitution/presets.gen/ast-grep/rules
 
 # typescript
 utilDirs:
-  - ast-grep-utils.gen
+  - .droneey/constitution/presets.gen/ast-grep/utils

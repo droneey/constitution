@@ -1,0 +1,6 @@
+one-check-runs-every-tool:
+- with:
+  - typescript
+  stryker.config.json:
+    mutate:
+    - '!${unit.exclude}'

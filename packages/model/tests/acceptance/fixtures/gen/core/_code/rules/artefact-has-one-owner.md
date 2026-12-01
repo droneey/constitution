@@ -1,7 +1,9 @@
 ---
 level: should
 fact-type: artefact-meets-its-demand
-about: {role: artefact, concept: artefact}
+about:
+  role: artefact
+  concept: artefact
 with: []
 tightens: null
 ---
