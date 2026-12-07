@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: activity-follows-rule
 about:
   role: activity

@@ -1,0 +1,49 @@
+{
+  "motion": {
+    "$description": "How things move: the transitions by the kind of change they play, each reading the durations and easings.",
+    "enter": {
+      "$type": "transition",
+      "base": {
+        "$value": {
+          "duration": "{motion.duration.200}",
+          "delay": "{motion.duration.0}",
+          "timingFunction": "{motion.easing.out}"
+        },
+        "$description": "Something appearing: a popup or a panel opening."
+      }
+    },
+    "exit": {
+      "$type": "transition",
+      "base": {
+        "$value": {
+          "duration": "{motion.duration.200}",
+          "delay": "{motion.duration.0}",
+          "timingFunction": "{motion.easing.out}"
+        },
+        "$description": "Something leaving: a popup or a panel closing."
+      }
+    },
+    "move": {
+      "$type": "transition",
+      "base": {
+        "$value": {
+          "duration": "{motion.duration.200}",
+          "delay": "{motion.duration.0}",
+          "timingFunction": "{motion.easing.out}"
+        },
+        "$description": "Something that stays changing its place, size, turn or content, such as a highlight gliding to another row."
+      }
+    },
+    "feedback": {
+      "$type": "transition",
+      "base": {
+        "$value": {
+          "duration": "{motion.duration.100}",
+          "delay": "{motion.duration.0}",
+          "timingFunction": "{motion.easing.standard}"
+        },
+        "$description": "A control answering a pointer: a hover's colour or a press."
+      }
+    }
+  }
+}

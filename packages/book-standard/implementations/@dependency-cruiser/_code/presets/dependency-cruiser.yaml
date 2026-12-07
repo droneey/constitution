@@ -1,63 +1,63 @@
 module-imports-form-no-cycle:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=no-circular]:
-      severity: error
-      from: {}
-      to:
-        circular: true
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      forbidden[name=no-circular]:
+        severity: error
+        from: {}
+        to:
+          circular: true
 test-code-never-reached-from-production:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=no-test-code-in-production]:
-      severity: error
-      from:
-        path: !regex '${marker.production-code}'
-      to:
-        path: !regex '${marker.test-code}'
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      forbidden[name=no-test-code-in-production]:
+        severity: error
+        from:
+          path: !regex '${marker.production-code}'
+        to:
+          path: !regex '${marker.test-code}'
 deprecated-form-never-used:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=no-deprecated-core]:
-      severity: error
-      from: {}
-      to:
-        dependencyTypes:
-        - core
-        path: ^(?:punycode|domain|constants|sys|_linklist|_stream_wrap)$
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      forbidden[name=no-deprecated-core]:
+        severity: error
+        from: {}
+        to:
+          dependencyTypes:
+            - core
+          path: ^(?:punycode|domain|constants|sys|_linklist|_stream_wrap)$
 package-declares-every-dependency-it-imports:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=no-undeclared-dependency]:
-      severity: error
-      from: {}
-      to:
-        dependencyTypes:
-        - npm-no-pkg
-        - npm-unknown
-    forbidden[name=no-unresolvable]:
-      severity: error
-      from: {}
-      to:
-        couldNotResolve: true
-- with:
-  - typescript
-  - bun
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    options:
-      builtInModules:
-        add:
-        - bun
-        - bun:test
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      forbidden[name=no-undeclared-dependency]:
+        severity: error
+        from: {}
+        to:
+          dependencyTypes:
+            - npm-no-pkg
+            - npm-unknown
+      forbidden[name=no-unresolvable]:
+        severity: error
+        from: {}
+        to:
+          couldNotResolve: true
+  - with:
+      - typescript
+      - bun
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      options:
+        builtInModules:
+          add:
+            - bun
+            - bun:test
 generated-file-never-edited:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    options:
-      exclude:
-        path:
-        - !regex '${marker.generated-file}'
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      options:
+        exclude:
+          path:
+            - !regex '${marker.generated-file}'

@@ -1,13 +1,13 @@
 formatters-share-one-indent:
-- .editorconfig: !ini
-    '*':
-      indent_style: space
-      indent_size: ${parameter.indent-width}
+  - .editorconfig: !ini
+      '*':
+        indent_style: space
+        indent_size: ${parameter.indent-width}
 text-encoded-as-utf-8:
-- .editorconfig: !ini
-    '*':
-      charset: utf-8
+  - .editorconfig: !ini
+      '*':
+        charset: utf-8
 generated-format-compared-with-one-golden-file:
-- .editorconfig: !ini
-    ${marker.golden-file}:
-      trim_trailing_whitespace: false
+  - .editorconfig: !ini
+      ${marker.golden-file}:
+        trim_trailing_whitespace: false

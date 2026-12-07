@@ -1,10 +1,10 @@
 - id: shared-data-unit.in
   concept: shared-data-unit
   glob:
-  - '**/packages/*/shared/**'
+    - '**/packages/*/shared/**'
   pos:
-  - src/packages/a/shared/a.ts
+    - src/packages/a/shared/a.ts
   neg:
-  - src/packages/shared/a.ts
-  - src/packages/a/src/shared/a.ts
-  - src/apps/a/shared/a.ts
+    - src/packages/shared/a.ts
+    - src/packages/a/src/shared/a.ts
+    - src/apps/a/shared/a.ts

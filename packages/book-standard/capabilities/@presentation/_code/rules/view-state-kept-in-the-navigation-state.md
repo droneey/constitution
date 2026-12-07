@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: value-held-in-runtime-entity
 about:
   role: value

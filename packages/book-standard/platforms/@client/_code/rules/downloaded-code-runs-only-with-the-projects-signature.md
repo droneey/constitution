@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every piece of **code** the project sends an installed **device program** runs only once the device checks the project's signature on it. The signature is made over the **code**'s **digest** with a key the project holds, and such **code** includes an update of its scripts sent over the air and a **plugin** or an extension the project publishes. Exempt: the **code** of a **page** a browser runs, which has no install and whose **code** its **origin** serves at each load, and **code** its **user** chooses to install from another party.
+Every piece of **code** the project sends an installed **device program** runs only once the device checks the project's signature on it. The signature is made over the **code**'s **digest** with a key the project holds, and such **code** includes an update of its scripts sent over the air and a **plugin** or an extension the project publishes.
 
 ## Why
 

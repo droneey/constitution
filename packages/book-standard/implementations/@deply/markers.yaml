@@ -1,18 +1,18 @@
 - id: config-file.deply.deply-yaml
   concept: config-file
   glob:
-  - '**/deply.yaml'
+    - '**/deply.yaml'
   pos:
-  - a/deply.yaml
+    - a/deply.yaml
   neg:
-  - a/deply.yml
-  - a/deply.yaml.bak
-  - a/.deply.yaml
+    - a/deply.yml
+    - a/deply.yaml.bak
+    - a/.deply.yaml
 - id: dependency.deply.deply
   concept: dependency
   host: manifest
   regex: '["'']deply(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["deply>=1.3.3"]'
+    - 'dependencies = ["deply>=1.3.3"]'
   neg:
-  - 'dependencies = ["deplyx>=1"]'
+    - 'dependencies = ["deplyx>=1"]'

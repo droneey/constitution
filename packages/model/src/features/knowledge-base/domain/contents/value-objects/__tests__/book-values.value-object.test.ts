@@ -737,6 +737,15 @@ describe('BookValues.writePatternValue', () => {
       written: String.raw`(?:a\.b|c)`,
     },
     {
+      condition: 'when an empty list lies in a pattern that is no glob, matching nothing',
+      inForce: {
+        items: [],
+        kind: ValueKind.List,
+      },
+      isGlob: false,
+      written: String.raw`(?:[^\s\S])`,
+    },
+    {
       condition: 'when a list lies in a glob',
       inForce: {
         items: [

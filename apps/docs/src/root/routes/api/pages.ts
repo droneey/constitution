@@ -5,7 +5,7 @@ export const Route = createFileRoute('/api/pages')({
   server: {
     handlers: {
       // biome-ignore lint/style/useNamingConvention: TanStack Start keys a route's server handlers by their HTTP method
-      GET: async ({ context }) => Response.json(await context.getPageCatalog()),
+      GET: async ({ context, request }) => Response.json(await context.listPages(request.signal)),
     },
   },
 });

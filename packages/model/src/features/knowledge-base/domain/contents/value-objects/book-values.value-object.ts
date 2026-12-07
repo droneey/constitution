@@ -22,7 +22,9 @@ interface BookValues {
   readonly shelf: Shelf;
 }
 
-const createShelf = (read: ReadBook): Shelf => ({
+type BookValuesSource = Pick<ReadBook, 'book' | 'chapters' | 'concepts' | 'context' | 'parameters'>;
+
+const createShelf = (read: BookValuesSource): Shelf => ({
   books: new Map(
     [
       ...(read.book === undefined
@@ -85,7 +87,7 @@ const listSetters = (settings: readonly BookChapter[]): ReadonlyMap<string, read
   return setters;
 };
 
-const createBookValues = (read: ReadBook): BookValues => ({
+const createBookValues = (read: BookValuesSource): BookValues => ({
   concepts: {
     genera: new Map(
       read.concepts.map((concept) => [
@@ -142,12 +144,17 @@ const getMarkerConditions = (values: BookValues, marker: MarkerRecord): Readonly
     ),
   ]);
 
+// Why: a class of no character matches nothing in every engine, where an empty alternation would match the empty text.
+const NO_ITEM = '[^\\s\\S]';
+
 const writePatternValue = (inForce: Value | undefined, isGlob: boolean): string | undefined => {
   switch (inForce?.kind) {
     case undefined:
       return;
     case ValueKind.List:
-      return isGlob ? undefined : `(?:${inForce.items.map(escapeRegex).join('|')})`;
+      return isGlob
+        ? undefined
+        : `(?:${inForce.items.length === 0 ? NO_ITEM : inForce.items.map(escapeRegex).join('|')})`;
     case ValueKind.Number:
       return String(inForce.number);
     case ValueKind.Text:
@@ -203,7 +210,7 @@ const renderPattern = (
       return;
     }
 
-    rendered = rendered.replaceAll(writeMark(MarkNamespace.Parameter, parameter), written);
+    rendered = rendered.replaceAll(writeMark(MarkNamespace.Parameter, parameter), () => written);
   }
 
   return rendered;

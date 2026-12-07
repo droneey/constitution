@@ -1,0 +1,14 @@
+[run]
+bun = true
+
+[test]
+randomize = true
+pathIgnorePatterns = [
+  "**/tests/**",
+  "**/tests/integration/**/test_*.py",
+  "**/*.integration.test.*",
+]
+coverage = false
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+]

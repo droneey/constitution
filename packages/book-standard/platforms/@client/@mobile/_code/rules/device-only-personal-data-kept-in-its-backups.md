@@ -9,7 +9,7 @@ with:
 tightens: null
 ---
 
-Every piece of **personal data** that lives only on the device stays in the device's backups. Exempt: **personal data** that is a **credential**, a **token** or a key the **app** keeps only on the device; data encrypted by such a key, which no restore can read; and data kept out of a backup the system cannot encrypt on the device, such as one made on a device with no screen lock.
+Every piece of **personal data** that lives only on the device, and that a restore to another device could read, stays in each backup the system encrypts on the device.
 
 ## Why
 

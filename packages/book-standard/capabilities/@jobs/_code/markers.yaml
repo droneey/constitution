@@ -1,10 +1,10 @@
 - id: background-job.path
   concept: background-job
   glob:
-  - '**/${parameter.background-job}/**'
+    - '**/${parameter.background-job}/**'
   pos:
-  - src/jobs/a.ts
+    - src/jobs/a.ts
   neg:
-  - src/job/a.ts
-  - src/jobs.ts
-  - src/cron-jobs/a.ts
+    - src/job/a.ts
+    - src/jobs.ts
+    - src/cron-jobs/a.ts

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No **analytics event** carries **personal data** or content a **person** wrote. Such data includes a name, an email, a phone number, an address and any other **identifier** of a **person**, an account's **identifier** or a hash of it among them. Exempt: an **analytics event** that carries no content a **person** wrote and no **personal data** other than the analytics **library**'s own pseudonymous **identifier** and an account's **identifier** that the **inventory** lists for analytics, sent once its **person** gave **processing consent**.
+No **analytics event** carries **personal data** or content a **person** wrote, such as a name, an email, a phone number, an address, an account's **identifier** or a hash of any of them. Exempt: the analytics **library**'s own pseudonymous **identifier**, and an account's **identifier** that the **inventory** lists for analytics, sent once its **person** gave **processing consent**.
 
 ## Why
 

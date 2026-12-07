@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **long operation** answers its **call** at once with a **call handle**, never holding the **API request** open until it ends. It does so wherever the protocol of the **call** and its caller can follow a **call handle**, as the asynchronous request–reply pattern does. Its caller follows the handle for the **operation**'s state and its result.
+Every **long operation** answers its **call** at once with a **call handle**, never holding the **API request** open until it ends. It does so wherever the protocol of the **call** and its caller can follow a **call handle**, as the asynchronous request–reply pattern does. The handle takes the form the protocol gives work it accepted but has not finished, where it gives one, such as HTTP's `202 Accepted` or a task of a protocol that defines tasks. Its caller follows the handle for the **operation**'s state, running, succeeded or failed, then for its result or its **failure**.
 
 ## Why
 

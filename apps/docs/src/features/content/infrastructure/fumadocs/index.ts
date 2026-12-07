@@ -1,2 +1,2 @@
-export type { SiteCollections } from './source.adapter';
-export { createFumadocsContent } from './source.adapter';
+export type { BookPage, SiteCollections } from './source.adapter';
+export { createFumadocsSite } from './source.adapter';

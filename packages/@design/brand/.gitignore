@@ -1,0 +1,59 @@
+# git
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+credentials.json
+id_rsa
+*.secrets
+.npmrc
+**/tsc-cache.gen/**
+**/coverage/
+*.tgz
+.rumdl_cache/
+.stryker-tmp/
+reports/mutation/
+*.tsbuildinfo
+.claude/settings.local.json
+.claude/worktrees/
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.log
+**/logs/
+.temp/
+.tmp/
+*.bak
+*.orig
+*~
+**/.env
+**/.env.*
+**/.envrc.local
+!**/.env.example
+!**/.env.sample
+!**/.env.template
+!**/.env.dist
+.env*
+!.env.example
+/local/
+
+# js-runtime/bun
+
+# bun-test
+
+# js-runtime
+**/node_modules/
+mise.local.toml
+**/local/**
+
+# rumdl
+
+# stryker
+
+# tsc
+tsc-cache.gen/

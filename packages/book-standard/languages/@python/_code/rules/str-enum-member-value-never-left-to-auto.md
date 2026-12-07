@@ -19,15 +19,15 @@ A value written out survives a member's rename, which `auto()` would carry into 
 ```py title="Avoid"
 @unique
 class OrderStatus(StrEnum):
-    DRAFT = auto()
-    PAID = auto()
-    SHIPPED = auto()
+  DRAFT = auto()
+  PAID = auto()
+  SHIPPED = auto()
 ```
 
 ```py title="Prefer"
 @unique
 class OrderStatus(StrEnum):
-    DRAFT = "draft"
-    PAID = "paid"
-    SHIPPED = "shipped"
+  DRAFT = 'draft'
+  PAID = 'paid'
+  SHIPPED = 'shipped'
 ```

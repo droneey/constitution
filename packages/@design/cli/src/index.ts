@@ -1,27 +1,17 @@
+export type { Output, OutputFlags } from './output';
+export { chooseOutput, OutputMode } from './output';
 export type {
   Column,
-  ConfirmWordsInput,
   FailureContent,
   KeyValue,
   NoteContent,
-  Output,
-  OutputFlags,
-  OutputInput,
   ProgressContent,
   StepContent,
   TableContent,
   TableRow,
-  TerminalTokens,
-  Theme,
-  ThemeInput,
-} from './libs/ui';
+} from './text';
 export {
-  AccentScale,
-  ColourLevel,
   ColumnAlign,
-  ConfirmWords,
-  chooseOutput,
-  createTheme,
   formatFailure,
   formatHeading,
   formatKeyValues,
@@ -31,14 +21,7 @@ export {
   formatTable,
   formatTaskList,
   formatWaiting,
-  Glyph,
-  MalformedAccentError,
-  OutputMode,
-  padTo,
-  Space,
   StepStatus,
-  ThemeMode,
-  Tone,
-  UnusableConfirmWordsError,
-  widthOf,
-} from './libs/ui';
+} from './text';
+export type { Theme } from './theme';
+export { AccentScale, createTheme, Glyph, MalformedAccentError, Space, Tone } from './theme';

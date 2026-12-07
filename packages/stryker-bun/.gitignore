@@ -47,6 +47,7 @@ reports/mutation/
 
 # js-runtime
 **/node_modules/
+mise.local.toml
 **/local/**
 
 # stryker

@@ -3,29 +3,29 @@
   host: config-file
   regex: (^|[{,]\s*)["']?openapi["']?\s*:\s*["']?3\.
   pos:
-  - 'openapi: 3.1.1'
-  - '{ "openapi": "3.1.0", "info": {} }'
+    - 'openapi: 3.1.1'
+    - '{ "openapi": "3.1.0", "info": {} }'
   neg:
-  - 'swagger: "2.0"'
-  - 'title: openapi: notes'
+    - 'swagger: "2.0"'
+    - 'title: openapi: notes'
 - id: partial-update.holds
   concept: partial-update
   host: program-file
   regex: application/merge-patch\+json|\bupdate_?[mM]ask\b
   pos:
-  - 'Content-Type: application/merge-patch+json'
-  - 'PATCH /v1/customers/cus-1?updateMask=email'
-  - request.update_mask.paths
+    - 'Content-Type: application/merge-patch+json'
+    - 'PATCH /v1/customers/cus-1?updateMask=email'
+    - request.update_mask.paths
   neg:
-  - 'Content-Type: application/json'
-  - PUT /v1/customers/cus-1
+    - 'Content-Type: application/json'
+    - PUT /v1/customers/cus-1
 - id: problem-document.holds
   concept: problem-document
   host: program-file
   regex: application/problem\+(json|xml)
   pos:
-  - 'Content-Type: application/problem+json'
-  - reply.type('application/problem+json')
-  - 'Content-Type: application/problem+xml'
+    - 'Content-Type: application/problem+json'
+    - reply.type('application/problem+json')
+    - 'Content-Type: application/problem+xml'
   neg:
-  - 'Content-Type: application/json'
+    - 'Content-Type: application/json'

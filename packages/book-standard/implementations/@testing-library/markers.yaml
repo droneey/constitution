@@ -3,6 +3,6 @@
   host: manifest
   regex: '"@testing\-library/react"\s*:'
   pos:
-  - '{"dependencies": {"@testing-library/react": "1.0.0"}}'
+    - '{"dependencies": {"@testing-library/react": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@testing-library/react-extra": "1.0.0"}}'
+    - '{"dependencies": {"@testing-library/react-extra": "1.0.0"}}'

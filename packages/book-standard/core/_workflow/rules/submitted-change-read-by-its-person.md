@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **agent**'s **change** is submitted only once a **person** has read it and can explain it. When an **agent** submits a **change** under a **standing grant** with no **person** present, the **change** is accepted only once a **person** has read it and can explain it. Exempt: from the first sentence, a **change** an **agent** submits under a **standing grant** with no **person** present.
+Every **agent**'s **change** is read by a **person** who can explain it. It is read before it is submitted, or, when the **agent** submits it under a **standing grant** with no **person** present, before it is accepted.
 
 ## Why
 

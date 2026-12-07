@@ -19,15 +19,15 @@ A mutable dataclass lets any holder change the value under every other holder, o
 ```py title="Avoid"
 @dataclass(kw_only=True)
 class OrderPlaced:
-    order_id: OrderId
-    line_ids: list[LineId]
-    placed_at: datetime
+  order_id: OrderId
+  line_ids: list[LineId]
+  placed_at: datetime
 ```
 
 ```py title="Prefer"
 @dataclass(frozen=True, slots=True, kw_only=True)
 class OrderPlaced:
-    order_id: OrderId
-    line_ids: tuple[LineId, ...]
-    placed_at: datetime
+  order_id: OrderId
+  line_ids: tuple[LineId, ...]
+  placed_at: datetime
 ```

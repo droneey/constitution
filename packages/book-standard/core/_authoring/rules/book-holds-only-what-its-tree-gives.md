@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **folder** of a **book** holds only what its tree gives it. The **folders** at a **book**'s top are its **layers**, beside `book.yaml` and the **files** of the **package** that ships the **book**, such as its **manifest**, its **lockfile**, its declaration and its **readme**. A **layer** holds **chapters**, and **core** holds its record **files**, its **slices** and, where **agents** need a base, a `presets/` whose entries are keyed only by `'*'`. A **chapter** holds its record **files**, its **slices**, the **chapters** under it and, where its **tool** needs a base, a `presets/` whose entries are keyed only by `'*'`, with the **plugins** they copy, and no **rule** of its own. A **slice** holds its record **files**, its `rules/` and its `presets/`.
+Every **folder** of a **book** holds only what its tree gives it. The **folders** at a **book**'s top are its **layers**, beside `book.yaml` and the **files** of the **package** that ships the **book**, such as its **manifest**, its **lockfile**, its declaration and its **readme**. A **layer** holds **chapters**, and **core** holds its record **files**, its **slices** and, where **agents** need a base, a `presets/` whose entries are keyed only by `'*'`. A **chapter** holds its record **files**, its **slices**, the **chapters** under it and, where its **tool** needs a base, a `presets/` whose entries are keyed only by `'*'`, with the **plugins** they copy, and no **rule** of its own. A **slice** holds its record **files**, its `rules/` and its `presets/`. Exempt: the **test code** that lies beside the **plugins** it tests.
 
 ## Why
 

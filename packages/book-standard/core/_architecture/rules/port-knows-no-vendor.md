@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No **port** knows a vendor, in its **names**, its **parameters**, its results or its **imports**. No **port** imports an **adapter**, another **feature** or another **port**'s internals.
+No **port** knows a vendor, in its **names**, its **parameters** or its results.
 
 ## Why
 

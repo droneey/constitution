@@ -1,44 +1,44 @@
 suppression-silences-one-finding:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          blanket-ignore-comment: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            blanket-ignore-comment: error
 async-work-awaited-or-held-by-a-scope:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          unused-awaitable: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            unused-awaitable: error
 absence-shown-by-the-type:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          invalid-argument-type: error
-          invalid-assignment: error
-          invalid-return-type: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            invalid-argument-type: error
+            invalid-assignment: error
+            invalid-explicit-return: error
 absence-tested-by-is-none:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          truthiness-test-of-none-union: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            truthiness-test-of-none-union: error
 overrides-marked-by-decorator:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          missing-override-decorator: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            missing-override-decorator: error
 deprecated-form-never-used:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          deprecated: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            deprecated: error
 unchecked-type-never-used:
-- pyproject.toml:
-    tool:
-      ty:
-        rules:
-          missing-type-argument: error
+  - pyproject.toml:
+      tool:
+        ty:
+          rules:
+            missing-type-argument: error

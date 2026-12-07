@@ -42,17 +42,10 @@ reports/mutation/
 !.env.example
 /local/
 
-# js-runtime/bun
-
-# bun-test
-
 # js-runtime
 **/node_modules/
+mise.local.toml
 **/local/**
-
-# rumdl
-
-# stryker
 
 # tsc
 tsc-cache.gen/

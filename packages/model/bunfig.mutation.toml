@@ -3,6 +3,7 @@
 root = "."
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+  "./src/__tests__/property-seed.fixtures.ts",
 ]
 coverage = false
 pathIgnorePatterns = ["**/tests/**", "tests/acceptance/fixtures/**", "tests/**"]

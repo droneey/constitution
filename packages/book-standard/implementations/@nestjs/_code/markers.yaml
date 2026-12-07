@@ -3,42 +3,42 @@
   host: program-file
   regex: '@Controller\('
   pos:
-  - '@Controller(''orders'')
+    - "@Controller('orders')
 
-    export class OrdersController {}
+      export class OrdersController {}
 
-    '
-  - '@Controller()
+      "
+    - '@Controller()
 
-    export class HealthController {}
+      export class HealthController {}
 
-    '
+      '
   neg:
-  - '@Injectable()
+    - '@Injectable()
 
-    export class OrderRepositoryAdapter {}
+      export class OrderRepositoryAdapter {}
 
-    '
-  - '@Module({ controllers: [OrdersController] })
+      '
+    - '@Module({ controllers: [OrdersController] })
 
-    export class OrdersModule {}
+      export class OrdersModule {}
 
-    '
+      '
 - id: nest-controller.is
   concept: nest-controller
   glob:
-  - '**/*.controller.ts'
+    - '**/*.controller.ts'
   pos:
-  - src/a.controller.ts
+    - src/a.controller.ts
   neg:
-  - src/a.controller.spec.ts
-  - src/a-controller.ts
-  - src/controllers/a.ts
+    - src/a.controller.spec.ts
+    - src/a-controller.ts
+    - src/controllers/a.ts
 - id: nest-filter.is
   concept: nest-filter
   glob:
-  - '**/*.filter.ts'
+    - '**/*.filter.ts'
   pos:
-  - src/features/orders/presentation/http/order-not-found.filter.ts
+    - src/features/orders/presentation/http/order-not-found.filter.ts
   neg:
-  - src/features/orders/presentation/http/order-not-found.ts
+    - src/features/orders/presentation/http/order-not-found.ts

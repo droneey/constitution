@@ -1,5 +1,0 @@
-design-packages-reach-no-platform:
-  - ${constitution.presets}/tsc/tsconfig.json:
-      include:
-        - ${configDir}/style-dictionary.config.ts
-        - ${configDir}/tokens/design.resolver.json

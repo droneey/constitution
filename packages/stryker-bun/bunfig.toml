@@ -2,7 +2,8 @@
 [test]
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
-  "./src/__tests__/sandbox.fixtures.ts"
+  "./src/__tests__/sandbox.fixtures.ts",
+  "./src/__tests__/property-seed.fixtures.ts"
 ]
 randomize = true
 pathIgnorePatterns = ["tests/**", "**/tests/**", "**/*.integration.test.*"]

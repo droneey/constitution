@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **screen**'s layout is composed only of **widgets** and of **screen pieces** of its own.
+Every **screen** renders its data only through **screen pieces** of its own and **widgets**, never in markup of its own.
 
 ## Why
 
-Markup a screen lays out outside its screen pieces is proven only through the screen and its loading, never alone with the data it is handed.
+Data a screen renders in markup of its own is proven only through the screen and its loading, never alone with the data it is handed.
 
 ## Examples
 
@@ -26,7 +26,7 @@ component OrderScreen({ params })
     is Failed then return ErrorNotice(error: order.error, onRetry: order.retry)
     is Loaded then return Stack(
       OrderDetails({ order: order.data }),
-      Row(Text("Total"), Text(formatMoney(order.data.total)))  # markup outside any piece
+      Row(Text("Total"), Text(formatMoney(order.data.total)))  # data in the screen's own markup
     )
 ```
 

@@ -18,18 +18,18 @@ A string is compared character by character, so `/srv/data-old` passes as inside
 
 ```py title="Avoid"
 def resolve_invoice_file(name: str) -> Path:
-    path = (_INVOICE_ROOT / name).resolve()
-    if not str(path).startswith(str(_INVOICE_ROOT)):
-        raise InvoicePathOutsideRootError(name)
+  path = (_INVOICE_ROOT / name).resolve()
+  if not str(path).startswith(str(_INVOICE_ROOT)):
+    raise InvoicePathOutsideRootError(name)
 
-    return path
+  return path
 ```
 
 ```py title="Prefer"
 def resolve_invoice_file(name: str) -> Path:
-    path = (_INVOICE_ROOT / name).resolve()
-    if not path.is_relative_to(_INVOICE_ROOT):
-        raise InvoicePathOutsideRootError(name)
+  path = (_INVOICE_ROOT / name).resolve()
+  if not path.is_relative_to(_INVOICE_ROOT):
+    raise InvoicePathOutsideRootError(name)
 
-    return path
+  return path
 ```

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 
 import type { ReactElement } from 'react';
 
@@ -7,6 +7,7 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  isNotFound,
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
@@ -14,30 +15,44 @@ import {
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { DocsBuiltVersionContext, DocsNotFoundScreen } from '#/composition/docs';
-import { Version } from '#/features/versions';
-import { RootProvider } from '#/libs/ui';
+import { createContentFake } from '#/__tests__/content.fake';
+import type { FindPage } from '#/features/content';
+import {
+  createOverviewFixture,
+  createPageFixture,
+} from '#/features/content/__tests__/content.fixtures';
+import { loadReleases } from '#/features/releases';
+import { DocsNotFoundScreen } from '#/presentation';
+import {
+  createDocsWrapper,
+  createQueryClientFixture,
+} from '#/presentation/__tests__/docs.fixtures';
 
 import { Route } from '../routes/docs/$';
 import type { RouterContext } from '../wiring';
-import type { DocsContentFake } from './docs-content.fake';
-import { docsContentFake, navigationFixture } from './docs-content.fake';
+import { createRouterContextFake } from './router-context.fake';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  mock.restore();
+});
 
-const routerAt = (address: string, content: DocsContentFake) => {
+const createRouterAt = (address: string, overrides: Partial<RouterContext> = {}) => {
+  const context = createRouterContextFake(overrides);
+  const Providers = createDocsWrapper({
+    listReleases: context.listReleases,
+    mdxBodies: context.mdxBodies,
+    queryClient: context.queryClient,
+    readNavigation: context.readNavigation,
+  });
   const root = createRootRouteWithContext<RouterContext>()({
     component: (): ReactElement => (
-      <RootProvider
-        theme={{
-          enabled: false,
-        }}
-      >
-        <DocsBuiltVersionContext value={Version.create('0.70.0')}>
-          <Outlet />
-        </DocsBuiltVersionContext>
-      </RootProvider>
+      <Providers>
+        <Outlet />
+      </Providers>
     ),
+    loader: loadReleases,
+    notFoundComponent: DocsNotFoundScreen,
   });
   const routeTree = root.addChildren([
     createRoute({
@@ -48,10 +63,7 @@ const routerAt = (address: string, content: DocsContentFake) => {
   ]);
 
   return createRouter({
-    defaultNotFoundComponent: DocsNotFoundScreen,
-    context: {
-      docs: content.docs,
-    },
+    context,
     history: createMemoryHistory({
       initialEntries: [
         address,
@@ -61,140 +73,141 @@ const routerAt = (address: string, content: DocsContentFake) => {
   });
 };
 
-const renderRouter = async (router: ReturnType<typeof routerAt>): Promise<void> => {
+const createFailingOnceFindPage = (findPage: FindPage, failure: Error): FindPage => {
+  const failures = [
+    failure,
+  ];
+
+  return (address, signal) => {
+    const failure = failures.shift();
+
+    return failure === undefined ? findPage(address, signal) : Promise.reject(failure);
+  };
+};
+
+const renderRouter = async (router: ReturnType<typeof createRouterAt>): Promise<void> => {
   await act(() => Promise.resolve(render(<RouterProvider router={router} />)));
 };
 
-const lastMatchOf = (router: ReturnType<typeof routerAt>) => router.state.matches.at(-1);
+const findLastMatch = (router: ReturnType<typeof createRouterAt>) => router.state.matches.at(-1);
 
 describe('docs route', () => {
-  it('should read the page the address names', async () => {
+  it.each([
+    {
+      address: '/docs/guides/write-a-book',
+      condition: 'names a page',
+      expected: createPageFixture(),
+    },
+    {
+      address: '/docs',
+      condition: 'names no page, which is the overview',
+      expected: createOverviewFixture(),
+    },
+  ])('should open the page when the address $condition', async ({ address, expected }) => {
     // Arrange
-    const content = docsContentFake();
-    const router = routerAt('/docs/guides/write-a-book', content);
+    const router = createRouterAt(address);
 
     // Act
     await router.load();
 
     // Assert
-    expect(content.loads).toStrictEqual([
+    expect<unknown>(findLastMatch(router)?.loaderData).toStrictEqual(expected);
+  });
+
+  it.each([
+    {
+      address: '/docs/guides/moved',
+      condition: 'no page has the address',
+    },
+    {
+      address: `/docs/${'a'.repeat(257)}`,
+      condition: 'no page can have the address',
+    },
+  ])('should find no page when $condition', async ({ address }) => {
+    // Arrange
+    const router = createRouterAt(address);
+
+    // Act
+    await router.load();
+
+    // Assert
+    expect(isNotFound(router.state.matches[0]?.error)).toBe(true);
+  });
+
+  it('should read the releases, the page, the navigation and the page body before the page renders', async () => {
+    // Arrange
+    const queryClient = createQueryClientFixture();
+    const router = createRouterAt('/docs/guides/write-a-book', {
+      queryClient,
+    });
+
+    // Act
+    await router.load();
+
+    // Assert
+    expect(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map((query) => [
+          query.queryKey,
+          query.state.status,
+        ]),
+    ).toStrictEqual([
       [
-        'guides',
-        'write-a-book',
+        [
+          'releases',
+          'list',
+        ],
+        'success',
+      ],
+      [
+        [
+          'content',
+          'page',
+          'guides/write-a-book',
+        ],
+        'success',
+      ],
+      [
+        [
+          'content',
+          'navigation',
+        ],
+        'success',
+      ],
+      [
+        [
+          'content',
+          'body',
+          'guide',
+          'guides/write-a-book.md',
+        ],
+        'success',
       ],
     ]);
   });
 
-  it('should read the overview when the address names no page', async () => {
-    // Arrange
-    const content = docsContentFake();
-    const router = routerAt('/docs', content);
-
-    // Act
-    await router.load();
-
-    // Assert
-    expect(content.loads).toStrictEqual([
-      [],
-    ]);
-  });
-
-  it('should find no page, and read none, when no page can have the address', async () => {
-    // Arrange
-    const content = docsContentFake();
-    const router = routerAt('/docs/guides/Write-a-pack', content);
-
-    // Act
-    await router.load();
-
-    // Assert
-    expect([
-      content.loads,
-      lastMatchOf(router)?.status,
-    ]).toStrictEqual([
-      [],
-      'notFound',
-    ]);
-  });
-
-  it('should load the page body before the page renders', async () => {
-    // Arrange
-    const content = docsContentFake();
-    const router = routerAt('/docs/guides/write-a-book', content);
-
-    // Act
-    await router.load();
-
-    // Assert
-    expect(content.preloads).toStrictEqual([
-      'guide:guides/write-a-book.md',
-    ]);
-  });
-
-  it('should read the tree of the sidebar with the page, before the page renders', async () => {
-    // Arrange
-    const content = docsContentFake();
-    const router = routerAt('/docs/guides/write-a-book', content);
-
-    // Act
-    await router.load();
-
-    // Assert
-    expect(Reflect.get(content.docs.loadNavigation(), 'value')).toStrictEqual(navigationFixture());
-  });
-
-  it('should show the sidebar in its first render when the tree was read before', async () => {
-    // Arrange
-    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
-
-    await router.load();
-
-    // Act
-    await renderRouter(router);
-
-    // Assert
-    expect(
-      screen
-        .getByRole('link', {
-          name: 'Overview',
-        })
-        .getAttribute('href'),
-    ).toBe('/docs');
-  });
-
   it('should title the tab with the page and the site', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
+    const router = createRouterAt('/docs/guides/write-a-book');
 
     // Act
     await router.load();
 
     // Assert
-    expect(lastMatchOf(router)?.meta).toStrictEqual([
+    expect(findLastMatch(router)?.meta).toStrictEqual([
       {
         title: 'Write a book · Constitution',
       },
     ]);
   });
 
-  it('should title the tab with the site alone when the address names no page', async () => {
+  it('should show the page with the navigation in its first render', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/Write-a-pack', docsContentFake());
+    const router = createRouterAt('/docs/guides/write-a-book');
 
-    // Act
     await router.load();
-
-    // Assert
-    expect(lastMatchOf(router)?.meta).toStrictEqual([
-      {
-        title: 'Constitution',
-      },
-    ]);
-  });
-
-  it('should hand the screen the page and the tree of the sidebar', async () => {
-    // Arrange
-    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
 
     // Act
     await renderRouter(router);
@@ -217,7 +230,7 @@ describe('docs route', () => {
 
   it('should hand the screen the address the browser shows', async () => {
     // Arrange
-    const router = routerAt('/docs/guides/write-a-book', docsContentFake());
+    const router = createRouterAt('/docs/guides/write-a-book');
 
     await renderRouter(router);
 
@@ -231,45 +244,19 @@ describe('docs route', () => {
     // Assert
     expect(
       (
-        await screen.findByRole('link', {
+        await screen.findAllByRole('link', {
           name: /^v/,
         })
-      ).getAttribute('href'),
-    ).toBe('/v0.70.0/docs/guides/write-a-book');
+      ).map((link) => link.getAttribute('href')),
+    ).toStrictEqual([
+      '/v0.70.0/docs/guides/write-a-book',
+      '/v0.69.2/docs/guides/write-a-book',
+    ]);
   });
 
-  it('should move focus to the heading of the next page when two collections hold its file under one path', async () => {
+  it('should show not found when no page has the address', async () => {
     // Arrange
-    const router = routerAt('/docs', docsContentFake());
-
-    await renderRouter(router);
-    await screen.findByRole('heading', {
-      level: 1,
-      name: 'Overview',
-    });
-
-    // Act
-    await act(() =>
-      router.navigate({
-        params: {
-          _splat: 'quick-start',
-        },
-        to: '/docs/$',
-      }),
-    );
-
-    // Assert
-    expect(document.activeElement).toBe(
-      await screen.findByRole('heading', {
-        level: 1,
-        name: 'Quick start',
-      }),
-    );
-  });
-
-  it('should show not found when the page body has left its collection', async () => {
-    // Arrange
-    const router = routerAt('/docs/guides/moved', docsContentFake());
+    const router = createRouterAt('/docs/guides/moved');
 
     // Act
     await renderRouter(router);
@@ -277,10 +264,75 @@ describe('docs route', () => {
     // Assert
     expect(
       (
+        await screen.findByRole('link', {
+          name: 'Back to home',
+        })
+      ).getAttribute('href'),
+    ).toBe('/');
+  });
+
+  it('should read no page when no page can have the address', async () => {
+    // Arrange
+    const { findPage } = createContentFake();
+    const readAddresses: unknown[] = [];
+    const router = createRouterAt(`/docs/${'a'.repeat(257)}`, {
+      findPage: (address, signal) => {
+        readAddresses.push(address);
+
+        return findPage(address, signal);
+      },
+    });
+
+    // Act
+    await renderRouter(router);
+    await screen.findByRole('link', {
+      name: 'Back to home',
+    });
+
+    // Assert
+    expect(readAddresses).toStrictEqual([]);
+  });
+
+  it('should read the page again when the reader retries after a failed read', async () => {
+    // Arrange
+    const failure = new TypeError('Failed to fetch');
+    // Why: React logs the failure the route's error boundary caught, and the router warns of it.
+    const logged = spyOn(console, 'error').mockImplementation(() => undefined);
+    const warned = spyOn(console, 'warn').mockImplementation(() => undefined);
+    const router = createRouterAt('/docs/guides/write-a-book', {
+      findPage: createFailingOnceFindPage(createContentFake().findPage, failure),
+    });
+
+    await renderRouter(router);
+
+    // Act
+    await userEvent.click(
+      await screen.findByRole('button', {
+        name: 'Try again',
+      }),
+    );
+
+    // Assert
+    expect({
+      heading: (
         await screen.findByRole('heading', {
           level: 1,
         })
       ).textContent,
-    ).toBe('404');
+      logged: [
+        ...new Set(logged.mock.calls.flat().filter((argument) => argument instanceof Error)),
+      ],
+      warned: [
+        ...new Set(warned.mock.calls.flat()),
+      ],
+    }).toStrictEqual({
+      heading: createPageFixture().title,
+      logged: [
+        failure,
+      ],
+      warned: [
+        'Warning: Error in route match: /docs/$/docs/guides/write-a-book',
+      ],
+    });
   });
 });

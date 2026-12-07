@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-The **repository history** holds no **generated file**, no **file** local to one machine and no **working note**. Files local to one machine, such as the **local environment file** and a **person**'s overrides of the project's **tools**, are on the **ignore list**. **Working notes** live in the **working-notes folder**, ${parameter.working-notes-folder}/. A committed example of the **local environment file** holds only placeholders, never a real **value**. Exempt: a **generated file** the **code** imports that a **check** of a fresh **clone** needs, a copy kept for readers outside the **code**, and a **working note** kept as an **entry of the decision record**.
+The **repository history** holds a **generated file** only where a **check** of a fresh **clone** or a reader outside the **code** needs it, and holds no **file** local to one machine and no **working note**. Files local to one machine, such as the **local environment file** and a **person**'s overrides of the project's **tools**, are on the **ignore list**. **Working notes** live in the **working-notes folder**, ${parameter.working-notes-folder}/.
 
 ## Why
 

@@ -1,252 +1,212 @@
 import { describe, expect, it } from 'bun:test';
 
-import { goldenText } from '#/__tests__/golden.fixtures';
+import { readGolden } from '#/__tests__/golden.fixtures';
 
+import { parseAddress } from '../../../__tests__/content.fixtures';
+import type { Navigation } from '../../../application/contracts';
+import { NavigationEntryKind } from '../../../application/contracts';
+import { describePageReader } from '../../../application/contracts/__tests__/page-reader.suite';
+import { describeSiteExport } from '../../../application/contracts/__tests__/site-export.suite';
 import type { Page } from '../../../domain/page/entities';
-import { PageSlugs, SiteBasePath } from '../../../domain/page/value-objects';
-import { createFumadocsContent } from '../source.adapter';
-import { bookPagesFixture, siteCollectionsFixture, siteLayoutFixture } from './source.fixtures';
+import { createFumadocsSite } from '../source.adapter';
+import {
+  createBookPage,
+  createBookPagesFixture,
+  createSiteCollectionsFixture,
+  createSiteLayoutFixture,
+} from './source.fixtures';
 
-interface OutlineNode {
-  readonly children?: readonly OutlineNode[];
-  readonly icon?: string;
-  readonly index?: OutlineNode;
-  readonly name: string;
-  readonly type: string;
-  readonly url?: string;
-}
+type Site = ReturnType<typeof createFumadocsSite>;
 
-const CROSS_LINK_MARK = 'data-cross-link';
-
-const contentFixture = (): ReturnType<typeof createFumadocsContent> =>
-  createFumadocsContent({
-    book: bookPagesFixture(),
-    collections: siteCollectionsFixture(),
-    layout: siteLayoutFixture(),
-    siteBasePath: SiteBasePath.create('/'),
+const createSiteUnder = (servedBase: string): Site =>
+  createFumadocsSite({
+    book: createBookPagesFixture(),
+    collections: createSiteCollectionsFixture(),
+    layout: createSiteLayoutFixture(),
+    servedBase,
   });
 
-const outlineOf = (node: OutlineNode, depth = 0): readonly string[] => [
-  [
-    `${'  '.repeat(depth)}${node.type} ${node.url ?? node.name}`,
-    ...(node.icon === undefined
-      ? []
-      : [
-          'icon',
-        ]),
-    ...(node.name.includes(CROSS_LINK_MARK)
-      ? [
-          'cross-link',
-        ]
-      : []),
-  ].join(' '),
-  ...(node.index === undefined ? [] : outlineOf(node.index, depth + 1)),
-  ...(node.children ?? []).flatMap((child) => outlineOf(child, depth + 1)),
-];
+const createSignal = (): AbortSignal => new AbortController().signal;
 
-const bodyOf = (markdown: string | undefined): string | undefined =>
+const readBody = (markdown: string | undefined): string | undefined =>
   markdown?.split('\n\n').slice(1).join('\n\n');
 
-const addressesIn = (text: string | undefined): readonly string[] =>
+const collectAddresses = (text: string | undefined): readonly string[] =>
   Array.from(
     text?.matchAll(/\((?<address>\/[^)]*)\)/gu) ?? [],
     ({ groups }) => groups?.address ?? '',
   );
 
-const indexedIdsOf = (exported: unknown): unknown =>
-  JSON.parse(JSON.stringify(exported)).internalDocumentIDStore.internalIdToId;
+const listIndexedIds = (exported: string): unknown =>
+  JSON.parse(exported).internalDocumentIDStore.internalIdToId;
 
-describe('createFumadocsContent', () => {
-  it.each<{
-    condition: string;
-    expected: Page | undefined;
-    slugs: PageSlugs;
-  }>([
+const createPage = (
+  address: string,
+  { collection, path, title }: Pick<Page, 'collection' | 'path' | 'title'>,
+): Page => ({
+  address: parseAddress(address),
+  collection,
+  description: `About ${title}`,
+  path,
+  title,
+});
+
+const pages = [
+  createPage('core', {
+    collection: 'book',
+    path: 'core/index.md',
+    title: 'Core',
+  }),
+  createPage('core:code', {
+    collection: 'book',
+    path: 'core/_code.md',
+    title: 'Code',
+  }),
+  createPage('reference:terms', {
+    collection: 'book',
+    path: 'reference/_terms.md',
+    title: 'Terms',
+  }),
+  createPage('decisions', {
+    collection: 'documents',
+    path: 'DECISIONS.md',
+    title: 'Decisions',
+  }),
+  createPage('glossary', {
+    collection: 'glossary',
+    path: 'PROJECT.md',
+    title: 'Glossary',
+  }),
+  createPage('guides/upgrade', {
+    collection: 'guide',
+    path: 'guides/upgrade.md',
+    title: 'Upgrade',
+  }),
+  createPage('', {
+    collection: 'overview',
+    path: 'README.md',
+    title: 'Overview',
+  }),
+  createPage('quick-start', {
+    collection: 'quickStart',
+    path: 'README.md',
+    title: 'Start',
+  }),
+];
+
+const navigation: Navigation = {
+  entries: [
     {
-      condition: 'they name the overview',
-      expected: {
-        collection: 'overview',
-        description: 'About Overview',
-        path: 'README.md',
-        title: 'Overview',
-      },
-      slugs: PageSlugs.create([]),
+      kind: NavigationEntryKind.Page,
+      title: 'Overview',
+      url: '/docs',
     },
     {
-      condition: "they name a chapter's index page",
-      expected: {
-        collection: 'book',
-        description: 'About Core',
-        path: 'core/index.md',
+      kind: NavigationEntryKind.Page,
+      title: 'Start',
+      url: '/docs/quick-start',
+    },
+    {
+      icon: 'Package',
+      kind: NavigationEntryKind.Page,
+      title: 'Upgrade',
+      url: '/docs/guides/upgrade',
+    },
+    {
+      kind: NavigationEntryKind.Link,
+      title: 'Glossary',
+      url: '/docs/glossary',
+    },
+    {
+      kind: NavigationEntryKind.Separator,
+      title: 'Rules',
+    },
+    {
+      entries: [
+        {
+          kind: NavigationEntryKind.Page,
+          title: 'Code',
+          url: '/docs/core:code',
+        },
+      ],
+      icon: 'Scale',
+      index: {
+        kind: NavigationEntryKind.Page,
         title: 'Core',
+        url: '/docs/core',
       },
-      slugs: PageSlugs.create([
-        'core',
-      ]),
+      kind: NavigationEntryKind.Folder,
+      title: 'Core',
     },
     {
-      condition: 'they name a page of the book',
-      expected: {
-        collection: 'book',
-        description: 'About Code',
-        path: 'core/_code.md',
-        title: 'Code',
-      },
-      slugs: PageSlugs.create([
-        'core:code',
-      ]),
+      entries: [
+        {
+          kind: NavigationEntryKind.Page,
+          title: 'Terms',
+          url: '/docs/reference:terms',
+        },
+      ],
+      kind: NavigationEntryKind.Folder,
+      title: 'Reference',
     },
-    {
-      condition: 'they name a document by its name on the site',
-      expected: {
-        collection: 'documents',
-        description: 'About Decisions',
-        path: 'DECISIONS.md',
-        title: 'Decisions',
-      },
-      slugs: PageSlugs.create([
-        'decisions',
-      ]),
-    },
-    {
-      condition: 'they name the glossary',
-      expected: {
-        collection: 'glossary',
-        description: 'About Glossary',
-        path: 'PROJECT.md',
-        title: 'Glossary',
-      },
-      slugs: PageSlugs.create([
-        'glossary',
-      ]),
-    },
-    {
-      condition: 'they name the quick start',
-      expected: {
-        collection: 'quickStart',
-        description: 'About Start',
-        path: 'README.md',
-        title: 'Start',
-      },
-      slugs: PageSlugs.create([
-        'quick-start',
-      ]),
-    },
-    {
-      condition: 'they name a guide',
-      expected: {
-        collection: 'guide',
-        description: 'About Upgrade',
-        path: 'guides/upgrade.md',
-        title: 'Upgrade',
-      },
-      slugs: PageSlugs.create([
-        'guides',
-        'upgrade',
-      ]),
-    },
-    {
-      condition: 'they name no page',
-      expected: undefined,
-      slugs: PageSlugs.create([
-        'guides',
-        'moved',
-      ]),
-    },
-  ])('should find the page and where its body is when $condition', async ({ expected, slugs }) => {
-    // Arrange
-    const content = contentFixture();
+  ],
+  title: 'Constitution',
+};
 
-    // Act
-    const page = await content.find(slugs);
+describePageReader('the Fumadocs site', () =>
+  Promise.resolve({
+    navigation,
+    pages,
+    reader: createSiteUnder('/'),
+  }),
+);
 
-    // Assert
-    expect(page).toStrictEqual(expected);
-  });
+describeSiteExport('the Fumadocs site', () =>
+  Promise.resolve({
+    pages,
+    site: createSiteUnder('/'),
+  }),
+);
 
+describe('createFumadocsSite', () => {
   it.each([
     {
+      address: 'guides/upgrade',
       body: 'pinned',
-      condition: 'a page has the slugs',
-      slugs: PageSlugs.create([
-        'guides',
-        'upgrade',
-      ]),
+      condition: 'a page has the address',
     },
     {
+      address: 'guides/moved',
       body: undefined,
-      condition: 'no page has them',
-      slugs: PageSlugs.create([
-        'guides',
-        'moved',
-      ]),
+      condition: 'no page has it',
     },
-  ])('should read the page in Markdown when $condition', async ({ body, slugs }) => {
-    // Arrange
-    const content = contentFixture();
-
+  ])('should read the page in Markdown when $condition', async ({ address, body }) => {
     // Act
-    const markdown = await content.findMarkdown(slugs);
+    const markdown = await createSiteUnder('/').findMarkdown(parseAddress(address), createSignal());
 
     // Assert
-    expect(bodyOf(markdown)).toBe(body);
-  });
-
-  it('should list every page by its slugs', async () => {
-    // Arrange
-    const content = contentFixture();
-
-    // Act
-    const catalog = await content.readCatalog();
-
-    // Assert
-    expect({
-      guide: catalog['guides/upgrade'],
-      slugs: Object.keys(catalog),
-    }).toStrictEqual({
-      guide: {
-        collection: 'guide',
-        description: 'About Upgrade',
-        path: 'guides/upgrade.md',
-        title: 'Upgrade',
-      },
-      slugs: [
-        'core',
-        'core:code',
-        'decisions',
-        'glossary',
-        'guides/upgrade',
-        '',
-        'quick-start',
-      ],
-    });
+    expect(readBody(markdown)).toBe(body);
   });
 
   it('should list every page of the sidebar with its address and summary as the golden file shows', async () => {
-    // Arrange
-    const content = contentFixture();
-
     // Act
-    const index = await content.readIndex();
+    const index = await createSiteUnder('/').readLlmsIndex(createSignal());
 
     // Assert
-    expect(index).toBe(await goldenText(new URL('llms-index.golden.txt', import.meta.url), index));
+    expect(index).toBe(await readGolden(new URL('llms-index.golden.txt', import.meta.url), index));
   });
 
   it('should hold every page in Markdown, each headed by its title and address, as the golden file shows', async () => {
-    // Arrange
-    const content = contentFixture();
-
     // Act
-    const text = await content.readFullText();
+    const text = await createSiteUnder('/').readLlmsText(createSignal());
 
     // Assert
-    expect(text).toBe(await goldenText(new URL('llms-full.golden.txt', import.meta.url), text));
+    expect(text).toBe(await readGolden(new URL('llms-full.golden.txt', import.meta.url), text));
   });
 
   it.each<{
     addresses: readonly string[];
-    read: (content: ReturnType<typeof createFumadocsContent>) => Promise<string | undefined>;
+    read: (site: Site) => Promise<string | undefined>;
     text: string;
   }>([
     {
@@ -254,99 +214,67 @@ describe('createFumadocsContent', () => {
         '/v0.70.0/docs',
         '/v0.70.0/docs/quick-start',
         '/v0.70.0/docs/guides/upgrade',
-        '/v0.70.0/docs/glossary#main',
-        '/v0.70.0/docs/core:code',
+        '/v0.70.0/docs/glossary',
         '/v0.70.0/docs/core',
         '/v0.70.0/docs/core:code',
+        '/v0.70.0/docs/reference:terms',
       ],
-      read: (content) => content.readIndex(),
+      read: (site) => site.readLlmsIndex(createSignal()),
       text: 'index',
     },
     {
       addresses: [
         '/v0.70.0/docs/guides/upgrade',
       ],
-      read: (content) =>
-        content.findMarkdown(
-          PageSlugs.create([
-            'guides',
-            'upgrade',
-          ]),
-        ),
+      read: (site) => site.findMarkdown(parseAddress('guides/upgrade'), createSignal()),
       text: "page's Markdown",
     },
   ])(
     "should address the pages under the site's base in the $text when the site is served under one",
     async ({ addresses, read }) => {
-      // Arrange
-      const content = createFumadocsContent({
-        book: bookPagesFixture(),
-        collections: siteCollectionsFixture(),
-        layout: siteLayoutFixture(),
-        siteBasePath: SiteBasePath.create('/v0.70.0/'),
-      });
-
       // Act
-      const text = await read(content);
+      const text = await read(createSiteUnder('/v0.70.0/'));
 
       // Assert
-      expect(addressesIn(text)).toStrictEqual(addresses);
+      expect(collectAddresses(text)).toStrictEqual(addresses);
     },
   );
 
   it.each([
     {
       condition: "the site is served at the host's root",
-      siteBasePath: SiteBasePath.create('/'),
+      servedBase: '/',
     },
     {
       condition: "the site is served under a release's base, which the router adds itself",
-      siteBasePath: SiteBasePath.create('/v0.70.0/'),
+      servedBase: '/v0.70.0/',
     },
   ])(
-    "should lay the tree out by the sidebar, with the pages' icons and the cross links marked, when $condition",
-    async ({ siteBasePath }) => {
-      // Arrange
-      const content = createFumadocsContent({
-        book: bookPagesFixture(),
-        collections: siteCollectionsFixture(),
-        layout: siteLayoutFixture(),
-        siteBasePath,
-      });
-
+    'should lay the navigation out by the sidebar, with icon names and links, when $condition',
+    async ({ servedBase }) => {
       // Act
-      const navigation = await content.readNavigation();
+      const read = await createSiteUnder(servedBase).readNavigation(createSignal());
 
       // Assert
-      expect(outlineOf(JSON.parse(JSON.stringify(navigation.data)))).toStrictEqual([
-        'root Constitution',
-        '  page /docs',
-        '  page /docs/quick-start',
-        '  page /docs/guides/upgrade icon',
-        '  page /docs/glossary#main cross-link',
-        '  page /docs/core:code',
-        '  folder Core',
-        '    page /docs/core',
-        '    page /docs/core:code',
-      ]);
+      expect(read).toStrictEqual(navigation);
     },
   );
 
   it('should index every page and section of its text for the search', async () => {
-    // Arrange
-    const content = contentFixture();
-
     // Act
-    const exported = await content.export();
+    const exported = await createSiteUnder('/').readSearchIndex(createSignal());
 
     // Assert
-    expect(indexedIdsOf(exported)).toStrictEqual([
+    expect(listIndexedIds(exported)).toStrictEqual([
       '/docs/core',
       '/docs/core-0',
       '/docs/core-1',
       '/docs/core:code',
       '/docs/core:code-0',
       '/docs/core:code-1',
+      '/docs/reference:terms',
+      '/docs/reference:terms-0',
+      '/docs/reference:terms-1',
       '/docs/decisions',
       '/docs/decisions-0',
       '/docs/decisions-1',
@@ -363,5 +291,46 @@ describe('createFumadocsContent', () => {
       '/docs/quick-start-0',
       '/docs/quick-start-1',
     ]);
+  });
+
+  it('should read nothing when the caller has aborted the read', async () => {
+    // Arrange
+    const controller = new AbortController();
+
+    controller.abort();
+
+    // Act
+    const failure = await createSiteUnder('/')
+      .listPages(controller.signal)
+      .catch((error: unknown) => error);
+
+    // Assert
+    expect(failure).toBe(controller.signal.reason);
+  });
+
+  it('should fail as a defect when the loader serves a page under no address a reader can name', async () => {
+    // Arrange
+    const tooLong = 'a'.repeat(257);
+    const site = createFumadocsSite({
+      book: [
+        createBookPage(
+          {
+            address: tooLong,
+            path: `${tooLong}.md`,
+          },
+          'Long',
+          'long',
+        ),
+      ],
+      collections: createSiteCollectionsFixture(),
+      layout: createSiteLayoutFixture(),
+      servedBase: '/',
+    });
+
+    // Act
+    const failure = await site.listPages(createSignal()).catch((error: unknown) => error);
+
+    // Assert
+    expect(failure).toBeInstanceOf(RangeError);
   });
 });

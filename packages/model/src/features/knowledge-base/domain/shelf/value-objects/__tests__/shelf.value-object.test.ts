@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
-import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
+import fc from 'fast-check';
+
 import { BookId, BookItem, ChapterId, Requirement, Shelf } from '../shelf.value-object';
 import { buildBookId, buildBookShelf, buildRequirement, shelf } from './shelf.fixtures';
 
@@ -267,6 +267,16 @@ describe('BookItem.read', () => {
       condition: 'when its path ends in a slash',
       listed: undefined,
       text: './',
+    },
+    {
+      condition: 'when its slice is empty',
+      listed: undefined,
+      text: './node_modules/acme:',
+    },
+    {
+      condition: 'when its slice is no id',
+      listed: undefined,
+      text: './node_modules/acme:Code',
     },
   ])('should read $listed $condition', ({ listed, text }) => {
     // Act
@@ -655,20 +665,14 @@ describe('Shelf.listRequirements', () => {
   );
 });
 
-const drawRequirementText = (draw: Draw): string => draw.text('ab0-_/:Z ', 10);
+const requirementTexts = fc.string({
+  maxLength: 10,
+  unit: fc.constantFrom(...'ab0-_/:Z '),
+});
 
-const drawRequirement = (draw: Draw): Requirement =>
-  buildRequirement(
-    `${draw.pick([
-      'std',
-      'a-1',
-      'x0',
-    ])}${draw.pick([
-      '',
-      ':code',
-      ':a-b',
-    ])}`,
-  );
+const requirements = fc
+  .tuple(fc.constantFrom('std', 'a-1', 'x0'), fc.constantFrom('', ':code', ':a-b'))
+  .map(([book, slice]) => buildRequirement(`${book}${slice}`));
 
 const checkWritesBack = (text: string): boolean => {
   const read = Requirement.read(text);
@@ -680,19 +684,19 @@ const checkReadsBack = (requirement: Requirement): boolean =>
   Bun.deepEquals(Requirement.read(Requirement.write(requirement)), requirement, true);
 
 describe('Requirement, for any text', () => {
-  it(`should read a requirement that writes back to the text, or none (seed ${propertySeed})`, () => {
+  it('should read a requirement that writes back to the text, or none', () => {
     // Act
-    const counterexamples = findCounterexamples(drawRequirementText, checkWritesBack);
+    const asserting = () => fc.assert(fc.property(requirementTexts, checkWritesBack));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 
-  it(`should read back every requirement it writes (seed ${propertySeed})`, () => {
+  it('should read back every requirement it writes', () => {
     // Act
-    const counterexamples = findCounterexamples(drawRequirement, checkReadsBack);
+    const asserting = () => fc.assert(fc.property(requirements, checkReadsBack));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 });

@@ -1,10 +1,10 @@
 - id: configuration-provider.path
   concept: configuration-provider
   glob:
-  - '**/${parameter.infrastructure-folder}/${parameter.configuration-provider}/**'
+    - '**/${parameter.infrastructure-folder}/${parameter.configuration-provider}/**'
   pos:
-  - src/infrastructure/config/a.ts
+    - src/infrastructure/config/a.ts
   neg:
-  - src/config/a.ts
-  - src/infrastructure/configuration/a.ts
-  - src/infrastructure/config.ts
+    - src/config/a.ts
+    - src/infrastructure/configuration/a.ts
+    - src/infrastructure/config.ts

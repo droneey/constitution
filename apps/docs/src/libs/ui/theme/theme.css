@@ -4,13 +4,20 @@
   --breakpoint-md: 0rem;
 
   /* Why: the search dialog opens from the keyboard many times a day, so it does not animate. */
-  --animate-fd-fade-in: fd-fade-in var(--duration-base) var(--ease-out);
-  --animate-fd-fade-out: fd-fade-out var(--duration-base) var(--ease-out);
-  --animate-fd-roll-in: fd-roll-in var(--duration-base) var(--ease-out);
-  --animate-fd-popover-in: fd-popover-in var(--duration-base) var(--ease-out);
-  --animate-fd-popover-out: fd-popover-out var(--duration-base) var(--ease-out);
-  --animate-fd-sidebar-in: fd-sidebar-in var(--duration-base) var(--ease-out);
-  --animate-fd-sidebar-out: fd-sidebar-out var(--duration-base) var(--ease-out);
+  --animate-fd-fade-in: fd-fade-in var(--motion-enter-base--duration)
+    var(--motion-enter-base--timing-function);
+  --animate-fd-fade-out: fd-fade-out var(--motion-exit-base--duration)
+    var(--motion-exit-base--timing-function);
+  --animate-fd-roll-in: fd-roll-in var(--motion-enter-base--duration)
+    var(--motion-enter-base--timing-function);
+  --animate-fd-popover-in: fd-popover-in var(--motion-enter-base--duration)
+    var(--motion-enter-base--timing-function);
+  --animate-fd-popover-out: fd-popover-out var(--motion-exit-base--duration)
+    var(--motion-exit-base--timing-function);
+  --animate-fd-sidebar-in: fd-sidebar-in var(--motion-enter-base--duration)
+    var(--motion-enter-base--timing-function);
+  --animate-fd-sidebar-out: fd-sidebar-out var(--motion-exit-base--duration)
+    var(--motion-exit-base--timing-function);
   --animate-fd-dialog-in: none;
   --animate-fd-dialog-out: none;
 
@@ -22,14 +29,14 @@
   --color-fd-muted-foreground: var(--color-text-muted);
   --color-fd-card: var(--color-surface-canvas);
   --color-fd-card-foreground: var(--color-text-primary);
-  --color-fd-popover: var(--color-surface-level-1);
+  --color-fd-popover: var(--color-surface-overlay);
   --color-fd-popover-foreground: var(--color-text-primary);
   --color-fd-border: var(--color-border-base);
-  --color-fd-primary: var(--color-accent-solid);
-  --color-fd-primary-foreground: var(--color-accent-on-solid);
+  --color-fd-primary: var(--color-fill-accent);
+  --color-fd-primary-foreground: var(--color-text-on-accent);
   --color-fd-secondary: var(--color-fill-muted);
   --color-fd-secondary-foreground: var(--color-text-primary);
-  --color-fd-accent: var(--color-fill-hover);
+  --color-fd-accent: var(--color-fill-tint);
   --color-fd-accent-foreground: var(--color-text-primary);
   --color-fd-ring: var(--color-ring-focus);
   --color-fd-overlay: hsla(0, 0%, 0%, 0.2);
@@ -42,25 +49,63 @@
   --color-fd-diff-remove-symbol: var(--color-text-danger);
   --color-fd-diff-add: var(--color-fill-success);
   --color-fd-diff-add-symbol: var(--color-text-success);
+
+  /* Why: the library's own classes read Tailwind's standard scales; only here are they bound to
+     the design tokens, so no other code of the site can reach them. */
+  --font-sans: var(--font-family-sans);
+  --font-mono: var(--font-family-mono);
+  --text-xs: var(--font-size-12);
+  --text-xs--line-height: var(--font-leading-12);
+  --text-sm: var(--font-size-14);
+  --text-sm--line-height: var(--font-leading-14);
+  --text-base: var(--font-size-16);
+  --text-base--line-height: var(--font-leading-16);
+  --text-lg: var(--font-size-20);
+  --text-lg--line-height: var(--font-leading-20);
+  --text-xl: var(--font-size-24);
+  --text-xl--line-height: var(--font-leading-24);
+  --text-2xl: var(--font-size-32);
+  --text-2xl--line-height: var(--font-leading-32);
+  --text-3xl: var(--font-size-40);
+  --text-3xl--line-height: var(--font-leading-40);
+  --leading-xs: var(--font-leading-12);
+  --leading-sm: var(--font-leading-14);
+  --leading-base: var(--font-leading-16);
+  --leading-lg: var(--font-leading-20);
+  --leading-xl: var(--font-leading-24);
+  --leading-2xl: var(--font-leading-32);
+  --leading-3xl: var(--font-leading-40);
+  --tracking-normal: var(--font-tracking-normal);
+  --tracking-wide: var(--font-tracking-wide);
+  --font-weight-medium: var(--font-weight-450);
+  --font-weight-bold: var(--font-weight-600);
+  --radius-xs: var(--size-dimension-4);
+  --radius-sm: var(--size-dimension-4);
+  --radius-md: var(--size-dimension-8);
+  --radius-lg: var(--size-dimension-8);
+  --radius-xl: var(--size-dimension-12);
+  --radius-2xl: var(--size-dimension-16);
+  --radius-3xl: var(--size-dimension-24);
+  --radius-4xl: var(--size-dimension-32);
 }
 
 @layer base {
   /* Why: set before focus, so a colour transition never fades the ring in from the text's
      colour. */
   * {
-    outline-color: var(--color-fd-ring);
+    outline-color: var(--color-ring-focus);
   }
 
   :where(:focus-visible) {
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-inline-base);
   }
 }
 
 @layer overrides {
   :focus-visible {
     --tw-ring-shadow: 0 0 transparent;
-    outline: var(--ring-focus-width) solid var(--color-fd-ring);
-    outline-offset: var(--ring-focus-offset);
+    outline: var(--stroke-ring-focus) solid var(--color-ring-focus);
+    outline-offset: var(--space-ring-focus);
   }
 
   :focus:not(:focus-visible),
@@ -82,17 +127,18 @@
     :is(a, button, [role='menuitemradio']):active {
       transform: scale(var(--scale-control-pressed));
       transition-property: color, background-color, border-color, transform;
-      transition-duration: var(--duration-fast);
-      transition-timing-function: var(--ease-out);
+      transition-duration: var(--motion-feedback-base--duration);
+      transition-timing-function: var(--motion-move-base--timing-function);
     }
   }
 
-  /* Why: after the utilities it remaps. */
+  /* Why: Fumadocs times its transitions with Tailwind's duration steps, so these rules, after
+     those utilities, give them the design system's durations. */
   /* biome-ignore lint/nursery/noUnusedClasses: Fumadocs uses it */
   .duration-100,
   /* biome-ignore lint/nursery/noUnusedClasses: Fumadocs uses it */
   .duration-150 {
-    transition-duration: var(--duration-fast);
+    transition-duration: var(--motion-feedback-base--duration);
   }
 
   /* biome-ignore lint/nursery/noUnusedClasses: Fumadocs uses it */
@@ -105,13 +151,13 @@
   .duration-400,
   /* biome-ignore lint/nursery/noUnusedClasses: Fumadocs uses it */
   .duration-450 {
-    transition-duration: var(--duration-base);
+    transition-duration: var(--motion-move-base--duration);
   }
 
   /* biome-ignore lint/nursery/noUnusedClasses: Fumadocs uses it */
   .ease-out,
   /* biome-ignore lint/nursery/noUnusedClasses: Fumadocs uses it */
   .ease-in-out {
-    transition-timing-function: var(--ease-out);
+    transition-timing-function: var(--motion-move-base--timing-function);
   }
 }

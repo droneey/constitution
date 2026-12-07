@@ -1,22 +1,22 @@
 '*':
-- with:
-  - typescript
-  .swcrc: !json
-    $schema: https://swc.rs/schema.json
-    jsc:
-      parser:
-        syntax: typescript
-        dynamicImport: true
-      target: es2023
-      keepClassNames: true
-    minify: false
-- with:
-  - react
-  - typescript
-  .swcrc: !json
-    jsc:
-      parser:
-        tsx: true
-      transform:
-        react:
-          runtime: automatic
+  - with:
+      - typescript
+    .swcrc: !json
+      $schema: https://swc.rs/schema.json
+      jsc:
+        parser:
+          syntax: typescript
+          dynamicImport: true
+        target: es2023
+        keepClassNames: true
+      minify: false
+  - with:
+      - react
+      - typescript
+    .swcrc: !json
+      jsc:
+        parser:
+          tsx: true
+        transform:
+          react:
+            runtime: automatic

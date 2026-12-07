@@ -1,0 +1,161 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+
+import { INSTRUMENTER_CONSTANTS } from '@stryker-mutator/api/core';
+
+import { recognise } from '#/libs/errors';
+
+import { SPEC_SCENARIO } from '../../../application/contracts/__tests__/spec-runner.suite.ts';
+
+type Files = Readonly<Record<string, string>>;
+
+const UNIT: Files = {
+  'bunfig.mutation.toml': '[test]\npathIgnorePatterns = ["tests/**"]\n',
+  'node_modules/shop/__tests__/shop.test.ts': '',
+  [SPEC_SCENARIO.failingPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => {\n  if (process.env['__STRYKER_ACTIVE_MUTANT__'] !== '1') {\n    throw new Error('broken');\n  }\n});\n`,
+  [SPEC_SCENARIO.passingPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => {});\n`,
+  [SPEC_SCENARIO.timingOutPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => Bun.sleep(60_000), 60_000);\n`,
+  'tests/e2e/order.e2e.test.ts': '',
+} as const;
+
+const laidFolderPaths: string[] = [];
+
+const layUnit = (files: Files): string => {
+  const unitFolderPath = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-bun-bun-test-')));
+
+  laidFolderPaths.push(unitFolderPath);
+
+  for (const [filePath, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(unitFolderPath, filePath)), {
+      recursive: true,
+    });
+    writeFileSync(join(unitFolderPath, filePath), text);
+  }
+
+  return unitFolderPath;
+};
+
+const removeLaidUnits = (): void => {
+  for (const folderPath of laidFolderPaths.splice(0)) {
+    rmSync(folderPath, {
+      force: true,
+      recursive: true,
+    });
+  }
+};
+
+const adapterPath = join(import.meta.dir, '../bun-test-spec-runner.adapter.ts');
+const HELD_SPEC_PATH = 'src/__tests__/held.test.ts';
+const RUN_PID_FILE_NAME = 'run.pid';
+const WAIT_LIMIT_MS = 2000;
+const POLL_MS = 20;
+
+// Why: the worker runs the adapter in a process of its own, as Stryker's worker does, so a spec can
+// kill it the way a crash does; it passes the active mutant on, so a mutant of the adapter is active there.
+const WORKER_UNIT: Files = {
+  ...UNIT,
+  [HELD_SPEC_PATH]: `import { writeFileSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  writeFileSync('${RUN_PID_FILE_NAME}', String(process.pid));\n  await Bun.sleep(60_000);\n}, 120_000);\n`,
+  'worker.ts': `import { createBunTestSpecRunnerAdapter } from '${adapterPath}';\n\nawait createBunTestSpecRunnerAdapter({ environment: process.env, unitFolderPath: process.cwd() }).runSpecs({ specPaths: [process.argv[2]] }, { signal: new AbortController().signal, timeoutMs: 60_000 });\n`,
+} as const;
+
+const passedOnVariables = (): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    [
+      'HOME',
+      'PATH',
+      'TMPDIR',
+      INSTRUMENTER_CONSTANTS.ACTIVE_MUTANT_ENV_VARIABLE,
+    ].flatMap((name) => {
+      const variable = process.env[name];
+
+      return variable === undefined
+        ? []
+        : [
+            [
+              name,
+              variable,
+            ],
+          ];
+    }),
+  );
+
+const checkIsAlive = (pid: number): boolean => {
+  try {
+    process.kill(pid, 0);
+
+    return true;
+  } catch (error) {
+    recognise({
+      caught: error,
+      isRecognised: (caught) =>
+        caught instanceof Error && 'code' in caught && caught.code === 'ESRCH',
+    });
+
+    return false;
+  }
+};
+
+const waitFor = async (check: () => boolean, deadlineMs: number): Promise<boolean> => {
+  if (check()) {
+    return true;
+  }
+
+  if (performance.now() > deadlineMs) {
+    return false;
+  }
+
+  await Bun.sleep(POLL_MS);
+
+  return waitFor(check, deadlineMs);
+};
+
+const startWorker = (unitFolderPath: string, specPath: string) =>
+  Bun.spawn(
+    [
+      'bun',
+      'worker.ts',
+      specPath,
+    ],
+    {
+      cwd: unitFolderPath,
+      env: passedOnVariables(),
+      stderr: 'ignore',
+      stdout: 'ignore',
+    },
+  );
+
+// Why: a run the fix fails to end is killed here, so a failing spec leaves no process behind either.
+const crashWorkerDuringRun = async (): Promise<{
+  readonly isRunLeftBehind: boolean;
+}> => {
+  const unitFolderPath = layUnit(WORKER_UNIT);
+  const pidPath = join(unitFolderPath, RUN_PID_FILE_NAME);
+  const worker = startWorker(unitFolderPath, HELD_SPEC_PATH);
+
+  await waitFor(() => existsSync(pidPath), performance.now() + WAIT_LIMIT_MS);
+  worker.kill('SIGKILL');
+  await worker.exited;
+
+  const runPid = Number(readFileSync(pidPath, 'utf8'));
+  const isRunEnded = await waitFor(() => !checkIsAlive(runPid), performance.now() + WAIT_LIMIT_MS);
+
+  if (!isRunEnded) {
+    process.kill(runPid, 'SIGKILL');
+  }
+
+  return {
+    isRunLeftBehind: !isRunEnded,
+  };
+};
+
+export type { Files };
+export { crashWorkerDuringRun, layUnit, removeLaidUnits, UNIT };

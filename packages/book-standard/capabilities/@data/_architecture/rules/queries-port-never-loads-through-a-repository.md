@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **queries port** returns **aggregates**, **entities**, **value objects** and **read models**, and never loads anything through an **aggregate repository**.
+No **queries port** loads anything through an **aggregate repository**.
 
 ## Why
 

@@ -157,7 +157,7 @@ const reasonMessages = {
   [FindingReason.RegexOutsideCore]: (subject, [field = '', ...constructs]) =>
     `${subject}: \`${field}\` holds a construct outside the core all engines share: ${writeList(constructs)}`,
   [FindingReason.RegexPlaceExpected]: (subject, [tag = '']) =>
-    `${subject}: \`${tag}\` is '${markerConcept}', '${writeMark(MarkNamespace.Marker, '<whole>')}/${writeMark(MarkNamespace.Marker, '<part>')}', a list of them, or '${unitExclude}'`,
+    `${subject}: \`${tag}\` is '${markerConcept}', '${writeMark(MarkNamespace.Marker, '<whole>')}/${writeMark(MarkNamespace.Marker, '<part>')}', a list of them, '${unitExclude}', or a text that reads a parameter and no place`,
   [FindingReason.RoleExpected]: (subject, [field = '']) =>
     `${subject}: \`${field}\` is \`{ id, concept }\``,
   [FindingReason.RulesOutsideSlice]: (subject) => `${subject}: rules lie in a slice, always`,

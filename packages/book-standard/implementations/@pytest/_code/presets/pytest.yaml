@@ -1,46 +1,46 @@
 specs-in-a-separate-spec-folder-beside-the-source-folder:
-- pyproject.toml:
-    tool:
-      pytest:
-        testpaths:
-        - '${parameter.separate-spec-folder}'
-        pythonpath:
-        - '${parameter.separate-spec-folder}'
+  - pyproject.toml:
+      tool:
+        pytest:
+          testpaths:
+            - '${parameter.separate-spec-folder}'
+          pythonpath:
+            - '${parameter.separate-spec-folder}'
 coverage-gate-with-branches:
-- pyproject.toml:
-    tool:
-      coverage:
-        run:
-          source:
-          - '${parameter.source-folder}'
-          branch: true
-          omit:
-          - '${marker.generated-file}'
-          - '${marker.entry-file}'
-          - '${marker.test-code}'
-        report:
-          fail_under: 100
-          exclude_also:
-          - 'if TYPE_CHECKING:'
-          - '@overload'
-          - 'assert_never\('
-- pyproject.toml:
-    tool:
-      pytest:
-        norecursedirs:
-        - '.*'
-        - '${parameter.integration-spec}'
-        - '${parameter.end-to-end-spec-folder}'
-- pyproject.toml:
-    tool:
-      pytest:
-        anyio_mode: auto
+  - pyproject.toml:
+      tool:
+        coverage:
+          run:
+            source:
+              - '${parameter.source-folder}'
+            branch: true
+            omit:
+              - '${marker.generated-file}'
+              - '${marker.entry-file}'
+              - '${marker.test-code}'
+          report:
+            fail_under: 100
+            exclude_also:
+              - 'if TYPE_CHECKING:'
+              - '@overload'
+              - 'assert_never\('
+  - pyproject.toml:
+      tool:
+        pytest:
+          norecursedirs:
+            - '.*'
+            - '${parameter.integration-spec}'
+            - '${parameter.end-to-end-spec-folder}'
+  - pyproject.toml:
+      tool:
+        pytest:
+          anyio_mode: auto
 test-runs-in-a-sandbox:
-- pyproject.toml:
-    tool:
-      pytest:
-        addopts:
-        - -pnetwork_refused
-        pythonpath:
-        - '${constitution.presets}/pytest'
-  ${constitution.presets}/pytest/network_refused.py: !copy plugins/python/test-runs-in-a-sandbox.network.py
+  - pyproject.toml:
+      tool:
+        pytest:
+          addopts:
+            - -pnetwork_refused
+          pythonpath:
+            - '${constitution.presets}/pytest'
+    ${constitution.presets}/pytest/network_refused.py: !copy plugins/python/test-runs-in-a-sandbox.network.py

@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-All **outside input** is only the **text** a **pattern** matches, never part of the **pattern**.
+All **outside input** is only the **text** a **pattern** matches or literal **text** escaped into the **pattern**, never its syntax.
 
 ## Why
 
-A pattern built from outside input matches what its writer chose, or backtracks for as long as they like.
+A pattern whose syntax comes from outside input matches what its writer chose, or backtracks for as long as they like.
 
 ## Examples
 

@@ -3,64 +3,64 @@
   host: manifest
   regex: ^\s*\[{0,2}tool\.poe\.tasks\.["']?(check|test|fix)["']?[.\]]|^\s*(tasks\.)?["']?(check|test|fix)["']?\s*[.=]
   pos:
-  - '[tool.poe.tasks.check]
+    - '[tool.poe.tasks.check]
 
-    shell = "poe _list_tasks"
+      shell = "poe _list_tasks"
 
-    '
-  - '[tool.poe.tasks]
+      '
+    - '[tool.poe.tasks]
 
-    check = { ref = "_group check" }
+      check = { ref = "_group check" }
 
-    '
-  - "[tool.poe.tasks]\ncheck.sequence = [\"test\"]\n"
-  - "[tool.poe]\ntasks.fix = \"ruff check --fix\"\n"
+      '
+    - "[tool.poe.tasks]\ncheck.sequence = [\"test\"]\n"
+    - "[tool.poe]\ntasks.fix = \"ruff check --fix\"\n"
   neg:
-  - '[tool.poe.tasks]
+    - '[tool.poe.tasks]
 
-    "check:lint" = "ruff check ."
+      "check:lint" = "ruff check ."
 
-    '
+      '
 - id: runner-task.holds.poe
   concept: runner-task
   host: manifest
   regex: '^\s*\[{0,2}\s*tool\.poe[.\]]'
   pos:
-  - "[tool.poe.tasks]\ncheck = \"ruff check\""
-  - "[tool.poe.tasks.test]\ncmd = \"pytest\""
-  - "[tool.poe]\ntasks.fix = \"ruff check --fix\""
-  - "[[tool.poe.tasks.release]]\ncmd = \"uv build\""
-  - "[ tool.poe.tasks ]\ncheck = \"ruff check\""
+    - "[tool.poe.tasks]\ncheck = \"ruff check\""
+    - "[tool.poe.tasks.test]\ncmd = \"pytest\""
+    - "[tool.poe]\ntasks.fix = \"ruff check --fix\""
+    - "[[tool.poe.tasks.release]]\ncmd = \"uv build\""
+    - "[ tool.poe.tasks ]\ncheck = \"ruff check\""
   neg:
-  - "[tool.poetry]\nname = \"shop\""
-  - "[tool.ruff]\nline-length = 100"
+    - "[tool.poetry]\nname = \"shop\""
+    - "[tool.ruff]\nline-length = 100"
 - id: runner-task.path.poe
   concept: runner-task
   glob:
-  - '**/poe_tasks.toml'
-  - '**/poe_tasks.yaml'
-  - '**/poe_tasks.yml'
-  - '**/poe_tasks.json'
+    - '**/poe_tasks.toml'
+    - '**/poe_tasks.yaml'
+    - '**/poe_tasks.yml'
+    - '**/poe_tasks.json'
   pos:
-  - poe_tasks.toml
-  - svc/poe_tasks.yaml
-  - poe_tasks.json
+    - poe_tasks.toml
+    - svc/poe_tasks.yaml
+    - poe_tasks.json
   neg:
-  - tasks.toml
-  - svc/poe.toml
-  - docs/poe_tasks.md
+    - tasks.toml
+    - svc/poe.toml
+    - docs/poe_tasks.md
 - id: group-task.path.poe
   concept: group-task
   glob:
-  - '**/poe_tasks.toml'
-  - '**/poe_tasks.yaml'
-  - '**/poe_tasks.yml'
-  - '**/poe_tasks.json'
+    - '**/poe_tasks.toml'
+    - '**/poe_tasks.yaml'
+    - '**/poe_tasks.yml'
+    - '**/poe_tasks.json'
   pos:
-  - poe_tasks.toml
-  - svc/poe_tasks.yaml
-  - poe_tasks.json
+    - poe_tasks.toml
+    - svc/poe_tasks.yaml
+    - poe_tasks.json
   neg:
-  - tasks.toml
-  - svc/poe.toml
-  - docs/poe_tasks.md
+    - tasks.toml
+    - svc/poe.toml
+    - docs/poe_tasks.md

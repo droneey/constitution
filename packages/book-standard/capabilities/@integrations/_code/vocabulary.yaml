@@ -1,24 +1,28 @@
 concepts:
-- id: captured-response
-  preferred: captured response
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **captured response** is test code that holds a response a remote system gave, recorded so that it stands in for that system in a spec.
-- id: raw-body
-  preferred: raw body
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A webhook's **raw body** is a value, the body of the webhook, without its headers, as the bytes the server received.
-- id: webhook-signature
-  preferred: webhook signature
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **webhook signature** is a value that a webhook's sender computes over the parts of the webhook its scheme names, such as its body, with a secret or a private key, by which its receiver verifies who sent it and that it is unchanged.
+  - id: captured-response
+    preferred: captured response
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **captured response** is test code that holds a response a remote system gave,
+      recorded so that it stands in for that system in a spec.
+  - id: raw-body
+    preferred: raw body
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A webhook's **raw body** is a value, the body of the webhook, without its headers,
+      as the bytes the server received.
+  - id: webhook-signature
+    preferred: webhook signature
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **webhook signature** is a value that a webhook's sender computes over the parts
+      of the webhook its scheme names, such as its body, with a secret or a private key, by
+      which its receiver verifies who sent it and that it is unchanged.
 fact-types: []
 parameters: []

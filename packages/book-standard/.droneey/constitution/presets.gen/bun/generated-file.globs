@@ -1,0 +1,5 @@
+**/*.gen/**
+**/*_gen/**
+**/*.gen.*
+**/*_gen.py
+.droneey/constitution/presets.gen/**

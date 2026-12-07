@@ -1,44 +1,44 @@
 - id: eval.is
   concept: eval
   glob:
-  - '**/evals/**'
+    - '**/evals/**'
   pos:
-  - support/evals/triage-ticket/cases.jsonl
-  - evals/summarize-ticket/grader.py
+    - support/evals/triage-ticket/cases.jsonl
+    - evals/summarize-ticket/grader.py
   neg:
-  - support/tests/triage-ticket.test.ts
-  - src/evaluate.ts
+    - support/tests/triage-ticket.test.ts
+    - src/evaluate.ts
 - id: model-snapshot.holds
   concept: model-snapshot
   host: program-file
   regex: (["'])[a-z][a-z0-9.-]*-20\d\d-?[01]\d-?[0-3]\d\1
   pos:
-  - 'primary: "writer-2025-06-01",'
-  - model = "claude-sonnet-4-20250514"
+    - 'primary: "writer-2025-06-01",'
+    - model = "claude-sonnet-4-20250514"
   neg:
-  - 'primary: "writer-latest",'
-  - 'releasedOn: "2025-06-01"'
+    - 'primary: "writer-latest",'
+    - 'releasedOn: "2025-06-01"'
 - id: model-prompt.holds
   concept: model-prompt
   host: program-file
   regex: (?i:\b(?:system|user|developer)_?prompt\b|\bprompt(?:_?(?:template|text|prefix|version|registry))?["']?\s*[:=]|\brole["']?\s*[:=]\s*["'](?:(?:system|developer|assistant|tool)["']|user["']\s*,\s*["']content["']))
   pos:
-  - 'const prompt = summaryPrompt(ticket);'
-  - '{ role: "system", content: instructions },'
-  - '{"role": "user", "content": question}'
-  - 'systemPrompt: instructions,'
+    - 'const prompt = summaryPrompt(ticket);'
+    - '{ role: "system", content: instructions },'
+    - '{"role": "user", "content": question}'
+    - 'systemPrompt: instructions,'
   neg:
-  - 'const role = member.role;'
-  - 'const name = await ask("Store name");'
-  - 'const total = 3;'
+    - 'const role = member.role;'
+    - 'const name = await ask("Store name");'
+    - 'const total = 3;'
 - id: language-model.holds
   concept: language-model
   host: program-file
   regex: (?i:\b\w*(?:model|llm)(?:_?(?:id|name|snapshot|version))?["']?\s*[:=]\s*(?:["'`]|env\b)|\b(?:language|chat|embedding|fallback|preview)_?model\b)
   pos:
-  - 'const call = { model: "acme-large-2026-01-15", messages };'
-  - 'embedding_model = settings.embedder'
-  - 'readonly fallbackModel: string;'
+    - 'const call = { model: "acme-large-2026-01-15", messages };'
+    - 'embedding_model = settings.embedder'
+    - 'readonly fallbackModel: string;'
   neg:
-  - 'const model = new OrderModel();'
-  - 'import { Order } from "./order.model";'
+    - 'const model = new OrderModel();'
+    - 'import { Order } from "./order.model";'

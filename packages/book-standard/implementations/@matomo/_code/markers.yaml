@@ -3,8 +3,8 @@
   host: program-file
   regex: \b_?paq\.push\s*\(\s*\[\s*['"]track\w*['"]
   pos:
-  - '    paq.push([''trackPageView'', route.title]);'
-  - 'window._paq.push([''trackEvent'', ''cart'', ''add'']);'
+    - "    paq.push(['trackPageView', route.title]);"
+    - "window._paq.push(['trackEvent', 'cart', 'add']);"
   neg:
-  - '  paq.push([''optUserOut'']);'
-  - '  paq.push([''requireConsent'']);'
+    - "  paq.push(['optUserOut']);"
+    - "  paq.push(['requireConsent']);"

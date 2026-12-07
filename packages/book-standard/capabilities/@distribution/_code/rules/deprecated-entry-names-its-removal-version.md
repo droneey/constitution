@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-carries-mark
 about:
   role: artefact

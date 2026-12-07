@@ -19,13 +19,13 @@ The numbers are fixed by the other system, so a string enumeration would hold a 
 ```py title="Avoid"
 @unique
 class DeclineCode(StrEnum):
-    INSUFFICIENT_FUNDS = "insufficient-funds"  # the issuer sends 51
-    CARD_EXPIRED = "card-expired"
+  INSUFFICIENT_FUNDS = 'insufficient-funds'  # the issuer sends 51
+  CARD_EXPIRED = 'card-expired'
 ```
 
 ```py title="Prefer"
 @unique
 class DeclineCode(IntEnum):
-    INSUFFICIENT_FUNDS = 51
-    CARD_EXPIRED = 54
+  INSUFFICIENT_FUNDS = 51
+  CARD_EXPIRED = 54
 ```

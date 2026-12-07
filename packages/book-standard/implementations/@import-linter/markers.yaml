@@ -1,18 +1,18 @@
 - id: config-file.import-linter.importlinter
   concept: config-file
   glob:
-  - '**/.importlinter'
+    - '**/.importlinter'
   pos:
-  - a/.importlinter
+    - a/.importlinter
   neg:
-  - a/.importlinter.bak
-  - a/importlinter
-  - a/.flake8
+    - a/.importlinter.bak
+    - a/importlinter
+    - a/.flake8
 - id: dependency.import-linter.import-linter
   concept: dependency
   host: manifest
   regex: '["'']import\-linter(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["import-linter>=1"]'
+    - 'dependencies = ["import-linter>=1"]'
   neg:
-  - 'dependencies = ["import-linterx>=1"]'
+    - 'dependencies = ["import-linterx>=1"]'

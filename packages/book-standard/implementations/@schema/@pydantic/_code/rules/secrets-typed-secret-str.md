@@ -18,14 +18,14 @@ A secret typed `str` prints and serialises in clear, so a pydantic model logged 
 
 ```py title="Avoid"
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="SHOP_", frozen=True)
+  model_config = SettingsConfigDict(env_prefix='SHOP_', frozen=True)
 
-    stripe_api_key: str
+  stripe_api_key: str
 ```
 
 ```py title="Prefer"
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="SHOP_", frozen=True)
+  model_config = SettingsConfigDict(env_prefix='SHOP_', frozen=True)
 
-    stripe_api_key: SecretStr
+  stripe_api_key: SecretStr
 ```

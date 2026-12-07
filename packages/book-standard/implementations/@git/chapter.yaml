@@ -1,3 +1,3 @@
 requires:
-- version-control
+  - version-control
 sets: {}

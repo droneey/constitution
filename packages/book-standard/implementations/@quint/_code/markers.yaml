@@ -1,0 +1,10 @@
+- id: formal-model.path.quint
+  concept: formal-model
+  glob:
+    - '**/*.qnt'
+  pos:
+    - quint/refunds.qnt
+    - tests/quint/refunds.test.qnt
+  neg:
+    - quint/refunds.itf.json
+    - src/refunds.ts

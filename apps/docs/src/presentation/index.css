@@ -1,0 +1,8 @@
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import './components/docs-toc/docs-toc.css';
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import './components/docs-toc-dropdown/docs-toc-dropdown.css';
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import './components/docs-toc-list/docs-toc-list.css';
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import './screens/docs-page/docs-page.css';

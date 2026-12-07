@@ -1,52 +1,52 @@
 - id: config-file.node.nvmrc
   concept: config-file
   glob:
-  - '**/.nvmrc'
+    - '**/.nvmrc'
   pos:
-  - a/.nvmrc
+    - a/.nvmrc
   neg:
-  - a/.nvmrc.bak
-  - a/nvmrc
-  - a/.node-version
+    - a/.nvmrc.bak
+    - a/nvmrc
+    - a/.node-version
 - id: config-file.node.node-version
   concept: config-file
   glob:
-  - '**/.node-version'
+    - '**/.node-version'
   pos:
-  - a/.node-version
+    - a/.node-version
   neg:
-  - a/.nvmrc
-  - a/.node-version.bak
-  - a/.python-version
+    - a/.nvmrc
+    - a/.node-version.bak
+    - a/.python-version
 - id: dependency.node.types-node
   concept: dependency
   host: manifest
   regex: '"@types/node"\s*:'
   pos:
-  - '{"dependencies": {"@types/node": "1.0.0"}}'
+    - '{"dependencies": {"@types/node": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@types/node-extra": "1.0.0"}}'
+    - '{"dependencies": {"@types/node-extra": "1.0.0"}}'
 - id: tool.holds.node
   concept: tool
   glob:
-  - '**/.nvmrc'
+    - '**/.nvmrc'
   pos:
-  - src/.nvmrc
+    - src/.nvmrc
   neg:
-  - src/.nvmrc.bak
-  - src/nvmrc
-  - src/.npmrc
+    - src/.nvmrc.bak
+    - src/nvmrc
+    - src/.npmrc
 - id: lockfile.is.node
   concept: lockfile
   glob:
-  - '**/package-lock.json'
+    - '**/package-lock.json'
   pos:
-  - src/package-lock.json
-  - a/package-lock.json
+    - src/package-lock.json
+    - a/package-lock.json
   neg:
-  - src/package.json
-  - src/package-lock.json.bak
-  - src/pnpm-lock.yaml
-  - a/package.json
-  - a/package-lock.json.bak
-  - a/pnpm-lock.yaml
+    - src/package.json
+    - src/package-lock.json.bak
+    - src/pnpm-lock.yaml
+    - a/package.json
+    - a/package-lock.json.bak
+    - a/pnpm-lock.yaml

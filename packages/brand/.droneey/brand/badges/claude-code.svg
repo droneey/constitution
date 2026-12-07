@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="157" height="24" viewBox="0 0 157 24" role="img" aria-label="Made for Claude Code">
+  <title>Made for Claude Code</title>
+  <clipPath id="cp0">
+    <path d="M8 0h141c4.42 0 8 3.58 8 8v8c0 4.42-3.58 8-8 8h-141c-4.42 0-8-3.58-8-8v-8c0-4.42 3.58-8 8-8Z"/>
+  </clipPath>
+  <g clip-path="url(#cp0)">
+    <rect x="0" y="0" width="67" height="24" fill="#3f3f46"/>
+    <g fill="#f4f4f5">
+      <use href="#g0" x="8" y="16"/>
+      <use href="#g1" x="18.56" y="16"/>
+      <use href="#g2" x="25.42" y="16"/>
+      <use href="#g3" x="32.76" y="16"/>
+      <use href="#g4" x="42.68" y="16"/>
+      <use href="#g5" x="47.35" y="16"/>
+      <use href="#g6" x="54.46" y="16"/>
+    </g>
+    <linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="67" y1="12" x2="157" y2="12">
+      <stop offset="0" stop-color="#986c00"/>
+      <stop offset=".016" stop-color="#986c00"/>
+      <stop offset=".032" stop-color="#996c00"/>
+      <stop offset=".048" stop-color="#996b00"/>
+      <stop offset=".063" stop-color="#996b00"/>
+      <stop offset=".079" stop-color="#9a6b00"/>
+      <stop offset=".095" stop-color="#9a6b00"/>
+      <stop offset=".111" stop-color="#9a6a00"/>
+      <stop offset=".127" stop-color="#9b6a00"/>
+      <stop offset=".143" stop-color="#9b6a00"/>
+      <stop offset=".159" stop-color="#9b6a00"/>
+      <stop offset=".175" stop-color="#9c6a00"/>
+      <stop offset=".19" stop-color="#9c6900"/>
+      <stop offset=".206" stop-color="#9c6900"/>
+      <stop offset=".222" stop-color="#9d6900"/>
+      <stop offset=".238" stop-color="#9d6900"/>
+      <stop offset=".254" stop-color="#9d6800"/>
+      <stop offset=".27" stop-color="#9e6800"/>
+      <stop offset=".286" stop-color="#9e6800"/>
+      <stop offset=".302" stop-color="#9e6800"/>
+      <stop offset=".317" stop-color="#9f6800"/>
+      <stop offset=".333" stop-color="#9f6700"/>
+      <stop offset=".349" stop-color="#9f6700"/>
+      <stop offset=".365" stop-color="#a06700"/>
+      <stop offset=".381" stop-color="#a06700"/>
+      <stop offset=".397" stop-color="#a06600"/>
+      <stop offset=".413" stop-color="#a16600"/>
+      <stop offset=".429" stop-color="#a16600"/>
+      <stop offset=".444" stop-color="#a16600"/>
+      <stop offset=".46" stop-color="#a26600"/>
+      <stop offset=".476" stop-color="#a26500"/>
+      <stop offset=".492" stop-color="#a26500"/>
+      <stop offset=".508" stop-color="#a36500"/>
+      <stop offset=".524" stop-color="#a36500"/>
+      <stop offset=".54" stop-color="#a36400"/>
+      <stop offset=".556" stop-color="#a46400"/>
+      <stop offset=".571" stop-color="#a46400"/>
+      <stop offset=".587" stop-color="#a46400"/>
+      <stop offset=".603" stop-color="#a56400"/>
+      <stop offset=".619" stop-color="#a56300"/>
+      <stop offset=".635" stop-color="#a56300"/>
+      <stop offset=".651" stop-color="#a66300"/>
+      <stop offset=".667" stop-color="#a66300"/>
+      <stop offset=".683" stop-color="#a66200"/>
+      <stop offset=".698" stop-color="#a76200"/>
+      <stop offset=".714" stop-color="#a76200"/>
+      <stop offset=".73" stop-color="#a76200"/>
+      <stop offset=".746" stop-color="#a86200"/>
+      <stop offset=".762" stop-color="#a86100"/>
+      <stop offset=".778" stop-color="#a86100"/>
+      <stop offset=".794" stop-color="#a96100"/>
+      <stop offset=".81" stop-color="#a96100"/>
+      <stop offset=".825" stop-color="#a96000"/>
+      <stop offset=".841" stop-color="#aa6000"/>
+      <stop offset=".857" stop-color="#aa6000"/>
+      <stop offset=".873" stop-color="#aa6000"/>
+      <stop offset=".889" stop-color="#ab6000"/>
+      <stop offset=".905" stop-color="#ab5f00"/>
+      <stop offset=".921" stop-color="#ab5f00"/>
+      <stop offset=".937" stop-color="#ac5f00"/>
+      <stop offset=".952" stop-color="#ac5f00"/>
+      <stop offset=".968" stop-color="#ac5e00"/>
+      <stop offset=".984" stop-color="#ad5e00"/>
+      <stop offset="1" stop-color="#ad5e00"/>
+    </linearGradient>
+    <rect x="67" y="0" width="90" height="24" fill="url(#lg1)"/>
+    <g fill="#fff">
+      <use href="#g7" x="75.38" y="16"/>
+      <use href="#g8" x="83.92" y="16"/>
+      <use href="#g1" x="87.46" y="16"/>
+      <use href="#g9" x="94.32" y="16"/>
+      <use href="#g2" x="101.37" y="16"/>
+      <use href="#g3" x="108.7" y="16"/>
+      <use href="#g7" x="118.62" y="16"/>
+      <use href="#g5" x="127.2" y="16"/>
+      <use href="#g2" x="134.32" y="16"/>
+      <use href="#g3" x="141.65" y="16"/>
+    </g>
+  </g>
+  <defs>
+    <path id="g0" d="M.84 0v-6.41h1.39l.04 1.07q.25-.58.7-.89.47-.32 1.06-.32.7 0 1.17.35.49.34.69.97.22-.65.69-.97.48-.35 1.15-.35.99 0 1.55.63.58.62.58 1.81v4.11h-1.53v-3.72q0-1.58-1.1-1.58-.54 0-.86.43-.31.42-.31 1.2v3.67h-1.44l.01-3.67q-.01-.78-.24-1.2t-.83-.43q-.54 0-.87.44-.32.42-.32 1.19l.01 3.67Z"/>
+    <path id="g1" d="M2.7.14q-1.01 0-1.62-.45t-.61-1.3q0-.83.51-1.3t1.58-.67l2.13-.42q0-1.36-1.25-1.36-.55 0-.88.27-.31.25-.42.72l-1.56-.07q.19-1.01.92-1.56.75-.55 1.94-.55 1.37 0 2.08.69.7.69.7 1.97v2.33q0 .25.08.36.09.09.28.09h.2v1.11q-.2.05-.56.05-.52 0-.88-.22t-.45-.8v-.01q-.25.5-.83.81t-1.36.31Zm.32-1.11q.76 0 1.21-.44t.46-1.18v-.36l-1.66.34q-.51.09-.75.31-.22.21-.22.55 0 .78.96.78Z"/>
+    <path id="g2" d="M3.13.14q-.83 0-1.43-.41t-.92-1.15q-.31-.75-.31-1.78 0-1.02.33-1.77.33-.76.92-1.17t1.41-.41q.67 0 1.17.28.51.27.78.77v-3.02h1.53v8.52h-1.47l-.03-.95q-.27.51-.8.81-.51.28-1.18.28Zm.46-1.25q.71 0 1.1-.55t.39-1.54q0-1.02-.39-1.55-.38-.55-1.1-.55-.7 0-1.12.57-.41.54-.41 1.53 0 .95.41 1.53.42.56 1.12.56Z"/>
+    <path id="g3" d="M3.61.14q-.95 0-1.67-.41-.71-.42-1.1-1.17-.37-.76-.37-1.76 0-1.02.37-1.77.39-.75 1.1-1.16t1.64-.42q.9 0 1.59.41t1.06 1.17.38 1.84v.36h-4.55q.03.83.46 1.27.42.42 1.11.42 1.04 0 1.32-.89l1.58.1q-.26.93-1.05 1.48-.76.53-1.87.53Zm-1.55-3.94h2.97q-.06-.78-.45-1.15-.39-.39-1-.39-.63 0-1.03.4t-.49 1.14Z"/>
+    <path id="g4" d="M1.53 0v-5.22h-.92v-1.19h.92v-.25q0-.87.47-1.36.48-.5 1.48-.5h1.25v1.19h-.95q-.72 0-.72.75v.17h1.6v1.19h-1.6v5.22Z"/>
+    <path id="g5" d="M3.63.14q-.96 0-1.68-.41-.7-.42-1.09-1.17t-.39-1.76.39-1.77q.39-.75 1.09-1.16.72-.42 1.68-.42.95 0 1.65.43.7.4 1.09 1.15t.4 1.77q0 1.01-.4 1.76-.39.75-1.09 1.17t-1.66.41Zm-.01-1.25q.74 0 1.15-.55t.4-1.54q0-1-.4-1.55-.41-.55-1.15-.55t-1.15.55-.41 1.55.41 1.54q.4.55 1.16.55Z"/>
+    <path id="g6" d="M.84 0v-6.41h1.44l.03 1.25q.21-.65.57-.95t.98-.3h.58v1.32h-.6q-.73 0-1.11.34-.36.33-.36 1.05l.01 3.7Z"/>
+    <path id="g7" d="M4.47.19q-1.17 0-2.06-.53-.88-.53-1.39-1.52t-.5-2.39q0-1.36.48-2.36.5-1.01 1.39-1.56t2.08-.55q1.64 0 2.53.81.91.82 1.19 2.27l-1.64.08q-.16-.83-.68-1.32-.51-.48-1.4-.48-1.08 0-1.72.84-.63.85-.63 2.27.01 1.44.65 2.27t1.7.82q.94 0 1.45-.51.53-.53.67-1.46l1.64.1q-.25 1.5-1.2 2.36t-2.56.86Z"/>
+    <path id="g8" d="M2.38 0q-.71 0-1.13-.36-.41-.36-.41-1.16v-7h1.54l-.01 6.85q.01.48.49.48h.47v1.19Z"/>
+    <path id="g9" d="M2.95.14q-.98 0-1.54-.62-.57-.65-.57-1.8v-4.13h1.54l-.01 3.75q.01.82.27 1.19.28.36.83.36.61 0 .95-.41.36-.42.36-1.2v-3.69h1.53v6.41h-1.4l-.02-1.05q-.51 1.19-1.94 1.19Z"/>
+  </defs>
+</svg>

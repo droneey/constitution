@@ -1,16 +1,16 @@
 '*':
-- tombi.toml:
-    extends:
-    - ${constitution.presets}/tombi/tombi.toml
-  ${constitution.presets}/tombi/tombi.toml:
-    format:
-      rules:
-        trailing-comment-space-width: 1
-- ${constitution.presets}/tombi/tombi.toml:
-    schema:
+  - tombi.toml:
+      extends:
+        - ${constitution.presets}/tombi/tombi.toml
+    ${constitution.presets}/tombi/tombi.toml:
       format:
         rules:
-          array-values-order:
-            enabled: false
-          table-keys-order:
-            enabled: false
+          trailing-comment-space-width: 1
+  - ${constitution.presets}/tombi/tombi.toml:
+      schema:
+        format:
+          rules:
+            array-values-order:
+              enabled: false
+            table-keys-order:
+              enabled: false

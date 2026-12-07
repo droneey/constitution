@@ -1,25 +1,31 @@
 ---
 level: must
-fact-type: code-maps-value
+fact-type: function-decides-on-value
 about:
-  role: mapper
-  concept: tool-server
-with:
-- accounts
+  role: value
+  concept: token
+with: []
 tightens: null
 ---
 
-Every **tool server** accepts only **access tokens** issued for it, checking their audience against its own canonical URI. That URI is the `resource` a client names by RFC 8707.
+Every **token** a **tool server** takes under MCP's authorization is checked by its audience against the server's own canonical URI, the `resource` a client names by RFC 8707.
 
 ## Why
 
-A token issued for another service and accepted here lets whoever holds it reach this server too, and only the canonical URI is the same name for the client, the authorization server and the tool server — RFC 8707.
+Only the canonical URI is the same name for the client, the authorization server and the tool server, so an audience checked against any other name either refuses every token issued for this server or accepts one issued for another — RFC 8707.
 
 ## Examples
 
 ```pseudo title="Avoid"
+let ownAudience = "shop-tools"
+
 function verifyToken(token)
-  return verifySignedToken(token, issuerKeys)
+  let claims = verifySignedToken(token, issuerKeys)
+
+  if not claims.audience.contains(ownAudience) then
+    throw new TokenAudienceRefusedError(claims.audience)
+
+  return claims
 ```
 
 ```pseudo title="Prefer"

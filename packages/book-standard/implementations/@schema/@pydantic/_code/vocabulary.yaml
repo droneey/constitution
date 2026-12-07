@@ -1,10 +1,11 @@
 concepts:
-- id: pydantic-model
-  preferred: pydantic model
-  admitted: []
-  kind-of: class
-  part-of: []
-  with: []
-  definition: A **pydantic model** is a class that derives from a `BaseModel` of pydantic, pydantic 1's `pydantic.v1.BaseModel` included.
+  - id: pydantic-model
+    preferred: pydantic model
+    admitted: []
+    kind-of: class
+    part-of: []
+    with: []
+    definition: A **pydantic model** is a class that derives from a `BaseModel` of pydantic,
+      pydantic 1's `pydantic.v1.BaseModel` included.
 fact-types: []
 parameters: []

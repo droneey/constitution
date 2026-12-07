@@ -2,6 +2,10 @@
   "extends": [
     "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
   ],
+  "files": [
+    "./terrazzo.config.ts",
+    "./tsdown.config.ts"
+  ],
   "compilerOptions": {
     "paths": {
       "#/*": [

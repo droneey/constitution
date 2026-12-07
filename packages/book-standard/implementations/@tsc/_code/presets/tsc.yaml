@@ -1,117 +1,117 @@
 dead-code-deleted:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      allowUnreachableCode: false
-      allowUnusedLabels: false
-      noUnusedLocals: true
-      noUnusedParameters: true
-- with:
-  - biome
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      allowUnreachableCode: true
-      allowUnusedLabels: true
-      noUnusedParameters: false
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        allowUnreachableCode: false
+        allowUnusedLabels: false
+        noUnusedLocals: true
+        noUnusedParameters: true
+  - with:
+      - biome
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        allowUnreachableCode: true
+        allowUnusedLabels: true
+        noUnusedParameters: false
 absence-shown-by-the-type:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      strictNullChecks: true
-      noUncheckedIndexedAccess: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        strictNullChecks: true
+        noUncheckedIndexedAccess: true
 unchecked-type-never-used:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      strict: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        strict: true
 catch-handles-only-what-it-recognises:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      strict: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        strict: true
 overrides-marked-by-keyword:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      noImplicitOverride: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        noImplicitOverride: true
 undefined-is-the-only-absence:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      exactOptionalPropertyTypes: true
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      exactOptionalPropertyTypes: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        exactOptionalPropertyTypes: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        exactOptionalPropertyTypes: true
 capability-beyond-the-target-detected-first:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      lib:
-      - ESNext
-      - DOM
-      - DOM.Iterable
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        lib:
+          - ESNext
+          - DOM
+          - DOM.Iterable
 package-export-typed-explicitly:
-- with:
-  - distribution
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      isolatedDeclarations: true
-- with:
-  - distribution
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      allowJs: false
-      checkJs: false
-      declaration: true
-      module: nodenext
-      moduleResolution: nodenext
+  - with:
+      - distribution
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        isolatedDeclarations: true
+  - with:
+      - distribution
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        allowJs: false
+        checkJs: false
+        declaration: true
+        module: nodenext
+        moduleResolution: nodenext
 deprecated-form-never-used:
-- with:
-  - react
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      jsx: react-jsx
+  - with:
+      - react
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        jsx: react-jsx
 reset-loaded-only-by-programs:
-- with: []
-  ${parameter.source-folder}/reset.d.ts: !copy plugins/typescript/reset-loaded-only-by-programs.ts
+  - with: []
+    ${parameter.source-folder}/reset.d.ts: !copy plugins/typescript/reset-loaded-only-by-programs.ts
 unit-built-as-a-composite-project:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      lib:
-      - ESNext
-      target: ESNext
-      module: ESNext
-      moduleResolution: bundler
-      moduleDetection: force
-      noEmit: true
-      allowJs: true
-      checkJs: true
-      resolveJsonModule: true
-      allowImportingTsExtensions: true
-      noUncheckedSideEffectImports: true
-      skipLibCheck: true
-    include:
-    - ${configDir}/${parameter.source-folder}/**/*.ts
-    - ${configDir}/${parameter.source-folder}/**/*.tsx
-    - ${configDir}/${parameter.build-code-folder}/**/*.ts
-    - ${configDir}/${parameter.separate-spec-folder}/**/*.ts
-    - ${configDir}/${parameter.separate-spec-folder}/**/*.tsx
-- with:
-  - workspace
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      composite: true
-      noEmit: false
-      emitDeclarationOnly: true
-      outDir: ${configDir}/tsc-cache.${parameter.generated-file-folder}
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        lib:
+          - ESNext
+        target: ESNext
+        module: ESNext
+        moduleResolution: bundler
+        moduleDetection: force
+        noEmit: true
+        allowJs: true
+        checkJs: true
+        resolveJsonModule: true
+        allowImportingTsExtensions: true
+        noUncheckedSideEffectImports: true
+        skipLibCheck: true
+      include:
+        - ${configDir}/${parameter.source-folder}/**/*.ts
+        - ${configDir}/${parameter.source-folder}/**/*.tsx
+        - ${configDir}/${parameter.build-code-folder}/**/*.ts
+        - ${configDir}/${parameter.separate-spec-folder}/**/*.ts
+        - ${configDir}/${parameter.separate-spec-folder}/**/*.tsx
+  - with:
+      - workspace
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        composite: true
+        noEmit: false
+        emitDeclarationOnly: true
+        outDir: ${configDir}/tsc-cache.${parameter.generated-file-folder}
 nestjs-keeps-decorator-metadata:
-- with: []
-  ${constitution.presets}/tsc/tsconfig.json:
-    compilerOptions:
-      allowImportingTsExtensions: false
-      declaration: true
-      incremental: true
-      emitDecoratorMetadata: true
-      experimentalDecorators: true
+  - with: []
+    ${constitution.presets}/tsc/tsconfig.json:
+      compilerOptions:
+        allowImportingTsExtensions: false
+        declaration: true
+        incremental: true
+        emitDecoratorMetadata: true
+        experimentalDecorators: true

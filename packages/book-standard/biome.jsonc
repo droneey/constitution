@@ -1,0 +1,5 @@
+{
+  "extends": [
+    "./.droneey/constitution/presets.gen/biome/biome.jsonc",
+  ],
+}

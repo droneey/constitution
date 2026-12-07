@@ -1,18 +1,21 @@
 concepts:
-- id: httpx2-response
-  preferred: httpx2 response
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **httpx2 response** is a value, what comes back for a request sent through httpx2, from a server or from a transport that stands in for one, as httpx2's `Response` holds it with its status, its headers and its body.
-- id: response-body
-  preferred: response body
-  admitted: []
-  kind-of: value
-  part-of:
-  - httpx2-response
-  with: []
-  definition: A **response body** is a value, the content an httpx2 response carries after its status and its headers, whose bytes its `content` holds.
+  - id: httpx2-response
+    preferred: httpx2 response
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **httpx2 response** is a value, what comes back for a request sent through
+      httpx2, from a server or from a transport that stands in for one, as httpx2's `Response`
+      holds it with its status, its headers and its body.
+  - id: response-body
+    preferred: response body
+    admitted: []
+    kind-of: value
+    part-of:
+      - httpx2-response
+    with: []
+    definition: A **response body** is a value, the content an httpx2 response carries after its
+      status and its headers, whose bytes its `content` holds.
 fact-types: []
 parameters: []

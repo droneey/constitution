@@ -2,7 +2,7 @@
 id: case-holds-no-logic@typescript
 language: Tsx
 severity: error
-message: 'Keep logic out of a case: variants are rows of a table, expected values are literals'
+message: 'Keep logic out of a case: expected values are literals'
 utils:
   runner:
     any:

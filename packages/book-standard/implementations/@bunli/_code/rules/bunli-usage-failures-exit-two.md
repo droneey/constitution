@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every bunli **program** is configured in **code** through `createCLI`, keeping no `bunli.config.*`. It turns bunli's own usage **exit** `1` into `2`. Each **subcommand**'s **spec** runs it by `createCLI` with the prompt session and terminal injected, or by `createTestCLI`.
+Every bunli **program** is configured in **code** through `createCLI`, keeping no `bunli.config.*`. It turns bunli's own usage **exit** `1` into `2`.
 
 ## Why
 
-Bunli merges a config file it finds, ends usage failures with 1, and a spec of the handler alone misses parsing and exit — bunli.
+Bunli merges a config file it finds and ends usage failures with 1 — bunli.
 
 ## Examples
 
@@ -49,33 +49,4 @@ process.on('exit', (code) => {
 });
 
 await cli.run();
-```
-
-```ts title="Avoid"
-test('should cancel the order when its id is given', async () => {
-  // Arrange
-  const dependencies = createFakeOrderDependencies();
-  const command = createCancelOrderCommand(dependencies);
-
-  // Act
-  await command.handler(createHandlerArgs({ flags: { order: 'order-1' } }));
-
-  // Assert
-  expect(dependencies.cancelledOrderIds).toStrictEqual(['order-1']);
-});
-```
-
-```ts title="Prefer"
-test('should cancel the order when its id is given', async () => {
-  // Arrange
-  const cli = await createTestCLI({
-    commands: [createCancelOrderCommand(createFakeOrderDependencies())],
-  });
-
-  // Act
-  const result = await cli.run(['cancel', '--order', 'order-1']);
-
-  // Assert
-  expect([result.exitCode, result.stdout]).toStrictEqual([0, 'Order order-1 cancelled']);
-});
 ```

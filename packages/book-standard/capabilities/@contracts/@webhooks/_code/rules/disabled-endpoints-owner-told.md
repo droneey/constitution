@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **receiving endpoint** the **program** disables has its owner told that it was disabled and why.
+Every **receiving endpoint** the **program** disables has its owner told that it was disabled and why. Every **receiving endpoint** whose **webhooks** keep failing past a period the project sets is disabled.
 
 ## Why
 

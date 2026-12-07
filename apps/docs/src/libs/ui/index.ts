@@ -2,6 +2,9 @@ export type {
   BaseSlots,
   FullSearchTriggerProps,
   IconLinkItem,
+  PageTreeFolder,
+  PageTreeItem,
+  PageTreeNode,
   PageTreeRoot,
   SearchDialogSlotProps,
   SidebarProps,
@@ -9,11 +12,9 @@ export type {
   TocTrackedHeading,
 } from './components';
 export {
-  DefaultNotFound,
   DocsLayout,
   DocsPage,
   FullSearchTrigger,
-  HomeLayout,
   mdxComponents,
   RootProvider,
   SearchDialog,
@@ -25,5 +26,5 @@ export {
   useTocSelector,
 } from './components';
 export type { SearchHit, SearchState } from './hooks';
-export { useFumadocsLoader, useSearch } from './hooks';
-export { keepOneLayout, trackedForUse } from './utils';
+export { useSearch, useSidebarCollapsedOnNarrowScreen, useSidebarMarked } from './hooks';
+export { keepOneLayout } from './utils';

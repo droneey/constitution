@@ -1,0 +1,30 @@
+{
+  "stroke": {
+    "$description": "The thickness of a line: of a border, of the focus ring and of an icon's strokes.",
+    "border": {
+      "$type": "dimension",
+      "base": {
+        "$value": "{size.dimension.1}",
+        "$description": "The line around a surface or a field, and between sections."
+      },
+      "strong": {
+        "$value": "{size.dimension.2}",
+        "$description": "An edge that marks what it bounds, such as the top of an example to avoid or to prefer."
+      }
+    },
+    "ring": {
+      "$type": "dimension",
+      "focus": {
+        "$value": "{size.dimension.2}",
+        "$description": "How thick the focus ring is drawn."
+      }
+    },
+    "icon": {
+      "$type": "number",
+      "base": {
+        "$value": "{stroke.width.2-25}",
+        "$description": "The stroke of an icon's lines, a unitless width in the icon's 24-unit box, so it grows with the icon."
+      }
+    }
+  }
+}

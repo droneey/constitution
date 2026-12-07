@@ -3,82 +3,82 @@
   host: program-file
   regex: \b(readOnlyHint|destructiveHint|idempotentHint|openWorldHint)\b
   pos:
-  - '"destructiveHint": true,
+    - '"destructiveHint": true,
 
-    '
+      '
   neg:
-  - '"description": "Lists the orders.",
+    - '"description": "Lists the orders.",
 
-    '
+      '
 - id: list-of-tools.holds
   concept: list-of-tools
   host: program-file
   regex: \btools/list\b|\blistTools\b
   pos:
-  - 'let tools = client.listTools()
+    - 'let tools = client.listTools()
 
-    '
-  - 'tools/list answer for a store manager
+      '
+    - 'tools/list answer for a store manager
 
-    '
+      '
   neg:
-  - 'let tools = registry.all()
+    - 'let tools = registry.all()
 
-    '
+      '
 - id: request-state.holds
   concept: request-state
   host: program-file
   regex: \brequestState\b
   pos:
-  - 'let raw = params.requestState
+    - 'let raw = params.requestState
 
-    '
-  - 'return { resultType: "incomplete", requestState: sealed }
+      '
+    - 'return { resultType: "incomplete", requestState: sealed }
 
-    '
+      '
   neg:
-  - 'let state = store.getState()
+    - 'let state = store.getState()
 
-    '
+      '
 - id: tool-result.holds
   concept: tool-result
   host: program-file
   regex: \bisError\b|\bstructuredContent\b
   pos:
-  - '"isError": true,
+    - '"isError": true,
 
-    '
-  - '"structuredContent": { "orderId": "ord_8f2k" }
+      '
+    - '"structuredContent": { "orderId": "ord_8f2k" }
 
-    '
+      '
   neg:
-  - '"error": { "code": -32602 }
+    - '"error": { "code": -32602 }
 
-    '
+      '
 - id: tool-server.holds
   concept: tool-server
   host: program-file
   regex: \bMcpServer\b|@modelcontextprotocol/|\bcreateToolServer\b|\bregisterTool\s*\(
   pos:
-  - 'let server = createToolServer({ name: "shop" })
+    - 'let server = createToolServer({ name: "shop" })
 
-    '
-  - 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
+      '
+    - 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 
-    '
+      '
   neg:
-  - 'let server = new HttpServer({ handler: routes })
+    - 'let server = new HttpServer({ handler: routes })
 
-    '
+      '
 - id: url-elicitation.holds
   concept: url-elicitation
   host: program-file
   regex: '[\"'']?mode[\"'']?\s*:\s*[\"'']url[\"'']'
   pos:
-  - '"mode": "url",
+    - '"mode": "url",
 
-    '
+      '
   neg:
-  - '"mode": "form",
+    - '"mode": "form",
 
-    '
+      '

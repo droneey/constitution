@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **file** of **production code** that holds a **member** of a role a **role suffix** marks carries that suffix, whatever its **folder**. Every **spec** keeps the **role suffix** of the **file** it proves, before its own. Exempt: from the first sentence, a **surface**, an **entry file**, a **name** a **tool** fixes, a **unit** named after its own **folder**, a **set**'s **member** whose role has no suffix, the **file** that registers an **open set**'s **members**, and a **binding unit** where no **platform**'s or **framework**'s **chapter** names a suffix.
+Every **file** of **production code** that holds a **member** of a role a **role suffix** marks carries that suffix, whatever its **folder**. Every **spec** keeps the **role suffix** of the **file** it proves, before its own. Exempt: from the first sentence, a **file** whose **name** a **tool** or its place fixes, such as a **surface**, an **entry file**, the **file** that registers an **open set**'s **members** and the **file** of a **unit** named after its own **folder**.
 
 ## Why
 

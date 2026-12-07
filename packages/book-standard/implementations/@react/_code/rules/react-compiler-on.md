@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **component** and **React hook** is compiled by the React Compiler, and no **code** memoises by hand with `useMemo`, `useCallback` or `memo`. Exempt: one the Compiler cannot compile, marked `'use no memo'` with a **comment** that says why; and a hand-written memo whose identity an effect, a library the Compiler skips, or profiler **evidence** needs, stated in its **suppression**.
+Every **component** and **React hook** that an artefact runs is compiled by the React Compiler, by the build of that artefact or, for a published package, before it is published. Exempt: one the Compiler cannot compile, opted out with `'use no memo'` and a comment that says why.
 
 ## Why
 
-A component the Compiler skips is memoised by nobody, and hand-written memoisation goes stale unseen — React Compiler.
+A component the Compiler skips is memoised by nobody, so it renders again with every parent and hands its children new values each time; a build that does not fail on a skipped one skips it without a word — React Compiler.
 
 ## Examples
 
@@ -37,22 +37,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   plugins: [
     react(),
-    babel({ presets: [reactCompilerPreset()] }),
+    babel({ presets: [reactCompilerPreset({ panicThreshold: 'all_errors' })] }),
   ],
 });
-```
-
-```tsx title="Avoid"
-export const CartLines = ({ lines, onRemove }: CartLinesProps): ReactElement => {
-  const total = useMemo(() => sumLines(lines), [lines]);
-  const remove = useCallback((lineId: LineId) => onRemove(lineId), [onRemove]);
-
-  return <LineList lines={lines} total={total} onRemove={remove} />;
-};
-```
-
-```tsx title="Prefer"
-export const CartLines = ({ lines, onRemove }: CartLinesProps): ReactElement => (
-  <LineList lines={lines} total={sumLines(lines)} onRemove={onRemove} />
-);
 ```

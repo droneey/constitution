@@ -3,8 +3,8 @@
   host: config-file
   regex: '\bbun\s+publish\b'
   pos:
-  - '- run: bun publish'
+    - '- run: bun publish'
   neg:
-  - '- run: bun run build'
+    - '- run: bun run build'
   with:
-  - distribution
+    - distribution

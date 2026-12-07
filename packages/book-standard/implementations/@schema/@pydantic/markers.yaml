@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']pydantic(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["pydantic>=1"]'
+    - 'dependencies = ["pydantic>=1"]'
   neg:
-  - 'dependencies = ["pydanticx>=1"]'
+    - 'dependencies = ["pydanticx>=1"]'

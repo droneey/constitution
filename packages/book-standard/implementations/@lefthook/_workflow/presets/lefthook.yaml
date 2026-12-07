@@ -1,72 +1,63 @@
 staged-secret-scan-in-pre-commit:
-- ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=secrets]:
-        run: betterleaks git --pre-commit --staged --redact --no-banner
+  - ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=secrets]:
+          run: betterleaks git --pre-commit --staged --redact --no-banner
 commit-header-follows-conventional-commits:
-- ${constitution.presets}/lefthook/lefthook.yaml:
-    commit-msg:
-      jobs[name=commit-header-format]:
-        run: bash ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.sh {1}
-  ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.sh: !copy plugins/shell/commit-header-follows-conventional-commits.sh
-- with:
-  - shellcheck
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=shellcheck]:
-        glob: '*.{sh,bash}'
-        run: shellcheck {staged_files}
-- ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=validate-branch]:
-        run: bash ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.branch-name.sh ${parameter.feature-branch-type} ${parameter.fix-branch-type} ${parameter.hotfix-branch-type}
-  ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.branch-name.sh: !copy plugins/shell/commit-header-follows-conventional-commits.branch-name.sh
-- ${constitution.presets}/lefthook/lefthook.yaml:
-    commit-msg:
-      jobs[name=commit-body]:
-        run: bash ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.empty-body.sh {1}
-  ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.empty-body.sh: !copy plugins/shell/commit-header-follows-conventional-commits.empty-body.sh
+  - ${constitution.presets}/lefthook/lefthook.yaml:
+      commit-msg:
+        jobs[name=commit-header-format]:
+          run: bash ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.sh
+            {1}
+    ${constitution.presets}/lefthook/commit-header-follows-conventional-commits.sh: !copy plugins/shell/commit-header-follows-conventional-commits.sh
+  - with:
+      - shellcheck
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=shellcheck]:
+          glob: '*.{sh,bash}'
+          run: shellcheck {staged_files}
 unit-checked-by-its-own-tools:
-- with:
-  - shellcheck
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=shellcheck]:
-        exclude:
-        - ${unit.members}/**
-- with:
-  - shfmt
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=shfmt]:
-        exclude:
-        - ${unit.members}/**
-- with:
-  - ruff
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=ruff]:
-        exclude:
-        - ${unit.members}/**
+  - with:
+      - shellcheck
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=shellcheck]:
+          exclude:
+            - ${unit.members}/**
+  - with:
+      - shfmt
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=shfmt]:
+          exclude:
+            - ${unit.members}/**
+  - with:
+      - ruff
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=ruff]:
+          exclude:
+            - ${unit.members}/**
 one-check-runs-every-tool:
-- with:
-  - shellcheck
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=shellcheck]:
-        exclude:
-        - ${unit.exclude}
-- with:
-  - shfmt
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=shfmt]:
-        exclude:
-        - ${unit.exclude}
-- with:
-  - ruff
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=ruff]:
-        exclude:
-        - ${unit.exclude}
+  - with:
+      - shellcheck
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=shellcheck]:
+          exclude:
+            - ${unit.exclude}
+  - with:
+      - shfmt
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=shfmt]:
+          exclude:
+            - ${unit.exclude}
+  - with:
+      - ruff
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=ruff]:
+          exclude:
+            - ${unit.exclude}

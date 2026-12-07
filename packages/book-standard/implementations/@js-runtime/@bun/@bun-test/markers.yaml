@@ -1,10 +1,10 @@
 - id: config-file.bun-test.bunfig-integration-toml
   concept: config-file
   glob:
-  - '**/bunfig.integration.toml'
+    - '**/bunfig.integration.toml'
   pos:
-  - a/bunfig.integration.toml
+    - a/bunfig.integration.toml
   neg:
-  - a/bunfig.toml
-  - a/bunfig.integration.toml.bak
-  - a/bunfig.e2e.toml
+    - a/bunfig.toml
+    - a/bunfig.integration.toml.bak
+    - a/bunfig.e2e.toml

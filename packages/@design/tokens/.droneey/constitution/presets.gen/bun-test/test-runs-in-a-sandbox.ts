@@ -13,11 +13,22 @@ function refuseNetwork(): never {
   throw new Error('A spec reached the network: give it the fake of its transport');
 }
 
+const fetchInPlace = globalThis.fetch;
+
+// Why: a `data:` or `blob:` address holds its bytes in memory, as the WebAssembly a library
+// inlines does, so fetching one reaches no network.
+function fetchOnlyInPlace(...request: Parameters<typeof fetch>): ReturnType<typeof fetch> {
+  const [input] = request;
+  const address = input instanceof Request ? input.url : String(input);
+
+  return /^(?:data|blob):/iu.test(address) ? fetchInPlace(...request) : refuseNetwork();
+}
+
+Object.defineProperty(globalThis, 'fetch', {
+  value: fetchOnlyInPlace,
+});
+
 for (const [owner, name] of [
-  [
-    globalThis,
-    'fetch',
-  ],
   [
     globalThis,
     'WebSocket',

@@ -17,12 +17,12 @@ A mask placed after the renderer meets text, and one outside the chain misses th
 ## Examples
 
 ```py title="Avoid"
-logger.info("charge sent", extra={"card": mask_card(card), "customer_id": customer.id})
+logger.info('charge sent', extra={'card': mask_card(card), 'customer_id': customer.id})
 ```
 
 ```py title="Prefer"
 def mask_secrets(logger: WrappedLogger, method_name: str, event: EventDict) -> EventDict:
-    return mask_by_key(event, secret_keys=SECRET_KEYS)
+  return mask_by_key(event, secret_keys=SECRET_KEYS)
 
 
 shared_processors: list[Processor] = [merge_contextvars, add_log_level, ExtraAdder(), mask_secrets]

@@ -1,31 +1,36 @@
 concepts:
-- id: adapter-cache
-  preferred: adapter cache
-  admitted: []
-  kind-of: remote-data-cache
-  part-of: []
-  with: []
-  definition: An **adapter cache** is a remote-data cache that an adapter of a remote system keeps of what that system answers, in a program whose binding units keep no remote-data cache, as a server's adapter does.
-- id: cache-key
-  preferred: cache key
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **cache key** is the value under which the remote-data cache holds one entry, the key of the remote-data read that fetched it.
-- id: key-factory
-  preferred: key factory
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: An owner's **key factory** is the function, one for the owner, that builds every cache key of its operations from their parameters.
-- id: query-library
-  preferred: query library
-  admitted: []
-  kind-of: library
-  part-of: []
-  with: []
-  definition: The **query library** is the library that caches remote data and runs its reads and its remote-data writes.
+  - id: adapter-cache
+    preferred: adapter cache
+    admitted: []
+    kind-of: remote-data-cache
+    part-of: []
+    with: []
+    definition: An **adapter cache** is a remote-data cache that an adapter of a remote system keeps
+      of what that system answers, in a program whose binding units keep no remote-data cache, as
+      a server's adapter does.
+  - id: cache-key
+    preferred: cache key
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **cache key** is the value under which the remote-data cache holds one entry, the
+      key of the remote-data read that fetched it.
+  - id: key-factory
+    preferred: key factory
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: An owner's **key factory** is the function, one for the owner, that builds every
+      cache key of its operations from their parameters.
+  - id: query-library
+    preferred: query library
+    admitted: []
+    kind-of: library
+    part-of: []
+    with: []
+    definition: The **query library** is the library that caches remote data and runs its reads and
+      its remote-data writes.
 fact-types: []
 parameters: []

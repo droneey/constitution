@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: name-opens-with-word
 about:
   role: name

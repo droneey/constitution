@@ -3,179 +3,180 @@
   host: python-module
   regex: (\)\s*->\s*\S|^\s*\w+\s*:\s*['"]?[A-Z]\w*|from __future__ import annotations)
   pos:
-  - 'def total(items: list[int]) -> int:'
-  - from __future__ import annotations
+    - 'def total(items: list[int]) -> int:'
+    - from __future__ import annotations
   neg:
-  - "def total(items):\n    return sum(items)"
-  - x = 1
+    - "def total(items):\n    return sum(items)"
+    - x = 1
 - id: catch-clause.holds
   concept: catch-clause
   host: python-module
   regex: ^\s*except\b
   pos:
-  - '    except KeyError:'
-  - '    except* ValueError:'
+    - '    except KeyError:'
+    - '    except* ValueError:'
   neg:
-  - "try:\n    pass\nfinally:\n    cleanup()"
-  - exceptional = 1
+    - "try:\n    pass\nfinally:\n    cleanup()"
+    - exceptional = 1
 - id: checked-constructor.holds.python
   concept: checked-constructor
   host: python-module
   regex: \bdef __post_init__\(
   pos:
-  - "    def __post_init__(self):\n        if self.amount < 0:\n            raise ValueError(\"negative\")"
+    - "    def __post_init__(self):\n        if self.amount < 0:\n            raise
+      ValueError(\"negative\")"
   neg:
-  - "    def __init__(self, amount):\n        self.amount = amount"
-  - total = 3
+    - "    def __init__(self, amount):\n        self.amount = amount"
+    - total = 3
 - id: cryptography.holds.python
   concept: cryptography
   host: python-module
   regex: (\bfrom\s+cryptography\b|\bimport\s+cryptography\b|\bnacl\.|\bCrypto\.Cipher\b)
   pos:
-  - from cryptography.fernet import Fernet
-  - import cryptography
+    - from cryptography.fernet import Fernet
+    - import cryptography
   neg:
-  - from datetime import datetime
-  - import json
+    - from datetime import datetime
+    - import json
 - id: dataclass.holds
   concept: dataclass
   host: python-module
   regex: '@(dataclasses\.)?dataclass\b'
   pos:
-  - "@dataclass(frozen=True)\nclass Money:\n    amount: int"
+    - "@dataclass(frozen=True)\nclass Money:\n    amount: int"
   neg:
-  - "class Money(NamedTuple):\n    amount: int"
-  - 'class Money:'
+    - "class Money(NamedTuple):\n    amount: int"
+    - 'class Money:'
 - id: exception.holds
   concept: exception
   host: python-module
   regex: (^\s*raise\b|^\s*except\b|\bclass\s+\w+\((\w+\.)?\w*(Error|Exception)\))
   pos:
-  - '    raise NotFound(order_id)'
-  - 'class NotFoundError(Exception):'
+    - '    raise NotFound(order_id)'
+    - 'class NotFoundError(Exception):'
   neg:
-  - return None
-  - 'class Order:'
+    - return None
+    - 'class Order:'
 - id: faked-contract.holds.python
   concept: faked-contract
   host: python-module
   regex: (\bclass\s+\w*Fake\w*\b|\b\w+_fake\b|\bfake_\w+)
   pos:
-  - "class FakeClock:\n    def read_time(self): ..."
-  - fake_clock = FakeClock()
+    - "class FakeClock:\n    def read_time(self): ..."
+    - fake_clock = FakeClock()
   neg:
-  - clock = SystemClock()
-  - faker = Faker()
+    - clock = SystemClock()
+    - faker = Faker()
 - id: fixture.path.python
   concept: fixture
   glob:
-  - '**/*_${parameter.fixture}.py'
+    - '**/*_${parameter.fixture}.py'
   pos:
-  - src/shop/a_fixtures.py
+    - src/shop/a_fixtures.py
   neg:
-  - src/shop/a.py
-  - src/orders/a.fixtures.ts
+    - src/shop/a.py
+    - src/orders/a.fixtures.ts
 - id: log.holds.python
   concept: log
   host: python-module
   regex: '\blogging\.(?:basicConfig|config\b|getLogger\(\s*(?:\)|["''])|StreamHandler|FileHandler|handlers\b)|\bdictConfig\s*\('
   pos:
-  - 'logging.config.dictConfig(config)'
-  - 'root = logging.getLogger()'
+    - 'logging.config.dictConfig(config)'
+    - 'root = logging.getLogger()'
   neg:
-  - 'total = sum(lines)'
-  - 'logging_enabled = True'
-  - 'log = logging.getLogger(__name__)'
+    - 'total = sum(lines)'
+    - 'logging_enabled = True'
+    - 'log = logging.getLogger(__name__)'
   with:
-  - observability
+    - observability
 - id: not-given.holds
   concept: not-given
   host: python-module
   regex: (\bNOT_GIVEN\b|\bNotGiven\b|\bsentinel\(|=\s*None\b[^\n]*\)\s*->)
   pos:
-  - 'def create(self, timeout: float | NotGiven = NOT_GIVEN) -> Response:'
+    - 'def create(self, timeout: float | NotGiven = NOT_GIVEN) -> Response:'
   neg:
-  - 'def create(self, timeout: float = 5.0) -> Response:'
-  - total = 3
+    - 'def create(self, timeout: float = 5.0) -> Response:'
+    - total = 3
 - id: security-primitive.holds.python
   concept: security-primitive
   host: python-module
   regex: (\bimport\s+secrets\b|\bsecrets\.(token_\w+|compare_digest|choice)\b|\bfrom\s+cryptography\b|\bpasslib\b|\bPyJWT\b|\bimport\s+jwt\b)
   pos:
-  - token = secrets.token_urlsafe(32)
-  - 'ok = secrets.compare_digest(a, b)'
+    - token = secrets.token_urlsafe(32)
+    - 'ok = secrets.compare_digest(a, b)'
   neg:
-  - import random
-  - total = 3
+    - import random
+    - total = 3
 - id: task-group.holds
   concept: task-group
   host: python-module
   regex: (\bTaskGroup\(\)|\bcreate_task_group\(\)|\bopen_nursery\(\)|\bcreate_task\(|\bensure_future\(|\bgather\()
   pos:
-  - 'async with asyncio.TaskGroup() as tg:'
-  - tg.create_task(fetch(url))
+    - 'async with asyncio.TaskGroup() as tg:'
+    - tg.create_task(fetch(url))
   neg:
-  - await asyncio.sleep(1)
-  - total = 3
+    - await asyncio.sleep(1)
+    - total = 3
 - id: end-to-end-spec.is.python
   concept: end-to-end-spec
   glob:
-  - '**/${parameter.separate-spec-folder}/${parameter.end-to-end-spec-folder}/**/test_*.py'
+    - '**/${parameter.separate-spec-folder}/${parameter.end-to-end-spec-folder}/**/test_*.py'
   pos:
-  - src/tests/e2e/src/test_a.py
+    - src/tests/e2e/src/test_a.py
   neg:
-  - src/tests/e2e/conftest.py
-  - src/tests/integration/test_a.py
-  - src/e2e/test_a.py
+    - src/tests/e2e/conftest.py
+    - src/tests/integration/test_a.py
+    - src/e2e/test_a.py
 - id: integration-spec.is.python
   concept: integration-spec
   glob:
-  - '**/${parameter.separate-spec-folder}/${parameter.integration-spec}/**/test_*.py'
+    - '**/${parameter.separate-spec-folder}/${parameter.integration-spec}/**/test_*.py'
   pos:
-  - src/tests/integration/src/test_a.py
+    - src/tests/integration/src/test_a.py
   neg:
-  - src/tests/integration/conftest.py
-  - src/tests/e2e/test_a.py
-  - src/integration/test_a.py
+    - src/tests/integration/conftest.py
+    - src/tests/e2e/test_a.py
+    - src/integration/test_a.py
 - id: message-file.is.python
   concept: message-file
   glob:
-  - '**/*_${parameter.message-file-name}.py'
+    - '**/*_${parameter.message-file-name}.py'
   pos:
-  - src/a_messages.py
+    - src/a_messages.py
   neg:
-  - src/messages.py
-  - src/a_messages_test.py
-  - src/a-messages.py
+    - src/messages.py
+    - src/a_messages_test.py
+    - src/a-messages.py
   with: []
 - id: store-schema-file.is.python
   concept: store-schema-file
   glob:
-  - '**/*_schema.py'
+    - '**/*_schema.py'
   pos:
-  - src/shop/infrastructure/database/order_schema.py
+    - src/shop/infrastructure/database/order_schema.py
   neg:
-  - src/shop/schema.py
-  - src/shop/schemas/order.py
-  - src/shop/order.py
+    - src/shop/schema.py
+    - src/shop/schemas/order.py
+    - src/shop/order.py
   with:
-  - data
+    - data
 - id: invariant-value.holds.python
   concept: invariant-value
   host: python-module
   regex: '@(?:dataclasses\.)?dataclass\([^)]*\bfrozen\s*=\s*True'
   pos:
-  - "@dataclass(frozen=True, slots=True)\nclass Money:\n    amount: int"
+    - "@dataclass(frozen=True, slots=True)\nclass Money:\n    amount: int"
   neg:
-  - "@dataclass\nclass Order:\n    id: str"
-  - "class Money(NamedTuple):\n    amount: int"
+    - "@dataclass\nclass Order:\n    id: str"
+    - "class Money(NamedTuple):\n    amount: int"
 - id: annotation.holds.stub
   concept: annotation
   host: python-stub
   regex: (\)\s*->\s*\S|^\s*\w+\s*:\s*['"]?[A-Z]\w*|from __future__ import annotations)
   pos:
-  - 'def total(items: list[int]) -> int:'
-  - from __future__ import annotations
+    - 'def total(items: list[int]) -> int:'
+    - from __future__ import annotations
   neg:
-  - "def total(items):\n    return sum(items)"
-  - x = 1
+    - "def total(items):\n    return sum(items)"
+    - x = 1

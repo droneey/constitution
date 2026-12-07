@@ -1,3 +1,50 @@
 {
   "extends": "./.droneey/constitution/presets.gen/dependency-cruiser/.dependency-cruiser.jsonc",
+  "forbidden": [
+    {
+      // Why: dependency-named-only-by-its-wrapper; each wrapper's folder is this package's own.
+      "name": "lucide-react-named-only-by-the-icons",
+      "severity": "error",
+      "from": {
+        "pathNot": "^src/react-dom/components/icon/",
+      },
+      "to": {
+        "dependencyTypes": [
+          "npm",
+          "npm-dev",
+          "npm-peer",
+        ],
+        "path": "(?:^|/)node_modules/lucide-react/",
+      },
+    },
+    {
+      "name": "base-ui-named-only-by-the-popover",
+      "severity": "error",
+      "from": {
+        "pathNot": "^src/react-dom/components/popover/",
+      },
+      "to": {
+        "dependencyTypes": [
+          "npm",
+          "npm-dev",
+          "npm-peer",
+        ],
+        "path": "(?:^|/)node_modules/@base-ui/react/",
+      },
+    },
+    {
+      // Why: only the React DOM face holds framework code, so "." and the theme stay framework-free; nothing outside
+      // it may reach React, a component library, an icon set or a .tsx file.
+      "name": "framework-held-only-by-its-face",
+      "severity": "error",
+      "from": {
+        "path": "^src/(?!react-dom/)",
+        "pathNot": "(?:^|/)__tests__/",
+      },
+      "to": {
+        "path": "(?:^|/)node_modules/(?:react|react-dom|@base-ui/[^/]+|lucide[^/]*)/|\\.tsx$",
+        "reachable": true,
+      },
+    },
+  ],
 }

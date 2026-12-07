@@ -1,33 +1,35 @@
 dependency-free-of-known-vulnerabilities:
-- with:
-  - osv-scanner
-  ${unit.top}/pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:audit:osv-scanner: osv-scanner scan source --all-vulns --no-ignore .
+  - with:
+      - osv-scanner
+    ${unit.top}/pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:audit:osv-scanner: osv-scanner scan source --all-vulns --no-ignore .
 dependency-licence-on-the-allowlist:
-- with:
-  - osv-scanner
-  ${unit.top}/pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:licences:osv-scanner: osv-scanner scan source --licenses="0BSD,Apache-2.0,BlueOak-1.0.0,BSD-2-Clause,BSD-3-Clause,CC-BY-4.0,CC0-1.0,ISC,MIT,MIT-0,MPL-2.0,OFL-1.1,PSF-2.0,Python-2.0,Unlicense,Zlib" --no-ignore .
+  - with:
+      - osv-scanner
+    ${unit.top}/pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:licences:osv-scanner: osv-scanner scan source
+              --licenses="0BSD,Apache-2.0,BlueOak-1.0.0,BSD-2-Clause,BSD-3-Clause,CC-BY-4.0,CC0-1.0,ISC,MIT,MIT-0,MPL-2.0,OFL-1.1,PSF-2.0,Python-2.0,Unlicense,Zlib"
+              --no-ignore .
 logic-fully-covered:
-- with:
-  - pytest
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          test:specs:pytest: pytest --cov -o "norecursedirs=.* e2e"
+  - with:
+      - pytest
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            test:specs:pytest: pytest --cov -o "norecursedirs=.* e2e"
 every-mutant-killed:
-- with:
-  - mutmut
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          mutate:
-            shell: "mutmut run && ! mutmut results | grep -Ev ': (caught by type check|skipped)$'"
+  - with:
+      - mutmut
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            mutate:
+              shell: "mutmut run && ! mutmut results | grep -Ev ': (caught by type check|skipped)$'"

@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import type { Node, SourceFile } from 'typescript/unstable/ast';
 import { isIdentifier, isVariableStatement, SyntaxKind } from 'typescript/unstable/ast';
-import type { Checker, Symbol as CompilerSymbol } from 'typescript/unstable/async';
+import type { Checker, Symbol as CompilerSymbol, Project } from 'typescript/unstable/async';
 import { API, SymbolFlags } from 'typescript/unstable/async';
 
 export interface Published {
@@ -35,7 +35,46 @@ const valueOnlyKinds = new Set<SyntaxKind>([
   SyntaxKind.FunctionDeclaration,
 ]);
 
+// Why: an alias is declared within one of these, and no node above one is type-only, so the walk
+// up from an alias stops there.
+// Stryker disable next-line ArrayDeclaration: no node above a declaration is type-only, so the stop only saves the walk
+const aliasHolderKinds = new Set<SyntaxKind>([
+  SyntaxKind.ExportDeclaration,
+  SyntaxKind.ImportDeclaration,
+]);
+
 const sourcePattern = /\.[cm]?[jt]sx?$/u;
+
+const builtPattern = /\.d\.[cm]?ts$|\.[cm]?[jt]sx?$/u;
+
+// Why: a build that keeps the source tree writes `src/a/b.tsx` as `dist/a/b.js` and
+// `dist/a/b.d.ts`, so the path below the top folder, its ending dropped, names one module in each.
+function trimToModule(name: string): string {
+  // Stryker disable next-line StringLiteral: both names of a comparison lose their ending to the one text
+  return name.slice(name.indexOf('/') + 1).replace(builtPattern, '');
+}
+
+// Why: a target no file of the project holds is a build's output, so the declarations it publishes
+// are those of the source module it was built from.
+function mapToSource(unit: string, target: string, fileNames: readonly string[]): string {
+  const file = path.resolve(unit, target);
+
+  if (fileNames.includes(file)) {
+    return file;
+  }
+
+  const module = trimToModule(path.relative(unit, file));
+  const [source, ...others] = fileNames.filter(
+    (fileName) => trimToModule(path.relative(unit, fileName)) === module,
+  );
+
+  if (others.length > 0) {
+    throw new Error(`The entry ${target} maps back to more than one source module`);
+  }
+
+  // Why: a target that maps back to nothing is reported by the caller as no file of the project.
+  return source ?? file;
+}
 
 function collectTargets(value: unknown): readonly string[] {
   if (typeof value === 'string') {
@@ -45,6 +84,7 @@ function collectTargets(value: unknown): readonly string[] {
   }
 
   if (value === null || typeof value !== 'object') {
+    // Stryker disable next-line ArrayDeclaration: the filter on module endings drops any text returned here
     return [];
   }
 
@@ -52,24 +92,28 @@ function collectTargets(value: unknown): readonly string[] {
 }
 
 // A target's `*` stands for any text, slashes included, as in a subpath pattern of `exports`.
-function listEntryFiles(unit: string, fileNames: readonly string[]): readonly string[] {
-  const manifest: Record<string, unknown> = JSON.parse(
-    readFileSync(path.join(unit, 'package.json'), 'utf8'),
-  );
+// shortcut: a subpath pattern is matched against the source files only, so one into a build's
+// output finds no entry; map it back as `mapToSource` does once a unit exports one.
+export function listEntryFiles(
+  unit: string,
+  manifest: Record<string, unknown>,
+  fileNames: readonly string[],
+): readonly string[] {
   const targets = [
-    manifest['exports'],
-    manifest['main'],
-    manifest['bin'],
+    manifest.exports,
+    manifest.main,
+    manifest.bin,
   ]
     .flatMap(collectTargets)
     .filter((target) => sourcePattern.test(target));
 
-  return targets.flatMap((target) => {
+  const entryFiles = targets.flatMap((target) => {
+    // Stryker disable next-line StringLiteral: a split gives a first part always, so the default is never read
     const [prefix = '', suffix] = target.split('*');
 
     if (suffix === undefined) {
       return [
-        path.resolve(unit, target),
+        mapToSource(unit, target, fileNames),
       ];
     }
 
@@ -82,6 +126,11 @@ function listEntryFiles(unit: string, fileNames: readonly string[]): readonly st
         fileName.length >= start.length + suffix.length,
     );
   });
+
+  // Why: a built entry and its declarations map back to one source module, read once.
+  return [
+    ...new Set(entryFiles),
+  ];
 }
 
 export function nameHost(host: Node): string {
@@ -95,9 +144,13 @@ export function nameHost(host: Node): string {
 function readLeftOut(unit: string, args: readonly string[]): readonly string[] {
   return args.flatMap((arg) =>
     arg.startsWith('@')
-      ? readFileSync(path.resolve(unit, arg.slice(1)), 'utf8')
+      ? // Stryker disable next-line MethodExpression: a blank glob matches no file, so keeping it changes nothing
+        readFileSync(path.resolve(unit, arg.slice(1)), 'utf8')
           .split('\n')
-          .filter((line) => line.trim() !== '')
+          .filter(
+            // Stryker disable next-line ConditionalExpression,MethodExpression,StringLiteral: a blank glob matches no file
+            (line) => line.trim() !== '',
+          )
       : [
           arg,
         ],
@@ -110,10 +163,8 @@ function checkIsTypeOnlyAlias(node: Node): boolean {
       return true;
     }
 
-    if (
-      current.kind === SyntaxKind.ExportDeclaration ||
-      current.kind === SyntaxKind.ImportDeclaration
-    ) {
+    // Stryker disable next-line ConditionalExpression,BlockStatement: no node above a declaration is type-only, so the stop only saves the walk
+    if (aliasHolderKinds.has(current.kind)) {
       return false;
     }
   }
@@ -121,74 +172,170 @@ function checkIsTypeOnlyAlias(node: Node): boolean {
   return false;
 }
 
+// A module is published once for its type-only exports and once for its values, so the order in
+// which concurrent calls reach it decides nothing.
 async function listPublished(
   checker: Checker,
   entries: readonly CompilerSymbol[],
 ): Promise<readonly Published[]> {
-  const published: Published[] = [];
-  const seenModules = new Set<number>();
+  const seenModules = new Set<string>();
 
-  async function publishSymbol(symbol: CompilerSymbol, isTypeOnly: boolean): Promise<void> {
-    let target = symbol;
-    let isOnlyType = isTypeOnly;
+  // Each link of an alias chain names the next, so the chain is followed one call at a time.
+  async function resolveAlias(
+    symbol: CompilerSymbol,
+    isTypeOnly: boolean,
+  ): Promise<
+    | {
+        readonly isOnlyType: boolean;
+        readonly target: CompilerSymbol;
+      }
+    | undefined
+  > {
+    if ((symbol.flags & SymbolFlags.Alias) === 0) {
+      return {
+        isOnlyType: isTypeOnly,
+        target: symbol,
+      };
+    }
 
-    while ((target.flags & SymbolFlags.Alias) !== 0) {
-      for (const handle of target.declarations) {
+    const [nodes, next] = await Promise.all([
+      Promise.all(symbol.declarations.map((handle) => handle.resolve())),
+      checker.getImmediateAliasedSymbol(symbol),
+    ]);
+    // Stryker disable next-line MethodExpression,ConditionalExpression: an alias has one declaration, and the walk from none finds none type-only
+    const isAliasTypeOnly = nodes.some((node) => node !== undefined && checkIsTypeOnlyAlias(node));
+
+    return next === undefined ? undefined : resolveAlias(next, isTypeOnly || isAliasTypeOnly);
+  }
+
+  async function publishSymbol(
+    symbol: CompilerSymbol,
+    isTypeOnly: boolean,
+  ): Promise<readonly Published[]> {
+    const resolved = await resolveAlias(symbol, isTypeOnly);
+
+    if (resolved === undefined) {
+      return [];
+    }
+
+    const { isOnlyType, target } = resolved;
+    const found = await Promise.all(
+      target.declarations.map(async (handle): Promise<readonly Published[]> => {
         const node = await handle.resolve();
 
-        isOnlyType ||= node !== undefined && checkIsTypeOnlyAlias(node);
-      }
+        // Stryker disable next-line ConditionalExpression: a declaration of a file of the program resolves to its node always
+        if (node === undefined || (isOnlyType && valueOnlyKinds.has(node.kind))) {
+          return [];
+        }
 
-      const next = await checker.getImmediateAliasedSymbol(target);
+        return node.kind === SyntaxKind.SourceFile
+          ? publishModule(target, isOnlyType)
+          : [
+              {
+                file: handle.path,
+                node,
+                symbol: target.id,
+              },
+            ];
+      }),
+    );
 
-      if (next === undefined) {
-        return;
-      }
+    return found.flat();
+  }
 
-      target = next;
+  async function publishModule(
+    moduleSymbol: CompilerSymbol,
+    isTypeOnly: boolean,
+  ): Promise<readonly Published[]> {
+    const key = `${moduleSymbol.id}:${isTypeOnly}`;
+
+    if (seenModules.has(key)) {
+      return [];
     }
 
-    for (const handle of target.declarations) {
-      const node = await handle.resolve();
+    seenModules.add(key);
 
-      if (node === undefined || (isOnlyType && valueOnlyKinds.has(node.kind))) {
-        continue;
-      }
+    const exported = await checker.getExportsOfModule(moduleSymbol);
+    const found = await Promise.all(exported.map((symbol) => publishSymbol(symbol, isTypeOnly)));
 
-      if (node.kind === SyntaxKind.SourceFile) {
-        await publishModule(target, isOnlyType);
-      } else {
-        published.push({
-          file: handle.path,
-          node,
-          symbol: target.id,
-        });
-      }
+    return found.flat();
+  }
+
+  const found = await Promise.all(entries.map((entry) => publishModule(entry, false)));
+
+  return found.flat();
+}
+
+// The unit's own files, by their real names: a workspace dependency's files are its own unit's.
+async function listUnitFiles(project: Project, unit: string): Promise<Map<string, string>> {
+  const unitFiles = new Map<string, string>();
+
+  for (const fileName of await project.program.getSourceFileNames()) {
+    const realName = realpathSync(fileName);
+
+    if (
+      realName.startsWith(`${unit}/`) &&
+      !realName.includes('/node_modules/') &&
+      !realName.endsWith('.d.ts')
+    ) {
+      unitFiles.set(realName, fileName);
     }
   }
 
-  async function publishModule(moduleSymbol: CompilerSymbol, isTypeOnly: boolean): Promise<void> {
-    if (seenModules.has(moduleSymbol.id)) {
-      return;
-    }
+  return unitFiles;
+}
 
-    seenModules.add(moduleSymbol.id);
+async function listEntrySymbols(
+  project: Project,
+  unit: string,
+  unitFiles: ReadonlyMap<string, string>,
+): Promise<readonly CompilerSymbol[]> {
+  const manifest: Record<string, unknown> = JSON.parse(
+    // Stryker disable next-line StringLiteral: JSON.parse reads a buffer as its UTF-8 text too
+    readFileSync(path.join(unit, 'package.json'), 'utf8'),
+  );
+  const symbols = await Promise.all(
+    listEntryFiles(unit, manifest, [
+      ...unitFiles.keys(),
+    ]).map(async (entryFile) => {
+      const sourceFile = await project.program.getSourceFile(unitFiles.get(entryFile) ?? entryFile);
 
-    for (const exported of await checker.getExportsOfModule(moduleSymbol)) {
-      await publishSymbol(exported, isTypeOnly);
-    }
-  }
+      if (sourceFile === undefined) {
+        throw new Error(
+          `The entry ${path.relative(unit, entryFile)} is not a file of the TypeScript project`,
+        );
+      }
 
-  for (const entry of entries) {
-    await publishModule(entry, false);
-  }
+      // An entry that is a script, not a module, exports nothing.
+      return project.checker.getSymbolAtLocation(sourceFile);
+    }),
+  );
 
-  return published;
+  return symbols.filter((symbol) => symbol !== undefined);
+}
+
+async function listFiles(
+  project: Project,
+  unit: string,
+  unitFiles: ReadonlyMap<string, string>,
+): Promise<readonly UnitFile[]> {
+  const files = await Promise.all(
+    [
+      ...unitFiles,
+    ].map(async ([realName, fileName]) => ({
+      name: path.relative(unit, realName),
+      source: await project.program.getSourceFile(fileName),
+    })),
+  );
+
+  // Stryker disable next-line MethodExpression,ConditionalExpression: every file the program names has its source file
+  return files.filter((file): file is UnitFile => file.source !== undefined);
 }
 
 export async function readPublishedUnit(args: readonly string[]): Promise<PublishedUnit> {
   const unit = realpathSync(process.cwd());
   const leftOut = readLeftOut(unit, args);
+  // Stryker disable next-line ObjectLiteral: the API's own working folder is the unit's already
   const api = new API({
     cwd: unit,
   });
@@ -204,62 +351,19 @@ export async function readPublishedUnit(args: readonly string[]): Promise<Publis
       throw new Error(`No TypeScript project opens at ${unit}`);
     }
 
-    // The unit's own files, by their real names: a workspace dependency's files are its own unit's.
-    const unitFiles = new Map<string, string>();
-
-    for (const fileName of await project.program.getSourceFileNames()) {
-      const realName = realpathSync(fileName);
-
-      if (
-        realName.startsWith(`${unit}/`) &&
-        !realName.includes('/node_modules/') &&
-        !realName.endsWith('.d.ts')
-      ) {
-        unitFiles.set(realName, fileName);
-      }
-    }
-
-    const entrySymbols: CompilerSymbol[] = [];
-
-    for (const entryFile of listEntryFiles(unit, [
-      ...unitFiles.keys(),
-    ])) {
-      const sourceFile = await project.program.getSourceFile(unitFiles.get(entryFile) ?? entryFile);
-
-      if (sourceFile === undefined) {
-        throw new Error(
-          `The entry ${path.relative(unit, entryFile)} is not a file of the TypeScript project`,
-        );
-      }
-
-      // An entry that is a script, not a module, exports nothing.
-      const moduleSymbol = await project.checker.getSymbolAtLocation(sourceFile);
-
-      if (moduleSymbol !== undefined) {
-        entrySymbols.push(moduleSymbol);
-      }
-    }
-
-    const published = await listPublished(project.checker, entrySymbols);
-    const files: UnitFile[] = [];
-
-    for (const [realName, fileName] of unitFiles) {
-      const name = path.relative(unit, realName);
-      const source = await project.program.getSourceFile(fileName);
-
-      if (source !== undefined && !leftOut.some((glob) => path.matchesGlob(name, glob))) {
-        files.push({
-          name,
-          source,
-        });
-      }
-    }
+    const unitFiles = await listUnitFiles(project, unit);
+    const [published, files] = await Promise.all([
+      listEntrySymbols(project, unit, unitFiles).then((entries) =>
+        listPublished(project.checker, entries),
+      ),
+      listFiles(project, unit, unitFiles),
+    ]);
 
     return {
       close: async () => {
         await api.close();
       },
-      files,
+      files: files.filter(({ name }) => !leftOut.some((glob) => path.matchesGlob(name, glob))),
       published,
     };
   } catch (error) {

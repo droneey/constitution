@@ -3,49 +3,49 @@
   host: manifest
   regex: '"@nestjs/core"\s*:'
   pos:
-  - '{"dependencies": {"@nestjs/core": "1.0.0"}}'
+    - '{"dependencies": {"@nestjs/core": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@nestjs/core-extra": "1.0.0"}}'
+    - '{"dependencies": {"@nestjs/core-extra": "1.0.0"}}'
 - id: config-file.nestjs.nest-cli-json
   concept: config-file
   glob:
-  - '**/nest-cli.json'
+    - '**/nest-cli.json'
   pos:
-  - a/nest-cli.json
+    - a/nest-cli.json
   neg:
-  - a/nest-cli.json.bak
-  - a/nest.json
+    - a/nest-cli.json.bak
+    - a/nest.json
 - id: config-file.nestjs.swcrc
   concept: config-file
   glob:
-  - '**/.swcrc'
+    - '**/.swcrc'
   pos:
-  - a/.swcrc
+    - a/.swcrc
   neg:
-  - a/swcrc
-  - a/.swcrc.bak
-  - a/.babelrc
+    - a/swcrc
+    - a/.swcrc.bak
+    - a/.babelrc
 - id: nest-guard.is
   concept: nest-guard
   glob:
-  - '**/*.guard.ts'
+    - '**/*.guard.ts'
   pos:
-  - src/features/orders/presentation/http/owner.guard.ts
+    - src/features/orders/presentation/http/owner.guard.ts
   neg:
-  - src/features/orders/presentation/http/owner.ts
+    - src/features/orders/presentation/http/owner.ts
 - id: nest-interceptor.is
   concept: nest-interceptor
   glob:
-  - '**/*.interceptor.ts'
+    - '**/*.interceptor.ts'
   pos:
-  - src/root/providers/timing.interceptor.ts
+    - src/root/providers/timing.interceptor.ts
   neg:
-  - src/root/providers/timing.ts
+    - src/root/providers/timing.ts
 - id: nest-pipe.is
   concept: nest-pipe
   glob:
-  - '**/*.pipe.ts'
+    - '**/*.pipe.ts'
   pos:
-  - src/root/providers/order-id.pipe.ts
+    - src/root/providers/order-id.pipe.ts
   neg:
-  - src/root/providers/order-id.ts
+    - src/root/providers/order-id.ts

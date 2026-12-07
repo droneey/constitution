@@ -122,6 +122,7 @@ const readBookPath = (text: string): BookPath | undefined => {
     (names.length === 0 && slice === undefined) ||
     names.some((name) => name === '' || name === '.' || name === '..') ||
     names.at(-1)?.startsWith(SLICE_MARK) === true ||
+    // Stryker disable next-line ConditionalExpression: `undefined` as text matches the slice form, so testing it refuses nothing
     (slice !== undefined && !sliceForm.test(slice))
   ) {
     return;

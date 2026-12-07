@@ -8,7 +8,7 @@ with: []
 tightens: absence-spelled-by-one-value
 ---
 
-Every **absence** is spelled `undefined`, never `null`. An optional field's **absence** is written by leaving the field out of its object, never by setting it to `undefined`. Exempt: from the first sentence, a `null` that an **outside format** or an API the **code** calls uses, such as `Object.create(null)` or a **signature** a **library** imposes, and its comparison there.
+Every **absence** is spelled `undefined`, never `null`. An optional field's **absence** is written by leaving the field out of its object, never by setting it to `undefined`. Exempt: an **absence** whose spelling an **outside format**, or an API the **code** calls, imposes.
 
 ## Why
 

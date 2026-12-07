@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="199" height="24" viewBox="0 0 199 24" role="img" aria-label="License PolyForm Internal Use">
+  <title>License PolyForm Internal Use</title>
+  <clipPath id="cp0">
+    <path d="M8 0h183c4.42 0 8 3.58 8 8v8c0 4.42-3.58 8-8 8h-183c-4.42 0-8-3.58-8-8v-8c0-4.42 3.58-8 8-8Z"/>
+  </clipPath>
+  <g clip-path="url(#cp0)">
+    <rect x="0" y="0" width="57" height="24" fill="#3f3f46"/>
+    <g fill="#f4f4f5">
+      <use href="#g0" x="8" y="16"/>
+      <use href="#g1" x="11.47" y="16"/>
+      <use href="#g2" x="14.58" y="16"/>
+      <use href="#g3" x="21.42" y="16"/>
+      <use href="#g4" x="28.39" y="16"/>
+      <use href="#g5" x="35.44" y="16"/>
+      <use href="#g3" x="41.96" y="16"/>
+    </g>
+    <linearGradient id="lg1" gradientUnits="userSpaceOnUse" x1="57" y1="12" x2="199" y2="12">
+      <stop offset="0" stop-color="#986c00"/>
+      <stop offset=".016" stop-color="#986c00"/>
+      <stop offset=".032" stop-color="#996c00"/>
+      <stop offset=".048" stop-color="#996b00"/>
+      <stop offset=".063" stop-color="#996b00"/>
+      <stop offset=".079" stop-color="#9a6b00"/>
+      <stop offset=".095" stop-color="#9a6b00"/>
+      <stop offset=".111" stop-color="#9a6a00"/>
+      <stop offset=".127" stop-color="#9b6a00"/>
+      <stop offset=".143" stop-color="#9b6a00"/>
+      <stop offset=".159" stop-color="#9b6a00"/>
+      <stop offset=".175" stop-color="#9c6a00"/>
+      <stop offset=".19" stop-color="#9c6900"/>
+      <stop offset=".206" stop-color="#9c6900"/>
+      <stop offset=".222" stop-color="#9d6900"/>
+      <stop offset=".238" stop-color="#9d6900"/>
+      <stop offset=".254" stop-color="#9d6800"/>
+      <stop offset=".27" stop-color="#9e6800"/>
+      <stop offset=".286" stop-color="#9e6800"/>
+      <stop offset=".302" stop-color="#9e6800"/>
+      <stop offset=".317" stop-color="#9f6800"/>
+      <stop offset=".333" stop-color="#9f6700"/>
+      <stop offset=".349" stop-color="#9f6700"/>
+      <stop offset=".365" stop-color="#a06700"/>
+      <stop offset=".381" stop-color="#a06700"/>
+      <stop offset=".397" stop-color="#a06600"/>
+      <stop offset=".413" stop-color="#a16600"/>
+      <stop offset=".429" stop-color="#a16600"/>
+      <stop offset=".444" stop-color="#a16600"/>
+      <stop offset=".46" stop-color="#a26600"/>
+      <stop offset=".476" stop-color="#a26500"/>
+      <stop offset=".492" stop-color="#a26500"/>
+      <stop offset=".508" stop-color="#a36500"/>
+      <stop offset=".524" stop-color="#a36500"/>
+      <stop offset=".54" stop-color="#a36400"/>
+      <stop offset=".556" stop-color="#a46400"/>
+      <stop offset=".571" stop-color="#a46400"/>
+      <stop offset=".587" stop-color="#a46400"/>
+      <stop offset=".603" stop-color="#a56400"/>
+      <stop offset=".619" stop-color="#a56300"/>
+      <stop offset=".635" stop-color="#a56300"/>
+      <stop offset=".651" stop-color="#a66300"/>
+      <stop offset=".667" stop-color="#a66300"/>
+      <stop offset=".683" stop-color="#a66200"/>
+      <stop offset=".698" stop-color="#a76200"/>
+      <stop offset=".714" stop-color="#a76200"/>
+      <stop offset=".73" stop-color="#a76200"/>
+      <stop offset=".746" stop-color="#a86200"/>
+      <stop offset=".762" stop-color="#a86100"/>
+      <stop offset=".778" stop-color="#a86100"/>
+      <stop offset=".794" stop-color="#a96100"/>
+      <stop offset=".81" stop-color="#a96100"/>
+      <stop offset=".825" stop-color="#a96000"/>
+      <stop offset=".841" stop-color="#aa6000"/>
+      <stop offset=".857" stop-color="#aa6000"/>
+      <stop offset=".873" stop-color="#aa6000"/>
+      <stop offset=".889" stop-color="#ab6000"/>
+      <stop offset=".905" stop-color="#ab5f00"/>
+      <stop offset=".921" stop-color="#ab5f00"/>
+      <stop offset=".937" stop-color="#ac5f00"/>
+      <stop offset=".952" stop-color="#ac5f00"/>
+      <stop offset=".968" stop-color="#ac5e00"/>
+      <stop offset=".984" stop-color="#ad5e00"/>
+      <stop offset="1" stop-color="#ad5e00"/>
+    </linearGradient>
+    <rect x="57" y="0" width="142" height="24" fill="url(#lg1)"/>
+    <g fill="#fff">
+      <use href="#g6" x="65.06" y="16"/>
+      <use href="#g7" x="72.69" y="16"/>
+      <use href="#g0" x="79.87" y="16"/>
+      <use href="#g8" x="83.07" y="16"/>
+      <use href="#g9" x="89.79" y="16"/>
+      <use href="#g7" x="96.68" y="16"/>
+      <use href="#g10" x="103.8" y="16"/>
+      <use href="#g11" x="108.32" y="16"/>
+      <use href="#g12" x="121.86" y="16"/>
+      <use href="#g4" x="125.41" y="16"/>
+      <use href="#g13" x="132.18" y="16"/>
+      <use href="#g3" x="137.13" y="16"/>
+      <use href="#g10" x="144.11" y="16"/>
+      <use href="#g4" x="148.63" y="16"/>
+      <use href="#g14" x="155.7" y="16"/>
+      <use href="#g0" x="162.54" y="16"/>
+      <use href="#g15" x="168.93" y="16"/>
+      <use href="#g5" x="177.25" y="16"/>
+      <use href="#g3" x="183.77" y="16"/>
+    </g>
+  </g>
+  <defs>
+    <path id="g0" d="M2.38 0q-.71 0-1.13-.36-.41-.36-.41-1.16v-7h1.54l-.01 6.85q.01.48.49.48h.47v1.19Z"/>
+    <path id="g1" d="M.84 0v-6.41h1.54l-.01 6.41Zm-.03-7.27v-1.36l1.6.01v1.35Z"/>
+    <path id="g2" d="M3.63.14q-.97 0-1.68-.41t-1.09-1.17q-.39-.76-.39-1.76 0-1.02.39-1.77t1.09-1.16 1.68-.42q1.21 0 2.03.64.81.63.95 1.77l-1.58.08q-.09-.61-.48-.92-.38-.32-.93-.32-.74 0-1.15.55t-.41 1.55.41 1.54q.4.55 1.16.55.56 0 .93-.31.38-.33.47-1.02l1.58.08q-.13 1.14-.94 1.83-.81.67-2.05.67Z"/>
+    <path id="g3" d="M3.61.14q-.95 0-1.67-.41-.71-.42-1.1-1.17-.37-.76-.37-1.76 0-1.02.37-1.77.39-.75 1.1-1.16t1.64-.42q.9 0 1.59.41t1.06 1.17.38 1.84v.36h-4.55q.03.83.46 1.27.42.42 1.11.42 1.04 0 1.32-.89l1.58.1q-.26.93-1.05 1.48-.76.53-1.87.53Zm-1.55-3.94h2.97q-.06-.78-.45-1.15-.39-.39-1-.39-.63 0-1.03.4t-.49 1.14Z"/>
+    <path id="g4" d="M.84 0v-6.41h1.39l.04 1.1q.26-.66.76-.94.52-.3 1.16-.3 1.06 0 1.62.68.57.67.57 1.76l-.01 4.11h-1.53v-3.63q0-.81-.25-1.23-.25-.44-.87-.44t-.99.44q-.36.42-.36 1.24l.01 3.62Z"/>
+    <path id="g5" d="M3.44.14q-1.46 0-2.17-.61-.72-.61-.8-1.55l1.58-.07q.08.51.39.79.33.27 1.01.27.55 0 .83-.17t.28-.55q0-.22-.11-.36-.09-.14-.39-.25t-.86-.22q-.97-.17-1.53-.4-.54-.25-.76-.63t-.22-.92q0-.89.69-1.45t2.01-.57q.92 0 1.52.3.61.28.9.78.32.49.36 1.08l-1.56.08q-.03-.47-.31-.77t-.93-.3q-.54.01-.82.22-.28.22-.28.58 0 .38.26.56.28.19 1 .32.99.14 1.55.39.58.25.83.64.25.37.25.89 0 .92-.74 1.42t-1.98.5Z"/>
+    <path id="g6" d="M.95 0v-8.52h3.32q1.48 0 2.32.72t.85 1.99q0 1.28-.85 2.01t-2.32.72h-1.75v3.08Zm1.57-4.42h1.67q.79 0 1.22-.35.42-.36.42-1.04t-.42-1q-.43-.35-1.22-.35h-1.67Z"/>
+    <path id="g7" d="M3.63.14q-.96 0-1.68-.41-.7-.42-1.09-1.17t-.39-1.76.39-1.77q.39-.75 1.09-1.16.72-.42 1.68-.42.95 0 1.65.43.7.4 1.09 1.15t.4 1.77q0 1.01-.4 1.76-.39.75-1.09 1.17t-1.66.41Zm-.01-1.25q.74 0 1.15-.55t.4-1.54q0-1-.4-1.55-.41-.55-1.15-.55t-1.15.55-.41 1.55.41 1.54q.4.55 1.16.55Z"/>
+    <path id="g8" d="M1.3 1.8v-1.19h.81q.31 0 .45-.09.16-.1.25-.33l.17-.44h-.43l-2.3-6.16h1.59l1.61 4.72 1.53-4.72h1.61l-2.51 7.08q-.22.6-.61.86t-1.08.27Z"/>
+    <path id="g9" d="M.95 0v-8.52h5.71v1.36h-4.14v2.32h3.92v1.36h-3.92v3.48Z"/>
+    <path id="g10" d="M.84 0v-6.41h1.44l.03 1.25q.21-.65.57-.95t.98-.3h.58v1.32h-.6q-.73 0-1.11.34-.36.33-.36 1.05l.01 3.7Z"/>
+    <path id="g11" d="M.84 0v-6.41h1.39l.04 1.07q.25-.58.7-.89.47-.32 1.06-.32.7 0 1.17.35.49.34.69.97.22-.65.69-.97.48-.35 1.15-.35.99 0 1.55.63.58.62.58 1.81v4.11h-1.53v-3.72q0-1.58-1.1-1.58-.54 0-.86.43-.31.42-.31 1.2v3.67h-1.44l.01-3.67q-.01-.78-.24-1.2t-.83-.43q-.54 0-.87.44-.32.42-.32 1.19l.01 3.67Z"/>
+    <path id="g12" d="M.95 0v-8.52h1.57v8.52Z"/>
+    <path id="g13" d="M3.41 0q-.96 0-1.41-.44t-.45-1.4v-3.38h-1v-1.19h1v-1.5h1.53v1.5h1.7v1.19h-1.7v3.24q0 .45.2.62t.6.17h.9v1.19Z"/>
+    <path id="g14" d="M2.7.14q-1.01 0-1.62-.45t-.61-1.3q0-.83.51-1.3t1.58-.67l2.13-.42q0-1.36-1.25-1.36-.55 0-.88.27-.31.25-.42.72l-1.56-.07q.19-1.01.92-1.56.75-.55 1.94-.55 1.37 0 2.08.69.7.69.7 1.97v2.33q0 .25.08.36.09.09.28.09h.2v1.11q-.2.05-.56.05-.52 0-.88-.22t-.45-.8v-.01q-.25.5-.83.81t-1.36.31Zm.32-1.11q.76 0 1.21-.44t.46-1.18v-.36l-1.66.34q-.51.09-.75.31-.22.21-.22.55 0 .78.96.78Z"/>
+    <path id="g15" d="M4.19.19q-1.05 0-1.82-.39t-1.18-1.11q-.41-.74-.41-1.74v-5.47h1.56v5.47q0 .91.47 1.41.49.48 1.38.48t1.37-.48q.49-.5.49-1.41v-5.47h1.56v5.47q0 1-.42 1.74-.42.72-1.19 1.11-.75.39-1.81.39Z"/>
+  </defs>
+</svg>

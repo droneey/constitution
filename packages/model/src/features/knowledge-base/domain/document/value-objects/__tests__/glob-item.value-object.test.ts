@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
-import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
+import fc from 'fast-check';
+
 import { GlobItem } from '../glob-item.value-object';
 import { writeVariable } from '../read-mark.value-object';
 
@@ -196,25 +196,33 @@ describe('GlobItem.checkHasBrace', () => {
   });
 });
 
-const drawGlobText = (draw: Draw): string =>
-  `${draw.pick([
-    '',
-    '!',
-    '!!',
-  ])}${draw.pick([
-    draw.text('*/.a{}!', 8),
-    writeVariable(`marker.${draw.text('ab.', 4)}`),
-  ])}`;
+const globTexts = fc
+  .tuple(
+    fc.constantFrom('', '!', '!!'),
+    fc.oneof(
+      fc.string({
+        maxLength: 8,
+        unit: fc.constantFrom(...'*/.a{}!'),
+      }),
+      fc
+        .string({
+          maxLength: 4,
+          unit: fc.constantFrom(...'ab.'),
+        })
+        .map((concept) => writeVariable(`marker.${concept}`)),
+    ),
+  )
+  .map(([negation, glob]) => `${negation}${glob}`);
 
 const checkKeepsNegation = (text: string): boolean =>
   GlobItem.read(text).isNegated === GlobItem.checkIsNegated(text);
 
 describe('GlobItem.read, for any text', () => {
-  it(`should read a glob or a reference, negated where the text is (seed ${propertySeed})`, () => {
+  it('should read a glob or a reference, negated where the text is', () => {
     // Act
-    const counterexamples = findCounterexamples(drawGlobText, checkKeepsNegation);
+    const asserting = () => fc.assert(fc.property(globTexts, checkKeepsNegation));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 });

@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: name-written-in-case
 about:
   role: name

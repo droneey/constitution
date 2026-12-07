@@ -3,25 +3,25 @@
   host: config-file
   regex: '\"peerDependencies\"\s*:'
   pos:
-  - '"peerDependencies": { "lint-tool": ">=9.0.0" }
+    - '"peerDependencies": { "lint-tool": ">=9.0.0" }
 
-    '
+      '
   neg:
-  - '"dependencies": { "date-kit": ">=3.4.1 <4" }
+    - '"dependencies": { "date-kit": ">=3.4.1 <4" }
 
-    '
+      '
 - id: deprecated-entry.holds
   concept: deprecated-entry
   host: program-file
   regex: '@deprecated\b|\bDeprecationWarning\b|\b(?:typing_extensions|warnings)\.deprecated\b|@deprecated\('
   pos:
-  - '# @deprecated Use formatMoney. Removed in 4.0.0.
+    - '# @deprecated Use formatMoney. Removed in 4.0.0.
 
-    '
-  - 'warnings.warn("use format_money", DeprecationWarning, stacklevel=2)
+      '
+    - 'warnings.warn("use format_money", DeprecationWarning, stacklevel=2)
 
-    '
+      '
   neg:
-  - '# formats a price in cents
+    - '# formats a price in cents
 
-    '
+      '

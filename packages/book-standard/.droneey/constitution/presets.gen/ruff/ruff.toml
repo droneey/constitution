@@ -1,0 +1,133 @@
+indent-width = 2
+line-length = 100
+
+[format]
+quote-style = "single"
+docstring-code-format = true
+indent-style = "space"
+
+[lint]
+extend-select = [
+  "RUF100",
+  "D205",
+  "D212",
+  "D405",
+  "D410",
+  "D411",
+  "D412",
+  "D414",
+  "D416",
+  "D417",
+  "DTZ",
+  "INP001",
+  "N8",
+  "UP040",
+  "UP046",
+  "UP047",
+  "RUF022",
+  "UP037",
+  "ASYNC210",
+  "ASYNC212",
+  "ASYNC220",
+  "ASYNC221",
+  "ASYNC222",
+  "ASYNC230",
+  "ASYNC251",
+  "RUF006",
+  "BLE001",
+  "E722",
+  "ERA001",
+  "FIX001",
+  "FIX002",
+  "FIX003",
+  "FIX004",
+  "S303",
+  "S304",
+  "S305",
+  "S324",
+  "S502",
+  "S503",
+  "S504",
+  "S505",
+  "ARG",
+  "F401",
+  "F841",
+  "F842",
+  "T100",
+  "UP",
+  "B904",
+  "SIM105",
+  "S110",
+  "S112",
+  "N999",
+  "PLR0917",
+  "FBT001",
+  "FBT002",
+  "FBT003",
+  "S311",
+  "PLR2004",
+  "TID251",
+  "S113",
+  "S301",
+  "S302",
+  "S506",
+  "S313",
+  "S314",
+  "S315",
+  "S316",
+  "S317",
+  "S318",
+  "S319",
+  "S308",
+  "S602",
+  "S604",
+  "S605",
+  "S608",
+  "S610",
+  "S611",
+  "S701",
+  "S702",
+  "G001",
+  "G002",
+  "G003",
+  "G004",
+  "S704",
+  "SIM115",
+  "S105",
+  "S106",
+  "S107",
+  "PLW0602",
+  "PLW0603",
+  "RUF012",
+  "PGH003",
+  "PGH004",
+  "S306",
+  "S108",
+  "S102",
+  "S307",
+  "ANN401",
+  "ANN001",
+  "ANN002",
+  "ANN003",
+  "ANN201",
+  "ANN202",
+  "ANN204",
+  "ANN205",
+  "ANN206",
+]
+explicit-preview-rules = true
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.flake8-bandit]
+check-typed-exception = true
+
+[lint.pylint]
+max-positional-args = 3
+
+[lint.flake8-tidy-imports.banned-api."typing.cast"]
+msg = "a type is proven by a check, never claimed by a cast"
+
+[lint.flake8-tidy-imports.banned-api."typing_extensions.cast"]
+msg = "a type is proven by a check, never claimed by a cast"

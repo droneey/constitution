@@ -1,38 +1,70 @@
 concepts:
-- id: common-token
-  preferred: common token
-  admitted: []
-  kind-of: design-token
-  part-of: []
-  with: []
-  definition: A **common token** is a design token, of the common token tier, that holds a constant of the program's shell, such as the space below its header.
-- id: design-system
-  preferred: design system
-  admitted: []
-  kind-of: source
-  part-of: []
-  with: []
-  definition: 'The **design system** is the product''s own source of its look: its design tokens, the scales they are named on, its theme and the component primitives built on them.'
-- id: primitive-token
-  preferred: primitive token
-  admitted: []
-  kind-of: design-token
-  part-of: []
-  with: []
-  definition: A **primitive token** is a design token, of the primitive token tier, that holds a raw value.
-- id: semantic-token
-  preferred: semantic token
-  admitted: []
-  kind-of: design-token
-  part-of: []
-  with: []
-  definition: A **semantic token** is a design token, of the semantic token tier, that names a purpose and refers to a primitive token, or to a value a declared rule derives from primitive tokens.
-- id: token-tier
-  preferred: token tier
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: 'A **token tier** is a quality, one of the kinds a design token of the design system sits in: primitive, semantic or common.'
+  - id: common-token
+    preferred: common token
+    admitted: []
+    kind-of: design-token
+    part-of: []
+    with: []
+    definition: A **common token** is a design token, of the common token tier, that holds a
+      constant of the program's shell, such as the space below its header.
+  - id: design-system
+    preferred: design system
+    admitted: []
+    kind-of: source
+    part-of: []
+    with: []
+    definition: "The **design system** is the product's own source of its look: its design tokens,
+      the scales they are named on, its theme and the component primitives built on them."
+  - id: primitive-token
+    preferred: primitive token
+    admitted: []
+    kind-of: design-token
+    part-of: []
+    with: []
+    definition: A **primitive token** is a design token, of the primitive token tier, that holds a
+      raw value.
+  - id: semantic-token
+    preferred: semantic token
+    admitted: []
+    kind-of: design-token
+    part-of: []
+    with: []
+    definition: A **semantic token** is a design token, of the semantic token tier, that names a
+      purpose and refers to a primitive token, or to a value a declared rule derives from
+      primitive tokens.
+  - id: token-grammar
+    preferred: token grammar
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: The **token grammar** is information, the scheme that names a semantic or a common
+      token `<category>.<concept>.<role>[.<step>]` and a primitive token
+      `<category>.<scale>.<step>`. Its category is its family, one the token source declares,
+      such as `color`, `space`, `size`, `font`, `radius`, `stroke`, `shadow`, `motion`, `layer`,
+      a stacking order, or `opacity`; its concept is what it styles, such as `surface`, `text`,
+      `border` or `fill` for a colour, `inset` or `gap` for a space and `icon` or `control` for
+      a size or a radius; and its role is its purpose, its tone or its state, where `base` is
+      the ordinary role of a concept. A role carries at most one modifier, a tone such as
+      `muted` or `strong` or a state such as `hover` or `pressed`, as a hyphenated suffix, such
+      as `accent-muted` or `field-hover`, and a token that exists for one state alone takes that
+      state as its role, such as `scale.control.pressed`. A concept whose tokens differ only by
+      a step takes the step in place of its role, such as `space.inset.md`, `radius.control.sm`
+      or `size.icon.lg`. A semantic `font` token takes the kind of text it sets as its concept
+      and a step in place of its role, `font.<kind of text>.<step>`, such as `font.heading.lg`,
+      and a semantic `motion` token takes the kind of change it plays as its concept, such as
+      `motion.enter.base` or `motion.exit.base`. A primitive's step is the number its value
+      holds where that number reads as the value, such as `size.dimension.8` or
+      `motion.duration.200`, the place its scale numbers where the scale numbers its places,
+      such as `color.blue.600`, and a word otherwise, such as `motion.easing.out`; `base` names
+      a role, never a primitive's step.
+  - id: token-tier
+    preferred: token tier
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: 'A **token tier** is a quality, one of the kinds a design token of the design system
+      sits in: primitive, semantic or common.'
 fact-types: []
 parameters: []

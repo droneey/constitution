@@ -1,0 +1,238 @@
+{
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "0": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2,
+            0,
+            0
+          ],
+          "hex": "#1a1a1a"
+        }
+      }
+    },
+    "brand": {
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.8,
+            0.13,
+            318
+          ],
+          "hex": "#e1a2f4"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.55,
+            0.21,
+            318
+          ],
+          "hex": "#a239be"
+        }
+      }
+    },
+    "ring": {
+      "focus": {
+        "$value": "{color.brand.600}"
+      }
+    },
+    "sky": {
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.82,
+            0.11,
+            240
+          ],
+          "hex": "#7fcdff"
+        }
+      }
+    }
+  },
+  "dimension": {
+    "$type": "dimension",
+    "8": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "40": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      }
+    },
+    "rem": {
+      "$value": {
+        "value": 1,
+        "unit": "rem"
+      }
+    }
+  },
+  "spacing": {
+    "$type": "dimension",
+    "xs": {
+      "$value": "{dimension.8}"
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "control": {
+      "md": {
+        "$value": "{dimension.40}"
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "popup": {
+      "base": {
+        "$value": "{dimension.8}"
+      }
+    }
+  },
+  "duration": {
+    "$type": "duration",
+    "fast": {
+      "$value": {
+        "value": 100,
+        "unit": "ms"
+      }
+    }
+  },
+  "layer": {
+    "$type": "number",
+    "50": {
+      "$value": 50
+    },
+    "surface": {
+      "raised": {
+        "$value": "{layer.50}"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": "Geist"
+      },
+      "mono": {
+        "$value": "Geist Mono"
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "sm": {
+        "$value": {
+          "value": 14,
+          "unit": "px"
+        }
+      }
+    },
+    "leading": {
+      "$type": "number",
+      "sm": {
+        "$value": 1.5
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "normal": {
+        "$value": 400
+      }
+    },
+    "tracking": {
+      "$type": "dimension",
+      "wide": {
+        "$value": {
+          "value": 0.56,
+          "unit": "px"
+        }
+      }
+    },
+    "body": {
+      "$type": "typography",
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.sm}",
+          "fontWeight": "{font.weight.normal}",
+          "letterSpacing": "{font.tracking.wide}",
+          "lineHeight": "{font.leading.sm}"
+        }
+      }
+    },
+    "code": {
+      "$type": "typography",
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.sm}",
+          "fontWeight": "{font.weight.normal}",
+          "letterSpacing": "{font.tracking.wide}",
+          "lineHeight": "{font.leading.sm}"
+        }
+      }
+    }
+  },
+  "ease": {
+    "$type": "cubicBezier",
+    "out": {
+      "$value": [
+        0.23,
+        1,
+        0.32,
+        1
+      ]
+    }
+  },
+  "transition": {
+    "$type": "transition",
+    "enter": {
+      "$value": {
+        "duration": "{duration.fast}",
+        "delay": "{duration.fast}",
+        "timingFunction": "{ease.out}"
+      }
+    },
+    "written": {
+      "$value": {
+        "duration": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": [
+          0.25,
+          0.1,
+          0.25,
+          1
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Why: biome keeps a target and its copied source on one line, past the length limit.
+# yamllint disable rule:line-length
+docs-vendor-names-only-in-the-ui-lib:
+  - with:
+      - typescript
+    ${constitution.presets}/ast-grep/rules/docs-vendor-names-only-in-the-ui-lib.yaml: !copy plugins/typescript/docs-vendor-names-only-in-the-ui-lib.yaml
+  - with:
+      - css
+    ${constitution.presets}/ast-grep/rules/docs-vendor-names-only-in-the-ui-lib.css.yaml: !copy plugins/css/docs-vendor-names-only-in-the-ui-lib.yaml

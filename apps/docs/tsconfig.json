@@ -6,6 +6,9 @@
     "paths": {
       "#/*": [
         "./src/*"
+      ],
+      "#site/*": [
+        "./src/root/site/*.d.ts"
       ]
     }
   },

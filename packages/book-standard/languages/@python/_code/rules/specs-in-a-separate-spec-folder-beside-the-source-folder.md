@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-lies-beside-artefact
 about:
   role: artefact

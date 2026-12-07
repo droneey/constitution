@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **rule** that tightens no other is read alone: its scope, its **exemptions** and the meaning of its **terms** stand in its own **text**, in the **records** its **terms** name or in a **rule** it names.
+Every **rule** that tightens no other is read alone: its scope, its **exemptions** and the meaning of its **terms** stand in its own **text** or in the **records** its **terms** name.
 
 ## Why
 

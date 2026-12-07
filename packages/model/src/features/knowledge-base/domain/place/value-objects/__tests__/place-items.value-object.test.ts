@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
+import fc from 'fast-check';
+
 import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
 import { writeVariable } from '../../../document/value-objects';
-import { drawYamlValue } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
-import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
+import { yamlValues } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { RegexPlace } from '../place-items.value-object';
 import { readRegexPlace } from '../place-items.value-object';
 
@@ -99,11 +100,11 @@ const checkIsPlaceOrNone = (raw: YamlValue): boolean => {
 };
 
 describe('readRegexPlace, for any YAML value', () => {
-  it(`should read a place of at least one item or none (seed ${propertySeed})`, () => {
+  it('should read a place of at least one item or none', () => {
     // Act
-    const counterexamples = findCounterexamples(drawYamlValue, checkIsPlaceOrNone);
+    const asserting = () => fc.assert(fc.property(yamlValues, checkIsPlaceOrNone));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 });

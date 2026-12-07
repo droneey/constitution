@@ -1,18 +1,18 @@
 - id: program-file.pytest.conftest-py
   concept: program-file
   glob:
-  - '**/conftest.py'
+    - '**/conftest.py'
   pos:
-  - a/conftest.py
+    - a/conftest.py
   neg:
-  - a/conftest.pyc
-  - a/conftest_a.py
-  - a/test_conftest.py
+    - a/conftest.pyc
+    - a/conftest_a.py
+    - a/test_conftest.py
 - id: dependency.pytest.pytest
   concept: dependency
   host: manifest
   regex: '["'']pytest(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["pytest>=1"]'
+    - 'dependencies = ["pytest>=1"]'
   neg:
-  - 'dependencies = ["pytestx>=1"]'
+    - 'dependencies = ["pytestx>=1"]'

@@ -1,1 +1,1 @@
-export { transpilerImportGraph } from './transpiler-import-graph.adapter.ts';
+export { createTranspilerImportGraphAdapter } from './transpiler-import-graph.adapter.ts';

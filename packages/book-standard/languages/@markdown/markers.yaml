@@ -1,36 +1,36 @@
 - id: document-file.markdown
   concept: document-file
   glob:
-  - '**/*.md'
-  - '**/*.markdown'
-  - '**/*.mdown'
+    - '**/*.md'
+    - '**/*.markdown'
+    - '**/*.mdown'
   pos:
-  - src/a.md
+    - src/a.md
   neg:
-  - src/a.mdx
-  - src/a.md.bak
-  - src/a.txt
+    - src/a.mdx
+    - src/a.md.bak
+    - src/a.txt
 - id: document-file.markdown.kind
   concept: document-file
   glob:
-  - '**/*.md'
-  - '**/*.mdx'
-  - '**/*.rst'
+    - '**/*.md'
+    - '**/*.mdx'
+    - '**/*.rst'
   pos:
-  - docs/guide.md
-  - README.mdx
+    - docs/guide.md
+    - README.mdx
   neg:
-  - src/readme.ts
-  - docs/guide.pdf
+    - src/readme.ts
+    - docs/guide.pdf
 - id: document.is.markdown
   concept: document
   glob:
-  - '**/*.md'
-  - '**/*.markdown'
-  - '**/*.mdown'
+    - '**/*.md'
+    - '**/*.markdown'
+    - '**/*.mdown'
   pos:
-  - src/a.md
+    - src/a.md
   neg:
-  - src/a.mdx
-  - src/a.md.bak
-  - src/a.txt
+    - src/a.mdx
+    - src/a.md.bak
+    - src/a.txt

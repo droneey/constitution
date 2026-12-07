@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: term-defined-in-artefact
 about:
   role: term

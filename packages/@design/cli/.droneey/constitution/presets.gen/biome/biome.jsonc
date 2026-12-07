@@ -310,7 +310,8 @@
       "**",
       "!**/*.gen/**",
       "!**/*.gen.*",
-      "!.droneey/constitution/presets.gen/**"
+      "!.droneey/constitution/presets.gen/**",
+      "!!**/.mise/locks"
     ]
   },
   "overrides": [
@@ -348,7 +349,7 @@
                       "**"
                     ],
                     "importNamePattern": ".*Queries",
-                    "message": "A command's use case takes the repositories of the aggregates it loads, never a queries port."
+                    "message": "A command's use case calls no queries port of its own feature."
                   }
                 ]
               }
@@ -498,20 +499,26 @@
     },
     {
       "includes": [
-        "**/__tests__/**",
-        "**/tests/e2e/**",
-        "**/tests/**"
+        "src/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
       ],
       "linter": {
         "rules": {
-          "style": {
-            "useFilenamingConvention": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": {
               "level": "error",
               "options": {
-                "filenameCases": [
-                  "kebab-case"
-                ],
-                "match": "([^.]+)[.]((?:[^.]+[.])?(?:integration[.]|e2e[.])?(?:test|fake|suite|fixtures)[.]tsx?)"
+                "maxLines": 100
               }
             }
           }
@@ -535,13 +542,8 @@
       ],
       "linter": {
         "rules": {
-          "complexity": {
-            "noExcessiveLinesPerFunction": {
-              "level": "error",
-              "options": {
-                "maxLines": 100
-              }
-            }
+          "style": {
+            "noMagicNumbers": "error"
           }
         }
       }
@@ -585,13 +587,17 @@
         "**/*.json5",
         "**/knip.json",
         "**/knip.jsonc",
+        "**/mise.toml",
+        "**/.tool-versions",
         "**/*.config.*",
         "**/.rumdl.toml",
         "**/stryker.config.json",
+        "**/.syncpackrc.yaml",
         "**/tombi.toml",
         "**/*.toml",
         "**/tsconfig.src.json",
         "**/tsconfig.test.json",
+        "**/tsdown.config.ts",
         "**/tsconfig.json",
         "**/pnpm-workspace.yaml",
         "**/*.yaml",
@@ -600,6 +606,7 @@
         "**/.yamllint",
         "**/.yamllint.yaml",
         "**/bun.lock",
+        "**/mise.lock",
         "**/package.json",
         "**/*.tokens.json",
         "**/.*rc.ts",
@@ -664,29 +671,6 @@
       "linter": {
         "domains": {
           "test": "all"
-        }
-      }
-    },
-    {
-      "includes": [
-        "src/**",
-        "!**/*.suite.*",
-        "!**/*.e2e.test.*",
-        "!**/*.fake.*",
-        "!**/*.fixtures.*",
-        "!**/*.golden.*",
-        "!**/*.integration.test.*",
-        "!**/__snapshots__/*.snap",
-        "!**/*.test.*",
-        "!**/*.gen/**",
-        "!**/*.gen.*",
-        "!.droneey/constitution/presets.gen/**"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noMagicNumbers": "error"
-          }
         }
       }
     }

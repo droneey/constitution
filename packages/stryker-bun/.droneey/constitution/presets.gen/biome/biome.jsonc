@@ -286,7 +286,8 @@
       "**",
       "!**/*.gen/**",
       "!**/*.gen.*",
-      "!.droneey/constitution/presets.gen/**"
+      "!.droneey/constitution/presets.gen/**",
+      "!!**/.mise/locks"
     ]
   },
   "overrides": [
@@ -307,6 +308,7 @@
         "!**/*.e2e.test.*",
         "!**/*.fake.*",
         "!**/*.fixtures.*",
+        "!**/*.qnt",
         "!**/*.golden.*",
         "!**/*.integration.test.*",
         "!**/__snapshots__/*.snap",
@@ -324,7 +326,7 @@
                       "**"
                     ],
                     "importNamePattern": ".*Queries",
-                    "message": "A command's use case takes the repositories of the aggregates it loads, never a queries port."
+                    "message": "A command's use case calls no queries port of its own feature."
                   }
                 ]
               }
@@ -340,6 +342,7 @@
         "!**/*.e2e.test.*",
         "!**/*.fake.*",
         "!**/*.fixtures.*",
+        "!**/*.qnt",
         "!**/*.golden.*",
         "!**/*.integration.test.*",
         "!**/__snapshots__/*.snap",
@@ -397,6 +400,7 @@
         "!**/*.e2e.test.*",
         "!**/*.fake.*",
         "!**/*.fixtures.*",
+        "!**/*.qnt",
         "!**/*.golden.*",
         "!**/*.integration.test.*",
         "!**/__snapshots__/*.snap",
@@ -420,33 +424,12 @@
     },
     {
       "includes": [
-        "**/__tests__/**",
-        "**/tests/e2e/**",
-        "**/tests/**"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "useFilenamingConvention": {
-              "level": "error",
-              "options": {
-                "filenameCases": [
-                  "kebab-case"
-                ],
-                "match": "([^.]+)[.]((?:[^.]+[.])?(?:integration[.]|e2e[.])?(?:test|fake|suite|fixtures)[.]tsx?)"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": [
         "src/**",
         "!**/*.suite.*",
         "!**/*.e2e.test.*",
         "!**/*.fake.*",
         "!**/*.fixtures.*",
+        "!**/*.qnt",
         "!**/*.golden.*",
         "!**/*.integration.test.*",
         "!**/__snapshots__/*.snap",
@@ -464,6 +447,30 @@
                 "maxLines": 100
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.qnt",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/__snapshots__/*.snap",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "error"
           }
         }
       }
@@ -507,8 +514,11 @@
         "**/*.json5",
         "**/knip.json",
         "**/knip.jsonc",
+        "**/mise.toml",
+        "**/.tool-versions",
         "**/*.config.*",
         "**/stryker.config.json",
+        "**/.syncpackrc.yaml",
         "**/tombi.toml",
         "**/*.toml",
         "**/tsconfig.src.json",
@@ -521,6 +531,7 @@
         "**/.yamllint",
         "**/.yamllint.yaml",
         "**/bun.lock",
+        "**/mise.lock",
         "**/package.json",
         "**/.*rc.ts",
         "**/.*rc.js",
@@ -584,29 +595,6 @@
       "linter": {
         "domains": {
           "test": "all"
-        }
-      }
-    },
-    {
-      "includes": [
-        "src/**",
-        "!**/*.suite.*",
-        "!**/*.e2e.test.*",
-        "!**/*.fake.*",
-        "!**/*.fixtures.*",
-        "!**/*.golden.*",
-        "!**/*.integration.test.*",
-        "!**/__snapshots__/*.snap",
-        "!**/*.test.*",
-        "!**/*.gen/**",
-        "!**/*.gen.*",
-        "!.droneey/constitution/presets.gen/**"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noMagicNumbers": "error"
-          }
         }
       }
     }

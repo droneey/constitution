@@ -2,19 +2,20 @@ import { describe, expect, it } from 'bun:test';
 
 import { isNotFound } from '@tanstack/react-router';
 
+import { createSiteContentFake } from '#/__tests__/content.fake';
+
 import { Route } from '../routes/docs/{$}[.]md';
-import { SERVED, serverContentFake } from './server-content.fake';
-import { getCallOf, responseOf } from './server-route.fixtures';
+import { createGetCall, readResponse } from './server-route.fixtures';
 
 const handlers = Route.options.server?.handlers;
 const get = typeof handlers === 'object' ? handlers.GET : undefined;
 
-const markdownAt = (splat?: string): Promise<Response> =>
-  responseOf(
+const requestMarkdownAt = (splat?: string, content = createSiteContentFake()): Promise<Response> =>
+  readResponse(
     get?.(
-      getCallOf(
+      createGetCall(
         Route.fullPath,
-        serverContentFake(),
+        content,
         splat === undefined
           ? {}
           : {
@@ -28,19 +29,19 @@ describe('markdown route', () => {
   it.each([
     {
       condition: 'it names a page',
-      expected: SERVED.guide,
+      expected: '# Write a book\n\nHow a project adds blocks of its own.',
       splat: 'guides/write-a-book',
     },
     {
       condition: 'it names no page, which is the overview',
-      expected: SERVED.overview,
+      expected: '# Overview\n\nThe rules a repository is built by.',
       splat: undefined,
     },
   ])(
     'should serve the page as Markdown when the address $condition',
     async ({ expected, splat }) => {
       // Act
-      const response = await markdownAt(splat);
+      const response = await requestMarkdownAt(splat);
 
       // Assert
       expect([
@@ -60,13 +61,32 @@ describe('markdown route', () => {
     },
     {
       condition: 'no page can have the address',
-      splat: 'guides/Moved',
+      splat: 'a'.repeat(257),
     },
   ])('should answer not found when $condition', async ({ splat }) => {
     // Act
-    const answer = await markdownAt(splat).catch((error: unknown) => error);
+    const answer = await requestMarkdownAt(splat).catch((error: unknown) => error);
 
     // Assert
     expect(isNotFound(answer)).toBe(true);
+  });
+
+  it('should read no page when no page can have the address', async () => {
+    // Arrange
+    const content = createSiteContentFake();
+    const readAddresses: unknown[] = [];
+
+    // Act
+    await requestMarkdownAt('a'.repeat(257), {
+      ...content,
+      findPageMarkdown: (address, signal) => {
+        readAddresses.push(address);
+
+        return content.findPageMarkdown(address, signal);
+      },
+    }).catch(() => undefined);
+
+    // Assert
+    expect(readAddresses).toStrictEqual([]);
   });
 });

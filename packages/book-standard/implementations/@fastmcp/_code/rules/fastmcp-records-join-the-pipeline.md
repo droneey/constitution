@@ -22,15 +22,15 @@ It builds on `diagnostics-written-through-a-logger`.
 ```py title="Avoid"
 # src/shop/root/logging.py
 def configure_logging() -> None:
-    logging.getLogger().addHandler(build_pipeline_handler())
+  logging.getLogger().addHandler(build_pipeline_handler())
 ```
 
 ```py title="Prefer"
 # src/shop/root/logging.py
 def configure_logging() -> None:
-    logging.getLogger().addHandler(build_pipeline_handler())
-    fastmcp_logger = logging.getLogger("fastmcp")
-    for handler in tuple(fastmcp_logger.handlers):
-        fastmcp_logger.removeHandler(handler)
-    fastmcp_logger.propagate = True
+  logging.getLogger().addHandler(build_pipeline_handler())
+  fastmcp_logger = logging.getLogger('fastmcp')
+  for handler in tuple(fastmcp_logger.handlers):
+    fastmcp_logger.removeHandler(handler)
+  fastmcp_logger.propagate = True
 ```

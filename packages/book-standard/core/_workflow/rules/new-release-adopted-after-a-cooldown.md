@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every new **release** of a **dependency** is adopted only after a cooldown of at least ${parameter.release-cooldown-days} days. Exempt: a **release** that fixes a known **vulnerability** that cannot wait, listed by **name** as exempt with its advisory beside it, taken off that list at the next update of its **dependency**.
+Every new **release** of a **dependency** is adopted only after a cooldown of at least ${parameter.release-cooldown-days} days. Exempt: a **release** that fixes a known **vulnerability**.
 
 ## Why
 

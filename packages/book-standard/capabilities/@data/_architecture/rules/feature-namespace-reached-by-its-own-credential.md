@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: credential-carries-permission
 about:
   role: credential

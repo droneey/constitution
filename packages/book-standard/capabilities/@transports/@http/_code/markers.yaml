@@ -3,73 +3,73 @@
   host: program-file
   regex: \bSet-Cookie\b|\bcookies\s*\[|\bdocument\.cookie\b
   pos:
-  - '"Set-Cookie": "session=9f2c; Secure; HttpOnly",
+    - '"Set-Cookie": "session=9f2c; Secure; HttpOnly",
 
-    '
-  - 'let session = readSession(request.cookies["session"])
+      '
+    - 'let session = readSession(request.cookies["session"])
 
-    '
+      '
   neg:
-  - 'let cookieBanner = renderBanner()
+    - 'let cookieBanner = renderBanner()
 
-    '
+      '
 - id: credentialed-request.holds
   concept: credentialed-request
   host: program-file
   regex: \bAccess-Control-Allow-Credentials\b|\bcredentials\s*:\s*[\"']include[\"']
   pos:
-  - '"Access-Control-Allow-Credentials": "true",
+    - '"Access-Control-Allow-Credentials": "true",
 
-    '
-  - 'fetch(url, { credentials: "include" })
+      '
+    - 'fetch(url, { credentials: "include" })
 
-    '
+      '
   neg:
-  - 'fetch(url)
+    - 'fetch(url)
 
-    '
+      '
 - id: http-method.holds
   concept: http-method
   host: program-file
   regex: \b(app|router|server|routes)\.(get|post|put|patch|delete)\s*\(|\bmethod\s*(?:==|===|in|:)\s*\[?\s*[\"'](GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)[\"']
   pos:
-  - 'router.post("/orders", onCreateOrder)
+    - 'router.post("/orders", onCreateOrder)
 
-    '
-  - 'if request.method in ["GET", "HEAD", "OPTIONS"] then
+      '
+    - 'if request.method in ["GET", "HEAD", "OPTIONS"] then
 
-    '
+      '
   neg:
-  - 'let order = orders.get(orderId)
+    - 'let order = orders.get(orderId)
 
-    '
+      '
 - id: status.holds
   concept: status
   host: program-file
   regex: \bstatus(?:Code)?\s*(?:\(|:|=)\s*[1-5]\d\d\b|\bHTTP/1\.1 [1-5]\d\d\b
   pos:
-  - 'return status(403)
+    - 'return status(403)
 
-    '
-  - 'response.statusCode = 404
+      '
+    - 'response.statusCode = 404
 
-    '
+      '
   neg:
-  - 'let orderStatus = "shipped"
+    - 'let orderStatus = "shipped"
 
-    '
+      '
 - id: websocket.holds
   concept: websocket
   host: production-code
   regex: \bWebSocket\b|\bonUpgrade\b|\bhandleUpgrade\b
   pos:
-  - 'server.onUpgrade("/orders/live", function(request, socket)
+    - 'server.onUpgrade("/orders/live", function(request, socket)
 
-    '
-  - 'let socket = new WebSocket(url)
+      '
+    - 'let socket = new WebSocket(url)
 
-    '
+      '
   neg:
-  - 'let socketPath = folder + "/agent.sock"
+    - 'let socketPath = folder + "/agent.sock"
 
-    '
+      '

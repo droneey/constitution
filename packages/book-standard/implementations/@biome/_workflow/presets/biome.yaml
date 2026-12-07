@@ -1,10 +1,10 @@
 unit-checked-by-its-own-tools:
-- ${constitution.presets}/biome/biome.jsonc:
-    files:
-      includes:
-      - '!!${unit.members}'
+  - ${constitution.presets}/biome/biome.jsonc:
+      files:
+        includes:
+          - '!!${unit.members}'
 one-check-runs-every-tool:
-- ${constitution.presets}/biome/biome.jsonc:
-    files:
-      includes:
-      - '!!${unit.exclude}'
+  - ${constitution.presets}/biome/biome.jsonc:
+      files:
+        includes:
+          - '!!${unit.exclude}'

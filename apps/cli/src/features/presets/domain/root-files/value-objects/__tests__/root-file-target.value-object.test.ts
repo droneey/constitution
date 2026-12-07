@@ -1100,9 +1100,399 @@ const cases: readonly TargetCase[] = [
   },
 ];
 
+const readInContract = (name: string, ...keys: readonly string[]): LeafPath => [
+  ...readAt('c'),
+  {
+    f: 'name',
+    v: name,
+  },
+  ...readAt(...keys),
+];
+
+const buildContract = (
+  name: string,
+  ...fields: readonly (readonly [
+    string,
+    YamlValue,
+  ])[]
+): YamlValue =>
+  map(
+    [
+      'name',
+      name,
+    ],
+    ...fields,
+  );
+
+const buildWritten = (
+  ...fields: readonly (readonly [
+    string,
+    YamlValue,
+  ])[]
+): YamlValue =>
+  buildContract(
+    'x',
+    [
+      'type',
+      'acyclic',
+    ],
+    [
+      'ancestors',
+      [
+        '*',
+      ],
+    ],
+    ...fields,
+  );
+
+const declinedContract = [
+  {
+    leaf: readInContract('x', 'type'),
+    value: 'acyclic',
+  },
+  {
+    leaf: [
+      ...readInContract('x', 'ancestors'),
+      {
+        i: '*',
+      },
+    ],
+    value: '*',
+  },
+];
+
+const buildKept = (condition: string, listed: YamlValue): TargetCase => ({
+  answer: undefined,
+  condition,
+  current: buildPresent(
+    map([
+      'c',
+      [
+        listed,
+      ],
+    ]),
+  ),
+  declined: declinedContract,
+  left: [
+    readInContract('x'),
+  ],
+  tree: map([
+    'c',
+    [
+      listed,
+    ],
+  ]),
+});
+
+const itemCases: readonly TargetCase[] = [
+  {
+    answer: undefined,
+    condition: 'when a declined keyed item holds what was written, beside an item of the project',
+    current: buildPresent(
+      map([
+        'c',
+        [
+          buildContract('p'),
+          buildWritten(),
+        ],
+      ]),
+    ),
+    declined: declinedContract,
+    reports: [
+      [
+        DifferenceKind.Declined,
+        readInContract('x'),
+      ],
+    ],
+    tree: map([
+      'c',
+      [
+        buildContract('p'),
+      ],
+    ]),
+  },
+  {
+    answer: undefined,
+    condition:
+      'when a declined keyed item that holds what was written is the only item of its list',
+    current: buildPresent(
+      map(
+        [
+          'c',
+          [
+            buildWritten(),
+          ],
+        ],
+        [
+          'r',
+          1,
+        ],
+      ),
+    ),
+    declined: declinedContract,
+    reports: [
+      [
+        DifferenceKind.Declined,
+        readInContract('x'),
+      ],
+    ],
+    tree: map([
+      'r',
+      1,
+    ]),
+  },
+  {
+    answer: undefined,
+    condition: 'when a declined keyed item is the only item of a file that is a list',
+    current: buildPresent([
+      buildWritten(),
+    ]),
+    declined: declinedContract.map(({ leaf, value: declinedValue }) => ({
+      leaf: leaf.slice(1),
+      value: declinedValue,
+    })),
+    reports: [
+      [
+        DifferenceKind.Declined,
+        readInContract('x').slice(1),
+      ],
+    ],
+    tree: [],
+  },
+  {
+    answer: map([
+      'c',
+      [
+        buildKeyed(
+          'name',
+          buildContract('a', [
+            'type',
+            't',
+          ]),
+        ),
+      ],
+    ]),
+    condition: 'when the books put an item before a declined keyed item of the same list',
+    current: buildPresent(
+      map([
+        'c',
+        [
+          buildWritten(),
+        ],
+      ]),
+    ),
+    declined: declinedContract,
+    reports: [
+      [
+        DifferenceKind.Declined,
+        readInContract('x'),
+      ],
+      [
+        DifferenceKind.Missing,
+        readInContract('a', 'type'),
+      ],
+    ],
+    tree: map([
+      'c',
+      [
+        buildContract('a', [
+          'type',
+          't',
+        ]),
+      ],
+    ]),
+  },
+  {
+    answer: map([
+      'c',
+      [
+        buildKeyed(
+          'name',
+          buildContract('x', [
+            'type',
+            'acyclic',
+          ]),
+        ),
+      ],
+    ]),
+    condition: 'when the books still answer the keyed item a declined leaf lies in',
+    current: buildPresent(
+      map([
+        'c',
+        [
+          buildWritten(),
+        ],
+      ]),
+    ),
+    declined: declinedContract.slice(1),
+    reports: [
+      [
+        DifferenceKind.Declined,
+        [
+          ...readInContract('x', 'ancestors'),
+          {
+            i: '*',
+          },
+        ],
+      ],
+    ],
+    tree: map([
+      'c',
+      [
+        buildContract(
+          'x',
+          [
+            'type',
+            'acyclic',
+          ],
+          [
+            'ancestors',
+            [],
+          ],
+        ),
+      ],
+    ]),
+  },
+  {
+    answer: undefined,
+    condition: 'when a declined keyed item is absent',
+    current: buildPresent(
+      map([
+        'c',
+        [
+          buildContract('p'),
+        ],
+      ]),
+    ),
+    declined: declinedContract,
+    tree: map([
+      'c',
+      [
+        buildContract('p'),
+      ],
+    ]),
+  },
+  {
+    answer: undefined,
+    condition: 'when the list of a declined keyed item is absent',
+    current: buildPresent(
+      map([
+        'r',
+        1,
+      ]),
+    ),
+    declined: declinedContract,
+    tree: map([
+      'r',
+      1,
+    ]),
+  },
+  {
+    answer: undefined,
+    condition: 'when two declined entries wrote a key of a keyed item differently',
+    current: buildPresent(
+      map([
+        'c',
+        [
+          buildWritten(),
+        ],
+      ]),
+    ),
+    declined: [
+      ...declinedContract,
+      {
+        leaf: readInContract('x', 'type'),
+        value: 'layers',
+      },
+    ],
+    reports: [
+      [
+        DifferenceKind.Declined,
+        readInContract('x'),
+      ],
+    ],
+    tree: map(),
+  },
+  buildKept(
+    'when a declined keyed item holds a key of the project',
+    buildWritten([
+      'own',
+      1,
+    ]),
+  ),
+  buildKept(
+    'when a declined keyed item holds an empty list of the project',
+    buildWritten([
+      'own',
+      [],
+    ]),
+  ),
+  buildKept(
+    'when the project took a written key out of a declined keyed item',
+    buildContract('x', [
+      'ancestors',
+      [
+        '*',
+      ],
+    ]),
+  ),
+  buildKept(
+    'when the project renamed a written key of a declined keyed item',
+    buildContract(
+      'x',
+      [
+        'kind',
+        'acyclic',
+      ],
+      [
+        'ancestors',
+        [
+          '*',
+        ],
+      ],
+    ),
+  ),
+  buildKept(
+    'when the project changed a written value of a declined keyed item',
+    buildContract(
+      'x',
+      [
+        'type',
+        'layers',
+      ],
+      [
+        'ancestors',
+        [
+          '*',
+        ],
+      ],
+    ),
+  ),
+  buildKept(
+    'when a declined keyed item lists a written item twice',
+    buildContract(
+      'x',
+      [
+        'type',
+        'acyclic',
+      ],
+      [
+        'ancestors',
+        [
+          '*',
+          '*',
+        ],
+      ],
+    ),
+  ),
+];
+
 describe('RootFileTarget.decideTarget', () => {
   it.each(
-    cases.map((each) => [
+    [
+      ...cases,
+      ...itemCases,
+    ].map((each) => [
       each.condition,
       each,
     ]),

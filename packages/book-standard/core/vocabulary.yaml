@@ -1,2458 +1,2535 @@
 concepts:
-- id: program-file
-  preferred: program file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **program file** is a **file** of code written in a programming language, which a machine runs or a tool reads.
-- id: document-file
-  preferred: document file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **document file** is a **file** of text written for people to read.
-- id: absence
-  preferred: absence
-  admitted:
-  - absent value
-  kind-of: value
-  part-of: []
-  with: []
-  definition: '**Absence** is a value that stands for no value, spelled `<absent>` until a language''s chapter names its form.'
-- id: access
-  preferred: access
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: An **access** is an occurrence in which a participant or another program reaches a system or its data, with
-    a credential or without one.
-- id: activity
-  preferred: activity
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: An **activity** is what people, agents and the project's automation do to make and keep the project, such as
-    a change, a review, a commit or a release.
-- id: address
-  preferred: address
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **address** is a value that names a place on a network, such as a URL or a host and its port.
-- id: agent
-  preferred: agent
-  admitted: []
-  kind-of: participant
-  part-of: []
-  with: []
-  definition: An **agent** is a participant that works on the repository for a person with a language model choosing its steps,
-    a program such as an assistant that writes code or one that reviews it.
-- id: answer
-  preferred: answer
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **answer** is a value that the program gives back to its caller, such as a not-found answer, a redirect or
-    a failure's message.
-- id: artefact
-  preferred: artefact
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: An **artefact** is information that lies in the project's repository, made or kept by the work on it, such as
-    a file, a function, a type, a test or a setting.
-- id: assembly
-  preferred: assembly
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: The program's **assembly** is the code that only builds its parts and connects them, to which its entry files
-    hand the process.
-- id: attempt
-  preferred: attempt
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: An **attempt** is an occurrence of one try at a call or an intent, one call having several where it is retried.
-- id: behaviour
-  preferred: behaviour
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: '**Behaviour** is the quality of code that its callers and users see: what it does in answer to what it is handed.'
-- id: boundary
-  preferred: boundary
-  admitted: []
-  kind-of: unit
-  part-of: []
-  with: []
-  definition: A **boundary** is a unit a caller relies on, reached as its callers reach it.
-- id: branch
-  preferred: branch
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **branch** is code that one case of a condition, a switch or a match runs.
-- id: business-rule
-  preferred: rule of the business
-  admitted:
-  - business rule
-  kind-of: decision
-  part-of: []
-  with: []
-  definition: A **rule of the business** is a decision that enforces what the business requires of its data or of its moves,
-    one that would hold with no interface, no transport and no store, such as a limit, an eligibility or a calculation.
-- id: call
-  preferred: call
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **call** is an occurrence in which code runs a unit, a use case or a program and takes its answer.
-- id: call-context
-  preferred: call context
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'The **call context** is the value that a call carries beside it: its actor, its cancellation and the time it
-    has left.'
-- id: cancellation
-  preferred: cancellation
-  admitted: []
-  kind-of: runtime-entity
-  part-of:
-  - call-context
-  with: []
-  definition: A call's **cancellation** is a runtime entity, a signal that its caller no longer needs its answer, carried
-    by its call context.
-- id: capability
-  preferred: capability
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **capability** is a quality of a participant or of a program, something it can reach or do in its run, such
-    as reading untrusted content, reaching private data, sending data out of its bounds, a permission, acting on a live system
-    or submitting work.
-- id: change
-  preferred: change
-  admitted:
-  - change to the repository
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **change** to the repository is an activity that alters the repository's files for a task, described with
-    its reason.
-- id: chapter
-  preferred: chapter
-  admitted: []
-  kind-of: folder
-  part-of: []
-  with: []
-  definition: A **chapter** is a **folder** of a book's layer, named `@<id>`, that holds **rules**, records and **presets**,
-    and the **chapters** under it, such as a capability's, a **platform**'s, a **language**'s or a **tool**'s.
-- id: check
-  preferred: check
-  admitted:
-  - project's check
-  kind-of: run
-  part-of: []
-  with: []
-  definition: The project's **check** is the run that starts the project's tools on a change and gives one verdict, pass or
-    fail.
-- id: class
-  preferred: class
-  admitted: []
-  kind-of: unit
-  part-of: []
-  with: []
-  definition: A **class** is a unit that declares the data and the methods of its objects together.
-- id: client
-  preferred: client
-  admitted: []
-  kind-of: resource
-  part-of: []
-  with: []
-  definition: A **client** is a resource, an object through which code reaches an outside system, holding the connection to
-    it.
-- id: code
-  preferred: code
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: '**Code** is an artefact written in a programming language for a machine to run or a tool to read.'
-- id: collection
-  preferred: collection
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **collection** is a value that holds many items, such as a list, a set, a queue or a mapping.
-- id: collection-suffix
-  preferred: collection suffix
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **collection suffix** is a mark that ends the name of a file collecting many things of one kind, such as `.utils`,
-    `.types`, `.constants`, `.messages`, `.test`, `.suite`, `.fixtures` or `.gen`, and is no role word.
-- id: colour
-  preferred: colour
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **colour** is a quality of what a screen or a document shows, the hue in which text or another element is
-    drawn.
-- id: command
-  preferred: command
-  admitted: []
-  kind-of: operation
-  part-of: []
-  with: []
-  definition: A **command** is an operation that changes something beyond its call.
-- id: composition-root
-  preferred: composition root
-  admitted: []
-  kind-of: assembly
-  part-of: []
-  with: []
-  definition: The **composition root** is the assembly as the architecture forms it.
-- id: concept
-  preferred: concept
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **concept** is an artefact of the project's language, a unit of meaning that one word names, such as an order,
-    a refund or a port.
-- id: concern
-  preferred: concern
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **concern** is an artefact that a part of the repository is about or answers to, its one subject, such as
-    a file's topic, a folder's purpose, a function's one thing or the needs of a unit's stakeholder group.
-- id: configuration
-  preferred: configuration
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **configuration** is the artefact made of the settings a program or a tool reads.
-- id: confirmation
-  preferred: confirmation
-  admitted: []
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **confirmation** is an activity in which a person approves one named run of an irreversible operation, at
-    the run or in advance.
-- id: constant
-  preferred: constant
-  admitted: []
-  kind-of: declaration
-  part-of: []
-  with: []
-  definition: A **constant** is a declaration of a value that never changes, named for what it means.
-- id: contract
-  preferred: contract
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **contract** is code that states what a unit's callers may rely on, its operations and their promises, apart
-    from any implementation of it.
-- id: contract-suite
-  preferred: contract suite
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **contract suite** is test code holding the one set of cases for every implementation of a contract, its fake
-    included.
-- id: copy
-  preferred: copy
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: '**Copy** is text the program''s own code words for a person to read, on a screen, in a terminal, in an email
-    or in a document.'
-- id: core
-  preferred: core
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: '**Core** is an artefact, the layer of a book that every project follows, the one no loss voids.'
-- id: credential
-  preferred: credential
-  admitted: []
-  kind-of: secret
-  part-of: []
-  with: []
-  definition: A **credential** is a secret an identity presents to a system to gain access, a password the program presents
-    included; a password the program verifies is one its users present to it.
-- id: data-change
-  preferred: change of the program's data
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **change of the program's data** is an occurrence that alters data the program holds, kept by a store or held
-    in memory.
-- id: deadline
-  preferred: deadline
-  admitted: []
-  kind-of: instant
-  part-of: []
-  with: []
-  definition: A **deadline** is an instant by which work, a request's or a job's, is to be done.
-- id: decision
-  preferred: decision
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **decision** is code that chooses between outcomes on a condition, such as a rule of the business, a rule
-    of an interface, a security check or the choice between implementations.
-- id: declaration
-  preferred: declaration
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **declaration** is code that introduces a name and what it stands for, such as a type, a function, a constant
-    or a class.
-- id: defect
-  preferred: defect
-  admitted: []
-  kind-of: failure
-  part-of: []
-  with: []
-  definition: A **defect** is a failure that is a bug, or a fault of the machine or the setup it runs on, that no caller can
-    fix.
-- id: dependency
-  preferred: dependency
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **dependency** is an artefact the project did not write that its code, its build or its agents use, such as
-    a package, a library, a download or an extension of an agent.
-- id: derived-value
-  preferred: derived value
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **derived value** is a function that computes a value from another and changes nothing, such as one that renders
-    a value.
-- id: description
-  preferred: description
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A change's **description** is the text that says what the change does and why, kept with the change.
-- id: diagnostic
-  preferred: diagnostic
-  admitted: []
-  kind-of: output
-  part-of: []
-  with: []
-  definition: A **diagnostic** is output that the program writes only for its operators or developers to follow its run, such
-    as a line of its log, a trace or a metric, and that no part of the program reads to decide on.
-- id: diagnostic-handle
-  preferred: diagnostic handle
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: 'A **diagnostic handle** is a runtime entity that the program configures once, at its start, to write its diagnostics:
-    its logger, its tracer, its meter, or a stream it names for them there.'
-- id: document
-  preferred: document
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **document** is text written for people to read as one whole on its own, such as a readme, a guide, a report,
-    an article or a page, whether a file or one the program serves or sends; a message, a social or forum post or an answer
-    in a conversation is none.
-- id: duration
-  preferred: duration
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **duration** is a value that measures a length of time, with no start and no end.
-- id: effect
-  preferred: effect
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: 'An **effect** is an occurrence in which a program does more than compute a value: input and output, the network,
-    storage, the file system, the clock, randomness, the minting of a new identifier, environment variables or a process.'
-- id: entity
-  preferred: entity
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'An **entity** is a value with an identity that lives through its changes: it stays the same entity whatever
-    its other data, and its identifier tells it apart from every other.'
-- id: entry-file
-  preferred: entry file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: An **entry file** is a file a program starts at, one for each way the program is run, such as a command line
-    and a server.
-- id: enumeration
-  preferred: enumeration
-  admitted: []
-  kind-of: set
-  part-of: []
-  with: []
-  definition: An **enumeration** is a set that the code declares as one type listing all its members.
-- id: environment-variable
-  preferred: environment variable
-  admitted: []
-  kind-of: value
-  part-of:
-  - process
-  with: []
-  definition: A process's **environment variable** is a value it receives by name from whoever starts it.
-- id: error
-  preferred: error
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **error** is a value that carries a failure, raised or returned, with its cause.
-- id: event
-  preferred: event
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **event** is a value that records something that happened, such as a click a handler answers or a fact one
-    part of the program announces to another.
-- id: exact-quantity
-  preferred: exact quantity
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **exact quantity** is a value that counts money or another quantity of a unit in exact decimal steps, such
-    as an amount in its currency or a weight in grams, a bare count of things such as attempts or lines being none.
-- id: example
-  preferred: example
-  admitted: []
-  kind-of: text
-  part-of:
-  - rule
-  with: []
-  definition: A rule's **example** is text, a titled block of code or prose, that shows what the rule demands without adding
-    to it.
-- id: exemption
-  preferred: exemption
-  admitted: []
-  kind-of: text
-  part-of:
-  - statement
-  with: []
-  definition: An **exemption** is text of a rule's statement that names what the rule does not bind, opened by `Exempt:`.
-- id: exit-code
-  preferred: exit code
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A process's **exit code** is a value, the number the process ends with, that tells whoever started it how its
-    run ended.
-- id: expected-failure
-  preferred: expected failure
-  admitted: []
-  kind-of: failure
-  part-of: []
-  with: []
-  definition: An **expected failure** is a failure that the contract foresees and a caller can act on, such as not found,
-    invalid input or a conflict.
-- id: fact
-  preferred: fact
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **fact** is an artefact, one piece of knowledge the project holds, such as a value, a rule of the business
-    or a piece of state, that has one home.
-- id: factory
-  preferred: factory
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **factory** is a function that builds a unit from what it is handed, named by `create` and the unit.
-- id: failure
-  preferred: failure
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **failure** is an occurrence in which an operation does not do what was asked of it, carried as a value, returned
-    or raised.
-- id: fake
-  preferred: fake
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **fake** is test code that is a working implementation of a contract, made for specs.
-- id: file
-  preferred: file
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **file** is an artefact the repository holds under one path.
-- id: finding
-  preferred: finding
-  admitted: []
-  kind-of: knowledge
-  part-of: []
-  with: []
-  definition: A **finding** is knowledge that a tool's run reports of one problem at one place, such as a breach of a lint
-    rule, a type error or a surviving mutant.
-- id: folder
-  preferred: folder
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **folder** is an artefact the repository holds under one path that holds files and other folders.
-- id: format
-  preferred: format
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **format** is an artefact that says how data is written as text or bytes, such as JSON, CSV or a report's
-    layout.
-- id: framework
-  preferred: framework
-  admitted: []
-  kind-of: package
-  part-of: []
-  with: []
-  definition: A **framework** is a package that calls the program's code rather than being called by it, such as a web framework
-    or a framework of user interfaces.
-- id: function
-  preferred: function
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **function** is code that takes inputs, does one thing and returns a result, called by its name.
-- id: further-published-entry
-  preferred: further published entry
-  admitted: []
-  kind-of: published-entry
-  part-of: []
-  with: []
-  definition: A **further published entry** is a published entry of a package other than its surface, a file of the same form
-    as a surface, as the helpers its consumers test with.
-- id: glossary
-  preferred: glossary
-  admitted: []
-  kind-of: document
-  part-of: []
-  with: []
-  definition: The **glossary** is the document, kept in `PROJECT.md`, that lists the terms of the business with their meanings.
-- id: handler
-  preferred: handler
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **handler** is a function that a framework or an emitter calls to answer one event, named for the event.
-- id: handler-of-last-resort
-  preferred: handler of last resort
-  admitted: []
-  kind-of: interface-wide-unit
-  part-of: []
-  with: []
-  definition: The **handler of last resort** is the interface-wide unit that receives every failure nothing else in its interface
-    handled.
-- id: helper
-  preferred: helper
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **helper** is a function, pure and with no meaning of the product.
-- id: hook
-  preferred: hook
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: A **hook** is a program a tool calls on an event of its work, such as before a change is recorded or before
-    an agent calls a program.
-- id: host
-  preferred: host
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A program's **host** is a runtime entity that runs it where it is deployed and hands it its settings, its secrets
-    and its signals, such as a machine, a container platform or a scheduler.
-- id: idempotency-key
-  preferred: idempotency key
-  admitted: []
-  kind-of: identifier
-  part-of: []
-  with: []
-  definition: An **idempotency key** is an identifier that names one intent, by which a receiver tells a repeat of it from
-    a new intent.
-- id: identifier
-  preferred: identifier
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **identifier** is a value that tells one thing apart from every other of its kind.
-- id: implementation
-  preferred: implementation
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: An **implementation** is code that does what a contract promises.
-- id: import
-  preferred: import
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: An **import** is code by which one module uses code of another, an import made only for types among them.
-- id: information
-  preferred: information
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: '**Information** is content that a person or a program can read, wherever it is held: in a run, in a store,
-    in the repository, in a file outside it, on paper or in another party''s system.'
-- id: instant
-  preferred: instant
-  admitted: []
-  kind-of: time
-  part-of: []
-  with: []
-  definition: An **instant** is a time that names one exact point on the timeline, the same everywhere.
-- id: intent
-  preferred: intent
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **intent** is a value that states one thing a caller asks the program to do, the same over every attempt
-    at it, such as a request's body with its identifier.
-- id: interface
-  preferred: interface
-  admitted: []
-  kind-of: code
-  part-of:
-  - presentation
-  with: []
-  definition: A program's **interface** is code through which its users reach it, such as a command line, a server's API,
-    a user interface or a consumer of messages.
-- id: interface-wide-unit
-  preferred: interface-wide unit
-  admitted: []
-  kind-of: unit
-  part-of: []
-  with: []
-  definition: An **interface-wide unit** is a unit that binds a decision made for every operation of an interface, as the
-    handler of last resort, an error filter or a guard that authenticates the caller does, and serves no operation and no
-    side.
-- id: invariant
-  preferred: invariant
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: An **invariant** is a quality that every valid representation of a value has and some of its representations
-    lack.
-- id: knowledge
-  preferred: knowledge
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: '**Knowledge** is an artefact, what the project knows about a module or a decision that its code cannot show,
-    written down for its readers.'
-- id: language
-  preferred: language
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **language** is an artefact the project's code is written in, a programming language with its grammar, its
-    tools and its libraries.
-- id: language-model
-  preferred: language model
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **language model** is information, a model, whoever hosts it, trained on a large body of text among other
-    data, that a program or an agent prompts and that predicts output from the prompt, such as text, a choice, vectors, audio
-    or images; the one with which an agent chooses its steps is one, and so is one the program calls for a task of its own,
-    such as an embedding model, and one fine-tuned from a language model for one task; a model trained for one narrow task
-    on no large body of text, such as a spam classifier or an OCR engine, is none.
-- id: level
-  preferred: level
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A rule's **level** is the **quality** that says how strongly it binds, `MUST` or `SHOULD`.
-- id: library
-  preferred: library
-  admitted:
-  - library package
-  kind-of: package
-  part-of: []
-  with: []
-  definition: A **library** is a package that others import and that runs as no program of its own, unlike a lib, a folder
-    module in `libs/`.
-- id: link
-  preferred: link
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **link** is text that leads its reader to another place, such as another document, a section of one or an
-    address.
-- id: manifest
-  preferred: manifest
-  admitted: []
-  kind-of: config-file
-  part-of: []
-  with: []
-  definition: 'A **manifest** is a **configuration file** that declares a package: its name, its version, its dependencies and its
-    published entries.'
-- id: mapping
-  preferred: mapping
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **mapping** is a value that maps keys to values, such as a dictionary, a map or an object used as one.
-- id: mark
-  preferred: mark
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **mark** is an artefact in a name or in the code that tells a reader or a tool what the thing it sits on is
-    or how to treat it, such as a file's kind mark or a deprecation mark.
-- id: matching-pattern
-  preferred: pattern
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **pattern** is a value that matches text, such as a regular expression or a glob.
-- id: meaning
-  preferred: meaning
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: 'A **meaning** is a quality of what a document or a screen shows: what it tells its reader, such as a state,
-    a choice or a warning.'
-- id: method
-  preferred: method
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **method** is a function that belongs to a class or an object.
-- id: module
-  preferred: module
-  admitted: []
-  kind-of: unit
-  part-of: []
-  with: []
-  definition: A **module** is a unit that one file or one folder holds and that others import.
-- id: name
-  preferred: name
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **name** is a word, or words joined, that the code or the project gives to one thing.
-- id: name-case
-  preferred: name case
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: The **name case** is the quality of the project's names that says how their words are joined and cased.
-- id: network
-  preferred: network
-  admitted: []
-  kind-of: outside-system
-  part-of: []
-  with: []
-  definition: A **network** is an outside system made of the hosts the program reaches by connections, the loopback to a program
-    it started being none.
-- id: occurrence
-  preferred: occurrence
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: An **occurrence** is what happens while a program runs, at a time and with an outcome, such as a call, a request,
-    a failure or a transaction.
-- id: open-set
-  preferred: open set
-  admitted: []
-  kind-of: set
-  part-of: []
-  with: []
-  definition: An **open set** is a set whose members share one contract and that the program treats alike, such as vendors,
-    subcommands or formats, a set with one member being not yet open.
-- id: operation
-  preferred: operation
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: An **operation** is a function that a unit offers its callers as one thing it does.
-- id: operator
-  preferred: operator
-  admitted: []
-  kind-of: participant
-  part-of: []
-  with: []
-  definition: A program's **operator** is a participant that runs it and keeps it running where it is hosted, a person or
-    another program.
-- id: output
-  preferred: output
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: '**Output** is a runtime entity that the program writes for someone outside it to read, such as a line of its
-    log, an error, an answer, a URL or a crash report.'
-- id: outside-system
-  preferred: outside system
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: An **outside system** is a runtime entity that the program reaches beyond its own code, such as a vendor's service,
-    a database or another engine, a transport, a format or the clock.
-- id: package
-  preferred: package
-  admitted: []
-  kind-of: unit
-  part-of: []
-  with: []
-  definition: A **package** is the unit a manifest declares and ships.
-- id: page
-  preferred: page
-  admitted: []
-  kind-of: document
-  part-of: []
-  with: []
-  definition: A **page** is a document that a program shows as one screen, such as a web page or a view of an app.
-- id: parameter
-  preferred: parameter
-  admitted: []
-  kind-of: declaration
-  part-of:
-  - signature
-  with: []
-  definition: A **parameter** is a declaration in a function's signature that names one input the function takes.
-- id: parse
-  preferred: parse
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **parse** is a function that turns outside or flatter input into a structured value and may fail, named by
-    `parse` and the value it gives.
-- id: participant
-  preferred: participant
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: A **participant** is anyone who acts on the project or on its program, such as a person, an agent, a user or
-    an operator.
-- id: path
-  preferred: path
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **path** is a value that names a place under a root, such as a file's path or an address's path.
-- id: permission
-  preferred: permission
-  admitted: []
-  kind-of: capability
-  part-of: []
-  with: []
-  definition: A **permission** is a capability that a system grants an identity, to read, write or run one kind of thing.
-- id: person
-  preferred: person
-  admitted: []
-  kind-of: participant
-  part-of: []
-  with: []
-  definition: A **person** is a participant who is a human, as against a program or an agent.
-- id: phase
-  preferred: phase
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **phase** is a quality of a saga's step or compensation that its saga records, one at a time.
-- id: pipeline
-  preferred: pipeline
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **pipeline** is code that runs a sequence of steps in a required order through one runner.
-- id: pipeline-step
-  preferred: pipeline's step
-  admitted: []
-  kind-of: function
-  part-of:
-  - pipeline
-  with: []
-  definition: A **pipeline's step** is a function that a pipeline's runner runs in its turn.
-- id: planned
-  preferred: planned
-  admitted: []
-  kind-of: phase
-  part-of: []
-  with: []
-  definition: '**Planned** is the phase of a step or a compensation until it is first made due.'
-- id: platform
-  preferred: platform
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **platform** is a runtime entity that the program runs on, such as a browser, a server runtime or a mobile
-    operating system.
-- id: plugin
-  preferred: plugin
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **plugin** is a file of code a preset ships for its tool to load or run, a script among them.
-- id: predicate
-  preferred: predicate
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **predicate** is a function that answers yes or no.
-- id: present-need
-  preferred: present need
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: 'A **present need** is an artefact the code holds today that asks for a structure: a concept of the business,
-    a place where the program meets something outside it or a value that passes there, a point where a behaviour is replaced
-    for a test, or a rule.'
-- id: presentation
-  preferred: presentation
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: The **presentation** is the code through which the program is called, the driving side of ports and adapters,
-    holding every interface the program has.
-- id: preset
-  preferred: preset
-  admitted: []
-  kind-of: config-file
-  part-of: []
-  with: []
-  definition: A **preset** is a **configuration file** a book ships of the **settings** it writes into a project's **files**.
-- id: process
-  preferred: process
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **process** is a runtime entity that the operating system starts to run a program, with its own memory, arguments
-    and environment variables.
-- id: product
-  preferred: product
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: The **product** is the artefact the project makes for its users, as `PROJECT.md` describes it, made of one program
-    or several.
-- id: production-code
-  preferred: production code
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: '**Production code** is the code in a **source folder** that is no **test code** and no **generated file**.'
-- id: program
-  preferred: program
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **program** is information that a machine runs and that starts, does its work and stops, whether the project
-    builds it from its code or another party makes it, as a tool, an interpreter or a screen reader is.
-- id: published-entry
-  preferred: published entry
-  admitted: []
-  kind-of: code
-  part-of:
-  - package
-  with: []
-  definition: 'A package''s **published entry** is code it lets other packages import: its surface, or a further entry its
-    manifest declares.'
-- id: quality
-  preferred: quality
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: A **quality** is what can be measured or told of something without being a part of it, such as a size, a latency,
-    a contrast or a coverage.
-- id: query
-  preferred: query
-  admitted: []
-  kind-of: operation
-  part-of: []
-  with: []
-  definition: A **query** is an operation that changes nothing beyond its call.
-- id: read
-  preferred: read
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **read** is a function that answers from what a store or an outside system holds and changes nothing, named
-    by a verb and its object.
-- id: reason
-  preferred: reason
-  admitted: []
-  kind-of: knowledge
-  part-of: []
-  with: []
-  definition: A **reason** is knowledge of why something is done or kept, such as why a change is made or why a suppression
-    silences a finding.
-- id: rebuild-from-storage
-  preferred: rebuild from storage
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **rebuild from storage** is a function that restores a stored value from what the store keeps of it and changes
-    nothing, named `restore`.
-- id: registration
-  preferred: registration
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **registration** is code that names a unit to its calling framework or its container, for the framework to
-    call or build it.
-- id: registry
-  preferred: registry
-  admitted:
-  - package registry
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **registry** is a runtime entity, a service, that serves the released versions of packages immutably.
-- id: release
-  preferred: release
-  admitted: []
-  kind-of: shipped-artefact
-  part-of: []
-  with: []
-  definition: A **release** is a shipped artefact of a dependency at one version, as its registry serves it.
-- id: renderer
-  preferred: renderer
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **renderer** is a function that turns a value into text or a screen for its reader.
-- id: repository
-  preferred: repository
-  admitted:
-  - repository of files
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: The **repository** is the artefact made of the project's files, however they are kept.
-- id: request
-  preferred: request
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **request** is an occurrence in which a caller asks a program for something, usually one of its operations,
-    by a message or a signal it sends across a network or between processes of one machine, or through an in-memory transport
-    or a fake that stands in for one of those, where a spec fakes the other end or a protocol server such as an MCP or an
-    HTTP server runs in its caller's process, whether the program sends the request or receives it, such as an HTTP request,
-    a JSON-RPC message over standard input, a termination signal or a call of an API's operation; for an agent, what a person
-    or another agent gives it to do, by whatever channel, is one too.
-- id: resource
-  preferred: resource
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **resource** is a runtime entity that the program acquires and that stays held until it is released, such
-    as a file handle, a connection, a lock or a subscription.
-- id: retry
-  preferred: retry
-  admitted: []
-  kind-of: attempt
-  part-of: []
-  with: []
-  definition: A **retry** is an attempt made again after an earlier attempt at the same call or intent failed.
-- id: review
-  preferred: review
-  admitted: []
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **review** is an activity in which a person or an agent reads a change and judges it against the rules and
-    its task.
-- id: role-word
-  preferred: role word
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A unit's **role word** is the word that names the role the unit plays in the program, such as `Port`, `Adapter`,
-    `Service`, `Widget`, `Fake`, `Dto`, `Config` or `Schema`, spelled as a suffix by the file of its one unit.
-- id: route-file
-  preferred: route file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **route file** is a file that a router reads, by its name and its place in a folder of routes, as a route
-    or a layout of the program, such as a screen's route or an endpoint's.
-- id: rule
-  preferred: rule
-  admitted:
-  - rule of the Constitution
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **rule** of the Constitution is an artefact, one demand the Constitution makes of a repository, with its level,
-    its statement, its Why and its examples.
-- id: rule-why
-  preferred: rule's Why
-  admitted: []
-  kind-of: text
-  part-of:
-  - rule
-  with: []
-  definition: A **rule's Why** is the text that gives the rule's reason, after its statement and before its examples.
-- id: run
-  preferred: run
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **run** is an occurrence of a program or a tool from its start to its stop.
-- id: runner
-  preferred: runner
-  admitted: []
-  kind-of: function
-  part-of:
-  - pipeline
-  with: []
-  definition: A pipeline's **runner** is the function that runs its steps, one for the pipeline.
-- id: runtime-entity
-  preferred: runtime entity
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: A **runtime entity** is what exists while a program runs and only through its run or its stores, such as a value,
-    an object, a connection, a process or a rendered control.
-- id: schema
-  preferred: schema
-  admitted: []
-  kind-of: shape
-  part-of: []
-  with: []
-  definition: A **schema** is a shape written so that a program can check data against it, such as a JSON Schema or a parser's
-    declaration.
-- id: secret
-  preferred: secret
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **secret** is a value whose reading grants access to something that outlives the run that reads it, such as
-    a key, a token or a password; the password of an engine, as the tests chapter defines it, that a test starts and discards
-    with its run is none.
-- id: sequence
-  preferred: sequence
-  admitted: []
-  kind-of: collection
-  part-of: []
-  with: []
-  definition: A **sequence** is a collection whose items its consumer takes as they arrive, before the last is known, such
-    as a stream or an iterator.
-- id: set
-  preferred: set
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **set** is an artefact that names a group of alternatives the program knows of, such as the members of an
-    enumeration, the vendors it supports or the formats it reads.
-- id: set-member
-  preferred: member
-  admitted:
-  - member of a set
-  kind-of: artefact
-  part-of:
-  - set
-  with: []
-  definition: A **member** of a set is an artefact that is one of the alternatives a set holds, such as an enumeration's member,
-    a vendor or a format.
-- id: setting
-  preferred: setting
-  admitted: []
-  kind-of: artefact
-  part-of:
-  - configuration
-  with: []
-  definition: A **setting** is an artefact that names one value of the configuration a program or a tool reads.
-- id: shape
-  preferred: shape
-  admitted: []
-  kind-of: type
-  part-of: []
-  with: []
-  definition: A **shape** is a type that gives the fields of data and the values they take, such as a response's, a row's
-    or a message's.
-- id: shipped-artefact
-  preferred: shipped artefact
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **shipped artefact** is information, one whole thing a program ships as, wherever it is held, such as a binary,
-    an image, a bundle or a built package, or its source at one version where nothing builds it.
-- id: signature
-  preferred: signature
-  admitted: []
-  kind-of: code
-  part-of:
-  - function
-  with: []
-  definition: A **signature** is code that declares a function's name, its parameters, its result and the failures it may
-    raise.
-- id: source
-  preferred: source
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A thing's **source** is an artefact it is derived from and that a change to it goes to, such as a fact's one
-    home, a generated file's input or the code a package is built from.
-- id: source-folder
-  preferred: source folder
-  admitted: []
-  kind-of: folder
-  part-of:
-  - package
-  with: []
-  definition: A package's **source folder** is the folder of the code it is built from and ships.
-- id: spec
-  preferred: spec
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: 'A **spec** is **test code** holding cases about one boundary: a file of them, or a section of a file that only
-    tests compile.'
-- id: spec-folder
-  preferred: folder of specs
-  admitted: []
-  kind-of: folder
-  part-of: []
-  with: []
-  definition: A **folder of specs** is a folder that holds specs and the test code they need.
-- id: stage
-  preferred: stage
-  admitted: []
-  kind-of: value
-  part-of:
-  - state
-  with: []
-  definition: A value's **stage** is a value, part of its state, that decides which moves it may make next, such as placed,
-    paid or shipped for an order.
-- id: standard-library
-  preferred: standard library
-  admitted: []
-  kind-of: library
-  part-of: []
-  with: []
-  definition: The **standard library** is the library a language ships as its own and, wherever a rule limits what code may
-    import, each extension of the standard library that is named with its reason and is no parser, validator of schemas or
-    vendor's client.
-- id: starting-transition
-  preferred: starting transition
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **starting transition** is a function that starts a value's life, named by the business's verb from the glossary
-    for that start, such as place for an order or register for a user.
-- id: state
-  preferred: state
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A thing's **state** is the value made of all the data it holds.
-- id: statement
-  preferred: statement
-  admitted: []
-  kind-of: text
-  part-of:
-  - rule
-  with: []
-  definition: A rule's **statement** is the text made of its slogan and the sentences under it, up to its Why.
-- id: store
-  preferred: store
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **store** is a runtime entity that keeps the program's own data beyond a run, such as a database, an index
-    or a set of files.
-- id: stored-change
-  preferred: stored change
-  admitted: []
-  kind-of: data-change
-  part-of: []
-  with: []
-  definition: A **stored change** is a change of the program's data that a write keeps in a store the program owns.
-- id: subcommand
-  preferred: subcommand
-  admitted: []
-  kind-of: operation
-  part-of: []
-  with: []
-  definition: A **subcommand** is an operation that a command-line program runs by name.
-- id: surface
-  preferred: surface
-  admitted: []
-  kind-of: code
-  part-of:
-  - folder
-  with: []
-  definition: A folder's **surface** is code that the folder lets code outside it import, in its language's form, such as
-    the file its import resolves to or the names its package exports.
-- id: task
-  preferred: task
-  admitted: []
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **task** is an activity a person asks to be done on the repository, carried out by one or more changes.
-- id: term
-  preferred: term
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **term** is a word that names one concept the rules or the business speak of, such as a word of a vocabulary
-    or of the glossary.
-- id: test-code
-  preferred: test code
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: '**Test code** is code that only tests the program: a spec, a fake, a contract suite, fixtures, a golden file,
-    a snapshot, or an example that renders a unit in isolation for review, such as a component''s story.'
-- id: text
-  preferred: text
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: '**Text** is information written in characters to be read, by a person or by a program, wherever it is held,
-    such as a document, a comment, copy, a message or a value the program shows.'
-- id: time
-  preferred: time
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'A **time** is a value that places something in time: an instant, a wall time or a calendar date.'
-- id: token
-  preferred: token
-  admitted: []
-  kind-of: secret
-  part-of: []
-  with: []
-  definition: A **token** is a secret that grants access or guards a request, such as a session's token, a reset link's token
-    or a token against forged requests.
-- id: tool
-  preferred: tool
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: A **tool** is a program the project runs on its code rather than ships, such as a package manager, a linter,
-    a formatter, a test runner or a type checker; an action a language model calls, an agent's or a function the program hands
-    its own model to call, is none.
-- id: total-table
-  preferred: total table
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **total table** is code, a table that maps every member of a set to its counterpart, that the compiler or
-    a check proves complete.
-- id: transaction
-  preferred: transaction
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **transaction** is an occurrence in which a store applies a group of reads and writes whole or not at all.
-- id: transient-failure
-  preferred: transient failure
-  admitted: []
-  kind-of: expected-failure
-  part-of: []
-  with: []
-  definition: A **transient failure** is an expected failure that the same request might not meet again, such as a timeout,
-    a dropped connection or a rate limit.
-- id: type
-  preferred: type
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **type** is code that declares what values a thing may take and what may be done with them.
-- id: ubiquitous-language
-  preferred: ubiquitous language
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: The **ubiquitous language** is the artefact made of the business's own words, taken from the people who own
-    it and kept in the project's glossary, that the domain model speaks.
-- id: unit
-  preferred: unit
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: 'A **unit** is code that others call or import: a class, a module or a package.'
-- id: user
-  preferred: user
-  admitted: []
-  kind-of: participant
-  part-of: []
-  with: []
-  definition: 'A program''s **user** is a participant that uses it: a person, a script or another program.'
-- id: value
-  preferred: value
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **value** is a runtime entity that a program computes, holds and passes, such as a number, a text, a record
-    or an object.
-- id: value-object
-  preferred: value object
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **value object** is a value with no identity of its own, compared by its data, most value objects guarding
-    an invariant.
-- id: vulnerability
-  preferred: vulnerability
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **vulnerability** is a quality of a release, a known flaw, that lets an attacker breach what the program protects.
-- id: webhook
-  preferred: webhook
-  admitted: []
-  kind-of: request
-  part-of: []
-  with: []
-  definition: A **webhook** is an HTTP request that one system posts to another, itself or through a relay that forwards it,
-    never through a person's browser, when something happens in the sender, to an address the receiver or the receiver's owner
-    registered with the sender for such requests, in a form the sender sets, whether or not the sender waits for the receiver's
-    answer, such as one another system posts to the program, one that asks the program to approve a card authorization, or
-    one the program posts to another system; a request in the form an API's owner sets for its callers is none.
-- id: word
-  preferred: word
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **word** is an artefact of the project's language, a written form that names a concept in code, in texts or
-    in the glossary.
-- id: work
-  preferred: work
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: '**Work** is an occurrence of computing that the program starts and that takes time, such as a task it runs
-    asynchronously, a loop over items or a request it serves.'
-- id: write
-  preferred: write
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **write** is an occurrence in which the program stores or changes data in a store.
-- id: writing
-  preferred: writing
-  admitted: []
-  kind-of: artefact
-  part-of:
-  - package
-  with: []
-  definition: A package's **writing** is the artefact made of its documents for readers outside the code, such as users, integrators
-    and operators.
-- id: config-file
-  preferred: configuration file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **configuration file** is a **file** that a **tool**, a **program** or the system one runs on reads its
-    **settings**, data or instructions from, written in text that is neither **code** nor meant for people, or, for its
-    **settings** alone, in **code** it finds by the **file**'s **name**.
-- id: automation
-  preferred: automation
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: '**Automation** is a program that starts work with no person present, on a schedule or on an event.'
-- id: behaviour-change
-  preferred: change of behaviour
-  admitted: []
-  kind-of: change
-  part-of: []
-  with: []
-  definition: A **change of behaviour** is a change to the repository that alters the behaviour of code, as against a tidying.
-- id: case
-  preferred: case
-  admitted:
-  - test case
-  kind-of: test-code
-  part-of:
-  - spec
-  with: []
-  definition: A **case** is test code that checks one behaviour under one condition, one test in a spec.
-- id: comment
-  preferred: comment
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **comment** is text in code that the program ignores, written for its readers.
-- id: decision-entry
-  preferred: entry of the decision record
-  admitted: []
-  kind-of: knowledge
-  part-of: []
-  with: []
-  definition: 'An **entry of the decision record** is knowledge of one strategic choice as it now stands: what was chosen,
-    what was rejected and why, and its date.'
-- id: decision-record
-  preferred: decision record
-  admitted: []
-  kind-of: document
-  part-of: []
-  with: []
-  definition: The **decision record** is the document, kept in `DECISIONS.md`, that holds the project's strategic choices
-    as they now stand.
-- id: deployment-environment
-  preferred: deployment environment
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **deployment environment** is a runtime entity to which the program is deployed with its own settings, data
-    and users, such as production, a staging copy or a developer's machine, and never one deploy of one release.
-- id: digest
-  preferred: digest
-  admitted: []
-  kind-of: identifier
-  part-of: []
-  with: []
-  definition: 'A download''s **digest** is an identifier that names its content: a checksum of it or an immutable content
-    identifier.'
-- id: doctest
-  preferred: doctest
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **doctest** is **test code** written in a documentation comment, which a test runner executes, such as Python's
-    `>>>` examples.
-- id: download
-  preferred: download
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **download** is information, a file or a reusable unit of work that the program, its build or its automation fetches
-    outside a package manager, such as a binary, an archive or an image.
-- id: evidence
-  preferred: evidence
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: '**Evidence** is text that shows a reported outcome to be so, such as a failing test''s output, a run''s log
-    or the lines of code it rests on.'
-- id: gate
-  preferred: gate
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **gate** is a quality that all the specs together reach or the project's check fails, such as full coverage
-    or every mutant killed.
-- id: generated-file
-  preferred: generated file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **generated file** is a file a tool writes from its source.
-- id: licence
-  preferred: licence
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **licence** is an artefact, the terms on which a dependency's maker lets others use, change and ship it.
-- id: linter
-  preferred: linter
-  admitted: []
-  kind-of: tool
-  part-of: []
-  with: []
-  definition: A **linter** is a tool that checks code against lint rules without running it.
-- id: lockfile
-  preferred: lockfile
-  admitted: []
-  kind-of: config-file
-  part-of: []
-  with: []
-  definition: A **lockfile** is a **configuration file** that pins the exact version and digest of every dependency a package manager
-    installs.
-- id: own-setting
-  preferred: own setting
-  admitted: []
-  kind-of: setting
-  part-of:
-  - configuration
-  with: []
-  definition: An **own setting** is a setting the project writes itself, beside those its chapters compute.
-- id: private-data
-  preferred: private data
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: '**Private data** is information the project does not publish, a secret or data, its private code included.'
-- id: readme
-  preferred: readme
-  admitted: []
-  kind-of: document
-  part-of: []
-  with: []
-  definition: A **readme** is a document of a repository or a module that holds its knowledge, named `README.md`.
-- id: suppression
-  preferred: suppression
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **suppression** is a mark in the code or a tool's settings that silences findings of a rule the tool keeps
-    in force, such as a lint rule's, a type error, a mutant or a failure ignored on purpose; turning one of the tool's rules
-    off for everything it reads is a setting, never a suppression.
-- id: tidying
-  preferred: tidying
-  admitted: []
-  kind-of: change
-  part-of: []
-  with: []
-  definition: A **tidying** is a change to the repository that alters the structure of code and not its behaviour.
-- id: way-out
-  preferred: way out
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: 'A **way out** is an occurrence by which data leaves an agent''s bounds: a request to a network beyond an allowlist
-    of hosts that publish nothing it sends, a write to a place more public than the private data, or a message it sends unseen,
-    the provider of its language model, a recipient the project lists, being none.'
-fact-types:
-- id: activity-changes-artefact
-  roles:
+  - id: claim
+    preferred: claim
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **claim** is text that states something about the code or the work as true,
+      such as what a function does or that a test passes.
+  - id: program-file
+    preferred: program file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **program file** is a **file** of code written in a programming language,
+      which a machine runs or a tool reads.
+  - id: document-file
+    preferred: document file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **document file** is a **file** of text written for people to read.
+  - id: absence
+    preferred: absence
+    admitted:
+      - absent value
+    kind-of: value
+    part-of: []
+    with: []
+    definition: "**Absence** is a value that stands for no value, spelled `<absent>` until a
+      language's chapter names its form."
+  - id: access
+    preferred: access
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: An **access** is an occurrence in which a participant or another program
+      reaches a system or its data, with a credential or without one.
   - id: activity
-    concept: activity
+    preferred: activity
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: An **activity** is what people, agents and the project's automation do to
+      make and keep the project, such as a change, a review, a commit or a release.
+  - id: address
+    preferred: address
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **address** is a value that names a place on a network, such as a URL or a
+      host and its port.
+  - id: agent
+    preferred: agent
+    admitted: []
+    kind-of: participant
+    part-of: []
+    with: []
+    definition: An **agent** is a participant that works on the repository for a person with
+      a language model choosing its steps, a program such as an assistant that writes
+      code or one that reviews it.
+  - id: answer
+    preferred: answer
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **answer** is a value that the program gives back to its caller, such as a
+      not-found answer, a redirect or a failure's message.
   - id: artefact
-    concept: information
-  reading: <activity> changes <artefact>
-  with: []
-- id: artefact-carries-mark
-  roles:
-  - id: artefact
-    concept: information
-  - id: mark
-    concept: mark
-  reading: <artefact> carries <mark>
-  with: []
-- id: artefact-conveys-meaning
-  roles:
-  - id: artefact
-    concept: information
-  - id: meaning
-    concept: meaning
-  reading: <artefact> conveys <meaning>
-  with: []
-- id: artefact-copies-artefact
-  roles:
-  - id: copy
-    concept: information
-  - id: original
-    concept: information
-  reading: <copy> copies <original>
-  with: []
-- id: artefact-has-artefact
-  roles:
-  - id: artefact
-    concept: information
-  - id: counterpart
-    concept: information
-  reading: <artefact> has <counterpart>
-  with: []
-- id: artefact-has-concern
-  roles:
-  - id: artefact
-    concept: information
-  - id: concern
-    concept: concern
-  reading: <artefact> serves <concern>
-  with: []
-- id: artefact-has-measure
-  roles:
-  - id: artefact
-    concept: information
-  - id: measure
-    concept: quality
-  reading: <artefact> measures within a bound in <measure>
-  with: []
-- id: artefact-has-name
-  roles:
-  - id: artefact
-    concept: information
-  - id: name
-    concept: name
-  reading: <artefact> is named <name>
-  with: []
-- id: artefact-holds-rule
-  roles:
-  - id: holder
-    concept: information
-  - id: rule
-    concept: rule
-  reading: <holder> holds <rule>
-  with: []
-- id: artefact-imports-artefact
-  roles:
-  - id: importer
-    concept: information
-  - id: imported
-    concept: information
-  reading: <importer> imports <imported>
-  with: []
-- id: artefact-justified-by-need
-  roles:
-  - id: artefact
-    concept: information
-  - id: need
-    concept: present-need
-  reading: <artefact> is earned by <need>
-  with: []
-- id: artefact-lies-beside-artefact
-  roles:
-  - id: artefact
-    concept: information
-  - id: neighbour
-    concept: information
-  reading: <artefact> lies beside <neighbour>
-  with: []
-- id: artefact-lies-in-artefact
-  roles:
-  - id: artefact
-    concept: information
-  - id: container
-    concept: information
-  reading: <artefact> lies in <container>
-  with: []
-- id: artefact-named-after-artefact
-  roles:
-  - id: named
-    concept: information
-  - id: namesake
-    concept: information
-  reading: <named> is named after <namesake>
-  with: []
-- id: artefact-reached-through-artefact
-  roles:
-  - id: reacher
-    concept: information
-  - id: reached
-    concept: information
-  - id: through
-    concept: information
-  reading: <reacher> reaches <reached> through <through>
-  with: []
-- id: artefact-reaches-artefact
-  roles:
-  - id: reacher
-    concept: information
-  - id: reached
-    concept: information
-  reading: <reacher> reaches <reached>
-  with: []
-- id: artefact-refers-to-artefact
-  roles:
-  - id: referrer
-    concept: information
-  - id: referent
-    concept: information
-  reading: <referrer> refers to <referent>
-  with: []
-- id: call-carries-value
-  roles:
-  - id: call
-    concept: occurrence
-  - id: value
-    concept: value
-  reading: <call> carries <value>
-  with: []
-- id: change-includes-artefact
-  roles:
-  - id: change
-    concept: change
-  - id: artefact
-    concept: information
-  reading: <change> includes <artefact>
-  with: []
-- id: code-calls-code
-  roles:
-  - id: caller
-    concept: information
-  - id: callee
-    concept: code
-  reading: <caller> calls <callee>
-  with: []
-- id: code-declares-declaration
-  roles:
-  - id: code
-    concept: code
-  - id: declaration
-    concept: declaration
-  reading: <code> declares <declaration>
-  with: []
-- id: code-declares-failure
-  roles:
-  - id: code
-    concept: code
-  - id: failure
-    concept: expected-failure
-  reading: <code> declares <failure>
-  with: []
-- id: code-delivers-event
-  roles:
-  - id: sender
-    concept: information
-  - id: event
-    concept: event
-  - id: receiver
-    concept: information
-  reading: <sender> hands <event> to <receiver>
-  with: []
-- id: code-extends-code
-  roles:
-  - id: extending
-    concept: code
-  - id: base
-    concept: code
-  reading: <extending> extends <base>
-  with: []
-- id: code-holds-occurrence-for-participant
-  roles:
-  - id: holder
-    concept: code
-  - id: held
-    concept: occurrence
-  - id: participant
-    concept: participant
-  reading: <holder> holds <held> for <participant>
-  with: []
-- id: code-imports-dependency
-  roles:
-  - id: importer
-    concept: information
-  - id: dependency
-    concept: dependency
-  reading: <importer> imports <dependency>
-  with: []
-- id: code-lies-in-artefact
-  roles:
-  - id: code
-    concept: code
-  - id: container
-    concept: information
-  reading: <code> lies in <container>
-  with: []
-- id: code-lies-in-code
-  roles:
-  - id: part
-    concept: code
-  - id: whole
-    concept: code
-  reading: <whole> contains <part>
-  with: []
-- id: code-makes-decision
-  roles:
-  - id: code
-    concept: code
-  - id: decision
-    concept: decision
-  reading: <code> makes <decision>
-  with: []
-- id: code-maps-value
-  roles:
-  - id: mapper
-    concept: information
-  - id: from
-    concept: value
-  - id: to
-    concept: value
-  reading: <mapper> maps <from> to <to>
-  with: []
-- id: code-offers-code
-  roles:
-  - id: offerer
-    concept: code
-  - id: offered
-    concept: code
-  reading: <offerer> offers <offered>
-  with: []
-- id: code-performs-effect
-  roles:
-  - id: code
-    concept: information
-  - id: effect
-    concept: effect
-  reading: <code> performs <effect>
-  with: []
-- id: code-reaches-outside-system
-  roles:
-  - id: code
-    concept: code
-  - id: system
-    concept: outside-system
-  reading: <code> reaches <system>
-  with: []
-- id: code-receives-dependency
-  roles:
-  - id: code
-    concept: code
-  - id: contract
-    concept: contract
-  reading: <code> is handed an implementation of <contract>
-  with: []
-- id: code-registers-code
-  roles:
-  - id: registrar
-    concept: information
-  - id: registered
-    concept: code
-  reading: <registrar> registers <registered>
-  with: []
-- id: code-releases-resource
-  roles:
-  - id: releaser
-    concept: code
-  - id: resource
-    concept: resource
-  reading: <releaser> releases <resource>
-  with: []
-- id: code-runs-work
-  roles:
-  - id: runner
-    concept: information
-  - id: work
-    concept: work
-  reading: <runner> runs <work>
-  with: []
-- id: code-uses-value
-  roles:
-  - id: code
-    concept: code
-  - id: value
-    concept: value
-  reading: <code> uses <value>
-  with: []
-- id: credential-carries-permission
-  roles:
-  - id: credential
-    concept: credential
-  - id: permission
-    concept: permission
-  reading: <credential> carries <permission>
-  with: []
-- id: failure-handled-by-code
-  roles:
-  - id: failure
-    concept: failure
-  - id: code
-    concept: code
-  reading: <failure> is handled by <code>
-  with: []
-- id: failure-reaches-code
-  roles:
-  - id: failure
-    concept: failure
-  - id: code
-    concept: code
-  reading: <failure> reaches <code>
-  with: []
-- id: function-changes-runtime-entity
-  roles:
-  - id: function
-    concept: function
-  - id: changed
-    concept: runtime-entity
-  reading: <function> changes <changed>
-  with: []
-- id: function-decides-on-value
-  roles:
-  - id: function
-    concept: function
-  - id: value
-    concept: value
-  reading: <function> decides on <value>
-  with: []
-- id: function-fails-with-failure
-  roles:
-  - id: function
-    concept: function
-  - id: failure
-    concept: failure
-  reading: <function> fails with <failure>
-  with: []
-- id: function-returns-value
-  roles:
-  - id: function
-    concept: function
-  - id: value
-    concept: value
-  reading: <function> returns <value>
-  with: []
-- id: function-takes-parameter
-  roles:
-  - id: function
-    concept: function
-  - id: parameter
-    concept: parameter
-  - id: value
-    concept: value
-  reading: <function> takes <value> as <parameter>
-  with: []
-- id: implementation-implements-contract
-  roles:
-  - id: implementation
-    concept: implementation
-  - id: contract
-    concept: contract
-  reading: <implementation> implements <contract>
-  with: []
-- id: knowledge-recorded-in-artefact
-  roles:
-  - id: knowledge
-    concept: knowledge
-  - id: artefact
-    concept: information
-  reading: <knowledge> is recorded in <artefact>
-  with: []
-- id: name-contains-word
-  roles:
-  - id: name
-    concept: name
-  - id: word
-    concept: word
-  reading: <name> contains <word>
-  with: []
-- id: occurrence-changes-runtime-entity
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: changed
-    concept: runtime-entity
-  reading: <occurrence> changes <changed>
-  with: []
-- id: occurrence-has-quality
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: quality
-    concept: quality
-  reading: <occurrence> is <quality>
-  with: []
-- id: occurrence-makes-artefact
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: artefact
-    concept: information
-  reading: <occurrence> makes <artefact>
-  with: []
-- id: occurrence-precedes-occurrence
-  roles:
-  - id: earlier
-    concept: occurrence
-  - id: later
-    concept: occurrence
-  reading: <earlier> happens before <later>
-  with: []
-- id: participant-checks-artefact
-  roles:
-  - id: checker
-    concept: participant
-  - id: checked
-    concept: information
-  reading: <checker> checks <checked>
-  with: []
-- id: participant-holds-capability
-  roles:
-  - id: participant
-    concept: participant
-  - id: capability
-    concept: capability
-  reading: <participant> holds <capability>
-  with: []
-- id: participant-reads-artefact
-  roles:
-  - id: participant
-    concept: participant
-  - id: artefact
-    concept: information
-  reading: <participant> reads <artefact>
-  with: []
-- id: participant-tells-participant
-  roles:
-  - id: teller
-    concept: participant
-  - id: told
-    concept: participant
-  - id: knowledge
-    concept: information
-  reading: <teller> tells <told> <knowledge>
-  with: []
-- id: run-executes-artefact
-  roles:
-  - id: run
-    concept: run
-  - id: artefact
-    concept: information
-  reading: <run> executes <artefact>
-  with: []
-- id: spec-proves-boundary
-  roles:
-  - id: spec
-    concept: spec
+    preferred: artefact
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: An **artefact** is information that lies in the project's repository, made or
+      kept by the work on it, such as a file, a function, a type, a test or a setting.
+  - id: assembly
+    preferred: assembly
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: The program's **assembly** is the code that only builds its parts and
+      connects them, to which its entry files hand the process.
+  - id: attempt
+    preferred: attempt
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: An **attempt** is an occurrence of one try at a call or an intent, one call
+      having several where it is retried.
+  - id: behaviour
+    preferred: behaviour
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: '**Behaviour** is the quality of code that its callers and users see: what it
+      does in answer to what it is handed.'
   - id: boundary
-    concept: boundary
-  reading: <spec> proves <boundary>
-  with: []
-- id: term-defined-in-artefact
-  roles:
-  - id: term
-    concept: word
-  - id: artefact
-    concept: information
-  reading: <term> is defined in <artefact>
-  with: []
-- id: text-contains-word
-  roles:
-  - id: text
-    concept: text
-  - id: word
-    concept: word
-  reading: <text> contains <word>
-  with: []
-- id: value-built-by-code
-  roles:
-  - id: value
-    concept: value
-  - id: builder
-    concept: code
-  reading: <value> is built by <builder>
-  with: []
-- id: value-has-type
-  roles:
-  - id: value
-    concept: value
-  - id: type
-    concept: type
-  reading: <value> has <type>
-  with: []
-- id: value-held-in-runtime-entity
-  roles:
-  - id: value
-    concept: value
-  - id: holder
-    concept: runtime-entity
-  reading: <value> is held in <holder>
-  with: []
-- id: value-holds-value
-  roles:
-  - id: part
-    concept: value
-  - id: whole
-    concept: value
-  reading: <whole> holds <part>
-  with: []
-- id: value-written-in-artefact
-  roles:
-  - id: value
-    concept: value
-  - id: artefact
-    concept: information
-  reading: <value> is written in <artefact>
-  with: []
-- id: artefact-pinned-to-release
-  roles:
-  - id: artefact
-    concept: information
-  - id: release
-    concept: release
-  reading: <artefact> is pinned to <release>
-  with: []
-- id: credential-grants-access
-  roles:
-  - id: credential
-    concept: credential
-  - id: identity
-    concept: participant
-  - id: environment
-    concept: deployment-environment
-  reading: <credential> grants <identity> access in <environment>
-  with: []
-- id: participant-writes-artefact
-  roles:
-  - id: writer
-    concept: participant
-  - id: written
-    concept: information
-  reading: <writer> writes <written>
-  with: []
-- id: program-holds-capability
-  roles:
-  - id: program
-    concept: program
+    preferred: boundary
+    admitted: []
+    kind-of: unit
+    part-of: []
+    with: []
+    definition: A **boundary** is a unit a caller relies on, reached as its callers reach it.
+  - id: branch
+    preferred: branch
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **branch** is code that one case of a condition, a switch or a match runs.
+  - id: business-rule
+    preferred: rule of the business
+    admitted:
+      - business rule
+    kind-of: decision
+    part-of: []
+    with: []
+    definition: A **rule of the business** is a decision that enforces what the business
+      requires of its data or of its moves, one that would hold with no interface, no
+      transport and no store, such as a limit, an eligibility or a calculation.
+  - id: call
+    preferred: call
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **call** is an occurrence in which code runs a unit, a use case or a
+      program and takes its answer.
+  - id: call-context
+    preferred: call context
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: 'The **call context** is the value that a call carries beside it: its actor,
+      its cancellation and the time it has left.'
+  - id: cancellation
+    preferred: cancellation
+    admitted: []
+    kind-of: runtime-entity
+    part-of:
+      - call-context
+    with: []
+    definition: A call's **cancellation** is a runtime entity, a signal that its caller no
+      longer needs its answer, carried by its call context.
   - id: capability
-    concept: capability
-  reading: <program> holds <capability>
-  with: []
-- id: run-reports-knowledge
-  roles:
-  - id: run
-    concept: run
+    preferred: capability
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A **capability** is a quality of a participant or of a program, something it
+      can reach or do in its run, such as reading untrusted content, reaching private
+      data, sending data out of its bounds, a permission, acting on a live system or
+      submitting work.
+  - id: change
+    preferred: change
+    admitted:
+      - change to the repository
+    kind-of: activity
+    part-of: []
+    with: []
+    definition: A **change** to the repository is an activity that alters the repository's
+      files for a task, described with its reason.
+  - id: chapter
+    preferred: chapter
+    admitted: []
+    kind-of: folder
+    part-of: []
+    with: []
+    definition: A **chapter** is a **folder** of a book's layer, named `@<id>`, that holds
+      **rules**, records and **presets**, and the **chapters** under it, such as a
+      capability's, a **platform**'s, a **language**'s or a **tool**'s.
+  - id: check
+    preferred: check
+    admitted:
+      - project's check
+    kind-of: run
+    part-of: []
+    with: []
+    definition: The project's **check** is the run that starts the project's tools on a
+      change and gives one verdict, pass or fail.
+  - id: class
+    preferred: class
+    admitted: []
+    kind-of: unit
+    part-of: []
+    with: []
+    definition: A **class** is a unit that declares the data and the methods of its objects
+      together.
+  - id: client
+    preferred: client
+    admitted: []
+    kind-of: resource
+    part-of: []
+    with: []
+    definition: A **client** is a resource, an object through which code reaches an outside
+      system, holding the connection to it.
+  - id: code
+    preferred: code
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: '**Code** is an artefact written in a programming language for a machine to
+      run or a tool to read.'
+  - id: collection
+    preferred: collection
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **collection** is a value that holds many items, such as a list, a set, a
+      queue or a mapping.
+  - id: collection-suffix
+    preferred: collection suffix
+    admitted: []
+    kind-of: mark
+    part-of: []
+    with: []
+    definition: A **collection suffix** is a mark that ends the name of a file collecting
+      many things of one kind, such as `.utils`, `.types`, `.constants`, `.messages`,
+      `.test`, `.suite`, `.fixtures` or `.gen`, and is no role word.
+  - id: colour
+    preferred: colour
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A **colour** is a quality of what a screen or a document shows, the hue in
+      which text or another element is drawn.
+  - id: command
+    preferred: command
+    admitted: []
+    kind-of: operation
+    part-of: []
+    with: []
+    definition: A **command** is an operation that changes something beyond its call.
+  - id: composition-root
+    preferred: composition root
+    admitted: []
+    kind-of: assembly
+    part-of: []
+    with: []
+    definition: The **composition root** is the assembly as the architecture forms it.
+  - id: concept
+    preferred: concept
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **concept** is an artefact of the project's language, a unit of meaning
+      that one word names, such as an order, a refund or a port.
+  - id: concern
+    preferred: concern
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **concern** is an artefact that a part of the repository is about or
+      answers to, its one subject, such as a file's topic, a folder's purpose, a
+      function's one thing or the needs of a unit's stakeholder group.
+  - id: configuration
+    preferred: configuration
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **configuration** is the artefact made of the settings a program or a tool reads.
+  - id: confirmation
+    preferred: confirmation
+    admitted: []
+    kind-of: activity
+    part-of: []
+    with: []
+    definition: A **confirmation** is an activity in which a person approves one named run of
+      an irreversible operation, at the run or in advance.
+  - id: constant
+    preferred: constant
+    admitted: []
+    kind-of: declaration
+    part-of: []
+    with: []
+    definition: A **constant** is a declaration of a value that never changes, named for what
+      it means.
+  - id: contract
+    preferred: contract
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **contract** is code that states what a unit's callers may rely on, its
+      operations and their promises, apart from any implementation of it.
+  - id: copy
+    preferred: copy
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: "**Copy** is text the program's own code words for a person to read, on a
+      screen, in a terminal, in an email or in a document."
+  - id: core
+    preferred: core
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: '**Core** is an artefact, the layer of a book that every project follows, the
+      one no loss voids.'
+  - id: credential
+    preferred: credential
+    admitted: []
+    kind-of: secret
+    part-of: []
+    with: []
+    definition: A **credential** is a secret an identity presents to a system to gain access,
+      a password the program presents included; a password the program verifies is one
+      its users present to it.
+  - id: data-change
+    preferred: change of the program's data
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **change of the program's data** is an occurrence that alters data the
+      program holds, kept by a store or held in memory.
+  - id: deadline
+    preferred: deadline
+    admitted: []
+    kind-of: instant
+    part-of: []
+    with: []
+    definition: A **deadline** is an instant by which work, a request's or a job's, is to be done.
+  - id: decision
+    preferred: decision
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **decision** is code that chooses between outcomes on a condition, such as
+      a rule of the business, a rule of an interface, a security check or the choice
+      between implementations.
+  - id: declaration
+    preferred: declaration
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **declaration** is code that introduces a name and what it stands for, such
+      as a type, a function, a constant or a class.
+  - id: defect
+    preferred: defect
+    admitted: []
+    kind-of: failure
+    part-of: []
+    with: []
+    definition: A **defect** is a failure that is a bug, or a fault of the machine or the
+      setup it runs on, that no caller can fix.
+  - id: dependency
+    preferred: dependency
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **dependency** is an artefact the project did not write that its code, its
+      build or its agents use, such as a package, a library, a download or an extension
+      of an agent.
+  - id: derived-value
+    preferred: derived value
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **derived value** is a function that computes a value from another and
+      changes nothing, such as one that renders a value.
+  - id: description
+    preferred: description
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A change's **description** is the text that says what the change does and
+      why, kept with the change.
+  - id: diagnostic
+    preferred: diagnostic
+    admitted: []
+    kind-of: output
+    part-of: []
+    with: []
+    definition: A **diagnostic** is output that the program writes only for its operators or
+      developers to follow its run, such as a line of its log, a trace or a metric, and
+      that no part of the program reads to decide on.
+  - id: diagnostic-handle
+    preferred: diagnostic handle
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: 'A **diagnostic handle** is a runtime entity that the program configures
+      once, at its start, to write its diagnostics: its logger, its tracer, its meter, or
+      a stream it names for them there.'
+  - id: document
+    preferred: document
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **document** is text written for people to read as one whole on its own,
+      such as a readme, a guide, a report, an article or a page, whether a file or one
+      the program serves or sends; a message, a social or forum post or an answer in a
+      conversation is none.
+  - id: duration
+    preferred: duration
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **duration** is a value that measures a length of time, with no start and no end.
+  - id: effect
+    preferred: effect
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: 'An **effect** is an occurrence in which a program does more than compute a
+      value: input and output, the network, storage, the file system, the clock,
+      randomness, the minting of a new identifier, environment variables or a process.'
+  - id: entity
+    preferred: entity
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: 'An **entity** is a value with an identity that lives through its changes: it
+      stays the same entity whatever its other data, and its identifier tells it apart
+      from every other.'
+  - id: entry-file
+    preferred: entry file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: An **entry file** is a file a program starts at, one for each way the program
+      is run, such as a command line and a server.
+  - id: enumeration
+    preferred: enumeration
+    admitted: []
+    kind-of: set
+    part-of: []
+    with: []
+    definition: An **enumeration** is a set that the code declares as one type listing all
+      its members.
+  - id: environment-variable
+    preferred: environment variable
+    admitted: []
+    kind-of: value
+    part-of:
+      - process
+    with: []
+    definition: A process's **environment variable** is a value it receives by name from
+      whoever starts it.
+  - id: error
+    preferred: error
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **error** is a value that carries a failure, raised or returned, with its cause.
+  - id: event
+    preferred: event
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **event** is a value that records something that happened, such as a click
+      a handler answers or a fact one part of the program announces to another.
+  - id: example
+    preferred: example
+    admitted: []
+    kind-of: text
+    part-of:
+      - rule
+    with: []
+    definition: A rule's **example** is text, a titled block of code or prose, that shows
+      what the rule demands without adding to it.
+  - id: exemption
+    preferred: exemption
+    admitted: []
+    kind-of: text
+    part-of:
+      - statement
+    with: []
+    definition: An **exemption** is text of a rule's statement that names what the rule does
+      not bind, opened by `Exempt:`.
+  - id: exit-code
+    preferred: exit code
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A process's **exit code** is a value, the number the process ends with, that
+      tells whoever started it how its run ended.
+  - id: expected-failure
+    preferred: expected failure
+    admitted: []
+    kind-of: failure
+    part-of: []
+    with: []
+    definition: An **expected failure** is a failure that the contract foresees and a caller
+      can act on, such as not found, invalid input or a conflict.
+  - id: fact
+    preferred: fact
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **fact** is an artefact, one piece of knowledge the project holds, such as
+      a value, a rule of the business or a piece of state, that has one home.
+  - id: factory
+    preferred: factory
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **factory** is a function that builds a unit from what it is handed, named
+      by `create` and the unit.
+  - id: failure
+    preferred: failure
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **failure** is an occurrence in which an operation does not do what was
+      asked of it, carried as a value, returned or raised.
+  - id: fake
+    preferred: fake
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **fake** is test code that is a working implementation of a contract, made
+      for specs.
+  - id: file
+    preferred: file
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **file** is an artefact the repository holds under one path.
+  - id: finding
+    preferred: finding
+    admitted: []
+    kind-of: knowledge
+    part-of: []
+    with: []
+    definition: A **finding** is knowledge that a tool's run reports of one problem at one
+      place, such as a breach of a lint rule, a type error or a surviving mutant.
+  - id: folder
+    preferred: folder
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **folder** is an artefact the repository holds under one path that holds
+      files and other folders.
+  - id: format
+    preferred: format
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **format** is an artefact that says how data is written as text or bytes,
+      such as JSON, CSV or a report's layout.
+  - id: framework
+    preferred: framework
+    admitted: []
+    kind-of: package
+    part-of: []
+    with: []
+    definition: A **framework** is a package that calls the program's code rather than being
+      called by it, such as a web framework or a framework of user interfaces.
+  - id: function
+    preferred: function
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **function** is code that takes inputs, does one thing and returns a
+      result, called by its name.
+  - id: further-published-entry
+    preferred: further published entry
+    admitted: []
+    kind-of: published-entry
+    part-of: []
+    with: []
+    definition: A **further published entry** is a published entry of a package other than
+      its surface, a file of the same form as a surface, as the helpers its consumers
+      test with.
+  - id: glossary
+    preferred: glossary
+    admitted: []
+    kind-of: document
+    part-of: []
+    with: []
+    definition: The **glossary** is the document, kept in `PROJECT.md`, that lists the terms
+      of the business with their meanings.
+  - id: handler
+    preferred: handler
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **handler** is a function that a framework or an emitter calls to answer
+      one event, named for the event.
+  - id: handler-of-last-resort
+    preferred: handler of last resort
+    admitted: []
+    kind-of: interface-wide-unit
+    part-of: []
+    with: []
+    definition: The **handler of last resort** is the interface-wide unit that receives every
+      failure nothing else in its interface handled.
+  - id: helper
+    preferred: helper
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **helper** is a function, pure and with no meaning of the product.
+  - id: hook
+    preferred: hook
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: A **hook** is a program a tool calls on an event of its work, such as before
+      a change is recorded or before an agent calls a program.
+  - id: host
+    preferred: host
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A program's **host** is a runtime entity that runs it where it is deployed
+      and hands it its settings, its secrets and its signals, such as a machine, a
+      container platform or a scheduler.
+  - id: idempotency-key
+    preferred: idempotency key
+    admitted: []
+    kind-of: identifier
+    part-of: []
+    with: []
+    definition: An **idempotency key** is an identifier that names one intent, by which a
+      receiver tells a repeat of it from a new intent.
+  - id: identifier
+    preferred: identifier
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **identifier** is a value that tells one thing apart from every other of
+      its kind.
+  - id: implementation
+    preferred: implementation
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: An **implementation** is code that does what a contract promises.
+  - id: import
+    preferred: import
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: An **import** is code by which one module uses code of another, an import
+      made only for types among them.
+  - id: information
+    preferred: information
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: "**Information** is content that a person or a program can read, wherever it
+      is held: in a run, in a store, in the repository, in a file outside it, on paper or
+      in another party's system."
+  - id: instant
+    preferred: instant
+    admitted: []
+    kind-of: time
+    part-of: []
+    with: []
+    definition: An **instant** is a time that names one exact point on the timeline, the same
+      everywhere.
+  - id: intent
+    preferred: intent
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **intent** is a value that states one thing a caller asks the program to
+      do, the same over every attempt at it, such as a request's body with its
+      identifier.
+  - id: interface
+    preferred: interface
+    admitted: []
+    kind-of: code
+    part-of:
+      - presentation
+    with: []
+    definition: A program's **interface** is code through which its users reach it, such as a
+      command line, a server's API, a user interface or a consumer of messages.
+  - id: interface-wide-unit
+    preferred: interface-wide unit
+    admitted: []
+    kind-of: unit
+    part-of: []
+    with: []
+    definition: An **interface-wide unit** is a unit that binds a decision made for every
+      operation of an interface, as the handler of last resort, an error filter or a
+      guard that authenticates the caller does, and serves no operation and no side.
+  - id: invariant
+    preferred: invariant
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: An **invariant** is a quality that every valid representation of a value has
+      and some of its representations lack.
   - id: knowledge
-    concept: knowledge
-  reading: <run> reports <knowledge>
-  with: []
+    preferred: knowledge
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: '**Knowledge** is an artefact, what the project knows about a module or a
+      decision that its code cannot show, written down for its readers.'
+  - id: language
+    preferred: language
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **language** is an artefact the project's code is written in, a programming
+      language with its grammar, its tools and its libraries.
+  - id: language-model
+    preferred: language model
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **language model** is information, a model, whoever hosts it, trained on a
+      large body of text among other data, that a program or an agent prompts and that
+      predicts output from the prompt, such as text, a choice, vectors, audio or images;
+      the one with which an agent chooses its steps is one, and so is one the program
+      calls for a task of its own, such as an embedding model, and one fine-tuned from a
+      language model for one task; a model trained for one narrow task on no large body
+      of text, such as a spam classifier or an OCR engine, is none.
+  - id: level
+    preferred: level
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A rule's **level** is the **quality** that says how strongly it binds, `MUST`
+      or `SHOULD`.
+  - id: library
+    preferred: library
+    admitted:
+      - library package
+    kind-of: package
+    part-of: []
+    with: []
+    definition: A **library** is a package that others import and that runs as no program of
+      its own, unlike a lib, a folder module in `libs/`.
+  - id: link
+    preferred: link
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **link** is text that leads its reader to another place, such as another
+      document, a section of one or an address.
+  - id: manifest
+    preferred: manifest
+    admitted: []
+    kind-of: config-file
+    part-of: []
+    with: []
+    definition: 'A **manifest** is a **configuration file** that declares a package: its
+      name, its version, its dependencies and its published entries.'
+  - id: mapping
+    preferred: mapping
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **mapping** is a value that maps keys to values, such as a dictionary, a
+      map or an object used as one.
+  - id: mark
+    preferred: mark
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **mark** is an artefact in a name or in the code that tells a reader or a
+      tool what the thing it sits on is or how to treat it, such as a file's kind mark or
+      a deprecation mark.
+  - id: matching-pattern
+    preferred: pattern
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **pattern** is a value that matches text, such as a regular expression or a glob.
+  - id: meaning
+    preferred: meaning
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: 'A **meaning** is a quality of what a document or a screen shows: what it
+      tells its reader, such as a state, a choice or a warning.'
+  - id: method
+    preferred: method
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **method** is a function that belongs to a class or an object.
+  - id: module
+    preferred: module
+    admitted: []
+    kind-of: unit
+    part-of: []
+    with: []
+    definition: A **module** is a unit that one file or one folder holds and that others import.
+  - id: name
+    preferred: name
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **name** is a word, or words joined, that the code or the project gives to
+      one thing.
+  - id: name-case
+    preferred: name case
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: The **name case** is the quality of the project's names that says how their
+      words are joined and cased.
+  - id: network
+    preferred: network
+    admitted: []
+    kind-of: outside-system
+    part-of: []
+    with: []
+    definition: A **network** is an outside system made of the hosts the program reaches by
+      connections, the loopback to a program it started being none.
+  - id: occurrence
+    preferred: occurrence
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: An **occurrence** is what happens while a program runs, at a time and with an
+      outcome, such as a call, a request, a failure or a transaction.
+  - id: open-set
+    preferred: open set
+    admitted: []
+    kind-of: set
+    part-of: []
+    with: []
+    definition: An **open set** is a set whose members share one contract and that the
+      program treats alike, such as vendors, subcommands or formats, a set with one
+      member being not yet open.
+  - id: operation
+    preferred: operation
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: An **operation** is a function that a unit offers its callers as one thing it does.
+  - id: operator
+    preferred: operator
+    admitted: []
+    kind-of: participant
+    part-of: []
+    with: []
+    definition: A program's **operator** is a participant that runs it and keeps it running
+      where it is hosted, a person or another program.
+  - id: output
+    preferred: output
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: '**Output** is a runtime entity that the program writes for someone outside
+      it to read, such as a line of its log, an error, an answer, a URL or a crash
+      report.'
+  - id: outside-system
+    preferred: outside system
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: An **outside system** is a runtime entity that the program reaches beyond its
+      own code, such as a vendor's service, a database or another engine, a transport, a
+      format or the clock.
+  - id: package
+    preferred: package
+    admitted: []
+    kind-of: unit
+    part-of: []
+    with: []
+    definition: A **package** is the unit a manifest declares and ships.
+  - id: page
+    preferred: page
+    admitted: []
+    kind-of: document
+    part-of: []
+    with: []
+    definition: A **page** is a document that a program shows as one screen, such as a web
+      page or a view of an app.
+  - id: parameter
+    preferred: parameter
+    admitted: []
+    kind-of: declaration
+    part-of:
+      - signature
+    with: []
+    definition: A **parameter** is a declaration in a function's signature that names one
+      input the function takes.
+  - id: parse
+    preferred: parse
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **parse** is a function that turns outside or flatter input into a
+      structured value and may fail, named by `parse` and the value it gives.
+  - id: participant
+    preferred: participant
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: A **participant** is anyone who acts on the project or on its program, such
+      as a person, an agent, a user or an operator.
+  - id: path
+    preferred: path
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **path** is a value that names a place under a root, such as a file's path
+      or an address's path.
+  - id: permission
+    preferred: permission
+    admitted: []
+    kind-of: capability
+    part-of: []
+    with: []
+    definition: A **permission** is a capability that a system grants an identity, to read,
+      write or run one kind of thing.
+  - id: person
+    preferred: person
+    admitted: []
+    kind-of: participant
+    part-of: []
+    with: []
+    definition: A **person** is a participant who is a human, as against a program or an agent.
+  - id: phase
+    preferred: phase
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A **phase** is a quality of a saga's step or compensation that its saga
+      records, one at a time.
+  - id: pipeline
+    preferred: pipeline
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **pipeline** is code that runs a sequence of steps in a required order
+      through one runner.
+  - id: pipeline-step
+    preferred: pipeline's step
+    admitted: []
+    kind-of: function
+    part-of:
+      - pipeline
+    with: []
+    definition: A **pipeline's step** is a function that a pipeline's runner runs in its turn.
+  - id: planned
+    preferred: planned
+    admitted: []
+    kind-of: phase
+    part-of: []
+    with: []
+    definition: '**Planned** is the phase of a step or a compensation until it is first made due.'
+  - id: platform
+    preferred: platform
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **platform** is a runtime entity that the program runs on, such as a
+      browser, a server runtime or a mobile operating system.
+  - id: plugin
+    preferred: plugin
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **plugin** is a file of code a preset ships for its tool to load or run, a
+      script among them.
+  - id: predicate
+    preferred: predicate
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **predicate** is a function that answers yes or no.
+  - id: present-need
+    preferred: present need
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: 'A **present need** is an artefact the code holds today that asks for a
+      structure: a concept of the business, a place where the program meets something
+      outside it or a value that passes there, a point where a behaviour is replaced for
+      a test, or a rule.'
+  - id: presentation
+    preferred: presentation
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: The **presentation** is the code through which the program is called, the
+      driving side of ports and adapters, holding every interface the program has.
+  - id: preset
+    preferred: preset
+    admitted: []
+    kind-of: config-file
+    part-of: []
+    with: []
+    definition: A **preset** is a **configuration file** a book ships of the **settings** it
+      writes into a project's **files**.
+  - id: process
+    preferred: process
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **process** is a runtime entity that the operating system starts to run a
+      program, with its own memory, arguments and environment variables.
+  - id: product
+    preferred: product
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: The **product** is the artefact the project makes for its users, as
+      `PROJECT.md` describes it, made of one program or several.
+  - id: production-code
+    preferred: production code
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: '**Production code** is the code in a **source folder** that is no **test
+      code** and no **generated file**.'
+  - id: program
+    preferred: program
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **program** is information that a machine runs and that starts, does its
+      work and stops, whether the project builds it from its code or another party makes
+      it, as a tool, an interpreter or a screen reader is.
+  - id: published-entry
+    preferred: published entry
+    admitted: []
+    kind-of: code
+    part-of:
+      - package
+    with: []
+    definition: "A package's **published entry** is code it lets other packages import: its
+      surface, or a further entry its manifest declares."
+  - id: quality
+    preferred: quality
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: A **quality** is what can be measured or told of something without being a
+      part of it, such as a size, a latency, a contrast or a coverage.
+  - id: query
+    preferred: query
+    admitted: []
+    kind-of: operation
+    part-of: []
+    with: []
+    definition: A **query** is an operation that changes nothing beyond its call.
+  - id: read
+    preferred: read
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **read** is a function that answers from what a store or an outside system
+      holds and changes nothing, named by a verb and its object.
+  - id: reason
+    preferred: reason
+    admitted: []
+    kind-of: knowledge
+    part-of: []
+    with: []
+    definition: A **reason** is knowledge of why something is done or kept, such as why a
+      change is made or why a suppression silences a finding.
+  - id: rebuild-from-storage
+    preferred: rebuild from storage
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **rebuild from storage** is a function that restores a stored value from
+      what the store keeps of it and changes nothing, named `restore`.
+  - id: registration
+    preferred: registration
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **registration** is code that names a unit to its calling framework or its
+      container, for the framework to call or build it.
+  - id: registry
+    preferred: registry
+    admitted:
+      - package registry
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **registry** is a runtime entity, a service, that serves the released
+      versions of packages immutably.
+  - id: release
+    preferred: release
+    admitted: []
+    kind-of: shipped-artefact
+    part-of: []
+    with: []
+    definition: A **release** is a shipped artefact of a dependency at one version, as its
+      registry serves it.
+  - id: renderer
+    preferred: renderer
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **renderer** is a function that turns a value into text or a screen for its
+      reader.
+  - id: repository
+    preferred: repository
+    admitted:
+      - repository of files
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: The **repository** is the artefact made of the project's files, however they
+      are kept.
+  - id: request
+    preferred: request
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **request** is an occurrence in which a caller asks a program for
+      something, usually one of its operations, by a message or a signal it sends across
+      a network or between processes of one machine, or through an in-memory transport or
+      a fake that stands in for one of those, where a spec fakes the other end or a
+      protocol server such as an MCP or an HTTP server runs in its caller's process,
+      whether the program sends the request or receives it, such as an HTTP request, a
+      JSON-RPC message over standard input, a termination signal or a call of an API's
+      operation; for an agent, what a person or another agent gives it to do, by whatever
+      channel, is one too.
+  - id: resource
+    preferred: resource
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **resource** is a runtime entity that the program acquires and that stays
+      held until it is released, such as a file handle, a connection, a lock or a
+      subscription.
+  - id: retry
+    preferred: retry
+    admitted: []
+    kind-of: attempt
+    part-of: []
+    with: []
+    definition: A **retry** is an attempt made again after an earlier attempt at the same
+      call or intent failed.
+  - id: review
+    preferred: review
+    admitted: []
+    kind-of: activity
+    part-of: []
+    with: []
+    definition: A **review** is an activity in which a person or an agent reads a change and
+      judges it against the rules and its task.
+  - id: role-word
+    preferred: role word
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A unit's **role word** is the word that names the role the unit plays in the
+      program, such as `Port`, `Adapter`, `Service`, `Screen`, `Widget`, `Fake`, `Dto`,
+      `Config` or `Schema`, spelled as a suffix by the file of its one unit.
+  - id: route-file
+    preferred: route file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **route file** is a file that a router reads, by its name and its place in
+      a folder of routes, as a route or a layout of the program, such as a screen's route
+      or an endpoint's.
+  - id: rule
+    preferred: rule
+    admitted:
+      - rule of the Constitution
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **rule** of the Constitution is an artefact, one demand the Constitution
+      makes of a repository, with its level, its statement, its Why and its examples.
+  - id: rule-why
+    preferred: rule's Why
+    admitted: []
+    kind-of: text
+    part-of:
+      - rule
+    with: []
+    definition: A **rule's Why** is the text that gives the rule's reason, after its
+      statement and before its examples.
+  - id: run
+    preferred: run
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **run** is an occurrence of a program or a tool from its start to its stop.
+  - id: runner
+    preferred: runner
+    admitted: []
+    kind-of: function
+    part-of:
+      - pipeline
+    with: []
+    definition: A pipeline's **runner** is the function that runs its steps, one for the pipeline.
+  - id: runtime-entity
+    preferred: runtime entity
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: A **runtime entity** is what exists while a program runs and only through its
+      run or its stores, such as a value, an object, a connection, a process or a
+      rendered control.
+  - id: schema
+    preferred: schema
+    admitted: []
+    kind-of: shape
+    part-of: []
+    with: []
+    definition: A **schema** is a shape written so that a program can check data against it,
+      such as a JSON Schema or a parser's declaration.
+  - id: secret
+    preferred: secret
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **secret** is a value whose reading grants access to something that
+      outlives the run that reads it, such as a key, a token or a password; the password
+      of an engine, as the tests chapter defines it, that a test starts and discards with
+      its run is none.
+  - id: sequence
+    preferred: sequence
+    admitted: []
+    kind-of: collection
+    part-of: []
+    with: []
+    definition: A **sequence** is a collection whose items its consumer takes as they arrive,
+      before the last is known, such as a stream or an iterator.
+  - id: set
+    preferred: set
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **set** is an artefact that names a group of alternatives the program knows
+      of, such as the members of an enumeration, the vendors it supports or the formats
+      it reads.
+  - id: set-member
+    preferred: member
+    admitted:
+      - member of a set
+    kind-of: artefact
+    part-of:
+      - set
+    with: []
+    definition: A **member** of a set is an artefact that is one of the alternatives a set
+      holds, such as an enumeration's member, a vendor or a format.
+  - id: setting
+    preferred: setting
+    admitted: []
+    kind-of: artefact
+    part-of:
+      - configuration
+    with: []
+    definition: A **setting** is an artefact that names one value of the configuration a
+      program or a tool reads.
+  - id: shape
+    preferred: shape
+    admitted: []
+    kind-of: type
+    part-of: []
+    with: []
+    definition: A **shape** is a type that gives the fields of data and the values they take,
+      such as a response's, a row's or a message's.
+  - id: shipped-artefact
+    preferred: shipped artefact
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **shipped artefact** is information, one whole thing a program ships as,
+      wherever it is held, such as a binary, an image, a bundle or a built package, or
+      its source at one version where nothing builds it.
+  - id: signature
+    preferred: signature
+    admitted: []
+    kind-of: code
+    part-of:
+      - function
+    with: []
+    definition: A **signature** is code that declares a function's name, its parameters, its
+      result and the failures it may raise.
+  - id: source
+    preferred: source
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A thing's **source** is an artefact it is derived from and that a change to
+      it goes to, such as a fact's one home, a generated file's input or the code a
+      package is built from.
+  - id: source-folder
+    preferred: source folder
+    admitted: []
+    kind-of: folder
+    part-of:
+      - package
+    with: []
+    definition: A package's **source folder** is the folder of the code it is built from and ships.
+  - id: spec
+    preferred: spec
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: 'A **spec** is **test code** holding cases about one boundary: a file of
+      them, or a section of a file that only tests compile.'
+  - id: spec-folder
+    preferred: folder of specs
+    admitted: []
+    kind-of: folder
+    part-of: []
+    with: []
+    definition: A **folder of specs** is a folder that holds specs and the test code they need.
+  - id: stage
+    preferred: stage
+    admitted: []
+    kind-of: value
+    part-of:
+      - state
+    with: []
+    definition: A value's **stage** is a value, part of its state, that decides which moves
+      it may make next, such as placed, paid or shipped for an order.
+  - id: standard-library
+    preferred: standard library
+    admitted: []
+    kind-of: library
+    part-of: []
+    with: []
+    definition: The **standard library** is the library a language ships as its own and,
+      wherever a rule limits what code may import, each extension of the standard library
+      that is named with its reason and is no parser, validator of schemas or vendor's
+      client.
+  - id: starting-transition
+    preferred: starting transition
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **starting transition** is a function that starts a value's life, named by
+      the business's verb from the glossary for that start, such as place for an order or
+      register for a user.
+  - id: state
+    preferred: state
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A thing's **state** is the value made of all the data it holds.
+  - id: statement
+    preferred: statement
+    admitted: []
+    kind-of: text
+    part-of:
+      - rule
+    with: []
+    definition: A rule's **statement** is the text made of its slogan and the sentences under
+      it, up to its Why.
+  - id: store
+    preferred: store
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **store** is a runtime entity that keeps the program's own data beyond a
+      run, such as a database, an index or a set of files.
+  - id: stored-change
+    preferred: stored change
+    admitted: []
+    kind-of: data-change
+    part-of: []
+    with: []
+    definition: A **stored change** is a change of the program's data that a write keeps in a
+      store the program owns.
+  - id: subcommand
+    preferred: subcommand
+    admitted: []
+    kind-of: operation
+    part-of: []
+    with: []
+    definition: A **subcommand** is an operation that a command-line program runs by name.
+  - id: surface
+    preferred: surface
+    admitted: []
+    kind-of: code
+    part-of:
+      - folder
+    with: []
+    definition: A folder's **surface** is code that the folder lets code outside it import,
+      in its language's form, such as the file its import resolves to or the names its
+      package exports.
+  - id: task
+    preferred: task
+    admitted: []
+    kind-of: activity
+    part-of: []
+    with: []
+    definition: A **task** is an activity a person asks to be done on the repository, carried
+      out by one or more changes.
+  - id: term
+    preferred: term
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **term** is a word that names one concept the rules or the business speak
+      of, such as a word of a vocabulary or of the glossary.
+  - id: test-code
+    preferred: test code
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: "**Test code** is code that only tests the program: a spec, a fake, a
+      contract suite, fixtures, a golden file, a snapshot, or an example that renders a
+      unit in isolation for review, such as a component's story."
+  - id: text
+    preferred: text
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: '**Text** is information written in characters to be read, by a person or by
+      a program, wherever it is held, such as a document, a comment, copy, a message or a
+      value the program shows.'
+  - id: time
+    preferred: time
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: 'A **time** is a value that places something in time: an instant, a wall time
+      or a calendar date.'
+  - id: token
+    preferred: token
+    admitted: []
+    kind-of: secret
+    part-of: []
+    with: []
+    definition: A **token** is a secret that grants access or guards a request, such as a
+      session's token, a reset link's token or a token against forged requests.
+  - id: tool
+    preferred: tool
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: A **tool** is a program the project runs on its code rather than ships, such
+      as a package manager, a linter, a formatter, a test runner or a type checker; an
+      action a language model calls, an agent's or a function the program hands its own
+      model to call, is none.
+  - id: total-table
+    preferred: total table
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **total table** is code, a table that maps every member of a set to its
+      counterpart, that the compiler or a check proves complete.
+  - id: transaction
+    preferred: transaction
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **transaction** is an occurrence in which a store applies a group of reads
+      and writes whole or not at all.
+  - id: transient-failure
+    preferred: transient failure
+    admitted: []
+    kind-of: expected-failure
+    part-of: []
+    with: []
+    definition: A **transient failure** is an expected failure that the same request might
+      not meet again, such as a timeout, a dropped connection or a rate limit.
+  - id: type
+    preferred: type
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **type** is code that declares what values a thing may take and what may be
+      done with them.
+  - id: ubiquitous-language
+    preferred: ubiquitous language
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: The **ubiquitous language** is the artefact made of the business's own words,
+      taken from the people who own it and kept in the project's glossary, that the
+      domain model speaks.
+  - id: unit
+    preferred: unit
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: 'A **unit** is code that others call or import: a class, a module or a package.'
+  - id: user
+    preferred: user
+    admitted: []
+    kind-of: participant
+    part-of: []
+    with: []
+    definition: "A program's **user** is a participant that uses it: a person, a script or
+      another program."
+  - id: value
+    preferred: value
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **value** is a runtime entity that a program computes, holds and passes,
+      such as a number, a text, a record or an object.
+  - id: value-object
+    preferred: value object
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **value object** is a value with no identity of its own, compared by its
+      data, most value objects guarding an invariant.
+  - id: vulnerability
+    preferred: vulnerability
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A **vulnerability** is a quality of a release, a known flaw, that lets an
+      attacker breach what the program protects.
+  - id: webhook
+    preferred: webhook
+    admitted: []
+    kind-of: request
+    part-of: []
+    with: []
+    definition: A **webhook** is an HTTP request that one system posts to another, itself or
+      through a relay that forwards it, never through a person's browser, when something
+      happens in the sender, to an address the receiver or the receiver's owner
+      registered with the sender for such requests, in a form the sender sets, whether or
+      not the sender waits for the receiver's answer, such as one another system posts to
+      the program, one that asks the program to approve a card authorization, or one the
+      program posts to another system; a request in the form an API's owner sets for its
+      callers is none.
+  - id: word
+    preferred: word
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **word** is an artefact of the project's language, a written form that
+      names a concept in code, in texts or in the glossary.
+  - id: work
+    preferred: work
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: '**Work** is an occurrence of computing that the program starts and that
+      takes time, such as a task it runs asynchronously, a loop over items or a request
+      it serves.'
+  - id: write
+    preferred: write
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **write** is an occurrence in which the program stores or changes data in a store.
+  - id: writing
+    preferred: writing
+    admitted: []
+    kind-of: artefact
+    part-of:
+      - package
+    with: []
+    definition: A package's **writing** is the artefact made of its documents for readers
+      outside the code, such as users, integrators and operators.
+  - id: config-file
+    preferred: configuration file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **configuration file** is a **file** that a **tool**, a **program** or the
+      system one runs on reads its **settings**, data or instructions from, written in
+      text that is neither **code** nor meant for people, or, for its **settings** alone,
+      in **code** it finds by the **file**'s **name**.
+  - id: automation
+    preferred: automation
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: '**Automation** is a program that starts work with no person present, on a
+      schedule or on an event.'
+  - id: behaviour-change
+    preferred: change of behaviour
+    admitted: []
+    kind-of: change
+    part-of: []
+    with: []
+    definition: A **change of behaviour** is a change to the repository that alters the
+      behaviour of code, as against a tidying.
+  - id: case
+    preferred: case
+    admitted:
+      - test case
+    kind-of: test-code
+    part-of:
+      - spec
+    with: []
+    definition: A **case** is test code that checks one behaviour under one condition, one
+      test in a spec.
+  - id: comment
+    preferred: comment
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **comment** is text in code that the program ignores, written for its readers.
+  - id: decision-record
+    preferred: decision record
+    admitted: []
+    kind-of: document
+    part-of: []
+    with: []
+    definition: The **decision record** is the document, kept in `DECISIONS.md`, that holds
+      the project's strategic choices as they now stand.
+  - id: deployment-environment
+    preferred: deployment environment
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **deployment environment** is a runtime entity to which the program is
+      deployed with its own settings, data and users, such as production, a staging copy
+      or a developer's machine, and never one deploy of one release.
+  - id: digest
+    preferred: digest
+    admitted: []
+    kind-of: identifier
+    part-of: []
+    with: []
+    definition: "A download's **digest** is an identifier that names its content: a checksum
+      of it or an immutable content identifier."
+  - id: doctest
+    preferred: doctest
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **doctest** is **test code** written in a documentation comment, which a
+      test runner executes, such as Python's `>>>` examples.
+  - id: download
+    preferred: download
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **download** is information, a file or a reusable unit of work that the
+      program, its build or its automation fetches outside a package manager, such as a
+      binary, an archive or an image.
+  - id: evidence
+    preferred: evidence
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: "**Evidence** is text that shows a reported outcome to be so, such as a
+      failing test's output, a run's log or the lines of code it rests on."
+  - id: generated-file
+    preferred: generated file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **generated file** is a file a tool writes from its source.
+  - id: licence
+    preferred: licence
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **licence** is an artefact, the terms on which a dependency's maker lets
+      others use, change and ship it.
+  - id: linter
+    preferred: linter
+    admitted: []
+    kind-of: tool
+    part-of: []
+    with: []
+    definition: A **linter** is a tool that checks code against lint rules without running it.
+  - id: lockfile
+    preferred: lockfile
+    admitted: []
+    kind-of: config-file
+    part-of: []
+    with: []
+    definition: A **lockfile** is a **configuration file** that pins the exact version and
+      digest of every dependency a package manager installs.
+  - id: own-setting
+    preferred: own setting
+    admitted: []
+    kind-of: setting
+    part-of:
+      - configuration
+    with: []
+    definition: An **own setting** is a setting the project writes itself, beside those its
+      chapters compute.
+  - id: private-data
+    preferred: private data
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: '**Private data** is information the project does not publish, a secret or
+      data, its private code included.'
+  - id: readme
+    preferred: readme
+    admitted: []
+    kind-of: document
+    part-of: []
+    with: []
+    definition: A **readme** is a document of a repository or a module that holds its
+      knowledge, named `README.md`.
+  - id: suppression
+    preferred: suppression
+    admitted: []
+    kind-of: mark
+    part-of: []
+    with: []
+    definition: A **suppression** is a mark in the code or a tool's settings that silences
+      findings of a rule the tool keeps in force, such as a lint rule's, a type error, a
+      mutant or a failure ignored on purpose; turning one of the tool's rules off for
+      everything it reads is a setting, never a suppression.
+  - id: tidying
+    preferred: tidying
+    admitted: []
+    kind-of: change
+    part-of: []
+    with: []
+    definition: A **tidying** is a change to the repository that alters the structure of code
+      and not its behaviour.
+  - id: way-out
+    preferred: way out
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: "A **way out** is an occurrence by which data leaves an agent's bounds: a
+      request to a network beyond an allowlist of hosts that publish nothing it sends, a
+      write to a place more public than the private data, or a message it sends unseen,
+      the provider of its language model, a recipient the project lists, being none."
+fact-types:
+  - id: activity-changes-artefact
+    roles:
+      - id: activity
+        concept: activity
+      - id: artefact
+        concept: information
+    reading: <activity> changes <artefact>
+    with: []
+  - id: artefact-carries-mark
+    roles:
+      - id: artefact
+        concept: information
+      - id: mark
+        concept: mark
+    reading: <artefact> carries <mark>
+    with: []
+  - id: artefact-conveys-meaning
+    roles:
+      - id: artefact
+        concept: information
+      - id: meaning
+        concept: meaning
+    reading: <artefact> conveys <meaning>
+    with: []
+  - id: artefact-copies-artefact
+    roles:
+      - id: copy
+        concept: information
+      - id: original
+        concept: information
+    reading: <copy> copies <original>
+    with: []
+  - id: artefact-has-artefact
+    roles:
+      - id: artefact
+        concept: information
+      - id: counterpart
+        concept: information
+    reading: <artefact> has <counterpart>
+    with: []
+  - id: artefact-has-concern
+    roles:
+      - id: artefact
+        concept: information
+      - id: concern
+        concept: concern
+    reading: <artefact> serves <concern>
+    with: []
+  - id: artefact-has-measure
+    roles:
+      - id: artefact
+        concept: information
+      - id: measure
+        concept: quality
+    reading: <artefact> measures within a bound in <measure>
+    with: []
+  - id: artefact-has-name
+    roles:
+      - id: artefact
+        concept: information
+      - id: name
+        concept: name
+    reading: <artefact> is named <name>
+    with: []
+  - id: artefact-holds-rule
+    roles:
+      - id: holder
+        concept: information
+      - id: rule
+        concept: rule
+    reading: <holder> holds <rule>
+    with: []
+  - id: artefact-imports-artefact
+    roles:
+      - id: importer
+        concept: information
+      - id: imported
+        concept: information
+    reading: <importer> imports <imported>
+    with: []
+  - id: artefact-justified-by-need
+    roles:
+      - id: artefact
+        concept: information
+      - id: need
+        concept: present-need
+    reading: <artefact> is earned by <need>
+    with: []
+  - id: artefact-lies-beside-artefact
+    roles:
+      - id: artefact
+        concept: information
+      - id: neighbour
+        concept: information
+    reading: <artefact> lies beside <neighbour>
+    with: []
+  - id: artefact-lies-in-artefact
+    roles:
+      - id: artefact
+        concept: information
+      - id: container
+        concept: information
+    reading: <artefact> lies in <container>
+    with: []
+  - id: artefact-named-after-artefact
+    roles:
+      - id: named
+        concept: information
+      - id: namesake
+        concept: information
+    reading: <named> is named after <namesake>
+    with: []
+  - id: artefact-reached-through-artefact
+    roles:
+      - id: reacher
+        concept: information
+      - id: reached
+        concept: information
+      - id: through
+        concept: information
+    reading: <reacher> reaches <reached> through <through>
+    with: []
+  - id: artefact-reaches-artefact
+    roles:
+      - id: reacher
+        concept: information
+      - id: reached
+        concept: information
+    reading: <reacher> reaches <reached>
+    with: []
+  - id: artefact-refers-to-artefact
+    roles:
+      - id: referrer
+        concept: information
+      - id: referent
+        concept: information
+    reading: <referrer> refers to <referent>
+    with: []
+  - id: call-carries-value
+    roles:
+      - id: call
+        concept: occurrence
+      - id: value
+        concept: value
+    reading: <call> carries <value>
+    with: []
+  - id: change-includes-artefact
+    roles:
+      - id: change
+        concept: change
+      - id: artefact
+        concept: information
+    reading: <change> includes <artefact>
+    with: []
+  - id: code-calls-code
+    roles:
+      - id: caller
+        concept: information
+      - id: callee
+        concept: code
+    reading: <caller> calls <callee>
+    with: []
+  - id: code-declares-declaration
+    roles:
+      - id: code
+        concept: code
+      - id: declaration
+        concept: declaration
+    reading: <code> declares <declaration>
+    with: []
+  - id: code-declares-failure
+    roles:
+      - id: code
+        concept: code
+      - id: failure
+        concept: expected-failure
+    reading: <code> declares <failure>
+    with: []
+  - id: code-delivers-event
+    roles:
+      - id: sender
+        concept: information
+      - id: event
+        concept: event
+      - id: receiver
+        concept: information
+    reading: <sender> hands <event> to <receiver>
+    with: []
+  - id: code-extends-code
+    roles:
+      - id: extending
+        concept: code
+      - id: base
+        concept: code
+    reading: <extending> extends <base>
+    with: []
+  - id: code-holds-occurrence-for-participant
+    roles:
+      - id: holder
+        concept: code
+      - id: held
+        concept: occurrence
+      - id: participant
+        concept: participant
+    reading: <holder> holds <held> for <participant>
+    with: []
+  - id: code-imports-dependency
+    roles:
+      - id: importer
+        concept: information
+      - id: dependency
+        concept: dependency
+    reading: <importer> imports <dependency>
+    with: []
+  - id: code-lies-in-artefact
+    roles:
+      - id: code
+        concept: code
+      - id: container
+        concept: information
+    reading: <code> lies in <container>
+    with: []
+  - id: code-lies-in-code
+    roles:
+      - id: part
+        concept: code
+      - id: whole
+        concept: code
+    reading: <whole> contains <part>
+    with: []
+  - id: code-makes-decision
+    roles:
+      - id: code
+        concept: code
+      - id: decision
+        concept: decision
+    reading: <code> makes <decision>
+    with: []
+  - id: code-maps-value
+    roles:
+      - id: mapper
+        concept: information
+      - id: from
+        concept: value
+      - id: to
+        concept: value
+    reading: <mapper> maps <from> to <to>
+    with: []
+  - id: code-offers-code
+    roles:
+      - id: offerer
+        concept: code
+      - id: offered
+        concept: code
+    reading: <offerer> offers <offered>
+    with: []
+  - id: code-performs-effect
+    roles:
+      - id: code
+        concept: information
+      - id: effect
+        concept: effect
+    reading: <code> performs <effect>
+    with: []
+  - id: code-reaches-outside-system
+    roles:
+      - id: code
+        concept: code
+      - id: system
+        concept: outside-system
+    reading: <code> reaches <system>
+    with: []
+  - id: code-receives-dependency
+    roles:
+      - id: code
+        concept: code
+      - id: contract
+        concept: contract
+    reading: <code> is handed an implementation of <contract>
+    with: []
+  - id: code-registers-code
+    roles:
+      - id: registrar
+        concept: information
+      - id: registered
+        concept: code
+    reading: <registrar> registers <registered>
+    with: []
+  - id: code-releases-resource
+    roles:
+      - id: releaser
+        concept: code
+      - id: resource
+        concept: resource
+    reading: <releaser> releases <resource>
+    with: []
+  - id: code-runs-work
+    roles:
+      - id: runner
+        concept: information
+      - id: work
+        concept: work
+    reading: <runner> runs <work>
+    with: []
+  - id: code-uses-value
+    roles:
+      - id: code
+        concept: code
+      - id: value
+        concept: value
+    reading: <code> uses <value>
+    with: []
+  - id: credential-carries-permission
+    roles:
+      - id: credential
+        concept: credential
+      - id: permission
+        concept: permission
+    reading: <credential> carries <permission>
+    with: []
+  - id: failure-handled-by-code
+    roles:
+      - id: failure
+        concept: failure
+      - id: code
+        concept: code
+    reading: <failure> is handled by <code>
+    with: []
+  - id: failure-reaches-code
+    roles:
+      - id: failure
+        concept: failure
+      - id: code
+        concept: code
+    reading: <failure> reaches <code>
+    with: []
+  - id: function-changes-runtime-entity
+    roles:
+      - id: function
+        concept: function
+      - id: changed
+        concept: runtime-entity
+    reading: <function> changes <changed>
+    with: []
+  - id: function-decides-on-value
+    roles:
+      - id: function
+        concept: function
+      - id: value
+        concept: value
+    reading: <function> decides on <value>
+    with: []
+  - id: function-fails-with-failure
+    roles:
+      - id: function
+        concept: function
+      - id: failure
+        concept: failure
+    reading: <function> fails with <failure>
+    with: []
+  - id: function-returns-value
+    roles:
+      - id: function
+        concept: function
+      - id: value
+        concept: value
+    reading: <function> returns <value>
+    with: []
+  - id: function-takes-parameter
+    roles:
+      - id: function
+        concept: function
+      - id: parameter
+        concept: parameter
+      - id: value
+        concept: value
+    reading: <function> takes <value> as <parameter>
+    with: []
+  - id: implementation-implements-contract
+    roles:
+      - id: implementation
+        concept: implementation
+      - id: contract
+        concept: contract
+    reading: <implementation> implements <contract>
+    with: []
+  - id: knowledge-recorded-in-artefact
+    roles:
+      - id: knowledge
+        concept: knowledge
+      - id: artefact
+        concept: information
+    reading: <knowledge> is recorded in <artefact>
+    with: []
+  - id: name-contains-word
+    roles:
+      - id: name
+        concept: name
+      - id: word
+        concept: word
+    reading: <name> contains <word>
+    with: []
+  - id: occurrence-changes-runtime-entity
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: changed
+        concept: runtime-entity
+    reading: <occurrence> changes <changed>
+    with: []
+  - id: occurrence-has-quality
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: quality
+        concept: quality
+    reading: <occurrence> is <quality>
+    with: []
+  - id: occurrence-makes-artefact
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: artefact
+        concept: information
+    reading: <occurrence> makes <artefact>
+    with: []
+  - id: occurrence-precedes-occurrence
+    roles:
+      - id: earlier
+        concept: occurrence
+      - id: later
+        concept: occurrence
+    reading: <earlier> happens before <later>
+    with: []
+  - id: participant-checks-artefact
+    roles:
+      - id: checker
+        concept: participant
+      - id: checked
+        concept: information
+    reading: <checker> checks <checked>
+    with: []
+  - id: participant-holds-capability
+    roles:
+      - id: participant
+        concept: participant
+      - id: capability
+        concept: capability
+    reading: <participant> holds <capability>
+    with: []
+  - id: participant-reads-artefact
+    roles:
+      - id: participant
+        concept: participant
+      - id: artefact
+        concept: information
+    reading: <participant> reads <artefact>
+    with: []
+  - id: participant-tells-participant
+    roles:
+      - id: teller
+        concept: participant
+      - id: told
+        concept: participant
+      - id: knowledge
+        concept: information
+    reading: <teller> tells <told> <knowledge>
+    with: []
+  - id: run-executes-artefact
+    roles:
+      - id: run
+        concept: run
+      - id: artefact
+        concept: information
+    reading: <run> executes <artefact>
+    with: []
+  - id: spec-proves-boundary
+    roles:
+      - id: spec
+        concept: spec
+      - id: boundary
+        concept: boundary
+    reading: <spec> proves <boundary>
+    with: []
+  - id: term-defined-in-artefact
+    roles:
+      - id: term
+        concept: word
+      - id: artefact
+        concept: information
+    reading: <term> is defined in <artefact>
+    with: []
+  - id: text-contains-word
+    roles:
+      - id: text
+        concept: text
+      - id: word
+        concept: word
+    reading: <text> contains <word>
+    with: []
+  - id: value-built-by-code
+    roles:
+      - id: value
+        concept: value
+      - id: builder
+        concept: code
+    reading: <value> is built by <builder>
+    with: []
+  - id: value-has-type
+    roles:
+      - id: value
+        concept: value
+      - id: type
+        concept: type
+    reading: <value> has <type>
+    with: []
+  - id: value-held-in-runtime-entity
+    roles:
+      - id: value
+        concept: value
+      - id: holder
+        concept: runtime-entity
+    reading: <value> is held in <holder>
+    with: []
+  - id: value-holds-value
+    roles:
+      - id: part
+        concept: value
+      - id: whole
+        concept: value
+    reading: <whole> holds <part>
+    with: []
+  - id: value-written-in-artefact
+    roles:
+      - id: value
+        concept: value
+      - id: artefact
+        concept: information
+    reading: <value> is written in <artefact>
+    with: []
+  - id: artefact-pinned-to-release
+    roles:
+      - id: artefact
+        concept: information
+      - id: release
+        concept: release
+    reading: <artefact> is pinned to <release>
+    with: []
+  - id: credential-grants-access
+    roles:
+      - id: credential
+        concept: credential
+      - id: identity
+        concept: participant
+      - id: environment
+        concept: deployment-environment
+    reading: <credential> grants <identity> access in <environment>
+    with: []
+  - id: program-holds-capability
+    roles:
+      - id: program
+        concept: program
+      - id: capability
+        concept: capability
+    reading: <program> holds <capability>
+    with: []
+  - id: run-reports-knowledge
+    roles:
+      - id: run
+        concept: run
+      - id: knowledge
+        concept: knowledge
+    reading: <run> reports <knowledge>
+    with: []
 parameters:
-- id: effect-barred-imports
-  type: list
-  default: []
-  tighten: superset
-- id: command
-  type: text
-  default: commands
-  tighten: null
-- id: composition-root
-  type: text
-  default: root
-  tighten: null
-- id: config-file
-  type: text
-  default: config
-  tighten: null
-- id: constant-folder
-  type: text
-  default: constants
-  tighten: null
-- id: constant-name
-  type: text
-  default: constants
-  tighten: null
-- id: contract
-  type: text
-  default: contracts
-  tighten: null
-- id: contract-suite
-  type: text
-  default: suite
-  tighten: null
-- id: entity
-  type: text
-  default: entities
-  tighten: null
-- id: error
-  type: text
-  default: error
-  tighten: null
-- id: expected-failure
-  type: text
-  default: errors
-  tighten: null
-- id: fake
-  type: text
-  default: fake
-  tighten: null
-- id: helper-folder
-  type: text
-  default: utils
-  tighten: null
-- id: helper-name
-  type: text
-  default: utils
-  tighten: null
-- id: pipeline-step
-  type: text
-  default: steps
-  tighten: null
-- id: query
-  type: text
-  default: queries
-  tighten: null
-- id: source-folder
-  type: text
-  default: src
-  tighten: null
-- id: spec
-  type: text
-  default: test
-  tighten: null
-- id: type-folder
-  type: text
-  default: types
-  tighten: null
-- id: type-name
-  type: text
-  default: types
-  tighten: null
-- id: value-object-folder
-  type: text
-  default: value-objects
-  tighten: null
-- id: value-object-name
-  type: text
-  default: value-object
-  tighten: null
-- id: use-case-folder
-  type: text
-  default: use-cases
-  tighten: null
-- id: use-case-name
-  type: text
-  default: use-case
-  tighten: null
-- id: generated-file-folder
-  type: text
-  default: gen
-  tighten: null
-- id: generated-file-name
-  type: text
-  default: gen
-  tighten: null
-- id: max-file-lines
-  type: number
-  default: 500
-  tighten: lower
-- id: infrastructure-folder
-  type: text
-  default: infrastructure
-  tighten: null
-- id: presentation-folder
-  type: text
-  default: presentation
-  tighten: null
-- id: entry-name
-  type: text
-  default: main
-  tighten: null
-- id: libs
-  type: text
-  default: libs
-  tighten: null
+  - id: effect-barred-imports
+    type: list
+    default: []
+    tighten: superset
+  - id: command
+    type: text
+    default: commands
+    tighten: null
+  - id: composition-root
+    type: text
+    default: root
+    tighten: null
+  - id: config-file
+    type: text
+    default: config
+    tighten: null
+  - id: constant-folder
+    type: text
+    default: constants
+    tighten: null
+  - id: constant-name
+    type: text
+    default: constants
+    tighten: null
+  - id: contract
+    type: text
+    default: contracts
+    tighten: null
+  - id: entity
+    type: text
+    default: entities
+    tighten: null
+  - id: error
+    type: text
+    default: error
+    tighten: null
+  - id: expected-failure
+    type: text
+    default: errors
+    tighten: null
+  - id: fake
+    type: text
+    default: fake
+    tighten: null
+  - id: helper-folder
+    type: text
+    default: utils
+    tighten: null
+  - id: helper-name
+    type: text
+    default: utils
+    tighten: null
+  - id: pipeline-step
+    type: text
+    default: steps
+    tighten: null
+  - id: query
+    type: text
+    default: queries
+    tighten: null
+  - id: source-folder
+    type: text
+    default: src
+    tighten: null
+  - id: spec
+    type: text
+    default: test
+    tighten: null
+  - id: type-folder
+    type: text
+    default: types
+    tighten: null
+  - id: type-name
+    type: text
+    default: types
+    tighten: null
+  - id: value-object-folder
+    type: text
+    default: value-objects
+    tighten: null
+  - id: value-object-name
+    type: text
+    default: value-object
+    tighten: null
+  - id: use-case-folder
+    type: text
+    default: use-cases
+    tighten: null
+  - id: use-case-name
+    type: text
+    default: use-case
+    tighten: null
+  - id: generated-file-folder
+    type: text
+    default: gen
+    tighten: null
+  - id: generated-file-name
+    type: text
+    default: gen
+    tighten: null
+  - id: max-file-lines
+    type: number
+    default: 500
+    tighten: lower
+  - id: infrastructure-folder
+    type: text
+    default: infrastructure
+    tighten: null
+  - id: presentation-folder
+    type: text
+    default: presentation
+    tighten: null
+  - id: entry-name
+    type: text
+    default: main
+    tighten: null
+  - id: libs
+    type: text
+    default: libs
+    tighten: null

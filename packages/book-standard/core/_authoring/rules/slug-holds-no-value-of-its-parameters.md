@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No **slug** holds a value that a **rule parameter** its **rule** names gives, other than as a **word** of a **term**, the **rule parameter**'s own id or a standard's name.
+No **slug** holds a value that a **rule parameter** its **rule** names gives. Exempt: a value that is also a **word** of a **term**, the **rule parameter**'s own id or a standard's name.
 
 ## Why
 

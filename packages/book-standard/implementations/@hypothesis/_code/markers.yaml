@@ -3,12 +3,22 @@
   host: python-module
   regex: ^\s*@given\(
   pos:
-  - "@given(amount=st.integers(min_value=0).map(Cents))\ndef test_should_keep_the_total_when_split(amount: Cents) -> None:\n\
-    \    ...\n"
+    - "@given(amount=st.integers(min_value=0).map(Cents))\ndef
+      test_should_keep_the_total_when_split(amount: Cents) -> None:\n    ...\n"
   neg:
-  - "def test_should_keep_the_total_when_split() -> None:\n    ...\n"
-  - '# given a cart with two lines
+    - "def test_should_keep_the_total_when_split() -> None:\n    ...\n"
+    - '# given a cart with two lines
 
-    cart = create_cart()
+      cart = create_cart()
 
-    '
+      '
+- id: generator.holds.hypothesis
+  concept: generator
+  host: python-module
+  regex: (\bhypothesis\b|@given\b)
+  pos:
+    - '@given(st.integers())'
+    - 'from hypothesis import strategies as st'
+  neg:
+    - 'order = {"id": "o1", "qty": 2}'
+    - 'assert add(1, 0) == 1'

@@ -25,7 +25,7 @@ overrides:
 ```yaml title="Prefer"
 overrides:
   file-length-bounded:
-    level: should
+    level: off
     reason: >-
       The generated tariff table runs
       to 4,000 lines until the vendor

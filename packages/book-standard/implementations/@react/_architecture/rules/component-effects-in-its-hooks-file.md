@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **effect hook** a **component** needs is called by a **React hook** in the **component**'s hooks **file** beside it, `<name>.hooks.ts`. No **file** that holds a **component** calls an **effect hook**.
+Every **effect hook** a **component** needs is called by a **React hook** in a hooks **file**, never in a **file** that holds a **component**. That hooks **file** is the **component**'s own beside it, `<name>.hooks.ts`, or that of a **React hook** it shares with other **components**.
 
 ## Why
 

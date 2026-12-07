@@ -1,0 +1,25 @@
+- id: property-case.holds.fast-check
+  concept: property-case
+  host: typed-file
+  regex: \bfc\.assert\(
+  pos:
+    - "it('should read back every requirement it writes', () => {\n  // Act\n  const asserting = ()
+      => fc.assert(fc.property(requirements, checkReadsBack));\n\n  //
+      Assert\n  expect(asserting).not.toThrow();\n});\n"
+  neg:
+    - "it('should read back the requirement it writes', () => {\n  // Act\n  const read =
+      Requirement.read('std:code');\n\n  //
+      Assert\n  expect(read).toStrictEqual(requirement);\n});\n"
+    - 'const requirements = fc.constantFrom("std", "std:code");
+
+      '
+- id: generator.holds.fast-check
+  concept: generator
+  host: typed-file
+  regex: (\bfc\.\w+\(|\bArbitrary<)
+  pos:
+    - 'const orderArb = fc.record({ id: fc.uuid(), qty: fc.nat() });'
+    - 'const requirements: Arbitrary<Requirement> = buildRequirements();'
+  neg:
+    - 'const order = { id: "o1", qty: 2 };'
+    - 'expect(add(1, 0)).toBe(1);'

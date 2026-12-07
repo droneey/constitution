@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: value-built-by-code
 about:
   role: builder
@@ -25,9 +25,9 @@ app.add_middleware(CorrelationIdMiddleware)
 ```py title="Prefer"
 # src/shop/root/app.py
 def build_app(config: Config) -> FastAPI:
-    app = FastAPI(lifespan=build_lifespan(config))
-    app.add_middleware(CorrelationIdMiddleware)
-    register_error_handlers(app)
-    app.include_router(build_orders_router(OrdersContext(config=config)))
-    return app
+  app = FastAPI(lifespan=build_lifespan(config))
+  app.add_middleware(CorrelationIdMiddleware)
+  register_error_handlers(app)
+  app.include_router(build_orders_router(OrdersContext(config=config)))
+  return app
 ```

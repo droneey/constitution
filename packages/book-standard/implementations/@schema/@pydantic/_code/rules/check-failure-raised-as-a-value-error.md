@@ -18,13 +18,13 @@ Pydantic lists only a `ValueError`, an `AssertionError` or a `PydanticCustomErro
 
 ```py title="Avoid"
 def parse_refund_amount(value: str) -> RefundAmount:
-    return RefundAmount.parse(value)
+  return RefundAmount.parse(value)
 ```
 
 ```py title="Prefer"
 def parse_refund_amount(value: str) -> RefundAmount:
-    try:
-        return RefundAmount.parse(value)
-    except InvalidRefundAmountError as error:
-        raise ValueError(error.code) from error
+  try:
+    return RefundAmount.parse(value)
+  except InvalidRefundAmountError as error:
+    raise ValueError(error.code) from error
 ```

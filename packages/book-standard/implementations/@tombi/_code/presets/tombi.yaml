@@ -1,29 +1,29 @@
 toml-written-in-1-0-until-every-reader-reads-1-1:
-- ${constitution.presets}/tombi/tombi.toml:
-    toml-version: v1.0.0
+  - ${constitution.presets}/tombi/tombi.toml:
+      toml-version: v1.0.0
 formatters-share-one-indent:
-- ${constitution.presets}/tombi/tombi.toml:
-    format:
-      rules:
-        indent-width: ${parameter.indent-width}
-formatters-share-one-width:
-- ${constitution.presets}/tombi/tombi.toml:
-    format:
-      rules:
-        line-width: ${parameter.max-line-width}
-generated-file-never-edited:
-- ${constitution.presets}/tombi/tombi.toml:
-    files:
-      exclude:
-      - ${marker.generated-file}
-- with:
-  - mise
-  ${constitution.presets}/tombi/tombi.toml:
-    overrides:
-    - files:
-        include:
-        - .mise/locks/**
+  - ${constitution.presets}/tombi/tombi.toml:
       format:
-        enabled: false
-      lint:
-        enabled: false
+        rules:
+          indent-width: ${parameter.indent-width}
+formatters-share-one-width:
+  - ${constitution.presets}/tombi/tombi.toml:
+      format:
+        rules:
+          line-width: ${parameter.max-line-width}
+generated-file-never-edited:
+  - ${constitution.presets}/tombi/tombi.toml:
+      files:
+        exclude:
+          - ${marker.generated-file}
+  - with:
+      - mise
+    ${constitution.presets}/tombi/tombi.toml:
+      overrides:
+        - files:
+            include:
+              - .mise/locks/**
+          format:
+            enabled: false
+          lint:
+            enabled: false

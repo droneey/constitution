@@ -1,17 +1,19 @@
 concepts:
-- id: analytics-service
-  preferred: analytics service
-  admitted: []
-  kind-of: outside-system
-  part-of: []
-  with: []
-  definition: An **analytics service** is an outside system that keeps analytics events and reports on them, such as a web analytics product or a data warehouse.
-- id: tracking-plan
-  preferred: tracking plan
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: The **tracking plan** is information, the record that declares the product's analytics events, with their typed parameters and their meanings, wherever it is kept.
+  - id: analytics-service
+    preferred: analytics service
+    admitted: []
+    kind-of: outside-system
+    part-of: []
+    with: []
+    definition: An **analytics service** is an outside system that keeps analytics events and
+      reports on them, such as a web analytics product or a data warehouse.
+  - id: tracking-plan
+    preferred: tracking plan
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: The **tracking plan** is information, the record that declares the product's
+      analytics events, with their typed parameters and their meanings, wherever it is kept.
 fact-types: []
 parameters: []

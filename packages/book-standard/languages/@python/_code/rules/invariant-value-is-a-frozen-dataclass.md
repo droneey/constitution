@@ -18,15 +18,15 @@ The generated `__eq__` and `__hash__` then compare and hash it by its data, whil
 
 ```py title="Avoid"
 class Quantity(NamedTuple):  # equals any tuple of one int
-    value: int
+  value: int
 ```
 
 ```py title="Prefer"
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Quantity:
-    value: int
+  value: int
 
-    def __post_init__(self) -> None:
-        if self.value <= 0:
-            raise NonPositiveQuantityError(self.value)
+  def __post_init__(self) -> None:
+    if self.value <= 0:
+      raise NonPositiveQuantityError(self.value)
 ```

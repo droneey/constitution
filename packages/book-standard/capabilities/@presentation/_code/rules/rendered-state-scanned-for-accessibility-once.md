@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Each **interface state** the **interface** renders is scanned for accessibility, with no violation, in the narrowest **spec** the **platform** renders it in. A **component**'s **interface states** are scanned in the **component**'s **spec** where the **platform** renders a **component** alone, and the **interface states** a **screen** adds in the **screen**'s. No wider **spec** adds a scan for an **interface state** a narrower one scans. A rule of the scan that judges a whole page, such as one on its landmarks, runs only in a **screen**'s **spec**.
+Each **interface state** the **interface** renders is scanned for accessibility, with no violation, in the narrowest **spec** the **platform** renders it in. A **component**'s **interface states** are scanned in the **component**'s **spec** where the **platform** renders a **component** alone, and the **interface states** a **screen** adds in the **screen**'s. A rule of the scan that judges a whole page, such as one on its landmarks, runs only in a **screen**'s **spec**.
 
 ## Why
 
@@ -27,7 +27,7 @@ for stock in [InStock, OutOfStock]
     assert scanAccessibility() has no violations
 
 # presentation/screens/cart-screen/__tests__/cart-screen.test
-for stock in [InStock, OutOfStock]   # the line's states again, the empty cart never
+for stock in [InStock, OutOfStock]   # the empty cart, a state the screen adds, never scanned
   test "should pass the accessibility scan when its line is " + stock
     # Act
     render CartScreen({ cart: createCart({ lines: [createLine({ stock })] }) })

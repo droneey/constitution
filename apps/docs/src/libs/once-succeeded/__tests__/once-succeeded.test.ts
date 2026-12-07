@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import { onceSucceeded } from '../once-succeeded';
+import { memoizeUntilSucceeded } from '../once-succeeded';
 
-describe('onceSucceeded', () => {
+describe('memoizeUntilSucceeded', () => {
   it('should make the value on the first call and give it on every later one', () => {
     // Arrange
     const makes: string[] = [];
-    const read = onceSucceeded(() => {
+    const read = memoizeUntilSucceeded(() => {
       makes.push('made');
 
       return 'Ports';
@@ -39,13 +39,13 @@ describe('onceSucceeded', () => {
       },
       (): string => 'Ports',
     ];
-    const read = onceSucceeded(() => makes.shift()?.());
+    const read = memoizeUntilSucceeded(() => makes.shift()?.());
 
     // Act
-    const firstRead = (): unknown => read();
+    const readFirst = (): unknown => read();
 
     // Assert
-    expect(firstRead).toThrow(unreadable);
+    expect(readFirst).toThrow(unreadable);
 
     // Act
     const title = read();
@@ -61,7 +61,7 @@ describe('onceSucceeded', () => {
       (): Promise<string> => Promise.reject(unreachable),
       (): Promise<string> => Promise.resolve('Ports'),
     ];
-    const read = onceSucceeded(() => makes.shift()?.());
+    const read = memoizeUntilSucceeded(() => makes.shift()?.());
 
     // Act
     const firstRead = read();
@@ -78,7 +78,7 @@ describe('onceSucceeded', () => {
 
   it('should give the same promise on every call while it has not rejected', () => {
     // Arrange
-    const read = onceSucceeded(() => Promise.resolve('Ports'));
+    const read = memoizeUntilSucceeded(() => Promise.resolve('Ports'));
     const first = read();
 
     // Act

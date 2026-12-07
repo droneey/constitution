@@ -1,11 +1,11 @@
 concepts:
-- id: loader
-  preferred: loader
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **loader** is a function that a route declares as its `loader`, which the router runs when it matches or preloads
-    the route.
+  - id: loader
+    preferred: loader
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **loader** is a function that a route declares as its `loader`, which the router
+      runs when it matches or preloads the route.
 fact-types: []
 parameters: []

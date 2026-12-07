@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **call across a process boundary** has a **timeout** and ends when its caller stops waiting. The **timeout** is sized to the system it calls and to what the **call** does, never left at its **library**'s default. Its caller can cancel it. While a **request** or a job has a **deadline**, it takes the time that **deadline** has left, never a **timeout** of its own longer than that, and is not made once that time is spent. One whose result streams to a **user** can be stopped by that **user**. Every use case hands every port call its own **cancellation** and its **deadline**, whether or not the port crosses a **process** boundary. Exempt: from the third sentence, a synchronous **call** bounded by its own **timeout**, and from the last, a use case whose every port call is synchronous, as no **cancellation** can interrupt either.
+Every **call across a process boundary** has a **timeout** and ends when its caller stops waiting. The **timeout** is sized to the system it calls and to what the **call** does, never left at its **library**'s default. Its caller can cancel it. While a **request** or a job has a **deadline**, it takes the time that **deadline** has left, never a **timeout** of its own longer than that, and is not made once that time is spent. Every use case hands every port call its own **cancellation** and its **deadline**, whether or not the port crosses a **process** boundary. Exempt: from the third sentence, a synchronous **call** bounded by its own **timeout**, and from the last, a use case whose every port call is synchronous, as no **cancellation** can interrupt either.
 
 ## Why
 

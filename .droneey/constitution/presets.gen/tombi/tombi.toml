@@ -18,6 +18,7 @@ exclude = [
   ".droneey/constitution/presets.gen/**",
   "apps/cli/**",
   "apps/docs/**",
+  "packages/@design/brand/**",
   "packages/@design/browser/**",
   "packages/@design/cli/**",
   "packages/@design/tokens/**",

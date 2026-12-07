@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **cross-language purpose** has a **package** per **language**, `<group>/<language>/`, in its **group folder**. Each of them sits in the **group folder** under ${parameter.deployed-unit}/ or under ${parameter.dependency-unit}/, as its own deployment places it.
+Every **cross-language purpose** has a **package** per **language**, `<group>/<language>/`, in its **group folder**.
 
 ## Why
 

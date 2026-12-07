@@ -1,102 +1,111 @@
 dead-code-deleted:
-- with:
-  - typescript
-  knip.jsonc:
-    project:
-    - '**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!'
-    - '!${marker.test-code}!'
-    # Why: a generated file is its generator's to keep, such as a preload or a script the presets
-    # copy, and its imports still count while its own findings are left out.
-    ignore:
-    - ${marker.generated-file}
-- with:
-  - stryker
-  - typescript
-  knip.jsonc:
-    ignoreDependencies:
-    - '@stryker-mutator/command-runner'
+  - with:
+      - typescript
+    knip.jsonc:
+      project:
+        - '**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!'
+        - '!${marker.test-code}!'
+        # Why: a generated file is its generator's to keep, such as a preload or a script the
+        # presets
+        # copy, and its imports still count while its own findings are left out.
+      ignore:
+        - ${marker.generated-file}
+  - with:
+      - stryker
+      - typescript
+    knip.jsonc:
+      ignoreDependencies:
+        - '@stryker-mutator/command-runner'
+  - with:
+      - quint
+      - typescript
+    knip.jsonc:
+      # Why: the presets' scripts hand the model files to `quint` through a shell plugin, where knip
+      # sees no binary.
+      ignoreDependencies:
+        - '@informalsystems/quint'
 package-declares-every-dependency-it-imports:
-- with:
-  - shfmt
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - shfmt
-- with:
-  - ast-grep
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - ast-grep
-- with:
-  - osv-scanner
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - osv-scanner
-- with:
-  - betterleaks
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - betterleaks
-- with:
-  - rumdl
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - rumdl
-- with:
-  - shellcheck
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - shellcheck
-- with:
-  - tombi
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - tombi
-- with:
-  - yamllint
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - yamllint
-- with:
-  - lefthook
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - lefthook
-- with:
-  - dclint
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - dclint
-- with:
-  - hadolint
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - hadolint
-- with:
-  - actionlint
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - actionlint
-- with:
-  - mise
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - mise
-- with:
-  - uv
-  - typescript
-  knip.jsonc:
-    ignoreBinaries:
-    - uv
+  - with:
+      - shfmt
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - shfmt
+  - with:
+      - ast-grep
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - ast-grep
+  - with:
+      - osv-scanner
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - osv-scanner
+  - with:
+      - betterleaks
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - betterleaks
+  - with:
+      - rumdl
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - rumdl
+  - with:
+      - shellcheck
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - shellcheck
+  - with:
+      - tombi
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - tombi
+  - with:
+      - yamllint
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - yamllint
+  - with:
+      - lefthook
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - lefthook
+  - with:
+      - dclint
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - dclint
+  - with:
+      - hadolint
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - hadolint
+  - with:
+      - actionlint
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - actionlint
+  - with:
+      - mise
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - mise
+  - with:
+      - uv
+      - typescript
+    knip.jsonc:
+      ignoreBinaries:
+        - uv

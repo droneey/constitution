@@ -1,22 +1,7 @@
 {
-  // Why: knip reads no @public tag on a local export, and only the proofs call readThemeModes,
-  // through the root's surface that marks it public.
-  "ignoreIssues": {
-    "src/root/wiring.ts": [
-      "exports",
-    ],
-  },
-
-  // stryker
   "ignoreDependencies": [
-    "@stryker-mutator/command-runner",
-    "@stryker-mutator/bun-specs-runner",
-    "@stryker-mutator/core",
-    "@swc/core",
     // Why: a book is installed only for its path, which the unit's constitution.yaml names, and no code imports it.
     "@droneey/constitution-book-standard",
-    "@droneey/constitution-book-stryker-bun",
-    "@droneey/design-book",
   ],
 
   // knip
@@ -44,11 +29,11 @@
     "scripts/**/*.ts",
   ],
   "ignoreBinaries": [
-    // yamllint
     "ast-grep",
     "rumdl",
     "tombi",
     "yamllint",
+    "mise",
   ],
   "ignore": [
     "**/*.gen/**",

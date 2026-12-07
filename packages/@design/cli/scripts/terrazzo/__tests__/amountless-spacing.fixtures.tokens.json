@@ -1,0 +1,10 @@
+{
+  "space": {
+    "inset": {
+      "ratio": {
+        "$type": "number",
+        "$value": 2
+      }
+    }
+  }
+}

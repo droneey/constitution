@@ -18,6 +18,7 @@ import {
   PRESETS_FOLDER,
   PresetTag,
   presetsVariable,
+  readRegexText,
   readSplitItem,
   SpliceForm,
 } from '../value-objects';
@@ -61,7 +62,7 @@ const fillSettingText = (text: string, fill: SettingFill): string | undefined =>
       return;
     }
 
-    filled = filled.replaceAll(writeMark(MarkNamespace.Parameter, parameter), written);
+    filled = filled.replaceAll(writeMark(MarkNamespace.Parameter, parameter), () => written);
   }
 
   return filled;
@@ -113,6 +114,27 @@ const fillTexts = (
   return filled.every((each): each is string => each !== undefined) ? filled : undefined;
 };
 
+// Why: a list item fits a list parameter as one item for each of its values, as it fits a place as one for each glob, so
+// an empty list gives no item; any other value is left for the text's filling.
+const spliceListReads = (text: string, fill: SettingFill): readonly string[] => {
+  let texts: readonly string[] = [
+    text,
+  ];
+
+  for (const parameter of listMarkIds(text, parameterMark)) {
+    const inForce = fill.findValue(parameter);
+    const mark = writeMark(MarkNamespace.Parameter, parameter);
+
+    if (inForce?.kind === ValueKind.List) {
+      texts = texts.flatMap((each) =>
+        inForce.items.map((listed) => each.replaceAll(mark, () => listed)),
+      );
+    }
+  }
+
+  return texts;
+};
+
 const readTextForm = (text: string): SpliceForm => {
   const found = referenceItem.exec(text);
 
@@ -145,7 +167,9 @@ const fillItem = (member: YamlValue, fill: SettingFill): readonly YamlValue[] =>
   const parameter = readWholeParameter(member);
 
   if (parameter === undefined) {
-    return fillTexts(member, readTextForm(member), fill) ?? [];
+    return spliceListReads(member, fill).flatMap(
+      (text) => fillTexts(text, readTextForm(text), fill) ?? [],
+    );
   }
 
   const inForce = fill.findValue(parameter);
@@ -169,7 +193,8 @@ function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
   }
 
   if (tagged?.tag === PresetTag.Regex) {
-    const regex = fill.translate(tagged.value);
+    const text = readRegexText(tagged.value);
+    const regex = text === undefined ? fill.translate(tagged.value) : fillSettingText(text, fill);
 
     return regex === undefined
       ? []

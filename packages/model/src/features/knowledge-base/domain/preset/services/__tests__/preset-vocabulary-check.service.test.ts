@@ -340,6 +340,22 @@ describe('checkEntryFiles', () => {
       }),
     },
     {
+      condition: 'it writes a regex text that reads a parameter and an unknown constitution value',
+      found: [
+        [
+          FindingCode.BadValue,
+          'r-a',
+          FindingReason.NotGeneratorValue,
+          writeVariable('constitution.nope'),
+        ],
+      ],
+      raw: buildMap({
+        'a.json': buildMap({
+          k: buildRegex(`^${buildParameter('words')}/${writeVariable('constitution.nope')}$`),
+        }),
+      }),
+    },
+    {
       condition: 'it writes a file key of a known extension and an unknown tag',
       found: [
         [

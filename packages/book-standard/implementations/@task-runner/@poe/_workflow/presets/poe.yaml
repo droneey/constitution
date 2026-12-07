@@ -1,162 +1,170 @@
 task-group-run-by-its-prefix:
-- ${constitution.presets}/poe/task-group-run-by-its-prefix.sh: !copy plugins/shell/task-group-run-by-its-prefix.sh
+  - ${constitution.presets}/poe/task-group-run-by-its-prefix.sh: !copy plugins/shell/task-group-run-by-its-prefix.sh
 image-scanned-for-its-system-packages:
-- with:
-  - dockerfile
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:audit-image:osv-scanner:
-            shell: bash ${constitution.presets}/poe/image-scanned-for-its-system-packages.base-stage.sh @${constitution.presets}/poe/dockerfile.pathspecs -- --all-vulns
-  ${constitution.presets}/poe/image-scanned-for-its-system-packages.base-stage.sh: !copy ../../../../@osv-scanner/_workflow/presets/plugins/shell/image-scanned-for-its-system-packages.base-stage.sh
-  ${constitution.presets}/poe/dockerfile.pathspecs:
-  - ':(glob)${marker.dockerfile}'
+  - with:
+      - dockerfile
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:audit-image:osv-scanner:
+              shell: bash
+                ${constitution.presets}/poe/image-scanned-for-its-system-packages.base-stage.sh
+                @${constitution.presets}/poe/dockerfile.pathspecs -- --all-vulns
+    ${constitution.presets}/poe/image-scanned-for-its-system-packages.base-stage.sh: !copy ../../../../@osv-scanner/_workflow/presets/plugins/shell/image-scanned-for-its-system-packages.base-stage.sh
+    ${constitution.presets}/poe/dockerfile.pathspecs:
+      - ':(glob)${marker.dockerfile}'
 one-check-runs-every-tool:
-- with:
-  - ty
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:types:ty: ty check
-- with:
-  - actionlint
-  ${unit.top}/pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:actionlint: actionlint -pyflakes=
-- with:
-  - ast-grep
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:ast-grep: ast-grep scan
-- with:
-  - betterleaks
-  ${unit.top}/pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:secrets:betterleaks:
-            shell: GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false betterleaks git . --redact --no-banner && betterleaks git . --pre-commit --redact --no-banner && betterleaks git . --pre-commit --staged --redact --no-banner
-- with:
-  - biome
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:biome: bunx --bun biome check --formatter-enabled=false --error-on-warnings
-          check:format:biome: bunx --bun biome format
-- with:
-  - jscpd
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:duplicates:jscpd: bunx --bun jscpd
-- with:
-  - import-linter
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:cycles:import-linter: lint-imports --no-logo
-- with:
-  - deply
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:architecture:deply: deply analyze
-- with:
-  - ruff
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:ruff: ruff check
-          check:format:ruff: ruff format --check
-- with:
-  - rumdl
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:rumdl: rumdl check .
-          check:format:rumdl: rumdl fmt --check .
-- with:
-  - shellcheck
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:shellcheck:
-            shell: bash ${constitution.presets}/poe/run-on-files.sh '*.sh' '*.bash' -- shellcheck
-- with:
-  - shfmt
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:format:shfmt:
-            shell: bash ${constitution.presets}/poe/run-on-files.sh '*.sh' '*.bash' -- shfmt -d
-- with:
-  - vulture
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:unused:vulture: vulture
-- with:
-  - yamllint
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:yamllint:
-            shell: bash ${constitution.presets}/poe/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict
-- with:
-  - complexipy
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:complexity:complexipy: complexipy .
-- with:
-  - deptry
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:dependencies:deptry: deptry .
-- with:
-  - tombi
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:tombi: tombi lint
-          check:format:tombi: tombi format --check
-- with:
-  - dclint
-  ${constitution.presets}/poe/compose-file.pathspecs:
-  - ':(glob)${marker.compose-file}'
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:dclint:
-            shell: bash ${constitution.presets}/poe/run-on-files.sh @${constitution.presets}/poe/compose-file.pathspecs -- dclint
-- with:
-  - hadolint
-  ${constitution.presets}/poe/dockerfile.pathspecs:
-  - ':(glob)${marker.dockerfile}'
-  pyproject.toml:
-    tool:
-      poe:
-        tasks:
-          check:lint:hadolint:
-            shell: bash ${constitution.presets}/poe/run-on-files.sh @${constitution.presets}/poe/dockerfile.pathspecs -- hadolint
+  - with:
+      - ty
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:types:ty: ty check
+  - with:
+      - actionlint
+    ${unit.top}/pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:actionlint: actionlint -pyflakes=
+  - with:
+      - ast-grep
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:ast-grep: ast-grep scan
+  - with:
+      - betterleaks
+    ${unit.top}/pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:secrets:betterleaks:
+              shell: GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false
+                betterleaks git . --redact --no-banner && betterleaks git . --pre-commit
+                --redact --no-banner && betterleaks git . --pre-commit --staged --redact
+                --no-banner
+  - with:
+      - biome
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:biome: bunx --bun biome check --formatter-enabled=false --error-on-warnings
+            check:format:biome: bunx --bun biome format
+  - with:
+      - jscpd
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:duplicates:jscpd: bunx --bun jscpd
+  - with:
+      - import-linter
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:cycles:import-linter: lint-imports --no-logo
+  - with:
+      - deply
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:architecture:deply: deply analyze
+  - with:
+      - ruff
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:ruff: ruff check
+            check:format:ruff: ruff format --check
+  - with:
+      - rumdl
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:rumdl: rumdl check .
+            check:format:rumdl: rumdl fmt --check .
+  - with:
+      - shellcheck
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:shellcheck:
+              shell: bash ${constitution.presets}/poe/run-on-files.sh '*.sh' '*.bash' -- shellcheck
+  - with:
+      - shfmt
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:format:shfmt:
+              shell: bash ${constitution.presets}/poe/run-on-files.sh '*.sh' '*.bash' -- shfmt -d
+  - with:
+      - vulture
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:unused:vulture: vulture
+  - with:
+      - yamllint
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:yamllint:
+              shell: bash ${constitution.presets}/poe/run-on-files.sh '*.yaml' '*.yml' -- yamllint
+                --strict
+  - with:
+      - complexipy
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:complexity:complexipy: complexipy .
+  - with:
+      - deptry
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:dependencies:deptry: deptry .
+  - with:
+      - tombi
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:tombi: tombi lint
+            check:format:tombi: tombi format --check
+  - with:
+      - dclint
+    ${constitution.presets}/poe/compose-file.pathspecs:
+      - ':(glob)${marker.compose-file}'
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:dclint:
+              shell: bash ${constitution.presets}/poe/run-on-files.sh
+                @${constitution.presets}/poe/compose-file.pathspecs -- dclint
+  - with:
+      - hadolint
+    ${constitution.presets}/poe/dockerfile.pathspecs:
+      - ':(glob)${marker.dockerfile}'
+    pyproject.toml:
+      tool:
+        poe:
+          tasks:
+            check:lint:hadolint:
+              shell: bash ${constitution.presets}/poe/run-on-files.sh
+                @${constitution.presets}/poe/dockerfile.pathspecs -- hadolint

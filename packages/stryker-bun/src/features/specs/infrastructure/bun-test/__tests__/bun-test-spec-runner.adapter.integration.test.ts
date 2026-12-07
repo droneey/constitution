@@ -1,177 +1,64 @@
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import { failureOf } from '#/__tests__/failure.fixtures.ts';
-import { AbsolutePath, UnitRelativePath } from '#/kernel/value-objects';
+import { catchFailure } from '#/__tests__/failure.fixtures.ts';
 
-import { SPEC_SCENARIO, specRunnerSuite } from '../../../__tests__/spec-runner.suite.ts';
-import { SpecRunStatus } from '../../../domain/spec-run/entities';
-import { SpecSettingsError, SpecSettingsFailure } from '../../../domain/spec-run/errors';
-import { bunTestSpecRunner } from '../bun-test-spec-runner.adapter.ts';
+import {
+  runSpecRunnerSuite,
+  SPEC_SCENARIO,
+} from '../../../application/contracts/__tests__/spec-runner.suite.ts';
+import { DefectError } from '../../../application/errors';
+import { SpecRunStatus } from '../../../domain/spec-run/value-objects';
+import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
+import { createBunTestSpecRunnerAdapter } from '../bun-test-spec-runner.adapter.ts';
+import type { Files } from './bun-test-unit.fixtures.ts';
+import { crashWorkerDuringRun, layUnit, removeLaidUnits, UNIT } from './bun-test-unit.fixtures.ts';
 
-type Files = Readonly<Record<string, string>>;
+afterAll(removeLaidUnits);
 
-const outerFolderPath = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-bun-bun-test-')));
-
-afterAll(() => {
-  rmSync(outerFolderPath, {
-    force: true,
-    recursive: true,
-  });
-});
-
-const UNIT: Files = {
-  'bunfig.mutation.toml': '[test]\npathIgnorePatterns = ["tests/**"]\n',
-  'node_modules/shop/__tests__/shop.test.ts': '',
-  [SPEC_SCENARIO.failingPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => {\n  if (process.env['spare'] !== '1') {\n    throw new Error('broken');\n  }\n});\n`,
-  [SPEC_SCENARIO.passingPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => {});\n`,
-  [SPEC_SCENARIO.timingOutPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => Bun.sleep(60_000), 60_000);\n`,
-  'tests/e2e/order.e2e.test.ts': '',
+const CONTEXT = {
+  signal: new AbortController().signal,
+  timeoutMs: 30_000,
 } as const;
 
-const runnerIn = (files: Files) => {
-  const unitFolderPath = mkdtempSync(join(outerFolderPath, 'unit-'));
-
-  for (const [filePath, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(unitFolderPath, filePath)), {
-      recursive: true,
-    });
-    writeFileSync(join(unitFolderPath, filePath), text);
-  }
+const createRunnerIn = (files: Files) => {
+  const unitFolderPath = layUnit(files);
 
   return {
-    runner: bunTestSpecRunner({
-      env: Object.fromEntries([
+    runner: createBunTestSpecRunnerAdapter({
+      environment: Object.fromEntries([
         [
           'PATH',
-          process.env.PATH ?? '',
+          process.env.PATH,
         ],
       ]),
-      outputLimitBytes: 1_048_576,
-      unitFolderPath: AbsolutePath.create(unitFolderPath),
+      unitFolderPath,
     }),
     unitFolderPath,
   };
 };
 
-const scenario = runnerIn(UNIT);
+const scenario = createRunnerIn(UNIT);
 
-specRunnerSuite({
-  implementationName: 'bunTestSpecRunner',
-  runnerOfScenario: () => scenario.runner,
+runSpecRunnerSuite({
+  createRunner: () => scenario.runner,
+  implementationName: 'bun test',
 });
 
-describe('bunTestSpecRunner', () => {
-  it('should find the specs under the root the configuration names', () => {
-    // Arrange
-    const { runner } = runnerIn({
-      ...UNIT,
-      'bunfig.mutation.toml': '[test]\nroot = "tests"\n',
-    });
-
+describe('createBunTestSpecRunnerAdapter', () => {
+  it('should make the named mutant active in the specs', async () => {
     // Act
-    const specPaths = runner.findSpecPaths();
-
-    // Assert
-    expect(specPaths).toStrictEqual([
-      UnitRelativePath.create('tests/e2e/order.e2e.test.ts'),
-    ]);
-  });
-
-  it('should fail with its own code when the unit holds no configuration of its mutation specs', async () => {
-    // Arrange
-    const { 'bunfig.mutation.toml': _configText, ...filesWithoutConfig } = UNIT;
-    const { runner } = runnerIn(filesWithoutConfig);
-
-    // Act
-    const failure = await failureOf({
-      call: () => runner.findSpecPaths(),
-      kind: SpecSettingsError,
-    });
-
-    // Assert
-    expect(failure?.details).toStrictEqual({
-      code: SpecSettingsFailure.Missing,
-      fileName: 'bunfig.mutation.toml',
-    });
-  });
-
-  it.each([
-    {
-      cause: expect.any(SyntaxError),
-      condition: 'is no TOML',
-      configText: '[test\n',
-      details: {
-        code: SpecSettingsFailure.Unparsable,
-        fileName: 'bunfig.mutation.toml',
-      },
-    },
-    {
-      cause: undefined,
-      condition: 'holds a test that is no table',
-      configText: 'test = 1\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test',
+    const run = await scenario.runner.runSpecs(
+      {
+        activeMutantId: '1',
+        specPaths: [
+          SPEC_SCENARIO.failingPath,
         ],
       },
-    },
-    {
-      cause: undefined,
-      condition: 'leaves out specs by a pattern that is no text and roots them outside the unit',
-      configText: '[test]\npathIgnorePatterns = [1]\nroot = "../specs"\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test.pathIgnorePatterns.0',
-          'test.root',
-        ],
-      },
-    },
-  ])(
-    'should fail with its own code and what it found when the configuration of its mutation specs $condition',
-    async ({ cause, configText, details }) => {
-      // Arrange
-      const { runner } = runnerIn({
-        ...UNIT,
-        'bunfig.mutation.toml': configText,
-      });
-
-      // Act
-      const failure = await failureOf({
-        call: () => runner.findSpecPaths(),
-        kind: SpecSettingsError,
-      });
-
-      // Assert
-      expect({
-        cause: failure?.cause,
-        details: failure?.details,
-      }).toStrictEqual({
-        cause,
-        details,
-      });
-    },
-  );
-
-  it('should hand the specs the variables of the run', async () => {
-    // Act
-    const run = await scenario.runner.run({
-      signal: new AbortController().signal,
-      specPaths: [
-        SPEC_SCENARIO.failingPath,
-      ],
-      timeoutMs: 30_000,
-      addedVariables: {
-        spare: '1',
-      },
-    });
+      CONTEXT,
+    );
 
     // Assert
     expect(run.status).toBe(SpecRunStatus.Passed);
@@ -179,24 +66,59 @@ describe('bunTestSpecRunner', () => {
 
   it('should run no spec past the first failure', async () => {
     // Arrange
-    const { runner, unitFolderPath } = runnerIn({
+    const { runner, unitFolderPath } = createRunnerIn({
       ...UNIT,
       'src/__tests__/later.test.ts':
         "import { writeFileSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', () => {\n  writeFileSync('ran', '');\n});\n",
     });
 
     // Act
-    await runner.run({
-      signal: new AbortController().signal,
-      specPaths: [
-        SPEC_SCENARIO.failingPath,
-        UnitRelativePath.create('src/__tests__/later.test.ts'),
-      ],
-      timeoutMs: 30_000,
-      addedVariables: {},
-    });
+    await runner.runSpecs(
+      {
+        specPaths: [
+          SPEC_SCENARIO.failingPath,
+          UnitRelativePath.create('src/__tests__/later.test.ts'),
+        ],
+      },
+      CONTEXT,
+    );
 
     // Assert
     expect(existsSync(join(unitFolderPath, 'ran'))).toBe(false);
+  });
+
+  it('should fail with a defect of its own when bun cannot start in the unit', async () => {
+    // Arrange
+    const runner = createBunTestSpecRunnerAdapter({
+      environment: {},
+      unitFolderPath: join(scenario.unitFolderPath, 'gone'),
+    });
+
+    // Act
+    const failure = await catchFailure({
+      call: () =>
+        runner.runSpecs(
+          {
+            specPaths: [
+              SPEC_SCENARIO.passingPath,
+            ],
+          },
+          CONTEXT,
+        ),
+      kind: DefectError,
+    });
+
+    // Assert
+    expect(failure?.cause).toBeInstanceOf(Error);
+  });
+
+  it('should end the run when the worker that started it crashes', async () => {
+    // Act
+    const crash = await crashWorkerDuringRun();
+
+    // Assert
+    expect(crash).toStrictEqual({
+      isRunLeftBehind: false,
+    });
   });
 });

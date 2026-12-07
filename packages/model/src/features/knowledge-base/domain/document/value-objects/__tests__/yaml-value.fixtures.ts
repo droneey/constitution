@@ -1,75 +1,62 @@
-import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
+import fc from 'fast-check';
+
 import type { YamlValue } from '../yaml-value.value-object';
 
 const WORD_ALPHABET = 'abc-_/.!$@*: 0{}';
 
 const DEEPEST = 3;
 
-const drawWord = (draw: Draw): string => draw.text(WORD_ALPHABET, 8);
+const MOST_ITEMS = 3;
 
-const drawScalar = (draw: Draw): YamlValue =>
-  draw.pick<() => YamlValue>([
-    () => drawWord(draw),
-    () => draw.below(200) - 100,
-    () => draw.below(2) === 1,
-    () => undefined,
-  ])();
+const words = fc.string({
+  maxLength: 8,
+  unit: fc.constantFrom(...WORD_ALPHABET),
+});
 
-const drawYamlValue = (draw: Draw, depth = 0): YamlValue => {
-  if (depth >= DEEPEST) {
-    return drawScalar(draw);
-  }
+const scalars: fc.Arbitrary<YamlValue> = fc.oneof(
+  words,
+  fc.integer({
+    max: 99,
+    min: -100,
+  }),
+  fc.boolean(),
+  fc.constant(undefined),
+);
 
-  return draw.pick<() => YamlValue>([
-    () => drawScalar(draw),
-    () =>
-      Array.from(
-        {
-          length: draw.below(4),
-        },
-        () => drawYamlValue(draw, depth + 1),
-      ),
-    () =>
-      new Map(
-        Array.from(
-          {
-            length: draw.below(4),
-          },
-          (): [
-            string,
-            YamlValue,
-          ] => [
-            drawWord(draw),
-            drawYamlValue(draw, depth + 1),
-          ],
-        ),
-      ),
-    () => ({
-      tag: draw.pick([
-        'regex',
-        'json',
-        'x',
-      ]),
-      value: drawYamlValue(draw, depth + 1),
+const { yamlValue: yamlValues } = fc.letrec<{
+  yamlValue: YamlValue;
+}>((tie) => ({
+  yamlValue: fc.oneof(
+    {
+      maxDepth: DEEPEST,
+    },
+    scalars,
+    fc.array(tie('yamlValue'), {
+      maxLength: MOST_ITEMS,
     }),
-  ])();
-};
+    fc
+      .array(fc.tuple(words, tie('yamlValue')), {
+        maxLength: MOST_ITEMS,
+      })
+      .map((entries) => new Map(entries)),
+    fc.record({
+      tag: fc.constantFrom('regex', 'json', 'x'),
+      value: tie('yamlValue'),
+    }),
+  ),
+}));
 
 // Why: a record's reading looks its fields up by name, so a map keyed by its shape's fields reaches past the shape
 // check where a map of drawn keys never would.
-const drawRecord = (draw: Draw, fields: readonly string[]): YamlValue =>
-  new Map(
-    fields.map(
-      (
-        field,
-      ): [
-        string,
-        YamlValue,
-      ] => [
-        field,
-        drawYamlValue(draw, 1),
-      ],
-    ),
+const buildRecords = (fields: readonly string[]): fc.Arbitrary<YamlValue> =>
+  fc.tuple(...fields.map(() => yamlValues)).map(
+    (values) =>
+      new Map(
+        fields.map((field, index) => [
+          field,
+          values[index],
+        ]),
+      ),
   );
 
-export { drawRecord, drawYamlValue };
+export { buildRecords, yamlValues };

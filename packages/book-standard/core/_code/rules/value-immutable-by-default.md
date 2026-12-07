@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **value** is immutable by default. Changing a **value** makes a new one, and mutation stays local and deliberate. The type of every **entity** and **value object** is read-only.
+Every **value** is immutable by default. Changing a **value** makes a new one, and only a **value** no other **code** holds is changed in place. The type of every **entity**, **value object** and **event** is read-only.
 
 ## Why
 

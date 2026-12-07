@@ -761,6 +761,258 @@ describe("the TOML editor on the review's root files", () => {
   });
 });
 
+const contract = (
+  name: string,
+  ...fields: readonly (readonly [
+    string,
+    YamlValue,
+  ])[]
+): YamlValue =>
+  new Map<string, YamlValue>([
+    [
+      'name',
+      name,
+    ],
+    ...fields,
+  ]);
+
+const readInItem = (name: string, ...keys: readonly string[]): LeafPath => [
+  {
+    k: 't',
+  },
+  {
+    f: 'name',
+    v: name,
+  },
+  ...readAt(...keys),
+];
+
+describe('the TOML editor on arrays of tables', () => {
+  it.each<{
+    readonly condition: string;
+    readonly edits: readonly Edit[];
+    readonly spliced: string | undefined;
+    readonly text: string;
+  }>([
+    {
+      condition: 'when a list of tables goes into a table holding other keys',
+      edits: [
+        setAt(readAt('tool', 'importlinter', 'contracts'), [
+          contract('a', [
+            'l',
+            [
+              'x',
+            ],
+          ]),
+        ]),
+      ],
+      spliced:
+        '[tool.importlinter]\nroot_packages = ["shop"]\n\n[[tool.importlinter.contracts]]\nname = "a"\nl = [\n  "x",\n]\n',
+      text: '[tool.importlinter]\nroot_packages = ["shop"]\n',
+    },
+    {
+      condition: 'when an item goes after the last item and its sub-table, before another table',
+      edits: [
+        insertAt(readAt('a', 't'), 1, contract('b')),
+      ],
+      spliced: '[[a.t]]\nname = "a"\n\n[a.t.s]\nc = 1\n\n[[a.t]]\nname = "b"\n\n[u]\nd = 2\n',
+      text: '[[a.t]]\nname = "a"\n\n[a.t.s]\nc = 1\n\n[u]\nd = 2\n',
+    },
+    {
+      condition: 'when an item goes after the last item of a CRLF file without a last end of line',
+      edits: [
+        insertAt(readAt('t'), 1, contract('b')),
+      ],
+      spliced: '[[t]]\r\nname = "a"\r\n\r\n[[t]]\r\nname = "b"\r\n',
+      text: '[[t]]\r\nname = "a"',
+    },
+    {
+      condition: 'when an item goes before the item at its index, above its comment',
+      edits: [
+        insertAt(readAt('t'), 0, contract('b')),
+      ],
+      spliced: '[[t]]\nname = "b"\n\n# c\n[[t]]\nname = "a"\n',
+      text: '# c\n[[t]]\nname = "a"\n',
+    },
+    {
+      condition: "when an item goes before the item at its index and that item's comment lines",
+      edits: [
+        insertAt(readAt('t'), 1, contract('c')),
+      ],
+      spliced:
+        '[[t]]\nname = "a"\n# ours\n\n[[t]]\nname = "c"\n\n# b\n  # its own\n[[t]]\nname = "b"\n',
+      text: '[[t]]\nname = "a"\n# ours\n\n# b\n  # its own\n[[t]]\nname = "b"\n',
+    },
+    {
+      condition: 'when a key goes into the keyed item, after its last key',
+      edits: [
+        setAt(readInItem('b', 'y'), 2),
+      ],
+      spliced: '[[t]]\nname = "a"\n\n[[t]]\nname = "b"\nx = 1 # c\ny = 2\n',
+      text: '[[t]]\nname = "a"\n\n[[t]]\nname = "b"\nx = 1 # c\n',
+    },
+    {
+      condition: "when a keyed item's value changes",
+      edits: [
+        setAt(readInItem('a', 'x'), 2),
+      ],
+      spliced: '[[t]]\nname = "a"\nx = 2 # c\n',
+      text: '[[t]]\nname = "a"\nx = 1 # c\n',
+    },
+    {
+      condition: "when an item goes into a keyed item's list",
+      edits: [
+        insertAt(readInItem('a', 'l'), 1, 'y'),
+      ],
+      spliced: '[[t]]\nname = "a"\nl = ["x", "y"]\n',
+      text: '[[t]]\nname = "a"\nl = ["x"]\n',
+    },
+    {
+      condition: "when a keyed item's key is removed",
+      edits: [
+        {
+          kind: EditKind.Remove,
+          path: readInItem('a', 'x'),
+        },
+      ],
+      spliced: '[[t]]\nname = "a"\n',
+      text: '[[t]]\nname = "a"\nx = 1\n',
+    },
+    {
+      condition: 'when no item holds the key',
+      edits: [
+        setAt(readInItem('b', 'x'), 1),
+      ],
+      spliced: undefined,
+      text: '[[t]]\nname = "a"\n',
+    },
+    {
+      condition: 'when the keyed item lies in no list',
+      edits: [
+        setAt(readInItem('a', 'x'), 1),
+      ],
+      spliced: undefined,
+      text: '[t]\nname = "a"\n',
+    },
+    {
+      condition: 'when the keyed item is an inline table',
+      edits: [
+        setAt(readInItem('a', 'x'), 1),
+      ],
+      spliced: undefined,
+      text: 't = [{name = "a"}]\n',
+    },
+    {
+      condition: 'when an item goes into an array of tables an item holds',
+      edits: [
+        insertAt(readInItem('a', 'u'), 1, contract('b')),
+      ],
+      spliced: undefined,
+      text: '[[t]]\nname = "a"\n\n[[t.u]]\nname = "c"\n',
+    },
+    {
+      condition:
+        'when an item goes with its comment, its sub-table and the blank line before them, the next item kept',
+      edits: [
+        removeAt(readAt('t'), 0),
+      ],
+      spliced: '[u]\nd = 1\n\n[[t]]\nname = "b"\n',
+      text: '[u]\nd = 1\n\n# c\n[[t]]\nname = "a"\n\n[t.s]\nc = 1\n\n[[t]]\nname = "b"\n',
+    },
+    {
+      condition: 'when an item goes right after the key of the item before it',
+      edits: [
+        removeAt(readAt('t'), 1),
+      ],
+      spliced: '[[t]]\nname = "a"\n',
+      text: '[[t]]\nname = "a"\n[[t]]\nname = "b"\n',
+    },
+    {
+      condition: 'when a whole array of tables goes',
+      edits: [
+        {
+          kind: EditKind.Remove,
+          path: readAt('u', 'l'),
+        },
+      ],
+      spliced: '[u]\nd = 1\n',
+      text: '[u]\nd = 1\n\n[[u.l]]\nname = "a"\n\n[[u.l]]\nname = "b"\n',
+    },
+    {
+      condition: 'when an item goes where only a table of that name is',
+      edits: [
+        insertAt(readAt('t'), 0, contract('b')),
+      ],
+      spliced: undefined,
+      text: '[t.s]\nc = 1\n',
+    },
+  ])('should splice the edits $condition', ({ edits, spliced, text }) => {
+    // Act
+    const answer = spliceAll(tomlText, {
+      edits,
+      text,
+    });
+
+    // Assert
+    expect(answer).toStrictEqual(spliced);
+  });
+});
+
+describe('tomlText.spliceEdit, refusing what it cannot place', () => {
+  it.each<{
+    readonly condition: string;
+    readonly edit: Edit;
+    readonly text: string;
+  }>([
+    {
+      condition: "when a new key's value is a none",
+      edit: setAt(readAt('t', 'b'), undefined),
+      text: '[t]\n',
+    },
+    {
+      condition: 'when a new table holds what TOML cannot',
+      edit: setAt(
+        readAt('t'),
+        new Map([
+          [
+            'a',
+            [
+              undefined,
+            ],
+          ],
+        ]),
+      ),
+      text: '',
+    },
+    {
+      condition: 'when the new item cannot be written',
+      edit: insertAt(readAt('t'), 1, undefined),
+      text: '[[t]]\nname = "a"\n',
+    },
+    {
+      condition: 'when the new item goes into an array of tables an item holds',
+      edit: insertAt(readInItem('a', 'u'), 1, contract('b')),
+      text: '[[t]]\nname = "a"\n\n[[t.u]]\nname = "c"\n',
+    },
+    {
+      condition: 'when the removed item of an array of tables is absent',
+      edit: removeAt(readAt('t'), 1),
+      text: '[[t]]\nname = "a"\n',
+    },
+  ])('should refuse the edit $condition', ({ edit, text }) => {
+    // Act
+    const answer = tomlText.spliceEdit({
+      edit,
+      text,
+    });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      status: SpliceStatus.Refused,
+    });
+  });
+});
+
 describe('the TOML editor, refusing what it cannot write', () => {
   it.each<{
     readonly condition: string;

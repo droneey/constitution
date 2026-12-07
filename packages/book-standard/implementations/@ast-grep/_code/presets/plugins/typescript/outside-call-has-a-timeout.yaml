@@ -2,7 +2,8 @@
 id: outside-call-has-a-timeout@typescript
 language: Tsx
 severity: error
-message: 'Keep a timeout on every ky call: give it a number, or a signal that times out, never timeout: false alone'
+message: 'Keep a timeout on every ky call: give it a number, or a signal that times out, never
+  timeout: false alone'
 files:
   - '**/*.ts'
   - '**/*.tsx'

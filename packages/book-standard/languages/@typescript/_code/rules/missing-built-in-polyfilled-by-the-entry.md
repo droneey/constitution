@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every missing built-in a **program** relies on is polyfilled once, by its **entry file**. It is a built-in a runtime the **program** supports lacks, such as `Temporal`, `Symbol.dispose` or `DisposableStack`, and the **entry file** imports its polyfill before any **code** uses it. No **package** others install, whether a distributed package or one they install from elsewhere, such as a git URL or a tarball, installs a polyfill globally. Exempt: from the first two sentences, a missing built-in of a **package** others install, which imports the polyfill's **module** **value** where it uses the built-in.
+Every built-in a **program** relies on that a runtime it supports lacks, such as `Temporal`, `Symbol.dispose` or `DisposableStack`, is polyfilled once, by its **entry file**, before any **code** uses it. A **package** others install never installs a polyfill globally; it imports the polyfill's **module** **value** where it uses the built-in.
 
 ## Why
 

@@ -3,6 +3,6 @@
   host: manifest
   regex: '"storybook"\s*:'
   pos:
-  - '{"dependencies": {"storybook": "1.0.0"}}'
+    - '{"dependencies": {"storybook": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"storybook-extra": "1.0.0"}}'
+    - '{"dependencies": {"storybook-extra": "1.0.0"}}'

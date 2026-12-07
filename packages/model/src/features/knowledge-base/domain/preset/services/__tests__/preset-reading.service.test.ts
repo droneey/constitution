@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlRead } from '../../../document/value-objects';
-import { YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
+import { writeVariable, YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
@@ -11,6 +11,7 @@ import {
   buildCopy,
   buildJson,
   buildMarker,
+  buildParameter,
   buildRegex,
 } from '../../value-objects/__tests__/preset-settings.fixtures';
 import { readPresets } from '../preset-reading.service';
@@ -270,6 +271,39 @@ describe('readPresets', () => {
         }),
       },
       found: [],
+    },
+    {
+      condition: 'writes a regex text that reads a parameter, and one that also reads a place',
+      decoded: {
+        status: YamlReadStatus.Read,
+        value: buildMap({
+          'r-a': [
+            buildMap({
+              'a.json': buildMap({
+                k: buildRegex(`^${buildParameter('words')}$`),
+                l: [
+                  buildRegex(`${buildMarker('a')}${buildParameter('words')}`),
+                  buildRegex(`${writeVariable('unit.members')}${buildParameter('words')}`),
+                ],
+              }),
+            }),
+          ],
+        }),
+      },
+      found: [
+        [
+          FindingCode.WrongType,
+          'r-a',
+          FindingReason.RegexPlaceExpected,
+          '!regex',
+        ],
+        [
+          FindingCode.WrongType,
+          'r-a',
+          FindingReason.RegexPlaceExpected,
+          '!regex',
+        ],
+      ],
     },
     {
       condition: 'writes a regex that is no place in a list',

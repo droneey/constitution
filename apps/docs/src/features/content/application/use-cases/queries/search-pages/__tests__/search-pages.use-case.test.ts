@@ -1,39 +1,38 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createFakePageSearch } from '#/__tests__/page-search.fake';
-
-import { SearchResultKind } from '../../../../../domain/search/entities';
+import { SearchResultKind } from '../../../../contracts';
+import { createPageSearchFake } from '../../../../contracts/__tests__/page-search.fake';
 import { createSearchPages } from '../search-pages.use-case';
 
-const packPage = {
-  breadcrumbs: [],
-  content: 'Write a book',
-  id: '/docs/guides/write-a-book',
-  kind: SearchResultKind.Page,
-  url: '/docs/guides/write-a-book',
-};
-
 describe('createSearchPages', () => {
-  it('should find the results that match the query', async () => {
+  it('should find the results that hold the query, under the caller’s signal', async () => {
     // Arrange
-    const searchPages = createSearchPages(
-      createFakePageSearch([
-        packPage,
-        {
-          ...packPage,
-          content: 'Choose blocks',
-          id: '/docs/guides/declare-the-books',
-          url: '/docs/guides/declare-the-books',
-        },
-      ]),
-    );
+    const bookHit = {
+      breadcrumbs: [],
+      content: 'Write a book',
+      id: 'guides/write-a-book',
+      kind: SearchResultKind.Page,
+      url: '/docs/guides/write-a-book',
+    };
+    const reader = createPageSearchFake([
+      bookHit,
+    ]);
+    const { signal } = new AbortController();
 
     // Act
-    const results = await searchPages('book');
+    const found = await createSearchPages(reader)('BOOK', signal);
 
     // Assert
-    expect(results).toStrictEqual([
-      packPage,
-    ]);
+    expect({
+      found,
+      signals: reader.signals,
+    }).toStrictEqual({
+      found: [
+        bookHit,
+      ],
+      signals: [
+        signal,
+      ],
+    });
   });
 });

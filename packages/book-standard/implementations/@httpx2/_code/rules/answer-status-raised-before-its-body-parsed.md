@@ -18,13 +18,13 @@ Httpx2 raises nothing for a `4xx` or `5xx` answer by itself, so a body parsed fi
 
 ```py title="Avoid"
 async def charge(self, amount: Cents) -> PaymentReference:
-    response = await self._client.post("/charges", json={"amount": amount})
-    return parse_charge(response.content).reference
+  response = await self._client.post('/charges', json={'amount': amount})
+  return parse_charge(response.content).reference
 ```
 
 ```py title="Prefer"
 async def charge(self, amount: Cents) -> PaymentReference:
-    response = await self._client.post("/charges", json={"amount": amount})
-    response.raise_for_status()
-    return parse_charge(response.content).reference
+  response = await self._client.post('/charges', json={'amount': amount})
+  response.raise_for_status()
+  return parse_charge(response.content).reference
 ```

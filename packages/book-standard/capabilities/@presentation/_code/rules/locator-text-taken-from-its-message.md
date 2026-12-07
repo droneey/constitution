@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-refers-to-artefact
 about:
   role: referrer

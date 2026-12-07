@@ -21,14 +21,14 @@ It builds on `configuration-enters-only-through-its-declaration`.
 
 ```py title="Avoid"
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(frozen=True)
+  model_config = SettingsConfigDict(frozen=True)
 
-    database_url: PostgresDsn
+  database_url: PostgresDsn
 ```
 
 ```py title="Prefer"
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="SHOP_", frozen=True)
+  model_config = SettingsConfigDict(env_prefix='SHOP_', frozen=True)
 
-    database_url: PostgresDsn
+  database_url: PostgresDsn
 ```

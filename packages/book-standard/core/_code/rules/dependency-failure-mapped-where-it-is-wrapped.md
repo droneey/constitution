@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **code** that wraps a **dependency** maps each **failure** of it that it recognises to one of the **program**'s own. Every **expected failure** the **program** raises is an **error** of its own, never one of the **framework** that serves it. Where the **language** raises **failures**, every **value** raised is an **error**, never a **string**, a plain object or another **value**. Exempt: from the third sentence, the **value** a **framework**'s **contract** has its callers raise to steer it.
+All **code** that wraps a **dependency** maps each **failure** of it that it recognises to one of the **program**'s own. Every **expected failure** the **program** raises is an **error** of its own, never one of the **framework** that serves it.
 
 ## Why
 

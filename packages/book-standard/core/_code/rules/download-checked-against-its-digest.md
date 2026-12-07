@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **download** is checked against its **digest** before it is used, never trusted on its version alone. A **download** of **code** its maker changes by design, such as a tag manager's or a payment provider's script, is loaded by the **program** only from the one **origin** it allows that **code**, through one loader. Exempt: from the first sentence, a **download** of **code** its maker changes by design.
+Every **download** is checked against its **digest** before it is used, never trusted on its version alone. Exempt: a **download** of **code** its maker changes by design, such as a tag manager's or a payment provider's script.
 
 ## Why
 

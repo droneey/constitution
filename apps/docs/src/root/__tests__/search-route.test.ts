@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
+import { createSiteContentFake } from '#/__tests__/content.fake';
+
 import { Route } from '../routes/api/search';
-import { SERVED, serverContentFake } from './server-content.fake';
-import { getCallOf, responseOf } from './server-route.fixtures';
+import { createGetCall, readResponse } from './server-route.fixtures';
 
 const handlers = Route.options.server?.handlers;
 const get = typeof handlers === 'object' ? handlers.GET : undefined;
@@ -10,9 +11,19 @@ const get = typeof handlers === 'object' ? handlers.GET : undefined;
 describe('search route', () => {
   it('should serve the search index as JSON', async () => {
     // Act
-    const response = await responseOf(get?.(getCallOf(Route.fullPath, serverContentFake(), {})));
+    const response = await readResponse(
+      get?.(createGetCall(Route.fullPath, createSiteContentFake(), {})),
+    );
 
     // Assert
-    expect(await response.json()).toStrictEqual(SERVED.searchIndex);
+    expect([
+      response.headers.get('Content-Type'),
+      await response.json(),
+    ]).toStrictEqual([
+      'application/json',
+      {
+        type: 'advanced',
+      },
+    ]);
   });
 });

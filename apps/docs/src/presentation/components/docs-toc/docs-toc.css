@@ -1,0 +1,27 @@
+@layer overrides {
+  #nd-toc {
+    padding-block: var(--space-inset-sm);
+
+    /* Why: the column shows, with its gap, only from the width at which the library keeps its
+       own contents column; narrower, it folds to nothing. */
+    @container (width >= 64rem) {
+      visibility: visible;
+      width: var(--size-layout-column);
+      padding-inline-start: var(--space-inset-lg);
+    }
+
+    & > * {
+      min-width: calc(var(--size-layout-column) - var(--space-inset-lg));
+    }
+
+    & > h3 {
+      flex-shrink: 0;
+      gap: var(--space-gap-xs);
+      height: var(--size-control-md);
+    }
+
+    & > :has(> [data-toc-list]) {
+      margin-inline-start: calc(-1 * var(--space-inset-xs));
+    }
+  }
+}

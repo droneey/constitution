@@ -1,0 +1,43 @@
+/* Why: the code blocks' stylesheet colors a token by `--shiki-light`, or by `--shiki-dark` in the
+   dark theme, so each token kind sets both to its design token, which follows the theme itself. */
+@layer components {
+  [data-token='keyword'],
+  [data-token='link'] {
+    --shiki-light: var(--color-text-accent);
+    --shiki-dark: var(--color-text-accent);
+  }
+
+  [data-token='string'],
+  [data-token='string-expression'],
+  [data-token='inserted'] {
+    --shiki-light: var(--color-text-success);
+    --shiki-dark: var(--color-text-success);
+  }
+
+  [data-token='constant'] {
+    --shiki-light: var(--color-text-info);
+    --shiki-dark: var(--color-text-info);
+  }
+
+  [data-token='function'],
+  [data-token='changed'] {
+    --shiki-light: var(--color-text-warning);
+    --shiki-dark: var(--color-text-warning);
+  }
+
+  [data-token='deleted'] {
+    --shiki-light: var(--color-text-danger);
+    --shiki-dark: var(--color-text-danger);
+  }
+
+  [data-token='comment'],
+  [data-token='punctuation'] {
+    --shiki-light: var(--color-text-muted);
+    --shiki-dark: var(--color-text-muted);
+  }
+
+  [data-token='parameter'] {
+    --shiki-light: var(--color-text-primary);
+    --shiki-dark: var(--color-text-primary);
+  }
+}

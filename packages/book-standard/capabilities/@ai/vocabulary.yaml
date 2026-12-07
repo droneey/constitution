@@ -1,45 +1,55 @@
 concepts:
-- id: model-task
-  preferred: model task
-  admitted: []
-  kind-of: work
-  part-of: []
-  with: []
-  definition: A **model task** is work, one job a language model does for the program, named in the program's own words, such as summarising a ticket or classifying a message.
-- id: model-snapshot
-  preferred: model snapshot
-  admitted: []
-  kind-of: identifier
-  part-of: []
-  with: []
-  definition: 'A language model''s **model snapshot** is the identifier of one fixed version of it, never an alias its provider moves: a dated identifier, or a dateless one its provider declares pinned.'
-- id: model-prompt
-  preferred: prompt
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **prompt** is a value, the text the program sends a language model, such as its instructions, its examples, the descriptions of its model tools, documents and the conversation.
-- id: prompt-registry
-  preferred: prompt registry
-  admitted: []
-  kind-of: store
-  part-of: []
-  with: []
-  definition: A **prompt registry** is a store outside the repository that keeps every version of a prompt's fixed text unchanged once saved and points labels at versions, such as the one production reads.
-- id: model-tool
-  preferred: model tool
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **model tool** is a function the program hands a language model to call, which core's tools chapter counts as no tool.
-- id: eval
-  preferred: eval
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: 'An **eval** of a model task is information, a measurement of how a language model does that task over a set of eval cases, each graded by its grader: code, a language model or a person.'
+  - id: model-task
+    preferred: model task
+    admitted: []
+    kind-of: work
+    part-of: []
+    with: []
+    definition: A **model task** is work, one job a language model does for the program, named in
+      the program's own words, such as summarising a ticket or classifying a message.
+  - id: model-snapshot
+    preferred: model snapshot
+    admitted: []
+    kind-of: identifier
+    part-of: []
+    with: []
+    definition: "A language model's **model snapshot** is the identifier of one fixed version of
+      it, never an alias its provider moves: a dated identifier, or a dateless one its provider
+      declares pinned."
+  - id: model-prompt
+    preferred: prompt
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **prompt** is a value, the text the program sends a language model, such as its
+      instructions, its examples, the descriptions of its model tools, documents and the
+      conversation.
+  - id: prompt-registry
+    preferred: prompt registry
+    admitted: []
+    kind-of: store
+    part-of: []
+    with: []
+    definition: A **prompt registry** is a store outside the repository that keeps every version of
+      a prompt's fixed text unchanged once saved and points labels at versions, such as the one
+      production reads.
+  - id: model-tool
+    preferred: model tool
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **model tool** is a function the program hands a language model to call, which
+      core's tools chapter counts as no tool.
+  - id: eval
+    preferred: eval
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: 'An **eval** of a model task is information, a measurement of how a language model
+      does that task over a set of eval cases, each graded by its grader: code, a language model
+      or a person.'
 fact-types: []
 parameters: []

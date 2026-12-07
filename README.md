@@ -3,13 +3,13 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".brand/banner-dark.svg">
-    <img src=".brand/banner-light.svg" alt="Droneey Constitution — The rules every repository is built by" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="packages/brand/.droneey/brand/banner-dark.svg">
+    <img src="packages/brand/.droneey/brand/banner-light.svg" alt="Droneey Constitution — The rules every repository is built by" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <img src=".brand/badges/claude-code.svg" alt="Made for Claude Code">&ensp;<a href="LICENSE.md"><img src=".brand/badges/license.svg" alt="License: PolyForm Internal Use"></a>
+  <img src="packages/brand/.droneey/brand/badges/claude-code.svg" alt="Made for Claude Code">&ensp;<a href="LICENSE.md"><img src="packages/brand/.droneey/brand/badges/license.svg" alt="License: PolyForm Internal Use"></a>
 </p>
 
 The Constitution is one set of engineering rules: how code is named, layered, tested, secured, reviewed and released. Its rules live in books, each rule in the chapter of the technology or subject it is about and in the slice of what it governs. A project declares in `constitution.yaml` the books, slices and chapters each of its units follows, and the `constitution` command line writes into the project's own tool settings what those books give, then checks that they still hold it.
@@ -21,7 +21,7 @@ The Constitution is one set of engineering rules: how code is named, layered, te
 
 The quick start installs the Claude Code plugin of release `v0.95.0`, which brings the rules to an agent; [its subdomain](PROJECT.md#subdomains) says where that delivery stands.
 
-## <img src=".brand/diamond.svg" width="18" height="18" alt=""> Quick start
+## <img src="packages/brand/.droneey/brand/diamond.svg" width="18" height="18" alt=""> Quick start
 
 > Install the plugin, pin a release, ratify a project.
 
@@ -61,7 +61,7 @@ You need Claude Code and [mise](https://mise.jdx.dev).
 
 4. Start a new session. The agent now works by the rules, and `/constitution:review` reviews a change against them.
 
-## <img src=".brand/diamond.svg" width="18" height="18" alt=""> Documentation
+## <img src="packages/brand/.droneey/brand/diamond.svg" width="18" height="18" alt=""> Documentation
 
 ### Start
 
@@ -100,10 +100,10 @@ You need Claude Code and [mise](https://mise.jdx.dev).
 - [Languages](packages/book-standard/languages) — what its files are written in
 - [Implementations](packages/book-standard/implementations) — the libraries, tools and services it installs, runs or reaches
 
-## <img src=".brand/diamond.svg" width="18" height="18" alt=""> Contributing
+## <img src="packages/brand/.droneey/brand/diamond.svg" width="18" height="18" alt=""> Contributing
 
 How the Constitution itself is changed, checked and released is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## <img src=".brand/diamond.svg" width="18" height="18" alt=""> License
+## <img src="packages/brand/.droneey/brand/diamond.svg" width="18" height="18" alt=""> License
 
 [PolyForm Internal Use 1.0.0](LICENSE.md): use it inside your own organisation, commercially or not; do not distribute, sublicense or sell it; keep the author's notice. Copyright Dmytro Kurovskyi.

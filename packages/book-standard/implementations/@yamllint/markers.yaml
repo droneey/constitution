@@ -1,47 +1,47 @@
 - id: config-file.yamllint.yamllint-yaml
   concept: config-file
   glob:
-  - '**/.yamllint.yaml'
+    - '**/.yamllint.yaml'
   pos:
-  - a/.yamllint.yaml
+    - a/.yamllint.yaml
   neg:
-  - a/.yamllint
-  - a/.yamllint.yaml.bak
-  - a/.yamlignore
+    - a/.yamllint
+    - a/.yamllint.yaml.bak
+    - a/.yamlignore
 - id: config-file.yamllint.yamlignore
   concept: config-file
   glob:
-  - '**/.yamlignore'
+    - '**/.yamlignore'
   pos:
-  - a/.yamlignore
+    - a/.yamlignore
   neg:
-  - a/.yamllint
-  - a/.yamlignore.bak
-  - a/.gitignore
+    - a/.yamllint
+    - a/.yamlignore.bak
+    - a/.gitignore
 - id: config-file.yamllint.yamllint
   concept: config-file
   glob:
-  - '**/.yamllint'
+    - '**/.yamllint'
   pos:
-  - a/.yamllint
+    - a/.yamllint
   neg:
-  - a/.yamllint.yaml
-  - a/.yamllint.bak
-  - a/yamllint
+    - a/.yamllint.yaml
+    - a/.yamllint.bak
+    - a/yamllint
 - id: suppression.holds.yamllint
   concept: suppression
   host: config-file
   regex: '#\s*yamllint\s+disable'
   pos:
-  - '# Why: the key is the provider''s, written as it spells it
+    - "# Why: the key is the provider's, written as it spells it
 
-    Key_ID: 42 # yamllint disable-line rule:key-duplicates
+      Key_ID: 42 # yamllint disable-line rule:key-duplicates
 
-    '
-  - '# yamllint disable rule:line-length
+      "
+    - '# yamllint disable rule:line-length
 
-    '
+      '
   neg:
-  - '# yamllint enable
+    - '# yamllint enable
 
-    '
+      '

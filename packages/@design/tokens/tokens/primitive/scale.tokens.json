@@ -1,0 +1,14 @@
+{
+  "scale": {
+    "$type": "number",
+    "$description": "How far an element shrinks as it moves: the primitives, each a share of its size in percent.",
+    "factor": {
+      "90": {
+        "$value": 0.9
+      },
+      "98": {
+        "$value": 0.98
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: name-ends-with-word
 about:
   role: word

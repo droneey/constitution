@@ -3,136 +3,140 @@
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: (type_alias_declaration [(_ (property_signature (computed_property_name))) (_ (_ (property_signature (computed_property_name))))
-      (_ (_ (_ (property_signature (computed_property_name))))) (_ (_ (_ (_ (property_signature (computed_property_name))))))
-      (_ (_ (_ (_ (_ (property_signature (computed_property_name))))))) (_ (_ (_ (_ (_ (_ (property_signature (computed_property_name))))))))
-      (_ (_ (_ (_ (_ (_ (_ (property_signature (computed_property_name)))))))))])
+      - typescript
+      - tsx
+    query: (type_alias_declaration [(_ (property_signature (computed_property_name))) (_ (_
+      (property_signature (computed_property_name)))) (_ (_ (_ (property_signature
+      (computed_property_name))))) (_ (_ (_ (_ (property_signature (computed_property_name)))))) (_
+      (_ (_ (_ (_ (property_signature (computed_property_name))))))) (_ (_ (_ (_ (_ (_
+      (property_signature (computed_property_name)))))))) (_ (_ (_ (_ (_ (_ (_ (property_signature
+      (computed_property_name)))))))))])
   pos:
-  - 'export type Sku = string & { readonly [brand]: ''Sku'' };'
-  - 'export type Cents = bigint & { readonly [brand]: ''Cents'' };'
+    - "export type Sku = string & { readonly [brand]: 'Sku' };"
+    - "export type Cents = bigint & { readonly [brand]: 'Cents' };"
   neg:
-  - export type Sku = string;
-  - 'export type Line = { readonly sku: Sku; readonly quantity: number };'
-  - 'export interface Sku { readonly [brand]: ''Sku'' }'
+    - export type Sku = string;
+    - 'export type Line = { readonly sku: Sku; readonly quantity: number };'
+    - "export interface Sku { readonly [brand]: 'Sku' }"
 - id: cast.holds.typescript
   concept: cast
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: ((as_expression) @cast (#not-match? @cast "as\\s+const$")) (non_null_expression) ((_ . (type_arguments) @arguments
-      . (_)) (#not-match? @arguments "^<\\s*const\\s*>$"))
+      - typescript
+      - tsx
+    query: ((as_expression) @cast (#not-match? @cast "as\\s+const$")) (non_null_expression) ((_ .
+      (type_arguments) @arguments . (_)) (#not-match? @arguments "^<\\s*const\\s*>$"))
   pos:
-  - const order = payload as Order;
-  - const name = user!.name;
-  - const order = <Order>payload;
+    - const order = payload as Order;
+    - const name = user!.name;
+    - const order = <Order>payload;
   neg:
-  - 'const ROLES = <const>["owner"];'
-  - 'const STATUSES = [''placed'', ''paid''] as const;'
-  - 'const order: Order = parseOrder(payload);'
-  - const order = payload satisfies Order;
+    - 'const ROLES = <const>["owner"];'
+    - "const STATUSES = ['placed', 'paid'] as const;"
+    - 'const order: Order = parseOrder(payload);'
+    - const order = payload satisfies Order;
 - id: checked-constructor.code.typescript.3
   concept: checked-constructor
   host: typed-file
   regex: \w+\.create\b
   pos:
-  - x = Order.create
+    - x = Order.create
   neg:
-  - x = 1
+    - x = 1
 - id: decorator.holds
   concept: decorator
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: (decorator)
   pos:
-  - 'class OrdersController { @logCalls list(): void {} }'
-  - '@Injectable() class OrderService {}'
+    - 'class OrdersController { @logCalls list(): void {} }'
+    - '@Injectable() class OrderService {}'
   neg:
-  - 'class OrdersController { list(): void {} }'
-  - const mail = 'orders@example.com';
+    - 'class OrdersController { list(): void {} }'
+    - const mail = 'orders@example.com';
 - id: enum.holds
   concept: enum
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: (enum_declaration)
   pos:
-  - 'export enum Status { Placed = ''placed'', Paid = ''paid'' }'
-  - 'export const enum Direction { Up = 1, Down = 2 }'
+    - "export enum Status { Placed = 'placed', Paid = 'paid' }"
+    - 'export const enum Direction { Up = 1, Down = 2 }'
   neg:
-  - 'export const STATUSES = [''placed'', ''paid''] as const;'
-  - export type Status = 'placed' | 'paid';
+    - "export const STATUSES = ['placed', 'paid'] as const;"
+    - export type Status = 'placed' | 'paid';
 - id: fixture.path.typescript
   concept: fixture
   glob:
-  - '**/*.${parameter.fixture}.*'
+    - '**/*.${parameter.fixture}.*'
   pos:
-  - src/orders/a.fixtures.ts
+    - src/orders/a.fixtures.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_fixtures.py
+    - src/orders/a.ts
+    - src/shop/a_fixtures.py
 - id: promise.holds
   concept: promise
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '(await_expression) (new_expression constructor: (_) @constructor (#eq? @constructor "Promise")) (member_expression
-      object: (_) @object (#eq? @object "Promise")) (call_expression function: (member_expression property: (_) @property) (#any-of?
-      @property "then" "catch" "finally"))'
+      - typescript
+      - tsx
+    query: '(await_expression) (new_expression constructor: (_) @constructor (#eq? @constructor
+      "Promise")) (member_expression object: (_) @object (#eq? @object "Promise")) (call_expression
+      function: (member_expression property: (_) @property) (#any-of? @property "then" "catch"
+      "finally"))'
   pos:
-  - 'await orderRepository.save(order, context);'
-  - const done = new Promise((resolve) => resolve(1));
-  - const results = await Promise.all(tasks);
-  - fetchRates(input).then(render);
+    - 'await orderRepository.save(order, context);'
+    - const done = new Promise((resolve) => resolve(1));
+    - const results = await Promise.all(tasks);
+    - fetchRates(input).then(render);
   neg:
-  - orderRepository.size(order);
-  - 'const total = lines.reduce(add, 0);'
+    - orderRepository.size(order);
+    - 'const total = lines.reduce(add, 0);'
 - id: end-to-end-spec.path.typescript
   concept: end-to-end-spec
   glob:
-  - '**/*.${parameter.end-to-end-spec}.${parameter.spec}.*'
+    - '**/*.${parameter.end-to-end-spec}.${parameter.spec}.*'
   pos:
-  - tests/e2e/a.e2e.test.ts
+    - tests/e2e/a.e2e.test.ts
   neg:
-  - tests/e2e/test_a.py
+    - tests/e2e/test_a.py
 - id: integration-spec.path.typescript
   concept: integration-spec
   glob:
-  - '**/*.${parameter.integration-spec}.${parameter.spec}.*'
+    - '**/*.${parameter.integration-spec}.${parameter.spec}.*'
   pos:
-  - src/orders/a.integration.test.ts
+    - src/orders/a.integration.test.ts
   neg:
-  - tests/integration/test_a.py
+    - tests/integration/test_a.py
 - id: message-file.is.typescript
   concept: message-file
   glob:
-  - '**/*.${parameter.message-file-name}.*'
+    - '**/*.${parameter.message-file-name}.*'
   pos:
-  - src/orders/a.messages.ts
+    - src/orders/a.messages.ts
   neg:
-  - src/shop/a_messages.py
+    - src/shop/a_messages.py
   with: []
 - id: invariant-value.holds.typescript
   concept: invariant-value
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '(type_alias_declaration value: (intersection_type (object_type (property_signature (computed_property_name)))))'
+      - typescript
+      - tsx
+    query: '(type_alias_declaration value: (intersection_type (object_type (property_signature
+      (computed_property_name)))))'
   pos:
-  - "export type Sku = string & { readonly [brand]: 'Sku' };"
-  - "export type Money = { readonly amount: bigint } & { readonly [brand]: 'Money' };"
+    - "export type Sku = string & { readonly [brand]: 'Sku' };"
+    - "export type Money = { readonly amount: bigint } & { readonly [brand]: 'Money' };"
   neg:
-  - 'export type Sku = string;'
-  - 'export type Line = { readonly sku: Sku };'
+    - 'export type Sku = string;'
+    - 'export type Line = { readonly sku: Sku };'

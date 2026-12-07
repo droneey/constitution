@@ -4,18 +4,25 @@ import { applyMdxPreset, defineConfig, defineDocs } from 'fumadocs-mdx/config';
 import type { PluggableList } from 'unified';
 import { z } from 'zod';
 
+import { DOCS_ROUTE } from '#/shared/constants';
+
 import {
-  bookTermsOf,
+  buildBookTerms,
+  buildSidebar,
+  codeTheme,
+  createMarkdownSchema,
+  createTokenKindsTransformer,
   DOCUMENTATION_SECTION,
-  documentIconOf,
+  findDocumentIcon,
+  findGuideIcon,
   GLOSSARY,
-  guideIconOf,
   ICONS_BY_ADDRESS,
-  markdownSchema,
   PSEUDO,
   QUICK_START,
+  readRelease,
+  readSectionSummary,
   readStandardBook,
-  releaseOf,
+  readTagline,
   remarkDiagrams,
   remarkDropHtml,
   remarkDropSummary,
@@ -26,11 +33,7 @@ import {
   remarkRuleCards,
   remarkSections,
   remarkTerms,
-  sectionSummaryOf,
-  sidebarOf,
-  taglineOf,
-} from '#/features/content/infrastructure/fumadocs-mdx';
-import { DOCS_ROUTE } from '#/shared/constants';
+} from './scripts/site';
 
 const QUICK_START_SECTION = 'Quick start';
 
@@ -45,13 +48,20 @@ const CODE_OPTIONS: RehypeCodeOptions = {
     'md',
     PSEUDO,
   ],
+  // Why: Fumadocs' language icon is raw SVG markup, which the page would set as HTML.
+  icon: false,
+  defaultColor: 'light',
+  mergeSameStyleTokens: true,
+  // Why: Fumadocs' defaults name two themes, which a single theme of the options would not replace.
   themes: {
-    dark: 'catppuccin-mocha',
-    light: 'github-light-high-contrast',
+    light: codeTheme,
   },
+  transformers: [
+    createTokenKindsTransformer(),
+  ],
 } as const;
 
-const markdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions => ({
+const createMarkdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions => ({
   rehypeCodeOptions: CODE_OPTIONS,
   /**
    * @throws {SourceError} when the standard book's package names no release version, or an included file or anchor
@@ -63,7 +73,7 @@ const markdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions => ({
     [
       remarkRelease,
       {
-        version: releaseOf(),
+        version: readRelease(),
       },
     ],
     remarkDiagrams,
@@ -72,9 +82,9 @@ const markdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions => ({
 });
 
 // Why: a file of the repository includes others and links them by their paths, which its page turns into addresses.
-const markdownOptions = (remarkPlugins: PluggableList): ReturnType<typeof applyMdxPreset> =>
+const createMarkdownOptions = (remarkPlugins: PluggableList): ReturnType<typeof applyMdxPreset> =>
   applyMdxPreset(
-    markdownPreset([
+    createMarkdownPreset([
       ...remarkPlugins,
       remarkInclude,
       [
@@ -96,12 +106,12 @@ const guide = defineDocs({
     postprocess: {
       includeProcessedMarkdown: true,
     },
-    schema: markdownSchema(guideIconOf),
-    mdxOptions: markdownOptions([
+    schema: createMarkdownSchema(findGuideIcon),
+    mdxOptions: createMarkdownOptions([
       [
         remarkTerms,
         {
-          terms: bookTermsOf(readStandardBook(), DOCS_ROUTE),
+          terms: buildBookTerms(readStandardBook(), DOCS_ROUTE),
         },
       ],
     ]),
@@ -126,11 +136,11 @@ const overview = defineDocs({
     },
     /** @throws {SourceError} when the brand holds no tagline */
     schema: (context) =>
-      markdownSchema(() => ICONS_BY_ADDRESS[''])(context).extend({
-        description: z.string().default(taglineOf()),
+      createMarkdownSchema(() => ICONS_BY_ADDRESS[''])(context).extend({
+        description: z.string().default(readTagline()),
         title: z.string().default('Overview'),
       }),
-    mdxOptions: markdownOptions([
+    mdxOptions: createMarkdownOptions([
       [
         remarkSections,
         {
@@ -161,11 +171,11 @@ const quickStart = defineDocs({
       includeProcessedMarkdown: true,
     },
     schema: (context) =>
-      markdownSchema(() => ICONS_BY_ADDRESS[`/${QUICK_START}`])(context).extend({
-        description: z.string().default(sectionSummaryOf(QUICK_START_SECTION) ?? ''),
+      createMarkdownSchema(() => ICONS_BY_ADDRESS[`/${QUICK_START}`])(context).extend({
+        description: z.string().default(readSectionSummary(QUICK_START_SECTION) ?? ''),
         title: z.string().default(QUICK_START_SECTION),
       }),
-    mdxOptions: markdownOptions([
+    mdxOptions: createMarkdownOptions([
       [
         remarkSections,
         {
@@ -195,11 +205,11 @@ const glossary = defineDocs({
     },
     /** @throws {SourceError} when the README has no Documentation section */
     schema: (context) =>
-      markdownSchema(() => ICONS_BY_ADDRESS[`/${GLOSSARY}`])(context).extend({
-        description: z.string().default(sidebarOf(DOCS_ROUTE).descriptions.get(GLOSSARY) ?? ''),
+      createMarkdownSchema(() => ICONS_BY_ADDRESS[`/${GLOSSARY}`])(context).extend({
+        description: z.string().default(buildSidebar(DOCS_ROUTE).descriptions.get(GLOSSARY) ?? ''),
         title: z.string().default('Glossary'),
       }),
-    mdxOptions: markdownOptions([
+    mdxOptions: createMarkdownOptions([
       [
         remarkSections,
         {
@@ -226,17 +236,17 @@ const documents = defineDocs({
     postprocess: {
       includeProcessedMarkdown: true,
     },
-    schema: markdownSchema(documentIconOf),
-    mdxOptions: markdownOptions([]),
+    schema: createMarkdownSchema(findDocumentIcon),
+    mdxOptions: createMarkdownOptions([]),
   },
 });
 
 export { documents, glossary, guide, overview, quickStart };
 
-// Why: only the book's pages, which the `bookModules` Vite plugin serves from memory, are compiled with no collection;
+// Why: only the book's pages, which the `createSiteModules` Vite plugin serves from memory, are compiled with no collection;
 // they hold no file to include or link by path, since the model writes the site's addresses into them.
 export default defineConfig({
-  mdxOptions: markdownPreset([
+  mdxOptions: createMarkdownPreset([
     remarkRuleCards,
   ]),
 });

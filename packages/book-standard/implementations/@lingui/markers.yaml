@@ -3,15 +3,15 @@
   host: manifest
   regex: '"@lingui/core"\s*:'
   pos:
-  - '{"dependencies": {"@lingui/core": "1.0.0"}}'
+    - '{"dependencies": {"@lingui/core": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@lingui/core-extra": "1.0.0"}}'
+    - '{"dependencies": {"@lingui/core-extra": "1.0.0"}}'
 - id: config-file.lingui.lingui-config-ts
   concept: config-file
   glob:
-  - '**/lingui.config.ts'
+    - '**/lingui.config.ts'
   pos:
-  - a/lingui.config.ts
+    - a/lingui.config.ts
   neg:
-  - a/lingui.config.test.ts
-  - a/lingui.ts
+    - a/lingui.config.test.ts
+    - a/lingui.ts

@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']complexipy(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["complexipy>=1"]'
+    - 'dependencies = ["complexipy>=1"]'
   neg:
-  - 'dependencies = ["complexipyx>=1"]'
+    - 'dependencies = ["complexipyx>=1"]'

@@ -285,7 +285,8 @@
       "**",
       "!**/*.gen/**",
       "!**/*.gen.*",
-      "!.droneey/constitution/presets.gen/**"
+      "!.droneey/constitution/presets.gen/**",
+      "!!**/.mise/locks"
     ]
   },
   "overrides": [
@@ -326,7 +327,6 @@
     {
       "includes": [
         "src/**",
-        "!**/*.suite.*",
         "!**/*.e2e.test.*",
         "!**/*.fake.*",
         "!**/*.fixtures.*",
@@ -352,30 +352,7 @@
     },
     {
       "includes": [
-        "**/__tests__/**",
-        "**/tests/e2e/**",
-        "**/tests/**"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "useFilenamingConvention": {
-              "level": "error",
-              "options": {
-                "filenameCases": [
-                  "kebab-case"
-                ],
-                "match": "([^.]+)[.]((?:[^.]+[.])?(?:integration[.]|e2e[.])?(?:test|fake|suite|fixtures)[.]tsx?)"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": [
         "src/**",
-        "!**/*.suite.*",
         "!**/*.e2e.test.*",
         "!**/*.fake.*",
         "!**/*.fixtures.*",
@@ -395,6 +372,27 @@
                 "maxLines": 100
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noMagicNumbers": "error"
           }
         }
       }
@@ -426,13 +424,21 @@
         "**/*.json",
         "**/*.jsonc",
         "**/*.json5",
+        "**/mise.toml",
+        "**/.tool-versions",
         "**/*.config.*",
+        "**/.syncpackrc.yaml",
+        "**/tombi.toml",
         "**/*.toml",
         "**/tsconfig.json",
         "**/pnpm-workspace.yaml",
         "**/*.yaml",
         "**/*.yml",
+        "**/.yamlignore",
+        "**/.yamllint",
+        "**/.yamllint.yaml",
         "**/bun.lock",
+        "**/mise.lock",
         "**/package.json",
         "**/.*rc.ts",
         "**/.*rc.js",
@@ -468,28 +474,6 @@
       "linter": {
         "domains": {
           "test": "all"
-        }
-      }
-    },
-    {
-      "includes": [
-        "src/**",
-        "!**/*.suite.*",
-        "!**/*.e2e.test.*",
-        "!**/*.fake.*",
-        "!**/*.fixtures.*",
-        "!**/*.golden.*",
-        "!**/*.integration.test.*",
-        "!**/*.test.*",
-        "!**/*.gen/**",
-        "!**/*.gen.*",
-        "!.droneey/constitution/presets.gen/**"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noMagicNumbers": "error"
-          }
         }
       }
     }

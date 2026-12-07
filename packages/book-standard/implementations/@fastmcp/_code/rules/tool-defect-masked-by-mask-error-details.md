@@ -19,39 +19,39 @@ Fastmcp otherwise sends a defect's own message to the language model, which then
 ```py title="Avoid"
 # src/shop/features/orders/presentation/tools.py
 def build_orders_server(context: OrdersContext) -> FastMCP:
-    orders_server = FastMCP(name="orders")
+  orders_server = FastMCP(name='orders')
 
-    @orders_server.tool
-    async def find_orders(customer_id: CustomerId) -> tuple[OrderSummary, ...]:
-        """List a customer's open orders, newest first."""
-        return await context.find_orders(customer_id)
+  @orders_server.tool
+  async def find_orders(customer_id: CustomerId) -> tuple[OrderSummary, ...]:
+    """List a customer's open orders, newest first."""
+    return await context.find_orders(customer_id)
 
-    return orders_server
+  return orders_server
 
 
 # src/shop/root/server.py
 def build_server(context: ShopContext) -> FastMCP:
-    server = FastMCP(name="shop", mask_error_details=True)
-    server.mount(build_orders_server(context.orders))
-    return server
+  server = FastMCP(name='shop', mask_error_details=True)
+  server.mount(build_orders_server(context.orders))
+  return server
 ```
 
 ```py title="Prefer"
 # src/shop/features/orders/presentation/tools.py
 def build_orders_server(context: OrdersContext) -> FastMCP:
-    orders_server = FastMCP(name="orders", mask_error_details=True)
+  orders_server = FastMCP(name='orders', mask_error_details=True)
 
-    @orders_server.tool
-    async def find_orders(customer_id: CustomerId) -> tuple[OrderSummary, ...]:
-        """List a customer's open orders, newest first."""
-        return await context.find_orders(customer_id)
+  @orders_server.tool
+  async def find_orders(customer_id: CustomerId) -> tuple[OrderSummary, ...]:
+    """List a customer's open orders, newest first."""
+    return await context.find_orders(customer_id)
 
-    return orders_server
+  return orders_server
 
 
 # src/shop/root/server.py
 def build_server(context: ShopContext) -> FastMCP:
-    server = FastMCP(name="shop", mask_error_details=True)
-    server.mount(build_orders_server(context.orders))
-    return server
+  server = FastMCP(name='shop', mask_error_details=True)
+  server.mount(build_orders_server(context.orders))
+  return server
 ```

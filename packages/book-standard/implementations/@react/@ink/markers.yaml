@@ -3,6 +3,17 @@
   host: manifest
   regex: '"ink"\s*:'
   pos:
-  - '{"dependencies": {"ink": "1.0.0"}}'
+    - '{"dependencies": {"ink": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"ink-extra": "1.0.0"}}'
+    - '{"dependencies": {"ink-extra": "1.0.0"}}'
+- id: component-primitive.in.ink
+  concept: component-primitive
+  glob:
+    - '**/${parameter.source-folder}/ink/${parameter.presentational-component}/**'
+  pos:
+    - src/ink/components/button/button.tsx
+    - packages/kit/src/ink/components/button/button.tsx
+  neg:
+    - src/presentation/components/shell/shell.tsx
+    - src/features/orders/presentation/components/order-card/order-card.tsx
+    - src/ink/providers/theme-provider/theme-provider.tsx

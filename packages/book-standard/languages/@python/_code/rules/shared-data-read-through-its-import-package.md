@@ -20,11 +20,11 @@ It builds on `fact-has-one-source`.
 ## Examples
 
 ```py title="Avoid"
-_VAT_RATES: Final = Path(__file__).parents[3] / "tax/src/acme_tax/data/vat_rates.csv"
+_VAT_RATES: Final = Path(__file__).parents[3] / 'tax/src/acme_tax/data/vat_rates.csv'
 
 
 def read_vat_rates() -> str:
-    return _VAT_RATES.read_text(encoding="utf-8")
+  return _VAT_RATES.read_text(encoding='utf-8')
 ```
 
 ```py title="Prefer"
@@ -34,5 +34,5 @@ import acme_tax
 
 
 def read_vat_rates() -> str:
-    return files(acme_tax).joinpath("data/vat_rates.csv").read_text(encoding="utf-8")
+  return files(acme_tax).joinpath('data/vat_rates.csv').read_text(encoding='utf-8')
 ```

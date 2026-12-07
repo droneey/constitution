@@ -27,7 +27,7 @@ from shop.root import run_program
 
 
 def start() -> None:
-    run_program(workers=4)  # a start of its own
+  run_program(workers=4)  # a start of its own
 ```
 
 ```py title="Prefer"
@@ -36,7 +36,8 @@ from shop.root import run_program
 
 
 def main() -> None:
-    run_program()
+  run_program()
+
 
 # src/shop/__main__.py
 from shop.main import main

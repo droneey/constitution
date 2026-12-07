@@ -1,14 +1,14 @@
 - id: config-file.editorconfig.editorconfig
   concept: config-file
   glob:
-  - '**/.editorconfig'
+    - '**/.editorconfig'
   pos:
-  - a/.editorconfig
-  - .editorconfig
-  - packages/a/.editorconfig
+    - a/.editorconfig
+    - .editorconfig
+    - packages/a/.editorconfig
   neg:
-  - a/.editorconfig.bak
-  - a/editorconfig
-  - a/.editorconfig-checker.json
-  - docs/editorconfig.md
-  - .editorconfig.bak
+    - a/.editorconfig.bak
+    - a/editorconfig
+    - a/.editorconfig-checker.json
+    - docs/editorconfig.md
+    - .editorconfig.bak

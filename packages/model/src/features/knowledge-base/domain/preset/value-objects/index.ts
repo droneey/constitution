@@ -51,6 +51,7 @@ export {
   listSettingTexts,
   readItemKey,
   readRegex,
+  readRegexText,
   readSettingList,
   readSettingMap,
   readSettingShape,

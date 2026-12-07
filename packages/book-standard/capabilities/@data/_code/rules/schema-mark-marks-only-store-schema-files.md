@@ -3,12 +3,12 @@ level: must
 fact-type: artefact-carries-mark
 about:
   role: artefact
-  concept: file
+  concept: program-file
 with: []
 tightens: null
 ---
 
-No **file** but a **store schema file** carries the **store schema file**'s **mark**, `.schema`. Exempt: a **file** that is a **document** written in a **schema** language that declares another **shared format**, whose **extension** tells it apart from **code**.
+No **program file** but a **store schema file** carries the **store schema file**'s **mark**, `.schema`.
 
 ## Why
 

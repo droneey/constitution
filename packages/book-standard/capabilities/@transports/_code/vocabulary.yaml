@@ -1,24 +1,28 @@
 concepts:
-- id: connection
-  preferred: connection
-  admitted: []
-  kind-of: resource
-  part-of: []
-  with: []
-  definition: A **connection** is a resource through which the program and another party exchange data, which the program opens to that party or accepts from it, such as a TLS connection to a store, a WebSocket or one through a socket file.
-- id: endpoint
-  preferred: endpoint
-  admitted: []
-  kind-of: address
-  part-of: []
-  with: []
-  definition: An **endpoint** is an address at which a server takes connections or requests, such as a host and its port or a URL.
-- id: local-connection
-  preferred: local connection
-  admitted: []
-  kind-of: connection
-  part-of: []
-  with: []
-  definition: 'A **local connection** is a connection that never leaves the program''s machine: over the loopback, or through a socket file of that machine.'
+  - id: connection
+    preferred: connection
+    admitted: []
+    kind-of: resource
+    part-of: []
+    with: []
+    definition: A **connection** is a resource through which the program and another party exchange
+      data, which the program opens to that party or accepts from it, such as a TLS connection to
+      a store, a WebSocket or one through a socket file.
+  - id: endpoint
+    preferred: endpoint
+    admitted: []
+    kind-of: address
+    part-of: []
+    with: []
+    definition: An **endpoint** is an address at which a server takes connections or requests, such
+      as a host and its port or a URL.
+  - id: local-connection
+    preferred: local connection
+    admitted: []
+    kind-of: connection
+    part-of: []
+    with: []
+    definition: "A **local connection** is a connection that never leaves the program's machine:
+      over the loopback, or through a socket file of that machine."
 fact-types: []
 parameters: []

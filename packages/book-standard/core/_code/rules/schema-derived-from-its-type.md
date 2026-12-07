@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **schema** over one of the **program**'s **types** derives its **values** from that **type** or is checked against the **type** it produces.
+Every **schema** over one of the **program**'s **types** derives its **values** from that **type** or is checked against the **type** it produces. That check holds it to the **type** exactly: the **schema**'s **output** and the **type** are each assignable to the other.
 
 ## Why
 

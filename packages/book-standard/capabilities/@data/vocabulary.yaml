@@ -1,11 +1,11 @@
 concepts:
-- id: stored-record
-  preferred: stored record
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **stored record** is a value that a store keeps as one unit of the program's data, such as a row, a document
-    or an entry.
+  - id: stored-record
+    preferred: stored record
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **stored record** is a value that a store keeps as one unit of the program's data,
+      such as a row, a document or an entry.
 fact-types: []
 parameters: []

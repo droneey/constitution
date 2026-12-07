@@ -27,7 +27,7 @@ A book is everything one author ships: [`book-standard`](../../packages/book-sta
 
 - **Prefixes.** `@` marks a chapter and `_` a slice. A layer has none: only the five layers hold chapters at a book's top. From the general to the specific, they are `core`, `capabilities`, `platforms`, `languages` and `implementations`.
 - **A book's top.** `book.yaml` and the layers are the book's. Any other file or folder there is its package's and is not read: `package.json`, `README.md`, `LICENSE`, `dist/`.
-- **Folders.** Every chapter folder, core's included, holds `chapter.yaml`, `vocabulary.yaml` and `markers.yaml`, and every slice folder its `vocabulary.yaml` and `markers.yaml`. `rules/` and `presets/` exist only where they hold something.
+- **Folders.** Every chapter folder, core's included, holds `chapter.yaml`, `vocabulary.yaml` and `markers.yaml`, and every slice folder its `vocabulary.yaml` and `markers.yaml`. `rules/` and `presets/` exist only where they hold something. Test code beside the plugins in `presets/`, which the book's own markers of `test-code` find, is not read.
 - **Slices.** A book's slices are its `_` folders, and `book.yaml` does not list them. Every rule, and every preset entry keyed by a rule, lies in a slice, so a project brings rules only by naming slices. A slice sees its own records and the chapter levels, never another slice of its book.
 
 ## book.yaml
@@ -80,7 +80,7 @@ The chapter's layer and its parent come from its folder.
 | fact type | `id`, `roles`, `reading`, `with` |
 | parameter | `id`, `type` (`number`, `list` or `text`), `default`, `tighten` |
 
-A parameter's `tighten` is the direction in which its value gets stricter: `lower` or `higher` for a number, `subset` or `superset` for a list, and `null` where values have no order, so a more specific setter replaces them. A parameter that names something, a folder or a word of a file name, holds the bare name.
+A parameter's `tighten` is the direction in which its value gets stricter: `lower` or `higher` for a number, `subset` or `superset` for a list, and `null` where values have no order, so a more specific setter replaces them. A parameter that names something, a folder or a word of a file name, holds the bare name. How a preset writes a list's values is in [Presets](presets.md#a-list-parameter).
 
 ## markers.yaml
 

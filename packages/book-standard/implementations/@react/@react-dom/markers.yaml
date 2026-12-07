@@ -3,6 +3,17 @@
   host: manifest
   regex: '"react\-dom"\s*:'
   pos:
-  - '{"dependencies": {"react-dom": "1.0.0"}}'
+    - '{"dependencies": {"react-dom": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"react-dom-extra": "1.0.0"}}'
+    - '{"dependencies": {"react-dom-extra": "1.0.0"}}'
+- id: component-primitive.in.react-dom
+  concept: component-primitive
+  glob:
+    - '**/${parameter.source-folder}/react-dom/${parameter.presentational-component}/**'
+  pos:
+    - src/react-dom/components/button/button.tsx
+    - packages/kit/src/react-dom/components/button/button.tsx
+  neg:
+    - src/presentation/components/shell/shell.tsx
+    - src/features/orders/presentation/components/order-card/order-card.tsx
+    - src/react-dom/providers/theme-provider/theme-provider.tsx

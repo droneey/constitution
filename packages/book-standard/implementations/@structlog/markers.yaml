@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']structlog(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["structlog>=1"]'
+    - 'dependencies = ["structlog>=1"]'
   neg:
-  - 'dependencies = ["structlogx>=1"]'
+    - 'dependencies = ["structlogx>=1"]'

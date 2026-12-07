@@ -1,0 +1,31 @@
+{
+  "size": {
+    "$type": "dimension",
+    "$description": "The size of an element's box: the roles that read the length scale.",
+    "control": {
+      "sm": {
+        "$value": "{size.dimension.32}"
+      },
+      "md": {
+        "$value": "{size.dimension.40}"
+      },
+      "lg": {
+        "$value": "{size.dimension.48}"
+      }
+    },
+    "icon": {
+      "md": {
+        "$value": "{size.dimension.16}"
+      }
+    },
+    "inline": {
+      "$description": "A small box set within a line of text, such as a key cap, a rule's level or its mark.",
+      "sm": {
+        "$value": "{size.dimension.16}"
+      },
+      "md": {
+        "$value": "{size.dimension.24}"
+      }
+    }
+  }
+}

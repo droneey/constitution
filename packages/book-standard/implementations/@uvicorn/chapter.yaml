@@ -1,4 +1,4 @@
 requires:
-- python
-- server
+  - python
+  - server
 sets: {}

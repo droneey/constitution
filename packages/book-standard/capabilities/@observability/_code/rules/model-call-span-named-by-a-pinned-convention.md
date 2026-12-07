@@ -9,7 +9,7 @@ with:
 tightens: null
 ---
 
-Every **language-model call**'s **span** carries its usage under the field **names** of the version of OpenTelemetry's GenAI conventions the project pins.
+Every **language-model call**'s **span** carries its usage, the model requested and the model that answered, the **model tokens** in, cached and out, and why its **output** stopped, under the field **names** of the version of OpenTelemetry's GenAI conventions the project pins.
 
 ## Why
 

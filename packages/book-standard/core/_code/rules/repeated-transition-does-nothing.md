@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **repeated transition** does nothing. Exempt: a **repeated transition** that a **rule of the business** refuses with an **expected failure**.
+Every **repeated transition** changes nothing and runs none of its **effects** again.
 
 ## Why
 

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **person**'s **sessions** can be ended by that **person** and by an administrator. The **person** ends any or all of them after proving a **factor** again.
+Every **person**'s **sessions** can be ended by that **person** and by an administrator. The **person** ends any one or all of them.
 
 ## Why
 
@@ -17,23 +17,16 @@ A person who lost a device or sees a sign-in they never made can otherwise only 
 ## Examples
 
 ```pseudo title="Avoid"
-# accounts/application/use-cases/commands/end-own-session.use-case
-function createEndOwnSession({ sessionStore })
+# accounts/application/use-cases/commands/sign-out.use-case
+function createSignOut({ sessionStore })
   return function(input, context)
-    let session = sessionStore.find(input.sessionId, context)
-
-    if session is <absent> or session.accountId is not context.actor.accountId then
-      throw new SessionNotFoundError(input.sessionId)
-
-    sessionStore.end(session.id, context)   # no factor proven again
+    sessionStore.end(context.session.id, context)   # only the session in hand
 ```
 
 ```pseudo title="Prefer"
 # accounts/application/use-cases/commands/end-own-session.use-case
-function createEndOwnSession({ sessionStore, factorVerifier })
+function createEndOwnSession({ sessionStore })
   return function(input, context)
-    factorVerifier.verify(context.actor.accountId, input.proof, context)
-
     let session = sessionStore.find(input.sessionId, context)
 
     if session is <absent> or session.accountId is not context.actor.accountId then

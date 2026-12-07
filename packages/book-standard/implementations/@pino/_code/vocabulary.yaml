@@ -1,10 +1,11 @@
 concepts:
-- id: pino-instance
-  preferred: pino instance
-  admitted: []
-  kind-of: diagnostic-handle
-  part-of: []
-  with: []
-  definition: A **pino instance** is a diagnostic handle, a logger that the `pino` package's `pino()` creates.
+  - id: pino-instance
+    preferred: pino instance
+    admitted: []
+    kind-of: diagnostic-handle
+    part-of: []
+    with: []
+    definition: A **pino instance** is a diagnostic handle, a logger that the `pino` package's
+      `pino()` creates.
 fact-types: []
 parameters: []

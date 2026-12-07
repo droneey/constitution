@@ -2,23 +2,20 @@ import type { StructuredData } from 'fumadocs-core/mdx-plugins/remark-structure'
 import { createFromSource } from 'fumadocs-core/search/server';
 import type { LLMsWithPages, MetaData, PageData, Source } from 'fumadocs-core/source';
 import { llms, loader } from 'fumadocs-core/source';
-import type { SerializedPageTree } from 'fumadocs-core/source/client';
-import { lucideIconsPlugin } from 'fumadocs-core/source/lucide-icons';
 
-import { onceSucceeded } from '#/libs/once-succeeded';
+import { memoizeUntilSucceeded } from '#/libs/once-succeeded';
 import { DOCS_ROUTE } from '#/shared/constants';
 import type { SiteLayout } from '#/shared/types';
 
-import type { PageQueries, SearchIndex } from '../../application/contracts';
-import type { PageCatalog } from '../../domain/page/entities';
-import { Page } from '../../domain/page/entities';
-import type { PageSlugs, SiteBasePath } from '../../domain/page/value-objects';
+import type { Navigation, PageReaderPort, SiteExportPort } from '../../application/contracts';
+import type { Page } from '../../domain/page/entities';
+import { PageAddress } from '../../domain/page/value-objects';
+import { convertNavigation } from './navigation.adapter';
 import {
+  convertNameToText,
+  createLinksPlugin,
   createSitePaths,
-  crossLinks,
-  linksUnder,
-  markdownOfPage,
-  textOfName,
+  readPageMarkdown,
 } from './pages.adapter';
 
 interface SitePageData extends PageData {
@@ -60,12 +57,12 @@ interface FumadocsContentInput {
   readonly book: readonly BookPage[];
   readonly collections: SiteCollections;
   readonly layout: SiteLayout;
-  readonly siteBasePath: SiteBasePath;
+  readonly servedBase: string;
 }
 
 // Why: the book's pages are built in memory from the model, so the loader takes them as files no disk holds; each is
 // searched by the text its compiled body holds, as a collection's page is.
-const bookSourceOf = (pages: readonly BookPage[]): SiteSource => ({
+const buildBookSource = (pages: readonly BookPage[]): SiteSource => ({
   files: pages.map(({ body, description, markdown, path, slugs, title }) => ({
     data: {
       description,
@@ -81,15 +78,15 @@ const bookSourceOf = (pages: readonly BookPage[]): SiteSource => ({
   })),
 });
 
-// Why: the loader is built when first read, since building it reads the repository.
-const createFumadocsContent = ({
+// Why: the loader is built when first read, since building it reads every page.
+const createFumadocsSite = ({
   book,
   collections: { documents, glossary, guide, overview, quickStart },
   layout,
-  siteBasePath,
-}: FumadocsContentInput): PageQueries<SerializedPageTree> & SearchIndex => {
-  const content = onceSucceeded(() => {
-    const { collectionPathOf, servedUnderSitePaths } = createSitePaths();
+  servedBase,
+}: FumadocsContentInput): PageReaderPort & SiteExportPort => {
+  const readContent = memoizeUntilSucceeded(() => {
+    const { resolveCollectionPath, serveUnderSitePaths } = createSitePaths();
     const guideSource: SiteSource = {
       files: [
         ...guide.toFumadocsSource().files,
@@ -98,44 +95,38 @@ const createFumadocsContent = ({
     };
 
     const sources = {
-      book: bookSourceOf(book),
-      documents: servedUnderSitePaths(
+      book: buildBookSource(book),
+      documents: serveUnderSitePaths(
         documents.toFumadocsSource(),
         (collectionPath) => `${layout.documents[collectionPath]}.md`,
       ),
-      glossary: servedUnderSitePaths(glossary.toFumadocsSource(), () => `${layout.glossary}.md`),
+      glossary: serveUnderSitePaths(glossary.toFumadocsSource(), () => `${layout.glossary}.md`),
       guide: guideSource,
-      overview: servedUnderSitePaths(overview.toFumadocsSource(), () => 'index.md'),
-      quickStart: servedUnderSitePaths(
+      overview: serveUnderSitePaths(overview.toFumadocsSource(), () => 'index.md'),
+      quickStart: serveUnderSitePaths(
         quickStart.toFumadocsSource(),
         () => `${layout.quickStart}.md`,
       ),
     };
-    const plugins = [
-      lucideIconsPlugin(),
-      crossLinks,
-    ];
     const source = loader(sources, {
       baseUrl: DOCS_ROUTE,
-      plugins,
     });
     // Why: the router puts the site's base before every address it links, but a text for language
     // models is read as it is, so its addresses carry the base themselves.
     const textSource = loader(sources, {
       // Stryker disable next-line MethodExpression: the loader joins a doubled slash, so the addresses are the same
-      baseUrl: `${siteBasePath}${DOCS_ROUTE.slice(1)}`,
+      baseUrl: `${servedBase}${DOCS_ROUTE.slice(1)}`,
       plugins: [
-        ...plugins,
-        linksUnder(siteBasePath),
+        createLinksPlugin(servedBase),
       ],
     });
 
     return {
-      collectionPathOf,
-      llms: onceSucceeded(() =>
+      resolveCollectionPath,
+      llms: memoizeUntilSucceeded(() =>
         llms(textSource, {
-          renderName: ({ name }) => textOfName(name),
-          renderPage: markdownOfPage,
+          renderName: ({ name }) => convertNameToText(name),
+          renderPage: readPageMarkdown,
         }),
       ),
       source,
@@ -143,54 +134,67 @@ const createFumadocsContent = ({
     };
   });
 
-  type ContentPage = NonNullable<ReturnType<ReturnType<typeof content>['source']['getPage']>>;
+  type ContentPage = NonNullable<ReturnType<ReturnType<typeof readContent>['source']['getPage']>>;
 
-  const pageAt = (slugs: PageSlugs): ContentPage | undefined =>
-    content().source.getPage([
-      ...slugs,
-    ]);
+  const findContentPage = (address: PageAddress): ContentPage | undefined =>
+    readContent().source.getPage(PageAddress.splitSegments(address));
 
-  const llmsOf = (): LLMsWithPages<ContentPage, string> => content().llms();
+  const readLlms = (): LLMsWithPages<ContentPage, string> => readContent().llms();
 
-  const pageOf = (page: ContentPage): Page => ({
-    collection: page.type,
-    description: page.data.description,
-    path: content().collectionPathOf(page.path),
-    title: page.data.title,
-  });
+  /** @throws {RangeError} when the loader serves a page under no address a reader can name */
+  const convertContentPage = (page: ContentPage): Page => {
+    const address = PageAddress.parse(page.slugs.join('/'));
+
+    if (address === undefined) {
+      // Stryker disable next-line StringLiteral: the message only describes the defect in a trace
+      throw new RangeError(`no page address: ${page.url}`);
+    }
+
+    return {
+      address,
+      collection: page.type,
+      description: page.data.description,
+      path: readContent().resolveCollectionPath(page.path),
+      title: page.data.title,
+    };
+  };
+
+  // Why: every answer is read in memory, so the signal is only checked before the work starts.
+  const readUnlessAborted = async <TValue>(
+    signal: AbortSignal,
+    read: () => TValue | Promise<TValue>,
+  ): Promise<TValue> => {
+    signal.throwIfAborted();
+
+    return await read();
+  };
 
   return {
-    export: () =>
-      // Why: in English, the search's own language.
-      createFromSource(content().source).export(),
-    find: (slugs): Promise<Page | undefined> => {
-      const page = pageAt(slugs);
+    find: (address, signal): Promise<Page | undefined> =>
+      readUnlessAborted(signal, () => {
+        const page = findContentPage(address);
 
-      return Promise.resolve(page === undefined ? undefined : pageOf(page));
-    },
-    findMarkdown: async (slugs): Promise<string | undefined> => {
-      const page = content().textSource.getPage([
-        ...slugs,
-      ]);
+        return page === undefined ? undefined : convertContentPage(page);
+      }),
+    findMarkdown: (address, signal): Promise<string | undefined> =>
+      readUnlessAborted(signal, async () => {
+        const page = readContent().textSource.getPage(PageAddress.splitSegments(address));
 
-      return page === undefined ? undefined : await llmsOf().page(page);
-    },
-    readCatalog: (): Promise<PageCatalog> =>
-      Promise.resolve(
-        Object.fromEntries(
-          content()
-            .source.getPages()
-            .map((page) => [
-              Page.catalogKeyOf(page.slugs),
-              pageOf(page),
-            ]),
-        ),
+        return page === undefined ? undefined : await readLlms().page(page);
+      }),
+    listPages: (signal): Promise<readonly Page[]> =>
+      readUnlessAborted(signal, () => readContent().source.getPages().map(convertContentPage)),
+    readLlmsIndex: (signal): Promise<string> => readUnlessAborted(signal, () => readLlms().index()),
+    readLlmsText: (signal): Promise<string> => readUnlessAborted(signal, () => readLlms().full()),
+    readNavigation: (signal): Promise<Navigation> =>
+      readUnlessAborted(signal, () => convertNavigation(readContent().source.getPageTree())),
+    readSearchIndex: (signal): Promise<string> =>
+      readUnlessAborted(signal, async () =>
+        // Why: in English, the search's own language.
+        JSON.stringify(await createFromSource(readContent().source).export()),
       ),
-    readFullText: () => llmsOf().full(),
-    readIndex: () => Promise.resolve(llmsOf().index()),
-    readNavigation: () => content().source.serializePageTree(content().source.getPageTree()),
   };
 };
 
-export type { SiteCollections };
-export { createFumadocsContent };
+export type { BookPage, SiteCollections };
+export { createFumadocsSite };

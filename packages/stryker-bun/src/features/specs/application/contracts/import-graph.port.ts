@@ -1,7 +1,7 @@
-import type { UnitRelativePath } from '#/kernel/value-objects';
+import type { UnitRelativePath } from '../../domain/unit-specs/value-objects';
 
-interface ImportGraph {
-  readonly directImportsOf: (filePath: UnitRelativePath) => readonly UnitRelativePath[];
+interface ImportGraphPort {
+  readonly listImportedPaths: (filePath: UnitRelativePath) => readonly UnitRelativePath[];
 }
 
-export type { ImportGraph };
+export type { ImportGraphPort };

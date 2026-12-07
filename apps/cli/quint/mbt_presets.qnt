@@ -2,7 +2,8 @@
 // before a rename, and a person, a pull or a tool changing any file or input. Every invariant of the design is a
 // state invariant here; a step property reads `prev`, the state before the last action,
 // and `last`, that action. Ghost variables remember what no file does, for the witnesses only: the leaves and values
-// a `B` ever set (`everB`). The traces are for the CLI's domain to replay.
+// a `B` ever set (`everB`). The traces are for the CLI's domain to replay
+// (tests/proofs/quint-traces.test.ts): `plans` holds the root-file plans the last action read.
 module mbt_presets {
   import presets.* from "./presets"
 
@@ -20,12 +21,13 @@ module mbt_presets {
   var report: Report
   var everB: Set[(RootKey, str, int)]
   var everItems: Set[(RootKey, int)]
+  var plans: Set[Ownership]
 
   pure val GOOD: Set[Content] = Set(Good(1), Good(2))
   pure val BAD: Set[Content] = Set(Failing, Misspelled, Escaping, NullInToml, RootInside, TempNamed)
   pure val BOOK_SETS: Set[Set[str]] = Set(Set("std"), Set("std", "x"))
-  // `c` is a leaf of `t1` too, so a project's `c` in `m` shadows it.
-  pure val LEAVES: Set[str] = Set("k1", "k2", "k3", "k4", "p", "c", "core.f", "core.p", "")
+  // `c` and the keyed item `kk`'s field `p` are leaves of `t1` too, so a project's `c` or `kk.p` in `m` shadows it.
+  pure val LEAVES: Set[str] = Set("k1", "k2", "k3", "k4", "p", "c", "core.f", "core.p", "kk.f", "kk.p", "")
   pure val LISTS: Set[List[int]] =
     Set([], [7], [1, 2], [2, 1], [1, 7, 2], [7, 2, 3], [1, 2, 1], [3, 7, 1], [2, 8, 3, 1], [8, 1, 1, 7], [7, 8], [1, 9, 7], [5, 7, 1])
   pure val ADD_NAMES: Set[Name] = Set("h", "t1", "t2", "t3", TEMP).union(NESTED)
@@ -63,6 +65,7 @@ module mbt_presets {
     report' = r,
     everB' = everB.union(bEntries(project)),
     everItems' = everItems.union(bItems(project)),
+    plans' = g.plans,
   }
 
   val g = generationOf(project)
@@ -99,7 +102,7 @@ module mbt_presets {
     }
     all {
       project' = p, prev' = p, last' = Init, ops' = Set(), answer' = NO_ANSWER, report' = NO_REPORT,
-      everB' = Set(), everItems' = Set(),
+      everB' = Set(), everItems' = Set(), plans' = Set(),
     }
   }
 
@@ -319,6 +322,13 @@ module mbt_presets {
     editDecl, toggleRule, toggleRule, addUnit, removeUnit, dropChapter, editLibrary, editRoot,
   }
 
+  // Writes and checks among the edits that change what a root file holds, for the replay of root files
+  // (tests/proofs/quint-traces.test.ts). Why: no crash, as its drawn subsets of a write's steps cost the most to draw.
+  action rootHeavy = any {
+    write, write, check, check,
+    editRoot, editRoot, editRoot, editRootText, toggleRule, toggleRule, dropChapter, editLibrary, editDecl, addUnit, removeUnit,
+  }
+
   // ---- The invariants ----
 
   val diffs = differencesOf(project)
@@ -347,7 +357,7 @@ module mbt_presets {
   // The names `write` owns in a folder: its generated files and `.tmp/`.
   pure def mineAt(g: Generation, l: Loc): Set[Name] =
     (if (g.expected.keys().contains(l)) g.expected.get(l).keys() else Set()).union(Set(TEMP))
-  pure def namedLeaves(o: Ownership): Set[str] = o.b.keys().union(o.x.keys())
+  pure def namedLeaves(o: Ownership): Set[str] = o.b.keys().union(o.x.keys()).union(droppedFields(o)).union(droppedItems(o))
 
   // 1. No difference but `shadowed` ⇔ `write` changes no file.
   val inv1NoDifferenceIsNoOp = isRefused(g) or ((repaired(diffs) == Set()) iff (wNow == project))
@@ -431,12 +441,25 @@ module mbt_presets {
     val before = prev.roots.get(o.key)
     val after = project.roots.get(o.key)
     and {
-      not(before.exists) or not(before.ok) or declinedOf(o).forall(k =>
+      not(before.exists) or not(before.ok) or declinedLeaves(o).forall(k =>
         if (not(has(before.m, k))) not(has(after.m, k))
         else if (before.m.get(k) == o.x.get(k)) not(has(after.m, k))
         else has(after.m, k) and after.m.get(k) == before.m.get(k) and report.left.contains((o.key, k))),
       not(before.exists) or not(before.isList) or declinedItems(o).forall(x => not(holds(after.l, x))),
     })
+
+  // 13. A keyed item no entry writes any more goes whole if it holds exactly what was written; else every field of it
+  // stays and the item is reported `left`.
+  val inv13DeclinedItemWhole = wroteWhole implies gPrev.plans.forall(o =>
+    val before = prev.roots.get(o.key)
+    val after = project.roots.get(o.key)
+    not(before.exists) or not(before.ok) or droppedItems(o).forall(i =>
+      val written = o.x.keys().intersect(ITEM_FIELDS.get(i))
+      val held = before.m.keys().intersect(ITEM_FIELDS.get(i))
+      if (held == Set()) after.m.keys().intersect(ITEM_FIELDS.get(i)) == Set()
+      else if (held == written and written.forall(k => before.m.get(k) == o.x.get(k)))
+        after.m.keys().intersect(ITEM_FIELDS.get(i)) == Set() and not(report.left.contains((o.key, i)))
+      else ITEM_FIELDS.get(i).forall(k => sameLeaf(before, after, k)) and report.left.contains((o.key, i))))
 
   // 14. Keyed items: a book item's fields are owned one by one; a project field inside it never changes.
   val inv14KeyedItems = wroteWhole implies gPrev.plans.forall(o =>
@@ -457,7 +480,8 @@ module mbt_presets {
   pure def x_named(g: Generation, k: RootKey, x: str): bool = planAt(g, k).exists(o => namedLeaves(o).contains(x) or x == "[]")
 
   // 16. Decline round trip: from a written state, turning a rule `off`, writing, turning it back on and writing gives
-  // every leaf of the unit's root files its `B` value again, and loses no project leaf.
+  // every leaf of the unit's root files its `B` value again, loses no project leaf, and gives back every leaf and
+  // every byte outside the owned spans.
   pure def withRule(p: Project, u: Loc, r: str, isOff: bool): Project =
     p.with("decls", p.decls.put(u, p.decls.get(u).with("offs", if (isOff) p.decls.get(u).offs.union(Set(r)) else p.decls.get(u).offs.exclude(Set(r)))))
   val inv16DeclineRoundTrip = (wroteWhole and not(isRefused(g)) and g.units.contains(ROOT)) implies
@@ -469,6 +493,8 @@ module mbt_presets {
         o.b.keys().forall(k => back.roots.get(o.key).m.get(k) == o.b.get(k)),
         leavesOfFile(project.roots.get(o.key)) == leavesOfFile(back.roots.get(o.key)),
         values(project.roots.get(o.key).l) == values(back.roots.get(o.key).l),
+        project.roots.get(o.key).m == back.roots.get(o.key).m,
+        project.roots.get(o.key).layout == back.roots.get(o.key).layout,
       }))
 
   // 17. Confinement: nothing written or removed under `exclude`, in a symlink, or among the files git ignores other than
@@ -573,11 +599,10 @@ module mbt_presets {
     | _ => true
   }
 
-  // F. A write that does not refuse runs the command of every unit it changed a file of, in the unit's folder, once
-  // its steps are done, and one that fails fails the write; a refused write, and one that changes nothing, runs none.
+  // F. Every write that does not refuse runs the command of every unit, in the unit's folder, once its steps are done,
+  // whatever it changed, and one that fails fails the write; a refused write runs none.
   val invFHooksAfterWrite = last == Write implies and {
-    report.ran == (if (isRefused(gPrev)) Set() else hooksOf(prev, gPrev)),
-    project == prev implies report.ran == Set(),
+    report.ran == (if (isRefused(gPrev)) Set() else gPrev.units.filter(u => prev.decls.get(u).hook != NoHook)),
     report.failed == report.ran.filter(u => prev.decls.get(u).hook == Fails),
     writeExitOf(prev) == (if (isRefused(gPrev) or report.failed != Set()) 1 else 0),
   }
@@ -591,7 +616,7 @@ module mbt_presets {
   val invariants = and {
     inv1NoDifferenceIsNoOp, inv2ExitZeroIsNoOp, inv3Idempotent, inv4Converges, inv5CheckIsPure, inv6ByteExact,
     inv7OwnedLeavesHold, inv8MissingItemsFirst, inv9OnlyOwnedChange, inv10SpliceOnly, inv11OverwriteReported,
-    inv12DeclinedOnlyIfUnchanged, inv14KeyedItems, inv15TailsAreTheProjects, inv16DeclineRoundTrip,
+    inv12DeclinedOnlyIfUnchanged, inv13DeclinedItemWhole, inv14KeyedItems, inv15TailsAreTheProjects, inv16DeclineRoundTrip,
     inv17Confinement, inv18Units, inv19ExcludeBelongsToItsUnit, inv20Nesting, inv21RefusalWritesNothing,
     inv22HistoryFree, inv23NoLostUpdate, inv24Crash, inv25ShadowedReported,
     invAPlanIsCheck, invCUndeclaredBooks, invDFormerUnitsGone, invERefusalShared, invFHooksAfterWrite,
@@ -609,6 +634,10 @@ module mbt_presets {
     declinedOf(o).exists(k => has(prev.roots.get(o.key).m, k) and not(has(project.roots.get(o.key).m, k))))
   val witnessDeclinedItemRemoved = wroteWhole and gPrev.plans.exists(o =>
     declinedItems(o).exists(x => holds(prev.roots.get(o.key).l, x) and not(holds(project.roots.get(o.key).l, x))))
+  val witnessDeclinedItemWhole = wroteWhole and gPrev.plans.exists(o =>
+    droppedItems(o).exists(i => isItemIn(prev.roots.get(o.key), i) and not(isItemIn(project.roots.get(o.key), i))))
+  val witnessDeclinedItemLeft = wroteWhole and gPrev.plans.exists(o =>
+    droppedItems(o).exists(i => report.left.contains((o.key, i))))
   val witnessDeclinedText = wroteWhole and gPrev.plans.exists(o => o.rel == "x" and o.b.keys().size() == 0 and has(prev.roots.get(o.key).m, "") and not(has(project.roots.get(o.key).m, "")))
   val witnessSeveralRootFiles = wroteWhole and gPrev.units.exists(u => gPrev.plans.filter(o => o.unit == u).size() >= 3)
   val witnessRootBelowFolder = wroteWhole and gPrev.plans.exists(o => o.rel == "a/m2" and project.roots.get(o.key) != prev.roots.get(o.key))
@@ -637,7 +666,13 @@ module mbt_presets {
   val witnessCrashThenInputChange = (match last { | EditDecl(_) => true | ToggleRule(_) => true | RemoveUnit(_) => true | DropChapter(_) => true | EditLibrary(_) => true | _ => false })
     and LOCS.exists(l => project.gen.get(l).keys().contains(TEMP))
   val witnessShadowed = wroteWhole and shadowedIn(diffs) != Set()
+  val witnessShadowedKeyedField = wroteWhole and shadowedIn(diffs).exists(d => d.leaves.contains("kk.p"))
+  val witnessOtherKeyNotShadowed = wroteWhole and g.plans.exists(o => o.rel == "m"
+    and has(project.roots.get(o.key).m, "core.p") and not(has(o.b, "core.p"))
+    and not(shadowedIn(diffs).exists(d => (d.loc, d.name) == o.key and d.leaves.contains("core.p"))))
   val witnessHookFailed = wroteWhole and report.failed != Set() and project != prev
+  val witnessHookOfUnchangedUnit = wroteWhole and report.ran.exists(u => not(plan(prev, gPrev).map(opUnit).contains(u)))
+  val witnessHookAfterNoChange = wroteWhole and project == prev and report.ran != Set()
   val witnessOwnLibraryRefused = g.refusal == Set(BookNotFound) and g.units.exists(u => absentBooks(project, u).size() > 0
     and g.units.exists(o => o != u and libraryOf(project, o).keys().intersect(absentBooks(project, u)).size() > 0))
   val witnessNestedRemoved = wroteWhole and gPrev.synced.exists(l => prev.gen.get(l).keys().intersect(NESTED).exists(n => not(prev.ign.contains((l, n)))))

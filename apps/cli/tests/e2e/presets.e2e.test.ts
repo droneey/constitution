@@ -24,12 +24,21 @@ const [firstCase] = cases.filter((each) => nameCase(each) === 'one/write');
 
 const layFirstCase = (): string => (firstCase === undefined ? '' : layCase(firstCase));
 
+const CHECK = [
+  'presets',
+  'check',
+] as const;
+
+const ESCAPE = '\u001B[';
+
+const FORCE_COLOR = 'FORCE_COLOR';
+
+const NO_COLOR = 'NO_COLOR';
+
 const runBinary = (
   project: string,
-  command: readonly string[] = [
-    'presets',
-    'check',
-  ],
+  command: readonly string[] = CHECK,
+  env: Readonly<Record<string, string>> = {},
 ): ReturnType<typeof spawnSync> =>
   spawnSync(
     'bun',
@@ -41,7 +50,10 @@ const runBinary = (
     ],
     {
       encoding: 'utf8',
-      env: gitEnvironment,
+      env: {
+        ...gitEnvironment,
+        ...env,
+      },
     },
   );
 
@@ -161,6 +173,92 @@ describe('the constitution binary', () => {
         },
       ],
       true,
+    ]);
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly env: Readonly<Record<string, string>>;
+    readonly isPainted: boolean;
+  }>([
+    {
+      condition: 'when no terminal reads it',
+      env: {},
+      isPainted: false,
+    },
+    {
+      condition: 'when NO_COLOR is set, even with FORCE_COLOR',
+      env: {
+        [FORCE_COLOR]: '3',
+        [NO_COLOR]: '1',
+      },
+      isPainted: false,
+    },
+    {
+      condition: 'when FORCE_COLOR is 0',
+      env: {
+        [FORCE_COLOR]: '0',
+      },
+      isPainted: false,
+    },
+    {
+      condition: 'when FORCE_COLOR asks for colour',
+      env: {
+        [FORCE_COLOR]: '3',
+      },
+      isPainted: true,
+    },
+  ])(
+    'should print its report in colour only when colour is asked for, with the same exit, $condition',
+    ({ env, isPainted }) => {
+      // Arrange
+      const project = layFirstCase();
+
+      laid.push(project);
+
+      // Act
+      const run = runBinary(project, CHECK, env);
+
+      // Assert
+      expect([
+        run.status,
+        countLines(run.stdout),
+        String(run.stdout).includes(ESCAPE),
+        String(run.stderr).includes(ESCAPE),
+      ]).toStrictEqual([
+        3,
+        9,
+        isPainted,
+        isPainted,
+      ]);
+    },
+  );
+
+  it('should print its JSON with no colour when FORCE_COLOR asks for colour', () => {
+    // Arrange
+    const project = layFirstCase();
+
+    laid.push(project);
+
+    // Act
+    const run = runBinary(
+      project,
+      [
+        ...CHECK,
+        '--json',
+      ],
+      {
+        [FORCE_COLOR]: '3',
+      },
+    );
+
+    // Assert
+    expect([
+      run.status,
+      JSON.parse(String(run.stdout)).differences.length,
+    ]).toStrictEqual([
+      3,
+      9,
     ]);
   });
 });

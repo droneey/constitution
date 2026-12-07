@@ -1,1 +1,0 @@
-export { writeWholeWhenChanged } from './utils';

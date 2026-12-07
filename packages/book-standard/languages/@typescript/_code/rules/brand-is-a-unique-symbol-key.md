@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: code-lies-in-code
 about:
   role: whole
@@ -12,7 +12,7 @@ Every **branded type** is an intersection with a property keyed by the **program
 
 ## Why
 
-Brands written in several forms read differently in each file, and a brand keyed by a name any object literal can spell is carried by accident by an object that spells it; a unique symbol is spelled by no literal elsewhere, and never exists at run time.
+Brands written in several forms read differently in each file, and a brand keyed by a name an object literal can spell lets that literal pass for a checked value; a unique symbol is spelled by no literal elsewhere, and never exists at run time.
 
 ## Examples
 

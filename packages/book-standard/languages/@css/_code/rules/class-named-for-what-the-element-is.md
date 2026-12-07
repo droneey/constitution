@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **CSS class** the project declares names what its element is, never how it looks.
+Every **CSS class** the project declares names what its element is, never how it looks. Exempt: a **utility class**, whose name is the decision it applies.
 
 ## Why
 

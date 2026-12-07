@@ -30,7 +30,7 @@ module presets_test {
 
   action start(p: Project): bool = all {
     project' = p, prev' = p, last' = Init, ops' = Set(), answer' = NO_ANSWER, report' = NO_REPORT,
-    everB' = Set(), everItems' = Set(),
+    everB' = Set(), everItems' = Set(), plans' = Set(),
   }
   action doEditDecl(l: Loc, d: Declaration): bool =
     become(project.with("decls", project.decls.put(l, d)), EditDecl(l), Set(), answer, report)
@@ -79,23 +79,24 @@ module presets_test {
   run writeOwnsTheBooksLeavesTest =
     start(P).then(write)
       .expect(and {
-        rootM.m == Map("k1" -> 1, "p" -> 9, "core.f" -> 1, "k4" -> 1, "k3" -> 1),
+        rootM.m == Map("k1" -> 1, "p" -> 9, "core.f" -> 1, "k4" -> 1, "k3" -> 1, "kk.f" -> 1, "kk.g" -> 1),
         rootM.l == [1, 9, 7],
         rootL.l == [7, 1, 2, 5],
         project.roots.get(("", "x")).m == Map("" -> 1),
-        aM.m == Map("k1" -> 1, "p" -> 3, "core.p" -> 4, "core.f" -> 1, "k4" -> 1, "k2" -> 1, "k3" -> 1),
+        aM.m == Map("k1" -> 1, "p" -> 3, "core.p" -> 4, "core.f" -> 1, "k4" -> 1, "k2" -> 1, "k3" -> 1, "kk.f" -> 1, "kk.g" -> 1),
         aM.l == [8, 1, 9],
         project.roots.get(("a", "l")).l == [1, 2, 5, 7],
         project.roots.get(("a", "x")).m == Map("" -> 1),
         report.overwritten == Set((("a", "m"), "k1"), (("a", "x"), "")),
         project.gen.get("fx") == GOLDEN and project.roots.get(("fx", "m")) == P.roots.get(("fx", "m")),
+        witnessOverwritten, witnessSeveralRootFiles, witnessItemsFirst, witnessKeyedProjectField, witnessRoundTripChecked,
         invariants,
       })
       .then(check).expect(and { answer.differences == Set(), exitCode(answer) == 0, invariants })
 
   run unitReadsItsOwnBooksTest =
     start(P.with("library", P.library.put("a", Map("std" -> 1))))
-      .then(write).expect(and { gPrev.refusal == Set(BookNotFound), project == prev, invariants })
+      .then(write).expect(and { gPrev.refusal == Set(BookNotFound), project == prev, witnessOwnLibraryRefused, invariants })
       .then(doEditLibraryAt("a", "x", 1)).then(write).expect(and { not(isRefused(gPrev)), project != prev, invariants })
 
   run ownLibraryBumpTest =
@@ -114,11 +115,12 @@ module presets_test {
         report.failed == Set(""),
         writeExitOf(prev) == 1,
         project != prev,
+        witnessHookFailed,
         invariants,
       })
-      .then(write).expect(and { report.ran == Set(), writeExitOf(prev) == 0, project == prev, invariants })
+      .then(write).expect(and { report.ran == Set("", "a"), report.failed == Set(""), writeExitOf(prev) == 1, project == prev, witnessHookAfterNoChange, invariants })
       .then(doEditLibraryAt("a", "std", 2))
-      .then(write).expect(and { report.ran == Set("a"), report.failed == Set(), project != prev, invariants })
+      .then(write).expect(and { report.ran == Set("", "a"), report.failed == Set(""), project != prev, witnessHookOfUnchangedUnit, invariants })
 
   run refusedWriteRunsNoHookTest =
     start(P.with("decls", P.decls.put("a", decl(Failing, Set(), Set("std"), MLX, Set()).with("hook", Passes))))
@@ -132,8 +134,8 @@ module presets_test {
       .expect(and {
         project == prev,
         leavesAt(answer.differences, ("a", "m"), Overwrite) == Set("k1"),
-        leavesAt(answer.differences, ("a", "m"), Missing) == Set("k2", "k3", "k4", "core.f", "[]"),
-        leavesAt(answer.differences, ("", "m"), Missing) == Set("core.f", "k3", "k4", "[]"),
+        leavesAt(answer.differences, ("a", "m"), Missing) == Set("k2", "k3", "k4", "core.f", "kk.f", "kk.g", "[]"),
+        leavesAt(answer.differences, ("", "m"), Missing) == Set("core.f", "k3", "k4", "kk.f", "kk.g", "[]"),
         leavesAt(answer.differences, ("a", "l"), Missing) == Set("[]"),
         invariants,
       })
@@ -144,19 +146,40 @@ module presets_test {
         leavesAt(differencesOf(project), ("", "m"), Declined) == Set("k3", "[]"),
         invariants,
       })
-      .then(write).expect(and { not(has(rootM.m, "k3")), rootM.l == [1, 7], report.left == Set(), invariants })
+      .then(write).expect(and { not(has(rootM.m, "k3")), rootM.l == [1, 7], report.left == Set(), witnessDeclinedRemoved, witnessDeclinedItemRemoved, invariants })
       .then(doToggle("", "r3")).then(write)
       .expect(and { rootM.m.get("k3") == 1, rootM.l == [1, 9, 7], report.overwritten == Set(), invariants })
 
   run declinedEditedLeafIsLeftTest =
     start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("k3", 2)), "k3")).then(doToggle("", "r3")).then(write)
-      .expect(and { rootM.m.get("k3") == 2, report.left == Set((("", "m"), "k3")), invariants })
+      .expect(and { rootM.m.get("k3") == 2, report.left == Set((("", "m"), "k3")), witnessLeft, invariants })
       .then(doToggle("", "r3")).then(write)
       .expect(and { rootM.m.get("k3") == 1, report.overwritten == Set((("", "m"), "k3")), invariants })
 
+  run declinedKeyedItemTest =
+    start(P).then(write).then(doToggle("", "rk"))
+      .expect(and { leavesAt(differencesOf(project), ("", "m"), Declined) == Set("kk"), invariants })
+      .then(write).expect(and { not(has(rootM.m, "kk.f")), not(has(rootM.m, "kk.g")), report.left == Set(), witnessDeclinedItemWhole, invariants })
+      .then(doToggle("", "rk")).then(write)
+      .expect(and { rootM == writeOf(P).roots.get(("", "m")), report.overwritten == Set(), invariants })
+
+  run declinedKeyedItemWithAProjectFieldIsLeftTest =
+    start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("kk.p", 4)), "kk.p")).then(doToggle("", "rk"))
+      .expect(and { leavesAt(differencesOf(project), ("", "m"), Declined) == Set(), invariants })
+      .then(write)
+      .expect(and { rootM.m.get("kk.f") == 1, rootM.m.get("kk.g") == 1, rootM.m.get("kk.p") == 4, report.left == Set((("", "m"), "kk")), witnessDeclinedItemLeft, invariants })
+      .then(doToggle("", "rk")).then(write)
+      .expect(and { project == prev, report.left == Set(), invariants })
+
+  run declinedKeyedItemChangedIsLeftTest =
+    start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("kk.g", 2)), "kk.g")).then(doToggle("", "rk")).then(write)
+      .expect(and { rootM.m.get("kk.f") == 1, rootM.m.get("kk.g") == 2, report.left == Set((("", "m"), "kk")), invariants })
+      .then(doToggle("", "rk")).then(write)
+      .expect(and { rootM.m.get("kk.g") == 1, report.overwritten == Set((("", "m"), "kk.g")), invariants })
+
   run declinedTextTest =
     start(P).then(write).then(doToggle("", "rx")).then(write)
-      .expect(and { project.roots.get(("", "x")).exists, project.roots.get(("", "x")).m == Map(), invariants })
+      .expect(and { project.roots.get(("", "x")).exists, project.roots.get(("", "x")).m == Map(), witnessDeclinedText, invariants })
 
   run bookBumpTest =
     start(P).then(write).then(doEditLibrary("std", 2))
@@ -168,29 +191,39 @@ module presets_test {
         rootL.l == [7, 1, 2, 3, 5],
         report.overwritten.contains((("", "m"), "k1")),
         not(report.overwritten.exists(e => e._2 == "k4")),
+        witnessBumpOverwritten, witnessTailKept,
         invariants,
       })
       .then(check).expect(and { answer.differences == Set(), invariants })
 
   run removedUnitLeavesTailsTest =
     start(P).then(write).then(doRemoveUnit("a")).then(write)
-      .expect(and { aM == prev.roots.get(("a", "m")), project.gen.get("a") == Map(), invariants })
+      .expect(and { aM == prev.roots.get(("a", "m")), project.gen.get("a") == Map(), witnessFormerRootsKept, invariants })
 
   run removedChapterLeavesTailsTest =
     start(P).then(write).then(doDropChapter("", "l")).then(write)
-      .expect(and { rootL.l == [7, 1, 2, 5], differencesOf(project) == Set(), invariants })
+      .expect(and { rootL.l == [7, 1, 2, 5], differencesOf(project) == Set(), witnessTailItemKept, invariants })
 
   run shadowedLeafTest =
     start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("c", 4)), "c"))
       .expect(and { kinds(differencesOf(project)) == Set(("", "m", Shadowed)), leavesAt(differencesOf(project), ("", "m"), Shadowed) == Set("c"), invariants })
-      .then(write).expect(and { project == prev, exitCode(checkOf(project)) == 1, invariants })
+      .then(write).expect(and { project == prev, exitCode(checkOf(project)) == 1, witnessShadowed, invariants })
       .then(doSetRoot(("", "x"), project.roots.get(("", "x")).with("m", project.roots.get(("", "x")).m.put("c", 4)), "c"))
       .expect(and { leavesAt(differencesOf(project), ("", "x"), Shadowed) == Set(), invariants })
+
+  run shadowedKeyedFieldTest =
+    start(P).then(write).then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("kk.p", 4).put("core.p", 4)), "kk.p"))
+      .expect(and { leavesAt(differencesOf(project), ("", "m"), Shadowed) == Set("kk.p"), invariants })
+      .then(write).expect(and {
+        project == prev,
+        leavesAt(differencesOf(project), ("a", "m"), Shadowed) == Set(),
+        witnessShadowedKeyedField, witnessOtherKeyNotShadowed, invariants,
+      })
 
   run shapeClashTest =
     start(P).then(write).then(doSetRoot(("", "m"), rootM.with("isList", false), "shape"))
       .expect(and { leavesAt(differencesOf(project), ("", "m"), Overwrite) == Set("[]"), invariants })
-      .then(write).expect(and { rootM.isList, rootM.l == [1, 9], report.overwritten == Set((("", "m"), "[]")), invariants })
+      .then(write).expect(and { rootM.isList, rootM.l == [1, 9], report.overwritten == Set((("", "m"), "[]")), witnessShapeClash, invariants })
 
   run keyedItemTest =
     start(P).then(write).then(doEditLibrary("std", 2)).then(write)
@@ -198,25 +231,25 @@ module presets_test {
 
   run rootPathBelowTheFolderTest =
     start(P.with("decls", P.decls.put("", decl(Good(1), Set("fx"), Set("std"), RELS, Set())))).then(write)
-      .expect(and { project.roots.get(("a", "m2")).m == Map("k1" -> 1), invariants })
+      .expect(and { project.roots.get(("a", "m2")).m == Map("k1" -> 1), witnessRootBelowFolder, invariants })
       .then(doEditDecl("", decl(Good(1), Set("fx", "a"), Set("std"), RELS, Set()))).then(write)
-      .expect(and { g.refusal == Set(PathOutside), project == prev, invariants })
+      .expect(and { g.refusal == Set(PathOutside), project == prev, witnessRootUnderData, invariants })
 
   run symlinkedRootFileRefusesTest =
-    start(P).then(doLinkRoot(("", "m"))).then(write).expect(and { g.refusal == Set(PathOutside), project == prev, invariants })
+    start(P).then(doLinkRoot(("", "m"))).then(write).expect(and { g.refusal == Set(PathOutside), project == prev, witnessSymlinkRefused, invariants })
 
   run spliceOnlyTest =
     start(P).then(write).then(doRootText(("", "m"))).expect(and { differencesOf(project) == Set(), invariants })
       .then(doSetRoot(("", "m"), rootM.with("isEditable", false), "uneditable"))
       .expect(and { not(isRefused(g)), invariants })
       .then(doSetRoot(("", "m"), rootM.with("m", rootM.m.put("k1", 2)), "k1"))
-      .then(write).expect(and { g.refusal == Set(RootFileUneditable), project == prev, invariants })
+      .then(write).expect(and { g.refusal == Set(RootFileUneditable), project == prev, witnessUneditable, invariants })
 
   run ignoredFilesTest =
     start(P).then(write).then(doIgnore("", ".DS_Store")).then(doIgnore("", "t1"))
       .expect(and { differencesOf(project) == Set(), invariants })
       .then(doEditGen("", "t1", JUNK)).expect(and { kinds(differencesOf(project)) == Set(("", "t1", Changed)), invariants })
-      .then(write).expect(and { project.gen.get("").keys().contains(".DS_Store"), project.gen.get("").get("t1") != JUNK, invariants })
+      .then(write).expect(and { project.gen.get("").keys().contains(".DS_Store"), project.gen.get("").get("t1") != JUNK, witnessIgnoredKept, witnessIgnoredGenerated, invariants })
   run ignoredTempIsRemovedTest =
     start(P).then(write).then(doEditLibrary("std", 2)).then(doCrash(2, none, every)).then(doIgnore("", TEMP))
       .expect(and { kinds(differencesOf(project)).contains(("", TEMP, Extra)), invariants })
@@ -225,12 +258,12 @@ module presets_test {
   run changedDuringWriteTest =
     start(P).then(write).then(doEditLibrary("std", 2))
       .then(doConcurrent(2, Root({ unit: "a", key: ("a", "m"), f: NO_ROOT })))
-      .expect(and { aM.m.get("p") == 9, aM.m.get("k1") == 1, invariants })
+      .expect(and { aM.m.get("p") == 9, aM.m.get("k1") == 1, witnessChangedDuringWrite, witnessChangedRootDuringWrite, invariants })
       .then(write).expect(and { differencesOf(project) == Set(), aM.m.get("p") == 9, aM.m.get("k1") == 2, invariants })
 
   run crashIsInvisibleAfterTheNextWriteTest =
     start(P).then(write).then(doEditLibrary("std", 2)).then(doCrash(2, half, every))
-      .expect(and { rootM.m.get("k1") == 2, aM.m.get("k1") == 1, writeOf(project) == writeOf(prev), invariants })
+      .expect(and { rootM.m.get("k1") == 2, aM.m.get("k1") == 1, writeOf(project) == writeOf(prev), witnessCrashTemp, witnessCrashMix, invariants })
       .then(write).expect(and { differencesOf(project) == Set(), not(project.gen.get("a").keys().contains(TEMP)), invariants })
 
   run crashesAndInputChangesTest =
@@ -238,6 +271,17 @@ module presets_test {
       .then(doToggle("", "r3")).then(doCrash(1, every, every))
       .then(doRemoveUnit("a")).then(write)
       .expect(and { differencesOf(project) == Set(), not(has(rootM.m, "k3")), invariants })
+
+  run crashAfterACrashTest =
+    start(P).then(write).then(doEditLibrary("std", 2)).then(doCrash(2, half, every))
+      .then(doCrash(2, none, every)).expect(and { witnessTwoCrashes, invariants })
+      .then(doToggle("", "r3")).expect(and { witnessCrashThenInputChange, invariants })
+      .then(write).expect(and { differencesOf(project) == Set(), invariants })
+
+  run unreadableRootFileRefusesTest =
+    start(P).then(write).then(doSetRoot(("a", "l"), project.roots.get(("a", "l")).with("ok", false), "broken"))
+      .expect(and { g.refusal == Set(RootFileUnreadable), witnessUnreadable, invariants })
+      .then(write).expect(and { project == prev, invariants })
 
   pure def refusesWith(p: Project, c: Code): bool =
     generationOf(p).refusal == Set(c) and writeOf(p) == p and checkOf(p).refusal == Set(c)
@@ -272,7 +316,7 @@ module presets_test {
   run nestedIsRemovedTest =
     start(P).then(write).then(doAddGen("", "x/constitution.yaml", JUNK))
       .expect(and { g.units == Set("", "a"), kinds(differencesOf(project)) == Set(("", "x/constitution.yaml", Extra)), invariants })
-      .then(write).expect(and { not(project.gen.get("").keys().contains("x/constitution.yaml")), invariants })
+      .then(write).expect(and { not(project.gen.get("").keys().contains("x/constitution.yaml")), witnessNestedRemoved, invariants })
 
   run undeclaredBookIsNeverReadTest =
     start(P).then(write).then(doEditLibrary("y", 2)).expect(and { checkOf(project) == checkOf(prev), invariants })

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **consequential tool call** runs only on its **person**'s approval or, in an **unattended run**, within its **run grant**. The approval is given for that **call** alone and shows it with the arguments it will run with. A **call** of a **run** that acts for its **person** runs only once that **person** approves it. A **call** of an **unattended run** runs only within its **run grant**.
+Every **consequential tool call** runs only on its **person**'s approval or, in an **unattended run**, within its **run grant**. The approval is given for that **call** alone and shows it with the arguments it will run with.
 
 ## Why
 

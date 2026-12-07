@@ -3,16 +3,16 @@
   host: manifest
   regex: '"tailwindcss"\s*:'
   pos:
-  - '{"dependencies": {"tailwindcss": "1.0.0"}}'
+    - '{"dependencies": {"tailwindcss": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"tailwindcss-extra": "1.0.0"}}'
+    - '{"dependencies": {"tailwindcss-extra": "1.0.0"}}'
 - id: config-file.tailwind.components-json
   concept: config-file
   glob:
-  - '**/components.json'
+    - '**/components.json'
   pos:
-  - a/components.json
+    - a/components.json
   neg:
-  - a/components.json.bak
-  - a/components/a.json
-  - a/component.json
+    - a/components.json.bak
+    - a/components/a.json
+    - a/component.json

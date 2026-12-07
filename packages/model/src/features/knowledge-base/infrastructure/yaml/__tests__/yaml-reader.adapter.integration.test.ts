@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
+import fc from 'fast-check';
+
 import { runYamlReaderSuite } from '../../../application/contracts/__tests__/yaml-reader.suite';
 import type { YamlRead } from '../../../domain/document/value-objects';
 import { YamlReadStatus, YamlRefusal } from '../../../domain/document/value-objects';
-import type { Draw } from '../../../domain/shared/utils/__tests__/draws.fixtures';
-import {
-  findCounterexamples,
-  propertySeed,
-} from '../../../domain/shared/utils/__tests__/draws.fixtures';
 import { createYamlReader } from '../yaml-reader.adapter';
 
 runYamlReaderSuite({
@@ -150,7 +147,10 @@ describe('createYamlReader', () => {
 
 const yamlRefusals: ReadonlySet<string> = new Set(Object.values(YamlRefusal));
 
-const drawYamlText = (draw: Draw): string => draw.text('a0: -[]{}&*!#\'"?|>,~\n', 24);
+const yamlTexts = fc.string({
+  maxLength: 24,
+  unit: fc.constantFrom(...'a0: -[]{}&*!#\'"?|>,~\n'),
+});
 
 const checkReadsOrRefuses = (text: string): boolean => {
   const read = createYamlReader().read(text);
@@ -159,11 +159,11 @@ const checkReadsOrRefuses = (text: string): boolean => {
 };
 
 describe('createYamlReader, for any text', () => {
-  it(`should read a tree or refuse with a declared cause (seed ${propertySeed})`, () => {
+  it('should read a tree or refuse with a declared cause', () => {
     // Act
-    const counterexamples = findCounterexamples(drawYamlText, checkReadsOrRefuses);
+    const asserting = () => fc.assert(fc.property(yamlTexts, checkReadsOrRefuses));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 });

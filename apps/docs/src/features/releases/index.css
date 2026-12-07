@@ -1,0 +1,2 @@
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import './presentation/components/releases-menu/releases-menu.css';

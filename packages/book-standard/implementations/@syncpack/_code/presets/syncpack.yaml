@@ -1,24 +1,17 @@
 consumer-owned-dependency-left-to-its-consumer:
-- with:
-  - json
-  .syncpackrc.yaml:
-    versionGroups[label=Peer dependencies keep their wider ranges]:
-      dependencyTypes:
-      - peer
-      isIgnored: true
+  - with:
+      - json
+    .syncpackrc.yaml:
+      versionGroups[label=Peer dependencies keep their wider ranges]:
+        dependencyTypes:
+          - peer
+        isIgnored: true
 manifest-exports-with-types-condition:
-- with:
-  - distribution
-  - json
-  .syncpackrc.yaml:
-    semverGroups[label=Use caret ranges for the dependencies of the program]:
-      range: ^
-      dependencyTypes:
-      - prod
-- with:
-  - json
-  .syncpackrc.yaml:
-    semverGroups[label=Pin the tools exactly]:
-      range: ''
-      dependencyTypes:
-      - dev
+  - with:
+      - distribution
+      - json
+    .syncpackrc.yaml:
+      semverGroups[label=Use caret ranges for the dependencies of the program]:
+        range: ^
+        dependencyTypes:
+          - prod

@@ -7,3 +7,4 @@ export {
   createWritePresetsCommand,
 } from './presentation/bindings';
 export { ExitCode } from './presentation/constants';
+export type { ReportThemes } from './presentation/types';

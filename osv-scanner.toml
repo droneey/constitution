@@ -1,8 +1,3 @@
-[[IgnoredVulns]]
-id = "GHSA-ghv9-86vm-4v8m"
-ignoreUntil = 2026-12-08
-reason = "cross-spawn 7.0.6, which quint and execa bring; the injection needs Windows batch files, and the tools run only on macOS and Linux; the fix, 7.1.0, ends its three-day cooldown on 2026-12-01 at 18:49 UTC"
-
 [[PackageOverrides]]
 name = "is-core-module"
 ecosystem = "npm"
@@ -14,6 +9,13 @@ name = "caniuse-lite"
 ecosystem = "npm"
 license.override = ["CC-BY-4.0"]
 reason = "deps.dev indexes caniuse-lite's frequent releases days late and reports no licence until then; its package.json declares CC-BY-4.0"
+
+[[PackageOverrides]]
+name = "@tanstack/react-query"
+version = "5.108.4"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "deps.dev has not indexed @tanstack/react-query 5.108.4 and reports no licence for it; its package.json declares MIT, as does every indexed release"
 
 [[PackageOverrides]]
 name = "elkjs"

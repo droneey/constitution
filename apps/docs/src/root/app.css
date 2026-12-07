@@ -1,6 +1,7 @@
 /* Why: the typography plugin's styles are utilities, so the site's styles of rendered Markdown
-   sit in the later `prose` layer, and its restyling of the library in `overrides`, after both. */
-@layer theme, base, components, utilities, prose, overrides;
+   sit in the later `prose` layer, the design system's pressed feedback in `droneey-overrides`, and
+   the site's restyling of the libraries in `overrides`, after all of them. */
+@layer theme, base, components, utilities, prose, droneey-overrides, overrides;
 
 /* Why: Tailwind scans the app's folder by default, which holds the unpacked Constitution, whose
    rules' examples are not the site's classes; the sources alone are scanned. */
@@ -16,11 +17,13 @@
 @import '@fontsource-variable/geist-mono';
 /* biome-ignore lint/nursery/useLayeredStyles: the imported stylesheet declares its own cascade layers */
 @import '@droneey/design-browser/styles.css';
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind reads @theme only outside a layer */
-@import '@droneey/design-browser/tailwind.css';
+/* biome-ignore lint/nursery/useLayeredStyles: it holds only @theme and @utility blocks, which Tailwind consumes and are no style rules */
+@import '@droneey/design-browser/tailwind/styles.css';
 /* biome-ignore lint/nursery/useLayeredStyles: the imported stylesheet declares its own cascade layers */
 @import '@droneey/design-browser/react-dom/styles.css';
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind reads @theme only outside a layer */
+/* biome-ignore lint/nursery/useLayeredStyles: its @theme blocks are no style rules, and it declares its own layers for the rest */
 @import '../libs/ui/index.css';
 /* biome-ignore lint/nursery/useLayeredStyles: the imported stylesheet declares its own cascade layers */
-@import '../composition/docs/index.css';
+@import '../presentation/index.css';
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import '../features/releases/index.css';

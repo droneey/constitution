@@ -1,7 +1,7 @@
 '*':
-- .betterleaks.toml:
-    extend:
-      path: ${constitution.presets}/betterleaks/.betterleaks.toml
-  ${constitution.presets}/betterleaks/.betterleaks.toml:
-    extend:
-      useDefault: true
+  - .betterleaks.toml:
+      extend:
+        path: ${constitution.presets}/betterleaks/.betterleaks.toml
+    ${constitution.presets}/betterleaks/.betterleaks.toml:
+      extend:
+        useDefault: true

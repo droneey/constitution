@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: case-makes-assertion
 about:
   role: case

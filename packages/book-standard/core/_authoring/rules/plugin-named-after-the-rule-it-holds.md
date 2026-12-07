@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-named-after-artefact
 about:
   role: named

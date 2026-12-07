@@ -1,6 +1,6 @@
 requires:
-- pydantic
-- uvicorn
-- http
-- api
+  - pydantic
+  - uvicorn
+  - http
+  - api
 sets: {}

@@ -1,0 +1,17 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.42,
+            0.19,
+            318
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-# apps/docs' own book: what only the docs app holds, beside book-standard.
 id: docs
 requires:
+  - book-standard:architecture
   - book-standard:workflow

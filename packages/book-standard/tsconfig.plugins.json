@@ -1,0 +1,11 @@
+{
+  "extends": [
+    "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
+  ],
+  "include": [
+    "${configDir}/implementations/**/*.ts"
+  ],
+  "exclude": [
+    "${configDir}/implementations/@tsc/_code/presets/plugins/typescript/reset-loaded-only-by-programs.ts"
+  ]
+}

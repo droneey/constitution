@@ -1,50 +1,50 @@
 - id: config-file.ast-grep.sgconfig-yaml
   concept: config-file
   glob:
-  - '**/sgconfig.yaml'
+    - '**/sgconfig.yaml'
   pos:
-  - a/sgconfig.yaml
+    - a/sgconfig.yaml
   neg:
-  - a/sgconfig.yml
-  - a/sgconfig.json
-  - a/sgconfig.yaml.bak
+    - a/sgconfig.yml
+    - a/sgconfig.json
+    - a/sgconfig.yaml.bak
 - id: config-file.ast-grep.sgconfig-yml
   concept: config-file
   glob:
-  - '**/sgconfig.yml'
+    - '**/sgconfig.yml'
   pos:
-  - a/sgconfig.yml
+    - a/sgconfig.yml
   neg:
-  - a/sgconfig.yaml
-  - a/sgconfig.yml.bak
-  - a/sgconfig.json
+    - a/sgconfig.yaml
+    - a/sgconfig.yml.bak
+    - a/sgconfig.json
 - id: dependency.ast-grep.ast-grep-cli
   concept: dependency
   host: manifest
   regex: '"@ast\-grep/cli"\s*:'
   pos:
-  - '{"dependencies": {"@ast-grep/cli": "1.0.0"}}'
+    - '{"dependencies": {"@ast-grep/cli": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@ast-grep/cli-extra": "1.0.0"}}'
+    - '{"dependencies": {"@ast-grep/cli-extra": "1.0.0"}}'
 - id: suppression.holds.ast-grep
   concept: suppression
   host: program-file
   regex: (//|#|/\*)\s*ast-grep-ignore\b
   pos:
-  - '// ast-grep-ignore: name-never-an-empty-word@typescript
+    - '// ast-grep-ignore: name-never-an-empty-word@typescript
 
-    async run() {
+      async run() {
 
-    '
-  - '# ast-grep-ignore: function-within-its-limits@python
+      '
+    - '# ast-grep-ignore: function-within-its-limits@python
 
-    def get_status_labels() -> dict[Status, str]:
+      def get_status_labels() -> dict[Status, str]:
 
-    '
+      '
   neg:
-  - '// biome-ignore lint/style/useNamingConvention: generated
+    - '// biome-ignore lint/style/useNamingConvention: generated
 
-    '
-  - 'const astGrepIgnore = ''ast-grep-ignore'';
+      '
+    - "const astGrepIgnore = 'ast-grep-ignore';
 
-    '
+      "

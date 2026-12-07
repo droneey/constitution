@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Where its language is written right to left, every **screen**'s layout mirrors: what starts on the left starts on the right, and an icon that points along the reading direction turns. Exempt: numbers, media **controls** and logos, which keep their direction.
+While the **program** offers a language written right to left, every **screen**'s layout mirrors in it: what starts on the left starts on the right, an icon that points along the reading direction turns, and every side along the line, of a margin, a padding, a border, an inset, a float, a clear or a **text** alignment, is written in its logical form, such as start and end, never as left or right. Exempt: numbers, media **controls** and logos, which keep their direction.
 
 ## Why
 

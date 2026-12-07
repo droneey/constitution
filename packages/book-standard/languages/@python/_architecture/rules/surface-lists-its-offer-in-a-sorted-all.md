@@ -29,5 +29,5 @@ from .application.use_cases.commands.cancel_order_use_case import cancel_order
 from .application.use_cases.commands.place_order_use_case import place_order
 from .application.use_cases.queries.get_order_use_case import get_order
 
-__all__ = ["cancel_order", "get_order", "place_order"]
+__all__ = ['cancel_order', 'get_order', 'place_order']
 ```

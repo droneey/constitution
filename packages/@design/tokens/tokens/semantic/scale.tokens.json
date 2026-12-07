@@ -1,0 +1,18 @@
+{
+  "scale": {
+    "$type": "number",
+    "$description": "How far an element shrinks as it moves: the roles that read the factors.",
+    "surface": {
+      "enter": {
+        "$value": "{scale.factor.90}",
+        "$description": "The size a raised surface grows from as it opens, and shrinks to as it closes."
+      }
+    },
+    "control": {
+      "pressed": {
+        "$value": "{scale.factor.98}",
+        "$description": "The size a control, and the block under it, shrinks to while it is pressed."
+      }
+    }
+  }
+}

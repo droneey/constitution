@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **incidental detail** **core** fixes is the default of a **rule parameter**. It holds for a **folder**, a suffix, a **file**'s **name**, a **name case** or the **word** of a kind of **name**. Every **incidental detail** that is the template of a **name** or an option of a **tool** lies in the **chapter** that owns it, or nowhere. Exempt: an **incidental detail** that is a measure a **rule** sets, such as a limit, a width or a **duration**.
+Every **incidental detail** **core** fixes is the default of a **rule parameter**. Every **incidental detail** that is the template of a **name** or an option of a **tool** lies in the **chapter** that owns it, or nowhere.
 
 ## Why
 

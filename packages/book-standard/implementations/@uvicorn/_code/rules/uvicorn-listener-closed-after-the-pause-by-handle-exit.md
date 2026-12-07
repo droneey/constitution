@@ -19,46 +19,46 @@ Uvicorn's own `handle_exit` sets `should_exit` on the first SIGINT or SIGTERM, t
 ```py title="Avoid"
 # src/shop/root/serve.py
 def serve(app: ASGIApp, settings: Settings) -> None:
-    uvicorn.run(app, host=settings.host, port=settings.port)
+  uvicorn.run(app, host=settings.host, port=settings.port)
 ```
 
 ```py title="Prefer"
 # src/shop/root/serve.py
 class PausingServer(uvicorn.Server):
-    def __init__(self, config: uvicorn.Config, routing_pause: timedelta) -> None:
-        super().__init__(config)
-        self._routing_pause = routing_pause
-        self._is_stopping = False
+  def __init__(self, config: uvicorn.Config, routing_pause: timedelta) -> None:
+    super().__init__(config)
+    self._routing_pause = routing_pause
+    self._is_stopping = False
 
-    def handle_exit(self, sig: int, frame: FrameType | None) -> None:
-        if self._is_stopping:
-            self.should_exit = True
-            return
+  def handle_exit(self, sig: int, frame: FrameType | None) -> None:
+    if self._is_stopping:
+      self.should_exit = True
+      return
 
-        self._is_stopping = True
-        asyncio.get_running_loop().call_later(self._routing_pause.total_seconds(), self._exit)
+    self._is_stopping = True
+    asyncio.get_running_loop().call_later(self._routing_pause.total_seconds(), self._exit)
 
-    def _exit(self) -> None:
-        self.should_exit = True
+  def _exit(self) -> None:
+    self.should_exit = True
 ```
 
 ```py title="Avoid"
 # src/shop/main.py
 async def main() -> None:
-    server = build_server(build_shop_context(load_config()))
-    await server.run_http_async(host="127.0.0.1", port=8000)
+  server = build_server(build_shop_context(load_config()))
+  await server.run_http_async(host='127.0.0.1', port=8000)
 ```
 
 ```py title="Prefer"
 # src/shop/root/serve.py
 def build_http_server(server: FastMCP, config: Config) -> uvicorn.Server:
-    return PausingServer(
-        uvicorn.Config(
-            server.http_app(),
-            host=config.host,
-            port=config.port,
-            timeout_graceful_shutdown=config.drain_timeout.total_seconds(),
-        ),
-        routing_pause=config.routing_pause,
-    )
+  return PausingServer(
+    uvicorn.Config(
+      server.http_app(),
+      host=config.host,
+      port=config.port,
+      timeout_graceful_shutdown=config.drain_timeout.total_seconds(),
+    ),
+    routing_pause=config.routing_pause,
+  )
 ```

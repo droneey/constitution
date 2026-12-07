@@ -1,0 +1,1 @@
+export { useInterrupt } from './interrupt';

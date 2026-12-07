@@ -24,8 +24,8 @@ logging.basicConfig(level=logging.INFO)
 ```py title="Prefer"
 shared_processors: list[Processor] = [merge_contextvars, add_log_level, ExtraAdder(), mask_secrets]
 formatter = ProcessorFormatter(
-    foreign_pre_chain=shared_processors,
-    processors=[ProcessorFormatter.remove_processors_meta, dict_tracebacks, JSONRenderer()],
+  foreign_pre_chain=shared_processors,
+  processors=[ProcessorFormatter.remove_processors_meta, dict_tracebacks, JSONRenderer()],
 )
 handler = logging.StreamHandler()
 handler.setFormatter(formatter)
@@ -34,13 +34,13 @@ logging.getLogger().addHandler(handler)
 
 ```py title="Avoid"
 async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-    bind_contextvars(trace_id=read_trace_id(scope))
-    await self._app(scope, receive, send)
+  bind_contextvars(trace_id=read_trace_id(scope))
+  await self._app(scope, receive, send)
 ```
 
 ```py title="Prefer"
 async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-    clear_contextvars()
-    bind_contextvars(trace_id=read_trace_id(scope))
-    await self._app(scope, receive, send)
+  clear_contextvars()
+  bind_contextvars(trace_id=read_trace_id(scope))
+  await self._app(scope, receive, send)
 ```

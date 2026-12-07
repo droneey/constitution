@@ -20,19 +20,23 @@ chapters:
   - tsc
   - ast-grep
   - biome
+  - syncpack
   - dependency-cruiser
   - knip
   - rumdl
   - yamllint
+  - tombi
   - yaml-js
   - bun-test
+  - quint
   - stryker
   - commander
   - stryker-bun
   - stryker-bun-installed
+  - mise
 exclude:
   - 'tests/acceptance/books/**'
   - 'tests/acceptance/fixtures/**'
 hooks:
-  presets-written: bun run fix
+  presets-written: mise exec -- bun run fix
 overrides: []

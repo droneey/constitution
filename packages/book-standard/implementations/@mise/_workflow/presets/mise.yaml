@@ -1,4 +1,4 @@
 new-release-adopted-after-a-cooldown:
-- ${unit.top}/mise.toml:
-    settings:
-      minimum_release_age: ${parameter.release-cooldown-days}d
+  - ${unit.top}/mise.toml:
+      settings:
+        minimum_release_age: ${parameter.release-cooldown-days}d

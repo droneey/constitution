@@ -1,5 +1,5 @@
 requires:
-- browser
-- presentation
-- js-runtime
+  - browser
+  - presentation
+  - js-runtime
 sets: {}

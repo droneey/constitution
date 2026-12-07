@@ -1,6 +1,6 @@
 one-check-runs-every-tool:
-- pyproject.toml:
-    tool:
-      vulture:
-        exclude:
-        - '${unit.exclude}'
+  - pyproject.toml:
+      tool:
+        vulture:
+          exclude:
+            - '${unit.exclude}'

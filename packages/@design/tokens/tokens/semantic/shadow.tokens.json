@@ -1,0 +1,11 @@
+{
+  "shadow": {
+    "$type": "shadow",
+    "$description": "The shadows that lift a surface off the page: surface, the roles that read the drops.",
+    "surface": {
+      "overlay": {
+        "$value": "{shadow.drop.lg}"
+      }
+    }
+  }
+}

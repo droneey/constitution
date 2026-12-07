@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: activity-precedes-activity
 about:
   role: later

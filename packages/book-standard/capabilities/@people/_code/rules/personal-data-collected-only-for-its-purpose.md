@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **personal data** is collected only as far as a stated purpose needs.
+All **personal data** is collected, and every access to it is asked for, only as far as a stated purpose needs.
 
 ## Why
 

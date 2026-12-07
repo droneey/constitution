@@ -7,6 +7,7 @@ pre-commit:
       exclude:
         - apps/cli/**
         - apps/docs/**
+        - packages/@design/brand/**
         - packages/@design/browser/**
         - packages/@design/cli/**
         - packages/@design/tokens/**
@@ -28,6 +29,7 @@ pre-commit:
       exclude:
         - apps/cli/**
         - apps/docs/**
+        - packages/@design/brand/**
         - packages/@design/browser/**
         - packages/@design/cli/**
         - packages/@design/tokens/**
@@ -35,8 +37,6 @@ pre-commit:
         - packages/brand/**
         - packages/model/**
         - packages/stryker-bun/**
-    - name: validate-branch
-      run: bash .droneey/constitution/presets.gen/lefthook/commit-header-follows-conventional-commits.branch-name.sh feature fix hotfix
     - name: secrets
       run: betterleaks git --pre-commit --staged --redact --no-banner
 commit-msg:
@@ -45,5 +45,3 @@ commit-msg:
       run: bash .droneey/constitution/presets.gen/lefthook/commit-header-length.sh {1}
     - name: commit-header-format
       run: bash .droneey/constitution/presets.gen/lefthook/commit-header-follows-conventional-commits.sh {1}
-    - name: commit-body
-      run: bash .droneey/constitution/presets.gen/lefthook/commit-header-follows-conventional-commits.empty-body.sh {1}

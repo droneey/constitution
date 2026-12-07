@@ -3,23 +3,23 @@
   host: config-file
   regex: '\brequires-python\s*=|\"engines\"\s*:'
   pos:
-  - 'requires-python = ">=3.11"
+    - 'requires-python = ">=3.11"
 
-    '
-  - '"engines": { "node": ">=22.0.0" }
+      '
+    - '"engines": { "node": ">=22.0.0" }
 
-    '
+      '
   neg:
-  - 'name = "price-kit"
+    - 'name = "price-kit"
 
-    '
+      '
 - id: config-file.distribution.py-typed
   concept: config-file
   glob:
-  - '**/py.typed'
+    - '**/py.typed'
   pos:
-  - a/py.typed
+    - a/py.typed
   neg:
-  - a/py.typed.bak
-  - a/py_typed
-  - a/typed.py
+    - a/py.typed.bak
+    - a/py_typed
+    - a/typed.py

@@ -1,10 +1,11 @@
 concepts:
-- id: debug-text
-  preferred: debug text
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: An error's **debug text** is the text it is built with for those who debug the program, not for its user.
+  - id: debug-text
+    preferred: debug text
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: An error's **debug text** is the text it is built with for those who debug the
+      program, not for its user.
 fact-types: []
 parameters: []

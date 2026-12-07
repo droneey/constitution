@@ -1,0 +1,14 @@
+{
+  "extends": [
+    "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
+  ],
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.plugins.json"
+    },
+    {
+      "path": "./tsconfig.reset.json"
+    }
+  ]
+}

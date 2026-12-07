@@ -1,0 +1,17 @@
+{
+  "layer": {
+    "$type": "number",
+    "$description": "The stacking order, as a z-index: the primitives.",
+    "order": {
+      "minus-1": {
+        "$value": -1
+      },
+      "50": {
+        "$value": 50
+      },
+      "60": {
+        "$value": 60
+      }
+    }
+  }
+}

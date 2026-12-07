@@ -1,4 +1,6 @@
 script-stops-on-a-failed-shell-command:
-- .shellcheckrc:
-  - enable=check-set-e-suppressed
-  - enable=check-extra-masked-returns
+  - .shellcheckrc:
+      - enable=check-extra-masked-returns
+condition-function-checks-its-own-failures:
+  - .shellcheckrc:
+      - enable=check-set-e-suppressed

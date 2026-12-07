@@ -7,12 +7,16 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 
+import { loadReleases } from '#/features/releases';
+
 import { Route } from '../routes/index';
 import type { RouterContext } from '../wiring';
-import { docsContentFake } from './docs-content.fake';
+import { createRouterContextFake } from './router-context.fake';
 
-const routerAt = (address: string) => {
-  const root = createRootRouteWithContext<RouterContext>()();
+const createRouterAt = (address: string) => {
+  const root = createRootRouteWithContext<RouterContext>()({
+    loader: loadReleases,
+  });
   const routeTree = root.addChildren([
     createRoute({
       ...Route.options,
@@ -26,9 +30,7 @@ const routerAt = (address: string) => {
   ]);
 
   return createRouter({
-    context: {
-      docs: docsContentFake().docs,
-    },
+    context: createRouterContextFake(),
     history: createMemoryHistory({
       initialEntries: [
         address,
@@ -41,7 +43,7 @@ const routerAt = (address: string) => {
 describe('index route', () => {
   it('should send the reader to the overview of the documentation when the site opens', async () => {
     // Arrange
-    const router = routerAt('/');
+    const router = createRouterAt('/');
 
     // Act
     await router.load();

@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-reached-through-artefact
 about:
   role: reached
@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No **prop** travels through a **component** that neither reads it nor hands it to an **element** or a **component** that reads it. Such a **prop** is replaced by composition, the part that needs it taken as a **slot prop**, or by a nearer **widget** that loads the data itself, never by a **state store** the deep **component** reads to spare the **prop** its **path**. A look that restyles a whole subtree is set once on the subtree's ancestor, never passed to each **component** in it as a **prop**. An optional **prop** no **call** site passes is deleted, its default written where it was read, save a **prop** of a **component** a **package** publishes to others. Exempt: what a **screen**'s **registration** gives it, which the **screen** hands to the **screen pieces** of its layout, and a look that restyles a whole subtree, which reaches it through the **platform**'s inheritance of styles or the **theme**'s own scope.
+No **prop** travels through a **component** that neither reads it nor hands it to an **element** or a **component** that reads it. The part that needs it is taken as a **slot prop**, or a nearer **widget** loads the data itself, never a **state store** the deep **component** reads to spare the **prop** its **path**.
 
 ## Why
 
@@ -21,7 +21,10 @@ component OrderHeader({ order, onCancel })
   return Row(Heading(order.number), OrderToolbar({ onCancel }))  # only passes it on
 
 component OrderToolbar({ onCancel })
-  return Row(Button(label: "Cancel order", onPress: onCancel))
+  return Row(OrderCancelButton({ onCancel }))
+
+component OrderCancelButton({ onCancel })
+  return Button(label: "Cancel order", onPress: onCancel)
 ```
 
 ```pseudo title="Prefer"

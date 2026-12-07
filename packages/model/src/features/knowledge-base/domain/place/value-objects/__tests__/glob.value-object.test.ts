@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import { checkIsLedTail, createGlobRegex, getFolder, writeGlobBody } from '../glob.value-object';
+import {
+  checkIsLedTail,
+  createGlobRegex,
+  getFolder,
+  writeGlobBody,
+  writeGlobModules,
+} from '../glob.value-object';
 
 describe('writeGlobBody', () => {
   it.each<{
@@ -149,5 +155,73 @@ describe('getFolder', () => {
 
     // Assert
     expect(read).toBe(folder);
+  });
+});
+
+describe('writeGlobModules', () => {
+  it.each<{
+    readonly condition: string;
+    readonly glob: string;
+    readonly modules: readonly string[] | undefined;
+  }>([
+    {
+      condition: 'a folder led by any folders holds its module and every one below it',
+      glob: '**/domain/',
+      modules: [
+        '**.domain',
+        '**.domain.**',
+      ],
+    },
+    {
+      condition: 'what lies in such a folder is the same',
+      glob: '**/orders/*/kernel/**',
+      modules: [
+        '**.orders.*.kernel',
+        '**.orders.*.kernel.**',
+      ],
+    },
+    {
+      condition: 'a Python file is one module',
+      glob: '**/_private/main.pyi',
+      modules: [
+        '**._private.main',
+      ],
+    },
+    {
+      condition: 'any folders do not lead it',
+      glob: 'src/domain/',
+      modules: undefined,
+    },
+    {
+      condition: 'a step is part of a name',
+      glob: '**/test_*.py',
+      modules: undefined,
+    },
+    {
+      condition: 'a step is no name',
+      glob: '**/my-lib/',
+      modules: undefined,
+    },
+    {
+      condition: 'it is a file of another language',
+      glob: '**/domain/*.ts',
+      modules: undefined,
+    },
+    {
+      condition: "a folder's name only starts like a Python file",
+      glob: '**/a.pyb/**',
+      modules: undefined,
+    },
+    {
+      condition: 'it is neither a folder nor what lies in one',
+      glob: '**/domain',
+      modules: undefined,
+    },
+  ])('should write $modules when $condition', ({ glob, modules }) => {
+    // Act
+    const written = writeGlobModules(glob);
+
+    // Assert
+    expect(written).toStrictEqual(modules);
   });
 });

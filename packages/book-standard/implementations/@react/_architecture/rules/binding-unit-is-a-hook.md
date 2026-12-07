@@ -8,7 +8,7 @@ with: []
 tightens: unit-handed-its-dependencies
 ---
 
-Every **binding unit** is a **React hook** that takes its **use case** from the providers' **React context** and calls it. Exempt: a **binding unit** for a **caller outside React**.
+Every **binding unit** is a **React hook** that takes its **use case** from the **React context** a **provider** supplies and calls it. Exempt: a **binding unit** for a **caller outside React**.
 
 ## Why
 

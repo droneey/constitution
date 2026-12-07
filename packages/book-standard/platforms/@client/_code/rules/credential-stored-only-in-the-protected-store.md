@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **credential** a **device program** stores, such as a session or a **token**, is stored only in the **protected store**. It is never written where other **code** on the device can read it, such as storage every script of a **page** reads, a **device file** another app reads or a backup. While a **device program**'s **platform** offers no **protected store**, every **credential** the **device program** stores is stored in a **device file** only its **user** can read. Exempt: from the first two sentences, a **credential** of a **device program** whose **platform** offers no **protected store**.
+While a **device program**'s **platform** offers a **protected store**, every **credential** it stores is stored only there. Such a **credential**, a session or a **token** among them, is never written where other **code** on the device can read it, such as storage every script of a **page** reads, a **device file** another app reads or a backup. While its **platform** offers none, every **credential** the **device program** stores is stored in a **device file** only its **user** can read.
 
 ## Why
 

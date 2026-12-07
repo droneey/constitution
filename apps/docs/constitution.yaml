@@ -3,6 +3,7 @@ books:
   - ./node_modules/@droneey/constitution-book-standard:architecture
   - ./node_modules/@droneey/constitution-book-standard:workflow
   - ./node_modules/@droneey/constitution-book-stryker-bun:code
+  - docs:code
   - docs:workflow
 chapters:
   - version-control
@@ -27,6 +28,7 @@ chapters:
   - tsc
   - ast-grep
   - biome
+  - syncpack
   - dependency-cruiser
   - knip
   - jscpd
@@ -39,6 +41,7 @@ chapters:
   - yamllint
   - tombi
   - bun-test
+  - fast-check
   - stryker
   - schema
   - zod
@@ -48,6 +51,10 @@ chapters:
   - tailwind
   - tanstack-router
   - tanstack-start
+  - transports
+  - integrations
+  - remote-data
+  - tanstack-query
   - testing-library
   - vite
   - compose
@@ -58,10 +65,10 @@ chapters:
   - docs-app
 exclude: []
 hooks:
-  presets-written: bun run fix
+  presets-written: mise exec -- bun run fix
 overrides:
-  - rule: book-standard/utilities-only-from-tokens
+  - rule: book-standard/tailwind-default-scales-reset
     level: should
     reason: >-
-      Fumadocs styles its own components with Tailwind's default scales, so the theme cannot reset
-      them
+      Fumadocs styles its own components with Tailwind's default scales, so the theme keeps them,
+      bound to the tokens in the src/libs/ui adapter alone

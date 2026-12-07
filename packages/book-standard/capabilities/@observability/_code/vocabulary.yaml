@@ -1,158 +1,161 @@
 concepts:
-- id: alert
-  preferred: alert
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: An **alert** is information, a condition over the program's telemetry signals that calls its operator when it holds.
-- id: log
-  preferred: log
-  admitted: []
-  kind-of: diagnostic
-  part-of: []
-  with: []
-  definition: A **log** is a diagnostic, a sequence of entries that the program, a library it uses or
-    the server running it writes for its operators or developers.
-- id: log-record
-  preferred: log record
-  admitted: []
-  kind-of: diagnostic
-  part-of: []
-  with: []
-  definition: A **log record** is a diagnostic, one entry the logging facade writes, with its level, its
-    message and its fields.
-- id: logging-facade
-  preferred: logging facade
-  admitted: []
-  kind-of: diagnostic-handle
-  part-of: []
-  with: []
-  definition: The program's **logging facade** is a diagnostic handle, the one logger through which its
-    code writes to its log.
-- id: metric
-  preferred: metric
-  admitted: []
-  kind-of: telemetry-signal
-  part-of: []
-  with: []
-  definition: A **metric** is a telemetry signal, a measure the program records as numbers over time,
-    such as a count, a gauge or a histogram.
-- id: service-level-objective
-  preferred: service level objective
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A kind of work item's **service level objective** is information, a target for an indicator measured where its users feel it, over a window of time. Such an indicator is the share of good answers or the share served within a duration.
-- id: span
-  preferred: span
-  admitted: []
-  kind-of: telemetry-signal
-  part-of: []
-  with: []
-  definition: 'A **span** is a telemetry signal that records one operation of a trace: its name, its start,
-    its end, its outcome and its attributes.'
-- id: telemetry-pipeline
-  preferred: telemetry pipeline
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: The **telemetry pipeline** is the code between a telemetry signal's writer and its output
-    or export, which enriches, masks and renders each telemetry signal.
-- id: telemetry-pipelines-mask
-  preferred: telemetry pipeline's mask
-  admitted:
-  - telemetry signal's mask
-  kind-of: code
-  part-of:
-  - telemetry-pipeline
-  with: []
-  definition: The **telemetry pipeline's mask** is code of the telemetry pipeline that hides values of
-    telemetry signals before their output or export.
-- id: telemetry-signal
-  preferred: telemetry signal
-  admitted: []
-  kind-of: diagnostic
-  part-of: []
-  with: []
-  definition: A **telemetry signal** is a diagnostic that the program writes for its operator as a log
-    record, a span or a metric.
-- id: trace
-  preferred: trace
-  admitted: []
-  kind-of: diagnostic
-  part-of: []
-  with: []
-  definition: A **trace** is a diagnostic, the tree of spans that records one work item's path across
-    the functions, libraries and systems it passes.
-- id: trace-context
-  preferred: trace context
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **trace context** is a value that ties work to its trace, its trace id and the id of the
-    span it continues, such as the W3C Trace Context's `traceparent`.
-- id: trace-id
-  preferred: trace id
-  admitted: []
-  kind-of: identifier
-  part-of:
-  - trace-context
-  with: []
-  definition: A **trace id** is an identifier that names one trace, carried in its trace context.
-- id: trusted-caller
-  preferred: trusted caller
-  admitted: []
-  kind-of: participant
-  part-of: []
-  with: []
-  definition: A **trusted caller** of a work item is a participant, a system the project runs that the
-    program's configuration lists as one.
-- id: work-item
-  preferred: work item
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **work item** is an occurrence, one request served, job run or message handled, from its
-    start to its outcome.
+  - id: alert
+    preferred: alert
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: An **alert** is information, a condition over the program's telemetry signals that
+      calls its operator when it holds.
+  - id: log
+    preferred: log
+    admitted: []
+    kind-of: diagnostic
+    part-of: []
+    with: []
+    definition: A **log** is a diagnostic, a sequence of entries that the program, a library it uses
+      or the server running it writes for its operators or developers.
+  - id: log-record
+    preferred: log record
+    admitted: []
+    kind-of: diagnostic
+    part-of: []
+    with: []
+    definition: A **log record** is a diagnostic, one entry the logging facade writes, with its
+      level, its message and its fields.
+  - id: logging-facade
+    preferred: logging facade
+    admitted: []
+    kind-of: diagnostic-handle
+    part-of: []
+    with: []
+    definition: The program's **logging facade** is a diagnostic handle, the one logger through
+      which its code writes to its log.
+  - id: metric
+    preferred: metric
+    admitted: []
+    kind-of: telemetry-signal
+    part-of: []
+    with: []
+    definition: A **metric** is a telemetry signal, a measure the program records as numbers over
+      time, such as a count, a gauge or a histogram.
+  - id: service-level-objective
+    preferred: service level objective
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A kind of work item's **service level objective** is information, a target for an
+      indicator measured where its users feel it, over a window of time. Such an indicator is
+      the share of good answers or the share served within a duration.
+  - id: span
+    preferred: span
+    admitted: []
+    kind-of: telemetry-signal
+    part-of: []
+    with: []
+    definition: 'A **span** is a telemetry signal that records one operation of a trace: its name,
+      its start, its end, its outcome and its attributes.'
+  - id: telemetry-pipeline
+    preferred: telemetry pipeline
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: The **telemetry pipeline** is the code between a telemetry signal's writer and its
+      output or export, which enriches, masks and renders each telemetry signal.
+  - id: telemetry-pipelines-mask
+    preferred: telemetry pipeline's mask
+    admitted:
+      - telemetry signal's mask
+    kind-of: code
+    part-of:
+      - telemetry-pipeline
+    with: []
+    definition: The **telemetry pipeline's mask** is code of the telemetry pipeline that hides
+      values of telemetry signals before their output or export.
+  - id: telemetry-signal
+    preferred: telemetry signal
+    admitted: []
+    kind-of: diagnostic
+    part-of: []
+    with: []
+    definition: A **telemetry signal** is a diagnostic that the program writes for its operator as a
+      log record, a span or a metric.
+  - id: trace
+    preferred: trace
+    admitted: []
+    kind-of: diagnostic
+    part-of: []
+    with: []
+    definition: A **trace** is a diagnostic, the tree of spans that records one work item's path
+      across the functions, libraries and systems it passes.
+  - id: trace-context
+    preferred: trace context
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **trace context** is a value that ties work to its trace, its trace id and the id
+      of the span it continues, such as the W3C Trace Context's `traceparent`.
+  - id: trace-id
+    preferred: trace id
+    admitted: []
+    kind-of: identifier
+    part-of:
+      - trace-context
+    with: []
+    definition: A **trace id** is an identifier that names one trace, carried in its trace context.
+  - id: trusted-caller
+    preferred: trusted caller
+    admitted: []
+    kind-of: participant
+    part-of: []
+    with: []
+    definition: A **trusted caller** of a work item is a participant, a system the project runs that
+      the program's configuration lists as one.
+  - id: work-item
+    preferred: work item
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **work item** is an occurrence, one request served, job run or message handled,
+      from its start to its outcome.
 fact-types:
-- id: diagnostic-written-in-format
-  roles:
-  - id: diagnostic
-    concept: diagnostic
-  - id: format
-    concept: format
-  reading: <diagnostic> is written in <format>
-  with: []
-- id: diagnostic-written-through-artefact
-  roles:
-  - id: diagnostic
-    concept: diagnostic
-  - id: through
-    concept: artefact
-  reading: <diagnostic> is written through <through>
-  with: []
-- id: occurrence-recorded-in-diagnostic
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: diagnostic
-    concept: diagnostic
-  reading: <occurrence> is recorded in <diagnostic>
-  with: []
+  - id: diagnostic-written-in-format
+    roles:
+      - id: diagnostic
+        concept: diagnostic
+      - id: format
+        concept: format
+    reading: <diagnostic> is written in <format>
+    with: []
+  - id: diagnostic-written-through-artefact
+    roles:
+      - id: diagnostic
+        concept: diagnostic
+      - id: through
+        concept: artefact
+    reading: <diagnostic> is written through <through>
+    with: []
+  - id: occurrence-recorded-in-diagnostic
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: diagnostic
+        concept: diagnostic
+    reading: <occurrence> is recorded in <diagnostic>
+    with: []
 parameters:
-- id: secret-words
-  type: list
-  default:
-  - password
-  - token
-  - api key
-  - private key
-  - authorization
-  - cookie
-  - secret
-  tighten: superset
+  - id: secret-words
+    type: list
+    default:
+      - password
+      - token
+      - api key
+      - private key
+      - authorization
+      - cookie
+      - secret
+    tighten: superset

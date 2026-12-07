@@ -1,0 +1,43 @@
+# Why: the book's Python plugins are type-checked against the pytest they extend.
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+# Why: a preset copies each Python plugin into a folder its project puts on the pythonpath, where it
+# is a top-level module, so the folder that holds it here is a source root, not a package.
+[tool.ruff]
+src = ["**/presets/plugins/python"]
+extend = ".droneey/constitution/presets.gen/ruff/ruff.toml"
+extend-exclude = [
+  "**/*.gen/**",
+  "**/*_gen/**",
+  "**/*.gen.*",
+  "**/*_gen.py",
+  ".droneey/constitution/presets.gen/**",
+]
+
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+
+[tool.ty.rules]
+unused-ignore-comment = "error"
+invalid-argument-type = "error"
+invalid-assignment = "error"
+truthiness-test-of-none-union = "error"
+unused-awaitable = "error"
+deprecated = "error"
+missing-override-decorator = "error"
+blanket-ignore-comment = "error"
+missing-type-argument = "error"
+invalid-explicit-return = "error"
+
+[tool.uv]
+python-downloads = "never"
+python-preference = "only-system"
+exclude-newer = "3 days"
+no-build = true
+
+[build-system]
+requires = [
+  "uv_build>=0.13,<0.14",
+]
+build-backend = "uv_build"

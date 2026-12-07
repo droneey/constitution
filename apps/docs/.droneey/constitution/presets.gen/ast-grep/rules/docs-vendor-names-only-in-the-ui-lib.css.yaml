@@ -1,0 +1,23 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: docs-vendor-names-only-in-the-ui-lib@css
+language: Css
+severity: error
+message: >-
+  Write the site's own name: a class, id, custom property or animation of Fumadocs, or a state
+  attribute of Base UI, belongs to the adapter in src/libs/ui alone
+files:
+  - src/**
+ignores:
+  - src/libs/ui/**
+rule:
+  any:
+    - kind: class_name
+      regex: '^fd-'
+    - kind: id_name
+      regex: '^fd-'
+    - kind: property_name
+      regex: '^--(?:[\w-]*-)?fd-'
+    - kind: plain_value
+      regex: '^(?:--(?:[\w-]*-)?)?fd-'
+    - kind: attribute_name
+      regex: '^data-(?:popup-[\w-]+|open|closed)$'

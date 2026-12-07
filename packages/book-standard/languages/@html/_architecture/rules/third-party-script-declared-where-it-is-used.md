@@ -9,7 +9,7 @@ with:
 tightens: null
 ---
 
-Every script of another party is declared by the **code** that uses it, never in a shared document every **screen** loads. That **code** is a **screen**, a **component**, or the **adapter** of a service behind a **port**.
+Every script of another party is declared by the **code** that uses it, never in a shared document every **screen** loads.
 
 ## Why
 

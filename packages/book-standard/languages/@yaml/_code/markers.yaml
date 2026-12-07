@@ -3,19 +3,19 @@
   host: config-file
   regex: (?i::\s*(true|false|yes|no|on|off|y|n)\s*(#.*)?$)
   pos:
-  - 'enabled: true
+    - 'enabled: true
 
-    '
-  - 'enabled: yes
+      '
+    - 'enabled: yes
 
-    '
-  - 'cache: Off
+      '
+    - 'cache: Off
 
-    '
+      '
   neg:
-  - 'name: trueman
+    - 'name: trueman
 
-    '
-  - 'enabled: ''yes''
+      '
+    - "enabled: 'yes'
 
-    '
+      "

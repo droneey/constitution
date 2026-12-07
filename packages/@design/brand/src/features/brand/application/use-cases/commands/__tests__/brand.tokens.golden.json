@@ -1,0 +1,129 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.97,
+            0.026,
+            85
+          ],
+          "hex": "oklch(0.97 0.026 85)"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.94,
+            0.043,
+            85
+          ],
+          "hex": "oklch(0.94 0.043 85)"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.88,
+            0.077,
+            85
+          ],
+          "hex": "oklch(0.88 0.077 85)"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.82,
+            0.11,
+            85
+          ],
+          "hex": "oklch(0.82 0.11 85)"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.72,
+            0.145,
+            85
+          ],
+          "hex": "oklch(0.72 0.145 85)"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.61,
+            0.125,
+            85
+          ],
+          "hex": "oklch(0.61 0.125 85)"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5,
+            0.17,
+            85
+          ],
+          "hex": "oklch(0.5 0.17 85)"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.42,
+            0.086,
+            85
+          ],
+          "hex": "oklch(0.42 0.086 85)"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.34,
+            0.069,
+            85
+          ],
+          "hex": "oklch(0.34 0.069 85)"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.27,
+            0.055,
+            85
+          ],
+          "hex": "oklch(0.27 0.055 85)"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.21,
+            0.043,
+            85
+          ],
+          "hex": "oklch(0.21 0.043 85)"
+        }
+      },
+      "$description": "The accent's scale, generated from brand.yaml by @droneey/design-brand: eleven steps from 50 to 950 at hue 85. It replaces the default scale of @droneey/design-tokens, color.brand, and nothing else."
+    }
+  }
+}

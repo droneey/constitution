@@ -1,10 +1,11 @@
 concepts:
-- id: app
-  preferred: app
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: An **app** is a program installed from an app store on a phone or a tablet, which the system suspends and ends at will, beside other apps that can send it data.
+  - id: app
+    preferred: app
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: An **app** is a program installed from an app store on a phone or a tablet, which
+      the system suspends and ends at will, beside other apps that can send it data.
 fact-types: []
 parameters: []

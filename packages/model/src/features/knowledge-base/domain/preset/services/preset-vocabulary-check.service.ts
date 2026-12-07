@@ -18,6 +18,7 @@ import {
   modelNamespaces,
   PresetTag,
   readFileFormat,
+  readRegexText,
   retiredTags,
 } from '../value-objects';
 import { checkPresetText, createBadValueFinding, TextPlace } from './preset-text-check.service';
@@ -215,20 +216,26 @@ const checkValue = (
   };
   const tag = checkTag(at, node);
 
-  // Why: `!regex '${unit.exclude}'` gives one regex for each glob, so it stands only as a whole list item.
+  // Why: `!regex '${unit.exclude}'` gives one regex for each glob, so it stands only as a whole list item; a regex text
+  // is checked as any other value is.
   if (tagged?.tag === PresetTag.Regex) {
-    return tagged.value === excludeVariable && !node.isItem
-      ? joinChecked([
+    const text =
+      tagged.value === excludeVariable && !node.isItem
+        ? excludeVariable
+        : readRegexText(tagged.value);
+
+    return text === undefined
+      ? tag
+      : joinChecked([
           tag,
           createChecked(
             checkPresetText({
               subject: at.subject,
-              text: excludeVariable,
+              text,
               where: TextPlace.Value,
             }),
           ),
-        ])
-      : tag;
+        ]);
   }
 
   if (Array.isArray(built)) {

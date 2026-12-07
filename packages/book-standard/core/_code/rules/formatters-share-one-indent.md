@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: formatter-uses-setting
 about:
   role: formatter

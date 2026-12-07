@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every piece of **remote data** lives in the **program** only in its **remote-data cache**, never copied into **state** the **program** keeps elsewhere. Exempt: a replica the **program** declares with its **source** and its refresh, and an **identifier** or a follow-up a **remote system** minted for what the **program**'s own **command** started, which the **program** keeps as its own record.
+Every piece of **remote data** its **remote system** can change lives in the **program** only in its **remote-data cache**, never copied into **state** the **program** keeps elsewhere. Exempt: a replica the **program** declares with its **source** and its refresh.
 
 ## Why
 

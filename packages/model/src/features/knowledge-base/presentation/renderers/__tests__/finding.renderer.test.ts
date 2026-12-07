@@ -1581,7 +1581,7 @@ describe('describeFinding', () => {
         FindingReason.RegexPlaceExpected,
         '!regex',
       ],
-      text: `spoon: \`!regex\` is '${writeVariable('marker.<concept>')}', '${writeVariable('marker.<whole>')}/${writeVariable('marker.<part>')}', a list of them, or '${writeVariable('unit.exclude')}'`,
+      text: `spoon: \`!regex\` is '${writeVariable('marker.<concept>')}', '${writeVariable('marker.<whole>')}/${writeVariable('marker.<part>')}', a list of them, '${writeVariable('unit.exclude')}', or a text that reads a parameter and no place`,
     },
     {
       code: FindingCode.WrongType,

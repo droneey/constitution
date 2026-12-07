@@ -1,1 +1,6 @@
-export { DRAWER_QUERY, QUERY_MATCHING_NOTHING } from './docs-layout.constants';
+export {
+  DRAWER_QUERY,
+  NARROW_SCREEN_QUERY,
+  QUERY_MATCHING_NOTHING,
+  SidebarState,
+} from './docs-layout.constants';

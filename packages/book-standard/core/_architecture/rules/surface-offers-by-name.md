@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **surface** offers what it offers by **name**, never re-exporting everything.
+Every **surface**, a **further published entry** included, offers what it offers by **name**, never re-exporting everything.
 
 ## Why
 

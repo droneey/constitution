@@ -1,31 +1,37 @@
 concepts:
-- id: remote-system
-  preferred: remote system
-  admitted: []
-  kind-of: outside-system
-  part-of: []
-  with: []
-  definition: A **remote system** is an outside system, another system not run by the program, that the program reaches over a network or that calls back over a network an address the program gave it, as a sender of webhooks does; a store the program owns and a broker are none, though the program reaches them over a network too.
-- id: remote-transport
-  preferred: remote transport
-  admitted: []
-  kind-of: library
-  part-of: []
-  with: []
-  definition: A remote system's **remote transport** is the library, and its configured instance, through which the program's calls reach that system over its protocol.
-- id: forbidden-failure
-  preferred: forbidden failure
-  admitted: []
-  kind-of: failure
-  part-of: []
-  with: []
-  definition: A remote system's **forbidden failure** is a failure in which it refuses a call whose caller it knows but whose rights do not reach what the call asks.
-- id: event-stream
-  preferred: stream
-  admitted: []
-  kind-of: sequence
-  part-of: []
-  with: []
-  definition: A **stream** is a sequence of events that a remote system sends the program over one call or connection it keeps open.
+  - id: remote-system
+    preferred: remote system
+    admitted: []
+    kind-of: outside-system
+    part-of: []
+    with: []
+    definition: A **remote system** is an outside system, another system not run by the program,
+      that the program reaches over a network or that calls back over a network an address the
+      program gave it, as a sender of webhooks does; a store the program owns and a broker are
+      none, though the program reaches them over a network too.
+  - id: remote-transport
+    preferred: remote transport
+    admitted: []
+    kind-of: library
+    part-of: []
+    with: []
+    definition: A remote system's **remote transport** is the library, and its configured instance,
+      through which the program's calls reach that system over its protocol.
+  - id: forbidden-failure
+    preferred: forbidden failure
+    admitted: []
+    kind-of: failure
+    part-of: []
+    with: []
+    definition: A remote system's **forbidden failure** is a failure in which it refuses a call
+      whose caller it knows but whose rights do not reach what the call asks.
+  - id: event-stream
+    preferred: stream
+    admitted: []
+    kind-of: sequence
+    part-of: []
+    with: []
+    definition: A **stream** is a sequence of events that a remote system sends the program over one
+      call or connection it keeps open.
 fact-types: []
 parameters: []

@@ -13,6 +13,7 @@
     "ast-grep",
     "tombi",
     "yamllint",
+    "mise",
   ],
 
   // knip
@@ -22,6 +23,7 @@
     "!**/*.e2e.test.*!",
     "!**/*.fake.*!",
     "!**/*.fixtures.*!",
+    "!**/*.qnt!",
     "!**/*.golden.*!",
     "!**/*.integration.test.*!",
     "!**/__snapshots__/*.snap!",
@@ -35,6 +37,7 @@
   // stryker
   "ignoreDependencies": [
     "@stryker-mutator/command-runner",
+    "@informalsystems/quint",
     "@stryker-mutator/bun-specs-runner",
     "@swc/core",
     // Why: a book is installed only for its path, which the unit's constitution.yaml names, and no code imports it.

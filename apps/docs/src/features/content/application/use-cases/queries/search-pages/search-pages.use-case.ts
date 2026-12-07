@@ -1,10 +1,9 @@
-import type { SearchResult } from '../../../../domain/search/entities';
-import type { PageSearch } from '../../../contracts';
+import type { PageSearchPort, SearchResult } from '../../../contracts';
 
 /** @throws {SearchError} when the index of the pages cannot be read */
-export type SearchPages = (query: string) => Promise<readonly SearchResult[]>;
+export type SearchPages = (query: string, signal: AbortSignal) => Promise<readonly SearchResult[]>;
 
 export const createSearchPages =
-  (pageSearch: PageSearch): SearchPages =>
-  (query: string): Promise<readonly SearchResult[]> =>
-    pageSearch.search(query);
+  (pageSearch: PageSearchPort): SearchPages =>
+  (query: string, signal: AbortSignal): Promise<readonly SearchResult[]> =>
+    pageSearch.search(query, signal);

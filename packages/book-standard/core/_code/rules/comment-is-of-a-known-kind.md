@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **comment** is **documentation** of what a **package** publishes, a **tool's directive**, a **mark** another **rule** asks for, or a **reason** that gives a constraint, a workaround, a decision or a **fact** of an **outside system** the **code** cannot carry. A **comment** of no such kind, a to-do among them, is removed. A **comment** that stands in for a **name**, a **type** or an extracted **function** is replaced by it. A **tool's directive** is written in its **tool**'s own form, and a **reason comment** opens with the **reason marker**, ${parameter.reason-marker}.
+Every **comment** is **documentation** of what a **package** publishes, a **tool's directive**, a **mark** or **documentation** another **rule** asks for, or a **reason** that gives a constraint, a workaround, a decision or a **fact** of an **outside system** the **code** cannot carry. A **comment** of no such kind, a to-do among them, is removed. A **comment** that stands in for a **name**, a **type** or an extracted **function** is replaced by it. A **tool's directive** is written in its **tool**'s own form, and a **reason comment** opens with the **reason marker**, ${parameter.reason-marker}. Exempt: a **comment** in a **generated file**.
 
 ## Why
 

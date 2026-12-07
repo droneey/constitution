@@ -1,23 +1,24 @@
 concepts:
-- id: message-consumer
-  preferred: message consumer
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **message consumer** is code, the part of a program that takes messages from a message broker and runs the
-    work each asks for.
-- id: message-type
-  preferred: message type
-  admitted: []
-  kind-of: format
-  part-of: []
-  with: []
-  definition: A **message type** is a format, one kind of message with the fields its messages carry, however the kind is
-    named, such as by a type attribute (`order.placed`), by a topic or by a queue, or by a schema's identifier.
+  - id: message-consumer
+    preferred: message consumer
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **message consumer** is code, the part of a program that takes messages from a
+      message broker and runs the work each asks for.
+  - id: message-type
+    preferred: message type
+    admitted: []
+    kind-of: format
+    part-of: []
+    with: []
+    definition: A **message type** is a format, one kind of message with the fields its messages
+      carry, however the kind is named, such as by a type attribute (`order.placed`), by a topic
+      or by a queue, or by a schema's identifier.
 fact-types: []
 parameters:
-- id: message-consumer
-  type: text
-  default: consumers
-  tighten: null
+  - id: message-consumer
+    type: text
+    default: consumers
+    tighten: null

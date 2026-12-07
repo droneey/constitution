@@ -8,11 +8,11 @@ with: []
 tightens: failure-never-dropped-unread
 ---
 
-Every **script** stops on a **shell command**'s **failure**, running in strict mode set before its first **shell command**. Bash runs under `set -euo pipefail` with `shopt -s inherit_errexit` from 4.4, and POSIX sh under `set -eu`, with `-o pipefail` where its shells have it. Every **function** it calls as a condition checks the result of each **shell command** it runs. A **script** that defines **functions** runs its logic in `main`, called on its last line as `main "$@"`. Each **temporary file** or **folder** it makes is removed by a `trap` on `EXIT` set right after it, and in POSIX sh also on `HUP`, `INT` and `TERM`. Exempt: from the first, second, fourth and fifth sentences, a **sourced file**; from the first two, an expansion that gives its own default, such as `${name:-}`.
+Every **script** stops on a **shell command**'s **failure**, running in strict mode set before its first **shell command**. Bash runs under `set -euo pipefail` with `shopt -s inherit_errexit` from 4.4, and POSIX sh under `set -eu`, with `-o pipefail` where its shells have it. A **script** that defines **functions** runs its logic in `main`, called on its last line as `main "$@"`. Each **temporary file** or **folder** it makes is removed by a `trap` on `EXIT` set right after it, and in POSIX sh also on `HUP`, `INT` and `TERM`, by a **handler** that exits. Exempt: a **sourced file**; from the first two sentences, an expansion that gives its own default, such as `${name:-}`.
 
 ## Why
 
-The shell carries on after a failure and expands an unset variable to nothing, errexit does not fire inside a condition, a script truncated in transfer runs half of itself, and only a trap removes a temporary file on failure — the unofficial Bash strict mode, and fail fast.
+The shell carries on after a failure and expands an unset variable to nothing, a script truncated in transfer runs half of itself, and only a trap removes a temporary file on failure — the unofficial Bash strict mode, and fail fast.
 
 ## Examples
 

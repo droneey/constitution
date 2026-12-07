@@ -1,23 +1,11 @@
-import type { ProgramError } from '#/kernel/errors';
-
-type FailureKind = abstract new (
-  ...args: never[]
-) => ProgramError<{
-  readonly code: string;
-}>;
-
-interface FailureInput {
+interface FailureInput<TFailure extends Error> {
   readonly call: () => unknown;
-  readonly kind: FailureKind;
+  readonly kind: abstract new (...args: never[]) => TFailure;
 }
 
-interface CaughtFailure {
-  readonly cause: unknown;
-  readonly code: unknown;
-  readonly details: unknown;
-}
-
-const failureOf = async (input: FailureInput): Promise<CaughtFailure | undefined> => {
+const catchFailure = async <TFailure extends Error>(
+  input: FailureInput<TFailure>,
+): Promise<TFailure | undefined> => {
   try {
     await input.call();
   } catch (error) {
@@ -25,14 +13,10 @@ const failureOf = async (input: FailureInput): Promise<CaughtFailure | undefined
       throw error;
     }
 
-    return {
-      cause: error.cause,
-      code: error.code,
-      details: error.details,
-    };
+    return error;
   }
 
   return undefined;
 };
 
-export { failureOf };
+export { catchFailure };

@@ -1,1557 +1,1635 @@
 concepts:
-- id: accepted-vulnerability
-  preferred: accepted vulnerability
-  admitted: []
-  kind-of: vulnerability
-  part-of: []
-  with: []
-  definition: An **accepted vulnerability** is a vulnerability that a person has accepted by name, with its advisory, why
-    it does not reach the program or why no fix exists yet, and a date to review it.
-- id: access-identifier
-  preferred: access identifier
-  admitted: []
-  kind-of: identifier
-  part-of: []
-  with: []
-  definition: An **access identifier** is an identifier that grants or refuses access, such as a user name, an email address
-    or a domain name.
-- id: act-step
-  preferred: act step
-  admitted: []
-  kind-of: test-code
-  part-of:
-  - case
-  with: []
-  definition: An **act step** is test code of a case that does the one thing the case checks.
-- id: ambient-value
-  preferred: ambient value
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **ambient value** is a value that code reads from where it runs rather than from its input, such as the wall
-    clock's time, the machine's time zone, the process's locale or a platform's default encoding.
-- id: amount-of-money
-  preferred: amount of money
-  admitted: []
-  kind-of: exact-quantity
-  part-of: []
-  with: []
-  definition: An **amount of money** is an exact quantity of one currency.
-- id: arrange-step
-  preferred: arrange step
-  admitted: []
-  kind-of: test-code
-  part-of:
-  - case
-  with: []
-  definition: An **arrange step** is test code of a case that sets up what the case needs before it acts.
-- id: assert-step
-  preferred: assert step
-  admitted: []
-  kind-of: test-code
-  part-of:
-  - case
-  with: []
-  definition: An **assert step** is test code of a case that checks what its act step did.
-- id: assertion
-  preferred: assertion
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: An **assertion** is test code that checks a value against what a case expects.
-- id: behaviour-word
-  preferred: behaviour word
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: The **behaviour word** is the word that opens the behaviour in a case's name.
-- id: boolean
-  preferred: boolean
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **boolean** is a value that is either true or false.
-- id: boolean-name
-  preferred: boolean name
-  admitted: []
-  kind-of: name
-  part-of: []
-  with: []
-  definition: A **boolean name** is a name that a boolean bears, such as a variable's, a field's or a parameter's.
-- id: boolean-prefix
-  preferred: boolean prefix
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **boolean prefix** is a word that opens a boolean's name and tells what kind of switch it is.
-- id: boot-spec
-  preferred: boot spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: A **boot spec** is a spec of the whole program, started as its entry file starts it, with the real assembly
-    and only the systems outside the program replaced by their fakes.
-- id: bug-fix
-  preferred: bug fix
-  admitted: []
-  kind-of: change
-  part-of: []
-  with: []
-  definition: A **bug fix** is a change to the repository that corrects a defect.
-- id: build-code-folder
-  preferred: build-code folder
-  admitted: []
-  kind-of: folder
-  part-of:
-  - package
-  with: []
-  definition: A package's **build-code folder** is the folder of the code that builds or maintains the package and ships in
-    none of its artefacts.
-- id: business-term
-  preferred: term of the business
-  admitted: []
-  kind-of: word
-  part-of:
-  - ubiquitous-language
-  with: []
-  definition: A **term of the business** is a word of the ubiquitous language, the business's own word for one of its concepts.
-- id: calendar-date
-  preferred: calendar date
-  admitted: []
-  kind-of: time
-  part-of: []
-  with: []
-  definition: A **calendar date** is a time that names a day of the calendar, with no time of day and no offset.
-- id: call-across-a-process-boundary
-  preferred: call across a process boundary
-  admitted:
-  - outside call
-  kind-of: call
-  part-of: []
-  with: []
-  definition: A **call across a process boundary** is a call whose callee runs in another process, such as a request to a
-    service, a database or another program.
-- id: capped-work
-  preferred: capped work
-  admitted: []
-  kind-of: outside-sized-work
-  part-of: []
-  with: []
-  definition: '**Capped work** is outside-sized work over a count of items the program caps.'
-- id: cast
-  preferred: cast
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **cast** is code that claims a type or a presence no check proved, such as an assertion, or a narrowing that
-    checks one field and claims the whole type.
-- id: choice
-  preferred: strategic choice
-  admitted: []
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **strategic choice** is an activity of deciding between real alternatives that a later reader could propose
-    again and that shapes much of the program beyond one rule or one module, such as its store, its framework, its protocol,
-    its architecture or a policy many later changes follow.
-- id: closed-set
-  preferred: closed set
-  admitted: []
-  kind-of: set
-  part-of: []
-  with: []
-  definition: A **closed set** is a set on each of whose members the program's logic decides apart, such as stages or outcomes.
-- id: cognitive-complexity
-  preferred: cognitive complexity
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: '**Cognitive complexity** is a quality of a function, a count of the breaks and the nesting in its flow that
-    a reader has to follow.'
-- id: colocated-spec-folder
-  preferred: folder of specs beside the code
-  admitted: []
-  kind-of: spec-folder
-  part-of: []
-  with: []
-  definition: A **folder of specs beside the code** is a folder of specs that sits beside the code its specs prove.
-- id: concurrency-scope
-  preferred: concurrency scope
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **concurrency scope** is code that waits for, cancels and receives the failures of the work started in it.
-- id: condition-word
-  preferred: condition word
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: The **condition word** is the word that opens the condition in a case's name.
-- id: construct-mark
-  preferred: construct mark
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **construct mark** is a word in a name that tells which construct of the language it names, such as an `I`
-    prefix or a suffix `Interface`, `Type`, `Class` or `Abstract`, as against a role word, which tells the role the thing
-    plays.
-- id: conversion
-  preferred: conversion
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **conversion** is a function that turns one value into another and cannot fail.
-- id: cookie
-  preferred: cookie
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **cookie** is a value that a browser keeps for a site and sends back with its later requests to that site,
-    set by the program's `Set-Cookie` header or by its pages' script (RFC 6265).
-- id: copy-of-a-fact
-  preferred: copy of a fact
-  admitted: []
-  kind-of: fact
-  part-of: []
-  with: []
-  definition: A **copy of a fact** is a fact kept a second time and derived from its source, such as a cache or a stored total.
-- id: critical-scenario
-  preferred: critical scenario
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **critical scenario** is text of `PROJECT.md` that describes one way the product's users reach what matters
-    most to them.
-- id: cross-version-shape
-  preferred: shape written across versions
-  admitted: []
-  kind-of: shape
-  part-of: []
-  with: []
-  definition: A **shape written across versions** is a shape that another version of the program also writes, such as a stored
-    record or a message between its instances.
-- id: cryptographic-algorithm
-  preferred: cryptographic algorithm
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **cryptographic algorithm** is an artefact, a named procedure of cryptography with its mode and key size,
-    such as a cipher, a hash, a signature scheme or a key exchange.
-- id: cryptography
-  preferred: cryptography
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: '**Cryptography** is code that encrypts, signs, hashes or derives keys by an algorithm.'
-- id: dating-word
-  preferred: dating word
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **dating word** is a word that dates a name rather than describes it, such as `new`, `old`, `v2`, `legacy`,
-    `fixed`, `improved` or `final`.
-- id: debug-output
-  preferred: debug output
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: '**Debug output** is code that writes output, or halts the run, only to follow a run while the code is developed,
-    such as a printed value, a dump or a breakpoint.'
-- id: decorative-image
-  preferred: decorative image
-  admitted: []
-  kind-of: non-text-content
-  part-of: []
-  with: []
-  definition: A **decorative image** is non-text content, an image, that tells nothing and is shown only for its look.
-- id: documentation
-  preferred: documentation
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: '**Documentation** is text that tells a caller what a declaration does for it.'
-- id: empty-name
-  preferred: empty name
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: An **empty name** is a word that names nothing in particular.
-- id: empty-verb
-  preferred: empty verb
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: An **empty verb** is a word that names no particular action.
-- id: encoding
-  preferred: encoding
-  admitted:
-  - character encoding
-  kind-of: format
-  part-of: []
-  with: []
-  definition: An **encoding** is a format that maps text to bytes and back, such as UTF-8 or Latin-1.
-- id: end-to-end-spec
-  preferred: end-to-end spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: An **end-to-end spec** is a spec of a critical scenario of `PROJECT.md`, run through the built program the way
-    its users reach it.
-- id: end-to-end-spec-folder
-  preferred: folder of end-to-end specs
-  admitted: []
-  kind-of: spec-folder
-  part-of: []
-  with: []
-  definition: A **folder of end-to-end specs** is a folder of specs that holds the end-to-end specs inside the folder of specs
-    apart from the source.
-- id: engine
-  preferred: engine
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: An **engine** is a runtime entity, real software, that an implementation over an outside system drives, such
-    as the system itself, a database, a broker, a parser or a file system.
-- id: error-name
-  preferred: error name
-  admitted: []
-  kind-of: type-name
-  part-of: []
-  with: []
-  definition: An **error name** is a type name that an error's type bears.
-- id: error-suffix
-  preferred: error suffix
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: The **error suffix** is the word that ends an error's name.
-- id: exit
-  preferred: exit
-  admitted: []
-  kind-of: effect
-  part-of: []
-  with: []
-  definition: An **exit** is an effect that ends the program's process, with an exit code.
-- id: extension
-  preferred: extension
-  admitted:
-  - file extension
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: An **extension** is a mark that ends a file's name and names its format, such as `.yaml` or `.md`.
-- id: faked-contract
-  preferred: faked contract
-  admitted: []
-  kind-of: contract
-  part-of: []
-  with: []
-  definition: A **faked contract** is a contract that has a fake for specs to be handed in its place.
-- id: fixed-delay
-  preferred: fixed delay
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **fixed delay** is code that waits a set time rather than for a condition.
-- id: fixture
-  preferred: fixture
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **fixture** is test code that builds the data and the objects cases start from, marked `.fixtures`.
-- id: flaky-case
-  preferred: flaky case
-  admitted:
-  - flaky test
-  kind-of: case
-  part-of:
-  - spec
-  with: []
-  definition: A **flaky case** is a case that passes and fails on the same code.
-- id: formatter
-  preferred: formatter
-  admitted: []
-  kind-of: tool
-  part-of: []
-  with: []
-  definition: A **formatter** is a tool that rewrites code into one layout.
-- id: function-name
-  preferred: function name
-  admitted:
-  - function's name
-  kind-of: name
-  part-of: []
-  with: []
-  definition: A **function name** is a name that a function bears.
-- id: function-with-an-imposed-signature
-  preferred: function with a framework's signature
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **function with a framework's signature** is a function whose signature a framework imposes, which the code
-    cannot choose.
-- id: generator
-  preferred: generator
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **generator** is test code that builds varied inputs for a property case.
-- id: golden-file
-  preferred: golden file
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **golden file** is test code that holds the expected output of a generated format, marked `.golden` and its
-    format's extension.
-- id: handler-name
-  preferred: handler name
-  admitted: []
-  kind-of: function-name
-  part-of: []
-  with: []
-  definition: A **handler name** is a function name that a handler bears, named for the event it answers.
-- id: heading
-  preferred: heading
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **heading** is text that titles a document, a page or a section of one.
-- id: helper-spec
-  preferred: helper's spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: A **helper's spec** is a spec of a helper of its own.
-- id: hollow-prefix
-  preferred: hollow prefix
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **hollow prefix** is a word that opens a name and adds no meaning to it, one of `validate`, `try`, `safe`
-    and `make`.
-- id: imposed-name
-  preferred: imposed name
-  admitted: []
-  kind-of: name
-  part-of: []
-  with: []
-  definition: An **imposed name** is a name that a contract, a framework or the language's convention imposes on a thing,
-    which the code cannot choose.
-- id: imposed-parameter
-  preferred: imposed parameter
-  admitted: []
-  kind-of: parameter
-  part-of: []
-  with: []
-  definition: An **imposed parameter** is a parameter that a contract or a framework fixes in a signature, which the code
-    cannot leave out.
-- id: indent
-  preferred: indent
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: The **indent** is the quality of code's layout that says how far each nested line opens.
-- id: integration-spec
-  preferred: integration spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: An **integration spec** is a spec of the code that talks to an outside system, run against its real engine in
-    the sandbox, such as in a temporary folder, as the real parser or as a disposable instance of the engine.
-- id: invariant-value
-  preferred: invariant value
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **invariant value** is a value with an invariant that is equal by its data, such as an amount of money or
-    an email address.
-- id: key-agreement
-  preferred: key agreement
-  admitted: []
-  kind-of: cryptography
-  part-of: []
-  with: []
-  definition: A **key agreement** is cryptography by which two parties derive a shared secret key.
-- id: kind-mark
-  preferred: mark of a kind
-  admitted:
-  - kind mark
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **mark of a kind** is a mark in a file's name that says which kind of file the vocabulary names it is, such
-    as `.test`, `.fake`, `.fixtures` or `.gen`.
-- id: lock
-  preferred: lock
-  admitted: []
-  kind-of: resource
-  part-of: []
-  with: []
-  definition: A **lock** is a resource that keeps other work from what it guards while its holder holds it, whether the program
-    holds it in its memory or a store holds it within one of its transactions.
-- id: logic-under-coverage
-  preferred: logic under coverage
-  admitted: []
-  kind-of: production-code
-  part-of: []
-  with: []
-  definition: The **logic under coverage** is the production code but generated files, declarations, vendored code, and the
-    entry files and the assembly while they decide nothing.
-- id: look-alike-copy
-  preferred: look-alike copy
-  admitted:
-  - look-alike copy of code
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **look-alike copy** of code is code that looks like other code of the program.
-- id: loop
-  preferred: loop
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **loop** is code that runs its body once for each item or until a condition holds.
-- id: machine-text
-  preferred: machine text
-  admitted: []
-  kind-of: string
-  part-of: []
-  with: []
-  definition: '**Machine text** is a string written for another program, or for a later run of the program that wrote it,
-    such as an API''s answer, a message, a file''s content or a stored record.'
-- id: message-file
-  preferred: messages file
-  admitted: []
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **messages file** is a file that the program's copy, and the templates that fill it, are written into in their
-    source language; a locale's catalogue file, and a catalogue extracted from the code, are none.
-- id: mutant
-  preferred: mutant
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **mutant** is code that a mutation tool makes from production code by one small change, for the specs to fail
-    on.
-- id: natural-language
-  preferred: natural language
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **natural language** is an artefact, a language people speak, write or sign, such as English, Polish, Ukrainian
-    or American Sign Language.
-- id: next-step
-  preferred: next step
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **next step** is a value that an error or an answer holds to tell its reader what to do next, such as an operation
-    to call, a program to start or a value to send.
-- id: non-text-content
-  preferred: non-text content
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: '**Non-text content** is information that a document or a screen shows and that is no text, wherever it is held,
-    such as an image, an icon, a chart, a diagram or a recording.'
-- id: optional-part
-  preferred: optional part
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: An **optional part** is code of the program that its user can do without, such as analytics, a preview or a
-    recommendation.
-- id: origin
-  preferred: origin
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'An **origin** is a value, where a request, a message or code comes from, by which its receiver tells one sender
-    from another: for a browser, the scheme, host and port of a URL, or an opaque origin that names none, and elsewhere the
-    sender''s identity its platform vouches for, such as the package of an app that sends an intent.'
-- id: outside-code
-  preferred: outside code
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **outside code** is a **value** that names one member of a vocabulary another party owns, such as a carrier's
-    status, an API's error code or a library's enum member.
-- id: outside-sized-work
-  preferred: outside-sized work
-  admitted: []
-  kind-of: work
-  part-of: []
-  with: []
-  definition: '**Outside-sized work** is work over input whose size an outsider chooses.'
-- id: parameter-object
-  preferred: parameter object
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A function's **parameter object** is a value, one named object, that carries the parts of one whole the function
-    takes by name.
-- id: password
-  preferred: password
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **password** is a value that a person or a program presents to prove an identity.
-- id: person-set-time
-  preferred: person-set time
-  admitted: []
-  kind-of: time
-  part-of: []
-  with: []
-  definition: A **person-set time** is a time that a person sets in a place, such as a meeting, a departure or an opening
-    hour.
-- id: positional-parameter
-  preferred: positional parameter
-  admitted: []
-  kind-of: parameter
-  part-of: []
-  with: []
-  definition: A **positional parameter** is a parameter that a call fills by its position among the arguments rather than
-    by its name.
-- id: process-argument
-  preferred: command-line argument
-  admitted:
-  - process argument
-  kind-of: value
-  part-of:
-  - process
-  with: []
-  definition: A **command-line argument** is a value that a process receives on its command line from whoever starts it.
-- id: property-case
-  preferred: property case
-  admitted: []
-  kind-of: case
-  part-of: []
-  with: []
-  definition: A **property case** is a case that checks a property over many inputs a generator builds.
-- id: raster-image
-  preferred: raster image
-  admitted: []
-  kind-of: non-text-content
-  part-of: []
-  with: []
-  definition: A **raster image** is non-text content, an image stored as a grid of pixels, such as a photo in JPEG, PNG, AVIF
-    or WebP.
-- id: reason-comment
-  preferred: reason comment
-  admitted: []
-  kind-of: comment
-  part-of: []
-  with: []
-  definition: A **reason comment** is a comment that gives a constraint, a workaround, a decision or a fact of an outside
-    system the code cannot carry, and is neither documentation, a tool's directive nor a mark another rule asks for.
-- id: reason-marker
-  preferred: reason marker
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: The **reason marker** is the mark that opens the reason in a comment.
-- id: receiver
-  preferred: receiver
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **receiver** is a runtime entity that takes a call or a message and does what it asks.
-- id: repeated-transition
-  preferred: repeated transition
-  admitted: []
-  kind-of: data-change
-  part-of: []
-  with: []
-  definition: 'A **repeated transition** is a change of the program''s data that runs again after it took effect: an **overwriting
-    transition** with the same input, or an **adding transition** with the same identifier of its intent.'
-- id: rounding
-  preferred: rounding
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **rounding** is a function that brings an exact quantity to fewer decimal steps by a mode.
-- id: safe-retry
-  preferred: safe retry
-  admitted: []
-  kind-of: retry
-  part-of: []
-  with: []
-  definition: A **safe retry** is a retry of an operation that is idempotent by design or that carries an idempotency key
-    its receiver honours.
-- id: sandbox
-  preferred: sandbox
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: 'A spec''s or a doctest''s **sandbox** is the runtime entity made of these: over a network, the engines and the
-    programs it started, on the loopback; in a file system, a temporary folder and, to read, the repository''s files; the
-    processes it started; and the passwords and keys of its engines.'
-- id: security-check
-  preferred: security check
-  admitted: []
-  kind-of: decision
-  part-of: []
-  with: []
-  definition: A **security check** is a decision that guards access or trust, such as a signature's verification, an allowlist,
-    a token's validation or a lookup of rights.
-- id: security-primitive
-  preferred: security primitive
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **security primitive** is code that does one security task the program relies on, such as hashing a password,
-    encrypting data or comparing secrets in constant time.
-- id: separate-spec-folder
-  preferred: folder of specs apart from the source
-  admitted: []
-  kind-of: spec-folder
-  part-of: []
-  with: []
-  definition: A **folder of specs apart from the source** is a folder of specs that sits apart from the source folder.
-- id: size
-  preferred: size
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: A **size** is a quality of a value, the number of bytes it takes as received.
-- id: snapshot
-  preferred: snapshot
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **snapshot** is test code that records an output for a case to compare against, with the mark its test runner
-    gives it.
-- id: stakeholder-group
-  preferred: stakeholder group
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: A **stakeholder group** is a group of people whose needs change a unit, such as finance, operations or a database
-    team.
-- id: standard-error
-  preferred: standard error
-  admitted: []
-  kind-of: standard-stream
-  part-of: []
-  with: []
-  definition: A process's **standard error** is the standard stream numbered 2, to which the process writes.
-- id: standard-input
-  preferred: standard input
-  admitted: []
-  kind-of: standard-stream
-  part-of: []
-  with: []
-  definition: A process's **standard input** is the standard stream numbered 0, from which the process reads.
-- id: standard-output
-  preferred: standard output
-  admitted: []
-  kind-of: standard-stream
-  part-of: []
-  with: []
-  definition: A process's **standard output** is the standard stream numbered 1, to which the process writes.
-- id: standard-stream
-  preferred: standard stream
-  admitted: []
-  kind-of: resource
-  part-of: []
-  with: []
-  definition: A process's **standard stream** is a resource, one of the three streams its host opens for it before it starts,
-    its standard input, its standard output and its standard error.
-- id: step-comment
-  preferred: step comment
-  admitted: []
-  kind-of: comment
-  part-of: []
-  with: []
-  definition: A **step comment** is a comment that names a case's step.
-- id: story
-  preferred: story
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **story** is test code, an example that renders a unit in isolation for review, such as a component's story.
-- id: string
-  preferred: string
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **string** is a value made of a sequence of characters.
-- id: structure
-  preferred: structure
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **structure** is code that adds a level of abstraction, such as an abstraction, a pattern, a shared module
-    or a level of indirection.
-- id: table-of-cases
-  preferred: table of cases
-  admitted: []
-  kind-of: test-code
-  part-of: []
-  with: []
-  definition: A **table of cases** is test code that lists the variants of a behaviour as rows, each naming its condition
-    and each run as one case.
-- id: temporary-file
-  preferred: temporary file
-  admitted: []
-  kind-of: resource
-  part-of: []
-  with: []
-  definition: A **temporary file** is a resource, a file or a folder that a program makes on a file system for a passing use,
-    such as one in the system's temporary folder, whether or not it is removed afterwards.
-- id: test-entry
-  preferred: test entry
-  admitted: []
-  kind-of: further-published-entry
-  part-of: []
-  with: []
-  definition: A **test entry** is a further published entry through which a package offers its consumers the fakes and fixtures
-    they test with.
-- id: timeout
-  preferred: timeout
-  admitted: []
-  kind-of: duration
-  part-of: []
-  with: []
-  definition: A **timeout** is a duration after which a call stops waiting for its answer.
-- id: tool-directive
-  preferred: tool's directive
-  admitted: []
-  kind-of: comment
-  part-of: []
-  with: []
-  definition: A **tool's directive** is a comment that a tool reads as an instruction to it, such as a suppression, a generation
-    command or a type reference.
-- id: topic
-  preferred: topic
-  admitted: []
-  kind-of: concern
-  part-of: []
-  with: []
-  definition: A file's **topic** is the concern the file is about, a thing such as a type, a function, a class, a component,
-    a program's entry or a set of texts, with what only that thing uses.
-- id: transition-function
-  preferred: transition function
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **transition function** is a function that moves a value from one stage to another.
-- id: type-name
-  preferred: type name
-  admitted: []
-  kind-of: name
-  part-of: []
-  with: []
-  definition: A **type name** is a name that a type bears.
-- id: unit-spec
-  preferred: unit spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: A **unit spec** is a spec of one boundary, with fakes of the contracts through which it reaches the outside.
-- id: valid-value
-  preferred: valid value
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **valid value** is a value that every invariant of its type accepts.
-- id: variant
-  preferred: variant
-  admitted: []
-  kind-of: behaviour
-  part-of: []
-  with: []
-  definition: A **variant** is a behaviour of a unit under one condition, among several that differ only in their inputs and
-    outcomes.
-- id: verification
-  preferred: verification
-  admitted: []
-  kind-of: activity
-  part-of: []
-  with: []
-  definition: A **verification** is an activity in which a participant checks a claim or a result against the code, a run
-    or the check's output before relying on it.
-- id: wall-clock
-  preferred: wall clock
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: The **wall clock** is the runtime entity, the machine's clock of the current time of day, that can be set, corrected
-    or moved by a change of season.
-- id: wall-time
-  preferred: wall time
-  admitted: []
-  kind-of: time
-  part-of: []
-  with: []
-  definition: A **wall time** is a time made of a calendar date and a time of day with no offset, as a clock in some place
-    shows them.
-- id: adding-transition
-  preferred: adding transition
-  admitted: []
-  kind-of: data-change
-  part-of: []
-  with: []
-  definition: An **adding transition** is a change of the program's data that adds to a value or takes from it, as a deposit
-    or a withdrawal does.
-- id: overwriting-transition
-  preferred: overwriting transition
-  admitted: []
-  kind-of: data-change
-  part-of: []
-  with: []
-  definition: An **overwriting transition** is a change of the program's data that gives what it changes a value independent
-    of the one it starts from, as moving an order into a stage or renaming an account does.
-- id: body
-  preferred: body
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **body** is code that a function, a loop, a condition or a file holds as its run of statements.
-- id: catch-all-name
-  preferred: catch-all name
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: A **catch-all name** is a word that names a heap rather than a purpose, such as `helpers`, `misc` or `stuff`.
-- id: test-runner
-  preferred: test runner
-  admitted: []
-  kind-of: tool
-  part-of: []
-  with: []
-  definition: The **test runner** is the tool that finds the specs and runs them.
-- id: case-name
-  preferred: case name
-  admitted: []
-  kind-of: name
-  part-of: []
-  with: []
-  definition: A **case name** is a name that a **case** bears, the text its spec gives it.
-- id: checked-constructor
-  preferred: checked constructor
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **checked constructor** is a function that takes a value's own representation and fails only on its invariant,
-    spelled `<Type>.<create>` until a language's chapter names its form.
-- id: dash
-  preferred: dash
-  admitted: []
-  kind-of: punctuation-mark
-  part-of: []
-  with: []
-  definition: A **dash** is a punctuation mark, `—`, that sets one part of a sentence off from the rest.
-- id: from-outside
-  preferred: value from outside
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **value from outside** is a value that a party outside the program controls, or that the program itself wrote
-    in an earlier run or version, such as text, a response, a file, a message, a stored record or another program's output.
-- id: literal
-  preferred: literal
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **literal** is code that writes a value out as it is, such as a number, a string or a list.
-- id: locale
-  preferred: locale
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **locale** is an artefact, a natural language with its region, whose words, punctuation and forms of address
-    copy takes.
-- id: outside-format
-  preferred: outside format
-  admitted: []
-  kind-of: format
-  part-of: []
-  with: []
-  definition: An **outside format** is a format that a party outside the program defines and fixes, such as an API's, a protocol's
-    or that of a file another program reads.
-- id: outside-input
-  preferred: outside input
-  admitted: []
-  kind-of: from-outside
-  part-of: []
-  with: []
-  definition: '**Outside input** is a value from outside, as the data chapter defines it, that a party other than the program
-    controls, such as a request''s body, an uploaded file, a message, or another program''s output, a language model''s or
-    a scraped page''s.'
-- id: punctuation-mark
-  preferred: punctuation mark
-  admitted: []
-  kind-of: mark
-  part-of: []
-  with: []
-  definition: A **punctuation mark** is a mark that text sets between its words, such as a quotation mark, an apostrophe,
-    a dash or an ellipsis.
-- id: claim
-  preferred: claim
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **claim** is text that states something about the code or the work as true, such as what a function does or
-    that a test passes.
-- id: interpreter
-  preferred: interpreter
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: An **interpreter** is a program that runs a language it is handed as text, such as a database's query language,
-    a shell or a template engine.
-- id: lint-rule
-  preferred: lint rule
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **lint rule** is an artefact, one check of the files it reads, code or not, that a linter or another tool
-    applies by its name.
-- id: abbreviation
-  preferred: abbreviation
-  admitted: []
-  kind-of: word
-  part-of: []
-  with: []
-  definition: An **abbreviation** is a word that shortens another word by leaving letters out.
-- id: act
-  preferred: act
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: An **act** is a function that changes something, named by a verb and its object.
-- id: member-name
-  preferred: member name
-  admitted: []
-  kind-of: name
-  part-of: []
-  with: []
-  definition: A **member name** is a name that a member of a type or of an object bears, such as a field's, a method's or
-    a module's export.
-- id: mapping-key
-  preferred: key of a mapping
-  admitted: []
-  kind-of: value
-  part-of:
-  - mapping
-  with: []
-  definition: A **key of a mapping** is a value under which a mapping holds another.
-fact-types:
-- id: attempt-waits-for-duration
-  roles:
-  - id: attempt
-    concept: attempt
-  - id: wait
-    concept: duration
-  reading: <attempt> waits for <wait>
-  with: []
-- id: branch-covers-member
-  roles:
-  - id: branch
-    concept: branch
-  - id: member
-    concept: set-member
-  reading: <branch> covers <member>
-  with: []
-- id: case-exercises-value
-  roles:
-  - id: case
-    concept: case
-  - id: value
-    concept: value
-  reading: <case> exercises <value>
-  with: []
-- id: case-makes-assertion
-  roles:
+  - id: accepted-vulnerability
+    preferred: accepted vulnerability
+    admitted: []
+    kind-of: vulnerability
+    part-of: []
+    with: []
+    definition: An **accepted vulnerability** is a vulnerability that a person has accepted
+      by name, with its advisory, why it does not reach the program or why no fix exists
+      yet, and a date to review it.
+  - id: access-identifier
+    preferred: access identifier
+    admitted: []
+    kind-of: identifier
+    part-of: []
+    with: []
+    definition: An **access identifier** is an identifier that grants or refuses access, such
+      as a user name, an email address or a domain name.
+  - id: act-step
+    preferred: act step
+    admitted: []
+    kind-of: test-code
+    part-of:
+      - case
+    with: []
+    definition: An **act step** is test code of a case that does the one thing the case checks.
+  - id: ambient-value
+    preferred: ambient value
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **ambient value** is a value that code reads from where it runs rather
+      than from its input, such as the wall clock's time, the machine's time zone, the
+      process's locale or a platform's default encoding.
+  - id: amount-of-money
+    preferred: amount of money
+    admitted: []
+    kind-of: exact-quantity
+    part-of: []
+    with: []
+    definition: An **amount of money** is an exact quantity of one currency.
+  - id: arrange-step
+    preferred: arrange step
+    admitted: []
+    kind-of: test-code
+    part-of:
+      - case
+    with: []
+    definition: An **arrange step** is test code of a case that sets up what the case needs
+      before it acts.
+  - id: assert-step
+    preferred: assert step
+    admitted: []
+    kind-of: test-code
+    part-of:
+      - case
+    with: []
+    definition: An **assert step** is test code of a case that checks what its act step did.
   - id: assertion
-    concept: assertion
-  - id: case
-    concept: case
-  reading: <case> makes <assertion>
-  with: []
-- id: case-produces-failure
-  roles:
-  - id: case
-    concept: case
-  - id: failure
-    concept: failure
-  reading: <case> produces <failure>
-  with: []
-- id: code-compares-value
-  roles:
-  - id: comparer
-    concept: code
-  - id: value
-    concept: value
-  reading: <comparer> compares <value>
-  with: []
-- id: code-holds-resource
-  roles:
-  - id: holder
-    concept: code
-  - id: resource
-    concept: resource
-  reading: <holder> holds <resource>
-  with: []
-- id: cryptography-uses-algorithm
-  roles:
+    preferred: assertion
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: An **assertion** is test code that checks a value against what a case expects.
+  - id: behaviour-word
+    preferred: behaviour word
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: The **behaviour word** is the word that opens the behaviour in a case's name.
+  - id: boolean
+    preferred: boolean
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **boolean** is a value that is either true or false.
+  - id: boolean-name
+    preferred: boolean name
+    admitted: []
+    kind-of: name
+    part-of: []
+    with: []
+    definition: A **boolean name** is a name that a boolean bears, such as a variable's, a
+      field's or a parameter's.
+  - id: boolean-prefix
+    preferred: boolean prefix
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **boolean prefix** is a word that opens a boolean's name and tells what
+      kind of switch it is.
+  - id: boot-spec
+    preferred: boot spec
+    admitted: []
+    kind-of: spec
+    part-of: []
+    with: []
+    definition: A **boot spec** is a spec of the whole program, started as its entry file
+      starts it, with the real assembly and only the systems outside the program replaced
+      by their fakes.
+  - id: bug-fix
+    preferred: bug fix
+    admitted: []
+    kind-of: change
+    part-of: []
+    with: []
+    definition: A **bug fix** is a change to the repository that corrects a defect.
+  - id: build-code-folder
+    preferred: build-code folder
+    admitted: []
+    kind-of: folder
+    part-of:
+      - package
+    with: []
+    definition: A package's **build-code folder** is the folder of the code that builds or
+      maintains the package and ships in none of its artefacts.
+  - id: business-term
+    preferred: term of the business
+    admitted: []
+    kind-of: word
+    part-of:
+      - ubiquitous-language
+    with: []
+    definition: A **term of the business** is a word of the ubiquitous language, the
+      business's own word for one of its concepts.
+  - id: calendar-date
+    preferred: calendar date
+    admitted: []
+    kind-of: time
+    part-of: []
+    with: []
+    definition: A **calendar date** is a time that names a day of the calendar, with no time
+      of day and no offset.
+  - id: call-across-a-process-boundary
+    preferred: call across a process boundary
+    admitted:
+      - outside call
+    kind-of: call
+    part-of: []
+    with: []
+    definition: A **call across a process boundary** is a call whose callee runs in another
+      process, such as a request to a service, a database or another program.
+  - id: capped-work
+    preferred: capped work
+    admitted: []
+    kind-of: outside-sized-work
+    part-of: []
+    with: []
+    definition: '**Capped work** is outside-sized work over a count of items the program caps.'
+  - id: cast
+    preferred: cast
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **cast** is code that claims a type or a presence no check proved, such as
+      an assertion, or a narrowing that checks one field and claims the whole type.
+  - id: choice
+    preferred: strategic choice
+    admitted: []
+    kind-of: activity
+    part-of: []
+    with: []
+    definition: A **strategic choice** is an activity of deciding between real alternatives
+      that a later reader could propose again and that shapes much of the program beyond
+      one rule or one module, such as its store, its framework, its protocol, its
+      architecture or a policy many later changes follow.
+  - id: closed-set
+    preferred: closed set
+    admitted: []
+    kind-of: set
+    part-of: []
+    with: []
+    definition: A **closed set** is a set on each of whose members the program's logic
+      decides apart, such as stages or outcomes.
+  - id: cognitive-complexity
+    preferred: cognitive complexity
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: '**Cognitive complexity** is a quality of a function, a count of the breaks
+      and the nesting in its flow that a reader has to follow.'
+  - id: colocated-spec-folder
+    preferred: folder of specs beside the code
+    admitted: []
+    kind-of: spec-folder
+    part-of: []
+    with: []
+    definition: A **folder of specs beside the code** is a folder of specs that sits beside
+      the code its specs prove.
+  - id: concurrency-scope
+    preferred: concurrency scope
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **concurrency scope** is code that waits for, cancels and receives the
+      failures of the work started in it.
+  - id: condition-word
+    preferred: condition word
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: The **condition word** is the word that opens the condition in a case's name.
+  - id: construct-mark
+    preferred: construct mark
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **construct mark** is a word in a name that tells which construct of the
+      language it names, such as an `I` prefix or a suffix `Interface`, `Type`, `Class`
+      or `Abstract`, as against a role word, which tells the role the thing plays.
+  - id: conversion
+    preferred: conversion
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **conversion** is a function that turns one value into another and cannot fail.
+  - id: cookie
+    preferred: cookie
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **cookie** is a value that a browser keeps for a site and sends back with
+      its later requests to that site, set by the program's `Set-Cookie` header or by its
+      pages' script (RFC 6265).
+  - id: copy-of-a-fact
+    preferred: copy of a fact
+    admitted: []
+    kind-of: fact
+    part-of: []
+    with: []
+    definition: A **copy of a fact** is a fact kept a second time and derived from its
+      source, such as a cache or a stored total.
+  - id: critical-scenario
+    preferred: critical scenario
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **critical scenario** is text of `PROJECT.md` that describes one way the
+      product's users reach what matters most to them.
+  - id: cross-version-shape
+    preferred: shape written across versions
+    admitted: []
+    kind-of: shape
+    part-of: []
+    with: []
+    definition: A **shape written across versions** is a shape that another version of the
+      program also writes, such as a stored record or a message between its instances.
+  - id: cryptographic-algorithm
+    preferred: cryptographic algorithm
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **cryptographic algorithm** is an artefact, a named procedure of
+      cryptography with its mode and key size, such as a cipher, a hash, a signature
+      scheme or a key exchange.
   - id: cryptography
-    concept: cryptography
-  - id: algorithm
-    concept: cryptographic-algorithm
-  reading: <cryptography> uses <algorithm>
-  with: []
-- id: formatter-uses-setting
-  roles:
-  - id: formatter
-    concept: formatter
-  - id: setting
-    concept: setting
-  reading: <formatter> uses <setting>
-  with: []
-- id: function-takes-positional-parameter
-  roles:
-  - id: function
-    concept: function
-  - id: parameter
-    concept: positional-parameter
-  - id: value
-    concept: value
-  reading: <function> takes <value> as <parameter> by position
-  with: []
-- id: name-conveys-meaning
-  roles:
-  - id: name
-    concept: name
-  - id: meaning
-    concept: meaning
-  reading: <name> conveys <meaning>
-  with: []
-- id: name-ends-with-word
-  roles:
-  - id: name
-    concept: name
-  - id: word
-    concept: word
-  reading: <name> ends with <word>
-  with: []
-- id: name-is-word
-  roles:
-  - id: name
-    concept: name
-  - id: word
-    concept: word
-  reading: <name> is no more than <word>
-  with: []
-- id: name-opens-with-word
-  roles:
-  - id: name
-    concept: name
-  - id: word
-    concept: word
-  reading: <name> opens with <word>
-  with: []
-- id: name-written-in-case
-  roles:
-  - id: name
-    concept: name
-  - id: case
-    concept: name-case
-  reading: <name> is written in <case>
-  with: []
-- id: occurrence-has-measure
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: measure
-    concept: quality
-  reading: <occurrence> measures within a bound in <measure>
-  with: []
-- id: operation-is-idempotent
-  roles:
-  - id: operation
-    concept: operation
-  reading: <operation> is idempotent
-  with: []
-- id: parse-reads-shape
-  roles:
-  - id: parse
-    concept: parse
-  - id: shape
-    concept: shape
-  reading: <parse> reads <shape>
-  with: []
-- id: rounding-applies-to-value
-  roles:
-  - id: rounding
-    concept: rounding
-  - id: value
-    concept: value
-  reading: <rounding> applies to <value>
-  with: []
-- id: run-makes-resource
-  roles:
-  - id: run
-    concept: run
-  - id: resource
-    concept: resource
-  reading: <run> makes <resource>
-  with: []
-- id: set-has-member
-  roles:
-  - id: set
-    concept: set
-  - id: member
-    concept: set-member
-  reading: <set> has <member>
-  with: []
-- id: test-code-proves-artefact
-  roles:
-  - id: test-code
-    concept: test-code
-  - id: proved
-    concept: information
-  reading: <test-code> proves <proved>
-  with: []
-- id: text-has-encoding
-  roles:
-  - id: text
-    concept: text
+    preferred: cryptography
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: '**Cryptography** is code that encrypts, signs, hashes or derives keys by an
+      algorithm.'
+  - id: dating-word
+    preferred: dating word
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **dating word** is a word that dates a name rather than describes it, such
+      as `new`, `old`, `v2`, `legacy`, `fixed`, `improved` or `final`.
+  - id: debug-output
+    preferred: debug output
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: '**Debug output** is code that writes output, or halts the run, only to
+      follow a run while the code is developed, such as a printed value, a dump or a
+      breakpoint.'
+  - id: decision-entry
+    preferred: entry of the decision record
+    admitted: []
+    kind-of: knowledge
+    part-of: []
+    with: []
+    definition: 'An **entry of the decision record** is knowledge of one strategic choice as
+      it now stands: what was chosen, what was rejected and why, and its date.'
+  - id: decorative-image
+    preferred: decorative image
+    admitted: []
+    kind-of: non-text-content
+    part-of: []
+    with: []
+    definition: A **decorative image** is non-text content, an image, that tells nothing and
+      is shown only for its look.
+  - id: documentation
+    preferred: documentation
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: '**Documentation** is text that tells a caller what a declaration does for it.'
+  - id: empty-name
+    preferred: empty name
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: An **empty name** is a word that names nothing in particular.
+  - id: empty-verb
+    preferred: empty verb
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: An **empty verb** is a word that names no particular action.
   - id: encoding
-    concept: encoding
-  reading: <text> has <encoding>
-  with: []
-- id: value-compared-by-value
-  roles:
-  - id: value
-    concept: value
-  - id: key
-    concept: value
-  reading: <value> is compared by <key>
-  with: []
-- id: value-has-measure
-  roles:
-  - id: value
-    concept: value
-  - id: measure
-    concept: quality
-  reading: <value> measures within a bound in <measure>
-  with: []
-- id: value-interpreted-under-ambient-value
-  roles:
-  - id: value
-    concept: value
-  - id: ambient
-    concept: ambient-value
-  reading: <value> is read under <ambient>
-  with: []
-- id: value-written-in-format
-  roles:
-  - id: value
-    concept: value
-  - id: format
-    concept: format
-  reading: <value> is written in <format>
-  with: []
-- id: word-names-concept
-  roles:
-  - id: word
-    concept: word
-  - id: concept
-    concept: concept
-  reading: <word> names <concept>
-  with: []
-- id: failure-carried-by-value
-  roles:
-  - id: failure
-    concept: failure
-  - id: carrier
-    concept: value
-  reading: <failure> is carried by <carrier>
-  with: []
-- id: text-written-in-case
-  roles:
-  - id: text
-    concept: text
-  - id: case
-    concept: name-case
-  reading: <text> is written in <case>
-  with: []
-- id: code-makes-call
-  roles:
-  - id: code
-    concept: code
-  - id: call
-    concept: call
-  reading: <code> makes <call>
-  with: []
-- id: occurrence-causes-occurrence
-  roles:
-  - id: cause
-    concept: occurrence
-  - id: consequence
-    concept: occurrence
-  reading: <cause> brings about <consequence>
-  with: []
-- id: parse-parses-value
-  roles:
-  - id: parse
-    concept: parse
-  - id: from
-    concept: value
-  - id: to
-    concept: value
-  reading: <parse> parses <from> into <to>
-  with: []
-- id: setting-lies-in-file
-  roles:
-  - id: setting
-    concept: setting
-  - id: file
-    concept: file
-  reading: <setting> lies in <file>
-  with: []
-- id: value-derived-from-value
-  roles:
-  - id: derived
-    concept: value
+    preferred: encoding
+    admitted:
+      - character encoding
+    kind-of: format
+    part-of: []
+    with: []
+    definition: An **encoding** is a format that maps text to bytes and back, such as UTF-8
+      or Latin-1.
+  - id: end-to-end-spec
+    preferred: end-to-end spec
+    admitted: []
+    kind-of: spec
+    part-of: []
+    with: []
+    definition: An **end-to-end spec** is a spec of a critical scenario of `PROJECT.md`, run
+      through the built program the way its users reach it.
+  - id: end-to-end-spec-folder
+    preferred: folder of end-to-end specs
+    admitted: []
+    kind-of: spec-folder
+    part-of: []
+    with: []
+    definition: A **folder of end-to-end specs** is a folder of specs that holds the
+      end-to-end specs inside the folder of specs apart from the source.
+  - id: engine
+    preferred: engine
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: An **engine** is a runtime entity, real software, that an implementation over
+      an outside system drives, such as the system itself, a database, a broker, a parser
+      or a file system.
+  - id: error-name
+    preferred: error name
+    admitted: []
+    kind-of: type-name
+    part-of: []
+    with: []
+    definition: An **error name** is a type name that an error's type bears.
+  - id: error-suffix
+    preferred: error suffix
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: The **error suffix** is the word that ends an error's name.
+  - id: exact-quantity
+    preferred: exact quantity
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **exact quantity** is a value that counts money or another quantity of a
+      unit in exact decimal steps, such as an amount in its currency or a weight in
+      grams, a bare count of things such as attempts or lines being none.
+  - id: exit
+    preferred: exit
+    admitted: []
+    kind-of: effect
+    part-of: []
+    with: []
+    definition: An **exit** is an effect that ends the program's process, with an exit code.
+  - id: extension
+    preferred: extension
+    admitted:
+      - file extension
+    kind-of: mark
+    part-of: []
+    with: []
+    definition: An **extension** is a mark that ends a file's name and names its format, such
+      as `.yaml` or `.md`.
+  - id: faked-contract
+    preferred: faked contract
+    admitted: []
+    kind-of: contract
+    part-of: []
+    with: []
+    definition: A **faked contract** is a contract that has a fake for specs to be handed in
+      its place.
+  - id: fixed-delay
+    preferred: fixed delay
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **fixed delay** is code that waits a set time rather than for a condition.
+  - id: fixture
+    preferred: fixture
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **fixture** is test code that builds the data and the objects cases start
+      from, marked `.fixtures`.
+  - id: flaky-case
+    preferred: flaky case
+    admitted:
+      - flaky test
+    kind-of: case
+    part-of:
+      - spec
+    with: []
+    definition: A **flaky case** is a case that passes and fails on the same code.
+  - id: formal-model
+    preferred: formal model
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **formal model** is test code that describes a program's behaviour as the
+      states it can be in, the steps that move it from one state to the next and the
+      invariants every state it reaches keeps, in a language a tool explores.
+  - id: formatter
+    preferred: formatter
+    admitted: []
+    kind-of: tool
+    part-of: []
+    with: []
+    definition: A **formatter** is a tool that rewrites code into one layout.
+  - id: function-name
+    preferred: function name
+    admitted:
+      - function's name
+    kind-of: name
+    part-of: []
+    with: []
+    definition: A **function name** is a name that a function bears.
+  - id: function-with-an-imposed-signature
+    preferred: function with a framework's signature
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **function with a framework's signature** is a function whose signature a
+      framework imposes, which the code cannot choose.
+  - id: gate
+    preferred: gate
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A **gate** is a quality that all the specs together reach or the project's
+      check fails, such as full coverage or every mutant killed.
+  - id: generator
+    preferred: generator
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **generator** is test code that builds varied inputs for a property case.
+  - id: golden-file
+    preferred: golden file
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **golden file** is test code that holds the expected output of a generated
+      format, marked `.golden` and its format's extension.
+  - id: handler-name
+    preferred: handler name
+    admitted: []
+    kind-of: function-name
+    part-of: []
+    with: []
+    definition: A **handler name** is a function name that a handler bears, named for the
+      event it answers.
+  - id: heading
+    preferred: heading
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **heading** is text that titles a document, a page or a section of one.
+  - id: helper-spec
+    preferred: helper's spec
+    admitted: []
+    kind-of: spec
+    part-of: []
+    with: []
+    definition: A **helper's spec** is a spec of a helper of its own.
+  - id: hollow-prefix
+    preferred: hollow prefix
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **hollow prefix** is a word that opens a name and adds no meaning to it,
+      one of `validate`, `try`, `safe` and `make`.
+  - id: imposed-name
+    preferred: imposed name
+    admitted: []
+    kind-of: name
+    part-of: []
+    with: []
+    definition: An **imposed name** is a name that a contract, a framework or the language's
+      convention imposes on a thing, which the code cannot choose.
+  - id: imposed-parameter
+    preferred: imposed parameter
+    admitted: []
+    kind-of: parameter
+    part-of: []
+    with: []
+    definition: An **imposed parameter** is a parameter that a contract or a framework fixes
+      in a signature, which the code cannot leave out.
+  - id: indent
+    preferred: indent
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: The **indent** is the quality of code's layout that says how far each nested
+      line opens.
+  - id: integration-spec
+    preferred: integration spec
+    admitted: []
+    kind-of: spec
+    part-of: []
+    with: []
+    definition: An **integration spec** is a spec of the code that talks to an outside
+      system, run against its real engine in the sandbox, such as in a temporary folder,
+      as the real parser or as a disposable instance of the engine.
+  - id: invariant-value
+    preferred: invariant value
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **invariant value** is a value with an invariant that is equal by its
+      data, such as an amount of money or an email address.
+  - id: key-agreement
+    preferred: key agreement
+    admitted: []
+    kind-of: cryptography
+    part-of: []
+    with: []
+    definition: A **key agreement** is cryptography by which two parties derive a shared secret key.
+  - id: kind-mark
+    preferred: mark of a kind
+    admitted:
+      - kind mark
+    kind-of: mark
+    part-of: []
+    with: []
+    definition: A **mark of a kind** is a mark in a file's name that says which kind of file
+      the vocabulary names it is, such as `.test`, `.fake`, `.fixtures` or `.gen`.
+  - id: lock
+    preferred: lock
+    admitted: []
+    kind-of: resource
+    part-of: []
+    with: []
+    definition: A **lock** is a resource that keeps other work from what it guards while its
+      holder holds it, whether the program holds it in its memory or a store holds it
+      within one of its transactions.
+  - id: logic-under-coverage
+    preferred: logic under coverage
+    admitted: []
+    kind-of: production-code
+    part-of: []
+    with: []
+    definition: The **logic under coverage** is the production code but generated files,
+      declarations, vendored code, and the entry files and the assembly while they decide
+      nothing.
+  - id: look-alike-copy
+    preferred: look-alike copy
+    admitted:
+      - look-alike copy of code
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **look-alike copy** of code is code that looks like other code of the program.
+  - id: loop
+    preferred: loop
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **loop** is code that runs its body once for each item or until a condition holds.
+  - id: machine-text
+    preferred: machine text
+    admitted: []
+    kind-of: string
+    part-of: []
+    with: []
+    definition: "**Machine text** is a string written for another program, or for a later run
+      of the program that wrote it, such as an API's answer, a message, a file's
+      content or a stored record."
+  - id: message-file
+    preferred: messages file
+    admitted: []
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **messages file** is a file that the program's copy, and the templates that
+      fill it, are written into in their source language; a locale's catalogue file, and
+      a catalogue extracted from the code, are none.
+  - id: mutant
+    preferred: mutant
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **mutant** is code that a mutation tool makes from production code by one
+      small change, for the specs to fail on.
+  - id: natural-language
+    preferred: natural language
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **natural language** is an artefact, a language people speak, write or
+      sign, such as English, Polish, Ukrainian or American Sign Language.
+  - id: next-step
+    preferred: next step
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **next step** is a value that an error or an answer holds to tell its
+      reader what to do next, such as an operation to call, a program to start or a value
+      to send.
+  - id: non-text-content
+    preferred: non-text content
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: '**Non-text content** is information that a document or a screen shows and
+      that is no text, wherever it is held, such as an image, an icon, a chart, a diagram
+      or a recording.'
+  - id: optional-part
+    preferred: optional part
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: An **optional part** is code of the program that its user can do without,
+      such as analytics, a preview or a recommendation.
   - id: origin
-    concept: value
-  reading: <derived> is derived from <origin>
-  with: []
-- id: process-receives-value
-  roles:
-  - id: process
-    concept: process
-  - id: value
-    concept: value
-  reading: <process> receives <value>
-  with: []
-- id: suppression-silences-finding
-  roles:
-  - id: suppression
-    concept: suppression
-  - id: finding
-    concept: finding
-  reading: <suppression> silences <finding>
-  with: []
+    preferred: origin
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: "An **origin** is a value, where a request, a message or code comes from, by
+      which its receiver tells one sender from another: for a browser, the scheme, host
+      and port of a URL, or an opaque origin that names none, and elsewhere the sender's
+      identity its platform vouches for, such as the package of an app that sends an
+      intent."
+  - id: outside-code
+    preferred: outside code
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **outside code** is a **value** that names one member of a vocabulary
+      another party owns, such as a carrier's status, an API's error code or a library's
+      enum member.
+  - id: outside-sized-work
+    preferred: outside-sized work
+    admitted: []
+    kind-of: work
+    part-of: []
+    with: []
+    definition: '**Outside-sized work** is work over input whose size an outsider chooses.'
+  - id: parameter-object
+    preferred: parameter object
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A function's **parameter object** is a value, one named object, that carries
+      the parts of one whole the function takes by name.
+  - id: password
+    preferred: password
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **password** is a value that a person or a program presents to prove an identity.
+  - id: person-set-time
+    preferred: person-set time
+    admitted: []
+    kind-of: time
+    part-of: []
+    with: []
+    definition: A **person-set time** is a time that a person sets in a place, such as a
+      meeting, a departure or an opening hour.
+  - id: positional-parameter
+    preferred: positional parameter
+    admitted: []
+    kind-of: parameter
+    part-of: []
+    with: []
+    definition: A **positional parameter** is a parameter that a call fills by its position
+      among the arguments rather than by its name.
+  - id: process-argument
+    preferred: command-line argument
+    admitted:
+      - process argument
+    kind-of: value
+    part-of:
+      - process
+    with: []
+    definition: A **command-line argument** is a value that a process receives on its command
+      line from whoever starts it.
+  - id: property-case
+    preferred: property case
+    admitted: []
+    kind-of: case
+    part-of: []
+    with: []
+    definition: A **property case** is a case that checks a property over many inputs a
+      generator builds.
+  - id: raster-image
+    preferred: raster image
+    admitted: []
+    kind-of: non-text-content
+    part-of: []
+    with: []
+    definition: A **raster image** is non-text content, an image stored as a grid of pixels,
+      such as a photo in JPEG, PNG, AVIF or WebP.
+  - id: reason-comment
+    preferred: reason comment
+    admitted: []
+    kind-of: comment
+    part-of: []
+    with: []
+    definition: A **reason comment** is a comment that gives a constraint, a workaround, a
+      decision or a fact of an outside system the code cannot carry, and is neither
+      documentation, a tool's directive nor a mark another rule asks for.
+  - id: reason-marker
+    preferred: reason marker
+    admitted: []
+    kind-of: mark
+    part-of: []
+    with: []
+    definition: The **reason marker** is the mark that opens the reason in a comment.
+  - id: receiver
+    preferred: receiver
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **receiver** is a runtime entity that takes a call or a message and does
+      what it asks.
+  - id: repeated-transition
+    preferred: repeated transition
+    admitted: []
+    kind-of: data-change
+    part-of: []
+    with: []
+    definition: "A **repeated transition** is a change of the program's data that runs again
+      after it took effect: an **overwriting transition** with the same input, or an
+      **adding transition** with the same identifier of its intent."
+  - id: rounding
+    preferred: rounding
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **rounding** is a function that brings an exact quantity to fewer decimal
+      steps by a mode.
+  - id: safe-retry
+    preferred: safe retry
+    admitted: []
+    kind-of: retry
+    part-of: []
+    with: []
+    definition: A **safe retry** is a retry of an operation that is idempotent by design or
+      that carries an idempotency key its receiver honours.
+  - id: sandbox
+    preferred: sandbox
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: "A spec's or a doctest's **sandbox** is the runtime entity made of these:
+      over a network, the engines and the programs it started, on the loopback; in a file
+      system, a temporary folder and, to read, the repository's files; the processes it
+      started; and the passwords and keys of its engines."
+  - id: security-check
+    preferred: security check
+    admitted: []
+    kind-of: decision
+    part-of: []
+    with: []
+    definition: A **security check** is a decision that guards access or trust, such as a
+      signature's verification, an allowlist, a token's validation or a lookup of rights.
+  - id: security-primitive
+    preferred: security primitive
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **security primitive** is code that does one security task the program
+      relies on, such as hashing a password, encrypting data or comparing secrets in
+      constant time.
+  - id: separate-spec-folder
+    preferred: folder of specs apart from the source
+    admitted: []
+    kind-of: spec-folder
+    part-of: []
+    with: []
+    definition: A **folder of specs apart from the source** is a folder of specs that sits
+      apart from the source folder.
+  - id: size
+    preferred: size
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: A **size** is a quality of a value, the number of bytes it takes as received.
+  - id: snapshot
+    preferred: snapshot
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **snapshot** is test code that records an output for a case to compare
+      against, with the mark its test runner gives it.
+  - id: stakeholder-group
+    preferred: stakeholder group
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: A **stakeholder group** is a group of people whose needs change a unit, such
+      as finance, operations or a database team.
+  - id: standard-error
+    preferred: standard error
+    admitted: []
+    kind-of: standard-stream
+    part-of: []
+    with: []
+    definition: A process's **standard error** is the standard stream numbered 2, to which
+      the process writes.
+  - id: standard-input
+    preferred: standard input
+    admitted: []
+    kind-of: standard-stream
+    part-of: []
+    with: []
+    definition: A process's **standard input** is the standard stream numbered 0, from which
+      the process reads.
+  - id: standard-output
+    preferred: standard output
+    admitted: []
+    kind-of: standard-stream
+    part-of: []
+    with: []
+    definition: A process's **standard output** is the standard stream numbered 1, to which
+      the process writes.
+  - id: standard-stream
+    preferred: standard stream
+    admitted: []
+    kind-of: resource
+    part-of: []
+    with: []
+    definition: A process's **standard stream** is a resource, one of the three streams its
+      host opens for it before it starts, its standard input, its standard output and its
+      standard error.
+  - id: step-comment
+    preferred: step comment
+    admitted: []
+    kind-of: comment
+    part-of: []
+    with: []
+    definition: A **step comment** is a comment that names a case's step.
+  - id: story
+    preferred: story
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **story** is test code, an example that renders a unit in isolation for
+      review, such as a component's story.
+  - id: string
+    preferred: string
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **string** is a value made of a sequence of characters.
+  - id: structure
+    preferred: structure
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **structure** is code that adds a level of abstraction, such as an
+      abstraction, a pattern, a shared module or a level of indirection.
+  - id: table-of-cases
+    preferred: table of cases
+    admitted: []
+    kind-of: test-code
+    part-of: []
+    with: []
+    definition: A **table of cases** is test code that lists the variants of a behaviour as
+      rows, each naming its condition and each run as one case.
+  - id: temporary-file
+    preferred: temporary file
+    admitted: []
+    kind-of: resource
+    part-of: []
+    with: []
+    definition: A **temporary file** is a resource, a file or a folder that a program makes
+      on a file system for a passing use, such as one in the system's temporary folder,
+      whether or not it is removed afterwards.
+  - id: test-entry
+    preferred: test entry
+    admitted: []
+    kind-of: further-published-entry
+    part-of: []
+    with: []
+    definition: A **test entry** is a further published entry through which a package offers
+      its consumers the fakes and fixtures they test with.
+  - id: timeout
+    preferred: timeout
+    admitted: []
+    kind-of: duration
+    part-of: []
+    with: []
+    definition: A **timeout** is a duration after which a call stops waiting for its answer.
+  - id: tool-directive
+    preferred: tool's directive
+    admitted: []
+    kind-of: comment
+    part-of: []
+    with: []
+    definition: A **tool's directive** is a comment that a tool reads as an instruction to
+      it, such as a suppression, a generation command or a type reference.
+  - id: topic
+    preferred: topic
+    admitted: []
+    kind-of: concern
+    part-of: []
+    with: []
+    definition: A file's **topic** is the concern the file is about, a thing such as a type,
+      a function, a class, a component, a program's entry or a set of texts, with what
+      only that thing uses.
+  - id: transition-function
+    preferred: transition function
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **transition function** is a function that moves a value from one stage to
+      another.
+  - id: type-name
+    preferred: type name
+    admitted: []
+    kind-of: name
+    part-of: []
+    with: []
+    definition: A **type name** is a name that a type bears.
+  - id: unit-spec
+    preferred: unit spec
+    admitted: []
+    kind-of: spec
+    part-of: []
+    with: []
+    definition: A **unit spec** is a spec of one boundary, with fakes of the contracts
+      through which it reaches the outside.
+  - id: valid-value
+    preferred: valid value
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **valid value** is a value that every invariant of its type accepts.
+  - id: variant
+    preferred: variant
+    admitted: []
+    kind-of: behaviour
+    part-of: []
+    with: []
+    definition: A **variant** is a behaviour of a unit under one condition, among several
+      that differ only in their inputs and outcomes.
+  - id: verification
+    preferred: verification
+    admitted: []
+    kind-of: activity
+    part-of: []
+    with: []
+    definition: A **verification** is an activity in which a participant checks a claim or a
+      result against the code, a run or the check's output before relying on it.
+  - id: wall-clock
+    preferred: wall clock
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: The **wall clock** is the runtime entity, the machine's clock of the current
+      time of day, that can be set, corrected or moved by a change of season.
+  - id: wall-time
+    preferred: wall time
+    admitted: []
+    kind-of: time
+    part-of: []
+    with: []
+    definition: A **wall time** is a time made of a calendar date and a time of day with no
+      offset, as a clock in some place shows them.
+  - id: witness
+    preferred: witness
+    admitted: []
+    kind-of: predicate
+    part-of:
+      - formal-model
+    with: []
+    definition: A **witness** of an invariant is a predicate over a formal model's states
+      that holds in a state where the invariant could fail, so a run that reaches it
+      shows the invariant was tried there.
+  - id: adding-transition
+    preferred: adding transition
+    admitted: []
+    kind-of: data-change
+    part-of: []
+    with: []
+    definition: An **adding transition** is a change of the program's data that adds to a
+      value or takes from it, as a deposit or a withdrawal does.
+  - id: overwriting-transition
+    preferred: overwriting transition
+    admitted: []
+    kind-of: data-change
+    part-of: []
+    with: []
+    definition: An **overwriting transition** is a change of the program's data that gives
+      what it changes a value independent of the one it starts from, as moving an order
+      into a stage or renaming an account does.
+  - id: body
+    preferred: body
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **body** is code that a function, a loop, a condition or a file holds as
+      its run of statements.
+  - id: catch-all-name
+    preferred: catch-all name
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: A **catch-all name** is a word that names a heap rather than a purpose, such
+      as `helpers`, `misc` or `stuff`.
+  - id: test-runner
+    preferred: test runner
+    admitted: []
+    kind-of: tool
+    part-of: []
+    with: []
+    definition: The **test runner** is the tool that finds the specs and runs them.
+  - id: case-name
+    preferred: case name
+    admitted: []
+    kind-of: name
+    part-of: []
+    with: []
+    definition: A **case name** is a name that a **case** bears, the text its spec gives it.
+  - id: checked-constructor
+    preferred: checked constructor
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **checked constructor** is a function that takes a value's own
+      representation and fails only on its invariant, spelled `<Type>.<create>` until a
+      language's chapter names its form.
+  - id: dash
+    preferred: dash
+    admitted: []
+    kind-of: punctuation-mark
+    part-of: []
+    with: []
+    definition: A **dash** is a punctuation mark, `—`, that sets one part of a sentence off
+      from the rest.
+  - id: from-outside
+    preferred: value from outside
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **value from outside** is a value that a party outside the program
+      controls, or that the program itself wrote in an earlier run or version, such as
+      text, a response, a file, a message, a stored record or another program's output.
+  - id: literal
+    preferred: literal
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **literal** is code that writes a value out as it is, such as a number, a
+      string or a list.
+  - id: locale
+    preferred: locale
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **locale** is an artefact, a natural language with its region, whose words,
+      punctuation and forms of address copy takes.
+  - id: outside-format
+    preferred: outside format
+    admitted: []
+    kind-of: format
+    part-of: []
+    with: []
+    definition: An **outside format** is a format that a party outside the program defines
+      and fixes, such as an API's, a protocol's or that of a file another program reads.
+  - id: outside-input
+    preferred: outside input
+    admitted: []
+    kind-of: from-outside
+    part-of: []
+    with: []
+    definition: "**Outside input** is a value from outside, as the data chapter defines it,
+      that a party other than the program controls, such as a request's body, an
+      uploaded file, a message, or another program's output, a language model's or a
+      scraped page's."
+  - id: punctuation-mark
+    preferred: punctuation mark
+    admitted: []
+    kind-of: mark
+    part-of: []
+    with: []
+    definition: A **punctuation mark** is a mark that text sets between its words, such as a
+      quotation mark, an apostrophe, a dash or an ellipsis.
+  - id: interpreter
+    preferred: interpreter
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: An **interpreter** is a program that runs a language it is handed as text,
+      such as a database's query language, a shell or a template engine.
+  - id: lint-rule
+    preferred: lint rule
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **lint rule** is an artefact, one check of the files it reads, code or not,
+      that a linter or another tool applies by its name.
+  - id: abbreviation
+    preferred: abbreviation
+    admitted: []
+    kind-of: word
+    part-of: []
+    with: []
+    definition: An **abbreviation** is a word that shortens another word by leaving letters out.
+  - id: member-name
+    preferred: member name
+    admitted: []
+    kind-of: name
+    part-of: []
+    with: []
+    definition: A **member name** is a name that a member of a type or of an object bears,
+      such as a field's, a method's or a module's export.
+fact-types:
+  - id: attempt-waits-for-duration
+    roles:
+      - id: attempt
+        concept: attempt
+      - id: wait
+        concept: duration
+    reading: <attempt> waits for <wait>
+    with: []
+  - id: branch-covers-member
+    roles:
+      - id: branch
+        concept: branch
+      - id: member
+        concept: set-member
+    reading: <branch> covers <member>
+    with: []
+  - id: case-exercises-value
+    roles:
+      - id: case
+        concept: case
+      - id: value
+        concept: value
+    reading: <case> exercises <value>
+    with: []
+  - id: case-makes-assertion
+    roles:
+      - id: assertion
+        concept: assertion
+      - id: case
+        concept: case
+    reading: <case> makes <assertion>
+    with: []
+  - id: case-produces-failure
+    roles:
+      - id: case
+        concept: case
+      - id: failure
+        concept: failure
+    reading: <case> produces <failure>
+    with: []
+  - id: code-compares-value
+    roles:
+      - id: comparer
+        concept: code
+      - id: value
+        concept: value
+    reading: <comparer> compares <value>
+    with: []
+  - id: code-holds-resource
+    roles:
+      - id: holder
+        concept: code
+      - id: resource
+        concept: resource
+    reading: <holder> holds <resource>
+    with: []
+  - id: cryptography-uses-algorithm
+    roles:
+      - id: cryptography
+        concept: cryptography
+      - id: algorithm
+        concept: cryptographic-algorithm
+    reading: <cryptography> uses <algorithm>
+    with: []
+  - id: formatter-uses-setting
+    roles:
+      - id: formatter
+        concept: formatter
+      - id: setting
+        concept: setting
+    reading: <formatter> uses <setting>
+    with: []
+  - id: function-takes-positional-parameter
+    roles:
+      - id: function
+        concept: function
+      - id: parameter
+        concept: positional-parameter
+      - id: value
+        concept: value
+    reading: <function> takes <value> as <parameter> by position
+    with: []
+  - id: name-conveys-meaning
+    roles:
+      - id: name
+        concept: name
+      - id: meaning
+        concept: meaning
+    reading: <name> conveys <meaning>
+    with: []
+  - id: name-ends-with-word
+    roles:
+      - id: name
+        concept: name
+      - id: word
+        concept: word
+    reading: <name> ends with <word>
+    with: []
+  - id: name-is-word
+    roles:
+      - id: name
+        concept: name
+      - id: word
+        concept: word
+    reading: <name> is no more than <word>
+    with: []
+  - id: name-opens-with-word
+    roles:
+      - id: name
+        concept: name
+      - id: word
+        concept: word
+    reading: <name> opens with <word>
+    with: []
+  - id: name-written-in-case
+    roles:
+      - id: name
+        concept: name
+      - id: case
+        concept: name-case
+    reading: <name> is written in <case>
+    with: []
+  - id: occurrence-has-measure
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: measure
+        concept: quality
+    reading: <occurrence> measures within a bound in <measure>
+    with: []
+  - id: operation-is-idempotent
+    roles:
+      - id: operation
+        concept: operation
+    reading: <operation> is idempotent
+    with: []
+  - id: parse-reads-shape
+    roles:
+      - id: parse
+        concept: parse
+      - id: shape
+        concept: shape
+    reading: <parse> reads <shape>
+    with: []
+  - id: rounding-applies-to-value
+    roles:
+      - id: rounding
+        concept: rounding
+      - id: value
+        concept: value
+    reading: <rounding> applies to <value>
+    with: []
+  - id: run-makes-resource
+    roles:
+      - id: run
+        concept: run
+      - id: resource
+        concept: resource
+    reading: <run> makes <resource>
+    with: []
+  - id: set-has-member
+    roles:
+      - id: set
+        concept: set
+      - id: member
+        concept: set-member
+    reading: <set> has <member>
+    with: []
+  - id: test-code-proves-artefact
+    roles:
+      - id: test-code
+        concept: test-code
+      - id: proved
+        concept: information
+    reading: <test-code> proves <proved>
+    with: []
+  - id: text-has-encoding
+    roles:
+      - id: text
+        concept: text
+      - id: encoding
+        concept: encoding
+    reading: <text> has <encoding>
+    with: []
+  - id: value-compared-by-value
+    roles:
+      - id: value
+        concept: value
+      - id: key
+        concept: value
+    reading: <value> is compared by <key>
+    with: []
+  - id: value-has-measure
+    roles:
+      - id: value
+        concept: value
+      - id: measure
+        concept: quality
+    reading: <value> measures within a bound in <measure>
+    with: []
+  - id: value-interpreted-under-ambient-value
+    roles:
+      - id: value
+        concept: value
+      - id: ambient
+        concept: ambient-value
+    reading: <value> is read under <ambient>
+    with: []
+  - id: value-written-in-format
+    roles:
+      - id: value
+        concept: value
+      - id: format
+        concept: format
+    reading: <value> is written in <format>
+    with: []
+  - id: word-names-concept
+    roles:
+      - id: word
+        concept: word
+      - id: concept
+        concept: concept
+    reading: <word> names <concept>
+    with: []
+  - id: failure-carried-by-value
+    roles:
+      - id: failure
+        concept: failure
+      - id: carrier
+        concept: value
+    reading: <failure> is carried by <carrier>
+    with: []
+  - id: text-written-in-case
+    roles:
+      - id: text
+        concept: text
+      - id: case
+        concept: name-case
+    reading: <text> is written in <case>
+    with: []
+  - id: code-makes-call
+    roles:
+      - id: code
+        concept: code
+      - id: call
+        concept: call
+    reading: <code> makes <call>
+    with: []
+  - id: occurrence-causes-occurrence
+    roles:
+      - id: cause
+        concept: occurrence
+      - id: consequence
+        concept: occurrence
+    reading: <cause> brings about <consequence>
+    with: []
+  - id: parse-parses-value
+    roles:
+      - id: parse
+        concept: parse
+      - id: from
+        concept: value
+      - id: to
+        concept: value
+    reading: <parse> parses <from> into <to>
+    with: []
+  - id: setting-lies-in-file
+    roles:
+      - id: setting
+        concept: setting
+      - id: file
+        concept: file
+    reading: <setting> lies in <file>
+    with: []
+  - id: value-derived-from-value
+    roles:
+      - id: derived
+        concept: value
+      - id: origin
+        concept: value
+    reading: <derived> is derived from <origin>
+    with: []
+  - id: process-receives-value
+    roles:
+      - id: process
+        concept: process
+      - id: value
+        concept: value
+    reading: <process> receives <value>
+    with: []
+  - id: suppression-silences-finding
+    roles:
+      - id: suppression
+        concept: suppression
+      - id: finding
+        concept: finding
+    reading: <suppression> silences <finding>
+    with: []
 parameters:
-- id: boolean-prefixes
-  type: list
-  default:
-  - is
-  - has
-  - can
-  - should
-  - did
-  tighten: subset
-- id: copies-before-joining
-  type: number
-  default: 3
-  tighten: higher
-- id: error-suffix
-  type: text
-  default: Error
-  tighten: null
-- id: factory-word
-  type: text
-  default: create
-  tighten: null
-- id: fixture
-  type: text
-  default: fixtures
-  tighten: null
-- id: hollow-prefixes
-  type: list
-  default:
-  - validate
-  - try
-  - safe
-  - make
-  tighten: superset
-- id: indent-width
-  type: number
-  default: 2
-  tighten: null
-- id: max-cognitive-complexity
-  type: number
-  default: 15
-  tighten: lower
-- id: max-function-lines
-  type: number
-  default: 100
-  tighten: lower
-- id: max-line-width
-  type: number
-  default: 100
-  tighten: lower
-- id: max-memory-growth
-  type: text
-  default: n
-  tighten: null
-- id: max-positional-parameters
-  type: number
-  default: 3
-  tighten: lower
-- id: max-time-growth
-  type: text
-  default: n log n
-  tighten: null
-- id: parts-word
-  type: text
-  default: of
-  tighten: null
-- id: reason-marker
-  type: text
-  default: 'Why:'
-  tighten: null
-- id: end-to-end-spec
-  type: text
-  default: e2e
-  tighten: null
-- id: end-to-end-spec-folder
-  type: text
-  default: e2e
-  tighten: null
-- id: golden-file
-  type: text
-  default: golden
-  tighten: null
-- id: integration-spec
-  type: text
-  default: integration
-  tighten: null
-- id: behaviour-word
-  type: text
-  default: should
-  tighten: null
-- id: condition-word
-  type: text
-  default: when
-  tighten: null
-- id: empty-names
-  type: list
-  default:
-  - data
-  - result
-  - temp
-  - info
-  - item
-  - value
-  - obj
-  - arr
-  - stuff
-  - thing
-  tighten: superset
-- id: empty-verbs
-  type: list
-  default:
-  - handle
-  - process
-  - manage
-  - do
-  - run
-  - execute
-  - get
-  - set
-  - update
-  tighten: superset
-- id: step-comments
-  type: list
-  default:
-  - Arrange
-  - Act
-  - Assert
-  tighten: null
-- id: name-case
-  type: text
-  default: kebab-case
-  tighten: null
-- id: build-code-folder
-  type: text
-  default: scripts
-  tighten: null
-- id: colocated-spec-folder
-  type: text
-  default: __tests__
-  tighten: null
-- id: separate-spec-folder
-  type: text
-  default: tests
-  tighten: null
-- id: message-file-name
-  type: text
-  default: messages
-  tighten: null
+  - id: boolean-prefixes
+    type: list
+    default:
+      - is
+      - has
+      - can
+      - should
+      - did
+    tighten: subset
+  - id: copies-before-joining
+    type: number
+    default: 3
+    tighten: higher
+  - id: error-suffix
+    type: text
+    default: Error
+    tighten: null
+  - id: factory-word
+    type: text
+    default: create
+    tighten: null
+  - id: fixture
+    type: text
+    default: fixtures
+    tighten: null
+  - id: hollow-prefixes
+    type: list
+    default:
+      - validate
+      - try
+      - safe
+      - make
+    tighten: superset
+  - id: indent-width
+    type: number
+    default: 2
+    tighten: null
+  - id: max-cognitive-complexity
+    type: number
+    default: 15
+    tighten: lower
+  - id: max-function-lines
+    type: number
+    default: 100
+    tighten: lower
+  - id: max-line-width
+    type: number
+    default: 100
+    tighten: lower
+  - id: max-memory-growth
+    type: text
+    default: n
+    tighten: null
+  - id: max-positional-parameters
+    type: number
+    default: 3
+    tighten: lower
+  - id: max-time-growth
+    type: text
+    default: n log n
+    tighten: null
+  - id: reason-marker
+    type: text
+    default: 'Why:'
+    tighten: null
+  - id: end-to-end-spec
+    type: text
+    default: e2e
+    tighten: null
+  - id: end-to-end-spec-folder
+    type: text
+    default: e2e
+    tighten: null
+  - id: golden-file
+    type: text
+    default: golden
+    tighten: null
+  - id: integration-spec
+    type: text
+    default: integration
+    tighten: null
+  - id: behaviour-word
+    type: text
+    default: should
+    tighten: null
+  - id: condition-word
+    type: text
+    default: when
+    tighten: null
+  - id: empty-names
+    type: list
+    default:
+      - data
+      - result
+      - temp
+      - info
+      - item
+      - value
+      - obj
+      - arr
+      - stuff
+      - thing
+    tighten: superset
+  - id: empty-verbs
+    type: list
+    default:
+      - handle
+      - process
+      - manage
+      - do
+      - run
+      - execute
+      - get
+      - set
+      - update
+    tighten: superset
+  - id: step-comments
+    type: list
+    default:
+      - Arrange
+      - Act
+      - Assert
+    tighten: null
+  - id: name-case
+    type: text
+    default: kebab-case
+    tighten: null
+  - id: build-code-folder
+    type: text
+    default: scripts
+    tighten: null
+  - id: colocated-spec-folder
+    type: text
+    default: __tests__
+    tighten: null
+  - id: separate-spec-folder
+    type: text
+    default: tests
+    tighten: null
+  - id: message-file-name
+    type: text
+    default: messages
+    tighten: null

@@ -1,11 +1,17 @@
+# Why: each unit pins the tools its own chapters run in its own mise.toml and mise.lock, so it lifts
+# out of the monorepo whole; this file pins only the root's. `mise install --monorepo` installs every
+# unit's tools too, as mise-action does in CI.
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/*", "packages/*", "packages/@design/*"]
+lockfile = false
+
 [tools]
 actionlint = "1.7.12"
-ast-grep = "0.51.1"
 betterleaks = "1.9.0"
 bun = "1.4.4"
-hadolint = "2.15.1"
 lefthook = "2.2.2"
-"npm:dclint" = "3.1.0"
 osv-scanner = "2.7.0"
 python = "3.14.8"
 rumdl = "0.2.79"

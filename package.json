@@ -41,7 +41,8 @@
     "fix:format:tombi": "tombi format",
     "fix:lint:biome": "biome check --write",
     "fix:lint:rumdl": "rumdl check --fix .",
-    "fix:lint:syncpack": "syncpack fix"
+    "fix:lint:syncpack": "syncpack fix",
+    "postinstall": "bun run --filter './packages/**' build && bun run --filter './apps/**' generate"
   },
   "workspaces": [
     "apps/*",
@@ -58,13 +59,16 @@
     "@swc/core@1.16.20": "patches/@swc%2Fcore@1.16.20.patch"
   },
   "resolutions": {
+    "cross-spawn": "7.1.2",
     "fast-uri": "3.1.9",
     "glob": "14.0.6",
     "happy-dom": "21.0.4",
-    "minimatch": "11.0.9",
+    "minimatch": "11.0.10",
     "qs": "6.16.1",
     "seroval": "1.6.11",
-    "seroval-plugins": "1.6.11"
+    "seroval-plugins": "1.6.11",
+    "tar": "8.0.4",
+    "ws": "8.23.1"
   },
   "trustedDependencies": []
 }

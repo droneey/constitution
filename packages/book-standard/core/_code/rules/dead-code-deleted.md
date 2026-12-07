@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-reaches-artefact
 about:
   role: reached
@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All dead **code** is deleted: no **file**, **dependency**, export, **parameter**, variable or label is unused, **production code** that only **test code** reaches counting as unused, and no statement is unreachable. Exempt: an **imposed parameter**, spelled in its **language**'s form for one left unused where the **language** has one; an export a **package** offers through its **published entries**; and a **type** that names a part of an exported **function**'s **signature**, such as its **parameter object** or its result, though **test code** alone imports it.
+All dead **code** is deleted: no **file**, **dependency**, export, variable or label is unused, no **parameter** but an **imposed parameter** is unused, **production code** that only **test code** reaches counting as unused, and no statement is unreachable. An unused **imposed parameter** is spelled in its **language**'s form for one left unused, where the **language** has one. Exempt: an export a **package** offers through its **published entries**, and a **type** that names a part of an exported **function**'s **signature**, such as its **parameter object** or its result, though **test code** alone imports it.
 
 ## Why
 

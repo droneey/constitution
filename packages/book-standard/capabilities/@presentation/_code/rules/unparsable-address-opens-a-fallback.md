@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **screen address** that fails its **parse** opens its **screen** with the **screen**'s defaults, or a fallback **screen**. It never crashes the **screen**, and never fills it from the parts of the **address** that did parse.
+Every **screen address** that fails its **parse**, whole or in part, opens its **screen** with the **screen**'s defaults in place of what failed, or a fallback **screen**. It never crashes the **screen**.
 
 ## Why
 
@@ -18,18 +18,17 @@ Anyone can write a link and send it to the user, so an address whose failed pars
 
 ```pseudo title="Avoid"
 component OrdersScreen({ address })
-  let query = {
-    page: parsePage(address.query.page) ?? 1,
-    status: parseStatus(address.query.status)  # keeps what parsed of a broken address
-  }
+  let query = OrdersAddress.parseOrThrow(address.query)  # a broken link crashes the screen
 
   return OrderList(page: query.page, status: query.status)
 ```
 
 ```pseudo title="Prefer"
 component OrdersScreen({ address })
-  let parsed = OrdersAddress.parse(address.query)
-  let query = parsed.isValid ? parsed.value : OrdersAddress.defaults
+  let query = {
+    page: parsePage(address.query.page) ?? OrdersAddress.defaults.page,
+    status: parseStatus(address.query.status) ?? OrdersAddress.defaults.status
+  }
 
   return OrderList(page: query.page, status: query.status)
 ```

@@ -7,9 +7,11 @@ import { Refusal, RefusalCode } from '../../../../../domain/generation/value-obj
 import { buildSettings } from '../../../../../domain/generation/value-objects/__tests__/units.fixtures';
 import { HeldKind } from '../../../../../domain/root-files/value-objects';
 import { buildPath } from '../../../../../domain/shared/value-objects/__tests__/project-path.fixtures';
-import type { ModelQueries } from '../../../../contracts';
+import type { ModelQueries, StepRunner } from '../../../../contracts';
 import { RunStatus } from '../../../../contracts';
 import type { HookCall } from '../../../../contracts/__tests__/hook-runner.fake';
+import type { MemoryProject } from '../../../../contracts/__tests__/memory-project.fixtures';
+import { createStepRunnerFake } from '../../../../contracts/__tests__/step-runner.fake';
 import type { HarnessStart } from '../../../__tests__/presets.fixtures';
 import {
   createPresetsHarness,
@@ -47,6 +49,16 @@ const oneProject = {
   },
   ignored: bookPaths,
 };
+
+const buildStoppedRunner = (): StepRunner => ({
+  run: () => ({
+    status: RunStatus.Stopped,
+    refusal: Refusal.create(RefusalCode.ChangedDuringWrite, [
+      'pyproject.toml',
+    ]),
+    done: [],
+  }),
+});
 
 describe('writePresets', () => {
   it('should write what the books set, then find no difference and write nothing, when the project is written twice', () => {
@@ -118,15 +130,7 @@ describe('writePresets', () => {
     // Arrange
     const harness = createPresetsHarness({
       ...oneProject,
-      buildRunner: () => ({
-        run: () => ({
-          status: RunStatus.Stopped,
-          refusal: Refusal.create(RefusalCode.ChangedDuringWrite, [
-            'pyproject.toml',
-          ]),
-          done: [],
-        }),
-      }),
+      buildRunner: buildStoppedRunner,
     });
 
     // Act
@@ -219,9 +223,14 @@ describe('writePresets, running the hooks', () => {
     readonly calls: readonly HookCall[];
     readonly change: (files: Map<string, string>) => void;
     readonly condition: string;
+    readonly failures: number;
   }>([
     {
       calls: [
+        {
+          command: 'sh ./fail',
+          folder: '',
+        },
         {
           command: 'sh ./pass',
           folder: 'apps/a',
@@ -229,6 +238,7 @@ describe('writePresets, running the hooks', () => {
       ],
       change: (files) => files.delete('apps/a/.droneey/constitution/presets.gen/jtool/jtool.json'),
       condition: 'when the write wrote a file of only one unit',
+      failures: 1,
     },
     {
       calls: [
@@ -236,18 +246,33 @@ describe('writePresets, running the hooks', () => {
           command: 'sh ./fail',
           folder: '',
         },
+        {
+          command: 'sh ./pass',
+          folder: 'apps/a',
+        },
       ],
       change: (files) => files.set('.droneey/constitution/presets.gen/jtool/stale.json', '{}\n'),
       condition: "when the write removed a file of only the root's",
+      failures: 1,
     },
     {
-      calls: [],
+      calls: [
+        {
+          command: 'sh ./fail',
+          folder: '',
+        },
+        {
+          command: 'sh ./pass',
+          folder: 'apps/a',
+        },
+      ],
       change: () => undefined,
       condition: 'when the write changed nothing',
+      failures: 1,
     },
   ])(
-    'should run only the commands of the units whose files the write changed $condition',
-    ({ calls, change }) => {
+    "should run every unit's command whatever the write changed, $condition",
+    ({ calls, change, failures }) => {
       // Arrange
       const hookCalls: HookCall[] = [];
       const harness = createPresetsHarness({
@@ -261,19 +286,31 @@ describe('writePresets, running the hooks', () => {
       hookCalls.length = 0;
 
       // Act
-      harness.write({
+      const written = harness.write({
         isForced: true,
       });
 
       // Assert
-      expect(hookCalls).toStrictEqual([
-        ...calls,
+      expect([
+        hookCalls,
+        listFailedHooks(written).length,
+      ]).toStrictEqual([
+        [
+          ...calls,
+        ],
+        failures,
       ]);
     },
   );
 
-  it.each([
+  it.each<{
+    readonly buildRunner: (memory: MemoryProject) => StepRunner;
+    readonly condition: string;
+    readonly isForced: boolean;
+    readonly start: HarnessStart;
+  }>([
     {
+      buildRunner: createStepRunnerFake,
       condition: 'when it holds a change back',
       isForced: false,
       start: {
@@ -286,6 +323,7 @@ describe('writePresets, running the hooks', () => {
       },
     },
     {
+      buildRunner: createStepRunnerFake,
       condition: 'when a declared book lies nowhere',
       isForced: true,
       start: {
@@ -295,11 +333,18 @@ describe('writePresets, running the hooks', () => {
         },
       },
     },
-  ])('should run no command $condition', ({ isForced, start }) => {
+    {
+      buildRunner: buildStoppedRunner,
+      condition: 'when a file changed during the write',
+      isForced: true,
+      start: hookedProject(),
+    },
+  ])('should run no command $condition', ({ buildRunner, isForced, start }) => {
     // Arrange
     const hookCalls: HookCall[] = [];
     const harness = createPresetsHarness({
       ...start,
+      buildRunner,
       hookCalls,
     });
 

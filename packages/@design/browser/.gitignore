@@ -1,5 +1,7 @@
-# The theme the build generates
-/src/libs/ui/theme/*.gen.*
+# The theme and Tailwind's binding of it, which the build generates
+/src/theme/*.gen.*
+/src/integrations/tailwind/*.gen.*
+/src/theme/constants/*.gen.*
 
 # git
 *.pem
@@ -18,6 +20,7 @@ id_rsa
 .stryker-tmp/
 reports/mutation/
 *.tsbuildinfo
+/dist/
 .claude/settings.local.json
 .claude/worktrees/
 .DS_Store
@@ -51,6 +54,7 @@ reports/mutation/
 
 # js-runtime
 **/node_modules/
+mise.local.toml
 **/local/**
 
 # rumdl

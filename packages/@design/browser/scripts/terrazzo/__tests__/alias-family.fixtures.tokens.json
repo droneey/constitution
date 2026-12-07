@@ -1,0 +1,10 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "prose": {
+        "$value": "{font.family.sans}"
+      }
+    }
+  }
+}

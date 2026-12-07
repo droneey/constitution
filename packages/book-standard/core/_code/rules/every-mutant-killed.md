@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-While a mutation **tool** exists for its **language**, every **mutant** of the **logic under coverage** that a **change** touches, its changed lines and its new **files**, is killed by the **specs** the coverage **gate** counts. A **mutant** left alive is left out by the mutation **tool**'s **configuration** or marked in the **code** with its **reason**. Exempt: a **mutant** no **behaviour** can tell apart, and one in **code** no caller relies on, such as a log **call** or **text** that a **person** reads and no **code** does.
+While a mutation **tool** exists for its **language**, every **mutant** of the **logic under coverage** that a **change** touches, its changed lines and its new **files**, is killed by the **specs** the coverage **gate** counts. A **mutant** left alive is left out by the mutation **tool**'s **configuration** or marked in the **code** with its **reason**. Exempt: from the first sentence, a **mutant** no **behaviour** can tell apart, and one in **code** no caller relies on, such as a log **call** or **text** that a **person** reads and no **code** does.
 
 ## Why
 

@@ -1,0 +1,19 @@
+- id: config-file.tsdown.tsdown-config-ts
+  concept: config-file
+  glob:
+    - '**/tsdown.config.ts'
+  pos:
+    - a/tsdown.config.ts
+  neg:
+    - a/tsup.config.ts
+    - a/tsdown.config.ts.bak
+    - a/tsdown.config.test.ts
+- id: dependency.tsdown.tsdown
+  concept: dependency
+  host: manifest
+  regex: '"tsdown"\s*:'
+  pos:
+    - '{"devDependencies": {"tsdown": "0.23.8"}}'
+  neg:
+    - '{"devDependencies": {"tsdown-plugin": "1.0.0"}}'
+    - '{"devDependencies": {"@tsdown/css": "0.23.8"}}'

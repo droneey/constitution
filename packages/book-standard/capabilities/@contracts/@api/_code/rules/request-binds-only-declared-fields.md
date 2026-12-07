@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **API request** sets only the fields its **operation**'s declared **shape** lets a caller set, and the **identifier** a caller makes for what it creates, checked for its form. It never sets a field the **program** decides other than that **identifier**. Such fields include an owner, a role, a status and an **identifier**.
+Every **API request** sets only the fields its **operation**'s declared **shape** lets a caller set, and never a field the **program** decides, such as an owner, a role, a status or an **identifier** the **program** makes.
 
 ## Why
 

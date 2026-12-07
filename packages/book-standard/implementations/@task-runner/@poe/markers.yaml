@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']poethepoet(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["poethepoet>=1"]'
+    - 'dependencies = ["poethepoet>=1"]'
   neg:
-  - 'dependencies = ["poethepoetx>=1"]'
+    - 'dependencies = ["poethepoetx>=1"]'

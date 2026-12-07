@@ -1,9 +1,31 @@
 [test]
-coveragePathIgnorePatterns = ["**/root/**", "**/__tests__/**", "**/main.*", "**/*.suite.*", "**/*.e2e.test.*", "**/*.fake.*", "**/*.fixtures.*", "**/*.golden.*", "**/*.integration.test.*", "**/__snapshots__/*.snap", "**/*.test.*", "**/*.gen/**", "**/*.gen.*", ".droneey/constitution/presets.gen/**", "**/main.ts", "**/entrypoints/**", "**/integrations/**", "tests/acceptance/fixtures/**", "../**"]
+coveragePathIgnorePatterns = [
+  "**/root/**",
+  "**/__tests__/**",
+  "**/main.*",
+  "**/*.suite.*",
+  "**/*.e2e.test.*",
+  "**/*.fake.*",
+  "**/*.fixtures.*",
+  "**/*.qnt",
+  "**/*.golden.*",
+  "**/*.integration.test.*",
+  "**/__snapshots__/*.snap",
+  "**/*.test.*",
+  "**/*.gen/**",
+  "**/*.gen.*",
+  ".droneey/constitution/presets.gen/**",
+  "**/main.ts",
+  "**/entrypoints/**",
+  "**/integrations/**",
+  "tests/acceptance/fixtures/**",
+  "../**"
+]
 
 # bun-test
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+  "./src/__tests__/property-seed.fixtures.ts",
 ]
 randomize = true
 pathIgnorePatterns = ["**/tests/**", "tests/acceptance/fixtures/**", "tests/**"]

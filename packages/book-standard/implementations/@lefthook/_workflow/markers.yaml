@@ -3,9 +3,9 @@
   host: config-file
   regex: '^(pre-commit|prepare-commit-msg|commit-msg|post-commit|pre-push|post-checkout|post-merge|pre-rebase):'
   pos:
-  - "pre-commit:\n  parallel: true\n  jobs:\n    - name: secrets\n      run: betterleaks git --pre-commit --staged --redact\
-    \ --no-banner\n"
-  - "commit-msg:\n  jobs:\n    - name: commit-header-format\n      run: scripts/check-commit-header.sh\
-    \ {1}\n"
+    - "pre-commit:\n  parallel: true\n  jobs:\n    - name: secrets\n      run: betterleaks git
+      --pre-commit --staged --redact --no-banner\n"
+    - "commit-msg:\n  jobs:\n    - name: commit-header-format\n      run:
+      scripts/check-commit-header.sh {1}\n"
   neg:
-  - "output:\n  - summary\n"
+    - "output:\n  - summary\n"

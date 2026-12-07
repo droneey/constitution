@@ -1,24 +1,29 @@
 concepts:
-- id: action
-  preferred: action
-  admitted: []
-  kind-of: quality
-  part-of: []
-  with: []
-  definition: 'An **action** is a quality, one of the three kinds of task a unit runs: check, test and fix.'
-- id: group-task
-  preferred: group task
-  admitted: []
-  kind-of: runner-task
-  part-of: []
-  with: []
-  definition: A **group task** is a runner task named by its action alone, such as `check`. Its prefix is its name and a colon, such as `check:`, and its group is the tasks named under that prefix.
-- id: runner-task
-  preferred: runner task
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **runner task** is an artefact, one of the tasks a project declares for its task runner, such as a `package.json` script, a `[tool.poe.tasks]` entry, a task file or a Makefile target, which the runner runs by its name.
+  - id: action
+    preferred: action
+    admitted: []
+    kind-of: quality
+    part-of: []
+    with: []
+    definition: 'An **action** is a quality, one of the three kinds of task a unit runs: check, test
+      and fix.'
+  - id: group-task
+    preferred: group task
+    admitted: []
+    kind-of: runner-task
+    part-of: []
+    with: []
+    definition: A **group task** is a runner task named by its action alone, such as `check`. Its
+      prefix is its name and a colon, such as `check:`, and its group is the tasks named under
+      that prefix.
+  - id: runner-task
+    preferred: runner task
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **runner task** is an artefact, one of the tasks a project declares for its task
+      runner, such as a `package.json` script, a `[tool.poe.tasks]` entry, a task file or a
+      Makefile target, which the runner runs by its name.
 fact-types: []
 parameters: []

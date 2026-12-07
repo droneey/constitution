@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **personal data** stays out of every log, **error**, crash report, URL, build **artefact**, test data and **document** the project writes. A record is named there by an **identifier** that carries no **personal data**. Exempt: **personal data** in an **error** that reaches only the **person** the data is about; and, of the **personal data** an **audit record** holds, only the **identifier** and the **network** **address** its event needs.
+All **personal data** stays out of every log, trace, metric, **error**, crash report, URL, build **artefact**, test data and **document** the project writes. A record is named there by an **identifier** that carries no **personal data**. Exempt: **personal data** in an **error** that reaches only the **person** the data is about; and, of the **personal data** an **audit record** holds, only the **identifier** and the **network** **address** its event needs.
 
 ## Why
 

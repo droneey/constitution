@@ -28,6 +28,8 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Why: the root's mise.toml lists every unit among its monorepo config roots, so the action
+      # installs each unit's tools too, with --monorepo, and trusts every config under the checkout.
       - name: Setup the toolchain
         uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
@@ -41,11 +43,14 @@ jobs:
       - name: Check the root
         run: bun run check
 
-      # Why: each unit runs its own check in its folder.
+      # Why: each unit runs its own check in its folder, with the tools and the environment its
+      # own mise.toml gives, which the root's environment the action exported lacks.
       - name: Check the units
-        run: >-
-          bun run --sequential --filter './apps/*' --filter './packages/*'
-          --filter './packages/@design/*' check
+        run: |
+          for declaration in apps/*/constitution.yaml packages/*/constitution.yaml \
+            packages/@design/*/constitution.yaml; do
+            mise --cd "${declaration%/constitution.yaml}" exec -- bun run check
+          done
 
   # Why: the ruleset requires this one name, whatever jobs it waits for.
   check:

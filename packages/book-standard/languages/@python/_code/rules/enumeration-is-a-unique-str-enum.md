@@ -17,13 +17,13 @@ A second name for one value is an alias, not a member, so the set holds fewer me
 ## Examples
 
 ```py title="Avoid"
-type PaymentMethod = Literal["card", "transfer", "cash"]
+type PaymentMethod = Literal['card', 'transfer', 'cash']
 ```
 
 ```py title="Prefer"
 @unique
 class PaymentMethod(StrEnum):
-    CARD = "card"
-    TRANSFER = "transfer"
-    CASH = "cash"
+  CARD = 'card'
+  TRANSFER = 'transfer'
+  CASH = 'cash'
 ```

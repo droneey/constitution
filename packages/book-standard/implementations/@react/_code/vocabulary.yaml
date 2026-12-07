@@ -1,45 +1,51 @@
 concepts:
-- id: error-boundary
-  preferred: error boundary
-  admitted: []
-  kind-of: component
-  part-of: []
-  with: []
-  definition: An **error boundary** is a component that catches the render errors of the components below it and renders a fallback in their place.
-- id: external-store
-  preferred: external store
-  admitted: []
-  kind-of: state
-  part-of: []
-  with: []
-  definition: An **external store** is state kept outside React that a component subscribes to, such as a state library or a browser API; it keeps nothing beyond a run, unlike a store of the program's data.
-- id: react-effect
-  preferred: React effect
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: A **React effect** is a function handed to an effect hook, which React runs after a render, with the cleanup it returns.
-- id: react-root
-  preferred: React root
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **React root** is a runtime entity into which React renders a tree of components, made by `createRoot`, `hydrateRoot` or a renderer's own `render`.
-- id: render
-  preferred: render
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **render** is an occurrence in which React calls a component, and the React hooks it calls, to compute what it shows from its props, state and React contexts.
-- id: render-error
-  preferred: render error
-  admitted: []
-  kind-of: failure
-  part-of: []
-  with: []
-  definition: A **render error** is a failure raised while React renders a component.
+  - id: error-boundary
+    preferred: error boundary
+    admitted: []
+    kind-of: component
+    part-of: []
+    with: []
+    definition: An **error boundary** is a component that catches the render errors of the
+      components below it and renders a fallback in their place.
+  - id: external-store
+    preferred: external store
+    admitted: []
+    kind-of: state
+    part-of: []
+    with: []
+    definition: An **external store** is state kept outside React that a component subscribes to,
+      such as a state library or a browser API; it keeps nothing beyond a run, unlike a store of
+      the program's data.
+  - id: react-effect
+    preferred: React effect
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: A **React effect** is a function handed to an effect hook, which React runs after a
+      render, with the cleanup it returns.
+  - id: react-root
+    preferred: React root
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **React root** is a runtime entity into which React renders a tree of components,
+      made by `createRoot`, `hydrateRoot` or a renderer's own `render`.
+  - id: render
+    preferred: render
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **render** is an occurrence in which React calls a component, and the React hooks
+      it calls, to compute what it shows from its props, state and React contexts.
+  - id: render-error
+    preferred: render error
+    admitted: []
+    kind-of: failure
+    part-of: []
+    with: []
+    definition: A **render error** is a failure raised while React renders a component.
 fact-types: []
 parameters: []

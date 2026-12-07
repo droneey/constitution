@@ -1,11 +1,37 @@
 books:
   - .:code
+  - .:workflow
   - .:authoring
 chapters:
   - version-control
   - workspace
+  - json
   - yaml
   - markdown
+  - shell
+  - js-runtime
+  - bun
+  - task-runner
   - git
+  - syncpack
+  - rumdl
+  - yamllint
+  - shellcheck
+  - shfmt
+  - editorconfig
+  - typescript
+  - toml
+  - python
+  - tsc
+  - biome
+  - tombi
+  - mise
+  - ruff
+  - ty
+  - uv
+  - bun-test
+  - stryker
 exclude: []
+hooks:
+  presets-written: mise exec -- bun run fix
 overrides: []

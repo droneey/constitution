@@ -1,11 +1,11 @@
 - id: lint-rule.is.ast-grep
   concept: lint-rule
   glob:
-  - '**/ast-grep/**/*.yml'
-  - '**/ast-grep/**/*.yaml'
+    - '**/ast-grep/**/*.yml'
+    - '**/ast-grep/**/*.yaml'
   pos:
-  - src/ast-grep/src/a.yml
+    - src/ast-grep/src/a.yml
   neg:
-  - src/ast-grep/a.ts
-  - src/rules/a.yml
-  - src/ast-grep.yml
+    - src/ast-grep/a.ts
+    - src/rules/a.yml
+    - src/ast-grep.yml

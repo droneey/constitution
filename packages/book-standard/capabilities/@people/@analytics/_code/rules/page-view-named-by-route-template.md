@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: value-holds-value
 about:
   role: whole
@@ -13,7 +13,7 @@ Every **page view** names its **screen** by its route template, never by its **s
 
 ## Why
 
-A page view named by its full screen address splits one screen into a row per identifier, and sends every identifier in the screen address to the analytics service.
+A page view named by its full screen address splits one screen into a row per identifier.
 
 ## Examples
 

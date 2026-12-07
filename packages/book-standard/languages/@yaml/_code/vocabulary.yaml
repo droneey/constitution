@@ -1,10 +1,11 @@
 concepts:
-- id: scalar
-  preferred: scalar
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **scalar** is a value that YAML writes as one node of text, neither a list nor a mapping, such as a string, a number, a boolean, a null or a date.
+  - id: scalar
+    preferred: scalar
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **scalar** is a value that YAML writes as one node of text, neither a list nor a
+      mapping, such as a string, a number, a boolean, a null or a date.
 fact-types: []
 parameters: []

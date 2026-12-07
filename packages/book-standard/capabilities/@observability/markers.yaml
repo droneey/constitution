@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']opentelemetry\-api(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["opentelemetry-api>=1"]'
+    - 'dependencies = ["opentelemetry-api>=1"]'
   neg:
-  - 'dependencies = ["opentelemetry-apix>=1"]'
+    - 'dependencies = ["opentelemetry-apix>=1"]'

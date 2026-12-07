@@ -1,10 +1,10 @@
 concepts:
-- id: stylesheet
-  preferred: stylesheet
-  admitted: []
-  kind-of: program-file
-  part-of: []
-  with: []
-  definition: A **stylesheet** is a **program file** in CSS, its name ending in `.css`.
+  - id: stylesheet
+    preferred: stylesheet
+    admitted: []
+    kind-of: program-file
+    part-of: []
+    with: []
+    definition: A **stylesheet** is a **program file** in CSS, its name ending in `.css`.
 fact-types: []
 parameters: []

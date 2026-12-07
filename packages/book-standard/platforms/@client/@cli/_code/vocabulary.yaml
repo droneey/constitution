@@ -1,41 +1,45 @@
 concepts:
-- id: cli-prompt
-  preferred: prompt
-  admitted: []
-  kind-of: effect
-  part-of: []
-  with: []
-  definition: A **prompt** is an effect in which a run asks its user for input, such as a reply to a question, a confirmation
-    or a key press to go on, and waits to read that input itself.
-- id: flag
-  preferred: flag
-  admitted: []
-  kind-of: from-outside
-  part-of: []
-  with: []
-  definition: A **flag** is a value from outside, a command-line argument written as the name of an option, such as `-q`, `--json` or `/q`.
-- id: help
-  preferred: help
-  admitted: []
-  kind-of: copy
-  part-of: []
-  with: []
-  definition: A program's **help** is copy, the text that a help flag or a help subcommand prints, or the program prints in
-    their place when it is run with no arguments, that tells its reader how to run the program or one of its subcommands.
-- id: interactive-stream
-  preferred: interactive stream
-  admitted: []
-  kind-of: standard-stream
-  part-of: []
-  with: []
-  definition: An **interactive stream** is a standard stream the operating system reports connected to a terminal, the device
-    or its emulator at which a person reads a run's output and types its input; a pipe, a file or a log never is one.
-- id: map-of-exit-codes
-  preferred: map of exit codes
-  admitted: []
-  kind-of: closed-set
-  part-of: []
-  with: []
-  definition: A program's **map of exit codes** is the closed set of its exit codes, each with what it means.
+  - id: cli-prompt
+    preferred: prompt
+    admitted: []
+    kind-of: effect
+    part-of: []
+    with: []
+    definition: A **prompt** is an effect in which a run asks its user for input, such as a reply to
+      a question, a confirmation or a key press to go on, and waits to read that input itself.
+  - id: flag
+    preferred: flag
+    admitted: []
+    kind-of: from-outside
+    part-of: []
+    with: []
+    definition: A **flag** is a value from outside, a command-line argument written as the name of
+      an option, such as `-q`, `--json` or `/q`.
+  - id: help
+    preferred: help
+    admitted: []
+    kind-of: copy
+    part-of: []
+    with: []
+    definition: A program's **help** is copy, the text that a help flag or a help subcommand prints,
+      or the program prints in their place when it is run with no arguments, that tells its
+      reader how to run the program or one of its subcommands.
+  - id: interactive-stream
+    preferred: interactive stream
+    admitted: []
+    kind-of: standard-stream
+    part-of: []
+    with: []
+    definition: An **interactive stream** is a standard stream the operating system reports
+      connected to a terminal, the device or its emulator at which a person reads a run's output
+      and types its input; a pipe, a file or a log never is one.
+  - id: map-of-exit-codes
+    preferred: map of exit codes
+    admitted: []
+    kind-of: closed-set
+    part-of: []
+    with: []
+    definition: A program's **map of exit codes** is the closed set of its exit codes, each with
+      what it means.
 fact-types: []
 parameters: []

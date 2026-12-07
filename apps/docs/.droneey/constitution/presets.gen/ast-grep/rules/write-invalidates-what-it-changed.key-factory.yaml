@@ -1,0 +1,33 @@
+id: write-invalidates-what-it-changed.key-factory@typescript
+language: Tsx
+severity: error
+message: "Take the key from the key factory: an inline key drifts from it and an invalidation misses it"
+files:
+  - "**/*.ts"
+  - "**/*.tsx"
+ignores:
+  - "**/presentation/bindings/shared/cache.ts"
+utils:
+  inline-key:
+    kind: array
+    any:
+      - inside:
+          kind: pair
+          field: value
+          has:
+            field: key
+            kind: property_identifier
+            regex: ^queryKey$
+      - nthChild: 1
+        inside:
+          kind: arguments
+          inside:
+            kind: call_expression
+            has:
+              field: function
+              kind: member_expression
+              has:
+                field: property
+                regex: ^(?:getQueryData|getQueryState|setQueryData)$
+rule:
+  matches: inline-key

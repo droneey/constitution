@@ -1,4 +1,4 @@
-const onceSucceeded = <TValue>(make: () => TValue): (() => TValue) => {
+const memoizeUntilSucceeded = <TValue>(make: () => TValue): (() => TValue) => {
   let made:
     | {
         readonly value: TValue;
@@ -22,4 +22,4 @@ const onceSucceeded = <TValue>(make: () => TValue): (() => TValue) => {
   };
 };
 
-export { onceSucceeded };
+export { memoizeUntilSucceeded };

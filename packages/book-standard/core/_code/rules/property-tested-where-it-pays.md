@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **checked constructor**, mapper that can be inverted, **transition function** and parser of **values** from outside has a **property case**. A parser's proves that on any input it returns a **value** or its declared **failure** and nothing else. Its **generator** is built on the **fixture**, so each draw is valid. Exempt: from the third sentence, the **generator** of a **case** about invalid input.
+Every **checked constructor**, mapper that can be inverted, **transition function** and parser of **values** from outside has a **property case**. A parser's proves that on any input it returns a **value** or its declared **failure** and nothing else. Its **generator** is built on the **fixture**, so each draw is valid. Every input a **property case** has failed on is kept as a **case** of its own with that input fixed. Exempt: from the third sentence, the **generator** of a **case** about invalid input.
 
 ## Why
 
-Cases written by hand miss the inputs no author thought of, and a generator with its own idea of a valid value spends its draws on input the unit refuses — property-based testing.
+Cases written by hand miss the inputs no author thought of, and a generator with its own idea of a valid value spends its draws on input the unit refuses, and a failing input not kept comes back unseen once the draws fall elsewhere — property-based testing.
 
 ## Examples
 

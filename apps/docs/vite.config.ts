@@ -19,10 +19,8 @@ const { version: constitutionVersion } = manifestShape.parse(bookManifest);
 // Why: the model's sources are TypeScript that Node cannot load from the config's bundle, so Vite's runner reads them,
 // as fumadocs-mdx reads source.config.ts.
 const {
-  module: { bookModules },
-} = await runnerImport<typeof import('#/features/content/infrastructure/fumadocs-mdx')>(
-  '#/features/content/infrastructure/fumadocs-mdx',
-);
+  module: { createSiteModules },
+} = await runnerImport<typeof import('./scripts/site')>('./scripts/site/index.ts');
 
 export default defineConfig({
   base: `/v${constitutionVersion}/`,
@@ -38,18 +36,11 @@ export default defineConfig({
       ],
     },
   },
-  define: {
-    'import.meta.env.VITE_CONSTITUTION_VERSION': JSON.stringify(constitutionVersion),
-  },
   plugins: [
-    bookModules(),
+    createSiteModules(),
     fumadocsMdx(),
     tailwindcss(),
     tanstackStart({
-      // Why: the wiring declares Start's request middleware, so it is the start entry.
-      start: {
-        entry: 'root/wiring.ts',
-      },
       router: {
         entry: 'root/router.ts',
         generatedRouteTree: 'root/routeTree.gen.ts',
@@ -89,7 +80,10 @@ export default defineConfig({
     react(),
     babel({
       presets: [
-        reactCompilerPreset(),
+        // Why: a component the Compiler cannot compile fails the build, not ships unmemoized without a word.
+        reactCompilerPreset({
+          panicThreshold: 'all_errors',
+        }),
       ],
     }),
     nitro(),

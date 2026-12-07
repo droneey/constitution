@@ -1,20 +1,20 @@
 concepts:
-- id: shared-format
-  preferred: shared format
-  admitted: []
-  kind-of: format
-  part-of: []
-  with: []
-  definition: A **shared format** is a format that another program or the program's user reads or writes, or that the program
-    stores for its later releases to read, such as an API's contract, a message, a webhook, a file its user writes or a store's
-    schema.
-- id: json-payload
-  preferred: JSON payload
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **JSON payload** is information written in JSON that a program sends or receives across a boundary, such as
-    the body of a request or of an answer.
+  - id: shared-format
+    preferred: shared format
+    admitted: []
+    kind-of: format
+    part-of: []
+    with: []
+    definition: A **shared format** is a format that another program or the program's user reads or
+      writes, or that the program stores for its later releases to read, such as an API's contract,
+      a message, a webhook, a file its user writes or a store's schema.
+  - id: json-payload
+    preferred: JSON payload
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **JSON payload** is information written in JSON that a program sends or receives
+      across a boundary, such as the body of a request or of an answer.
 fact-types: []
 parameters: []

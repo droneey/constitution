@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **page** enhances progressively above a **support target** a public dataset keeps current, never above a list of browser versions. One such target is Baseline widely available. Every **capability of the web platform** beyond it is used only behind a check that the browser has it, with a fallback or a polyfill the **entry file** loads. Exempt: a **capability of the web platform** no check can test, such as a new at-rule of a stylesheet, which is used after a fallback that a browser lacking it keeps when it drops the at-rule.
+Every **capability of the web platform** beyond the **program**'s **support target**, which a public dataset such as Baseline keeps current, is used only behind a check that the browser has it, with a fallback or a polyfill the **entry file** loads, or, where no check can test it, after a fallback that a browser lacking it keeps.
 
 ## Why
 

@@ -1,8 +1,0 @@
-{
-  "duration": {
-    "$type": "duration",
-    "slow": {
-      "$value": null
-    }
-  }
-}

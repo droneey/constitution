@@ -1,15 +1,15 @@
 dead-code-deleted:
-- pyproject.toml:
-    tool:
-      deptry:
-        ignore: []
+  - pyproject.toml:
+      tool:
+        deptry:
+          ignore: []
 production-code-imports-no-tool:
-- pyproject.toml:
-    tool:
-      deptry:
-        ignore: []
+  - pyproject.toml:
+      tool:
+        deptry:
+          ignore: []
 package-declares-every-dependency-it-imports:
-- pyproject.toml:
-    tool:
-      deptry:
-        ignore: []
+  - pyproject.toml:
+      tool:
+        deptry:
+          ignore: []

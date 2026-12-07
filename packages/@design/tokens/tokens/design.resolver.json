@@ -1,35 +1,81 @@
 {
   "name": "droneey design",
   "version": "2025.10",
-  "description": "The design system every droneey interface shares: the sets every mode takes, and the theme modifier whose contexts name the roles of the light and the dark mode.",
+  "description": "The design system every droneey interface shares: the sets of its three token tiers, which every mode takes, and the theme modifier whose contexts name the roles of the light and the dark mode.",
   "sets": {
-    "base": {
-      "description": "The scales, the overlays, the sizes, the type, the motion, the shadows and the layers: the same in every mode.",
+    "primitive": {
+      "description": "The primitive tokens, each a raw value: the scales of colour, of length, of type, of motion, of scale, of shadow and of stacking, and the accent's scale, which an app replaces whole.",
       "sources": [
         {
-          "$ref": "color.tokens.json"
+          "$ref": "primitive/color.tokens.json"
         },
         {
-          "$ref": "size.tokens.json"
+          "$ref": "primitive/brand.tokens.json"
         },
         {
-          "$ref": "font.tokens.json"
+          "$ref": "primitive/size.tokens.json"
         },
         {
-          "$ref": "motion.tokens.json"
+          "$ref": "primitive/font.tokens.json"
         },
         {
-          "$ref": "shadow.tokens.json"
+          "$ref": "primitive/motion.tokens.json"
         },
         {
-          "$ref": "layer.tokens.json"
+          "$ref": "primitive/scale.tokens.json"
+        },
+        {
+          "$ref": "primitive/shadow.tokens.json"
+        },
+        {
+          "$ref": "primitive/layer.tokens.json"
+        }
+      ]
+    },
+    "semantic": {
+      "description": "The semantic tokens but the colours, each naming a purpose and reading the primitives: the sizes, spaces, radii and strokes, the styles of text, the transitions and scales of motion, the shadows and the layers.",
+      "sources": [
+        {
+          "$ref": "semantic/size.tokens.json"
+        },
+        {
+          "$ref": "semantic/space.tokens.json"
+        },
+        {
+          "$ref": "semantic/radius.tokens.json"
+        },
+        {
+          "$ref": "semantic/stroke.tokens.json"
+        },
+        {
+          "$ref": "semantic/font.tokens.json"
+        },
+        {
+          "$ref": "semantic/motion.tokens.json"
+        },
+        {
+          "$ref": "semantic/scale.tokens.json"
+        },
+        {
+          "$ref": "semantic/shadow.tokens.json"
+        },
+        {
+          "$ref": "semantic/layer.tokens.json"
+        }
+      ]
+    },
+    "common": {
+      "description": "The common tokens, the constants of the application's shell, each reading the primitives.",
+      "sources": [
+        {
+          "$ref": "common/size.tokens.json"
         }
       ]
     }
   },
   "modifiers": {
     "theme": {
-      "description": "The mode the interface is drawn in: the same roles, each naming another step.",
+      "description": "The mode the interface is drawn in: the same colour roles, each naming another step.",
       "contexts": {
         "light": [
           {
@@ -47,7 +93,13 @@
   },
   "resolutionOrder": [
     {
-      "$ref": "#/sets/base"
+      "$ref": "#/sets/primitive"
+    },
+    {
+      "$ref": "#/sets/semantic"
+    },
+    {
+      "$ref": "#/sets/common"
     },
     {
       "$ref": "#/modifiers/theme"

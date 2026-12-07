@@ -18,31 +18,31 @@ A bare task fails unseen, a swallowed cancellation breaks the scope's timeout, a
 
 ```py title="Avoid"
 async def confirm_order(order: PaidOrder) -> None:
-    asyncio.create_task(send_receipt(order))  # its failure goes unseen
-    await reserve_stock(order)
+  asyncio.create_task(send_receipt(order))  # its failure goes unseen
+  await reserve_stock(order)
 ```
 
 ```py title="Prefer"
 async def confirm_order(order: PaidOrder) -> None:
-    async with asyncio.TaskGroup() as group:
-        group.create_task(send_receipt(order))
-        group.create_task(reserve_stock(order))
+  async with asyncio.TaskGroup() as group:
+    group.create_task(send_receipt(order))
+    group.create_task(reserve_stock(order))
 ```
 
 ```py title="Avoid"
 try:
-    async with asyncio.TaskGroup() as group:
-        group.create_task(send_receipt(order))
-        group.create_task(notify_warehouse(order))
+  async with asyncio.TaskGroup() as group:
+    group.create_task(send_receipt(order))
+    group.create_task(notify_warehouse(order))
 except WarehouseUnavailableError:  # never matches the ExceptionGroup
-    await outbox.defer_warehouse_notice(order.id)
+  await outbox.defer_warehouse_notice(order.id)
 ```
 
 ```py title="Prefer"
 try:
-    async with asyncio.TaskGroup() as group:
-        group.create_task(send_receipt(order))
-        group.create_task(notify_warehouse(order))
+  async with asyncio.TaskGroup() as group:
+    group.create_task(send_receipt(order))
+    group.create_task(notify_warehouse(order))
 except* WarehouseUnavailableError:
-    await outbox.defer_warehouse_notice(order.id)
+  await outbox.defer_warehouse_notice(order.id)
 ```

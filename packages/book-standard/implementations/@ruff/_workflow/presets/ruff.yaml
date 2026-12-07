@@ -1,6 +1,6 @@
 one-check-runs-every-tool:
-- pyproject.toml:
-    tool:
-      ruff:
-        extend-exclude:
-        - '${unit.exclude}'
+  - pyproject.toml:
+      tool:
+        ruff:
+          extend-exclude:
+            - '${unit.exclude}'

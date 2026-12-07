@@ -6,6 +6,7 @@ import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { createJoin } from '../../../place/value-objects';
 import { join as placeJoin } from '../../../place/value-objects/__tests__/join.fixtures';
+import { SpliceForm } from '../../value-objects';
 import { buildMarker, buildRegex } from '../../value-objects/__tests__/preset-settings.fixtures';
 import { listPlaceFindings, listSplitFindings } from '../place-laws.service';
 import { buildEntry, buildGlobMarker, buildPresetBook } from './preset-laws.fixtures';
@@ -278,6 +279,25 @@ describe('listPlaceFindings', () => {
         ]),
         createFinding(FindingCode.JoinEmpty, [
           'module/pkg',
+          FILE_A,
+        ]),
+      ],
+    },
+    {
+      condition:
+        'it writes module names of a place, one that holds a `!` and no split law judging them beside paths',
+      files: buildMap({
+        'a.json': buildMap({
+          sources: [
+            buildMarker('deep-module.module'),
+            buildMarker('negged.module'),
+          ],
+        }),
+      }),
+      found: [
+        createFinding(FindingCode.JoinUnwritable, [
+          'negged',
+          SpliceForm.Module,
           FILE_A,
         ]),
       ],

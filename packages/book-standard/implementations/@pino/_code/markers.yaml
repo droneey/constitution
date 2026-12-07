@@ -3,26 +3,26 @@
   host: typed-file
   regex: '(?<![\w.])pino\s*\(|\bpino\.(?:destination|transport|final)\s*\('
   pos:
-  - 'const logger = pino({ level: config.level });'
-  - 'pino.transport({ target: "pino-pretty" })'
+    - 'const logger = pino({ level: config.level });'
+    - 'pino.transport({ target: "pino-pretty" })'
   neg:
-  - 'logger.info({ orderId }, "order placed");'
-  - 'import type { Logger } from "pino";'
+    - 'logger.info({ orderId }, "order placed");'
+    - 'import type { Logger } from "pino";'
 - id: pino-instance.holds
   concept: pino-instance
   host: program-file
   regex: (?<![\w.])pino\(
   pos:
-  - 'export const logger = pino({ level: ''info'', mixin: mixInTraceId });
+    - "export const logger = pino({ level: 'info', mixin: mixInTraceId });
 
-    '
-  - 'const instance = pino({ hooks: { streamWrite: mask } }, destination);
+      "
+    - 'const instance = pino({ hooks: { streamWrite: mask } }, destination);
 
-    '
+      '
   neg:
-  - 'const orderLogger = logger.child({ module: ''orders'' });
+    - "const orderLogger = logger.child({ module: 'orders' });
 
-    '
-  - 'import pino from ''pino'';
+      "
+    - "import pino from 'pino';
 
-    '
+      "

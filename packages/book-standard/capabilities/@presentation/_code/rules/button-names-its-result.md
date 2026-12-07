@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **button**'s label names its result, a verb and its object, never "Submit" or "OK". A **confirmation** of a **destructive action** names that action. A **button** that pays shows the amount it pays, and a switch or a checkbox is labelled by what it does when it is on, never by a negation. Exempt: "Cancel" and "Close", which serve a secondary action, and one label such as "Continue", which moves a flow to its **next step**.
+Every **button**'s label names the action it takes, never a generic word such as "Submit" or "OK". A **confirmation** of a **destructive action** names that action. A **button** that pays shows the amount it pays, and a switch or a checkbox is labelled by what it does when it is on, never by a negation.
 
 ## Why
 

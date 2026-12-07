@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: knowledge-recorded-in-artefact
 about:
   role: artefact

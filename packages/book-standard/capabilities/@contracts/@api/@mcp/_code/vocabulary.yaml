@@ -1,89 +1,99 @@
 concepts:
-- id: argument
-  preferred: argument
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **argument** is a value that a call of an MCP tool carries for one of the MCP tool's parameters.
-- id: effect-hint
-  preferred: effect hint
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **effect hint** is a value among an MCP tool's annotations, `readOnlyHint`, `destructiveHint`, `idempotentHint`
-    or `openWorldHint`, that tells a client what a call of the MCP tool may change.
-- id: list-of-tools
-  preferred: list of tools
-  admitted: []
-  kind-of: answer
-  part-of: []
-  with: []
-  definition: 'A tool server''s **list of tools** is the answer it gives a caller to `tools/list`: the definitions of the
-    MCP tools it serves to that caller, in their order.'
-- id: mcp-result
-  preferred: MCP result
-  admitted: []
-  kind-of: answer
-  part-of: []
-  with: []
-  definition: An **MCP result** is an answer that a program gives a request of the Model Context Protocol, the protocol's
-    `result`, such as a list of tools, a resource read or a tool result.
-- id: mcp-tool
-  preferred: MCP tool
-  admitted: []
-  kind-of: operation
-  part-of: []
-  with: []
-  definition: An **MCP tool** is an operation that a program serves over the Model Context Protocol, for a language model
-    to call through its client; core's tools chapter counts it as no tool.
-- id: proxy-tool-server
-  preferred: proxy tool server
-  admitted: []
-  kind-of: tool-server
-  part-of: []
-  with: []
-  definition: A **proxy tool server** is a tool server that reaches a third party's API under one client id of its own.
-- id: request-state
-  preferred: request state
-  admitted:
-  - requestState
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **request state** is a value, the protocol's `requestState`, that a tool server hands its client in an answer
-    and that the client sends back with a later request.
-- id: tool-definition
-  preferred: MCP tool's definition
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: 'An **MCP tool''s definition** is a value that a tool server serves for one MCP tool: every field of it, such
-    as its name, its description, its schemas and its annotations.'
-- id: tool-result
-  preferred: tool result
-  admitted: []
-  kind-of: answer
-  part-of: []
-  with: []
-  definition: A **tool result** is an answer of an MCP tool to a call of it, the protocol's result of `tools/call`, which
-    says by `isError` whether the call failed.
-- id: tool-server
-  preferred: tool server
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: A **tool server** is a program that serves MCP tools over the Model Context Protocol.
-- id: url-elicitation
-  preferred: URL elicitation
-  admitted: []
-  kind-of: call
-  part-of: []
-  with: []
-  definition: A **URL elicitation** is a call that a tool server makes through its client, the protocol's `elicitation/create`
-    in its `url` mode, asking the user to open a URL.
+  - id: argument
+    preferred: argument
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **argument** is a value that a call of an MCP tool carries for one of the
+      MCP tool's parameters.
+  - id: effect-hint
+    preferred: effect hint
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **effect hint** is a value among an MCP tool's annotations,
+      `readOnlyHint`, `destructiveHint`, `idempotentHint` or `openWorldHint`, that tells
+      a client what a call of the MCP tool may change.
+  - id: list-of-tools
+    preferred: list of tools
+    admitted: []
+    kind-of: answer
+    part-of: []
+    with: []
+    definition: "A tool server's **list of tools** is the answer it gives a caller to
+      `tools/list`: the definitions of the MCP tools it serves to that caller, in their
+      order."
+  - id: mcp-result
+    preferred: MCP result
+    admitted: []
+    kind-of: answer
+    part-of: []
+    with: []
+    definition: An **MCP result** is an answer that a program gives a request of the Model
+      Context Protocol, the protocol's `result`, such as a list of tools, a resource read
+      or a tool result.
+  - id: mcp-tool
+    preferred: MCP tool
+    admitted: []
+    kind-of: operation
+    part-of: []
+    with: []
+    definition: An **MCP tool** is an operation that a program serves over the Model Context
+      Protocol, for a language model to call through its client; core's tools chapter
+      counts it as no tool.
+  - id: proxy-tool-server
+    preferred: proxy tool server
+    admitted: []
+    kind-of: tool-server
+    part-of: []
+    with: []
+    definition: A **proxy tool server** is a tool server that reaches a third party's API
+      under one client id of its own.
+  - id: request-state
+    preferred: request state
+    admitted:
+      - requestState
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **request state** is a value, the protocol's `requestState`, that a tool
+      server hands its client in an answer and that the client sends back with a later
+      request.
+  - id: tool-definition
+    preferred: MCP tool's definition
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: "An **MCP tool's definition** is a value that a tool server serves for one
+      MCP tool: every field of it, such as its name, its description, its schemas and its
+      annotations."
+  - id: tool-result
+    preferred: tool result
+    admitted: []
+    kind-of: answer
+    part-of: []
+    with: []
+    definition: A **tool result** is an answer of an MCP tool to a call of it, the protocol's
+      result of `tools/call`, which says by `isError` whether the call failed.
+  - id: tool-server
+    preferred: tool server
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: A **tool server** is a program that serves MCP tools over the Model Context
+      Protocol.
+  - id: url-elicitation
+    preferred: URL elicitation
+    admitted: []
+    kind-of: call
+    part-of: []
+    with: []
+    definition: A **URL elicitation** is a call that a tool server makes through its client,
+      the protocol's `elicitation/create` in its `url` mode, asking the user to open a
+      URL.
 fact-types: []
 parameters: []

@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: set-has-member
 about:
   role: set

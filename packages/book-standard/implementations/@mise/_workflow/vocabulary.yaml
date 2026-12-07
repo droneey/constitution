@@ -1,10 +1,12 @@
 concepts:
-- id: shared-configuration-distribution
-  preferred: shared-configuration distribution
-  admitted: []
-  kind-of: release
-  part-of: []
-  with: []
-  definition: A **shared-configuration distribution** is a versioned release, outside every package manager, of the presets, starter files or built tools that several repositories install for their tools.
+  - id: shared-configuration-distribution
+    preferred: shared-configuration distribution
+    admitted: []
+    kind-of: release
+    part-of: []
+    with: []
+    definition: A **shared-configuration distribution** is a versioned release, outside every
+      package manager, of the presets, starter files or built tools that several repositories
+      install for their tools.
 fact-types: []
 parameters: []

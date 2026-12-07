@@ -3,25 +3,25 @@
   host: config-file
   regex: (^\s*\[\[?[^\[\]\n]+\]\]?\s*$|=\s*\{|^\s*[\w"'-]+\.[\w."'-]+\s*=)
   pos:
-  - '[tool.ruff]
+    - '[tool.ruff]
 
-    line-length = 100
+      line-length = 100
 
-    '
-  - 'point = { x = 1, y = 2 }
+      '
+    - 'point = { x = 1, y = 2 }
 
-    '
-  - '[[bin]]
+      '
+    - '[[bin]]
 
-    name = "shop"
+      name = "shop"
 
-    '
-  - 'urls.homepage = "https://shop.example"
+      '
+    - 'urls.homepage = "https://shop.example"
 
-    '
+      '
   neg:
-  - 'name = "shop"
+    - 'name = "shop"
 
-    items = [1, 2]
+      items = [1, 2]
 
-    '
+      '

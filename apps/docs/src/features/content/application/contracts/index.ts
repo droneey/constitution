@@ -1,8 +1,13 @@
-export type { PageLookup } from './page-lookup.port';
-export type { PageSearch } from './page-search.port';
 export type {
-  NavigationQueries,
-  PageBodyQueries,
-  PageQueries,
-} from './repositories/queries';
-export type { SearchIndex } from './search-index.port';
+  Navigation,
+  NavigationEntry,
+  NavigationFolder,
+  NavigationLink,
+  NavigationPage,
+  NavigationSeparator,
+  PageReaderPort,
+} from './page-reader.port';
+export { NavigationEntryKind } from './page-reader.port';
+export type { PageSearchPort, SearchResult } from './page-search.port';
+export { SearchResultKind } from './page-search.port';
+export type { SiteExportPort } from './site-export.port';

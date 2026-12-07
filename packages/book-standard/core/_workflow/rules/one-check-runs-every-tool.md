@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-One **check** runs every **tool** that holds a **rule**. It hands each **tool** every **file** of the kinds it reads, wherever the project keeps it, never a list of **paths** written once by hand. Each **tool** that reads a **folder**'s **files** leaves out each **path** the **folder**'s declaration excludes. It runs the **specs** after the other **tools**, and the mutation **gate** last.
+One **check** runs every **tool** that holds a **rule**. It hands each **tool** every **file** of the kinds it reads, wherever the project keeps it, never a list of **paths** written once by hand. Each **tool** that reads a **folder**'s **files** leaves out each **path** the **folder**'s declaration excludes.
 
 ## Why
 

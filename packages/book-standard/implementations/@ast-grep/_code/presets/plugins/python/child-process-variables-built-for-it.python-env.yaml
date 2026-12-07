@@ -5,8 +5,6 @@ severity: error
 message: >-
   Pass the child an `env=` built for it: left out, None or taken from os.environ, it hands the child
   every secret
-# Why: a script that only runs other programs passes on what its caller built, and it is no part of
-# the program's source.
 utils:
   whole-environment:
     any:

@@ -1,26 +1,26 @@
 deprecated-dependency-replaced:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    forbidden[name=no-deprecated-dependency]:
-      severity: error
-      from: {}
-      to:
-        dependencyTypes:
-        - deprecated
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      forbidden[name=no-deprecated-dependency]:
+        severity: error
+        from: {}
+        to:
+          dependencyTypes:
+            - deprecated
 unit-checked-by-its-own-tools:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    options:
-      doNotFollow:
-        path:
-        - ^${unit.members}/
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      options:
+        doNotFollow:
+          path:
+            - ^${unit.members}/
 one-check-runs-every-tool:
-- with:
-  - typescript
-  ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
-    options:
-      exclude:
-        path:
-        - !regex '${unit.exclude}'
+  - with:
+      - typescript
+    ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:
+      options:
+        exclude:
+          path:
+            - !regex '${unit.exclude}'

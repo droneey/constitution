@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-has-measure
 about:
   role: artefact

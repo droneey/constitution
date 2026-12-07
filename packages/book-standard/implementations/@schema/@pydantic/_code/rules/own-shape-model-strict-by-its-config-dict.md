@@ -18,16 +18,16 @@ Pydantic otherwise drops an unknown key and converts a value of another type, so
 
 ```py title="Avoid"
 class PlaceOrderBody(BaseModel):
-    model_config = ConfigDict(frozen=True)
+  model_config = ConfigDict(frozen=True)
 
-    cart_id: UUID
-    quantity: int
+  cart_id: UUID
+  quantity: int
 ```
 
 ```py title="Prefer"
 class PlaceOrderBody(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+  model_config = ConfigDict(extra='forbid', strict=True, frozen=True)
 
-    cart_id: Annotated[UUID, Field(strict=False)]
-    quantity: int
+  cart_id: Annotated[UUID, Field(strict=False)]
+  quantity: int
 ```

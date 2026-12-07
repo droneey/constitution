@@ -2,14 +2,15 @@ extends:
   - .droneey/constitution/presets.gen/lefthook/lefthook.yaml
 
 # Why: the generated jobs run each tool from the root, whose configs leave the units out, so each
-# unit's own linters and formatters run in its folder on the files staged there. They are
-# commands, keyed by name, beside the generated jobs list, which a project list would replace.
+# unit's own linters and formatters run in its folder on the files staged there, under mise exec,
+# with the tools its own mise.toml pins. They are commands, keyed by name, beside the generated
+# jobs list, which a project list would replace.
 pre-commit:
   commands:
     check apps/cli:
       root: apps/cli/
       glob: '*'
-      run: &unit-check bun run --sequential 'check:lint:*' 'check:format:*'
+      run: &unit-check mise exec -- bun run --sequential 'check:lint:*' 'check:format:*'
     check apps/docs:
       root: apps/docs/
       glob: '*'
@@ -26,12 +27,20 @@ pre-commit:
       root: packages/@design/browser/
       glob: '*'
       run: *unit-check
+    check packages/@design/brand:
+      root: packages/@design/brand/
+      glob: '*'
+      run: *unit-check
     # Why: the brand declares no workflow slice, so the book writes it no check scripts; its own
     # combined ones stay.
     check packages/brand:
       root: packages/brand/
       glob: '*'
-      run: bun run check:lint && bun run check:format
+      run: mise exec -- bun run --sequential check:lint check:format
+    check packages/book-standard:
+      root: packages/book-standard/
+      glob: '*'
+      run: *unit-check
     check packages/model:
       root: packages/model/
       glob: '*'

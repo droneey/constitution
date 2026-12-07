@@ -11,8 +11,9 @@ module presets {
   // A root file: the folder it lies in, and its name there.
   type RootKey = (Loc, str)
 
-  // Why: a generated text is abstract. `tree` is what it parses to: a map of leaves `m` and a list `l`. `layout` is
-  // every byte beyond the tree; the rendering's is 0, and a negative layout is a text that does not parse.
+  // Why: a generated text is abstract. `tree` is what it parses to: a map of leaves `m` (a keyed item's fields are
+  // leaves `<key>.<field>`, as in a root file) and a list `l`. `layout` is every byte beyond the tree; the rendering's
+  // is 0, and a negative layout is a text that does not parse.
   type Tree = { m: str -> int, l: List[int] }
   type Text = { tree: Tree, layout: int }
   type Folder = Name -> Text
@@ -92,8 +93,10 @@ module presets {
   pure def at(u: Loc, rel: str): RootKey = if (rel == "a/m2") ("a", "m2") else (u, rel)
   pure val ROOT_KEYS: Set[RootKey] = LOCS.fold(Set(("a", "m2")), (acc, l) => acc.union(Set((l, "m"), (l, "l"), (l, "x"))))
   // The rules a declaration can turn `off`: `r3` sets `k3` and the import item 9; `rx` writes the text file `x`;
-  // `rl` the line 5.
-  pure val RULES: Set[str] = Set("r3", "rx", "rl")
+  // `rl` the line 5; `rk` the keyed item `kk`, its fields `f` and `g`.
+  pure val RULES: Set[str] = Set("r3", "rx", "rl", "rk")
+  // A keyed item a rule can turn `off`, with every field it can hold: the books' and the project's `p`.
+  pure val ITEM_FIELDS: str -> Set[str] = Map("kk" -> Set("kk.f", "kk.g", "kk.p"))
   pure val OUTSIDE: Set[Name] = Set("../x")
   // The one temp name the model needs: every `.tmp/<random>` is alike to the spec.
   pure val TEMP: Name = ".tmp/1"
@@ -154,14 +157,15 @@ module presets {
   pure def gooded(d: Declaration, books: str -> int, n: int): Name -> Entry =
     val c = contentNumber(d.content)
     val v = books.get("std")
-    val g1 = Map("t1" -> entry(tree(Map("v" -> v, "c" -> c, "n" -> n), [])))
+    val g1 = Map("t1" -> entry(tree(Map("v" -> v, "c" -> c, "n" -> n, "kk.p" -> 1), [])))
     val g2 = if (v == 1) g1.put("t2", entry(tree(Map("c" -> c), []))) else g1
     val g3 = if (c == 2) g2.put("t3", entry(tree(Map(), [v, c]))) else g2
     if (d.books.contains("x")) g3.put("tx", entry(tree(Map("x" -> books.get("x")), []))) else g3
 
   // Per root path, with the rules in `on` turned on:
   // - `m`: `k1` (the book's version); `k4` with book 1 only, so a bump makes it a tail; content 2 also sets `k2`;
-  //   `r3` sets `k3`; the keyed item `core`, its field `f`; the import list `[v]`, `r3` adding 9.
+  //   `r3` sets `k3`; the keyed item `core`, its field `f`; `rk` the keyed item `kk`; the import list `[v]`, `r3`
+  //   adding 9.
   // - `l`: lines `[1, 2]` with book 1, `[2, 3]` with book 2; `rl` adds 5.
   // - `x`: a whole text, which only `rx` writes.
   // - `a/m2`: `k1`.
@@ -170,7 +174,8 @@ module presets {
       {
         b: Map("k1" -> v, "core.f" -> v)
           .keys().union(if (v == 1) Set("k4") else Set()).union(if (c == 2) Set("k2") else Set()).union(if (on.contains("r3")) Set("k3") else Set())
-          .mapBy(k => if (k == "k1" or k == "core.f") v else 1),
+          .union(if (on.contains("rk")) Set("kk.f", "kk.g") else Set())
+          .mapBy(k => if (k == "k1" or k == "core.f" or k == "kk.f") v else 1),
         bl: if (on.contains("r3")) [v, 9] else [v],
       }
     else if (rel == "l") { b: Map(), bl: (if (v == 1) [1, 2] else [2, 3]).concat(if (on.contains("rl")) [5] else []) }
@@ -208,6 +213,15 @@ module presets {
 
   pure def declinedOf(o: Ownership): Set[str] = o.x.keys().exclude(o.b.keys())
   pure def declinedItems(o: Ownership): Set[int] = values(o.xl).exclude(values(o.bl))
+  // Why: a keyed item no entry writes any more was written whole, so it is declined whole, never field by field.
+  pure def droppedItems(o: Ownership): Set[str] =
+    ITEM_FIELDS.keys().filter(i => ITEM_FIELDS.get(i).intersect(declinedOf(o)) != Set() and ITEM_FIELDS.get(i).intersect(o.b.keys()) == Set())
+  pure def droppedFields(o: Ownership): Set[str] = droppedItems(o).fold(Set(), (acc, i) => acc.union(ITEM_FIELDS.get(i)))
+  pure def declinedLeaves(o: Ownership): Set[str] = declinedOf(o).exclude(droppedFields(o))
+  pure def fieldsOf(m: str -> int, i: str): str -> int = m.keys().intersect(ITEM_FIELDS.get(i)).mapBy(k => m.get(k))
+  pure def isItemIn(t: RootFile, i: str): bool = fieldsOf(t.m, i) != Map()
+  pure def holdsWritten(t: RootFile, o: Ownership, i: str): bool = fieldsOf(t.m, i) == fieldsOf(o.x, i)
+  pure def wholeItems(t: RootFile, o: Ownership): Set[str] = droppedItems(o).filter(i => isItemIn(t, i) and holdsWritten(t, o, i))
   pure def isOther(t: RootFile, o: Ownership, k: str): bool = has(t.m, k) and t.m.get(k) != o.b.get(k)
   pure def atX(t: RootFile, o: Ownership, k: str): bool = has(t.m, k) and t.m.get(k) == o.x.get(k)
   // The project gave the owned list another shape.
@@ -242,12 +256,14 @@ module presets {
       else { f: NO_ROOT.with("exists", true).with("m", o.b).with("l", o.bl), overwritten: Set(), left: Set() }
     else if (not(t.ok)) { f: t, overwritten: Set(), left: Set() }
     else
-      val removed = declinedOf(o).filter(k => atX(t, o, k))
+      val removed = declinedLeaves(o).filter(k => atX(t, o, k))
+        .union(wholeItems(t, o).fold(Set(), (acc, i) => acc.union(ITEM_FIELDS.get(i))))
       val m1 = without(merge(t.m, o.b), removed)
       {
         f: t.with("m", m1).with("l", listTarget(t, o)).with("isList", t.isList or isShapeClash(t, o)),
         overwritten: o.b.keys().filter(k => isOther(t, o, k)).union(if (isShapeClash(t, o)) Set("[]") else Set()),
-        left: declinedOf(o).filter(k => has(t.m, k) and not(atX(t, o, k))),
+        left: declinedLeaves(o).filter(k => has(t.m, k) and not(atX(t, o, k)))
+          .union(droppedItems(o).filter(i => isItemIn(t, i)).exclude(wholeItems(t, o))),
       }
 
   // ---- GenerationPlan.of and the shared step `generate` ----
@@ -348,16 +364,15 @@ module presets {
     val g = generationOf(p)
     if (isRefused(g)) p else applyOps(p, plan(p, g))
 
-  // A unit's command after a write, run only for a unit the write changed a file of: a file its plan writes or one it
-  // removes from its synced folder. The spec's hooks change no file the CLI owns, as the project's own fix keeps every
-  // tree the books write.
+  // Every unit's command after every write that does not refuse, whatever it changed; a refused write runs none. The
+  // spec's hooks change no file the CLI owns, as the project's own fix keeps every tree the books write, so a write
+  // that changed nothing still changes nothing.
   pure def opUnit(o: Op): Loc = match o {
     | Gen(x) => x.loc
     | Root(x) => x.unit
   }
   pure def hooksOf(p: Project, g: Generation): Set[Loc] =
-    val changed = plan(p, g).map(opUnit)
-    g.units.filter(u => p.decls.get(u).hook != NoHook and changed.contains(u))
+    if (isRefused(g)) Set() else g.units.filter(u => p.decls.get(u).hook != NoHook)
 
   pure def reportOf(p: Project): Report =
     val g = generationOf(p)
@@ -426,10 +441,12 @@ module presets {
       one(o.key, Overwrite, o.b.keys().filter(k => isOther(t, o, k)).union(if (isShapeClash(t, o)) Set("[]") else Set()))
         .union(one(o.key, Missing, o.b.keys().filter(k => not(has(t.m, k)))))
         .union(if (not(isShapeClash(t, o)) and t.isList and listTarget(t, o) != t.l) one(o.key, listKind(t, o), Set("[]")) else Set())
-        .union(one(o.key, Declined, declinedOf(o).filter(k => atX(t, o, k))))
+        .union(one(o.key, Declined, declinedLeaves(o).filter(k => atX(t, o, k)).union(wholeItems(t, o))))
 
   // `m`'s import line names its unit's `t1`, whose leaves its tool reads first: a project's leaf of `m` (not in `B`)
-  // at a leaf of `t1` overrides it. `check` reports it `shadowed`; `write` leaves it, the project's.
+  // at a leaf of `t1` overrides it. A keyed list is merged item by item, so a project's item shadows only through a
+  // field the item of its key in `t1` sets: `kk.p` does, `core.p` never, as `t1` holds no item `core`. `check` reports
+  // it `shadowed`; `write` leaves it, the project's.
   pure def shadowedOf(t: RootFile, o: Ownership, f: Folder): Set[str] =
     if (o.rel != "m" or not(t.exists) or not(t.ok) or not(f.keys().contains("t1"))) Set()
     else rootTarget(t, o).f.m.keys().exclude(o.b.keys()).intersect(f.get("t1").tree.m.keys())

@@ -1,5 +1,7 @@
 import type { YamlValue } from '@droneey/constitution-model';
 import { describeFinding, describeInputProblem } from '@droneey/constitution-model';
+import type { Theme } from '@droneey/design-cli';
+import { formatFailure, formatNote, formatStep, StepStatus, Tone } from '@droneey/design-cli';
 
 import type { FailedHook, PresetsCheck, PresetsWrite } from '../../application/use-cases';
 import type { Difference as Drifted } from '../../domain/drift/value-objects';
@@ -15,6 +17,7 @@ import { HeldKind } from '../../domain/root-files/value-objects';
 import type { LeafPath, ProjectFolder } from '../../domain/shared/value-objects';
 import { LeafPath as Leaves, Tree } from '../../domain/shared/value-objects';
 import { ExitCode } from '../constants';
+import type { ReportThemes } from '../types';
 import {
   ABSENT,
   DECLINED,
@@ -59,11 +62,13 @@ const writeNode = (node: YamlValue): string => {
   return plain === undefined ? ABSENT : JSON.stringify(plain);
 };
 
-const writeReported = (label: string, { leaf, path }: ReportedLeaf): string =>
-  `${label} ${path} ${writeLeaf(leaf)}`;
+const paintPath = (theme: Theme, path: string): string => theme.paint(Tone.Accent, path);
 
-const writeOverwritten = (label: string, overwritten: OverwrittenLeaf): string =>
-  `${writeReported(label, overwritten)} ${FROM} ${writeNode(overwritten.before)} ${TO} ${writeNode(overwritten.after)}`;
+const writeReported = (theme: Theme, label: string, { leaf, path }: ReportedLeaf): string =>
+  `${label} ${paintPath(theme, path)} ${writeLeaf(leaf)}`;
+
+const writeChange = ({ after, before }: OverwrittenLeaf): string =>
+  `${FROM} ${writeNode(before)} ${TO} ${writeNode(after)}`;
 
 const shapeReported = ({ leaf, path }: ReportedLeaf): unknown => ({
   leaf: Leaves.write(leaf),
@@ -97,18 +102,28 @@ const shapeRefusal = (refusal: Refusal): unknown => ({
   paths: refusal.paths,
 });
 
-const writeRefusal = (refusal: Refusal): readonly string[] => [
-  `${REFUSED} ${refusal.code}`,
-  ...refusal.paths.map((path) => `  ${path}`),
-  ...refusal.leaves.map((leaf) => `  ${writeLeaf(leaf)}`),
-  ...refusal.findings.map(
-    (finding) =>
-      `  ${finding.family} ${finding.code} ${finding.subject}: ${describeFinding(finding)}`,
-  ),
-  READ_AGAIN,
-];
+const writeRefusal = (theme: Theme, refusal: Refusal): string =>
+  formatFailure(theme, {
+    details: [
+      ...refusal.paths.map((path) => paintPath(theme, path)),
+      ...refusal.leaves.map(writeLeaf),
+      ...refusal.findings.map(
+        (finding) =>
+          `${finding.family} ${finding.code} ${finding.subject}: ${describeFinding(finding)}`,
+      ),
+    ],
+    hint: READ_AGAIN,
+    title: `${REFUSED} ${refusal.code}`,
+  });
 
-const writeFailure = (failure: Failure, project: ProjectFolder): Report => {
+const writeUnusableFolder = (theme: Theme, title: string, project: ProjectFolder): string =>
+  formatFailure(theme, {
+    details: [],
+    hint: RUN_FROM_PROJECT,
+    title: `${title} ${paintPath(theme, project)}`,
+  });
+
+const writeFailure = (failure: Failure, project: ProjectFolder, themes: ReportThemes): Report => {
   switch (failure.kind) {
     case FailureKind.NoRepository:
       return {
@@ -117,8 +132,7 @@ const writeFailure = (failure: Failure, project: ProjectFolder): Report => {
           failure,
         },
         errors: [
-          `${NO_REPOSITORY} ${project}`,
-          RUN_FROM_PROJECT,
+          writeUnusableFolder(themes.error, NO_REPOSITORY, project),
         ],
         lines: [],
       };
@@ -129,8 +143,7 @@ const writeFailure = (failure: Failure, project: ProjectFolder): Report => {
           failure,
         },
         errors: [
-          `${NO_PROJECT} ${project}`,
-          RUN_FROM_PROJECT,
+          writeUnusableFolder(themes.error, NO_PROJECT, project),
         ],
         lines: [],
       };
@@ -141,9 +154,11 @@ const writeFailure = (failure: Failure, project: ProjectFolder): Report => {
           failure,
         },
         errors: [
-          INPUT_REFUSED,
-          ...failure.problems.map((problem) => `  ${describeInputProblem(problem)}`),
-          READ_AGAIN,
+          formatFailure(themes.error, {
+            details: failure.problems.map(describeInputProblem),
+            hint: READ_AGAIN,
+            title: INPUT_REFUSED,
+          }),
         ],
         lines: [],
       };
@@ -156,47 +171,61 @@ const writeFailure = (failure: Failure, project: ProjectFolder): Report => {
             refusal: shapeRefusal(failure.refusal),
           },
         },
-        errors: writeRefusal(failure.refusal),
+        errors: [
+          writeRefusal(themes.error, failure.refusal),
+        ],
         lines: [],
       };
   }
 };
 
-const writeNotes = (notes: PresetsWrite['notes']): readonly string[] =>
-  notes.map(
-    (note) => `${NOTE} ${note.family} ${note.code} ${note.subject}: ${describeFinding(note)}`,
+const writeNotes = (theme: Theme, notes: PresetsWrite['notes']): readonly string[] =>
+  notes.map((note) =>
+    formatNote(theme, {
+      lines: [
+        describeFinding(note),
+      ],
+      title: `${NOTE} ${note.family} ${note.code} ${note.subject}`,
+      tone: Tone.Info,
+    }),
   );
 
-const listHeld = (held: readonly HeldChange[]): readonly string[] => [
-  HELD,
-  ...held.flatMap((change) =>
-    change.kind === HeldKind.Remove
-      ? [
-          `  ${REMOVE} ${change.path}`,
-          ...(change.now ?? '').split('\n').flatMap((line) =>
-            line === ''
-              ? []
-              : [
-                  `    ${line}`,
-                ],
-          ),
-        ]
-      : change.leaves.map((leaf) => `  ${writeOverwritten(OVERWRITE, leaf)}`),
-  ),
-];
-
-const listFailedHook = ({ code, command, output, unit }: FailedHook): readonly string[] => [
-  `${HOOK_FAILED} ${unit === '' ? ROOT_UNIT : unit}: ${command} (${code === undefined ? NO_EXIT : `${EXIT} ${code}`})`,
-  ...output.split('\n').flatMap((line) =>
+const indentLines = (text: string): readonly string[] =>
+  text.split('\n').flatMap((line) =>
     line === ''
       ? []
       : [
-          `    ${line}`,
+          `  ${line}`,
         ],
-  ),
+  );
+
+const listHeldChanges = (theme: Theme, held: readonly HeldChange[]): readonly string[] =>
+  held.flatMap((change) =>
+    change.kind === HeldKind.Remove
+      ? [
+          `${REMOVE} ${paintPath(theme, change.path)}`,
+          ...indentLines(change.now ?? ''),
+        ]
+      : change.leaves.map(
+          (leaf) => `${writeReported(theme, OVERWRITE, leaf)} ${writeChange(leaf)}`,
+        ),
+  );
+
+const listHeld = (theme: Theme, held: readonly HeldChange[]): readonly string[] => [
+  formatNote(theme, {
+    lines: listHeldChanges(theme, held),
+    title: HELD,
+    tone: Tone.Warning,
+  }),
 ];
 
-const writeWrite = (written: PresetsWrite): Report => ({
+const writeFailedHook = (theme: Theme, { code, command, output, unit }: FailedHook): string =>
+  formatFailure(theme, {
+    details: indentLines(output),
+    title: `${HOOK_FAILED} ${paintPath(theme, unit === '' ? ROOT_UNIT : unit)}: ${command} (${code === undefined ? NO_EXIT : `${EXIT} ${code}`})`,
+  });
+
+const writeWrite = (written: PresetsWrite, themes: ReportThemes): Report => ({
   code:
     written.held.length === 0 && written.failedHooks.length === 0
       ? ExitCode.Success
@@ -214,45 +243,82 @@ const writeWrite = (written: PresetsWrite): Report => ({
     ...(written.held.length === 0
       ? []
       : [
-          ...listHeld(written.held),
-          HELD_HINT,
+          formatFailure(themes.error, {
+            details: listHeldChanges(themes.error, written.held),
+            hint: HELD_HINT,
+            title: HELD,
+          }),
         ]),
-    ...written.failedHooks.flatMap(listFailedHook),
-    ...writeNotes(written.notes),
+    ...written.failedHooks.map((hook) => writeFailedHook(themes.error, hook)),
+    ...writeNotes(themes.error, written.notes),
   ],
   lines: [
-    ...written.written.map((path) => `${WRITTEN} ${path}`),
-    ...written.removed.map((path) => `${REMOVED} ${path}`),
-    ...written.overwritten.map((leaf) => writeOverwritten(OVERWRITTEN, leaf)),
-    ...written.left.map((leaf) => writeReported(LEFT, leaf)),
+    ...written.written.map((path) =>
+      formatStep(themes.output, {
+        label: `${WRITTEN} ${paintPath(themes.output, path)}`,
+        status: StepStatus.Done,
+      }),
+    ),
+    ...written.removed.map((path) =>
+      formatStep(themes.output, {
+        label: `${REMOVED} ${paintPath(themes.output, path)}`,
+        status: StepStatus.Done,
+      }),
+    ),
+    ...written.overwritten.map((leaf) =>
+      formatStep(themes.output, {
+        detail: writeChange(leaf),
+        label: writeReported(themes.output, OVERWRITTEN, leaf),
+        status: StepStatus.Warned,
+      }),
+    ),
+    ...written.left.map((leaf) =>
+      formatStep(themes.output, {
+        label: writeReported(themes.output, LEFT, leaf),
+        status: StepStatus.Skipped,
+      }),
+    ),
   ],
 });
 
-const writeDeclined = (written: PresetsWrite): Report => ({
-  ...writeWrite(written),
+const writeDeclined = (written: PresetsWrite, themes: ReportThemes): Report => ({
+  ...writeWrite(written, themes),
   errors: [
-    DECLINED,
-    ...writeNotes(written.notes),
+    formatFailure(themes.error, {
+      details: [],
+      title: DECLINED,
+    }),
+    ...writeNotes(themes.error, written.notes),
   ],
 });
 
-const writeDifference = (difference: Drifted): string =>
-  [
-    `${DIFFERS} ${difference.kind} ${difference.path}`,
+const writeDifference = (theme: Theme, difference: Drifted): string => {
+  const details = [
     ...difference.leaves.map(writeLeaf),
     ...('imported' in difference
       ? [
-          `${OVERRIDING} ${difference.imported}`,
+          `${OVERRIDING} ${paintPath(theme, difference.imported)}`,
         ]
       : []),
-  ].join(' ');
+  ];
+
+  return formatStep(theme, {
+    ...(details.length === 0
+      ? {}
+      : {
+          detail: details.join(' '),
+        }),
+    label: `${DIFFERS} ${difference.kind} ${paintPath(theme, difference.path)}`,
+    status: StepStatus.Warned,
+  });
+};
 
 const shapeDifference = (difference: Drifted): unknown => ({
   ...difference,
   leaves: difference.leaves.map((leaf) => Leaves.write(leaf)),
 });
 
-const writeCheck = (checked: PresetsCheck): Report => ({
+const writeCheck = (checked: PresetsCheck, themes: ReportThemes): Report => ({
   code: checked.differences.length === 0 ? ExitCode.Success : ExitCode.Differs,
   document: {
     differences: checked.differences.map(shapeDifference),
@@ -261,12 +327,16 @@ const writeCheck = (checked: PresetsCheck): Report => ({
   errors: [
     ...(checked.differences.some(Difference.checkIsRepaired)
       ? [
-          RUN_WRITE,
+          formatNote(themes.error, {
+            lines: [],
+            title: RUN_WRITE,
+            tone: Tone.Info,
+          }),
         ]
       : []),
-    ...writeNotes(checked.notes),
+    ...writeNotes(themes.error, checked.notes),
   ],
-  lines: checked.differences.map(writeDifference),
+  lines: checked.differences.map((difference) => writeDifference(themes.output, difference)),
 });
 
 interface ReportPrinter {

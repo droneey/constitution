@@ -1,17 +1,31 @@
 concepts:
-- id: class-list
-  preferred: class list
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **class list** is code that names the classes an element takes, such as a `className` value or the strings that `cn()` or `cva` joins.
-- id: theme-block
-  preferred: theme block
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **theme block** is code written in CSS, an `@theme` at-rule with the custom properties it declares.
+  - id: class-list
+    preferred: class list
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **class list** is code that names the classes an element takes, such as a
+      `className` value or the strings that `cn()` or `cva` joins.
+  - id: theme-block
+    preferred: theme block
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **theme block** is code written in CSS, an `@theme` at-rule with the custom
+      properties it declares.
 fact-types: []
-parameters: []
+parameters:
+  - id: default-radius-steps
+    type: list
+    default:
+      - xs
+      - sm
+      - md
+      - lg
+      - xl
+      - 2xl
+      - 3xl
+      - 4xl
+    tighten: null

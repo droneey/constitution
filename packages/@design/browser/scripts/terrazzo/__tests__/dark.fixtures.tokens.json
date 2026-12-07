@@ -1,0 +1,10 @@
+{
+  "color": {
+    "$type": "color",
+    "text": {
+      "primary": {
+        "$value": "{color.neutral.0}"
+      }
+    }
+  }
+}

@@ -1,1 +1,1 @@
-export { onceSucceeded } from './once-succeeded';
+export { memoizeUntilSucceeded } from './once-succeeded';

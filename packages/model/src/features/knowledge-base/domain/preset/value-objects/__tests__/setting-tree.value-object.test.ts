@@ -2,7 +2,10 @@ import { describe, expect, it } from 'bun:test';
 
 import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
+import { writeVariable } from '../../../document/value-objects';
+import { createJoin } from '../../../place/value-objects';
 import { join } from '../../../place/value-objects/__tests__/join.fixtures';
+import { ChapterId } from '../../../shelf/value-objects';
 import {
   checkIsSelected,
   listPlainTexts,
@@ -469,6 +472,14 @@ describe('readSplitItem', () => {
       },
     },
     {
+      condition: 'it is the module names of a place',
+      raw: buildMarker('a.module'),
+      split: {
+        concept: 'a',
+        form: SpliceForm.Module,
+      },
+    },
+    {
       condition: 'it is the exclude part of a place',
       raw: buildMarker('a.exclude'),
       split: {
@@ -753,6 +764,33 @@ describe('readSplice of a part', () => {
       globs: [],
       isWritable: false,
     },
+    {
+      concept: 'deep',
+      condition:
+        'the module names of a place led by any folders, each folder with what lies below it',
+      form: SpliceForm.Module,
+      globs: [
+        '**.a',
+        '**.a.**',
+        '**.a.b.c',
+        '**.a.b.c.**',
+      ],
+      isWritable: true,
+    },
+    {
+      concept: 'area',
+      condition: 'the module names of a place that holds a `!`',
+      form: SpliceForm.Module,
+      globs: [],
+      isWritable: false,
+    },
+    {
+      concept: 'neg-bear',
+      condition: 'the module names of a place that negates a place holding `!`',
+      form: SpliceForm.Module,
+      globs: [],
+      isWritable: false,
+    },
   ])(
     'should read the globs of $concept and writable $isWritable for $condition',
     ({ concept, form, globs, isWritable }) => {
@@ -806,5 +844,64 @@ describe('listSettingLiterals', () => {
         2,
       ],
     });
+  });
+});
+
+describe('readSplice of module names', () => {
+  const moduleJoin = createJoin({
+    kindsOf: (concept) =>
+      new Set([
+        concept,
+      ]),
+    markers: new Map(
+      Object.entries({
+        cycle: [
+          '**/a/',
+          writeVariable('marker.cycle'),
+        ],
+        excluding: [
+          '**/a/',
+          '!**/a/b/',
+        ],
+        led: [
+          '**/a/',
+          'src/b/',
+        ],
+      }).map(([concept, globs]) => [
+        concept,
+        {
+          chapter: ChapterId.create('core'),
+          concept,
+          globs,
+          place: 'core',
+          with: [],
+        },
+      ]),
+    ),
+    scope: undefined,
+  });
+
+  it.each<{
+    readonly concept: string;
+    readonly condition: string;
+  }>([
+    {
+      concept: 'cycle',
+      condition: 'its place is broken, though every glob it reads writes',
+    },
+    {
+      concept: 'excluding',
+      condition: 'its place holds a `!`, though every positive glob writes',
+    },
+    {
+      concept: 'led',
+      condition: 'one of its globs writes and another does not',
+    },
+  ])('should write none of $concept when $condition', ({ concept }) => {
+    // Act
+    const spliced = readSplice(moduleJoin, concept, SpliceForm.Module);
+
+    // Assert
+    expect(spliced.isWritable).toBe(false);
   });
 });

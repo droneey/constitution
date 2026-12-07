@@ -1,0 +1,24 @@
+@layer components {
+  /* Why: the heading rolls in from the side the reader scrolls toward, by half its own height, so
+     the distance follows the text's size. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-toc-heading] {
+      animation: toc-heading-roll-in var(--motion-enter-base--duration)
+        var(--motion-enter-base--timing-function);
+    }
+  }
+
+  @keyframes toc-heading-roll-in {
+    from {
+      opacity: 0;
+      translate: 0 calc(var(--toc-roll) * 50%);
+    }
+  }
+}
+
+@layer overrides {
+  [data-toc-dropdown] [data-toc-list],
+  [data-toc-dropdown] :has(> [data-toc-list]) {
+    padding-block: 0;
+  }
+}

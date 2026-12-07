@@ -1,8 +1,13 @@
-export { DefaultNotFound } from './default-not-found';
-export type { BaseSlots, IconLinkItem, PageTreeRoot } from './docs-layout';
+export type {
+  BaseSlots,
+  IconLinkItem,
+  PageTreeFolder,
+  PageTreeItem,
+  PageTreeNode,
+  PageTreeRoot,
+} from './docs-layout';
 export { DocsLayout } from './docs-layout';
 export { DocsPage } from './docs-page';
-export { HomeLayout } from './home-layout';
 export { mdxComponents } from './mdx-components';
 export { RootProvider } from './root-provider';
 export type { SearchDialogSlotProps } from './search-dialog';

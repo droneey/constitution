@@ -2,17 +2,17 @@
   :is([data-search-full], [data-sidebar-field]) {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xs);
+    gap: var(--space-gap-xs);
     width: 100%;
     height: var(--size-control-lg);
-    padding: 0 calc(var(--spacing-xs) - var(--border-width-thin));
-    border: var(--border-width-thin) solid var(--color-fd-border);
-    border-radius: var(--radius-xl);
+    padding: 0 calc(var(--space-inset-xs) - var(--stroke-border-base));
+    border: var(--stroke-border-base) solid var(--color-border-base);
+    border-radius: var(--radius-control-base);
     background-color: var(--color-fill-field);
     font: var(--font-label-sm);
     letter-spacing: var(--font-label-sm--letter-spacing);
     text-align: start;
-    transition: background-color var(--duration-fast) var(--ease-standard);
+    transition: background-color var(--motion-feedback-base);
 
     &:hover,
     &[data-popup-open] {
@@ -28,24 +28,24 @@
   }
 
   [data-search-full] {
-    color: var(--color-fd-muted-foreground);
+    color: var(--color-text-muted);
 
     &:hover {
-      color: var(--color-fd-muted-foreground);
+      color: var(--color-text-muted);
     }
 
     & > div:last-child {
-      gap: var(--spacing-2xs);
+      gap: var(--space-gap-2xs);
     }
 
     & kbd {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: var(--size-control-xs);
-      height: var(--size-control-xs);
-      padding-inline: var(--spacing-2xs);
-      border-radius: var(--radius-sm);
+      min-width: var(--size-inline-md);
+      height: var(--size-inline-md);
+      padding-inline: var(--space-inset-2xs);
+      border-radius: var(--radius-inline-base);
       font: var(--font-label-xs);
       letter-spacing: var(--font-label-xs--letter-spacing);
     }

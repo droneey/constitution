@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: name-contains-word
 about:
   role: name

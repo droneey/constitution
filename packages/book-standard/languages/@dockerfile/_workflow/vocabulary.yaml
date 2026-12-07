@@ -1,25 +1,27 @@
 concepts:
-- id: build-context
-  preferred: build context
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **build context** is information, the files a build sends its builder, which its steps copy from.
-- id: build-context-filter
-  preferred: build context filter
-  admitted: []
-  kind-of: config-file
-  part-of: []
-  with: []
-  definition: The **build context filter** is the **configuration file** that names what a build keeps out of the context it sends
-    the builder, spelled `.dockerignore`.
-- id: build-stage
-  preferred: build stage
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **build stage** is an artefact, one `FROM` of the file with the instructions after it, up to the next `FROM`.
+  - id: build-context
+    preferred: build context
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **build context** is information, the files a build sends its builder, which its
+      steps copy from.
+  - id: build-context-filter
+    preferred: build context filter
+    admitted: []
+    kind-of: config-file
+    part-of: []
+    with: []
+    definition: The **build context filter** is the **configuration file** that names what a build
+      keeps out of the context it sends the builder, spelled `.dockerignore`.
+  - id: build-stage
+    preferred: build stage
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **build stage** is an artefact, one `FROM` of the file with the instructions after
+      it, up to the next `FROM`.
 fact-types: []
 parameters: []

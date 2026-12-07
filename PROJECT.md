@@ -19,7 +19,7 @@ The Droneey Constitution: the engineering rules every Droneey repository is buil
 - **Presets** (supporting; `apps/cli`) — the `constitution` command line: `presets write`, which writes each unit's generated folder and the books' leaves in the project's own files, and `presets check`, which proves they hold what a write would write. [Presets](docs/reference/presets.md) describes both.
 - **Site** (supporting; `apps/docs`) — the documentation and the book, rendered from the repository.
 - **Delivery** (supporting; being redesigned) — bringing the rules to an agent. Release `v0.95.0` did it with a distribution each project pins through mise and a Claude Code plugin of hooks, skills and a reviewer, read from that tag; delivery for the books is designed next, and nothing new is released until it is.
-- **Tooling** (generic) — this repository's own: the brand and the design system in `packages/brand` and `packages/@design/`, the Stryker plugins in `packages/stryker-bun`, and the book of their setup in `packages/book-stryker-bun`.
+- **Tooling** (generic) — this repository's own: the brand and the design system in `packages/brand` and `packages/@design/`, the Stryker test runner in `packages/stryker-bun`, and the book of its setup in `packages/book-stryker-bun`.
 
 ## Core entities and relationships
 

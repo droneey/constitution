@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: function-takes-positional-parameter
 about:
   role: function

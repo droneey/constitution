@@ -356,6 +356,71 @@ describe('readDraftedBook', () => {
     });
   });
 
+  it('should leave out of its presets the test code its markers find, finding only the other files no entry copies', () => {
+    // Act
+    const { findings, presets } = buildReadBook('std', {
+      ...baseFiles,
+      'core/markers.yaml': {
+        yaml: [
+          buildMap({
+            concept: 'spec',
+            glob: [
+              '**/*.test.*',
+            ],
+            id: 'spec.path',
+            neg: [
+              'a.ts',
+            ],
+            pos: [
+              'a.test.ts',
+            ],
+          }),
+        ],
+      },
+      'core/presets/plugins/__tests__/a.test.ts': {
+        text: 'test',
+      },
+      'core/presets/plugins/a.ts': {
+        text: 'plugin',
+      },
+      'core/vocabulary.yaml': {
+        yaml: buildMap({
+          concepts: [
+            buildConcept({
+              id: 'test-code',
+            }),
+            buildConcept({
+              id: 'spec',
+              kindOf: 'test-code',
+            }),
+          ],
+          'fact-types': [],
+          parameters: [],
+        }),
+      },
+    });
+
+    // Assert
+    expect([
+      findings,
+      presets.uncopied,
+    ]).toStrictEqual([
+      [
+        {
+          code: FindingCode.UnknownFile,
+          detail: [
+            FindingReason.FileNotCopied,
+          ],
+          family: LawFamily.Books,
+          subject: 'core/presets/plugins/a.ts',
+        },
+      ],
+      [
+        'core/presets/plugins/a.ts',
+      ],
+    ]);
+  });
+
   it('should read no book record, finding it missing, when the book has none', () => {
     // Act
     const read = buildReadBook('std', {

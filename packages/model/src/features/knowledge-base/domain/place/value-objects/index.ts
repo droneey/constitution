@@ -6,6 +6,7 @@ export {
   LAZY_LEAD,
   NEVER,
   writeGlobBody,
+  writeGlobModules,
 } from './glob.value-object';
 export { decideGlobList } from './glob-list.value-object';
 export type { GlobMarker, Join } from './join.value-object';

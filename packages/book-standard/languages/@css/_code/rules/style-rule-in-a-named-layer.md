@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **stylesheet** orders its cascade by named **cascade layers** alone. Every **style rule** sits in a named **cascade layer**, none outside one and none anonymous. The **layer order** is declared at the top of the **entry stylesheet**, before any layer is filled. Every global **style** sits in the **entry stylesheet** or a **stylesheet** it imports for the whole **program**. A component's **style rules** sit in `@scope (<its root>) to (<its slots>)`, or under its root's **CSS class** where a supported browser lacks `@scope`. Every default meant to be overridden wraps its **selectors** in `:where()`. The **layer order** names every **cascade layer** a **stylesheet** fills, an imported **library**'s own included.
+Every **style rule** sits in a named **cascade layer**, none outside one and none anonymous. The **layer order** is declared at the top of the **entry stylesheet**, before any layer is filled, and names every **cascade layer** a **stylesheet** fills, an imported **library**'s own included.
 
 ## Why
 
-A rule outside every layer beats all inside, a layer filled before the order is declared lands by accident, a global style in a component changes with whether it is loaded, and a default with specificity forces overrides to escalate — CSS Cascading and Inheritance Level 5.
+A rule outside every layer beats all inside, and a layer filled before the order is declared, or left out of it, takes its place by accident — CSS Cascading and Inheritance Level 5.
 
 ## Examples
 

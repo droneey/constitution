@@ -1,7 +1,6 @@
 import type { Finding } from '@droneey/constitution-model';
 
-import { Failure, GenerationPlan } from '../../../../domain/generation/value-objects';
-import type { Step } from '../../../../domain/protocol/value-objects';
+import { Failure } from '../../../../domain/generation/value-objects';
 import { Protocol } from '../../../../domain/protocol/value-objects';
 import type { OverwrittenLeaf, ReportedLeaf } from '../../../../domain/root-files/value-objects';
 import { HeldChange, RootFileWrite } from '../../../../domain/root-files/value-objects';
@@ -34,37 +33,33 @@ interface WriteDependencies extends GenerateDependencies {
   readonly stepRunner: StepRunner;
 }
 
-// Why: a hook formats and fixes what the write changed, by the project's own tools, so it runs once all the files are
-// written and only for a unit whose file the write changed: each step goes through the temporary folder of the unit
-// whose plan it carries, and a file whose leaf was overwritten is among the written ones. One that fails is reported
-// and fails the write while the files stay written.
+// Why: a hook puts a unit's files in the order and format of its own tools, so it runs once all the files are written,
+// for every unit and on every write, whatever the write changed: a unit stands alone by its own tools, a write that
+// changed only another unit's files may still change what a unit's tools demand of its own, as a root's settings its
+// units' tools read do, and a hook that ran on some writes only would leave the files in an order no one can predict. A
+// repeat still changes nothing (repeated-transition-does-nothing), as a project's fix changes nothing on files it
+// already fixed. A write refused or held back writes nothing and runs none: its presets were never written, and a
+// refused command leaves the project as it found it. One that fails is reported and fails the write while the files
+// stay written.
 const runHooks = (
   dependencies: WriteDependencies,
   project: PresetsInput['project'],
-  question: {
-    readonly done: readonly Step[];
-    readonly hooks: readonly UnitHook[];
-  },
-): readonly FailedHook[] => {
-  const changed = new Set(question.done.map(({ temporaryFolder }) => temporaryFolder));
+  hooks: readonly UnitHook[],
+): readonly FailedHook[] =>
+  hooks.flatMap(({ command, unit }) => {
+    const run = dependencies.hookRunner.run(project, unit, command);
 
-  return question.hooks
-    .filter(({ unit }) => changed.has(GenerationPlan.buildTemporaryFolder(unit)))
-    .flatMap(({ command, unit }) => {
-      const run = dependencies.hookRunner.run(project, unit, command);
-
-      return run.status === HookStatus.Passed
-        ? []
-        : [
-            {
-              code: run.code,
-              command,
-              output: run.output,
-              unit,
-            },
-          ];
-    });
-};
+    return run.status === HookStatus.Passed
+      ? []
+      : [
+          {
+            code: run.code,
+            command,
+            output: run.output,
+            unit,
+          },
+        ];
+  });
 
 interface WriteInput extends PresetsInput {
   readonly confirmed: readonly HeldChange[];
@@ -129,10 +124,7 @@ const createWritePresets =
       ? Outcome.createDone({
           ...reported,
           ...Protocol.summarize(run.done),
-          failedHooks: runHooks(dependencies, input.project, {
-            done: run.done,
-            hooks: generation.hooks,
-          }),
+          failedHooks: runHooks(dependencies, input.project, generation.hooks),
           held: [],
           notes: generation.notes,
         })

@@ -14,6 +14,7 @@
   // stryker
   "ignoreDependencies": [
     "@stryker-mutator/command-runner",
+    "@informalsystems/quint",
     "@stryker-mutator/bun-specs-runner",
     "@stryker-mutator/core",
     "@swc/core",
@@ -28,7 +29,9 @@
     // yamllint
     "ast-grep",
     "rumdl",
+    "tombi",
     "yamllint",
+    "mise",
   ],
 
   // knip
@@ -38,6 +41,7 @@
     "!**/*.e2e.test.*!",
     "!**/*.fake.*!",
     "!**/*.fixtures.*!",
+    "!**/*.qnt!",
     "!**/*.golden.*!",
     "!**/*.integration.test.*!",
     "!**/__snapshots__/*.snap!",

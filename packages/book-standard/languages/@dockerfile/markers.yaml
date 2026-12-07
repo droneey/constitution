@@ -3,87 +3,88 @@
   host: dockerfile
   regex: (?i:--mount=type=secret\b|^\s*(ARG|ENV)\s+\w*(TOKEN|SECRET|PASSWORD|API_?KEY)\w*)
   pos:
-  - 'RUN --mount=type=secret,id=npm_token npm ci
+    - 'RUN --mount=type=secret,id=npm_token npm ci
 
-    '
-  - 'ARG NPM_TOKEN
+      '
+    - 'ARG NPM_TOKEN
 
-    '
+      '
   neg:
-  - 'ARG NODE_VERSION=22.11.0
+    - 'ARG NODE_VERSION=22.11.0
 
-    '
+      '
 - id: dockerfile.path
   concept: dockerfile
   glob:
-  - '**/Dockerfile'
-  - '**/*.Dockerfile'
-  - '**/Containerfile'
-  - '**/*.Containerfile'
+    - '**/Dockerfile'
+    - '**/*.Dockerfile'
+    - '**/Containerfile'
+    - '**/*.Containerfile'
   pos:
-  - Dockerfile
-  - a/Dockerfile
-  - docker/api.Dockerfile
-  - Containerfile
-  - src/a.Containerfile
+    - Dockerfile
+    - a/Dockerfile
+    - docker/api.Dockerfile
+    - Containerfile
+    - src/a.Containerfile
   neg:
-  - a/Dockerfile.md
-  - a/Dockerfile.dockerignore
-  - a/compose.yaml
-  - docs/dockerfile-guide.md
-  - src/MyDockerfile
+    - a/Dockerfile.md
+    - a/Dockerfile.dockerignore
+    - a/compose.yaml
+    - docs/dockerfile-guide.md
+    - src/MyDockerfile
 - id: config-file.dockerfile.dockerignore-containerignore
   concept: config-file
   glob:
-  - '**/.dockerignore'
-  - '**/.containerignore'
+    - '**/.dockerignore'
+    - '**/.containerignore'
   pos:
-  - a/.dockerignore
+    - a/.dockerignore
   neg:
-  - a/.gitignore
-  - a/.dockerignore.bak
-  - a/dockerignore
+    - a/.gitignore
+    - a/.dockerignore.bak
+    - a/dockerignore
 - id: comment.holds.dockerfile
   concept: comment
   host: dockerfile
   regex: ^\s*#
   pos:
-  - '# the API''s image
+    - "# the API's image
 
-    FROM node:22.11.0-bookworm-slim
+      FROM node:22.11.0-bookworm-slim
 
-    '
+      "
   neg:
-  - 'FROM node:22.11.0-bookworm-slim
+    - 'FROM node:22.11.0-bookworm-slim
 
-    '
+      '
 - id: digest.holds.dockerfile
   concept: digest
   host: dockerfile
   regex: '@sha256:[0-9a-f]{64}\b|\bsha256sum\b'
   pos:
-  - 'FROM node:22.11.0-bookworm-slim@sha256:0000000000000000000000000000000000000000000000000000000000000000
+    - 'FROM
+      node:22.11.0-bookworm-slim@sha256:0000000000000000000000000000000000000000000000000000000000000000
 
-    '
-  - 'RUN echo "$SUM  /tmp/tool.tgz" | sha256sum -c -
+      '
+    - 'RUN echo "$SUM  /tmp/tool.tgz" | sha256sum -c -
 
-    '
+      '
   neg:
-  - 'FROM node:22.11.0-bookworm-slim
+    - 'FROM node:22.11.0-bookworm-slim
 
-    '
+      '
 - id: download.holds.dockerfile
   concept: download
   host: dockerfile
   regex: (?i:\b(curl|wget)\s|^\s*ADD\s+(--\S+\s+)*https?://)
   pos:
-  - 'RUN curl -fsSLo /tmp/tool.tgz https://example.com/tool-1.2.3.tgz
+    - 'RUN curl -fsSLo /tmp/tool.tgz https://example.com/tool-1.2.3.tgz
 
-    '
-  - 'ADD https://example.com/tool-1.2.3.tgz /tmp/
+      '
+    - 'ADD https://example.com/tool-1.2.3.tgz /tmp/
 
-    '
+      '
   neg:
-  - 'COPY package.json ./
+    - 'COPY package.json ./
 
-    '
+      '

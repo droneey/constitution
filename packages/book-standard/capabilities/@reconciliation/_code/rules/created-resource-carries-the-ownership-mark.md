@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Everything a **reconciliation apply** creates carries the **program**'s **mark of ownership**.
+Everything a **reconciliation apply** creates, or its **user** adopts by an act of its own, carries the **program**'s **mark of ownership**.
 
 ## Why
 
-What the program created without its mark is left behind by every later reconciliation run, which no longer recognises it as its own to change or remove.
+What the program created or adopted without its mark is left behind by every later reconciliation run, which no longer recognises it as its own to change or remove.
 
 ## Examples
 

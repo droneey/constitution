@@ -19,12 +19,12 @@ A port that holds code ties every adapter to it, and one that is a class to inhe
 ```py title="Avoid"
 # src/shop/features/orders/application/contracts/payment_gateway_port.py
 class PaymentGatewayPort(ABC):
-    @abstractmethod
-    async def charge(self, order_id: OrderId, amount: Money) -> PaymentId: ...
+  @abstractmethod
+  async def charge(self, order_id: OrderId, amount: Money) -> PaymentId: ...
 ```
 
 ```py title="Prefer"
 # src/shop/features/orders/application/contracts/payment_gateway_port.py
 class PaymentGatewayPort(Protocol):
-    async def charge(self, order_id: OrderId, amount: Money) -> PaymentId: ...
+  async def charge(self, order_id: OrderId, amount: Money) -> PaymentId: ...
 ```

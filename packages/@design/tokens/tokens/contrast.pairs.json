@@ -1,0 +1,200 @@
+{
+  "$description": "The pairs of a foreground role and the background it sits on, each with the least contrast it keeps in every mode: 7 for body text, 4.5 for other text, 3 for a control's colour, an accent's border, the focus ring or the scrollbar's thumb against what surrounds it. The other borders bound no control, so they keep a floor of their own: color.border.base outlines a surface or a section, and color.border.danger and color.border.success edge an example whose label names it too.",
+  "pairs": [
+    {
+      "foreground": "color.text.primary",
+      "background": "color.surface.base",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.primary",
+      "background": "color.surface.raised",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.primary",
+      "background": "color.surface.overlay",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.primary",
+      "background": "color.selection.base",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.primary",
+      "background": "color.fill.tint",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.primary",
+      "background": "color.fill.danger",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.primary",
+      "background": "color.fill.success",
+      "minimum": 7
+    },
+    {
+      "foreground": "color.text.muted",
+      "background": "color.surface.base",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.muted",
+      "background": "color.surface.raised",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.muted",
+      "background": "color.surface.overlay",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.muted",
+      "background": "color.fill.muted",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.muted",
+      "background": "color.fill.field",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.muted",
+      "background": "color.fill.field-hover",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.danger",
+      "background": "color.surface.base",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.danger",
+      "background": "color.fill.danger",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.success",
+      "background": "color.surface.base",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.success",
+      "background": "color.fill.success",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.warning",
+      "background": "color.surface.base",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.info",
+      "background": "color.surface.base",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.accent",
+      "background": "color.surface.base",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.accent",
+      "background": "color.fill.accent-muted",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.text.on-accent",
+      "background": "color.fill.accent",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "color.fill.accent",
+      "background": "color.surface.base",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.fill.accent",
+      "background": "color.surface.raised",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.fill.accent",
+      "background": "color.surface.overlay",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.ring.focus",
+      "background": "color.surface.canvas",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.ring.focus",
+      "background": "color.surface.base",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.ring.focus",
+      "background": "color.surface.raised",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.ring.focus",
+      "background": "color.surface.overlay",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.border.base",
+      "background": "color.surface.base",
+      "minimum": 1.1
+    },
+    {
+      "foreground": "color.border.base",
+      "background": "color.surface.raised",
+      "minimum": 1.1
+    },
+    {
+      "foreground": "color.border.base",
+      "background": "color.surface.overlay",
+      "minimum": 1.1
+    },
+    {
+      "foreground": "color.border.danger",
+      "background": "color.surface.base",
+      "minimum": 1.3
+    },
+    {
+      "foreground": "color.border.success",
+      "background": "color.surface.base",
+      "minimum": 1.3
+    },
+    {
+      "foreground": "color.fill.strong",
+      "background": "color.surface.base",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.fill.strong",
+      "background": "color.surface.canvas",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.fill.strong",
+      "background": "color.surface.raised",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.border.accent",
+      "background": "color.surface.base",
+      "minimum": 3
+    },
+    {
+      "foreground": "color.border.accent",
+      "background": "color.surface.raised",
+      "minimum": 3
+    }
+  ]
+}

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **state** that changes lives in **values** the **program** creates and passes in, never at **module**, static or global level. Exempt: a **spec**'s own setup that is made anew for each **case**, and the **diagnostic handles**.
+All **state** that changes lives in **values** the **program** creates and passes in, never at **module**, static or global level. A cache a **module** or a **class** holds, such as a memoised **function**'s, is such **state**. Exempt: a **spec**'s own setup that is made anew for each **case**, and the **diagnostic handles**.
 
 ## Why
 

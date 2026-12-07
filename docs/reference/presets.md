@@ -10,7 +10,7 @@ A preset file is `presets/<name>.yaml` in the chapter of the tool that reads the
 
 - **In a slice**, every key is a rule id, and the entries under it lie in that rule's slice: book-standard's [biome `_code` presets](../../packages/book-standard/implementations/@biome/_code/presets/biome.yaml).
 - **At the chapter level**, the one key is `'*'`, the tool's **base**: [biome's](../../packages/book-standard/implementations/@biome/presets/biome.yaml). It holds only wiring, the root file's import line among it, options no rule decides, and the vendor's catalogue taken by the vendor's own selector, such as `recommended`. It reads no parameter, marker or place. A setting is a rule's, never the base's, wherever another value of it would break an active rule.
-- **Any other file** in `presets/` is one an entry copies.
+- **Any other file** in `presets/` is one an entry copies, or test code beside the plugins it tests, which the book's own markers of `test-code` find and the model does not read.
 
 ```yaml
 <rule id>:
@@ -35,9 +35,10 @@ A setting key is the tool's own key, or `<list>[<field>=<value>]`, the item of a
 
 | Form | Becomes |
 |---|---|
-| `${parameter.<id>}` | the value in force of a parameter the rule's statement names |
+| `${parameter.<id>}` | the value in force of a parameter the rule's statement names; a list as [below](#a-list-parameter) |
 | `${marker.<concept>}` | the concept's place, as the globs of its glob markers and its kinds' in the declared chapters |
 | `${marker.<concept>.include}`, `.exclude` | a place's positive globs and its negated ones, for a tool that reads two lists; each a whole list item |
+| `${marker.<concept>.module}` | the place as Python module names, for a tool that reads modules: a whole list item, and a place of no `!` whose globs are each `**/` and whole names, a folder giving `**.<names>` and `**.<names>.**`, a `.py` file `**.<names>` |
 | `!regex '${marker.<concept>}'` | the place as one regular expression, for a tool that reads paths as regex |
 | `${constitution.presets}` | the generated folder, `.droneey/constitution/presets.gen` |
 | `${constitution.path}` | the program's folder, for its own tools |
@@ -47,6 +48,19 @@ A setting key is the tool's own key, or `<list>[<field>=<value>]`, the item of a
 | `!json`, `!ini` | the format of a file whose name has no extension |
 
 Any other `${…}` is the tool's own text, written as it stands. A file's format comes from its extension: JSON, JSONC, YAML, TOML, INI, or lines.
+
+### A list parameter
+
+A list fits where the setting holds a list, and is an alternation where it holds one text:
+
+| Where `${parameter.<list>}` stands | Becomes | With `[]` |
+|---|---|---|
+| the whole value | the list | an empty list |
+| a whole list item | one item for each value | no item |
+| a list item's text, such as `'** -> ${parameter.<list>}'` | that item once for each value, the value written as it is | no item |
+| a value's text, or `!regex '<text>'` in a list | one regex, `(?:a\|b)`, each value regex-escaped | `(?:[^\s\S])`, which matches nothing |
+
+`!regex '<text>'` reads parameters and no place or unit list. It keeps a regex in a list to one item, where its plain text would give one item for each value. A list item that reads two lists gives one item for each pair of values.
 
 **Merge.** Entries that write one file merge: maps by key, and lists as a union in a fixed order, each item once. Of two entries that write one leaf differently, the one whose conditions strictly include the other's holds; any other pair is a finding the book fixes.
 
@@ -67,8 +81,8 @@ A tool whose configuration can import another file (`extends`, `extend`, `includ
 In a root file, the program owns exactly the leaves the books set, the import line among them. Every other key, comment and line is the project's, and stays as it is.
 
 - **Owned leaves.** `write` sets each, and a value the project put there is overwritten and reported. It edits only those leaves' spans, appends what it adds, keeps the file's own style and never sorts; order and format are the project's tools'. `check` compares the owned leaves by value.
-- **Shadowed keys.** A project's key beside an import line that sets a leaf the imported file sets overrides it, since a tool applies the root file's keys last. `check` reports it as `shadowed`, naming the generated file; `write` leaves it, as it is the project's.
-- **Declined leaves.** A rule or a chapter turned `off` takes out the leaves its entries wrote, where they still hold the value written; a leaf the project changed is left and reported.
+- **Shadowed keys.** A project's key beside an import line that sets a leaf the imported file sets overrides it, since a tool applies the root file's keys last. A list whose items the books key by a field is merged item by item, as dependency-cruiser merges `forbidden` and lefthook merges `jobs` by `name`: a project's item there sets the leaves of the imported item of its key, field by field, and an item of a key the imported file lacks overrides nothing. `check` reports a shadowing key as `shadowed`, naming the generated file; `write` leaves it, as it is the project's.
+- **Declined leaves.** A rule or a chapter turned `off` takes out the leaves its entries wrote, where they still hold the value written; a leaf the project changed is left and reported. A list item known by its key field, `<list>[<field>=<value>]`, that no entry writes any more goes whole, key field and all, where it holds exactly what was written; one the project added a key to or changed is left whole and reported. When it was its list's only item, the list's key goes too.
 - **Tails.** A key the books no longer explain, after a book version dropped it or a book, a chapter or a unit was removed, stays in the file and is not reported. A later book key at that path owns it again.
 
 A generated file is held whole: `write` renders it fresh, and `check` compares its bytes. `write` keeps each synced `presets.gen/` folder to exactly the files it generates, besides files git ignores.
@@ -90,9 +104,11 @@ constitution presets check [--project <dir>] [--json]
 
 ### Write
 
-`write` writes each unit's generated files and the owned leaves of its root files, then runs each changed unit's [`presets-written` hook](declaration.md#hooks). A failing finding in any unit, a book a unit lacks, or a path it may not write refuses the whole write, and nothing is written.
+`write` writes each unit's generated files and the owned leaves of its root files, then runs every unit's [`presets-written` hook](declaration.md#hooks), whatever it changed. A failing finding in any unit, a book a unit lacks, or a path it may not write refuses the whole write: nothing is written and no hook runs.
 
-It holds back what git cannot restore: removing a file of `presets.gen/` it does not generate, or overwriting an owned leaf, in a file that is untracked, ignored or changed since its last commit. It lists each with what would be lost, then asks on a terminal and exits 1 elsewhere, naming `--force`. Everything else it writes without asking.
+It holds back what git cannot restore: removing a file of `presets.gen/` it does not generate, or overwriting an owned leaf, in a file that is untracked, ignored or changed since its last commit. It lists each with what would be lost, then asks on a terminal and exits 1 elsewhere, naming `--force`; a write held back writes nothing and runs no hook. Everything else it writes without asking.
+
+A second `write` changes nothing: it writes no file, and the hooks it runs again are the project's fixes, which change nothing on files they already fixed.
 
 ### Check
 
@@ -110,3 +126,5 @@ It holds back what git cannot restore: removing a file of `presets.gen/` it does
 | 141 | the standard output closed | the same |
 
 The standard output holds only the result; notes, hints, held lists, prompts and failures go to the standard error.
+
+Each line of the result leads with a glyph for its status, `✓` written or removed, `⚠` overwritten or differing, `•` left, and each failure with `✗` and its next step after `→`; `@droneey/design-cli` draws them. On a terminal each stream is coloured on its own: a done step in the success tone, a difference in the warning tone, a refusal, a held write or a failed hook in the danger tone, a note in the info tone, and paths in the repository's accent, `@droneey/constitution-brand`. In a pipe, in CI, with `NO_COLOR` set or with `FORCE_COLOR` at `0` or `false`, the words are the same with no escape codes; another `FORCE_COLOR` forces colour, and `--json` has none.

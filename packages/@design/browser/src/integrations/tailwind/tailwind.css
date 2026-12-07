@@ -1,11 +1,8 @@
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind reads @theme only outside a layer */
-@import '../../libs/ui/theme/tailwind.gen.css';
-
 @utility text-gradient-accent {
-  color: var(--color-accent-solid);
+  color: var(--color-text-accent);
 
   @supports (background-clip: text) {
-    background: linear-gradient(90deg, var(--color-accent-solid), var(--color-accent-end));
+    background: linear-gradient(90deg, var(--color-text-accent), var(--color-text-accent-strong));
     background-clip: text;
     color: transparent;
   }
@@ -14,7 +11,7 @@
 @utility focusable {
   /* biome-ignore lint/nursery/useLayeredStyles: Tailwind places utilities itself */
   &:focus-visible {
-    outline: var(--ring-focus-width) solid var(--color-ring-focus);
-    outline-offset: var(--ring-focus-offset);
+    outline: var(--stroke-ring-focus) solid var(--color-ring-focus);
+    outline-offset: var(--space-ring-focus);
   }
 }

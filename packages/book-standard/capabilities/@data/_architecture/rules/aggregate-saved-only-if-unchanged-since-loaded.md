@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **save** of an **aggregate** lands only over the stored **state** it was loaded from, or over none for a new one. A **save** that stores the **state** of a stored **aggregate** lands only while the stored **aggregate version** is still the one the **aggregate** was loaded at. A **save** of a new **aggregate** whose **identifier** or unique **value** the **store** already holds fails, never overwriting what is stored. Every **aggregate repository** checks the **aggregate version** the **aggregate** carries from its load and stores the one it carries from its transitions, never setting either itself.
+Every **aggregate repository** checks the **aggregate version** an **aggregate** was loaded at and stores the one its transitions reached, never setting either. A **save** of a new **aggregate** whose **identifier** or unique **value** the **store** already holds fails, never overwriting what is stored.
 
 ## Why
 

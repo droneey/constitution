@@ -1,11 +1,11 @@
 concepts:
-- id: language-workspace
-  preferred: language workspace
-  admitted: []
-  kind-of: artefact
-  part-of: []
-  with: []
-  definition: A **language workspace** is an artefact, the set of a repository's packages of one language that one package
-    manager installs and links together.
+  - id: language-workspace
+    preferred: language workspace
+    admitted: []
+    kind-of: artefact
+    part-of: []
+    with: []
+    definition: A **language workspace** is an artefact, the set of a repository's packages of one
+      language that one package manager installs and links together.
 fact-types: []
 parameters: []

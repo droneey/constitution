@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **duration** in **machine text** is an ISO 8601 **duration**, such as `PT90S`, never a bare number. Exempt: a **duration** whose form an **outside format** fixes, and a **duration** written as a number in a field whose **name** carries its unit, such as `timeoutSeconds`.
+Every **duration** in **machine text** carries its unit, never as a bare number. It is an ISO 8601 **duration**, such as `PT90S`, or a number in a field whose **name** carries its unit, such as `timeoutSeconds`. Exempt: a **duration** whose form an **outside format** fixes.
 
 ## Why
 

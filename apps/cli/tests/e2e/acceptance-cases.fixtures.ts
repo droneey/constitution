@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { plainThemes } from '../../src/__tests__/themes.fixtures';
 import type { PresetsCheck, PresetsWrite } from '../../src/features/presets';
 import { createCheckPresets, createWritePresets, ExitCode } from '../../src/features/presets';
 import type { StepRunner, StepsRun } from '../../src/features/presets/application/contracts';
@@ -104,6 +105,7 @@ const runCommand = async (
   const check = createCheckPresets(dependencies);
   const write = createWritePresets(dependencies);
   const program = createProgram({
+    defectLog: undefined,
     checkPresets: (context) => {
       const checked = check(context);
 
@@ -112,6 +114,7 @@ const runCommand = async (
       return checked;
     },
     cwd: project,
+    themes: plainThemes,
     write: () => {},
     writeError: () => {},
     writePresets: (context) => {

@@ -1,0 +1,24 @@
+{
+  "color": {
+    "$type": "color",
+    "text": {
+      "primary": {
+        "$value": "{color.neutral.0}"
+      },
+      "faint": {
+        "$value": "{color.overlay.neutral-900-6}"
+      },
+      "accent": {
+        "$value": "{color.brand.300}"
+      }
+    },
+    "fill": {
+      "accent": {
+        "$value": "{color.brand.300}"
+      },
+      "field": {
+        "$value": "{color.neutral.0}"
+      }
+    }
+  }
+}

@@ -1,39 +1,42 @@
 concepts:
-- id: active-locale
-  preferred: active locale
-  admitted: []
-  kind-of: locale
-  part-of: []
-  with: []
-  definition: The **active locale** is the locale chosen for the person the text or the value is for.
-- id: catalogue
-  preferred: catalogue
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A locale's **catalogue** is information that holds its catalogue messages.
-- id: catalogue-message
-  preferred: catalogue message
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **catalogue message** is one text of copy as a catalogue holds it, with the message parameters that fill it.
-- id: message-parameter
-  preferred: message parameter
-  admitted: []
-  kind-of: text
-  part-of: []
-  with: []
-  definition: A **message parameter** is text in a catalogue message, such as `{count}` or `{0}`, written for a value to fill
-    when the message is shown.
-- id: translation
-  preferred: translation
-  admitted: []
-  kind-of: copy
-  part-of: []
-  with: []
-  definition: A **translation** is copy, in a locale other than the source language, that words other text.
+  - id: active-locale
+    preferred: active locale
+    admitted: []
+    kind-of: locale
+    part-of: []
+    with: []
+    definition: The **active locale** is the locale chosen for the person the text or the value
+      is for.
+  - id: catalogue
+    preferred: catalogue
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A locale's **catalogue** is information that holds its catalogue messages.
+  - id: catalogue-message
+    preferred: catalogue message
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **catalogue message** is one text of copy as a catalogue holds it, with the
+      message parameters that fill it.
+  - id: message-parameter
+    preferred: message parameter
+    admitted: []
+    kind-of: text
+    part-of: []
+    with: []
+    definition: A **message parameter** is text in a catalogue message, such as `{count}` or
+      `{0}`, written for a value to fill when the message is shown.
+  - id: translation
+    preferred: translation
+    admitted: []
+    kind-of: copy
+    part-of: []
+    with: []
+    definition: A **translation** is copy, in a locale other than the source language, that
+      words other text.
 fact-types: []
 parameters: []

@@ -3,7 +3,8 @@ import type { YamlValue } from '@droneey/constitution-model';
 import type { Difference } from '../../drift/value-objects';
 import { DifferenceKind } from '../../drift/value-objects';
 import type { GeneratedFile } from '../../generation/value-objects';
-import { FindStatus, LeafPath, ProjectPath, Tree } from '../../shared/value-objects';
+import type { KeyedSegment } from '../../shared/value-objects';
+import { FindStatus, LeafPath, ProjectPath } from '../../shared/value-objects';
 import { AnswerLeaf } from './answer-leaves.value-object';
 
 interface ShadowQuestion {
@@ -26,6 +27,22 @@ const findHoldingMap = (leaf: LeafPath): LeafPath =>
     leaf.findLastIndex((segment) => 'k' in segment),
   );
 
+const listKeyedSegments = (scan: Scan, path: LeafPath): readonly KeyedSegment[] =>
+  scan.imported.flatMap((leaf) => {
+    const next = leaf[path.length];
+
+    return LeafPath.checkStartsWith({
+      path: leaf,
+      start: path,
+    }) &&
+      next !== undefined &&
+      'f' in next
+      ? [
+          next,
+        ]
+      : [];
+  });
+
 const listShadowing = (scan: Scan, node: YamlValue, path: LeafPath): readonly LeafPath[] => {
   const full = [
     ...scan.base,
@@ -44,11 +61,28 @@ const listShadowing = (scan: Scan, node: YamlValue, path: LeafPath): readonly Le
       start: path,
     }),
   );
+  const segments = listKeyedSegments(scan, path);
+  const isKeyedList = Array.isArray(node) && segments.length > 0;
 
-  if (!isOwned && (isSet || (isBelow && !(node instanceof Map)))) {
+  if (!isOwned && (isSet || (isBelow && !(node instanceof Map) && !isKeyedList))) {
     return [
       full,
     ];
+  }
+
+  // Why: a tool merges a list the books key by a field item by item, so a project's item shadows only the imported
+  // item of its key, field by field.
+  if (isKeyedList) {
+    return node.flatMap((listed) => {
+      const matched = segments.find((segment) => LeafPath.checkIsKeyedMatch(listed, segment));
+
+      return matched === undefined
+        ? []
+        : listShadowing(scan, listed, [
+            ...path,
+            matched,
+          ]);
+    });
   }
 
   return node instanceof Map
@@ -78,9 +112,7 @@ const listImportShadows = (
       ? listShadowing(
           {
             base,
-            imported: AnswerLeaf.listLeaves(Tree.materialize(imported.content), []).map(
-              ({ path }) => path,
-            ),
+            imported: AnswerLeaf.listLeaves(imported.content, []).map(({ path }) => path),
             owned: AnswerLeaf.listLeaves(question.answer, []).map(({ path }) => path),
           },
           found.value,

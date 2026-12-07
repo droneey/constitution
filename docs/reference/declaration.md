@@ -61,7 +61,7 @@ hooks:
   presets-written: bun run fix
 ```
 
-`presets-written` is the one event. Once `presets write` has written every file, it runs the command of each unit it changed a file of, written, overwritten or removed, in that unit's folder: its words split at whitespace, with no shell. A write that changes nothing runs none. A command that fails is reported with its unit, its exit code and its output, and the write exits 1 with its files written. The order and the format of a unit's files are its own tools' business, so this is where its fix runs.
+`presets-written` is the one event. Once `presets write` has written every file, it runs the command of every unit, in that unit's folder: its words split at whitespace, with no shell. It runs on every write, whatever the write changed, even nothing, so whether a hook runs never depends on the files a write found: a file written in one unit can change what another unit's tools demand, as a root's settings its units' tools read do, and a unit that stands alone keeps its own files in order by its own command. A write that changed nothing still changes nothing, since a fix changes nothing on files it already fixed. A write that is refused, or that holds a change back, writes nothing and runs none. A command that fails is reported with its unit, its exit code and its output, and the write exits 1 with its files written. The order and the format of a unit's files are its own tools' business, so this is where its fix runs.
 
 ## Overrides
 

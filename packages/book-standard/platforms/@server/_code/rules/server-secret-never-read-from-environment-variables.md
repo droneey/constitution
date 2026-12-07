@@ -1,11 +1,11 @@
 ---
-level: must
+level: should
 fact-type: process-receives-value
 about:
   role: value
   concept: secret
 with: []
-tightens: secret-never-passed-as-a-process-argument
+tightens: null
 ---
 
 Every **secret** a **server** reads reaches it from its **host** by a way other than its **environment variables**. Such ways include a file its **host** mounts in memory and a **secret** **store** the **server** reads itself. Exempt: a **secret** whose **host** offers no other way.

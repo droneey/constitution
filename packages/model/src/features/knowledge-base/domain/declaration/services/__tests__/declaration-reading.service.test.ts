@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
+import fc from 'fast-check';
+
 import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlRead, YamlValue } from '../../../document/value-objects';
 import {
@@ -9,13 +11,11 @@ import {
   YamlRefusal,
 } from '../../../document/value-objects';
 import {
-  drawRecord,
-  drawYamlValue,
+  buildRecords,
+  yamlValues,
 } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { listOfCode } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
-import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
 import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { readDeclaration, readHooks } from '../declaration-reading.service';
 
@@ -724,11 +724,7 @@ const DECLARATION_FIELDS = [
   'overrides',
 ] as const;
 
-const drawDeclarationValue = (draw: Draw): YamlValue =>
-  draw.pick([
-    drawYamlValue(draw),
-    drawRecord(draw, DECLARATION_FIELDS),
-  ]);
+const declarationValues = fc.oneof(yamlValues, buildRecords(DECLARATION_FIELDS));
 
 const checkReadsOrSaysWhy = (drawn: YamlValue): boolean => {
   const read = readDeclaration('d', {
@@ -829,11 +825,11 @@ describe('readHooks', () => {
 });
 
 describe('readDeclaration, for any YAML value', () => {
-  it(`should read a record, or find why it reads none (seed ${propertySeed})`, () => {
+  it('should read a record, or find why it reads none', () => {
     // Act
-    const counterexamples = findCounterexamples(drawDeclarationValue, checkReadsOrSaysWhy);
+    const asserting = () => fc.assert(fc.property(declarationValues, checkReadsOrSaysWhy));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 });

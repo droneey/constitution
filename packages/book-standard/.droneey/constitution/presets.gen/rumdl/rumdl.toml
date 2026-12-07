@@ -1,0 +1,26 @@
+[global]
+extend-enable = [
+  "MD001",
+  "MD025",
+  "MD036",
+  "MD051",
+  "MD057",
+  "MD040",
+  "MD059",
+  "MD045",
+  "MD087",
+]
+extend-disable = [
+  "MD041",
+  "MD013",
+]
+exclude = []
+
+[MD057]
+absolute-links = "relative_to_roots"
+
+[MD024]
+siblings-only = true
+
+[MD046]
+style = "fenced"

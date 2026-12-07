@@ -20,6 +20,7 @@ import {
   listSettingTexts,
   PresetTag,
   readRegex,
+  readRegexText,
 } from '../value-objects';
 import { createBadValueFinding } from './preset-text-check.service';
 import { checkEntryFiles } from './preset-vocabulary-check.service';
@@ -143,7 +144,11 @@ const checkRegexPlaces = (subject: string, body: YamlMap): readonly Finding[] =>
             part,
           ]),
         );
-      } else if (regex.value !== excludeVariable && readRegexPlace(regex.value) === undefined) {
+      } else if (
+        regex.value !== excludeVariable &&
+        readRegexPlace(regex.value) === undefined &&
+        readRegexText(regex.value) === undefined
+      ) {
         findings.push(
           createRecordFinding(FindingCode.WrongType, subject, [
             FindingReason.RegexPlaceExpected,

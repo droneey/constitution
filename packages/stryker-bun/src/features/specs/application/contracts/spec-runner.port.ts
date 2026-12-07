@@ -1,21 +1,15 @@
-import type { UnitRelativePath } from '#/kernel/value-objects';
+import type { SpecRun } from '../../domain/spec-run/value-objects';
+import type { UnitRelativePath } from '../../domain/unit-specs/value-objects';
+import type { CallContext } from '../types';
 
-import type { SpecRun } from '../../domain/spec-run/entities';
-
-interface SpecRunInput {
-  readonly addedVariables: Readonly<Record<string, string>>;
-  readonly signal: AbortSignal;
+interface SpecsToRun {
+  readonly activeMutantId?: string;
   readonly specPaths: readonly UnitRelativePath[];
-  readonly timeoutMs: number;
 }
 
-interface SpecRunner {
-  /**
-   * @throws {SpecSettingsError} when the configuration of the specs is not of the shape their
-   * runner reads
-   */
-  readonly findSpecPaths: () => readonly UnitRelativePath[];
-  readonly run: (input: SpecRunInput) => Promise<SpecRun>;
+interface SpecRunnerPort {
+  // Why: no spec named passes, as no spec of them fails.
+  readonly runSpecs: (specs: SpecsToRun, context: CallContext) => Promise<SpecRun>;
 }
 
-export type { SpecRunner };
+export type { SpecRunnerPort, SpecsToRun };

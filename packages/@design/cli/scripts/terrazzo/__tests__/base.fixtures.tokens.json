@@ -1,0 +1,126 @@
+{
+  "color": {
+    "$type": "color",
+    "neutral": {
+      "0": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            1,
+            0,
+            0
+          ],
+          "hex": "#ffffff"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2,
+            0,
+            0
+          ],
+          "hex": "#1a1a1a"
+        }
+      }
+    },
+    "brand": {
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.8,
+            0.13,
+            318
+          ],
+          "hex": "#e1a2f4"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.55,
+            0.21,
+            318
+          ],
+          "hex": "#a239be"
+        }
+      }
+    },
+    "overlay": {
+      "neutral-900-6": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.2,
+            0,
+            0
+          ],
+          "hex": "#1a1a1a",
+          "alpha": 0.06
+        }
+      }
+    },
+    "text": {
+      "fixed": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.5,
+            0,
+            0
+          ],
+          "hex": "#636363"
+        }
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "100": {
+        "$value": {
+          "value": 100,
+          "unit": "ms"
+        }
+      }
+    }
+  },
+  "size": {
+    "dimension": {
+      "$type": "dimension",
+      "2": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "8": {
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "inset": {
+      "xs": {
+        "$value": "{size.dimension.8}"
+      }
+    },
+    "gap": {
+      "xs": {
+        "$value": "{size.dimension.8}"
+      }
+    },
+    "ring": {
+      "focus": {
+        "$value": "{size.dimension.2}"
+      }
+    }
+  }
+}

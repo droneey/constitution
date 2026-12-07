@@ -18,21 +18,24 @@ Fastmcp passes the tool's own `pydantic.ValidationError` on unchanged, so answer
 
 ```py title="Avoid"
 async def on_call_tool(self, context: MiddlewareContext, call_next: CallNext) -> ToolResult:
-    try:
-        return await call_next(context)
-    except pydantic.ValidationError as error:
-        return refused_argument(str(error))
+  try:
+    return await call_next(context)
+  except pydantic.ValidationError as error:
+    return refused_argument(str(error))
 ```
 
 ```py title="Prefer"
 async def on_call_tool(self, context: MiddlewareContext, call_next: CallNext) -> ToolResult:
-    try:
-        return await call_next(context)
-    except fastmcp.exceptions.ValidationError as error:
-        cause = error.__cause__
-        if not isinstance(cause, pydantic.ValidationError):
-            raise
-        return refused_argument(
-            tuple(ErrorDetail(path=entry["loc"], code=entry["type"]) for entry in cause.errors(include_input=False, include_context=False))
-        )
+  try:
+    return await call_next(context)
+  except fastmcp.exceptions.ValidationError as error:
+    cause = error.__cause__
+    if not isinstance(cause, pydantic.ValidationError):
+      raise
+    return refused_argument(
+      tuple(
+        ErrorDetail(path=entry['loc'], code=entry['type'])
+        for entry in cause.errors(include_input=False, include_context=False)
+      )
+    )
 ```

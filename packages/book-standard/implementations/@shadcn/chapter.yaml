@@ -1,4 +1,4 @@
 requires:
-- react-dom
-- tailwind
+  - react-dom
+  - tailwind
 sets: {}

@@ -1,0 +1,6 @@
+/* Why: cascade layers sort by first mention, so whichever stylesheet loads first fixes the order; this one
+   puts the package's pressed feedback after Tailwind's utilities, and is a no-op once an order is declared. */
+@layer theme, base, components, utilities, droneey-overrides;
+
+/* biome-ignore lint/nursery/useLayeredStyles: the theme declares its own layers */
+@import './theme/index.css';

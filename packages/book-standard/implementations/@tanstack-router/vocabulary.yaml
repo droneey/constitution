@@ -1,23 +1,23 @@
 concepts:
-- id: router
-  preferred: router
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: The **router** is the runtime entity TanStack Router's `createRouter` builds, which matches the program's screen
-    addresses against its routes.
-- id: route
-  preferred: route
-  admitted: []
-  kind-of: registration
-  part-of: []
-  with: []
-  definition: A **route** is a registration, a node of the router's tree, that the router matches against a screen address,
-    such as the root route, a layout route or the route of one screen.
+  - id: router
+    preferred: router
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: The **router** is the runtime entity TanStack Router's `createRouter` builds, which
+      matches the program's screen addresses against its routes.
+  - id: route
+    preferred: route
+    admitted: []
+    kind-of: registration
+    part-of: []
+    with: []
+    definition: A **route** is a registration, a node of the router's tree, that the router matches
+      against a screen address, such as the root route, a layout route or the route of one screen.
 fact-types: []
 parameters:
-- id: route-folder
-  type: text
-  default: routes
-  tighten: null
+  - id: route-folder
+    type: text
+    default: routes
+    tighten: null

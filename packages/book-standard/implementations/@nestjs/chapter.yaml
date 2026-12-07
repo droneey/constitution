@@ -1,5 +1,5 @@
 requires:
-- tsc
-- api
-- server
+  - tsc
+  - api
+  - server
 sets: {}

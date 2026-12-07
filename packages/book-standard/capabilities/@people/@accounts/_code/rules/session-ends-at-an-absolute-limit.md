@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **session** ends after a time since **sign-in** that the project sets, whatever its activity, and warns its **person** before it ends.
+Every **session** ends after a time since **sign-in** that the project sets, whatever its activity.
 
 ## Why
 

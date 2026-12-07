@@ -1,10 +1,11 @@
 concepts:
-- id: stop-path
-  preferred: stop path
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A server's **stop path** is the code that carries out its stop, from the stop signal to its exit.
+  - id: stop-path
+    preferred: stop path
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A server's **stop path** is the code that carries out its stop, from the stop signal
+      to its exit.
 fact-types: []
 parameters: []

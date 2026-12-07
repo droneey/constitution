@@ -8,7 +8,7 @@ with: []
 tightens: expected-failure-carries-a-stable-code
 ---
 
-Every outcome of an **MCP tool** **call** is answered as its **tool result**, never as a protocol **error** or an HTTP status. A refused **argument** or an **expected failure** is a **tool result** with `isError: true`, carrying the **failure**'s code and a **text** naming what to change. A **defect** is a **tool result** with `isError: true` that names it an internal **error**. An HTTP status answers only what the transport and the authorization decide. Every **call** of an unknown **MCP tool**, and every **request** that breaks the protocol, gets a protocol **error**, never a **tool result**. Exempt: from the first sentence, the **call** of an unknown **MCP tool**; from the first and third sentences, a **defect** that strikes before the **call** reaches its **MCP tool**, which is answered with the protocol's internal **error**, `-32603`.
+Every refused **argument**, **expected failure** and **defect** of a **call** that reaches its **MCP tool** is answered as a **tool result** with `isError: true`, never as a protocol **error** or an HTTP status, a refusal of the right to one object included. That of a refused **argument** or an **expected failure** carries the **failure**'s code and a **text** naming what to change.
 
 ## Why
 

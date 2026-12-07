@@ -1,18 +1,19 @@
 concepts:
-- id: compiler
-  preferred: compiler
-  admitted: []
-  kind-of: tool
-  part-of: []
-  with: []
-  definition: The **compiler** is a tool, the TypeScript compiler, such as `tsc`, that checks the types of the program.
-- id: declaration-cache
-  preferred: declaration cache
-  admitted: []
-  kind-of: folder
-  part-of: []
-  with: []
-  definition: A package's **declaration cache** is the folder into which its compiler emits its declarations and its build
-    information, and which carries the generated folder's mark.
+  - id: compiler
+    preferred: compiler
+    admitted: []
+    kind-of: tool
+    part-of: []
+    with: []
+    definition: The **compiler** is a tool, the TypeScript compiler, such as `tsc`, that checks the
+      types of the program.
+  - id: declaration-cache
+    preferred: declaration cache
+    admitted: []
+    kind-of: folder
+    part-of: []
+    with: []
+    definition: A package's **declaration cache** is the folder into which its compiler emits its
+      declarations and its build information, and which carries the generated folder's mark.
 fact-types: []
 parameters: []

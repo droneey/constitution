@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **consumer-owned dependency** of a **distributed package** is the consumer's own copy, never one the **package** installs or bundles. Wherever the ecosystem has peer **dependencies**, it is declared as a peer. So is every **tool** a **package** configures for the **packages** that use it, and every **framework** it plugs into, though only the **repository**'s own **packages** use it. It is declared by a range from the lowest version the **package** supports, never pinned, and covers only the major versions it supports. No **distributed package** bundles one.
+Every **consumer-owned dependency** of a **distributed package** is the consumer's own copy, never one the **package** installs or bundles. Wherever the ecosystem has peer **dependencies**, it is declared as a peer. So is every **tool** a **package** configures for the **packages** that use it, and every **framework** it plugs into, though only the **repository**'s own **packages** use it. It is declared by a range from the lowest version the **package** supports, never pinned, and covers only the major versions it supports.
 
 ## Why
 

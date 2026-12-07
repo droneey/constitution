@@ -39,8 +39,6 @@
     "${configDir}/src/**/*.tsx",
     "${configDir}/scripts/**/*.ts",
     "${configDir}/tests/**/*.ts",
-    "${configDir}/tests/**/*.tsx",
-    "${configDir}/style-dictionary.config.ts",
-    "${configDir}/tokens/design.resolver.json"
+    "${configDir}/tests/**/*.tsx"
   ]
 }

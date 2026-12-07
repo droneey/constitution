@@ -1,54 +1,57 @@
 concepts:
-- id: instance
-  preferred: instance
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: An **instance** of a server is a runtime entity, one copy of the server that its host starts, restarts and stops
-    alone.
-- id: liveness-check
-  preferred: liveness check
-  admitted: []
-  kind-of: probe
-  part-of: []
-  with: []
-  definition: A server's **liveness check** is a probe its host calls, on whose failure its host restarts it.
-- id: one-off-process
-  preferred: one-off process
-  admitted: []
-  kind-of: process
-  part-of: []
-  with: []
-  definition: A **one-off process** is a process that does one-off work.
-- id: one-off-work
-  preferred: one-off work
-  admitted: []
-  kind-of: work
-  part-of: []
-  with: []
-  definition: '**One-off work** is work a server needs done once per release or on demand, such as a seed, a backfill or a
-    repair, a change to a store''s schema being none.'
-- id: pause-for-routing
-  preferred: pause for routing
-  admitted: []
-  kind-of: duration
-  part-of: []
-  with: []
-  definition: A server's **pause for routing** is a duration, the wait from its removal from routing to the close of its listener.
-- id: rendering-server
-  preferred: rendering server
-  admitted: []
-  kind-of: server
-  part-of: []
-  with: []
-  definition: A **rendering server** is a server that renders a browser program whose API is another program, and serves it.
-- id: served-configuration
-  preferred: served configuration
-  admitted: []
-  kind-of: configuration
-  part-of: []
-  with: []
-  definition: A **served configuration** is a configuration that a server sends another program.
+  - id: instance
+    preferred: instance
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: An **instance** of a server is a runtime entity, one copy of the server that its
+      host starts, restarts and stops alone.
+  - id: liveness-check
+    preferred: liveness check
+    admitted: []
+    kind-of: probe
+    part-of: []
+    with: []
+    definition: A server's **liveness check** is a probe its host calls, on whose failure its host
+      restarts it.
+  - id: one-off-process
+    preferred: one-off process
+    admitted: []
+    kind-of: process
+    part-of: []
+    with: []
+    definition: A **one-off process** is a process that does one-off work.
+  - id: one-off-work
+    preferred: one-off work
+    admitted: []
+    kind-of: work
+    part-of: []
+    with: []
+    definition: "**One-off work** is work a server needs done once per release or on demand, such as
+      a seed, a backfill or a repair, a change to a store's schema being none."
+  - id: pause-for-routing
+    preferred: pause for routing
+    admitted: []
+    kind-of: duration
+    part-of: []
+    with: []
+    definition: A server's **pause for routing** is a duration, the wait from its removal from
+      routing to the close of its listener.
+  - id: rendering-server
+    preferred: rendering server
+    admitted: []
+    kind-of: server
+    part-of: []
+    with: []
+    definition: A **rendering server** is a server that renders a browser program whose API is
+      another program, and serves it.
+  - id: served-configuration
+    preferred: served configuration
+    admitted: []
+    kind-of: configuration
+    part-of: []
+    with: []
+    definition: A **served configuration** is a configuration that a server sends another program.
 fact-types: []
 parameters: []

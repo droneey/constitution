@@ -20,18 +20,18 @@ FastAPI answers each class by the handler registered for it, so a class left out
 ```py title="Avoid"
 # src/shop/root/errors.py
 def register_error_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(ShopError, answer_shop_error)
-    app.add_exception_handler(fastapi.HTTPException, answer_http_exception)
+  app.add_exception_handler(ShopError, answer_shop_error)
+  app.add_exception_handler(fastapi.HTTPException, answer_http_exception)
 ```
 
 ```py title="Prefer"
 # src/shop/root/errors.py
 def register_error_handlers(app: FastAPI) -> None:
-    for error_class in (
-        ShopError,
-        RequestValidationError,
-        starlette.exceptions.HTTPException,
-        Exception,
-    ):
-        app.add_exception_handler(error_class, answer_failure)
+  for error_class in (
+    ShopError,
+    RequestValidationError,
+    starlette.exceptions.HTTPException,
+    Exception,
+  ):
+    app.add_exception_handler(error_class, answer_failure)
 ```

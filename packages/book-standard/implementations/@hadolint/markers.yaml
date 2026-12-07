@@ -1,26 +1,26 @@
 - id: config-file.hadolint.hadolint-yaml
   concept: config-file
   glob:
-  - '**/.hadolint.yaml'
+    - '**/.hadolint.yaml'
   pos:
-  - a/.hadolint.yaml
+    - a/.hadolint.yaml
   neg:
-  - a/.hadolint.yaml.bak
-  - a/.hadolint.json
-  - a/.yamllint.yaml
+    - a/.hadolint.yaml.bak
+    - a/.hadolint.json
+    - a/.yamllint.yaml
 - id: suppression.holds.hadolint
   concept: suppression
   host: dockerfile
   regex: (?i:#\s*hadolint\s+(global\s+)?ignore=)
   pos:
-  - '# hadolint ignore=DL3008
+    - '# hadolint ignore=DL3008
 
-    RUN apt-get install -y --no-install-recommends curl
+      RUN apt-get install -y --no-install-recommends curl
 
-    '
+      '
   neg:
-  - '# Why: the base image pins its packages
+    - '# Why: the base image pins its packages
 
-    RUN apt-get install -y --no-install-recommends curl=7.88.1-10+deb12u8
+      RUN apt-get install -y --no-install-recommends curl=7.88.1-10+deb12u8
 
-    '
+      '

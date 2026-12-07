@@ -1,5 +1,6 @@
 import type { ChapterRecord, SetItem } from '../../chapter/value-objects';
 import { Layer } from '../../chapter/value-objects';
+import { BookValues } from '../../contents/value-objects';
 import { checkFields } from '../../document/services';
 import type { Built, Entry, KeptEntry } from '../../document/value-objects';
 import {
@@ -23,6 +24,9 @@ import { BookId, ChapterId, coreChapter, Requirement } from '../../shelf/value-o
 import { buildConcept, buildFactType, buildParameter } from '../../vocabulary/services';
 import type { BookDraft, BookFileAt, BookRecord, CutRule, ReadBook } from '../value-objects';
 import { BOOK_FILE, FileRole, RULE_EXTENSION } from '../value-objects';
+
+// Why: the reader finds a book's test code by the book's own concept of it, whose markers say where it lies.
+const TEST_CODE = 'test-code';
 
 interface BookTexts extends BookDraft {
   readonly decoded: ReadonlyMap<string, YamlRead>;
@@ -381,28 +385,44 @@ const readDraftedBook = (draft: BookDraft, decoded: ReadonlyMap<string, YamlRead
     gatherRule(texts, cut, gathered);
   }
 
-  const presets = readPresets({
-    chapters: new Set(texts.tree.chapters.keys()),
-    decoded: texts.decoded,
-    files: listFiles(texts, FileRole.Preset),
-    texts: texts.texts,
-  });
   const concepts = buildKept(gathered.concepts, buildConcept);
   const factTypes = buildKept(gathered.factTypes, buildFactType);
   const markers = buildKept(gathered.markers, buildMarker);
   const parameters = buildKept(gathered.parameters, buildParameter);
   const rules = buildKept(gathered.rules, (entry) => buildRule(entry, entry.parts));
-
-  return {
+  const records = {
     book: book?.record,
     chapters: chapters.flatMap((chapter) => chapter.record ?? []),
     concepts: concepts.record,
     context: {
       books: [],
-      chapters: new Set(),
+      chapters: new Set<ChapterId>(),
       rules: [],
       settings: [],
     },
+    parameters: parameters.record,
+  };
+  const values = BookValues.create(records);
+  const testCode = BookValues.createJoin(
+    values,
+    BookValues.listGlobMarkers(values, markers.record),
+  );
+  const presets = readPresets({
+    chapters: new Set(texts.tree.chapters.keys()),
+    decoded: texts.decoded,
+    // Why: a book's test code tests its plugins beside them and is no content of the book, so no entry copies it.
+    files: listFiles(texts, FileRole.Preset).filter(
+      (file) =>
+        !testCode.decide({
+          concept: TEST_CODE,
+          path: file.path,
+        }).isMarked,
+    ),
+    texts: texts.texts,
+  });
+
+  return {
+    ...records,
     factTypes: factTypes.record,
     findings: [
       ...gathered.findings,
@@ -414,7 +434,6 @@ const readDraftedBook = (draft: BookDraft, decoded: ReadonlyMap<string, YamlRead
       ...rules.findings,
     ],
     markers: markers.record,
-    parameters: parameters.record,
     presets: {
       bases: presets.bases,
       entries: presets.entries,

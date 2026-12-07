@@ -18,19 +18,19 @@ A check copied into a schema drifts from the value's own, and a second definitio
 
 ```py title="Avoid"
 class OrderLineDto(BaseModel):
-    model_config = ConfigDict(extra="ignore", frozen=True)
+  model_config = ConfigDict(extra='ignore', frozen=True)
 
-    sku: Annotated[str, Field(pattern=r"^[A-Z]{3}-\d{4}$")]
+  sku: Annotated[str, Field(pattern=r'^[A-Z]{3}-\d{4}$')]
 ```
 
 ```py title="Prefer"
 class OrderLineDto(BaseModel):
-    model_config = ConfigDict(extra="ignore", frozen=True)
+  model_config = ConfigDict(extra='ignore', frozen=True)
 
-    sku: Sku
+  sku: Sku
 
-    @field_validator("sku", mode="before")
-    @classmethod
-    def _build_sku(cls, value: str) -> Sku:
-        return parse_sku(value)
+  @field_validator('sku', mode='before')
+  @classmethod
+  def _build_sku(cls, value: str) -> Sku:
+    return parse_sku(value)
 ```

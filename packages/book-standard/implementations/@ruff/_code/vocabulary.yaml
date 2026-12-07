@@ -1,10 +1,10 @@
 concepts:
-- id: ruff-rule
-  preferred: Ruff rule
-  admitted: []
-  kind-of: lint-rule
-  part-of: []
-  with: []
-  definition: A **Ruff rule** is a lint rule that Ruff applies by its code, such as `S101`.
+  - id: ruff-rule
+    preferred: Ruff rule
+    admitted: []
+    kind-of: lint-rule
+    part-of: []
+    with: []
+    definition: A **Ruff rule** is a lint rule that Ruff applies by its code, such as `S101`.
 fact-types: []
 parameters: []

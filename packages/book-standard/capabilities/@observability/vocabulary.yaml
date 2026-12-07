@@ -1,11 +1,11 @@
 concepts: []
 fact-types:
-- id: code-logs-occurrence
-  roles:
-  - id: writer
-    concept: information
-  - id: logged
-    concept: occurrence
-  reading: <writer> logs <logged>
-  with: []
+  - id: code-logs-occurrence
+    roles:
+      - id: writer
+        concept: information
+      - id: logged
+        concept: occurrence
+    reading: <writer> logs <logged>
+    with: []
 parameters: []

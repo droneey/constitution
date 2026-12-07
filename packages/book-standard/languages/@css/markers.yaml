@@ -1,58 +1,58 @@
 - id: program-file.css
   concept: program-file
   glob:
-  - '**/*.css'
+    - '**/*.css'
   pos:
-  - src/a.css
+    - src/a.css
   neg:
-  - src/a.css.map
-  - src/a.module.css.d.ts
-  - src/css/a.ts
+    - src/a.css.map
+    - src/a.module.css.d.ts
+    - src/css/a.ts
 - id: program-file.css.kind
   concept: program-file
   glob:
-  - '**/*.css'
-  - '**/*.scss'
+    - '**/*.css'
+    - '**/*.scss'
   pos:
-  - src/app.css
-  - styles/theme.scss
+    - src/app.css
+    - styles/theme.scss
   neg:
-  - src/app.ts
-  - docs/css.md
+    - src/app.ts
+    - docs/css.md
 - id: stylesheet.is
   concept: stylesheet
   glob:
-  - '**/*.css'
+    - '**/*.css'
   pos:
-  - src/a.css
+    - src/a.css
   neg:
-  - src/a.css.map
-  - src/a.module.css.d.ts
-  - src/css/a.ts
+    - src/a.css.map
+    - src/a.module.css.d.ts
+    - src/css/a.ts
 - id: surface.is.css
   concept: surface
   glob:
-  - '**/index.css'
+    - '**/index.css'
   pos:
-  - src/index.css
+    - src/index.css
   neg:
-  - src/main.css
-  - src/index.css.map
-  - src/a/index.module.css
+    - src/main.css
+    - src/index.css.map
+    - src/a/index.module.css
 - id: comment.holds.css
   concept: comment
   host: stylesheet
   tree-sitter:
     grammars:
-    - css
+      - css
     query: (comment)
   pos:
-  - '/* the cart''s badge */
+    - "/* the cart's badge */
 
-    .cart-badge { color: red; }
+      .cart-badge { color: red; }
 
-    '
+      "
   neg:
-  - '.cart-badge { color: red; }
+    - '.cart-badge { color: red; }
 
-    '
+      '

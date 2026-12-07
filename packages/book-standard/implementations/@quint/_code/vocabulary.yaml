@@ -1,0 +1,11 @@
+concepts: []
+fact-types: []
+parameters:
+  - id: quint-run-steps
+    type: number
+    default: 20
+    tighten: higher
+  - id: quint-run-traces
+    type: number
+    default: 100
+    tighten: higher

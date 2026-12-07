@@ -1,20 +1,20 @@
 suppression-silences-one-finding:
-- ${constitution.presets}/rumdl/rumdl.toml:
-    global:
-      extend-enable:
-      - MD087
+  - ${constitution.presets}/rumdl/rumdl.toml:
+      global:
+        extend-enable:
+          - MD087
 non-text-content-has-a-text-alternative:
-- ${constitution.presets}/rumdl/rumdl.toml:
-    global:
-      extend-enable:
-      - MD045
+  - ${constitution.presets}/rumdl/rumdl.toml:
+      global:
+        extend-enable:
+          - MD045
 link-names-its-destination:
-- ${constitution.presets}/rumdl/rumdl.toml:
-    global:
-      extend-enable:
-      - MD059
+  - ${constitution.presets}/rumdl/rumdl.toml:
+      global:
+        extend-enable:
+          - MD059
 formatters-share-one-width:
-- ${constitution.presets}/rumdl/rumdl.toml:
-    global:
-      extend-disable:
-      - MD013
+  - ${constitution.presets}/rumdl/rumdl.toml:
+      global:
+        extend-disable:
+          - MD013

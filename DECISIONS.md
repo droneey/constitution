@@ -411,8 +411,8 @@
 
 **Date:** 2026-11-09 · **Status:** Accepted
 
-- **Decision.** A style of text is one composite of the W3C Design Tokens format's `typography` type, named by the kind of text, and a semantic motion token is one composite of its `transition` type, `motion.<kind of motion>.<step>`, over primitive duration and easing tokens. The tokens keep their own custom properties, and Tailwind's theme is a generated layer of aliases in its own namespaces, `@theme inline`.
-- **Rejected.** A property in the role's place, as Primer names it; an `@utility` per typography token; semantic variables declared in Tailwind's namespaces; a motion token per property, `motion.enter.duration`, whose parts drift apart; no semantic tier for motion, which leaves a theme no way to change how motion feels.
+- **Decision.** A style of text is one composite of the W3C Design Tokens format's `typography` type, named by the kind of text, and a semantic motion token is one composite of its `transition` type, `motion.<kind of motion>.<step>`, over primitive duration and easing tokens. The tokens keep their own custom properties, and Tailwind's theme is a generated layer of aliases in its own namespaces, `@theme inline`. The generated layer aliases only semantic and common tokens; Tailwind's standard names, such as `--text-sm` or `--radius-lg`, are bound to tokens only in an app's own adapter of a vendor that reads them, such as `src/libs/ui` of the docs app for Fumadocs.
+- **Rejected.** A property in the role's place, as Primer names it; an `@utility` per typography token; semantic variables declared in Tailwind's namespaces; a motion token per property, `motion.enter.duration`, whose parts drift apart; no semantic tier for motion, which leaves a theme no way to change how motion feels; aliases of Tailwind's standard names in the design system's theme, which let every app's own code write `text-sm` past the semantic tokens.
 - **Why.** The format's composite is the one unit design tools and every platform's output read, and aliases let the tokens keep one name everywhere.
 
 ## ADR-0048 — Only a person commits, and only the release commit skips review
@@ -562,6 +562,82 @@
   - Fumadocs `<include>` or MDX imports: GitHub shows a raw path, and rumdl bars the HTML.
   - Generated Markdown committed in place of its source: a second copy again, read on GitHub as if it were the home.
 - **Why.** One copy cannot drift, and a link reads well on GitHub and in an editor, where no plugin runs.
+
+## ADR-0063 — The site's server is program code, and the code that builds its pages is build code
+
+**Date:** 2026-12-04 · **Status:** Accepted
+
+- **Decision.** In `apps/docs`, the Start server and everything an entry file reaches stay in `src/`: the router, the wiring, the routes with `/api/*`, `llms.txt` and the `.md` pages, and the Fumadocs adapters that answer them. The code reached only from `vite.config.ts` or `source.config.ts` lives in `scripts/site/`: the Vite plugin that serves the book's pages, their bodies and the sidebar's layout as `#site/*` modules, the remark plugins, the MDX schema and every reader of the repository. `src/` never imports `scripts/`, and declarations in `src/root/site/` type the `#site/*` modules.
+- **Rejected.**
+  - The server in `scripts/` too, since the published site is prerendered: `run:dev` serves the site from the same server, so it is a program the package runs, under the rules of shipped code.
+  - The build code left in `src/`: it would need exceptions from the rules on shipped code, above all the dependencies it may import, and each exception loosens them for the code that ships.
+- **Why.** The build-code rule exempts code an entry file reaches even where only its output ships, and the split by what an entry file reaches is the one a tool can check.
+
+## ADR-0064 — A rule holds only a fork that matters, and only its harm
+
+**Date:** 2026-12-05 · **Status:** Accepted
+
+- **Decision.** A rule is in the book only where a strong coding model, in ordinary work, would take the wrong path at a fork that matters: architecture, module borders, contracts, data or security. It states the demand once, at its most general level, and bans only the harm: a case it catches but does not mean is cut by narrowing the statement, not by an exemption. Its level follows the cost of a breach, so a demand raised to MUST only by a merge goes back to SHOULD. Every rule of the standard book was judged by this test, each batch by three independent auditors, and a verdict two of them gave was applied: 22 rules removed as copies of a more general one, 4 generalized, 53 lowered to SHOULD, 125 narrowed, and 8 deletions of 2026-11-30 restored.
+- **Rejected.**
+  - Keeping a narrow ban and adding exemptions as ordinary cases surface: the list grows without end and the book becomes a cage.
+  - A rule per library where a general rule already holds the place: it restates `layer-imports-dependencies-by-its-role` and its siblings, and drifts from them.
+  - Applying a single auditor's verdict: one reading is not objective enough to change a rule.
+- **Why.** Rules exist to set the architecture and hold the places where many paths are plausible; a ban on ordinary work costs every project and teaches agents to look for the exemption instead of the reason.
+
+## ADR-0065 — A critical scenario is specified in a formal model the code replays
+
+**Date:** 2026-12-05 · **Status:** Accepted
+
+- **Decision.** Every project specifies each critical scenario that changes kept state in a formal model. A tool explores the model's reachable states against its invariants, each invariant has a witness a run must reach, and specs replay the model's traces against the code. Core states this without naming a tool; the `@quint` chapter holds it with Quint and its presets.
+- **Rejected.**
+  - A model for every module: most code has no interleaving no case reaches, and the model would only restate its specs.
+  - Scripted model tests alone: one path explores none of the others.
+  - A model the code is not replayed against: it proves a design the code may not follow.
+- **Why.** Crashes, retries and concurrent writers combine into orders no hand-written case reaches; exploring the model finds them, and replaying its traces keeps the code to what was proved.
+
+## ADR-0066 — A package declares every chapter its files need and pins its own tools, and every write runs every unit's hook
+
+**Date:** 2026-12-06 · **Status:** Accepted
+
+- **Decision.** Every package lists among its own chapters each chapter its files need: the chapter of their language or format, and of each tool the repository checks such files with one package at a time (`package-declares-every-chapter-its-files-need`, in `@workspace`'s workflow slice). `constitution presets write` runs every unit's `presets-written` hook after every write, whatever it changed, and none when it refuses or holds a change back, as it then writes nothing. Each unit pins the tools its chapters run in its own `mise.toml` and `mise.lock`, and the root's pins only the root's; the root is mise's monorepo root, so `mise install --monorepo` installs every unit's tools, and a unit's commands run under `mise exec` in its folder.
+- **Rejected.**
+  - A pre-commit job that sorts every manifest from the root: it holds the packages to the root's tools, and a package lifted out loses it.
+  - Running only the hooks of the units whose files a write changed: a root's settings its units' tools read change what those tools demand though none of the units' files changed, and the units' manifests drifted unsorted because no hook of theirs ran.
+  - Running the hooks only when a write changed a file: whether the project's fix runs would hang on what the write happened to find, which no one predicts, while a fix run again changes nothing on files it already fixed.
+  - Every tool pinned at the root alone: a unit lifted out loses its toolchain, and its commands run on whatever the root pins.
+  - One lockfile at the root for every unit (`[monorepo] lockfile = true`): a unit lifted out loses its checksums.
+  - A preset that pins each tool's version: the version is the repository's, which Renovate bumps, so a book's value would fail the check on every release.
+  - A law of the model over a unit's files: the model reads books and declarations, not a project's tree, and a tool's markers cannot tell which of two rival tools a unit needs.
+- **Why.** Each package should be easy to lift out of the monorepo, so every tool it needs lives inside it; a chapter only the root lists leaves its files unchecked, as the manifests of `apps/cli`, `packages/model` and `packages/stryker-bun` were.
+
+## ADR-0067 — A library of lib code has folder modules at its top and its framework's code in one of them, and React keeps providers and shared hooks in role folders of their own
+
+**Date:** 2026-12-07 · **Status:** Accepted
+
+- **Decision.** A library whose code knows nothing of a product is the lib it would be in a program's `libs/`, lifted out, and has no `libs/` layer: the top of its source folder holds only its surface, its `integrations/` and folder modules, such as `theme/`, `text/`, `output/` and `shared/`, and its role folders lie only inside these; a piece no folder module owns goes to `shared/` (`package-laid-out-by-the-tree`, `piece-placed-by-its-owner-and-meaning`). Where such a library also holds code that reaches no framework, its code that reaches a framework is a folder module of its own, named after the framework, or after the one built on the others where it reaches several, as `react-dom/` and `ink/` are built on React (`library-framework-code-in-a-folder-module-of-its-own`); `dependency-named-only-by-its-wrapper` keeps the rest of the library from naming the framework. Each such folder module is offered by the entry of its own name. `packages/@design/browser` holds `index.ts`, `theme/`, `integrations/tailwind/` and `react-dom/`, the `./react-dom` entry with its `components/`, `providers/` and `hooks/`; `packages/@design/cli` holds `index.ts`, `output/`, `text/`, `theme/`, `shared/` and `ink/`, the `./ink` entry. The rules that place component primitives and the theme in `libs/ui` hold for such a library too, and the React DOM and Ink chapters mark `src/react-dom/components/` and `src/ink/components/` as component primitives. The React chapter gives two role folders. `providers/` holds the providers, components that supply their subtree with what the components below them use, such as a React context, and render only the children their caller hands them; a provider's context and the hook that reads it stay in its folder, as `component-in-its-own-folder` and `code-placed-by-its-reason-to-change` already place them. `hooks/` holds each React hook two or more components use, or a library offers, at the level it lifts to, each a folder module of its own; a hook of one component stays in that component's hooks file, and a provider's hook with its provider. The theme holds no code of a framework: the code that applies it reads its values without one, and the framework's provider of the theme lives in the framework's `providers/`.
+- **Rejected.**
+  - `src/libs/ui/` inside a UI kit's library: a `libs/` that holds one lib promises a program around it that is not there.
+  - `components/`, `providers/` and `hooks/` at the top of the library, beside `theme/`: the top would mix folder modules with role folders, read by two rules at one depth, and the framework would reach the library from three folders, so nothing shows that `theme/` stays free of it.
+  - A framework's folder named for its use, such as `ui/`, or one entry for the whole library: the folder would not say which framework it reaches, and a program on another framework would import that framework with the theme.
+  - A provider in `theme/`: it ties the theme to one framework, so a kit for another framework cannot share it.
+  - Providers among the presentational components: they take no data and callbacks and render no markup of their own, and they change when what their subtree uses changes, not with a part of the screen.
+  - The provider and hook rules in the presentation chapter: their subjects are React's concepts, a component that supplies a React context and a React hook, and losing React voids them. Other frameworks' counterparts are other concepts, a call in Vue or Compose and a view modifier in SwiftUI, so a presentation rule would need a cross-framework concept no source names.
+  - A rule that names the provider's context and hook files: the placement is already given, and the file names would be values written into a statement.
+  - Every hook in `hooks/`: a hook one component owns would move away from the component it serves, against `component-effects-in-its-hooks-file`.
+- **Why.** `libs/` exists so a program's lib stays apart from the program and can be lifted out, and a library is that lib lifted out. One reading rule, folder modules at the top and roles inside, holds at every depth. The framework's boundary is a folder's, the framework's folder module depends on `theme/`, `text/` and `output/` and never the reverse, and each entry is one folder, so a reader sees the direction of every dependency and a check holds it. A provider and a shared hook each do another job than a presentational component and change for another reason, as a widget does, so each takes a role folder of its own.
+
+## ADR-0068 — The design packages are compiled packages built by tsdown, and their consumers import the build
+
+**Date:** 2026-12-07 · **Status:** Accepted
+
+- **Decision.** `packages/@design/browser` and `packages/@design/cli` are built by tsdown, pinned exactly while it is before 1.0, from `tsdown.config.ts` at each package's root: one ES module per source module, laid out as `src/` is, beside its declarations, the React Compiler run over every component and hook through `@rolldown/plugin-babel` with `panicThreshold: 'all_errors'`, every dependency and peer left external, and, in browser, every stylesheet copied as it is. `build` runs `generate`, then tsdown, and `dev` runs `tsdown --watch`; `dist/` is ignored by git. The build carries the generated files, so each `exports` entry points at `dist/`, `types` first, and apps/docs and apps/cli import the build as any consumer would. The root's `postinstall` builds every package, then generates every app's files, `bun run --filter './packages/**' build && bun run --filter './apps/**' generate`: a package never depends on an app, and the docs' `generate` loads `source.config.ts`, which imports browser's build. The `@tsdown` chapter of the standard book holds the build's presets, the scripts and the ignored `dist/`, and `published-declarations.ts` maps a target in `dist/` back to the source module it was built from, so the checks of published declarations read compiled packages.
+- **Rejected.**
+  - Vite's library mode: it bundles every stylesheet a module imports into one file, while Tailwind must read browser's `@theme` and `@utility` as written, and it writes declarations only through a plugin on the TypeScript API, which TypeScript 7.0 does not ship.
+  - `bun build`: Bun 1.4.4 writes no declarations, and its own React Compiler takes no `panicThreshold`, so a component it cannot compile ships unmemoized without a word.
+  - Rslib, the runner-up: it settles declarations on TypeScript 7.0 as well, but brings Rspack beside the Vite and Rolldown the site already runs, where tsdown reuses the same plugins.
+  - Exports on `src/` with a source condition for live types: the consumer would run code the build never compiled, the condition would ship a `src/` path in the manifest, and each consumer's check would read the other unit's sources under its own options.
+  - A `tsdown.config.ts` written by the presets: a copy is held whole, while the entries, the platform and the stylesheets differ by package, and the source folder and the specs' places it would name are values a base may not read.
+- **Why.** Consumers that import the build run what the package ships, the React Compiler's output and the generated files included, so a module the Compiler cannot compile or a generated file left out fails the package's own build, not a consumer's.
 
 ## Old numbers
 

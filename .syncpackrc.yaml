@@ -59,12 +59,6 @@ versionGroups:
       - prod
     pinVersion: workspace:^
 
-# syncpack
-semverGroups:
-  - label: Pin the tools exactly
-    range: ''
-    dependencyTypes:
-      - dev
 customTypes:
   optional:
     path: optionalDependencies

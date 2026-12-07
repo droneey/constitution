@@ -32,8 +32,8 @@ const createCheckPresetsCommand = (context: CheckCommandContext): Command =>
       PresetsReport.print(
         context,
         checked.status === OutcomeStatus.Done
-          ? PresetsReport.writeCheck(checked.value)
-          : PresetsReport.writeFailure(checked.failure, input.project),
+          ? PresetsReport.writeCheck(checked.value, context.themes)
+          : PresetsReport.writeFailure(checked.failure, input.project, context.themes),
         readFlag(options, 'json'),
       );
     });

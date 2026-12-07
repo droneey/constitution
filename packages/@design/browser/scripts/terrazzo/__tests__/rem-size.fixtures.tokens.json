@@ -1,0 +1,16 @@
+{
+  "font": {
+    "label": {
+      "$type": "typography",
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{dimension.rem}",
+          "fontWeight": "{font.weight.normal}",
+          "letterSpacing": "{font.tracking.wide}",
+          "lineHeight": "{font.leading.sm}"
+        }
+      }
+    }
+  }
+}

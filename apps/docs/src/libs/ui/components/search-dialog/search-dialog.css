@@ -1,18 +1,18 @@
 @layer overrides {
   #fd-search-dialog-content {
-    width: calc(100% - 2 * var(--spacing-sm));
-    border-radius: var(--radius-2xl);
+    width: calc(100% - 2 * var(--space-inset-sm));
+    border-radius: var(--radius-surface-overlay);
 
     /* Why: the input holds the caret across the whole row, so the row draws the input's ring. */
     & > div:has(> [data-fd-search-dialog-input]) {
-      gap: var(--spacing-xs);
-      height: var(--size-header);
-      padding: 0 calc(var(--spacing-sm) - 1px);
+      gap: var(--space-gap-xs);
+      height: var(--size-header-base);
+      padding: 0 calc(var(--space-inset-sm) - var(--stroke-border-base));
 
       &:has(> [data-fd-search-dialog-input]:focus-visible) {
         border-radius: inherit;
-        outline: var(--ring-focus-width) solid var(--color-fd-ring);
-        outline-offset: calc(-1 * var(--ring-focus-width));
+        outline: var(--stroke-ring-focus) solid var(--color-ring-focus);
+        outline-offset: calc(-1 * var(--stroke-ring-focus));
       }
 
       & > svg {
@@ -23,17 +23,17 @@
 
       & > button {
         flex-shrink: 0;
-        min-width: var(--size-control-xs);
-        height: var(--size-control-xs);
-        padding: 0 var(--spacing-2xs);
-        border-radius: var(--radius-sm);
+        min-width: var(--size-inline-md);
+        height: var(--size-inline-md);
+        padding: 0 var(--space-inset-2xs);
+        border-radius: var(--radius-inline-base);
         font: var(--font-label-xs);
         letter-spacing: var(--font-label-xs--letter-spacing);
         cursor: pointer;
-        transition: background-color var(--duration-fast) var(--ease-standard);
+        transition: background-color var(--motion-feedback-base);
 
         &:hover {
-          background-color: var(--color-fd-accent);
+          background-color: var(--color-fill-tint);
         }
       }
     }
@@ -50,10 +50,10 @@
   }
 
   #fd-search-list {
-    padding: calc(var(--spacing-xs) - 1px);
+    padding: calc(var(--space-inset-xs) - var(--stroke-border-base));
 
     & ::highlight(fd-search) {
-      color: var(--color-accent-text);
+      color: var(--color-text-accent);
       text-decoration: none;
     }
 
@@ -62,7 +62,7 @@
       flex-direction: column;
       justify-content: center;
       min-height: var(--size-control-md);
-      padding: var(--spacing-xs);
+      padding: var(--space-inset-xs);
       overflow: visible;
       border-radius: var(--radius-control-base);
       font: var(--font-label-sm);
@@ -82,8 +82,8 @@
       }
 
       & > div:first-child:not(:empty) {
-        gap: var(--spacing-2xs);
-        margin-bottom: var(--spacing-2xs);
+        gap: var(--space-gap-2xs);
+        margin-bottom: var(--space-gap-2xs);
 
         & > svg {
           width: var(--size-icon-md);
@@ -97,26 +97,26 @@
     }
 
     & [role='option']:has(> [role='none']) {
-      margin-inline-start: var(--spacing-sm);
+      margin-inline-start: var(--space-gap-sm);
 
       & > [role='none'] {
         inset-block: 0;
-        inset-inline-start: calc(-1 * var(--spacing-2xs));
+        inset-inline-start: calc(-1 * var(--space-inset-2xs));
       }
     }
 
     & [role='option']:not(:has(> [role='none'])) + [role='option'] > [role='none'] {
-      top: var(--spacing-2xs);
+      top: var(--space-inset-2xs);
     }
 
     & [role='option']:not(:has(+ [role='option'] > [role='none'])) > [role='none'] {
-      bottom: var(--spacing-2xs);
+      bottom: var(--space-inset-2xs);
     }
 
     & [role='option']:has(> svg) {
       /* biome-ignore lint/style/noDescendingSpecificity: the linter reads the nested selector without its parent; the two rules never style the same element */
       & > svg {
-        inset-inline-start: var(--spacing-xs);
+        inset-inline-start: var(--space-inset-xs);
         top: 50%;
         width: var(--size-icon-md);
         height: var(--size-icon-md);
@@ -124,7 +124,7 @@
       }
 
       & > div:last-child {
-        padding-inline-start: calc(var(--size-icon-md) + var(--spacing-xs));
+        padding-inline-start: calc(var(--size-icon-md) + var(--space-inset-xs));
       }
     }
 
@@ -136,7 +136,7 @@
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
     #fd-search-list:has(:active) > [data-glide] {
       scale: var(--scale-control-pressed);
-      transition-duration: var(--duration-fast);
+      transition-duration: var(--motion-feedback-base--duration);
     }
   }
 }

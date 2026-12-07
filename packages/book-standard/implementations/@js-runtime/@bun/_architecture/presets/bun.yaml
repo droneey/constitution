@@ -1,0 +1,11 @@
+published-declaration-names-no-own-dependency:
+  - with:
+      - tsc
+    ${constitution.presets}/bun/published-declaration-names-no-own-dependency.ts: !copy ../../../../@tsc/_code/presets/plugins/typescript/published-declaration-names-no-own-dependency.ts
+    ${constitution.presets}/bun/generated-file.globs:
+      - '${marker.generated-file}'
+    package.json:
+      scripts:
+        check:published-dependencies:tsc: bun
+          ${constitution.presets}/bun/published-declaration-names-no-own-dependency.ts
+          @${constitution.presets}/bun/generated-file.globs

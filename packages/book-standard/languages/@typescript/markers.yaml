@@ -3,446 +3,443 @@
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '(import_statement) (export_statement source: (string)) (call_expression function: (_) @function (#any-of? @function
-      "require" "import"))'
+      - typescript
+      - tsx
+    query: '(import_statement) (export_statement source: (string)) (call_expression function: (_)
+      @function (#any-of? @function "require" "import"))'
   pos:
-  - 'import { a } from ''./a'';'
-  - 'import type { T } from ''./t'';'
-  - 'export { a } from ''./a'';'
-  - const x = require('x');
-  - const m = await import('./m');
+    - "import { a } from './a';"
+    - "import type { T } from './t';"
+    - "export { a } from './a';"
+    - const x = require('x');
+    - const m = await import('./m');
   neg:
-  - const imported = 1;
-  - export const a = 1;
-  - 'export { a };'
+    - const imported = 1;
+    - export const a = 1;
+    - 'export { a };'
 - id: branch.holds.typescript
   concept: branch
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: '[(if_statement) (switch_case) (switch_default) (ternary_expression)]'
   pos:
-  - 'if (a) { b(); }'
-  - 'switch (k) { case 1: f(); break; default: g(); }'
-  - 'const v = a ? 1 : 2;'
+    - 'if (a) { b(); }'
+    - 'switch (k) { case 1: f(); break; default: g(); }'
+    - 'const v = a ? 1 : 2;'
   neg:
-  - f(a);
-  - 'const v = a ?? 1;'
-  - for (const x of xs) f(x);
+    - f(a);
+    - 'const v = a ?? 1;'
+    - for (const x of xs) f(x);
 - id: call.holds.typescript
   concept: call
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: '[(call_expression) (new_expression)]'
   pos:
-  - f(1);
-  - await port.save(order);
-  - const o = new Order(a);
+    - f(1);
+    - await port.save(order);
+    - const o = new Order(a);
   neg:
-  - const f = 1;
-  - type F = () => void;
+    - const f = 1;
+    - type F = () => void;
 - id: type.holds.typescript
   concept: type
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '[(type_alias_declaration) (interface_declaration) (enum_declaration) (class_declaration)]'
+      - typescript
+      - tsx
+    query: '[(type_alias_declaration) (interface_declaration) (enum_declaration)
+      (class_declaration)]'
   pos:
-  - export type Sku = string;
-  - 'export interface MailerPort { send(mail: Mail): Promise<void>; }'
-  - 'export enum Status { Placed = ''placed'' }'
-  - 'export class OrderError extends Error {}'
+    - export type Sku = string;
+    - 'export interface MailerPort { send(mail: Mail): Promise<void>; }'
+    - "export enum Status { Placed = 'placed' }"
+    - 'export class OrderError extends Error {}'
   neg:
-  - export const sku = 'A-1';
-  - 'export const Order = { isPlaced: (order: Order): boolean => true };'
+    - export const sku = 'A-1';
+    - 'export const Order = { isPlaced: (order: Order): boolean => true };'
 - id: enumeration.holds.typescript
   concept: enumeration
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: (enum_declaration)
   pos:
-  - 'export enum Status { Placed = ''placed'', Paid = ''paid'' }'
-  - 'export enum ExitStatus { Ok = 0, Usage = 64 }'
+    - "export enum Status { Placed = 'placed', Paid = 'paid' }"
+    - 'export enum ExitStatus { Ok = 0, Usage = 64 }'
   neg:
-  - 'export const STATUSES = [''placed'', ''paid''] as const;'
-  - export type Status = 'placed' | 'paid';
+    - "export const STATUSES = ['placed', 'paid'] as const;"
+    - export type Status = 'placed' | 'paid';
 - id: class.holds.typescript
   concept: class
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: '[(class_declaration) (abstract_class_declaration) (class)]'
   pos:
-  - 'export class OrderNotCancellableError extends Error {}'
-  - 'export abstract class MailerPort { abstract send(): void; }'
-  - 'const Fake = class {};'
+    - 'export class OrderNotCancellableError extends Error {}'
+    - 'export abstract class MailerPort { abstract send(): void; }'
+    - 'const Fake = class {};'
   neg:
-  - 'export const Order = { isPlaced: (order: Order): boolean => true };'
-  - 'export interface MailerPort { send(): void; }'
+    - 'export const Order = { isPlaced: (order: Order): boolean => true };'
+    - 'export interface MailerPort { send(): void; }'
 - id: method.holds.typescript
   concept: method
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: '[(method_definition) (method_signature) (abstract_method_signature)]'
   pos:
-  - 'class Order { total(): number { return 0; } }'
-  - 'interface MailerPort { send(mail: Mail): Promise<void>; }'
-  - 'const order = { total() { return 0; } };'
+    - 'class Order { total(): number { return 0; } }'
+    - 'interface MailerPort { send(mail: Mail): Promise<void>; }'
+    - 'const order = { total() { return 0; } };'
   neg:
-  - 'export const total = (order: Order): number => 0;'
-  - 'export function total(order: Order): number { return 0; }'
+    - 'export const total = (order: Order): number => 0;'
+    - 'export function total(order: Order): number { return 0; }'
 - id: function.holds.typescript
   concept: function
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '[(function_declaration) (generator_function_declaration) (function_expression) (arrow_function) (method_definition)]'
+      - typescript
+      - tsx
+    query: '[(function_declaration) (generator_function_declaration) (function_expression)
+      (arrow_function) (method_definition)]'
   pos:
-  - 'export function total(order: Order): number { return 0; }'
-  - 'export const total = (order: Order): number => 0;'
-  - 'class Order { total(): number { return 0; } }'
+    - 'export function total(order: Order): number { return 0; }'
+    - 'export const total = (order: Order): number => 0;'
+    - 'class Order { total(): number { return 0; } }'
   neg:
-  - export const total = 0;
-  - 'export type Total = (order: Order) => number;'
+    - export const total = 0;
+    - 'export type Total = (order: Order) => number;'
 - id: absence.holds.typescript
   concept: absence
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: '[(undefined) (null) (optional_chain) (binary_expression operator: "??")]'
   pos:
-  - return undefined;
-  - 'const phone = dto.phone === null ? undefined : dto.phone;'
-  - 'const city = customer.address?.city;'
-  - 'const limit = input.limit ?? DEFAULT_LIMIT;'
+    - return undefined;
+    - 'const phone = dto.phone === null ? undefined : dto.phone;'
+    - 'const city = customer.address?.city;'
+    - 'const limit = input.limit ?? DEFAULT_LIMIT;'
   neg:
-  - const limit = input.limit || DEFAULT_LIMIT;
-  - return 0;
+    - const limit = input.limit || DEFAULT_LIMIT;
+    - return 0;
 - id: error.holds.typescript
   concept: error
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: (throw_statement) (class_declaration (class_heritage) @heritage (#match? @heritage "\\bError\\b"))
+      - typescript
+      - tsx
+    query: (throw_statement) (class_declaration (class_heritage) @heritage (#match? @heritage
+      "\\bError\\b"))
   pos:
-  - throw new OrderNotCancellableError(order.id);
-  - 'export class OrderNotCancellableError extends Error {}'
+    - throw new OrderNotCancellableError(order.id);
+    - 'export class OrderNotCancellableError extends Error {}'
   neg:
-  - 'export class Order {}'
-  - const error = 'not cancellable';
+    - 'export class Order {}'
+    - const error = 'not cancellable';
 - id: matching-pattern.holds.typescript
   concept: matching-pattern
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '(regex) (new_expression constructor: (_) @constructor (#eq? @constructor "RegExp")) (call_expression function: (_)
-      @function (#eq? @function "RegExp"))'
+      - typescript
+      - tsx
+    query: '(regex) (new_expression constructor: (_) @constructor (#eq? @constructor "RegExp"))
+      (call_expression function: (_) @function (#eq? @function "RegExp"))'
   pos:
-  - 'const SKU = /^[A-Z]{3}-\d{4}$/;'
-  - const pattern = new RegExp(source);
+    - 'const SKU = /^[A-Z]{3}-\d{4}$/;'
+    - const pattern = new RegExp(source);
   neg:
-  - const sku = 'ABC-1234';
-  - const parts = sku.split('-');
+    - const sku = 'ABC-1234';
+    - const parts = sku.split('-');
 - id: companion.holds
   concept: companion
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
-    query: '(variable_declarator name: (_) @name value: (object) (#match? @name "^[A-Z][a-z]\\w*$"))'
+      - typescript
+      - tsx
+    query: '(variable_declarator name: (_) @name value: (object) (#match? @name
+      "^[A-Z][a-z]\\w*$"))'
   pos:
-  - 'export const Order = { checkIsCancellable: (order: Order): boolean => order.status === OrderStatus.Placed };'
-  - 'export const Money = { equals: (a: Money, b: Money): boolean => a.amount === b.amount };'
+    - 'export const Order = { checkIsCancellable: (order: Order): boolean => order.status ===
+      OrderStatus.Placed };'
+    - 'export const Money = { equals: (a: Money, b: Money): boolean => a.amount === b.amount
+      };'
   neg:
-  - 'export const ORDER_LIMIT = { max: 3 } as const;'
-  - 'const order = { id: orderId, lines };'
+    - 'export const ORDER_LIMIT = { max: 3 } as const;'
+    - 'const order = { id: orderId, lines };'
 - id: config-file.typescript.tsconfig-json
   concept: config-file
   glob:
-  - '**/tsconfig.json'
+    - '**/tsconfig.json'
   pos:
-  - a/tsconfig.json
+    - a/tsconfig.json
   neg:
-  - a/tsconfig.json.bak
-  - a/jsconfig.json
-  - a/tsconfig.tsbuildinfo
-  - a/tsconfig.src.json
+    - a/tsconfig.json.bak
+    - a/jsconfig.json
+    - a/tsconfig.tsbuildinfo
+    - a/tsconfig.src.json
 - id: typed-file.is
   concept: typed-file
   glob:
-  - '**/*.ts'
-  - '**/*.tsx'
-  - '**/*.mts'
-  - '**/*.cts'
+    - '**/*.ts'
+    - '**/*.tsx'
+    - '**/*.mts'
+    - '**/*.cts'
   pos:
-  - src/a.ts
-  - src/app.ts
-  - ui/Card.tsx
+    - src/a.ts
+    - src/app.ts
+    - ui/Card.tsx
   neg:
-  - src/a.js
-  - src/a.tsbuildinfo
-  - src/a.ts.map
-  - src/app.js
-  - src/app.tsx.bak
+    - src/a.js
+    - src/a.tsbuildinfo
+    - src/a.ts.map
+    - src/app.js
+    - src/app.tsx.bak
 - id: surface.is.typescript
   concept: surface
   # Why: a router reads a route file by its place, so a folder of routes lets no code import it.
   glob:
-  - '**/index.ts'
-  - '!${marker.route-file}'
+    - '**/index.ts'
+    - '!${marker.route-file}'
   pos:
-  - src/index.ts
-  - src/features/orders/index.ts
-  - src/features/orders/domain/index.ts
-  - src/infrastructure/stripe/index.ts
-  - src/infrastructure/stripe/client/index.ts
+    - src/index.ts
+    - src/features/orders/index.ts
+    - src/features/orders/domain/index.ts
+    - src/infrastructure/stripe/index.ts
+    - src/infrastructure/stripe/client/index.ts
   neg:
-  - src/index.test.ts
-  - src/main.ts
-  - src/indexes.ts
+    - src/index.test.ts
+    - src/main.ts
+    - src/indexes.ts
 - id: entry-file.is.typescript
   concept: entry-file
   glob:
-  - '**/${parameter.entry-name}.ts'
+    - '**/${parameter.entry-name}.ts'
   pos:
-  - src/main.ts
+    - src/main.ts
   neg:
-  - src/main.test.ts
-  - src/domain.ts
-  - src/main.ts.map
+    - src/main.test.ts
+    - src/domain.ts
+    - src/main.ts.map
 - id: absence.code.typescript.2
   concept: absence
   host: typed-file
   regex: \bundefined\b
   pos:
-  - x = undefined
+    - x = undefined
   neg:
-  - x = 1
+    - x = 1
 - id: comment.holds.typescript
   concept: comment
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: (comment)
   pos:
-  - '// the total before tax
+    - '// the total before tax
 
-    const total = 1;
+      const total = 1;
 
-    '
-  - '/** Whether the order can be cancelled. */
+      '
+    - '/** Whether the order can be cancelled. */
 
-    export const isCancellable = true;
+      export const isCancellable = true;
 
-    '
+      '
   neg:
-  - 'const url = ''https://example.com/a'';
+    - "const url = 'https://example.com/a';
 
-    '
-  - 'const note = ''// not a comment'';
+      "
+    - "const note = '// not a comment';
 
-    '
+      "
 - id: suppression.holds.typescript
   concept: suppression
   host: typed-file
   tree-sitter:
     grammars:
-    - typescript
-    - tsx
+      - typescript
+      - tsx
     query: ((comment) @comment (#match? @comment "@ts-(expect-error|ignore|nocheck)\\b"))
   pos:
-  - '// @ts-expect-error the library types this field wrongly
+    - '// @ts-expect-error the library types this field wrongly
 
-    const total: number = order.total;
+      const total: number = order.total;
 
-    '
-  - '// @ts-ignore
+      '
+    - '// @ts-ignore
 
-    const total: number = order.total;
+      const total: number = order.total;
 
-    '
+      '
   neg:
-  - '// the library types this field wrongly
+    - '// the library types this field wrongly
 
-    const total: number = order.total;
+      const total: number = order.total;
 
-    '
-  - 'const directive = ''@ts-ignore'';
+      '
+    - "const directive = '@ts-ignore';
 
-    '
+      "
 - id: program-file.javascript
   concept: program-file
   glob:
-  - '**/*.js'
-  - '**/*.jsx'
-  - '**/*.mjs'
-  - '**/*.cjs'
+    - '**/*.js'
+    - '**/*.jsx'
+    - '**/*.mjs'
+    - '**/*.cjs'
   pos:
-  - src/a.js
-  - src/app.js
-  - scripts/build.mjs
+    - src/a.js
+    - src/app.js
+    - scripts/build.mjs
   neg:
-  - src/a.json
-  - src/a.ts
-  - src/a.js.map
-  - src/app.ts
-  - app.json
+    - src/a.json
+    - src/a.ts
+    - src/a.js.map
+    - src/app.ts
+    - app.json
 - id: package.holds.javascript
   concept: package
   glob:
-  - '**/package.json'
+    - '**/package.json'
   pos:
-  - src/package.json
+    - src/package.json
   neg:
-  - src/package.json.bak
-  - src/notpackage.json
-  - src/tsconfig.json
+    - src/package.json.bak
+    - src/notpackage.json
+    - src/tsconfig.json
 - id: dependency.holds.javascript
   concept: dependency
   glob:
-  - '**/package.json'
+    - '**/package.json'
   pos:
-  - src/package.json
+    - src/package.json
   neg:
-  - src/package.json.bak
-  - src/notpackage.json
-  - src/tsconfig.json
+    - src/package.json.bak
+    - src/notpackage.json
+    - src/tsconfig.json
 - id: release.holds.javascript
   concept: release
   glob:
-  - '**/package.json'
+    - '**/package.json'
   pos:
-  - src/package.json
+    - src/package.json
   neg:
-  - src/package.json.bak
-  - src/notpackage.json
-  - src/tsconfig.json
+    - src/package.json.bak
+    - src/notpackage.json
+    - src/tsconfig.json
 - id: config-file.path.typescript
   concept: config-file
   glob:
-  - '**/*.${parameter.config-file}.*'
+    - '**/*.${parameter.config-file}.*'
   pos:
-  - src/orders/a.config.ts
+    - src/orders/a.config.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_config.py
+    - src/orders/a.ts
+    - src/shop/a_config.py
 - id: constant-name.path.typescript
   concept: constant
   glob:
-  - '**/*.${parameter.constant-name}.*'
+    - '**/*.${parameter.constant-name}.*'
   pos:
-  - src/orders/a.constants.ts
+    - src/orders/a.constants.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_constants.py
-- id: contract-suite.path.typescript
-  concept: contract-suite
-  glob:
-  - '**/*.${parameter.contract-suite}.*'
-  pos:
-  - src/orders/a.suite.ts
-  neg:
-  - src/orders/a.ts
-  - src/shop/a_suite.py
+    - src/orders/a.ts
+    - src/shop/a_constants.py
 - id: error.path.typescript
   concept: error
   glob:
-  - '**/*.${parameter.error}.*'
+    - '**/*.${parameter.error}.*'
   pos:
-  - src/orders/a.error.ts
+    - src/orders/a.error.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_error.py
+    - src/orders/a.ts
+    - src/shop/a_error.py
 - id: fake.path.typescript
   concept: fake
   glob:
-  - '**/*.${parameter.fake}.*'
+    - '**/*.${parameter.fake}.*'
   pos:
-  - src/orders/a.fake.ts
+    - src/orders/a.fake.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_fake.py
+    - src/orders/a.ts
+    - src/shop/a_fake.py
 - id: helper-name.path.typescript
   concept: helper
   glob:
-  - '**/*.${parameter.helper-name}.*'
+    - '**/*.${parameter.helper-name}.*'
   pos:
-  - src/orders/a.utils.ts
+    - src/orders/a.utils.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_utils.py
+    - src/orders/a.ts
+    - src/shop/a_utils.py
 - id: type-name.path.typescript
   concept: type
   glob:
-  - '**/*.${parameter.type-name}.*'
+    - '**/*.${parameter.type-name}.*'
   pos:
-  - src/orders/a.types.ts
+    - src/orders/a.types.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_types.py
+    - src/orders/a.ts
+    - src/shop/a_types.py
 - id: value-object-name.path.typescript
   concept: value-object
   glob:
-  - '**/*.${parameter.value-object-name}.ts'
-  - '**/*.${parameter.value-object-name}.tsx'
-  - '**/*.${parameter.value-object-name}.mts'
-  - '**/*.${parameter.value-object-name}.cts'
-  - '**/*.${parameter.value-object-name}.js'
-  - '**/*.${parameter.value-object-name}.jsx'
-  - '**/*.${parameter.value-object-name}.mjs'
-  - '**/*.${parameter.value-object-name}.cjs'
-  - '!${marker.test-code}'
+    - '**/*.${parameter.value-object-name}.ts'
+    - '**/*.${parameter.value-object-name}.tsx'
+    - '**/*.${parameter.value-object-name}.mts'
+    - '**/*.${parameter.value-object-name}.cts'
+    - '**/*.${parameter.value-object-name}.js'
+    - '**/*.${parameter.value-object-name}.jsx'
+    - '**/*.${parameter.value-object-name}.mjs'
+    - '**/*.${parameter.value-object-name}.cjs'
+    - '!${marker.test-code}'
   pos:
-  - src/orders/a.value-object.ts
+    - src/orders/a.value-object.ts
   neg:
-  - src/orders/a.ts
-  - src/shop/a_value_object.py
-  - src/orders/__tests__/a.value-object.test.ts
-  - src/orders/a.value-object.fixtures.ts
+    - src/orders/a.ts
+    - src/shop/a_value_object.py
+    - src/orders/__tests__/a.value-object.test.ts
+    - src/orders/a.value-object.fixtures.ts
 - id: spec.path.typescript
   concept: spec
   glob:
-  - '**/*.${parameter.spec}.*'
+    - '**/*.${parameter.spec}.*'
   pos:
-  - src/orders/a.test.ts
+    - src/orders/a.test.ts
   neg:
-  - src/shop/test_a.py
+    - src/shop/test_a.py
 - id: token.holds.typescript
   concept: token
   host: typed-file
   regex: '\b(?:getRandomValues|randomUUID|randomBytes)\s*\(|\bMath\.random\s*\('
   pos:
-  - 'const token = crypto.randomUUID();'
-  - 'crypto.getRandomValues(bytes);'
-  - 'const id = Math.random().toString(36);'
+    - 'const token = crypto.randomUUID();'
+    - 'crypto.getRandomValues(bytes);'
+    - 'const id = Math.random().toString(36);'
   neg:
-  - 'const total = Math.max(a, b);'
-  - 'const uuid = order.id;'
+    - 'const total = Math.max(a, b);'
+    - 'const uuid = order.id;'

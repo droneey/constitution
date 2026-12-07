@@ -1,63 +1,63 @@
 - id: config-file.biome.biome-jsonc
   concept: config-file
   glob:
-  - '**/biome.jsonc'
+    - '**/biome.jsonc'
   pos:
-  - a/biome.jsonc
+    - a/biome.jsonc
   neg:
-  - a/biome.json
-  - a/biome.jsonc.bak
-  - a/.biome.jsonc
+    - a/biome.json
+    - a/biome.jsonc.bak
+    - a/.biome.jsonc
 - id: program-file.biome.grit
   concept: program-file
   glob:
-  - '**/*.grit'
+    - '**/*.grit'
   pos:
-  - a/x.grit
-  - plugins/no-console.grit
+    - a/x.grit
+    - plugins/no-console.grit
   neg:
-  - a/x.grit.bak
-  - a/x.gritql
-  - a/grit/x.ts
-  - plugins/no-console.md
-  - biome.jsonc
+    - a/x.grit.bak
+    - a/x.gritql
+    - a/grit/x.ts
+    - plugins/no-console.md
+    - biome.jsonc
 - id: config-file.biome.biome-json
   concept: config-file
   glob:
-  - '**/biome.json'
+    - '**/biome.json'
   pos:
-  - a/biome.json
+    - a/biome.json
   neg:
-  - a/biome.jsonc
-  - a/biome.json.bak
-  - a/.biome.json
+    - a/biome.jsonc
+    - a/biome.json.bak
+    - a/.biome.json
 - id: dependency.biome.biomejs-biome
   concept: dependency
   host: manifest
   regex: '"@biomejs/biome"\s*:'
   pos:
-  - '{"dependencies": {"@biomejs/biome": "1.0.0"}}'
+    - '{"dependencies": {"@biomejs/biome": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@biomejs/biome-extra": "1.0.0"}}'
+    - '{"dependencies": {"@biomejs/biome-extra": "1.0.0"}}'
 - id: suppression.holds.biome
   concept: suppression
   host: program-file
   regex: (//|/\*)\s*biome-ignore(-all|-start|-end)?\b
   pos:
-  - '// biome-ignore lint/suspicious/noExplicitAny: the vendor''s SDK types its result as any
+    - "// biome-ignore lint/suspicious/noExplicitAny: the vendor's SDK types its result as any
 
-    const result: any = sdk.call();
+      const result: any = sdk.call();
 
-    '
-  - '/* biome-ignore-all lint/style/useNamingConvention: generated from the provider''s schema */
+      "
+    - "/* biome-ignore-all lint/style/useNamingConvention: generated from the provider's schema */
 
-    '
+      "
   neg:
-  - '// eslint-disable-next-line no-console
+    - '// eslint-disable-next-line no-console
 
-    console.log(total);
+      console.log(total);
 
-    '
-  - 'const biomeIgnore = [''dist''];
+      '
+    - "const biomeIgnore = ['dist'];
 
-    '
+      "

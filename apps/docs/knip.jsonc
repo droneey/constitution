@@ -26,7 +26,7 @@
 
     // tanstack-start
     "src/root/router.{ts,tsx}!",
-    "source.config.ts!",
+    "source.config.ts",
   ],
   "fumadocs": false,
   "ignore": [
@@ -48,6 +48,8 @@
     // Why: a book is installed only for its path, which the unit's constitution.yaml names, and no code imports it.
     "@droneey/constitution-book-standard",
     "@droneey/constitution-book-stryker-bun",
+    // Why: the site's program reaches it only through the collections fumadocs-mdx generates in .source/.
+    "fumadocs-mdx",
   ],
 
   // knip

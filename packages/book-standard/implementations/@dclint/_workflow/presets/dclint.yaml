@@ -1,5 +1,5 @@
 published-address-bound-to-its-interface:
-- whole: true
-  .dclintrc.yaml:
-    rules:
-      no-unbound-port-interfaces: 2
+  - whole: true
+    .dclintrc.yaml:
+      rules:
+        no-unbound-port-interfaces: 2

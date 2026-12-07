@@ -1,11 +1,12 @@
 concepts:
-- id: shell-script
-  preferred: script
-  admitted:
-  - shell script
-  kind-of: program-file
-  part-of: []
-  with: []
-  definition: A **script** is a **program file** of shell code, and `.sh` is the extension that marks one.
+  - id: shell-script
+    preferred: script
+    admitted:
+      - shell script
+    kind-of: program-file
+    part-of: []
+    with: []
+    definition: A **script** is a **program file** of shell code, and `.sh` is the extension that
+      marks one.
 fact-types: []
 parameters: []

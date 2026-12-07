@@ -1,16 +1,34 @@
-import type { TerminalTokens, Theme, ThemeInput } from '#/libs/ui';
-import { ColourLevel, createTheme, ThemeMode } from '#/libs/ui';
+import type { Output } from '#/output';
+import { ColourLevel, OutputMode, ThemeMode } from '#/output';
+import type { TerminalTokens, Theme, ThemeInput } from '#/theme';
+import { createTheme, createThemeFromTokens } from '#/theme';
+
+const createPlainOutput = (overrides: Partial<Output> = {}): Output => ({
+  colourLevel: ColourLevel.None,
+  isMotionReduced: true,
+  mode: OutputMode.Pretty,
+  themeMode: ThemeMode.Dark,
+  ...overrides,
+});
 
 const createPlainTheme = (
-  overrides: Partial<ThemeInput> = {},
-  tokens?: Readonly<Record<ThemeMode, TerminalTokens>>,
+  overrides: Partial<Output> = {},
+  accentInput: Pick<ThemeInput, 'accent'> = {},
 ): Theme =>
-  createTheme(
+  createTheme({
+    ...accentInput,
+    output: createPlainOutput(overrides),
+  });
+
+const createTokenTheme = (
+  tokens: Readonly<Record<ThemeMode, TerminalTokens>>,
+  overrides: Partial<Output> = {},
+  accentInput: Pick<ThemeInput, 'accent'> = {},
+): Theme =>
+  createThemeFromTokens(
     {
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-      mode: ThemeMode.Dark,
-      ...overrides,
+      ...accentInput,
+      output: createPlainOutput(overrides),
     },
     tokens,
   );
@@ -21,17 +39,17 @@ const STRONG = 'strong';
 const markEnd = `${ESCAPE}]8;;${BELL}`;
 const mark = new RegExp(String.raw`${ESCAPE}\]8;;(?:mark:(\w+))?${BELL}`, 'gu');
 
-const markOf = (name: string): string => `${ESCAPE}]8;;mark:${name}${BELL}`;
+const createMark = (name: string): string => `${ESCAPE}]8;;mark:${name}${BELL}`;
 
 // Why: a terminal link takes no cell, so Ink lays the marked text out as it would the palette's
 // colours.
 const createMarkingTheme = (): Theme => ({
   ...createPlainTheme(),
-  paint: (tone, text) => `${markOf(tone)}${text}${markEnd}`,
-  strong: (text) => `${markOf(STRONG)}${text}${markEnd}`,
+  paint: (tone, text) => `${createMark(tone)}${text}${markEnd}`,
+  strong: (text) => `${createMark(STRONG)}${text}${markEnd}`,
 });
 
-const markedSpansOf = (
+const collectMarkedSpans = (
   marked: string | undefined,
 ): readonly (readonly [
   string,
@@ -107,4 +125,11 @@ const GOLD_BRAND_FILE = {
   },
 } as const;
 
-export { createMarkingTheme, createPlainTheme, GOLD_BRAND_FILE, markedSpansOf };
+export {
+  collectMarkedSpans,
+  createMarkingTheme,
+  createPlainOutput,
+  createPlainTheme,
+  createTokenTheme,
+  GOLD_BRAND_FILE,
+};

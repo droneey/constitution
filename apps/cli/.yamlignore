@@ -1,5 +1,6 @@
 **/*.gen/**
 **/*.gen.*
 .droneey/constitution/presets.gen/**
+.mise/locks/
 tests/acceptance/books/**
 tests/acceptance/fixtures/**

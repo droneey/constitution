@@ -1,0 +1,32 @@
+{
+  "size": {
+    "$type": "dimension",
+    "$description": "The constants of the application's shell: its header, its popups and its layout, each read from the length scale.",
+    "header": {
+      "base": {
+        "$value": "{size.dimension.56}",
+        "$description": "A common token: the height of the application's header."
+      }
+    },
+    "popup": {
+      "min": {
+        "$value": "{size.dimension.240}",
+        "$description": "A common token: the narrowest a dropdown opens."
+      },
+      "max": {
+        "$value": "{size.dimension.352}",
+        "$description": "A common token: the widest a dropdown opens."
+      }
+    },
+    "layout": {
+      "column": {
+        "$value": "{size.dimension.272}",
+        "$description": "A common token: the width of the sidebar and of the contents column beside the page."
+      },
+      "page": {
+        "$value": "{size.dimension.768}",
+        "$description": "A common token: the widest the page's text runs."
+      }
+    }
+  }
+}

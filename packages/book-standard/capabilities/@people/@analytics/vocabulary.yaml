@@ -1,17 +1,18 @@
 concepts:
-- id: analytics-event
-  preferred: analytics event
-  admitted: []
-  kind-of: event
-  part-of: []
-  with: []
-  definition: An **analytics event** is an event that records something done with the product, sent to an analytics service.
-- id: page-view
-  preferred: page view
-  admitted: []
-  kind-of: analytics-event
-  part-of: []
-  with: []
-  definition: A **page view** is an analytics event that records a page shown to a person.
+  - id: analytics-event
+    preferred: analytics event
+    admitted: []
+    kind-of: event
+    part-of: []
+    with: []
+    definition: An **analytics event** is an event that records something done with the product,
+      sent to an analytics service.
+  - id: page-view
+    preferred: page view
+    admitted: []
+    kind-of: analytics-event
+    part-of: []
+    with: []
+    definition: A **page view** is an analytics event that records a page shown to a person.
 fact-types: []
 parameters: []

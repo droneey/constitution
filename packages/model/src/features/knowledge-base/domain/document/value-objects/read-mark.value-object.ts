@@ -43,9 +43,10 @@ const referenceItem = new RegExp(`^(?<negated>!?)${writeMarkPattern(MarkNamespac
 enum SplitPart {
   Exclude = 'exclude',
   Include = 'include',
+  Module = 'module',
 }
 
-const splitName = String.raw`(?<id>${recordId})\.(?<part>${SplitPart.Include}|${SplitPart.Exclude})`;
+const splitName = String.raw`(?<id>${recordId})\.(?<part>${SplitPart.Include}|${SplitPart.Exclude}|${SplitPart.Module})`;
 
 const splitMark = new RegExp(String.raw`\$\{${MarkNamespace.Marker}\.${splitName}\}`, 'g');
 

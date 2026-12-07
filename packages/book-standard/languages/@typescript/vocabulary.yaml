@@ -1,18 +1,19 @@
 concepts:
-- id: typed-file
-  preferred: typed file
-  admitted: []
-  kind-of: program-file
-  part-of: []
-  with: []
-  definition: 'A **typed file** is a **program file** that can carry types: a `.ts`, `.tsx`, `.mts` or `.cts` file.'
-- id: companion
-  preferred: companion
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A type's **companion** is a value, the `const` object of the type's name, declared in the type's file, that
-    holds the type's functions.
+  - id: typed-file
+    preferred: typed file
+    admitted: []
+    kind-of: program-file
+    part-of: []
+    with: []
+    definition: 'A **typed file** is a **program file** that can carry types: a `.ts`, `.tsx`,
+      `.mts` or `.cts` file.'
+  - id: companion
+    preferred: companion
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A type's **companion** is a value, the `const` object of the type's name, declared
+      in the type's file, that holds the type's functions.
 fact-types: []
 parameters: []

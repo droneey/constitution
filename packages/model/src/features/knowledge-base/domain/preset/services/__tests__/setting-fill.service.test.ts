@@ -39,6 +39,23 @@ const values: ReadonlyMap<string, Value> = new Map<string, Value>([
       text: 'src',
     },
   ],
+  [
+    'none',
+    {
+      items: [],
+      kind: ValueKind.List,
+    },
+  ],
+  [
+    'dotted',
+    {
+      items: [
+        'a.b',
+        '$&',
+      ],
+      kind: ValueKind.List,
+    },
+  ],
 ]);
 
 const globs: ReadonlyMap<string, readonly string[]> = new Map([
@@ -137,6 +154,47 @@ describe('fillSetting', () => {
         '^(?:(?:foo|bar))$',
       ],
       raw: `^(?:${buildParameter('words')})$`,
+    },
+    {
+      condition: 'when a longer text reads an empty list, matching nothing',
+      filled: [
+        String.raw`^(?:[^\s\S])$`,
+      ],
+      raw: `^${buildParameter('none')}$`,
+    },
+    {
+      condition:
+        'when list items read lists inside a longer text, one item for each pair of values, and none for an empty list',
+      filled: [
+        [
+          '** -> foo in a.b',
+          '** -> foo in $&',
+          '** -> bar in a.b',
+          '** -> bar in $&',
+          'at most 2',
+        ],
+      ],
+      raw: [
+        `** -> ${buildParameter('words')} in ${buildParameter('dotted')}`,
+        `** -> ${buildParameter('none')}`,
+        `at most ${buildParameter('max')}`,
+        `** -> ${buildParameter('unset')}`,
+      ],
+    },
+    {
+      condition:
+        'when `!regex` reads a text with lists, each one alternation of escaped values, an empty one matching nothing',
+      filled: [
+        [
+          String.raw`^(?:foo|bar)/(?:a\.b|\$&)$`,
+          String.raw`^(?:[^\s\S])$`,
+        ],
+      ],
+      raw: [
+        buildRegex(`^${buildParameter('words')}/${buildParameter('dotted')}$`),
+        buildRegex(`^${buildParameter('none')}$`),
+        buildRegex(`^${buildParameter('unset')}$`),
+      ],
     },
     {
       condition: "when a whole value reads a concept's place",

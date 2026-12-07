@@ -1,4 +1,4 @@
 '*':
-- .hadolint.yaml:
-    ignored:
-    - DL3010
+  - .hadolint.yaml:
+      ignored:
+        - DL3010

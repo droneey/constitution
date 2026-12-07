@@ -9,6 +9,7 @@ ignores:
   - "**/*.e2e.test.*"
   - "**/*.fake.*"
   - "**/*.fixtures.*"
+  - "**/*.qnt"
   - "**/*.golden.*"
   - "**/*.integration.test.*"
   - "**/__snapshots__/*.snap"

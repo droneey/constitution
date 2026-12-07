@@ -34,5 +34,5 @@ chapters:
   - renovate
 exclude: []
 hooks:
-  presets-written: bun run fix
+  presets-written: mise exec -- bun run fix
 overrides: []

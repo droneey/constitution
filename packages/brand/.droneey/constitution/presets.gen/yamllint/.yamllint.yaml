@@ -1,0 +1,29 @@
+extends: default
+ignore-from-file:
+  - .yamlignore
+  - .gitignore
+rules:
+  comments:
+    min-spaces-from-content: 1
+  document-start: disable
+  document-end: disable
+  empty-lines:
+    max: 1
+  key-duplicates: enable
+  braces:
+    forbid: non-empty
+  brackets:
+    forbid: non-empty
+  anchors:
+    forbid-unused-anchors: true
+  indentation: disable
+  line-length: disable
+  octal-values:
+    forbid-explicit-octal: true
+    forbid-implicit-octal: true
+  truthy:
+    level: error
+    allowed-values:
+      - "true"
+      - "false"
+    check-keys: false

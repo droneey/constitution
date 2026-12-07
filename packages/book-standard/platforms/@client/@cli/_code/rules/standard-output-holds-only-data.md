@@ -8,7 +8,7 @@ with: []
 tightens: shared-resource-has-one-writer
 ---
 
-Every **run** follows the Command Line Interface Guidelines for its output. Its **standard output** carries only its result, and its **diagnostics**, progress, **prompts** and **failures** go to **standard error**. A stream is styled only while it is an **interactive stream**, and the requests for **colour** and against it rank `--no-color` first, then `--color`, then a non-empty `NO_COLOR`, then a non-empty `FORCE_COLOR`, which asks against **colour** where it is `0` or `false`. Data is printed as machine-readable data on `--json`. **Help** opens with examples of its common use.
+Every **run**'s **standard output** carries only its result, and its **diagnostics**, progress, **prompts** and **failures** go to **standard error**. A stream is styled by default only while it is an **interactive stream**, and an explicit request for **colour** that no higher request turns off turns **colour** on whatever the stream. The requests rank `--no-color` first, then `--color`, then a non-empty `NO_COLOR`, then a non-empty `FORCE_COLOR`, which asks against **colour** where it is `0` or `false` and for it otherwise.
 
 ## Why
 

@@ -3,9 +3,9 @@
   host: python-module
   regex: '@pytest\.mark\.parametrize\('
   pos:
-  - "@pytest.mark.parametrize(\n    (\"coupon\", \"error\"),\n    [pytest.param(create_expired_coupon(), CouponExpiredError,\
-    \ id=\"when it has expired\")],\n)\n"
+    - "@pytest.mark.parametrize(\n    (\"coupon\",
+      \"error\"),\n    [pytest.param(create_expired_coupon(), CouponExpiredError, id=\"when it has
+      expired\")],\n)\n"
   neg:
-  - "@pytest.fixture\ndef orders() -> OrderRepositoryFake:\n    ...\n"
-  - "@pytest.mark.slow\ndef test_should_export() ->\
-    \ None:\n    ...\n"
+    - "@pytest.fixture\ndef orders() -> OrderRepositoryFake:\n    ...\n"
+    - "@pytest.mark.slow\ndef test_should_export() -> None:\n    ...\n"

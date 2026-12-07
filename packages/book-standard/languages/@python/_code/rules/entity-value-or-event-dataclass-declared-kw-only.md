@@ -19,9 +19,9 @@ A field set by position is swapped unseen with another of its type, and a field 
 ```py title="Avoid"
 @dataclass(frozen=True, slots=True)
 class Shipment:
-    order_id: OrderId
-    origin: Address
-    destination: Address
+  order_id: OrderId
+  origin: Address
+  destination: Address
 
 
 Shipment(order_id, customer_address, warehouse_address)  # swapped, unseen
@@ -30,9 +30,9 @@ Shipment(order_id, customer_address, warehouse_address)  # swapped, unseen
 ```py title="Prefer"
 @dataclass(frozen=True, slots=True, kw_only=True)
 class Shipment:
-    order_id: OrderId
-    origin: Address
-    destination: Address
+  order_id: OrderId
+  origin: Address
+  destination: Address
 
 
 Shipment(order_id=order_id, origin=warehouse_address, destination=customer_address)

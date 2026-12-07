@@ -1,39 +1,45 @@
 concepts:
-- id: server
-  preferred: server
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: A **server** is a program that runs until its host stops it, in a container, a virtual machine or a platform's process, and serves requests or works through messages and schedules.
-- id: listener
-  preferred: listener
-  admitted: []
-  kind-of: resource
-  part-of: []
-  with: []
-  definition: A server's **listener** is a resource, a socket on which the server waits for new connections or datagrams
-    from its callers, such as the port its HTTP server listens on; a connection it has accepted is none.
-- id: probe
-  preferred: probe
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A server's **probe** is code that its host calls to learn the server's state, such as its liveness check or its readiness check.
-- id: readiness-check
-  preferred: readiness check
-  admitted: []
-  kind-of: probe
-  part-of: []
-  with: []
-  definition: A server's **readiness check** is a probe its host calls, by which its host decides whether to route work to it.
-- id: required-system
-  preferred: required system
-  admitted: []
-  kind-of: outside-system
-  part-of: []
-  with: []
-  definition: A server's **required system** is an outside system the server cannot serve any request without.
+  - id: server
+    preferred: server
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: A **server** is a program that runs until its host stops it, in a container, a
+      virtual machine or a platform's process, and serves requests or works through messages and
+      schedules.
+  - id: listener
+    preferred: listener
+    admitted: []
+    kind-of: resource
+    part-of: []
+    with: []
+    definition: A server's **listener** is a resource, a socket on which the server waits for new
+      connections or datagrams from its callers, such as the port its HTTP server listens on; a
+      connection it has accepted is none.
+  - id: probe
+    preferred: probe
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A server's **probe** is code that its host calls to learn the server's state, such
+      as its liveness check or its readiness check.
+  - id: readiness-check
+    preferred: readiness check
+    admitted: []
+    kind-of: probe
+    part-of: []
+    with: []
+    definition: A server's **readiness check** is a probe its host calls, by which its host decides
+      whether to route work to it.
+  - id: required-system
+    preferred: required system
+    admitted: []
+    kind-of: outside-system
+    part-of: []
+    with: []
+    definition: A server's **required system** is an outside system the server cannot serve any
+      request without.
 fact-types: []
 parameters: []

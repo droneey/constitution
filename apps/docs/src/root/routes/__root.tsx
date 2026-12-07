@@ -1,33 +1,31 @@
 import type { ReactElement } from 'react';
+import { Suspense } from 'react';
 
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 
 import brand from '@droneey/constitution-brand' with { type: 'json' };
-import { AccentScale, ThemeProvider } from '@droneey/design-browser/react-dom';
+import { AccentScale } from '@droneey/design-browser';
+import { ThemeProvider } from '@droneey/design-browser/react-dom';
 
 import {
-  DocsBuiltVersionContext,
-  DocsSearchWidget,
-  IsScreenNarrowContext,
-  MarkSidebarContext,
-} from '#/composition/docs';
-import { SearchPagesContext } from '#/features/content';
-import { GetVersionsContext } from '#/features/versions';
+  MdxBodiesContext,
+  ReadNavigationContext,
+  SearchPagesContext,
+  SearchWidget,
+} from '#/features/content';
+import { ListReleasesContext, loadReleases, ServedBaseContext } from '#/features/releases';
 import { RootProvider } from '#/libs/ui';
+import { checkIsThemeHotKey, DocsNotFoundScreen, TRANSLATIONS } from '#/presentation';
 import { APP_NAME, MAIN_CONTENT_ID } from '#/shared/constants';
 
 import appCss from '../app.css?url';
-import { TRANSLATIONS } from '../constants';
 import type { RouterContext } from '../wiring';
-import { rootProviders } from '../wiring';
 
 const accent = AccentScale.create(brand);
 
-// Why: a modifier, so a key typed for a screen reader or a speech command never switches the theme.
-const isThemeHotKey = (event: KeyboardEvent): boolean =>
-  event.altKey && event.shiftKey && event.code === 'KeyD';
-
 function RootComponent(): ReactElement {
+  const context = Route.useRouteContext();
+
   return (
     <html
       lang='en'
@@ -38,33 +36,38 @@ function RootComponent(): ReactElement {
       </head>
       <body className='flex flex-col min-h-svh'>
         <a
-          className='focusable sr-only z-surface-top rounded-lg bg-fd-primary font-label text-fd-primary-foreground text-label-sm focus:not-sr-only focus:fixed focus:top-xs focus:inset-s-xs focus:inline-flex focus:h-control-md focus:items-center focus:px-sm'
+          className='focusable sr-only z-surface-top rounded-control-base bg-fill-accent font-label text-text-on-accent text-label-sm focus:not-sr-only focus:fixed focus:top-inset-xs focus:inset-s-inset-xs focus:inline-flex focus:h-control-md focus:items-center focus:px-inset-sm'
           href={`#${MAIN_CONTENT_ID}`}
         >
           Skip to content
         </a>
         <ThemeProvider accent={accent}>
-          <SearchPagesContext value={rootProviders.searchPages}>
+          <SearchPagesContext value={context.searchPages}>
             <RootProvider
               i18n={{
                 translations: TRANSLATIONS,
               }}
               search={{
-                SearchDialog: DocsSearchWidget,
+                SearchDialog: SearchWidget,
               }}
               theme={{
-                hotKey: isThemeHotKey,
+                hotKey: checkIsThemeHotKey,
               }}
             >
-              <GetVersionsContext value={rootProviders.getVersions}>
-                <DocsBuiltVersionContext value={rootProviders.builtVersion}>
-                  <IsScreenNarrowContext value={rootProviders.isScreenNarrow}>
-                    <MarkSidebarContext value={rootProviders.markSidebar}>
-                      <Outlet />
-                    </MarkSidebarContext>
-                  </IsScreenNarrowContext>
-                </DocsBuiltVersionContext>
-              </GetVersionsContext>
+              <ListReleasesContext value={context.listReleases}>
+                <ServedBaseContext value={import.meta.env.BASE_URL}>
+                  <ReadNavigationContext value={context.readNavigation}>
+                    <MdxBodiesContext value={context.mdxBodies}>
+                      {/* Why: when the page differs from the markup the server sent, as the
+                          404 shell's does, React renders this boundary on the client rather than
+                          the whole document, whose theme script Trusted Types would refuse. */}
+                      <Suspense>
+                        <Outlet />
+                      </Suspense>
+                    </MdxBodiesContext>
+                  </ReadNavigationContext>
+                </ServedBaseContext>
+              </ListReleasesContext>
             </RootProvider>
           </SearchPagesContext>
         </ThemeProvider>
@@ -96,4 +99,6 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
   }),
   component: RootComponent,
+  loader: loadReleases,
+  notFoundComponent: DocsNotFoundScreen,
 });

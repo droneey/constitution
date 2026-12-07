@@ -285,6 +285,7 @@
       "!!**/.mise/locks",
       "!!apps/cli",
       "!!apps/docs",
+      "!!packages/@design/brand",
       "!!packages/@design/browser",
       "!!packages/@design/cli",
       "!!packages/@design/tokens",
@@ -328,7 +329,7 @@
                       "**"
                     ],
                     "importNamePattern": ".*Queries",
-                    "message": "A command's use case takes the repositories of the aggregates it loads, never a queries port."
+                    "message": "A command's use case calls no queries port of its own feature."
                   }
                 ]
               }
@@ -422,20 +423,25 @@
     },
     {
       "includes": [
-        "**/__tests__/**",
-        "**/tests/e2e/**",
-        "**/tests/**"
+        "src/**",
+        "!**/*.suite.*",
+        "!**/*.e2e.test.*",
+        "!**/*.fake.*",
+        "!**/*.fixtures.*",
+        "!**/*.golden.*",
+        "!**/*.integration.test.*",
+        "!**/*.test.*",
+        "!**/*.gen/**",
+        "!**/*.gen.*",
+        "!.droneey/constitution/presets.gen/**"
       ],
       "linter": {
         "rules": {
-          "style": {
-            "useFilenamingConvention": {
+          "complexity": {
+            "noExcessiveLinesPerFunction": {
               "level": "error",
               "options": {
-                "filenameCases": [
-                  "kebab-case"
-                ],
-                "match": "([^.]+)[.]((?:[^.]+[.])?(?:integration[.]|e2e[.])?(?:test|fake|suite|fixtures)[.]tsx?)"
+                "maxLines": 100
               }
             }
           }
@@ -458,13 +464,8 @@
       ],
       "linter": {
         "rules": {
-          "complexity": {
-            "noExcessiveLinesPerFunction": {
-              "level": "error",
-              "options": {
-                "maxLines": 100
-              }
-            }
+          "style": {
+            "noMagicNumbers": "error"
           }
         }
       }
@@ -564,28 +565,6 @@
       "linter": {
         "domains": {
           "test": "all"
-        }
-      }
-    },
-    {
-      "includes": [
-        "src/**",
-        "!**/*.suite.*",
-        "!**/*.e2e.test.*",
-        "!**/*.fake.*",
-        "!**/*.fixtures.*",
-        "!**/*.golden.*",
-        "!**/*.integration.test.*",
-        "!**/*.test.*",
-        "!**/*.gen/**",
-        "!**/*.gen.*",
-        "!.droneey/constitution/presets.gen/**"
-      ],
-      "linter": {
-        "rules": {
-          "style": {
-            "noMagicNumbers": "error"
-          }
         }
       }
     }

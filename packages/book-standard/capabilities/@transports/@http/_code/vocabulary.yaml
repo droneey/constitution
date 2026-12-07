@@ -1,65 +1,66 @@
 concepts:
-- id: credentialed-request
-  preferred: credentialed request
-  admitted: []
-  kind-of: request
-  part-of: []
-  with: []
-  definition: 'A **credentialed request** is a request a browser sends that carries what the browser attaches itself: a cookie,
-    HTTP authentication or a client certificate.'
-- id: http-method
-  preferred: HTTP method
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **HTTP method** is a value a request names to say what it asks of its target, such as `GET`, `POST` or `DELETE`.
-- id: http-request
-  preferred: HTTP request
-  admitted: []
-  kind-of: request
-  part-of: []
-  with: []
-  definition: An **HTTP request** is a request a program sends or receives over HTTP.
-- id: message-body
-  preferred: message body
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: A **message body** is information that an HTTP request or an answer over HTTP carries after its header fields,
-    what RFC 9110 calls its content.
-- id: status
-  preferred: status
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **status** is a value, the three-digit code an answer over HTTP carries, that says how the program took the
-    request, such as `200`, `404` or `503`.
-- id: websocket
-  preferred: WebSocket
-  admitted: []
-  kind-of: connection
-  part-of: []
-  with: []
-  definition: A **WebSocket** is a connection that a request upgrades so that the program and its peer send each other messages
-    over it until either closes it (RFC 6455).
-- id: http-answer
-  preferred: HTTP answer
-  admitted: []
-  kind-of: answer
-  part-of: []
-  with: []
-  definition: An **HTTP answer** is an answer that a program gives an HTTP request, with its status, its header fields and
-    its message body.
-- id: shared-cache
-  preferred: shared cache
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: A **shared cache** is a runtime entity that keeps answers to serve them again to more than one caller, such
-    as a content delivery network's cache or a proxy's (RFC 9111).
+  - id: credentialed-request
+    preferred: credentialed request
+    admitted: []
+    kind-of: request
+    part-of: []
+    with: []
+    definition: 'A **credentialed request** is a request a browser sends that carries what the
+      browser attaches itself: a cookie, HTTP authentication or a client certificate.'
+  - id: http-method
+    preferred: HTTP method
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **HTTP method** is a value a request names to say what it asks of its target,
+      such as `GET`, `POST` or `DELETE`.
+  - id: http-request
+    preferred: HTTP request
+    admitted: []
+    kind-of: request
+    part-of: []
+    with: []
+    definition: An **HTTP request** is a request a program sends or receives over HTTP.
+  - id: message-body
+    preferred: message body
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: A **message body** is information that an HTTP request or an answer over HTTP
+      carries after its header fields, what RFC 9110 calls its content.
+  - id: status
+    preferred: status
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **status** is a value, the three-digit code an answer over HTTP carries, that says
+      how the program took the request, such as `200`, `404` or `503`.
+  - id: websocket
+    preferred: WebSocket
+    admitted: []
+    kind-of: connection
+    part-of: []
+    with: []
+    definition: A **WebSocket** is a connection that a request upgrades so that the program and its
+      peer send each other messages over it until either closes it (RFC 6455).
+  - id: http-answer
+    preferred: HTTP answer
+    admitted: []
+    kind-of: answer
+    part-of: []
+    with: []
+    definition: An **HTTP answer** is an answer that a program gives an HTTP request, with its
+      status, its header fields and its message body.
+  - id: shared-cache
+    preferred: shared cache
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: A **shared cache** is a runtime entity that keeps answers to serve them again to
+      more than one caller, such as a content delivery network's cache or a proxy's (RFC 9111).
 fact-types: []
 parameters: []

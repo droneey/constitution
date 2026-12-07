@@ -1,10 +1,11 @@
 concepts:
-- id: receiving-endpoint
-  preferred: receiving endpoint
-  admitted: []
-  kind-of: endpoint
-  part-of: []
-  with: []
-  definition: A **receiving endpoint** is an endpoint the program sends webhooks to, registered by its owner with the secret or the public key by which its webhooks are verified.
+  - id: receiving-endpoint
+    preferred: receiving endpoint
+    admitted: []
+    kind-of: endpoint
+    part-of: []
+    with: []
+    definition: A **receiving endpoint** is an endpoint the program sends webhooks to, registered by
+      its owner with the secret or the public key by which its webhooks are verified.
 fact-types: []
 parameters: []

@@ -20,16 +20,16 @@ Python cannot keep a constructor private, so an aggregate built or changed outsi
 # src/shop/features/orders/domain/order/entities/order_aggregate.py
 @dataclass(frozen=True, slots=True, kw_only=True)
 class DraftOrder:
-    id: OrderId
-    delivery_address: Address
-    version: int
+  id: OrderId
+  delivery_address: Address
+  version: int
 
-    def change_address(self, address: Address) -> DraftOrder:
-        return replace(self, delivery_address=address, version=self.version + 1)
+  def change_address(self, address: Address) -> DraftOrder:
+    return replace(self, delivery_address=address, version=self.version + 1)
 ```
 
 ```py title="Prefer"
 # src/shop/features/orders/domain/order/transitions/order_transitions.py
 def change_delivery_address(order: DraftOrder, address: Address) -> DraftOrder:
-    return replace(order, delivery_address=address, version=order.version + 1)
+  return replace(order, delivery_address=address, version=order.version + 1)
 ```

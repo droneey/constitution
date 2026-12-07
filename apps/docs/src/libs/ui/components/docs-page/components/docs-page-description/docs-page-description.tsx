@@ -6,7 +6,7 @@ export function DocsPageDescription(props: DocsPageDescriptionProps): ReactEleme
   return (
     <p
       {...props}
-      className='font-body text-body-md text-fd-muted-foreground'
+      className='font-body text-body-md text-text-muted'
     />
   );
 }

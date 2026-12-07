@@ -3,22 +3,22 @@
   host: program-file
   regex: \b(SecureStore|Keychain|keychain|KeyStore|keytar|safeStorage|EncryptedSharedPreferences|kSecClass\w*)\b
   pos:
-  - 'await SecureStore.setItemAsync("session.refresh-token", token);
+    - 'await SecureStore.setItemAsync("session.refresh-token", token);
 
-    '
-  - 'const apiToken = await keychain.read({ service: "shop", account: "api-token" });
+      '
+    - 'const apiToken = await keychain.read({ service: "shop", account: "api-token" });
 
-    '
-  - 'val keyStore = KeyStore.getInstance("AndroidKeyStore")
+      '
+    - 'val keyStore = KeyStore.getInstance("AndroidKeyStore")
 
-    '
-  - 'const sealed = safeStorage.encryptString(token);
+      '
+    - 'const sealed = safeStorage.encryptString(token);
 
-    '
+      '
   neg:
-  - 'await AsyncStorage.setItem("session.refresh-token", token);
+    - 'await AsyncStorage.setItem("session.refresh-token", token);
 
-    '
-  - 'localStorage.setItem("token", token);
+      '
+    - 'localStorage.setItem("token", token);
 
-    '
+      '

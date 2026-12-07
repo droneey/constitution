@@ -1,10 +1,10 @@
 - id: config-file.claude-code.settings-json
   concept: config-file
   glob:
-  - '.claude/settings.json'
+    - '.claude/settings.json'
   pos:
-  - .claude/settings.json
+    - .claude/settings.json
   neg:
-  - .claude/settings.json.bak
-  - .claude/agents/settings.json
-  - claude/settings.json
+    - .claude/settings.json.bak
+    - .claude/agents/settings.json
+    - claude/settings.json

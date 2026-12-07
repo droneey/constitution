@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import { streamTextOf } from '../stream-text.utils.ts';
+import { readStreamText } from '../stream-text.utils.ts';
 
 interface StreamRead {
   readonly isLetGo: boolean;
   readonly streamText: string;
 }
 
-const streamReadOf = async (texts: readonly string[]): Promise<StreamRead> => {
+const readStream = async (texts: readonly string[]): Promise<StreamRead> => {
   const pending = [
     ...texts,
   ];
@@ -31,7 +31,7 @@ const streamReadOf = async (texts: readonly string[]): Promise<StreamRead> => {
       highWaterMark: 0,
     },
   );
-  const streamText = await streamTextOf({
+  const streamText = await readStreamText({
     limitBytes: 17,
     stream,
   });
@@ -42,7 +42,7 @@ const streamReadOf = async (texts: readonly string[]): Promise<StreamRead> => {
   };
 };
 
-describe('streamTextOf', () => {
+describe('readStreamText', () => {
   it.each([
     {
       condition: 'the stream ends on the limit',
@@ -69,7 +69,7 @@ describe('streamTextOf', () => {
     },
   ])('should read the stream up to the limit when $condition', async ({ read, texts }) => {
     // Act
-    const found = await streamReadOf(texts);
+    const found = await readStream(texts);
 
     // Assert
     expect(found).toStrictEqual(read);

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **resource** the **program** shares with its **host** has one writer. It holds for a signal's **handler**, the **exit code** or the working directory. A **standard stream** it shares with its **host** has one writer per kind of record it carries. Exempt: from the first sentence, a **standard stream**.
+Every **resource** the **program** shares with its **host**, such as a signal's **handler**, the **exit code** or the working directory, has one writer, a **standard stream** one per kind of record it carries.
 
 ## Why
 

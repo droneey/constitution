@@ -94,15 +94,6 @@ describe('checking a book', () => {
       side: Side.Findings,
     },
     {
-      book: '../@design/book',
-      condition: 'when the book of the design packages is checked',
-      findings: [],
-      required: [
-        '../book-standard',
-      ],
-      side: Side.Findings,
-    },
-    {
       book: '../../apps/docs/.droneey/constitution/books/docs',
       condition: "when the docs app's own book is checked",
       findings: [],

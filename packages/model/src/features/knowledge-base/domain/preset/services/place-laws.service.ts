@@ -350,11 +350,12 @@ const listPartialFindings = (forms: readonly SplitForm[]): readonly Finding[] =>
       : [];
   });
 
+// Why: module names are a list of their own, never read beside a tool's include and exclude lists of paths.
 const judgeSplitMap = (items: readonly ListedItem[]): readonly Finding[] => {
   const forms = items.flatMap((at): readonly SplitForm[] => {
     const split = readSplitItem(at.member);
 
-    return split === undefined
+    return split === undefined || split.form === SpliceForm.Module
       ? []
       : [
           {

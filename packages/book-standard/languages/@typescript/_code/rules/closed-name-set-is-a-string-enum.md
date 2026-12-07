@@ -1,14 +1,14 @@
 ---
-level: must
+level: should
 fact-type: set-has-member
 about:
   role: set
   concept: closed-set
 with: []
-tightens: closed-set-declared-as-one-enumeration
+tightens: null
 ---
 
-In a **typed file**, every **closed set** of named **values** the **program** owns is a **string** `enum`. It is never a union of **string** **literals**, nor an `as const` **array** or object whose **type** names the **set**. Exempt: a union of **literals** given to a key utility, such as `Omit`, `Pick`, `Exclude` or `Extract`, which names keys, not a **set**; a **closed set** in a **type** that describes another party's data, which keeps that party's **literals**; and an **enum subset**.
+In a **typed file**, every **closed set** of named **values** the **program** owns is a **string** `enum`. It is never a union of **string** **literals**, nor an `as const` **array** or object whose **type** names the **set**. Exempt: an **enum subset**.
 
 ## Why
 

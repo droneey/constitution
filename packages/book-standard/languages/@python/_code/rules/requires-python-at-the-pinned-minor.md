@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every Python **package**'s `pyproject.toml` follows PEP 621 and PEP 735. A **package** published to no **registry** floors `requires-python` at the minor the **repository** pins, and a public one at the oldest minor released in the last three years. A distributed package declares each **dependency** with a `>=` floor and ships the PEP 561 marker file beside its `__init__.py`. Every **tool** from a **registry** is pinned with `==` in the `dev` group of `[dependency-groups]`, save the build backend.
+Every Python **package** published to no **registry** floors `requires-python` at the minor the **repository** pins, and a public one at the oldest minor released in the last three years. A distributed **package** declares each **dependency** with a `>=` floor and ships the PEP 561 marker file beside its `__init__.py`. Every **tool** from a **registry** is declared in the `dev` group of `[dependency-groups]`, never among the **package**'s **dependencies** or optional **dependencies**. Exempt: from the third sentence, the build backend.
 
 ## Why
 
@@ -49,5 +49,5 @@ requires-python = ">=3.14"
 dependencies = ["httpx>=0.28"]
 
 [dependency-groups]
-dev = ["pyright==1.1.407", "pytest==8.4.2", "ruff==0.14.3"]
+dev = ["pyright>=1.1.407", "pytest>=8.4.2", "ruff>=0.14.3"]
 ```

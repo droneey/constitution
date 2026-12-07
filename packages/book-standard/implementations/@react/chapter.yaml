@@ -1,4 +1,4 @@
 requires:
-- presentation
-- typescript
+  - presentation
+  - typescript
 sets: {}

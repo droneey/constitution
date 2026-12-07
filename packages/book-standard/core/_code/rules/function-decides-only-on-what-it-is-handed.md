@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function** decides only on its input, on what its handed **units** tell it and on what it changes.
+Every **function** decides only on its input, on what its handed **units** tell it and on what it changes. It takes the **time** and the **configuration** it uses as input or through a **unit** it is handed, such as a clock, never from where it runs.
 
 ## Why
 

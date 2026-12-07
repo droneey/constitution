@@ -1,0 +1,120 @@
+{
+  "font": {
+    "$description": "The type: a primitive scale for each property of text, its size, leading, family, weight and tracking.",
+    "size": {
+      "$type": "dimension",
+      "$description": "The type scale: a major third, 1.25, rounded to the 4-pixel grid, with 14 for interface text. Tailwind reads each step as its text-* size, so the library's classes take it too.",
+      "12": {
+        "$value": {
+          "unit": "px",
+          "value": 12
+        }
+      },
+      "14": {
+        "$value": {
+          "unit": "px",
+          "value": 14
+        }
+      },
+      "16": {
+        "$value": {
+          "unit": "px",
+          "value": 16
+        }
+      },
+      "20": {
+        "$value": {
+          "unit": "px",
+          "value": 20
+        }
+      },
+      "24": {
+        "$value": {
+          "unit": "px",
+          "value": 24
+        }
+      },
+      "32": {
+        "$value": {
+          "unit": "px",
+          "value": 32
+        }
+      },
+      "40": {
+        "$value": {
+          "unit": "px",
+          "value": 40
+        }
+      }
+    },
+    "leading": {
+      "$type": "number",
+      "$description": "The line height of each step of the type scale, a multiple of that step's size that gives whole pixels: 20, 20, 28, 28, 32, 40 and 48; a step with a suffix is another line for the same size, such as running text's 22 at 14.",
+      "12": {
+        "$value": 1.6666666666666667
+      },
+      "14": {
+        "$value": 1.4285714285714286
+      },
+      "14-relaxed": {
+        "$value": 1.5714285714285714,
+        "$description": "The line of running text at sm, 22 pixels: looser than the 20 of interface text, so a paragraph reads."
+      },
+      "16": {
+        "$value": 1.75
+      },
+      "20": {
+        "$value": 1.4
+      },
+      "24": {
+        "$value": 1.3333333333333333
+      },
+      "32": {
+        "$value": 1.25
+      },
+      "40": {
+        "$value": 1.2
+      }
+    },
+    "family": {
+      "$description": "The families text is set in, by name alone: each platform adds the face it loads a family by and the families it falls back to.",
+      "$type": "fontFamily",
+      "sans": {
+        "$value": "Geist"
+      },
+      "mono": {
+        "$value": "Geist Mono"
+      }
+    },
+    "weight": {
+      "$description": "The weights the styles of text read, the same in every mode: the dark mode is compensated by colour alone.",
+      "$type": "fontWeight",
+      "400": {
+        "$value": 400
+      },
+      "450": {
+        "$value": 450,
+        "$description": "Interface text: a touch heavier than body text."
+      },
+      "600": {
+        "$value": 600
+      }
+    },
+    "tracking": {
+      "$type": "dimension",
+      "normal": {
+        "$value": {
+          "unit": "px",
+          "value": 0
+        }
+      },
+      "wide": {
+        "$value": {
+          "unit": "px",
+          "value": 0.48
+        },
+        "$description": "Letters 0.04 of the 12-pixel size apart."
+      }
+    }
+  }
+}

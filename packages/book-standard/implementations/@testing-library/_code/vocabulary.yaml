@@ -1,18 +1,19 @@
 concepts:
-- id: render-helper
-  preferred: render helper
-  admitted: []
-  kind-of: function
-  part-of: []
-  with: []
-  definition: The **render helper** is the one function, in a fixtures file beside the specs, that mounts the unit a case
-    renders with the providers it needs.
-- id: dom-spec
-  preferred: DOM spec
-  admitted: []
-  kind-of: spec
-  part-of: []
-  with: []
-  definition: A **DOM spec** is a spec of a screen or of a component, or another spec that reads the elements of a document.
+  - id: render-helper
+    preferred: render helper
+    admitted: []
+    kind-of: function
+    part-of: []
+    with: []
+    definition: The **render helper** is the one function, in a fixtures file beside the specs, that
+      mounts the unit a case renders with the providers it needs.
+  - id: dom-spec
+    preferred: DOM spec
+    admitted: []
+    kind-of: spec
+    part-of: []
+    with: []
+    definition: A **DOM spec** is a spec of a screen or of a component, or another spec that reads
+      the elements of a document.
 fact-types: []
 parameters: []

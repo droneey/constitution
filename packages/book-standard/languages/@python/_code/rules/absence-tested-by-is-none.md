@@ -17,39 +17,39 @@ Truthiness also treats `0`, `''` and `[]` as absent, and one `None` for “not g
 ## Examples
 
 ```py title="Avoid"
-_DEFAULT_FREE_DELIVERY_FROM: Final = Decimal("100")
+_DEFAULT_FREE_DELIVERY_FROM: Final = Decimal('100')
 
 
 def resolve_free_delivery_from(configured: Decimal | None) -> Decimal:
-    return configured or _DEFAULT_FREE_DELIVERY_FROM  # a configured 0 reads as absent
+  return configured or _DEFAULT_FREE_DELIVERY_FROM  # a configured 0 reads as absent
 ```
 
 ```py title="Prefer"
-_DEFAULT_FREE_DELIVERY_FROM: Final = Decimal("100")
+_DEFAULT_FREE_DELIVERY_FROM: Final = Decimal('100')
 
 
 def resolve_free_delivery_from(configured: Decimal | None) -> Decimal:
-    if configured is None:
-        return _DEFAULT_FREE_DELIVERY_FROM
-    return configured
+  if configured is None:
+    return _DEFAULT_FREE_DELIVERY_FROM
+  return configured
 ```
 
 ```py title="Avoid"
 def patch_customer(customer: Customer, *, phone: str | None = None) -> Customer:
-    if phone is None:  # a phone cleared on purpose is ignored too
-        return customer
-    return replace(customer, phone=phone)
+  if phone is None:  # a phone cleared on purpose is ignored too
+    return customer
+  return replace(customer, phone=phone)
 ```
 
 ```py title="Prefer"
 class NotGiven(Enum):
-    NOT_GIVEN = auto()
+  NOT_GIVEN = auto()
 
 
 def patch_customer(
-    customer: Customer, *, phone: str | None | NotGiven = NotGiven.NOT_GIVEN
+  customer: Customer, *, phone: str | None | NotGiven = NotGiven.NOT_GIVEN
 ) -> Customer:
-    if phone is NotGiven.NOT_GIVEN:
-        return customer
-    return replace(customer, phone=phone)
+  if phone is NotGiven.NOT_GIVEN:
+    return customer
+  return replace(customer, phone=phone)
 ```

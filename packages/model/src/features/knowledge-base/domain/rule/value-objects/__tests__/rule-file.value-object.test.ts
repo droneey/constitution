@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
+import fc from 'fast-check';
+
 import { FindingCode } from '../../../finding/value-objects';
-import type { Draw } from '../../../shared/utils/__tests__/draws.fixtures';
-import { findCounterexamples, propertySeed } from '../../../shared/utils/__tests__/draws.fixtures';
 import { cutRuleFile, RuleSection } from '../rule-file.value-object';
 
 const FRONT = '---\nlevel: must\n---\n';
@@ -215,28 +215,31 @@ describe('cutRuleFile', () => {
   });
 });
 
-const drawRuleFileText = (draw: Draw): string =>
-  Array.from(
-    {
-      length: draw.below(8),
-    },
-    () =>
-      draw.pick([
-        '---',
-        '\n',
-        '## Why',
-        '## Examples',
-        '```text title="Prefer"',
-        '```',
-        'level: must',
-        draw.text('ab #-`', 6),
-      ]),
-  ).join(
-    draw.pick([
-      '\n',
-      '',
-    ]),
-  );
+const ruleFileTexts = fc
+  .tuple(
+    fc.array(
+      fc.oneof(
+        fc.constantFrom(
+          '---',
+          '\n',
+          '## Why',
+          '## Examples',
+          '```text title="Prefer"',
+          '```',
+          'level: must',
+        ),
+        fc.string({
+          maxLength: 6,
+          unit: fc.constantFrom(...'ab #-`'),
+        }),
+      ),
+      {
+        maxLength: 7,
+      },
+    ),
+    fc.constantFrom('\n', ''),
+  )
+  .map(([lines, separator]) => lines.join(separator));
 
 const checkSaysWhyFrontMatterIsMissing = (text: string): boolean => {
   const parts = cutRuleFile(text);
@@ -248,11 +251,11 @@ const checkSaysWhyFrontMatterIsMissing = (text: string): boolean => {
 };
 
 describe('cutRuleFile, for any text', () => {
-  it(`should cut front matter, or say it has none (seed ${propertySeed})`, () => {
+  it('should cut front matter, or say it has none', () => {
     // Act
-    const counterexamples = findCounterexamples(drawRuleFileText, checkSaysWhyFrontMatterIsMissing);
+    const asserting = () => fc.assert(fc.property(ruleFileTexts, checkSaysWhyFrontMatterIsMissing));
 
     // Assert
-    expect(counterexamples).toStrictEqual([]);
+    expect(asserting).not.toThrow();
   });
 });

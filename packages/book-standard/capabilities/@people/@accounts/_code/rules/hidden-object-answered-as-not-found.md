@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every object its caller may not see gets exactly the **answer** an object that does not exist gets. Exempt: an **answer** of a **program** that declares it refuses alike every **identifier** its caller has no right to, checking the right before the lookup.
+Every request for an object its caller may not see gets exactly the **answer** it would get if the object did not exist.
 
 ## Why
 

@@ -1,0 +1,16 @@
+{
+  "font": {
+    "body": {
+      "$type": "typography",
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.sm}",
+          "fontWeight": "{font.weight.normal}",
+          "letterSpacing": "{font.tracking.wide}",
+          "lineHeight": "{font.leading.sm}"
+        }
+      }
+    }
+  }
+}

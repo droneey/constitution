@@ -1,6 +1,6 @@
 one-check-runs-every-tool:
-- pyproject.toml:
-    tool:
-      mutmut:
-        do_not_mutate:
-        - '${unit.exclude}'
+  - pyproject.toml:
+      tool:
+        mutmut:
+          do_not_mutate:
+            - '${unit.exclude}'

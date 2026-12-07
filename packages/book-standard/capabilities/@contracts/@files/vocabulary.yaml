@@ -1,10 +1,13 @@
 concepts:
-- id: config-file-section
-  preferred: section of the config file
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **section of the config file** is a value, a table or a mapping of fields that the config file writes under a key or a heading of its own, or as an entry of a list under one, such as a TOML table or the mapping under a top-level YAML key; a single field under its own key is none.
+  - id: config-file-section
+    preferred: section of the config file
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **section of the config file** is a value, a table or a mapping of fields that the
+      config file writes under a key or a heading of its own, or as an entry of a list under one,
+      such as a TOML table or the mapping under a top-level YAML key; a single field under its own
+      key is none.
 fact-types: []
 parameters: []

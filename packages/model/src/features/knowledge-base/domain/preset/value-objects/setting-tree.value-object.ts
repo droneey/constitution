@@ -1,13 +1,15 @@
 import type { YamlMap, YamlTagged } from '../../document/value-objects';
 import {
+  MarkNamespace,
   markerMark,
   referenceItem,
   SplitPart,
   splitItem,
+  writeMarkOpening,
   YamlValue,
 } from '../../document/value-objects';
 import type { Join } from '../../place/value-objects';
-import { readSplitParts } from '../../place/value-objects';
+import { readSplitParts, writeGlobModules } from '../../place/value-objects';
 import { compareCodePoints, requireGroup } from '../../shared/utils';
 import { checkIsFormatTag, GUARD, getFilePath, PresetTag } from './preset-vocabulary.value-object';
 
@@ -18,6 +20,16 @@ const readRegex = (raw: YamlValue): YamlTagged | undefined => {
 
   return tagged?.tag === PresetTag.Regex ? tagged : undefined;
 };
+
+// Why: a `!regex` text that reads a parameter, and no place or unit list, is one regex whose list values are each an
+// alternation, where a list item's text would give one item for each value.
+const readRegexText = (raw: YamlValue): string | undefined =>
+  typeof raw === 'string' &&
+  raw.includes(writeMarkOpening(MarkNamespace.Parameter)) &&
+  !raw.includes(writeMarkOpening(MarkNamespace.Marker)) &&
+  !raw.includes(writeMarkOpening(MarkNamespace.Unit))
+    ? raw
+    : undefined;
 
 const unwrapSetting = (raw: YamlValue): YamlValue => {
   const tagged = YamlValue.readAsTagged(raw);
@@ -258,16 +270,27 @@ enum SpliceForm {
   Exclude = 'exclude',
   Include = 'include',
   Key = 'key',
+  Module = 'module',
   Negated = 'negated',
   Plain = 'plain',
 }
+
+type SplitForm = SpliceForm.Exclude | SpliceForm.Include | SpliceForm.Module;
+
+const readSplitForm = (part: string): SplitForm => {
+  if (part === SplitPart.Include) {
+    return SpliceForm.Include;
+  }
+
+  return part === SplitPart.Exclude ? SpliceForm.Exclude : SpliceForm.Module;
+};
 
 const readSplitItem = (
   raw: YamlValue,
 ):
   | {
       readonly concept: string;
-      readonly form: SpliceForm.Exclude | SpliceForm.Include;
+      readonly form: SplitForm;
     }
   | undefined => {
   // Stryker disable next-line ConditionalExpression: a mark anchored at both ends matches no other value's text
@@ -277,10 +300,7 @@ const readSplitItem = (
     ? undefined
     : {
         concept: requireGroup(match, 'id'),
-        form:
-          requireGroup(match, 'part') === SplitPart.Include
-            ? SpliceForm.Include
-            : SpliceForm.Exclude,
+        form: readSplitForm(requireGroup(match, 'part')),
       };
 };
 
@@ -358,6 +378,22 @@ const readSplice = (
     return {
       globs: form === SpliceForm.Include ? parts.include : parts.exclude,
       isWritable: !spliced.isBroken,
+    };
+  }
+
+  // Why: a module name holds no `!`, so a place that excludes a path writes no module names.
+  if (form === SpliceForm.Module) {
+    const parts = readSplitParts(join.listLists(concept));
+    const modules = parts.include.map(writeGlobModules);
+
+    return {
+      globs: [
+        ...new Set(modules.flatMap((each) => each ?? [])),
+      ],
+      isWritable:
+        !spliced.isBroken &&
+        parts.exclude.length === 0 &&
+        modules.every((each) => each !== undefined),
     };
   }
 
@@ -440,6 +476,7 @@ export {
   listSettingTexts,
   readItemKey,
   readRegex,
+  readRegexText,
   readSettingList,
   readSettingMap,
   readSettingShape,

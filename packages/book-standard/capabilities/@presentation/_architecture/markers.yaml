@@ -1,22 +1,22 @@
 - id: presentational-component.path
   concept: presentational-component
   glob:
-  - '**/${parameter.presentational-component}/**'
-  - '!${marker.test-code}'
+    - '**/${parameter.presentational-component}/**'
+    - '!${marker.test-code}'
   pos:
-  - src/components/a.ts
+    - src/components/a.ts
   neg:
-  - src/component/a.ts
-  - src/components.json
-  - src/ui-components/a.ts
-  - src/components/__tests__/a.test.tsx
+    - src/component/a.ts
+    - src/components.json
+    - src/ui-components/a.ts
+    - src/components/__tests__/a.test.tsx
 - id: widget.path
   concept: widget
   glob:
-  - '**/${parameter.widget}/**'
+    - '**/${parameter.widget}/**'
   pos:
-  - src/widgets/a.ts
+    - src/widgets/a.ts
   neg:
-  - src/widget/a.ts
-  - src/widgets.ts
-  - src/home-widgets/a.ts
+    - src/widget/a.ts
+    - src/widgets.ts
+    - src/home-widgets/a.ts

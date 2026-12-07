@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **design token** of the **design system** is declared in its **token source**, in the W3C Design Tokens format. The tokens fall into three **token tiers**, primitive, semantic and common, each token in one tier. No **component** reads a **primitive token**, only semantic and **common tokens**. Every **theme mode** resolves the same set of **semantic tokens**. Every `font` and `motion` **semantic token** is one composite, `typography` or `transition`, of **primitive tokens**. A **component** reads one **semantic token** for every **theme mode**, never choosing a **value** by the **theme mode** it is shown in where a **semantic token** can carry it.
+Every **design token** of the **design system** is declared in its **token source**, in the W3C Design Tokens format. The tokens fall into three **token tiers**, primitive, semantic and common, each token in one tier. No **component** reads a **primitive token**, only semantic and **common tokens**. Every **theme mode** resolves the same set of **semantic tokens**. Every `font` and `motion` **semantic token** is one composite, `typography` or `transition`, of **primitive tokens**. Every field of a composite refers to a **primitive token** of the scale that field names: a `typography`'s `fontFamily`, `fontSize`, `fontWeight`, `letterSpacing` and `lineHeight` to `font.family`, `font.size`, `font.weight`, `font.tracking` and `font.leading`, and a `transition`'s `duration` and `delay` to `motion.duration` and its `timingFunction` to `motion.easing`. A **component** reads one **semantic token** for every **theme mode**, never choosing a **value** by the **theme mode** it is shown in where a **semantic token** can carry it.
 
 ## Why
 

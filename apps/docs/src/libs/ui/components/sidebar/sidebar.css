@@ -9,48 +9,48 @@
 
   #nd-sidebar :has(> [data-id$='-viewport']:focus-visible) {
     border-radius: var(--radius-control-base);
-    outline: var(--ring-focus-width) solid var(--color-fd-ring);
-    outline-offset: calc(-1 * var(--ring-focus-width));
+    outline: var(--stroke-ring-focus) solid var(--color-ring-focus);
+    outline-offset: calc(-1 * var(--stroke-ring-focus));
   }
 
   /* Why: Fumadocs gives the rows above the list no hook but their place. */
   #nd-sidebar > div > div:first-child {
-    gap: var(--spacing-xs);
-    margin-block: var(--spacing-xs);
-    padding-inline: var(--spacing-sm);
+    gap: var(--space-gap-xs);
+    margin-block: var(--space-gap-xs);
+    padding-inline: var(--space-inset-sm);
 
     & > a:first-child {
       height: var(--size-control-md);
-      padding-inline-start: var(--spacing-xs);
-      gap: var(--spacing-xs);
+      padding-inline-start: var(--space-inset-xs);
+      gap: var(--space-gap-xs);
       border-radius: var(--radius-control-base);
       font: var(--font-heading-sm);
       letter-spacing: var(--font-heading-sm--letter-spacing);
     }
 
     & > button:last-child {
-      margin-inline-end: calc(-1 * var(--spacing-2xs));
+      margin-inline-end: calc(-1 * var(--space-inset-2xs));
     }
   }
 
   #nd-sidebar > div > div:nth-child(2) {
-    gap: var(--spacing-xs);
-    padding-inline: var(--spacing-sm);
+    gap: var(--space-gap-xs);
+    padding-inline: var(--space-inset-sm);
   }
 
   #nd-sidebar [data-id$='-viewport'] {
-    padding-inline: var(--spacing-sm);
+    padding-inline: var(--space-inset-sm);
     font: var(--font-label-sm);
     letter-spacing: var(--font-label-sm--letter-spacing);
   }
 
   #nd-sidebar [data-id$='-viewport'] :is(a, button):not([data-sidebar-field]) {
-    gap: var(--spacing-xs);
+    gap: var(--space-gap-xs);
     min-height: var(--size-control-md);
-    padding: 0 var(--spacing-xs);
+    padding: 0 var(--space-inset-xs);
     border-radius: var(--radius-control-base);
-    transition-duration: var(--duration-fast);
-    transition-timing-function: var(--ease-standard);
+    transition-duration: var(--motion-feedback-base--duration);
+    transition-timing-function: var(--motion-feedback-base--timing-function);
 
     & > svg {
       width: var(--size-icon-md);
@@ -58,19 +58,19 @@
     }
 
     & > [data-icon] {
-      transition-duration: var(--duration-base);
-      transition-timing-function: var(--ease-out);
+      transition-duration: var(--motion-move-base--duration);
+      transition-timing-function: var(--motion-move-base--timing-function);
     }
 
     & + div {
       transition-property: height, opacity;
-      transition-duration: var(--duration-base);
-      transition-timing-function: var(--ease-out);
+      transition-duration: var(--motion-move-base--duration);
+      transition-timing-function: var(--motion-move-base--timing-function);
     }
 
     /* Why: the list scrolls, so an outer ring would be clipped. */
     &:focus-visible {
-      outline-offset: calc(-1 * var(--ring-focus-width));
+      outline-offset: calc(-1 * var(--stroke-ring-focus));
     }
 
     &[data-highlighted] {
@@ -83,7 +83,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-control-base);
-    background-color: var(--color-fd-accent);
+    background-color: var(--color-fill-tint);
     background-clip: content-box;
   }
 

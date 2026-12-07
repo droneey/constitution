@@ -18,22 +18,22 @@ The runner finds a case only by its `test_` prefix, so a case named by core's wo
 
 ```py title="Avoid"
 def test_cancel() -> None:
-    # Arrange
-    order = create_draft_order()
-    # Act
-    cancelled = cancel_order(order, reason=CancelReason.CHANGED_MIND)
+  # Arrange
+  order = create_draft_order()
+  # Act
+  cancelled = cancel_order(order, reason=CancelReason.CHANGED_MIND)
 
-    # Assert
-    assert cancelled.id == order.id
+  # Assert
+  assert cancelled.id == order.id
 ```
 
 ```py title="Prefer"
 def test_should_cancel_when_the_order_is_a_draft() -> None:
-    # Arrange
-    order = create_draft_order()
-    # Act
-    cancelled = cancel_order(order, reason=CancelReason.CHANGED_MIND)
+  # Arrange
+  order = create_draft_order()
+  # Act
+  cancelled = cancel_order(order, reason=CancelReason.CHANGED_MIND)
 
-    # Assert
-    assert cancelled.id == order.id
+  # Assert
+  assert cancelled.id == order.id
 ```

@@ -1,0 +1,18 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: docs-vendor-names-only-in-the-ui-lib@typescript
+language: Tsx
+severity: error
+message: >-
+  Write the site's own name: a class, id, custom property or animation of Fumadocs, or a state
+  attribute of Base UI, belongs to the adapter in src/libs/ui alone
+files:
+  - src/**
+ignores:
+  - src/libs/ui/**
+  - '**/__tests__/**'
+rule:
+  any:
+    - kind: string_fragment
+      regex: '(?:^|[^\w])fd-[\w-]|data-popup-|(?:^|[^\w-])data-(?:open|closed)(?:[^\w-]|$)'
+    - kind: property_identifier
+      regex: '^data-(?:popup-[\w-]+|open|closed)$'

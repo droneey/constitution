@@ -9,11 +9,11 @@
       "base": {
         "$value": "{color.neutral.900}"
       },
-      "level-1": {
+      "raised": {
         "$value": "{color.neutral.850}"
       },
-      "level-2": {
-        "$value": "{color.neutral.825}"
+      "overlay": {
+        "$value": "{color.neutral.850}"
       }
     },
     "text": {
@@ -34,20 +34,29 @@
       },
       "info": {
         "$value": "{color.blue.300}"
+      },
+      "accent": {
+        "$value": "{color.brand.300}"
+      },
+      "accent-strong": {
+        "$value": "{color.brand.200}"
+      },
+      "on-accent": {
+        "$value": "{color.neutral.950}"
       }
     },
     "border": {
       "base": {
         "$value": "{color.neutral.800}"
       },
-      "strong": {
-        "$value": "{color.neutral.700}"
-      },
       "danger": {
         "$value": "{color.overlay.red-300-35}"
       },
       "success": {
         "$value": "{color.overlay.green-300-35}"
+      },
+      "accent": {
+        "$value": "{color.brand.300}"
       }
     },
     "fill": {
@@ -60,7 +69,7 @@
       "field-hover": {
         "$value": "{color.neutral.825}"
       },
-      "hover": {
+      "tint": {
         "$value": "{color.overlay.neutral-50-6}"
       },
       "danger": {
@@ -68,6 +77,15 @@
       },
       "success": {
         "$value": "{color.overlay.green-600-8}"
+      },
+      "strong": {
+        "$value": "{color.neutral.500}"
+      },
+      "accent": {
+        "$value": "{color.brand.300}"
+      },
+      "accent-muted": {
+        "$value": "{color.brand.800}"
       }
     },
     "selection": {
@@ -79,60 +97,6 @@
       "focus": {
         "$value": "{color.brand.300}"
       }
-    },
-    "accent": {
-      "solid": {
-        "$value": "{color.brand.300}"
-      },
-      "hover": {
-        "$value": "{color.brand.200}"
-      },
-      "pressed": {
-        "$value": "{color.brand.100}"
-      },
-      "subtle": {
-        "$value": "{color.brand.900}"
-      },
-      "text": {
-        "$value": "{color.brand.300}"
-      },
-      "end": {
-        "$value": "{color.brand.200}"
-      },
-      "muted": {
-        "$value": "{color.brand.800}"
-      },
-      "on-solid": {
-        "$value": "{color.neutral.950}"
-      }
-    }
-  },
-  "font": {
-    "weight": {
-      "$type": "fontWeight",
-      "normal": {
-        "$value": 370
-      },
-      "medium": {
-        "$value": 470
-      },
-      "semibold": {
-        "$value": 570
-      },
-      "bold": {
-        "$value": 670
-      },
-      "ui": {
-        "$value": 420,
-        "$description": "Interface text: a touch heavier than body text."
-      }
-    }
-  },
-  "stroke": {
-    "$type": "number",
-    "$description": "The stroke of icons, lighter in the dark mode, where light marks spread.",
-    "icon": {
-      "$value": 1.75
     }
   }
 }

@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: test-code-proves-artefact
 about:
   role: proved

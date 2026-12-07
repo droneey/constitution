@@ -5,7 +5,7 @@ interface StreamTextInput {
 
 // Why: past the limit the read lets the stream go, so a writer that does not stop is stopped by the
 // pipe it can no longer write to.
-const streamTextOf = async (input: StreamTextInput): Promise<string> => {
+const readStreamText = async (input: StreamTextInput): Promise<string> => {
   const chunks: Uint8Array[] = [];
   let sizeBytes = 0;
 
@@ -21,4 +21,4 @@ const streamTextOf = async (input: StreamTextInput): Promise<string> => {
   return Buffer.concat(chunks).subarray(0, input.limitBytes).toString('utf8');
 };
 
-export { streamTextOf };
+export { readStreamText };

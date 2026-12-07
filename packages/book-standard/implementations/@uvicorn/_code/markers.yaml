@@ -3,8 +3,8 @@
   host: python-module
   regex: '\blog_config\s*='
   pos:
-  - 'uvicorn.run(app, log_config=None)'
+    - 'uvicorn.run(app, log_config=None)'
   neg:
-  - 'total = sum(lines)'
+    - 'total = sum(lines)'
   with:
-  - observability
+    - observability

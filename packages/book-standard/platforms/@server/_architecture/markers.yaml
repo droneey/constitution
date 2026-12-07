@@ -3,9 +3,9 @@
   host: program-file
   regex: process\.(on|once)\(\s*["']SIG(TERM|INT)["']|signal\.signal\(\s*signal\.SIG(TERM|INT)|add_signal_handler\(\s*signal\.SIG(TERM|INT)
   pos:
-  - 'process.once("SIGTERM", () => void stop());'
-  - 'signal.signal(signal.SIGTERM, on_stop)'
-  - 'loop.add_signal_handler(signal.SIGTERM, stop.set)'
+    - 'process.once("SIGTERM", () => void stop());'
+    - 'signal.signal(signal.SIGTERM, on_stop)'
+    - 'loop.add_signal_handler(signal.SIGTERM, stop.set)'
   neg:
-  - 'process.on("exit", flush);'
-  - const SIGTERM_EXIT_CODE = 143;
+    - 'process.on("exit", flush);'
+    - const SIGTERM_EXIT_CODE = 143;

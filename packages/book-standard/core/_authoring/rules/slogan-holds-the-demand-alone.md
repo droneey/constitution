@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **slogan** states its **rule**'s demand alone, with no **exemption**, no **reason** and no second demand.
+Every **slogan** states its **rule**'s demand with no **exemption** and no **reason**.
 
 ## Why
 
-The slogan is the rule's catalogue line, read without the rest of its statement, so an exemption or a reason there is taken for part of the demand, and a second demand there is served and lowered as one with the first — the inverted pyramid.
+The slogan is the rule's catalogue line, read without the rest of its statement, so an exemption or a reason there is taken for part of the demand — the inverted pyramid.
 
 ## Examples
 

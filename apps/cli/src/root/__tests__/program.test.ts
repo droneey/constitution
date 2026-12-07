@@ -3,6 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import type { Finding } from '@droneey/constitution-model';
 import { FindingCode, InputProblemCode, LawFamily } from '@droneey/constitution-model';
 
+import { markedThemes } from '#/__tests__/themes.fixtures';
 import type {
   Outcome,
   PresetsCheck,
@@ -19,6 +20,7 @@ import {
 } from '#/features/presets/domain/generation/value-objects';
 import { HeldKind } from '#/features/presets/domain/root-files/value-objects';
 import { buildPath } from '#/features/presets/domain/shared/value-objects/__tests__/project-path.fixtures';
+import type { DefectLog } from '#/presentation/bindings';
 
 import { createProgram } from '../program';
 
@@ -39,6 +41,7 @@ interface ProgramRun {
 interface Answers {
   readonly ask?: (question: string) => Promise<string>;
   readonly check?: () => Outcome<PresetsCheck>;
+  readonly defectLog?: DefectLog;
   readonly write?: (input: WriteInput) => Outcome<PresetsWrite>;
 }
 
@@ -110,6 +113,8 @@ const runProgram = async (argv: readonly string[], answers: Answers): Promise<Pr
       return answers.check?.() ?? buildChecked([]);
     },
     cwd: '/work',
+    defectLog: answers.defectLog,
+    themes: markedThemes,
     write: (text) => {
       output += text;
     },
@@ -156,7 +161,7 @@ describe('constitution presets write and check', () => {
       summary: [
         0,
         4,
-        1,
+        2,
         [
           '/work',
         ],
@@ -389,7 +394,7 @@ describe('constitution presets write and check', () => {
       condition: 'when help is asked for',
       summary: [
         0,
-        12,
+        14,
         0,
         [],
       ],
@@ -486,7 +491,7 @@ describe('constitution presets write, holding back what git cannot restore', () 
       summary: [
         0,
         4,
-        1,
+        2,
         [
           '/work',
         ],
@@ -505,7 +510,7 @@ describe('constitution presets write, holding back what git cannot restore', () 
       summary: [
         0,
         4,
-        4,
+        5,
         [
           '/work',
           '/work',
@@ -525,7 +530,7 @@ describe('constitution presets write, holding back what git cannot restore', () 
       summary: [
         0,
         4,
-        4,
+        5,
         [
           '/work',
           '/work',
@@ -634,6 +639,46 @@ describe('constitution presets write and check --json', () => {
     ).toStrictEqual([
       output,
       '',
+    ]);
+  });
+});
+
+describe('constitution, stopped by a defect', () => {
+  it('should hand its log the defect and name that log on the standard error', async () => {
+    // Arrange
+    const defect = new Error('a defect');
+    const logged: unknown[] = [];
+
+    // Act
+    const run = await runProgram(
+      [
+        'presets',
+        'write',
+      ],
+      {
+        defectLog: {
+          path: '/state/last-defect.log',
+          write: (written) => {
+            logged.push(written);
+          },
+        },
+        write: () => {
+          throw defect;
+        },
+      },
+    );
+
+    // Assert
+    expect([
+      run.code,
+      logged,
+      run.errors.includes('/state/last-defect.log'),
+    ]).toStrictEqual([
+      70,
+      [
+        defect,
+      ],
+      true,
     ]);
   });
 });

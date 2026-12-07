@@ -1,0 +1,23 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "control": {
+      "base": {
+        "$value": "{size.dimension.8}"
+      }
+    },
+    "surface": {
+      "raised": {
+        "$value": "{size.dimension.12}"
+      },
+      "overlay": {
+        "$value": "{size.dimension.12}"
+      }
+    },
+    "inline": {
+      "base": {
+        "$value": "{size.dimension.4}"
+      }
+    }
+  }
+}

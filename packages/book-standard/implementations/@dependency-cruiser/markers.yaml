@@ -1,28 +1,28 @@
 - id: config-file.dependency-cruiser.dependency-cruiser-jsonc
   concept: config-file
   glob:
-  - '**/.dependency-cruiser.jsonc'
+    - '**/.dependency-cruiser.jsonc'
   pos:
-  - a/.dependency-cruiser.jsonc
+    - a/.dependency-cruiser.jsonc
   neg:
-  - a/dependency-cruiser.jsonc
-  - a/.dependency-cruiser.jsonc.bak
-  - a/.dependency-cruiser.cjs
+    - a/dependency-cruiser.jsonc
+    - a/.dependency-cruiser.jsonc.bak
+    - a/.dependency-cruiser.cjs
 - id: program-file.dependency-cruiser.dependency-cruiser-cjs
   concept: program-file
   glob:
-  - '**/.dependency-cruiser.cjs'
+    - '**/.dependency-cruiser.cjs'
   pos:
-  - a/.dependency-cruiser.cjs
+    - a/.dependency-cruiser.cjs
   neg:
-  - a/.dependency-cruiser.jsonc
-  - a/dependency-cruiser.cjs
-  - a/.dependency-cruiser.cjs.bak
+    - a/.dependency-cruiser.jsonc
+    - a/dependency-cruiser.cjs
+    - a/.dependency-cruiser.cjs.bak
 - id: dependency.dependency-cruiser.dependency-cruiser
   concept: dependency
   host: manifest
   regex: '"dependency\-cruiser"\s*:'
   pos:
-  - '{"dependencies": {"dependency-cruiser": "1.0.0"}}'
+    - '{"dependencies": {"dependency-cruiser": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"dependency-cruiser-extra": "1.0.0"}}'
+    - '{"dependencies": {"dependency-cruiser-extra": "1.0.0"}}'

@@ -1,0 +1,129 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "$description": "The accent's scale, written by hand in OKLCH with an sRGB hex: eleven steps from 50 to 950, by default violet-fuchsia (hue 318). An app replaces this file whole with a brand.tokens.json of its own at the same paths.",
+      "50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.97,
+            0.021,
+            318
+          ],
+          "hex": "#fbf1ff"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.94,
+            0.044,
+            318
+          ],
+          "hex": "#f8e3ff"
+        }
+      },
+      "200": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.88,
+            0.091,
+            318
+          ],
+          "hex": "#f1c5ff"
+        }
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.8,
+            0.13,
+            318
+          ],
+          "hex": "#e1a2f4"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.72,
+            0.178,
+            318
+          ],
+          "hex": "#d27cec"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.61,
+            0.21,
+            318
+          ],
+          "hex": "#b54ed2"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.55,
+            0.21,
+            318
+          ],
+          "hex": "#a239be"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.42,
+            0.189,
+            318
+          ],
+          "hex": "#75138d"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.34,
+            0.158,
+            318
+          ],
+          "hex": "#57066b"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.27,
+            0.126,
+            318
+          ],
+          "hex": "#3e034d"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.21,
+            0.101,
+            318
+          ],
+          "hex": "#2a0035"
+        }
+      }
+    }
+  }
+}

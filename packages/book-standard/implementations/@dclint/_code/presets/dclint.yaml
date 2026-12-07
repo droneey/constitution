@@ -1,21 +1,21 @@
 linter-rules-turned-on-by-name:
-- .dclintrc.yaml:
-    rules:
-      no-build-and-image: 2
-      no-duplicate-container-names: 2
-      no-duplicate-exported-ports: 2
-      no-quotes-in-volumes: 2
+  - .dclintrc.yaml:
+      rules:
+        no-build-and-image: 2
+        no-duplicate-container-names: 2
+        no-duplicate-exported-ports: 2
+        no-quotes-in-volumes: 2
 reader-resolves-scalars-by-the-core-schema:
-- .dclintrc.yaml:
-    rules:
-      require-quotes-in-ports:
-      - 2
-      - quoteType: single
+  - .dclintrc.yaml:
+      rules:
+        require-quotes-in-ports:
+          - 2
+          - quoteType: single
 download-pinned-to-its-version:
-- .dclintrc.yaml:
-    rules:
-      service-image-require-explicit-tag: 2
+  - .dclintrc.yaml:
+      rules:
+        service-image-require-explicit-tag: 2
 deprecated-form-never-used:
-- .dclintrc.yaml:
-    rules:
-      no-version-field: 2
+  - .dclintrc.yaml:
+      rules:
+        no-version-field: 2

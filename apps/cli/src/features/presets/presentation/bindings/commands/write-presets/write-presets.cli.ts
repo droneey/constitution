@@ -26,16 +26,16 @@ const runWrite = async (context: WriteCommandContext, input: WriteInput): Promis
   const written = context.writePresets(input);
 
   if (written.status !== OutcomeStatus.Done) {
-    return PresetsReport.writeFailure(written.failure, input.project);
+    return PresetsReport.writeFailure(written.failure, input.project, context.themes);
   }
 
   const { held } = written.value;
 
   if (held.length === 0 || context.ask === undefined) {
-    return PresetsReport.writeWrite(written.value);
+    return PresetsReport.writeWrite(written.value, context.themes);
   }
 
-  PresetsReport.printErrors(context, PresetsReport.listHeld(held));
+  PresetsReport.printErrors(context, PresetsReport.listHeld(context.themes.error, held));
 
   const answer = await context.ask(WRITE_ANYWAY);
 
@@ -47,7 +47,7 @@ const runWrite = async (context: WriteCommandContext, input: WriteInput): Promis
           ...held,
         ],
       })
-    : PresetsReport.writeDeclined(written.value);
+    : PresetsReport.writeDeclined(written.value, context.themes);
 };
 
 const createWritePresetsCommand = (context: WriteCommandContext): Command =>

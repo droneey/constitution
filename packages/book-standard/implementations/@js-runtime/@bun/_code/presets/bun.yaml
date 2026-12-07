@@ -1,42 +1,61 @@
 env-file-never-loaded-automatically:
-- with:
-  - typescript
-  bunfig.toml:
-    env: false
+  - with:
+      - typescript
+    bunfig.toml:
+      env: false
 dependency-free-of-known-vulnerabilities:
-- with:
-  - osv-scanner
-  ${unit.top}/package.json:
-    scripts:
-      check:audit:osv-scanner: osv-scanner scan source --all-vulns --no-ignore .
+  - with:
+      - osv-scanner
+    ${unit.top}/package.json:
+      scripts:
+        check:audit:osv-scanner: osv-scanner scan source --all-vulns --no-ignore .
 dependency-licence-on-the-allowlist:
-- with:
-  - osv-scanner
-  ${unit.top}/package.json:
-    scripts:
-      check:licences:osv-scanner: osv-scanner scan source --licenses="0BSD,Apache-2.0,BlueOak-1.0.0,BSD-2-Clause,BSD-3-Clause,CC-BY-4.0,CC0-1.0,ISC,MIT,MIT-0,MPL-2.0,OFL-1.1,PSF-2.0,Python-2.0,Unlicense,Zlib" --no-ignore .
+  - with:
+      - osv-scanner
+    ${unit.top}/package.json:
+      scripts:
+        check:licences:osv-scanner: osv-scanner scan source
+          --licenses="0BSD,Apache-2.0,BlueOak-1.0.0,BSD-2-Clause,BSD-3-Clause,CC-BY-4.0,CC0-1.0,ISC,MIT,MIT-0,MPL-2.0,OFL-1.1,PSF-2.0,Python-2.0,Unlicense,Zlib"
+          --no-ignore .
 every-mutant-killed:
-- with:
-  - stryker
-  - typescript
-  package.json:
-    scripts:
-      mutate: stryker run
-only-published-declarations-documented:
-- with:
-  - tsc
-  ${constitution.presets}/bun/only-published-declarations-documented.ts: !copy ../../../../@tsc/_code/presets/plugins/typescript/only-published-declarations-documented.ts
-  ${constitution.presets}/bun/generated-file.globs:
-  - '${marker.generated-file}'
-  package.json:
-    scripts:
-      check:docs:tsc: bun ${constitution.presets}/bun/only-published-declarations-documented.ts @${constitution.presets}/bun/generated-file.globs
+  - with:
+      - stryker
+      - typescript
+    package.json:
+      scripts:
+        mutate: stryker run
+comment-is-of-a-known-kind:
+  - with:
+      - tsc
+    ${constitution.presets}/bun/comment-is-of-a-known-kind.documentation.ts: !copy ../../../../@tsc/_code/presets/plugins/typescript/comment-is-of-a-known-kind.documentation.ts
+    ${constitution.presets}/bun/generated-file.globs:
+      - '${marker.generated-file}'
+    package.json:
+      scripts:
+        check:docs:tsc: bun ${constitution.presets}/bun/comment-is-of-a-known-kind.documentation.ts
+          @${constitution.presets}/bun/generated-file.globs
 published-declaration-documented:
-- with:
-  - tsc
-  ${constitution.presets}/bun/published-declaration-documented.ts: !copy ../../../../@tsc/_code/presets/plugins/typescript/published-declaration-documented.ts
-  ${constitution.presets}/bun/generated-file.globs:
-  - '${marker.generated-file}'
-  package.json:
-    scripts:
-      check:docs-published:tsc: bun ${constitution.presets}/bun/published-declaration-documented.ts @${constitution.presets}/bun/generated-file.globs
+  - with:
+      - tsc
+    ${constitution.presets}/bun/published-declaration-documented.ts: !copy ../../../../@tsc/_code/presets/plugins/typescript/published-declaration-documented.ts
+    ${constitution.presets}/bun/generated-file.globs:
+      - '${marker.generated-file}'
+    package.json:
+      scripts:
+        check:docs-published:tsc: bun
+          ${constitution.presets}/bun/published-declaration-documented.ts
+          @${constitution.presets}/bun/generated-file.globs
+invariants-checked-by-a-simulation-run:
+  - ${constitution.presets}/bun/invariants-checked-by-a-simulation-run.sh: !copy ../../../../@quint/_code/presets/plugins/shell/invariants-checked-by-a-simulation-run.sh
+    package.json:
+      scripts:
+        test:model:quint: bash ${constitution.presets}/bun/run-on-files.sh '*.qnt' -- bash
+          ${constitution.presets}/bun/invariants-checked-by-a-simulation-run.sh
+          ${parameter.quint-run-traces} ${parameter.quint-run-steps}
+generated-file-made-by-its-own-step:
+  - with:
+      - tsdown
+    package.json:
+      scripts:
+        # Why: a unit with no generated file has no step to run before its build.
+        build: bun run --if-present generate && tsdown

@@ -3,18 +3,20 @@
   host: python-module
   regex: '@\w+\.(?:get|post|put|patch|delete|head|options|api_route|websocket)\('
   pos:
-  - "@router.get(\"/{order_id}\")\nasync def show_order(order_id: OrderId) -> OrderView:\n    return await context.get_order(order_id)\n"
-  - "@app.post(\"/orders\", status_code=201)\nasync def place_order(body: PlaceOrderBody) -> OrderView:\n    ...\n"
+    - "@router.get(\"/{order_id}\")\nasync def show_order(order_id: OrderId) ->
+      OrderView:\n    return await context.get_order(order_id)\n"
+    - "@app.post(\"/orders\", status_code=201)\nasync def place_order(body: PlaceOrderBody) ->
+      OrderView:\n    ...\n"
   neg:
-  - 'response = await client.get("/orders/unknown")
+    - 'response = await client.get("/orders/unknown")
 
-    '
-  - "@pytest.fixture\ndef orders() -> OrderRepositoryFake:\n    return OrderRepositoryFake([])\n"
+      '
+    - "@pytest.fixture\ndef orders() -> OrderRepositoryFake:\n    return OrderRepositoryFake([])\n"
 - id: dependency.fastapi.fastapi
   concept: dependency
   host: manifest
   regex: '["'']fastapi(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["fastapi>=1"]'
+    - 'dependencies = ["fastapi>=1"]'
   neg:
-  - 'dependencies = ["fastapix>=1"]'
+    - 'dependencies = ["fastapix>=1"]'

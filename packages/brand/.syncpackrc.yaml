@@ -1,0 +1,37 @@
+formatBugs: false
+formatRepository: false
+sortAz:
+  - bin
+  - contributors
+  - dependencies
+  - devDependencies
+  - keywords
+  - peerDependencies
+  - resolutions
+  - scripts
+sortFirst:
+  - name
+  - version
+  - private
+  - description
+  - keywords
+  - homepage
+  - bugs
+  - license
+  - author
+  - repository
+  - type
+  - packageManager
+  - bin
+  - main
+  - module
+  - types
+  - exports
+  - imports
+  - files
+  - scripts
+  - workspaces
+  - dependencies
+  - devDependencies
+  - peerDependencies
+  - peerDependenciesMeta

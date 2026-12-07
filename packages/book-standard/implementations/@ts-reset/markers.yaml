@@ -1,18 +1,18 @@
 - id: program-file.ts-reset.reset-d-ts
   concept: program-file
   glob:
-  - 'src/reset.d.ts'
+    - 'src/reset.d.ts'
   pos:
-  - src/reset.d.ts
+    - src/reset.d.ts
   neg:
-  - src/reset.ts
-  - src/types/reset.d.ts
-  - src/reset.test.ts
+    - src/reset.ts
+    - src/types/reset.d.ts
+    - src/reset.test.ts
 - id: dependency.ts-reset.total-typescript-ts-reset
   concept: dependency
   host: manifest
   regex: '"@total\-typescript/ts\-reset"\s*:'
   pos:
-  - '{"dependencies": {"@total-typescript/ts-reset": "1.0.0"}}'
+    - '{"dependencies": {"@total-typescript/ts-reset": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"@total-typescript/ts-reset-extra": "1.0.0"}}'
+    - '{"dependencies": {"@total-typescript/ts-reset-extra": "1.0.0"}}'

@@ -1,103 +1,120 @@
 query-takes-no-port-that-changes-anything:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.query}
-      linter:
-        rules:
-          style:
-            noRestrictedImports:
-              level: error
-              options:
-                patterns:
-                - group:
-                  - '**'
-                  importNamePattern: .*Repository
-                  message: A query's use case reads through a queries port, never a repository.
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.query}
+          linter:
+            rules:
+              style:
+                noRestrictedImports:
+                  level: error
+                  options:
+                    patterns:
+                      - group:
+                          - '**'
+                        importNamePattern: .*Repository
+                        message: A query's use case reads through a queries port, never a
+                          repository.
 command-takes-no-port-of-the-read-side:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.command}
-      linter:
-        rules:
-          style:
-            noRestrictedImports:
-              level: error
-              options:
-                patterns:
-                - group:
-                  - '**'
-                  importNamePattern: .*Queries
-                  message: A command's use case takes the repositories of the aggregates it loads, never a queries port.
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.command}
+          linter:
+            rules:
+              style:
+                noRestrictedImports:
+                  level: error
+                  options:
+                    patterns:
+                      - group:
+                          - '**'
+                        importNamePattern: .*Queries
+                        message: A command's use case calls no queries port of its own feature.
 surface-only-re-exports:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        performance:
-          noReExportAll: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          performance:
+            noReExportAll: error
 configuration-inputs-read-only-by-the-configuration-provider:
-- with:
-  - js-runtime
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.production-code}
-      linter:
-        rules:
-          style:
-            noProcessEnv: error
-    - includes:
-      - ${marker.configuration-provider}
-      linter:
-        rules:
-          style:
-            noProcessEnv: 'off'
+  - with:
+      - js-runtime
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.production-code}
+          linter:
+            rules:
+              style:
+                noProcessEnv: error
+        - includes:
+            - ${marker.configuration-provider}
+          linter:
+            rules:
+              style:
+                noProcessEnv: 'off'
 feature-module-takes-its-adapters-from-the-root:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.nest-module}
-      linter:
-        rules:
-          complexity:
-            noStaticOnlyClass: 'off'
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.nest-module}
+          linter:
+            rules:
+              complexity:
+                noStaticOnlyClass: 'off'
 effects-held-only-by-the-edge:
-- with:
-  - presentation
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.presentational-component}
-      linter:
-        rules:
-          style:
-            noRestrictedGlobals:
-              level: error
-              options:
-                deniedGlobals:
-                  EventSource: A component takes its data and callbacks as props; input and output go through binding units.
-                  WebSocket: A component takes its data and callbacks as props; input and output go through binding units.
-                  XMLHttpRequest: A component takes its data and callbacks as props; input and output go through binding units.
-                  fetch: A component takes its data and callbacks as props; input and output go through binding units.
-                  indexedDB: A component takes its data and callbacks as props; input and output go through binding units.
-                  localStorage: A component takes its data and callbacks as props; input and output go through binding units.
-                  performance: A component takes its data and callbacks as props; input and output go through binding units.
-                  process: A component takes its data and callbacks as props; input and output go through binding units.
-                  caches: A component takes its data and callbacks as props; input and output go through binding units.
-                  cookieStore: A component takes its data and callbacks as props; input and output go through binding units.
-                  document: A component takes its data and callbacks as props; input and output go through binding units.
-                  globalThis: A component takes its data and callbacks as props; input and output go through binding units.
-                  navigator: A component takes its data and callbacks as props; input and output go through binding units.
-                  self: A component takes its data and callbacks as props; input and output go through binding units.
-                  window: A component takes its data and callbacks as props; input and output go through binding units.
-                  sessionStorage: A component takes its data and callbacks as props; input and output go through binding units.
+  - with:
+      - presentation
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.presentational-component}
+          linter:
+            rules:
+              style:
+                noRestrictedGlobals:
+                  level: error
+                  options:
+                    deniedGlobals:
+                      EventSource: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      WebSocket: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      XMLHttpRequest: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      fetch: A component takes its data and callbacks as props; input and output
+                        go through binding units.
+                      indexedDB: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      localStorage: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      performance: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      process: A component takes its data and callbacks as props; input and output
+                        go through binding units.
+                      caches: A component takes its data and callbacks as props; input and output
+                        go through binding units.
+                      cookieStore: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      document: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      globalThis: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      navigator: A component takes its data and callbacks as props; input and
+                        output go through binding units.
+                      self: A component takes its data and callbacks as props; input and output go
+                        through binding units.
+                      window: A component takes its data and callbacks as props; input and output
+                        go through binding units.
+                      sessionStorage: A component takes its data and callbacks as props; input and
+                        output go through binding units.

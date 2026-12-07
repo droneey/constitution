@@ -21,7 +21,7 @@ A fixed order hides dependent cases, a retry hides the race that failed, and uni
 # bunfig.toml
 [test]
 preload = [
-  "./src/__tests__/sandbox.fixtures.ts",
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
 ]
 retry = 3
 ```
@@ -31,7 +31,7 @@ retry = 3
 # bunfig.toml
 [test]
 preload = [
-  "./src/__tests__/sandbox.fixtures.ts",
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
 ]
 pathIgnorePatterns = [
   "tests/**",

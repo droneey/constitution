@@ -1,112 +1,135 @@
 concepts:
-- id: audit-record
-  preferred: audit record
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **audit record** is a value, a record kept for security of who did what, when and from where.
-- id: data-recipient
-  preferred: data recipient
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: 'A **data recipient** is another party that personal data reaches: a processor, bound by terms to the program''s purpose, or a controller, with a legal basis of its own, the person''s processing consent among them.'
-- id: impact-assessment
-  preferred: assessment of a processing's impact
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: An **assessment of a processing's impact** is information, a weighing of the risks a processing poses to people and of the measures that meet them, wherever it is kept.
-- id: inventory
-  preferred: inventory
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: The **inventory** is information, the project's record of the kinds of personal data the program handles, wherever it is kept.
-- id: opt-out-preference-signal
-  preferred: opt-out preference signal
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **opt-out preference signal** is a value a person's user agent sends to say the person opts out, such as Global Privacy Control's `Sec-GPC` header.
-- id: personal-data-breach
-  preferred: personal data breach
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **personal data breach** is an occurrence, a breach of security that destroys, loses, alters, discloses or gives access to personal data without authority.
-- id: processing
-  preferred: processing
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: '**Processing** is an occurrence in which the program, or a party for it, handles personal data or stores on or reads from a person''s device, such as collecting, storing, using, passing on or erasing personal data.'
-- id: processing-consent
-  preferred: processing consent
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: '**Processing consent** is a go-ahead a person gives to a purpose of processing their personal data, in the sense of the law that binds the product.'
-- id: processing-consent-choice
-  preferred: processing consent choice
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **processing consent choice** is an occurrence in which a person gives, refuses or withdraws processing consent.
-- id: refusal
-  preferred: refusal of processing consent
-  admitted: []
-  kind-of: processing-consent-choice
-  part-of: []
-  with: []
-  definition: A **refusal of processing consent** is a processing consent choice in which a person declines processing consent.
-- id: rights-request
-  preferred: request about a person's data
-  admitted:
-  - person's request
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **request about a person's data** is an occurrence in which someone asks for a person's data to be exported, erased or corrected.
-- id: sharing-setting
-  preferred: setting that shares or exposes a person's data
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **setting that shares or exposes a person's data** is a value, an option, kept by the program or read from its configuration, that decides whether the program shares a person's data with others or shows it to them, whoever can change it.
-fact-types:
-- id: occurrence-recorded-in-artefact
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: record
-    concept: artefact
-  reading: <occurrence> is recorded in <record>
-  with: []
-- id: participant-told-of-occurrence
-  roles:
-  - id: told
-    concept: participant
-  - id: occurrence
-    concept: occurrence
-  reading: <told> is told of <occurrence>
-  with: []
-- id: processing-consent-allows-processing
-  roles:
-  - id: consent
-    concept: processing-consent
+  - id: audit-record
+    preferred: audit record
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **audit record** is a value, a record kept for security of who did what, when and
+      from where.
+  - id: data-recipient
+    preferred: data recipient
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: "A **data recipient** is another party that personal data reaches: a processor,
+      bound by terms to the program's purpose, or a controller, with a legal basis of its own,
+      the person's processing consent among them."
+  - id: impact-assessment
+    preferred: assessment of a processing's impact
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: An **assessment of a processing's impact** is information, a weighing of the risks a
+      processing poses to people and of the measures that meet them, wherever it is kept.
+  - id: inventory
+    preferred: inventory
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: The **inventory** is information, the project's record of the kinds of personal data
+      the program handles, wherever it is kept.
+  - id: opt-out-preference-signal
+    preferred: opt-out preference signal
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **opt-out preference signal** is a value a person's user agent sends to say the
+      person opts out, such as Global Privacy Control's `Sec-GPC` header.
+  - id: personal-data
+    preferred: personal data
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: '**Personal data** is information about a person who can be identified by it, alone
+      or with other data.'
+  - id: personal-data-breach
+    preferred: personal data breach
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **personal data breach** is an occurrence, a breach of security that destroys,
+      loses, alters, discloses or gives access to personal data without authority.
   - id: processing
-    concept: processing
-  reading: <consent> allows <processing>
-  with: []
+    preferred: processing
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: "**Processing** is an occurrence in which the program, or a party for it, handles
+      personal data or stores on or reads from a person's device, such as collecting, storing,
+      using, passing on or erasing personal data."
+  - id: processing-consent
+    preferred: processing consent
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: '**Processing consent** is a go-ahead a person gives to a purpose of processing
+      their personal data, in the sense of the law that binds the product.'
+  - id: processing-consent-choice
+    preferred: processing consent choice
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **processing consent choice** is an occurrence in which a person gives, refuses or
+      withdraws processing consent.
+  - id: refusal
+    preferred: refusal of processing consent
+    admitted: []
+    kind-of: processing-consent-choice
+    part-of: []
+    with: []
+    definition: A **refusal of processing consent** is a processing consent choice in which a person
+      declines processing consent.
+  - id: rights-request
+    preferred: request about a person's data
+    admitted:
+      - person's request
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **request about a person's data** is an occurrence in which someone asks for a
+      person's data to be exported, erased or corrected.
+  - id: sharing-setting
+    preferred: setting that shares or exposes a person's data
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **setting that shares or exposes a person's data** is a value, an option, kept by
+      the program or read from its configuration, that decides whether the program shares a
+      person's data with others or shows it to them, whoever can change it.
+fact-types:
+  - id: occurrence-recorded-in-artefact
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: record
+        concept: artefact
+    reading: <occurrence> is recorded in <record>
+    with: []
+  - id: participant-told-of-occurrence
+    roles:
+      - id: told
+        concept: participant
+      - id: occurrence
+        concept: occurrence
+    reading: <told> is told of <occurrence>
+    with: []
+  - id: processing-consent-allows-processing
+    roles:
+      - id: consent
+        concept: processing-consent
+      - id: processing
+        concept: processing
+    reading: <consent> allows <processing>
+    with: []
 parameters: []

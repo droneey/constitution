@@ -1,69 +1,69 @@
 test-runs-in-a-sandbox:
-- with:
-  - typescript
-  bunfig.integration.toml:
-    test:
-      preload:
-      - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
-  bunfig.toml:
-    test:
-      preload:
-      - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
-  ${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts: !copy plugins/typescript/test-runs-in-a-sandbox.unit-spec-connections.ts
-- with:
-  - stryker
-  - typescript
-  bunfig.mutation.toml:
-    test:
-      preload:
-      - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
+  - with:
+      - typescript
+    bunfig.integration.toml:
+      test:
+        preload:
+          - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
+    bunfig.toml:
+      test:
+        preload:
+          - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
+    ${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts: !copy plugins/typescript/test-runs-in-a-sandbox.unit-spec-connections.ts
+  - with:
+      - stryker
+      - typescript
+    bunfig.mutation.toml:
+      test:
+        preload:
+          - ./${constitution.presets}/bun-test/test-runs-in-a-sandbox.ts
 bunfig-randomizes-the-order:
-- with:
-  - typescript
-  bunfig.integration.toml:
-    test:
-      randomize: true
-      pathIgnorePatterns:
-      - ${marker.separate-spec-folder}
-  bunfig.toml:
-    test:
-      randomize: true
-      pathIgnorePatterns:
-      - ${marker.separate-spec-folder}
-      - ${marker.integration-spec}
-- with:
-  - stryker
-  - typescript
-  bunfig.mutation.toml:
-    test:
-      pathIgnorePatterns:
-      - ${marker.separate-spec-folder}
+  - with:
+      - typescript
+    bunfig.integration.toml:
+      test:
+        randomize: true
+        pathIgnorePatterns:
+          - ${marker.separate-spec-folder}
+    bunfig.toml:
+      test:
+        randomize: true
+        pathIgnorePatterns:
+          - ${marker.separate-spec-folder}
+          - ${marker.integration-spec}
+  - with:
+      - stryker
+      - typescript
+    bunfig.mutation.toml:
+      test:
+        pathIgnorePatterns:
+          - ${marker.separate-spec-folder}
 logic-fully-covered:
-- with:
-  - typescript
-  bunfig.integration.toml:
-    test:
-      coverage: true
-      coverageReporter:
-      - text
-      coverageSkipTestFiles: true
-      coverageThreshold:
-        functions: 1
-        lines: 1
-      coveragePathIgnorePatterns:
-      - ${marker.test-code}
-      - ${marker.generated-file}
-      - ${marker.entry-file}
-  bunfig.toml:
-    test:
-      coverage: false
+  - with:
+      - typescript
+    bunfig.integration.toml:
+      test:
+        coverage: true
+        coverageReporter:
+          - text
+        coverageSkipTestFiles: true
+        coverageThreshold:
+          functions: 1
+          lines: 1
+        coveragePathIgnorePatterns:
+          - ${marker.test-code}
+          - ${marker.generated-file}
+          - ${marker.entry-file}
+    bunfig.toml:
+      test:
+        coverage: false
 env-file-never-loaded-automatically:
-- with:
-  - typescript
-  bunfig.integration.toml:
-    env: false
-- with:
-  - stryker
-  - typescript
-  bunfig.mutation.toml:
-    env: false
+  - with:
+      - typescript
+    bunfig.integration.toml:
+      env: false
+  - with:
+      - stryker
+      - typescript
+    bunfig.mutation.toml:
+      env: false

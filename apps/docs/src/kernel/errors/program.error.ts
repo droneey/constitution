@@ -8,8 +8,8 @@ class ProgramError<TCode extends string, TDetails extends object> extends Error 
   public readonly details: Readonly<TDetails>;
 
   public constructor(input: ProgramErrorInput<TCode, TDetails>, options?: ErrorOptions) {
-    // Stryker disable next-line StringLiteral: the message only describes the failure to a reader, who branches on the code
-    super(`${input.code}: ${JSON.stringify(input.details)}`, options);
+    // Why: the code alone, since the details may hold what an outside party sent.
+    super(input.code, options);
     this.code = input.code;
     this.details = input.details;
   }

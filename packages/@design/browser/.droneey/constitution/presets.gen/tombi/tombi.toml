@@ -17,3 +17,15 @@ exclude = [
   "**/*.gen.*",
   ".droneey/constitution/presets.gen/**",
 ]
+
+[[overrides]]
+[overrides.files]
+include = [
+  ".mise/locks/**",
+]
+
+[overrides.format]
+enabled = false
+
+[overrides.lint]
+enabled = false

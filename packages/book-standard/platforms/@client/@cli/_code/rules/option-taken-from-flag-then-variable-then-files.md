@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every option a **run** takes from several sources ranks its **flag** first, then its **environment variable**, then its **configuration files**. Those rank the project's first, then the **user**'s, then the system's **configuration file**. Every **device file** a **program** keeps for its **user** lives in the XDG base directory of its kind (configuration, cache, data or **state**), a variable set to a relative **path** being ignored, and none lives in a dotfile at the root of the home directory.
+Every option a **run** takes from several sources ranks its **flag** first, then its **environment variable**, then its **configuration files**. Those rank the project's first, then the **user**'s, then the system's **configuration file**.
 
 ## Why
 
-Without one order a choice made for a session or a project is lost without a word, and files kept by the wrong kind are backed up, cleared or synced wrong — clig.dev and the XDG Base Directory specification.
+Without one order a choice made for a session or a project is lost without a word — clig.dev.
 
 ## Examples
 

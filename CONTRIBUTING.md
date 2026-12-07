@@ -7,10 +7,10 @@ Every change starts from an issue and reaches `main` through a pull request, as 
 ## Set up
 
 ```bash
-mise trust && mise install   # the pinned toolchain, the packages, the dev distribution and the git hooks
+mise trust --all && mise install --monorepo   # every unit's toolchain, the packages, the dev distribution and the git hooks
 ```
 
-`mise install` sets up the dev distribution: it links the working tree's program, `apps/cli`, as `.droneey/constitution/vendor/program`, where a release would unpack it, so an edit reaches the next `presets check` with no build. Each unit's books are the workspace packages bun installs in its own `node_modules`, and its `constitution.yaml` names them by that path. The program runs from its sources:
+Each unit pins the tools its own chapters run in its own `mise.toml` and `mise.lock`, and the root's pins only the root's; `--monorepo` installs them all, and `mise trust --all` trusts the units' files. A unit's command runs with its own tools under `mise exec`, as its `presets-written` hook, its git hook and CI run it. `mise install` sets up the dev distribution: it links the working tree's program, `apps/cli`, as `.droneey/constitution/vendor/program`, where a release would unpack it, so an edit reaches the next `presets check` with no build. Each unit's books are the workspace packages bun installs in its own `node_modules`, and its `constitution.yaml` names them by that path. The program runs from its sources:
 
 ```bash
 bun .droneey/constitution/vendor/program/src/main.ts presets write
@@ -18,7 +18,7 @@ bun .droneey/constitution/vendor/program/src/main.ts presets write
 
 ## Check
 
-`bun run check` at the root runs the root's tools and `check:presets`, which proves every unit's presets hold what a write would write. Each unit runs its own `bun run check` in its folder, its specs and its mutation run included; CI runs the root's and every unit's on each pull request.
+`bun run check` at the root runs the root's tools and `check:presets`, which proves every unit's presets hold what a write would write. Each unit runs its own `mise exec -- bun run check` in its folder, its specs and its mutation run included; CI runs the root's and every unit's on each pull request.
 
 ## Change a rule
 

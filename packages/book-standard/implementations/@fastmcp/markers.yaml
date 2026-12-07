@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']fastmcp(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["fastmcp>=1"]'
+    - 'dependencies = ["fastmcp>=1"]'
   neg:
-  - 'dependencies = ["fastmcpx>=1"]'
+    - 'dependencies = ["fastmcpx>=1"]'

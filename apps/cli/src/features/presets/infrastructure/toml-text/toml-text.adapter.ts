@@ -4,7 +4,7 @@ import type { AST } from 'toml-eslint-parser';
 import { getStaticTOMLValue, ParseError, parseTOML } from 'toml-eslint-parser';
 
 import type { TomlText } from '../../application/contracts';
-import type { Edit, LeafPath } from '../../domain/shared/value-objects';
+import type { Edit } from '../../domain/shared/value-objects';
 import { EditKind, Tree } from '../../domain/shared/value-objects';
 import type {
   EditQuestion,
@@ -14,16 +14,28 @@ import type {
   Replacement,
 } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
-import type { KeyValue } from './toml-lines.utils';
+import type { KeyValue, TomlKey } from './toml-lines.utils';
 import {
+  checkIsAloneOnLine,
   ITEM_INDENT,
-  listKeyValues,
-  listTableKeys,
+  insertAt,
   listTables,
   placeLines,
+  readIndent,
+  readLeading,
   readLineIndent,
   spreadArrays,
 } from './toml-lines.utils';
+import {
+  checkIsUnder,
+  findArray,
+  findKeyValue,
+  findLeadStart,
+  findTable,
+  listItems,
+  readKeys,
+  removeTables,
+} from './toml-tables.utils';
 
 const BARE_KEY = /^[\w-]+$/;
 
@@ -105,36 +117,6 @@ const writeInline = (setting: YamlValue): string | undefined => {
 
 const writeKey = (key: string): string => (BARE_KEY.test(key) ? key : JSON.stringify(key));
 
-const checkIsSame = (keys: readonly string[], path: readonly string[]): boolean =>
-  keys.length === path.length && keys.every((key, index) => key === path[index]);
-
-// Why: only a map's keys reach a TOML leaf the CLI edits; a keyed item or a list item on the way is in an array of
-// tables or an inline array, which is refused rather than written again.
-const readKeys = (path: LeafPath): readonly string[] | undefined => {
-  const keys = path.flatMap((segment) =>
-    'k' in segment
-      ? [
-          segment.k,
-        ]
-      : [],
-  );
-
-  return keys.length === path.length ? keys : undefined;
-};
-
-const findKeyValue = (program: AST.TOMLProgram, keys: readonly string[]): KeyValue | undefined =>
-  listKeyValues(program).find((each) => checkIsSame(each.keys, keys));
-
-const findTable = (
-  program: AST.TOMLProgram,
-  keys: readonly string[],
-): AST.TOMLTable | AST.TOMLTopLevelTable | undefined =>
-  listTables(program).find(
-    (table) =>
-      (table.type === 'TOMLTopLevelTable' || table.kind === 'standard') &&
-      checkIsSame(listTableKeys(table), keys),
-  );
-
 interface Splicing {
   readonly program: AST.TOMLProgram;
   readonly text: string;
@@ -159,32 +141,15 @@ const replaceValue = ({ text }: Splicing, found: KeyValue, setting: YamlValue): 
       ];
 };
 
-const readIndent = (text: string, node: AST.TOMLKeyValue | undefined): string =>
-  node === undefined ? '' : text.slice(TextLines.findLineStart(text, node.range[0]), node.range[0]);
-
-const insertAt = (
-  text: string,
-  at: {
-    offset: number;
-    lines: string;
-  },
-): Replacements => [
-  {
-    end: at.offset,
-    start: at.offset,
-    text: `${at.offset === text.length && text !== '' && !text.endsWith('\n') ? TextLines.readLineEnd(text) : ''}${at.lines}`,
-  },
-];
-
 const insertKey = (
   { text }: Splicing,
   table: AST.TOMLTable | AST.TOMLTopLevelTable,
   entry: readonly [
     string,
-    YamlValue,
+    string,
   ],
 ): Replacements => {
-  const [key, setting] = entry;
+  const [key, written] = entry;
   const keys = table.body.flatMap((node) =>
     node.type === 'TOMLKeyValue'
       ? [
@@ -193,7 +158,6 @@ const insertKey = (
       : [],
   );
   const last = keys.at(-1);
-  const written = writeInline(setting);
   let offset = 0;
 
   if (last !== undefined) {
@@ -202,58 +166,81 @@ const insertKey = (
     offset = TextLines.findLineEnd(text, table.key.range[1]);
   }
 
-  return written === undefined
-    ? undefined
-    : insertAt(text, {
-        lines: `${readIndent(text, keys[0])}${writeKey(key)} = ${placeLines(written, {
-          indent: readIndent(text, keys[0]),
-          lineEnd: TextLines.readLineEnd(text),
-        })}${TextLines.readLineEnd(text)}`,
-        offset,
-      });
+  return insertAt(text, {
+    lines: `${readIndent(text, keys[0])}${writeKey(key)} = ${placeLines(written, {
+      indent: readIndent(text, keys[0]),
+      lineEnd: TextLines.readLineEnd(text),
+    })}${TextLines.readLineEnd(text)}`,
+    offset,
+  });
 };
 
-const writeTable = (keys: readonly string[], table: YamlValue): string | undefined =>
-  stringifyPlain(
-    keys.reduceRight<unknown>(
-      (inner, key) => ({
-        [key]: inner,
-      }),
-      Tree.convertToPlain(table),
-    ),
-  );
+// Why: a header names an item of an array of tables only as the last one, so no table under an item is written.
+const writeTable = (
+  text: string,
+  place: {
+    keys: readonly TomlKey[];
+    table: YamlValue;
+  },
+): string | undefined => {
+  const { keys, table } = place;
+  const written = keys.every((key) => typeof key === 'string')
+    ? stringifyPlain(
+        keys.reduceRight<unknown>(
+          (inner, key) => ({
+            [key]: inner,
+          }),
+          Tree.convertToPlain(table),
+        ),
+      )
+    : undefined;
+
+  return written === undefined
+    ? undefined
+    : spreadArrays(written).trimEnd().replaceAll('\n', TextLines.readLineEnd(text));
+};
 
 // Why: a table no header names yet, the parent only of sub-tables or of an array of tables, gets its own header at
 // the end, which TOML allows after its sub-tables (`[tool.pytest]` after `[tool.pytest.ini_options]`).
 const appendTable = (
   { text }: Splicing,
-  keys: readonly string[],
+  keys: readonly TomlKey[],
   table: YamlValue,
 ): Replacements => {
   const lineEnd = TextLines.readLineEnd(text);
-  const written = writeTable(keys, table);
+  const written = writeTable(text, {
+    keys,
+    table,
+  });
 
   return written === undefined
     ? undefined
     : insertAt(text, {
-        lines: `${lineEnd}${written.trimEnd().replaceAll('\n', lineEnd)}${lineEnd}`,
+        lines: `${lineEnd}${written}${lineEnd}`,
         offset: text.length,
       });
 };
 
-const setKey = (splicing: Splicing, keys: readonly string[], setting: YamlValue): Replacements => {
+const setKey = (splicing: Splicing, keys: readonly TomlKey[], setting: YamlValue): Replacements => {
   const found = findKeyValue(splicing.program, keys);
   const parent = keys.slice(0, -1);
-  // Stryker disable next-line StringLiteral: an empty path is refused before it gets here, so the path ends in a key
-  const key = keys.at(-1) ?? '';
+  const key = keys.at(-1);
   const table = findTable(splicing.program, parent);
+  const written = writeInline(setting);
 
   if (found !== undefined) {
     return replaceValue(splicing, found, setting);
   }
 
-  if (setting instanceof Map) {
-    return appendTable(splicing, keys, setting);
+  if (typeof key !== 'string') {
+    return;
+  }
+
+  // Why: smol-toml writes a map, and a list of maps, as tables of their own, which go at the end under their headers.
+  if (written === undefined) {
+    return setting instanceof Map || Array.isArray(setting)
+      ? appendTable(splicing, keys, setting)
+      : undefined;
   }
 
   return table === undefined
@@ -269,11 +256,11 @@ const setKey = (splicing: Splicing, keys: readonly string[], setting: YamlValue)
       )
     : insertKey(splicing, table, [
         key,
-        setting,
+        written,
       ]);
 };
 
-const removeKey = ({ program, text }: Splicing, keys: readonly string[]): Replacements => {
+const removeKey = ({ program, text }: Splicing, keys: readonly TomlKey[]): Replacements => {
   const found = findKeyValue(program, keys);
 
   return found === undefined
@@ -286,21 +273,6 @@ const removeKey = ({ program, text }: Splicing, keys: readonly string[]): Replac
         },
       ];
 };
-
-const findArray = (
-  program: AST.TOMLProgram,
-  keys: readonly string[],
-): AST.TOMLArray | undefined => {
-  const found = findKeyValue(program, keys)?.node.value;
-
-  return found?.type === 'TOMLArray' ? found : undefined;
-};
-
-const checkIsAloneOnLine = (text: string, start: number): boolean =>
-  text.slice(TextLines.findLineStart(text, start), start).trim() === '';
-
-const readLeading = (text: string, start: number): string =>
-  text.slice(TextLines.findLineStart(text, start), start);
 
 const insertItem = (
   { text }: Splicing,
@@ -411,31 +383,80 @@ const removeItem = ({ text }: Splicing, array: AST.TOMLArray, index: number): Re
       ];
 };
 
+// Why: a header put between an item and its sub-tables would take them, so a new last item goes after them.
+const insertTable = (
+  { program, text }: Splicing,
+  keys: readonly TomlKey[],
+  added: {
+    index: number;
+    value: YamlValue;
+  },
+): Replacements => {
+  const items = listItems(program, keys);
+  const next = items[added.index];
+  const last = items.at(-1);
+  const lineEnd = TextLines.readLineEnd(text);
+  const written = writeTable(text, {
+    keys,
+    table: [
+      added.value,
+    ],
+  });
+
+  if (written === undefined || last === undefined) {
+    return;
+  }
+
+  if (next !== undefined) {
+    const start = findLeadStart(text, next.range[0]);
+
+    return [
+      {
+        end: start,
+        start,
+        text: `${written}${lineEnd}${lineEnd}`,
+      },
+    ];
+  }
+
+  const end = Math.max(
+    ...listTables(program)
+      .filter((table) => checkIsUnder(table, last))
+      .map((table) => table.range[1]),
+  );
+
+  return insertAt(text, {
+    lines: `${lineEnd}${written}${lineEnd}`,
+    offset: TextLines.findLineEnd(text, end),
+  });
+};
+
 const spliceIn = (splicing: Splicing, edit: Edit): Replacements => {
   switch (edit.kind) {
-    case EditKind.Set: {
-      const keys = readKeys(edit.path);
-
-      return keys === undefined || keys.length === 0
-        ? undefined
-        : setKey(splicing, keys, edit.value);
-    }
+    case EditKind.Set:
+      return setKey(splicing, readKeys(splicing.program, edit.path), edit.value);
     case EditKind.Remove: {
-      const keys = readKeys(edit.path);
+      const keys = readKeys(splicing.program, edit.path);
 
-      return keys === undefined ? undefined : removeKey(splicing, keys);
+      return removeKey(splicing, keys) ?? removeTables(splicing, listItems(splicing.program, keys));
     }
-    case EditKind.InsertItem:
+    case EditKind.InsertItem: {
+      const keys = readKeys(splicing.program, edit.list);
+      const array = findArray(splicing.program, keys);
+
+      return array === undefined
+        ? insertTable(splicing, keys, edit)
+        : insertItem(splicing, array, edit);
+    }
     case EditKind.RemoveItem: {
-      const keys = readKeys(edit.list);
-      const array = keys === undefined ? undefined : findArray(splicing.program, keys);
+      const keys = readKeys(splicing.program, edit.list);
+      const array = findArray(splicing.program, keys);
 
-      if (array === undefined) {
-        return;
-      }
-
-      return edit.kind === EditKind.InsertItem
-        ? insertItem(splicing, array, edit)
+      return array === undefined
+        ? removeTables(
+            splicing,
+            listItems(splicing.program, keys).slice(edit.index, edit.index + 1),
+          )
         : removeItem(splicing, array, edit.index);
     }
   }

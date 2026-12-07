@@ -1,10 +1,10 @@
 - id: message-consumer.path
   concept: message-consumer
   glob:
-  - '**/${parameter.message-consumer}/**'
+    - '**/${parameter.message-consumer}/**'
   pos:
-  - src/consumers/a.ts
+    - src/consumers/a.ts
   neg:
-  - src/consumer/a.ts
-  - src/consumers.ts
-  - src/kafka-consumers/a.ts
+    - src/consumer/a.ts
+    - src/consumers.ts
+    - src/kafka-consumers/a.ts

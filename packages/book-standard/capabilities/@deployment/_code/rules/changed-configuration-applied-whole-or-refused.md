@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-While the **program** runs, the **settings** its **host** hands it change only as a whole set its **declaration** checked. A changed set is checked whole and swapped in at once, and a set that fails is refused, the last valid set kept. A **setting** changes live only where its **declaration** allows it, and one that sized or opened something at start, such as a pool, a listening **address** or a storage **path**, takes a restart. A refused set is logged where it is refused, or reported there to the **unit** that logs it.
+While the **program** runs, the **settings** its **host** hands it change only as a whole set its **declaration** checked: a changed set is checked whole and swapped in at once, and a set that fails is refused, the last valid set kept. A **setting** that sized or opened something at start, such as a pool, a listening **address** or a storage **path**, changes only by a restart. Every **operation** runs to its end on the set of **settings** it started with.
 
 ## Why
 

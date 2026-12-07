@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **state** that concurrent **work** reaches is owned or guarded. Such **state**, in the **program**'s memory, is changed only by one owner that others message, only by atomic operations, or only under a **lock**.
+All **state** that concurrent **work** reaches is owned or guarded. Such **state**, in the **program**'s memory, is changed only by one owner that others message, only by atomic operations, or only under a **lock**. An operation counts as atomic only where its **language** or its **library** documents it so, never by a **lock** the runtime holds for its own sake, such as a global **interpreter** **lock**.
 
 ## Why
 

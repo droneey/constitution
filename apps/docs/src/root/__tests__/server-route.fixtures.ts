@@ -8,23 +8,23 @@ interface HandlerCall<TPath extends string, TContext, TParams> {
   readonly request: Request;
 }
 
-const noNextMiddleware = (): never => {
+const refuseNextMiddleware = (): never => {
   throw new Error('a route with no component has no middleware after its handler');
 };
 
-const getCallOf = <TPath extends string, TContext, TParams>(
+const createGetCall = <TPath extends string, TContext, TParams>(
   pathname: TPath,
   context: TContext,
   params: TParams,
 ): HandlerCall<TPath, TContext, TParams> => ({
   context,
-  next: noNextMiddleware,
+  next: refuseNextMiddleware,
   params,
   pathname,
   request: new Request(new URL(pathname, ORIGIN)),
 });
 
-const responseOf = async (answer: unknown): Promise<Response> => {
+const readResponse = async (answer: unknown): Promise<Response> => {
   const response = await answer;
 
   if (!(response instanceof Response)) {
@@ -34,4 +34,4 @@ const responseOf = async (answer: unknown): Promise<Response> => {
   return response;
 };
 
-export { getCallOf, responseOf };
+export { createGetCall, readResponse };

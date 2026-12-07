@@ -1,46 +1,47 @@
 '*':
-- lefthook.yaml:
-    extends:
-    - ${constitution.presets}/lefthook/lefthook.yaml
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      parallel: true
-- ${constitution.presets}/lefthook/lefthook.yaml:
-    commit-msg:
-      jobs[name=commit-header-length]:
-        run: bash ${constitution.presets}/lefthook/commit-header-length.sh {1}
-  ${constitution.presets}/lefthook/commit-header-length.sh: !copy plugins/shell/commit-header-length.sh
-- with:
-  - shfmt
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=shfmt]:
-        glob: '*.{sh,bash}'
-        run: shfmt -d {staged_files}
-- with:
-  - biome
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=biome]:
-        run: bunx --bun biome check --no-errors-on-unmatched {staged_files}
-- with:
-  - ruff
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=ruff]:
-        glob: '*.{py,pyi}'
-        run: uv run --locked ruff check --force-exclude {staged_files} && uv run --locked ruff format --check --force-exclude {staged_files}
-- with:
-  - rumdl
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=rumdl]:
-        glob: '*.md'
-        run: rumdl check {staged_files}
-- with:
-  - tombi
-  ${constitution.presets}/lefthook/lefthook.yaml:
-    pre-commit:
-      jobs[name=tombi]:
-        glob: '*.toml'
-        run: tombi format --check {staged_files}
+  - lefthook.yaml:
+      extends:
+        - ${constitution.presets}/lefthook/lefthook.yaml
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        parallel: true
+  - ${constitution.presets}/lefthook/lefthook.yaml:
+      commit-msg:
+        jobs[name=commit-header-length]:
+          run: bash ${constitution.presets}/lefthook/commit-header-length.sh {1}
+    ${constitution.presets}/lefthook/commit-header-length.sh: !copy plugins/shell/commit-header-length.sh
+  - with:
+      - shfmt
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=shfmt]:
+          glob: '*.{sh,bash}'
+          run: shfmt -d {staged_files}
+  - with:
+      - biome
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=biome]:
+          run: bunx --bun biome check --no-errors-on-unmatched {staged_files}
+  - with:
+      - ruff
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=ruff]:
+          glob: '*.{py,pyi}'
+          run: uv run --locked ruff check --force-exclude {staged_files} && uv run --locked ruff
+            format --check --force-exclude {staged_files}
+  - with:
+      - rumdl
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=rumdl]:
+          glob: '*.md'
+          run: rumdl check {staged_files}
+  - with:
+      - tombi
+    ${constitution.presets}/lefthook/lefthook.yaml:
+      pre-commit:
+        jobs[name=tombi]:
+          glob: '*.toml'
+          run: tombi format --check {staged_files}

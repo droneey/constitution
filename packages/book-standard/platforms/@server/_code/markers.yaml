@@ -3,16 +3,16 @@
   host: program-file
   regex: '["''`]/(livez?|liveness)\b|\blivenessProbe\b'
   pos:
-  - 'app.get("/livez", live);'
-  - '  livenessProbe:'
+    - 'app.get("/livez", live);'
+    - '  livenessProbe:'
   neg:
-  - 'app.get("/readyz", ready);'
-  - const deliveries = await outbox.live();
+    - 'app.get("/readyz", ready);'
+    - const deliveries = await outbox.live();
 - id: liveness-check.holds.2
   concept: liveness-check
   host: config-file
   regex: '\blivenessProbe\b'
   pos:
-  - '  livenessProbe:'
+    - '  livenessProbe:'
   neg:
-  - '  readinessProbe:'
+    - '  readinessProbe:'

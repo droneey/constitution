@@ -1,46 +1,52 @@
 concepts:
-- id: annotation
-  preferred: annotation
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: An **annotation** is code that states the type of a name, a parameter or a return for a type checker to read.
-- id: catch-clause
-  preferred: catch clause
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: 'A **catch clause** is code, a clause of a `try` statement, that catches a failure: an `except` clause, or an `except*` clause, which catches the members of an exception group.'
-- id: dataclass
-  preferred: dataclass
-  admitted: []
-  kind-of: class
-  part-of: []
-  with: []
-  definition: A **dataclass** is a class declared by `@dataclasses.dataclass`, whose fields the decorator turns into its constructor,
-    its equality and its representation.
-- id: exception
-  preferred: exception
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: An **exception** is a value that Python raises to end a call early, an instance of `BaseException`, such as an error, a cancellation or `SystemExit`.
-- id: not-given
-  preferred: not given
-  admitted: []
-  kind-of: absence
-  part-of: []
-  with: []
-  definition: A **not given** is an absence of an argument that its caller left out, told apart from a value the caller passed.
-- id: task-group
-  preferred: task group
-  admitted: []
-  kind-of: concurrency-scope
-  part-of: []
-  with: []
-  definition: A **task group** is a concurrency scope that an async library gives as one object, such as `asyncio.TaskGroup`.
+  - id: annotation
+    preferred: annotation
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: An **annotation** is code that states the type of a name, a parameter or a return
+      for a type checker to read.
+  - id: catch-clause
+    preferred: catch clause
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: 'A **catch clause** is code, a clause of a `try` statement, that catches a failure:
+      an `except` clause, or an `except*` clause, which catches the members of an exception
+      group.'
+  - id: dataclass
+    preferred: dataclass
+    admitted: []
+    kind-of: class
+    part-of: []
+    with: []
+    definition: A **dataclass** is a class declared by `@dataclasses.dataclass`, whose fields the
+      decorator turns into its constructor, its equality and its representation.
+  - id: exception
+    preferred: exception
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: An **exception** is a value that Python raises to end a call early, an instance of
+      `BaseException`, such as an error, a cancellation or `SystemExit`.
+  - id: not-given
+    preferred: not given
+    admitted: []
+    kind-of: absence
+    part-of: []
+    with: []
+    definition: A **not given** is an absence of an argument that its caller left out, told apart
+      from a value the caller passed.
+  - id: task-group
+    preferred: task group
+    admitted: []
+    kind-of: concurrency-scope
+    part-of: []
+    with: []
+    definition: A **task group** is a concurrency scope that an async library gives as one object,
+      such as `asyncio.TaskGroup`.
 fact-types: []
 parameters: []

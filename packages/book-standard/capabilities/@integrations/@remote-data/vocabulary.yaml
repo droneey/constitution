@@ -1,33 +1,38 @@
 concepts:
-- id: remote-data
-  preferred: remote data
-  admitted: []
-  kind-of: information
-  part-of: []
-  with: []
-  definition: '**Remote data** is information, data another system owns and decides on, which the program reads to show or act on and changes only through that system.'
-- id: remote-data-cache
-  preferred: remote-data cache
-  admitted: []
-  kind-of: runtime-entity
-  part-of: []
-  with: []
-  definition: The **remote-data cache** is a runtime entity of the program that holds the remote data it has read, each entry under the cache key of the remote-data read that fetched it.
-- id: remote-data-write
-  preferred: remote-data write
-  admitted:
-  - write of remote data
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **remote-data write** is an occurrence in which the program asks, or sets out to ask, the system that owns remote data to change it, whether or not it does.
-- id: remote-data-read
-  preferred: remote-data read
-  admitted:
-  - read of remote data
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **remote-data read** is an occurrence in which the program asks, or sets out to ask, for remote data, of its remote-data cache or of the system that owns it, whether or not it gets it.
+  - id: remote-data
+    preferred: remote data
+    admitted: []
+    kind-of: information
+    part-of: []
+    with: []
+    definition: '**Remote data** is information, data another system owns and decides on, which the
+      program reads to show or act on and changes only through that system.'
+  - id: remote-data-cache
+    preferred: remote-data cache
+    admitted: []
+    kind-of: runtime-entity
+    part-of: []
+    with: []
+    definition: The **remote-data cache** is a runtime entity of the program that holds the remote
+      data it has read, each entry under the cache key of the remote-data read that fetched it.
+  - id: remote-data-write
+    preferred: remote-data write
+    admitted:
+      - write of remote data
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **remote-data write** is an occurrence in which the program asks, or sets out to
+      ask, the system that owns remote data to change it, whether or not it does.
+  - id: remote-data-read
+    preferred: remote-data read
+    admitted:
+      - read of remote data
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **remote-data read** is an occurrence in which the program asks, or sets out to
+      ask, for remote data, of its remote-data cache or of the system that owns it, whether or
+      not it gets it.
 fact-types: []
 parameters: []

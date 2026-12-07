@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: participant-tells-participant
 about:
   role: knowledge

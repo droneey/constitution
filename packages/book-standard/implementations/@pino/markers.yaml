@@ -3,6 +3,6 @@
   host: manifest
   regex: '"pino"\s*:'
   pos:
-  - '{"dependencies": {"pino": "1.0.0"}}'
+    - '{"dependencies": {"pino": "1.0.0"}}'
   neg:
-  - '{"dependencies": {"pino-extra": "1.0.0"}}'
+    - '{"dependencies": {"pino-extra": "1.0.0"}}'

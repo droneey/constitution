@@ -3,10 +3,10 @@
   host: program-file
   regex: (?i:\bwebhook)
   pos:
-  - 'headers: { ''webhook-id'': webhook.id, ''webhook-timestamp'': timestamp }
+    - "headers: { 'webhook-id': webhook.id, 'webhook-timestamp': timestamp }
 
-    '
+      "
   neg:
-  - 'headers: { ''content-type'': ''application/json'' }
+    - "headers: { 'content-type': 'application/json' }
 
-    '
+      "

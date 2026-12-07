@@ -1,0 +1,45 @@
+{
+  "motion": {
+    "$description": "How things move: the primitives, durations and easings.",
+    "duration": {
+      "$type": "duration",
+      "0": {
+        "$value": {
+          "unit": "ms",
+          "value": 0
+        }
+      },
+      "100": {
+        "$value": {
+          "unit": "ms",
+          "value": 100
+        }
+      },
+      "200": {
+        "$value": {
+          "unit": "ms",
+          "value": 200
+        }
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.25,
+          0.1,
+          0.25,
+          1
+        ]
+      },
+      "out": {
+        "$value": [
+          0.23,
+          1,
+          0.32,
+          1
+        ]
+      }
+    }
+  }
+}

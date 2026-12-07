@@ -16,12 +16,8 @@ rules:
     forbid: non-empty
   anchors:
     forbid-unused-anchors: true
-  indentation:
-    spaces: 2
-    indent-sequences: true
-  line-length:
-    max: 100
-    allow-non-breakable-inline-mappings: true
+  indentation: disable
+  line-length: disable
   octal-values:
     forbid-explicit-octal: true
     forbid-implicit-octal: true

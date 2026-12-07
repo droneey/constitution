@@ -1,0 +1,28 @@
+- id: dependency.quint.informalsystems-quint
+  concept: dependency
+  host: manifest
+  regex: '"@informalsystems/quint"\s*:'
+  pos:
+    - '{"devDependencies": {"@informalsystems/quint": "0.33.1"}}'
+  neg:
+    - '{"devDependencies": {"@informalsystems/quint-connect": "0.1.0"}}'
+- id: program-file.quint
+  concept: program-file
+  glob:
+    - '**/*.qnt'
+  pos:
+    - quint/refunds.qnt
+    - tests/quint/refunds.test.qnt
+  neg:
+    - quint/refunds.itf.json
+    - src/refunds.ts
+- id: case.holds.quint
+  concept: case
+  host: program-file
+  regex: \brun\s+\w+\s*=
+  pos:
+    - '  run refundOnceTest = init.then(request).then(payOut).expect(invariants)'
+    - '  run refundOnce = init.then(request)'
+  neg:
+    - '  action step = any { request, payOut }'
+    - 'const run = start;'

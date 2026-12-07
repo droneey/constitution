@@ -1,18 +1,18 @@
 '*':
-- ${unit.top}/.editorconfig: !ini
-    ? ''
-    : root: true
-  .editorconfig: !ini
-    '*':
-      trim_trailing_whitespace: true
-      insert_final_newline: true
-- with:
-  - shfmt
-  .editorconfig: !ini
-    '*.{sh,bash}':
-      switch_case_indent: true
-- with:
-  - version-control
-  .editorconfig: !ini
-    '*':
-      end_of_line: lf
+  - ${unit.top}/.editorconfig: !ini
+      '':
+        root: true
+    .editorconfig: !ini
+      '*':
+        trim_trailing_whitespace: true
+        insert_final_newline: true
+  - with:
+      - shfmt
+    .editorconfig: !ini
+      '*.{sh,bash}':
+        switch_case_indent: true
+  - with:
+      - version-control
+    .editorconfig: !ini
+      '*':
+        end_of_line: lf

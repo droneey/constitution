@@ -1,0 +1,55 @@
+{
+  "mutate": [
+    "{src,lib}/**/!(*.+(s|S)pec|*.+(t|T)est).+(cjs|mjs|js|ts|cts|mts|jsx|tsx|html|vue|svelte)",
+    "!**/tests/e2e/**/test_*.py",
+    "!**/*.e2e.test.*",
+    "!**/*_fake.py",
+    "!**/*.fake.*",
+    "!**/*_fixtures.py",
+    "!**/*.fixtures.*",
+    "!**/*.golden.*",
+    "!**/tests/integration/**/test_*.py",
+    "!**/*.integration.test.*",
+    "!**/__snapshots__/*.snap",
+    "!**/test_*.py",
+    "!**/*.test.*",
+    "!**/*.gen/**",
+    "!**/*_gen/**",
+    "!**/*.gen.*",
+    "!**/*_gen.py",
+    "!.droneey/constitution/presets.gen/**",
+    "!**/main.py",
+    "!**/__main__.py",
+    "!**/main.ts",
+    "!**/*_messages.py",
+    "!**/*.messages.*",
+    "implementations/@tsc/_code/presets/plugins/typescript/published-declarations.ts"
+  ],
+  "reporters": [
+    "clear-text"
+  ],
+  "clearTextReporter": {
+    "allowColor": false,
+    "logTests": false
+  },
+  "tempDirName": ".stryker-tmp",
+  "tsconfigFile": "stryker-has-no-tsconfig.json",
+  "timeoutMS": 30000,
+  "concurrency": "50%",
+  "ignorePatterns": [
+    "/.droneey/constitution/vendor/program",
+    "*/worktrees",
+    "/.venv"
+  ],
+  "incremental": false,
+  "thresholds": {
+    "break": 100,
+    "high": 100,
+    "low": 100
+  },
+  "testRunner": "command",
+  "commandRunner": {
+    "command": "bun --config=./bunfig.mutation.toml test --bail"
+  },
+  "coverageAnalysis": "off"
+}

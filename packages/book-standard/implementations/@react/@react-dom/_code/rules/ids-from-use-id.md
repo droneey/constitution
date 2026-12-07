@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **component** renders the same on the server and the client. Every **identifier** written as an `id` comes from `useId`, and every browser global it renders from is read in a **React effect** or through `useSyncExternalStore` with a `getServerSnapshot`. Exempt: from the second sentence's ids, the `id` of an **element** other than a labelled **control** that the **composition root** renders once, written as a **constant** under a **suppression**.
+Every **component** renders the same on the server and the client. Every **identifier** by which one **element** refers to another, through `htmlFor` or an `aria-` attribute, comes from `useId`, and every browser global the **component** renders from is read in a **React effect** or through `useSyncExternalStore` with a `getServerSnapshot`.
 
 ## Why
 

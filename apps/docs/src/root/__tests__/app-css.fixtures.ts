@@ -43,16 +43,21 @@ const setByTheProgressRingOnItsCircle: ReadonlySet<string> = new Set([
   '--toc-fill-property',
 ]);
 
+const setByTheContentsHeadingOnItsText: ReadonlySet<string> = new Set([
+  '--toc-roll',
+]);
+
 const setAtRuntime: ReadonlySet<string> = setByBaseUiOnWhatItMeasures
   .union(setByFumadocsOnItsLayoutAndWidgets)
   .union(setByShikiOnEachToken)
-  .union(setByTheProgressRingOnItsCircle);
+  .union(setByTheProgressRingOnItsCircle)
+  .union(setByTheContentsHeadingOnItsText);
 
 const DECLARATION = /(?:^|[{;\s])(?<name>--[\w-]+)\s*:/gu;
 const REGISTRATION = /@property\s+(?<name>--[\w-]+)/gu;
 const READ_WITHOUT_FALLBACK = /var\(\s*(?<name>--[\w-]+)\s*\)/gu;
 
-const namesOf = (css: string, pattern: RegExp): Set<string> =>
+const collectNames = (css: string, pattern: RegExp): Set<string> =>
   new Set(Array.from(css.matchAll(pattern), ({ groups }) => groups?.name ?? ''));
 
 // Why: Tailwind's optimiser is left out, as it neither adds nor drops a custom property and only
@@ -90,12 +95,14 @@ const buildAppCss = async (): Promise<string> => {
     .join('\n');
 };
 
-const undefinedReadsOf = (css: string): string[] => {
-  const defined = namesOf(css, DECLARATION).union(namesOf(css, REGISTRATION)).union(setAtRuntime);
+const collectUndefinedReads = (css: string): string[] => {
+  const defined = collectNames(css, DECLARATION)
+    .union(collectNames(css, REGISTRATION))
+    .union(setAtRuntime);
 
   return [
-    ...namesOf(css, READ_WITHOUT_FALLBACK).difference(defined),
+    ...collectNames(css, READ_WITHOUT_FALLBACK).difference(defined),
   ].toSorted((one, other) => one.localeCompare(other));
 };
 
-export { buildAppCss, undefinedReadsOf };
+export { buildAppCss, collectUndefinedReads };

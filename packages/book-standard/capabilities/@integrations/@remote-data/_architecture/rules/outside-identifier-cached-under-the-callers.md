@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Where the **binding units** keep the **remote-data cache**, every outside **identifier** of a **command** storing no **aggregate** is cached under its caller's. That is what the **remote system** minted for the **command** and the follow-up its **port** reported, such as the **address** of a payment **page**: the **use case** hands them to the **progress reporter** with the caller's **identifier**, the **binding unit** writes them into the **remote-data cache** entry of the **command**'s **query** under that **identifier**, and that **query** reads them there.
+Where the **binding units** keep the **remote-data cache**, every outside **identifier** and follow-up a **remote system** minted for a **command** storing no **aggregate**, such as the **address** of a payment **page**, is written by the **binding unit** into the **remote-data cache** entry of the **command**'s **query** under its caller's **identifier**, and that **query** reads it there.
 
 ## Why
 
@@ -39,5 +39,3 @@ let progress = {
     cache.write(paymentKeys.buildDetail(paymentId), started)
 }
 ```
-
-## Library

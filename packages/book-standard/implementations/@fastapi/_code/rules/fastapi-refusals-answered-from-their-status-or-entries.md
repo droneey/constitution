@@ -19,14 +19,14 @@ FastAPI raises these before any handler runs, with no code of the program's erro
 
 ```py title="Avoid"
 async def answer_validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
-    return JSONResponse(status_code=422, content={"detail": error.errors()})
+  return JSONResponse(status_code=422, content={'detail': error.errors()})
 ```
 
 ```py title="Prefer"
 async def answer_validation_error(request: Request, error: RequestValidationError) -> JSONResponse:
-    details = tuple(
-        ErrorDetail(path=tuple(str(part) for part in entry["loc"]), code=entry["type"])
-        for entry in error.errors()
-    )
-    return answer_failure(ValidationFailedError(details=details))
+  details = tuple(
+    ErrorDetail(path=tuple(str(part) for part in entry['loc']), code=entry['type'])
+    for entry in error.errors()
+  )
+  return answer_failure(ValidationFailedError(details=details))
 ```

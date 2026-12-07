@@ -6,6 +6,10 @@ rules
 
 read
 
+# Terms (/docs/reference:terms)
+
+words
+
 # Decisions (/docs/decisions)
 
 decided

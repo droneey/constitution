@@ -18,16 +18,16 @@ A CI run that draws new inputs, or reads a database kept from an earlier run, ca
 
 ```py title="Avoid"
 # tests/conftest.py
-settings.register_profile("ci", max_examples=500, deadline=None)
+settings.register_profile('ci', max_examples=500, deadline=None)
 
-if os.environ.get("CI"):
-    settings.load_profile("ci")
+if os.environ.get('CI'):
+  settings.load_profile('ci')
 ```
 
 ```py title="Prefer"
 # tests/conftest.py
-settings.register_profile("local", deadline=None)
+settings.register_profile('local', deadline=None)
 
-if not os.environ.get("CI"):
-    settings.load_profile("local")
+if not os.environ.get('CI'):
+  settings.load_profile('local')
 ```

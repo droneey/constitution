@@ -1,0 +1,149 @@
+{
+  "font": {
+    "$description": "The styles of text, each one typography composite named by its kind — body, label, heading, code or inline — that reads the scales of the type.",
+    "body": {
+      "$type": "typography",
+      "$description": "Running text.",
+      "xs": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.12}",
+          "fontWeight": "{font.weight.400}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.12}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.400}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.14-relaxed}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.16}",
+          "fontWeight": "{font.weight.400}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.16}"
+        }
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$description": "Interface text: the words of controls, menus and navigation.",
+      "xs": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.12}",
+          "fontWeight": "{font.weight.450}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.12}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.450}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.14}"
+        }
+      }
+    },
+    "heading": {
+      "$type": "typography",
+      "xs": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.14}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.16}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.16}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.20}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.20}"
+        }
+      },
+      "lg": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.24}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.24}"
+        }
+      },
+      "xl": {
+        "$value": {
+          "fontFamily": "{font.family.sans}",
+          "fontSize": "{font.size.32}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.32}"
+        }
+      }
+    },
+    "code": {
+      "$type": "typography",
+      "xs": {
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.12}",
+          "fontWeight": "{font.weight.400}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.12}"
+        }
+      },
+      "sm": {
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.14}",
+          "fontWeight": "{font.weight.400}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.14}"
+        }
+      },
+      "md": {
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.16}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.normal}",
+          "lineHeight": "{font.leading.16}"
+        }
+      }
+    },
+    "inline": {
+      "$type": "typography",
+      "$description": "The text of a small box set within a line, such as a rule's level: a short word in capitals.",
+      "xs": {
+        "$value": {
+          "fontFamily": "{font.family.mono}",
+          "fontSize": "{font.size.12}",
+          "fontWeight": "{font.weight.600}",
+          "letterSpacing": "{font.tracking.wide}",
+          "lineHeight": "{font.leading.12}"
+        }
+      }
+    }
+  }
+}

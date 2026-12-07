@@ -1,30 +1,42 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join, matchesGlob, relative } from 'node:path';
+import { join } from 'node:path';
 
-import { PATH_SEPARATOR } from '#/kernel/constants';
-import type { AbsolutePath } from '#/kernel/value-objects';
-import { UnitRelativePath } from '#/kernel/value-objects';
-import { recognise } from '#/libs/errors';
-import { problemPathsOf } from '#/libs/schemas';
+import { INSTRUMENTER_CONSTANTS } from '@stryker-mutator/api/core';
 
-import type { SpecRunner } from '../../application/contracts';
-import type { SpecRun } from '../../domain/spec-run/entities';
-import { SpecRunStatus } from '../../domain/spec-run/entities';
-import { SpecSettingsError, SpecSettingsFailure } from '../../domain/spec-run/errors';
-import type { SpecSettings } from './spec-settings.model.ts';
-import { specSettingsModel } from './spec-settings.model.ts';
-import { streamTextOf } from './stream-text.utils.ts';
+import type { SpecRunnerPort, SpecsToRun } from '../../application/contracts';
+import { DefectError } from '../../application/errors';
+import { SpecRunStatus } from '../../domain/spec-run/value-objects';
+import { MUTATION_CONFIG_FILE_NAME } from './mutation-config.constants.ts';
+import { selectNamedVariables } from './named-variables.utils.ts';
+import { readStreamText } from './stream-text.utils.ts';
 
-interface BunTestSpecRunnerInput {
-  readonly env: Readonly<Record<string, string>>;
-  readonly outputLimitBytes: number;
-  readonly unitFolderPath: AbsolutePath;
+interface BunTestSpecRunnerOptions {
+  readonly environment: Readonly<Record<string, string | undefined>>;
+  readonly unitFolderPath: string;
 }
 
-const CONFIG_FILE_NAME = 'bunfig.mutation.toml';
-const DEPENDENCY_FOLDER_NAME = 'node_modules';
+interface FinishedRun {
+  readonly exitCode: number;
+  readonly failureText: string;
+}
 
-const configOption = `--config=./${CONFIG_FILE_NAME}`;
+enum BunTestExitCode {
+  Passed = 0,
+}
+
+const PASSED_ON_VARIABLE_NAMES = [
+  'HOME',
+  'PATH',
+  'TMPDIR',
+] as const;
+
+// Why: only a runaway run of the specs writes this much error output, and a mutant's verdict needs
+// none of what is cut.
+const OUTPUT_LIMIT_BYTES = 268_435_456;
+
+const configOption = `--config=./${MUTATION_CONFIG_FILE_NAME}`;
+
+// Why: the preload ends the run when its worker dies, which leaves no runner to call it off.
+const preloadOption = `--preload=${join(import.meta.dir, '../../../../entrypoints/end-with-worker/main.ts')}`;
 
 // Why: a mutant's verdict needs no case past the first failure.
 const COMMAND = [
@@ -32,134 +44,96 @@ const COMMAND = [
   configOption,
   'test',
   '--bail',
+  preloadOption,
 ] as const;
 
-const specGlob = new Bun.Glob('**/*.test.{ts,tsx}');
+const createBunTestSpecRunnerAdapter = ({
+  environment,
+  unitFolderPath,
+}: BunTestSpecRunnerOptions): SpecRunnerPort => {
+  const passedOnVariables = selectNamedVariables({
+    environment,
+    names: PASSED_ON_VARIABLE_NAMES,
+  });
 
-const isSyntaxError = (caught: unknown): boolean => caught instanceof SyntaxError;
-
-/** @throws {SpecSettingsError} when the text is no TOML */
-const tomlOf = (configText: string): unknown => {
-  try {
-    return Bun.TOML.parse(configText);
-  } catch (error) {
-    recognise({
-      caught: error,
-      isRecognised: isSyntaxError,
-    });
-
-    throw new SpecSettingsError(
-      {
-        code: SpecSettingsFailure.Unparsable,
-        fileName: CONFIG_FILE_NAME,
-      },
-      {
-        cause: error,
-      },
-    );
-  }
-};
-
-/**
- * @throws {SpecSettingsError} when the unit has none, or it is no TOML of the shape
- * `bun test` reads
- */
-const specSettingsIn = (unitFolderPath: AbsolutePath): SpecSettings['test'] => {
-  const configPath = join(unitFolderPath, CONFIG_FILE_NAME);
-
-  if (!existsSync(configPath)) {
-    throw new SpecSettingsError({
-      code: SpecSettingsFailure.Missing,
-      fileName: CONFIG_FILE_NAME,
-    });
-  }
-
-  const parsing = specSettingsModel.safeParse(
-    // Stryker disable next-line StringLiteral: Bun reads the TOML's bytes as UTF-8 when no encoding is named
-    tomlOf(readFileSync(configPath, 'utf8')),
-  );
-
-  if (!parsing.success) {
-    throw new SpecSettingsError({
-      code: SpecSettingsFailure.Malformed,
-      fileName: CONFIG_FILE_NAME,
-      problemPaths: problemPathsOf(parsing.error),
-    });
-  }
-
-  return parsing.data.test;
-};
-
-const bunTestSpecRunner = (input: BunTestSpecRunnerInput): SpecRunner => ({
-  /**
-   * @throws {SpecSettingsError} when the unit has none, or it is no TOML of the shape `bun
-   * test` reads
-   */
-  findSpecPaths: (): readonly UnitRelativePath[] => {
-    const settings = specSettingsIn(input.unitFolderPath);
-    const rootFolderPath = join(input.unitFolderPath, settings.root);
-
-    return [
-      ...specGlob.scanSync({
-        cwd: rootFolderPath,
-      }),
-    ]
-      .map((foundPath) => relative(input.unitFolderPath, join(rootFolderPath, foundPath)))
-      .filter(
-        (specPath) =>
-          !(
-            specPath.split(PATH_SEPARATOR).includes(DEPENDENCY_FOLDER_NAME) ||
-            settings.pathIgnorePatterns.some((glob) => matchesGlob(specPath, glob))
-          ),
-      )
-      .map(UnitRelativePath.create);
-  },
-  run: async (run): Promise<SpecRun> => {
-    const timeoutSignal = AbortSignal.timeout(run.timeoutMs);
-    const running = Bun.spawn(
-      [
-        ...COMMAND,
-        ...run.specPaths.map((specPath) => `./${specPath}`),
-      ],
-      {
-        cwd: input.unitFolderPath,
-        env: {
-          ...input.env,
-          ...run.addedVariables,
+  const runBunTest = async (specs: SpecsToRun, signal: AbortSignal): Promise<FinishedRun> => {
+    try {
+      const running = Bun.spawn(
+        [
+          ...COMMAND,
+          ...specs.specPaths.map((specPath) => `./${specPath}`),
+        ],
+        {
+          cwd: unitFolderPath,
+          env: {
+            ...passedOnVariables,
+            // Stryker disable next-line ConditionalExpression: Bun leaves out a variable set to undefined, so the specs see the same variables either way
+            ...(specs.activeMutantId === undefined
+              ? {}
+              : {
+                  [INSTRUMENTER_CONSTANTS.ACTIVE_MUTANT_ENV_VARIABLE]: specs.activeMutantId,
+                }),
+          },
+          signal,
+          stderr: 'pipe',
+          stdin: 'pipe',
+          stdout: 'ignore',
         },
-        signal: AbortSignal.any([
-          run.signal,
+      );
+      const [failureText, exitCode] = await Promise.all([
+        readStreamText({
+          limitBytes: OUTPUT_LIMIT_BYTES,
+          stream: running.stderr,
+        }),
+        running.exited,
+      ]);
+
+      return {
+        exitCode,
+        failureText,
+      };
+    } catch (error) {
+      // Stryker disable next-line StringLiteral: the message only a person reads
+      throw new DefectError(`bun test could not run in ${unitFolderPath}`, {
+        cause: error,
+      });
+    }
+  };
+
+  return {
+    runSpecs: async (specs, context) => {
+      // Why: `bun test` named no spec runs every spec of the unit.
+      if (specs.specPaths.length === 0) {
+        return {
+          status: SpecRunStatus.Passed,
+        };
+      }
+
+      const timeoutSignal = AbortSignal.timeout(context.timeoutMs);
+      const run = await runBunTest(
+        specs,
+        AbortSignal.any([
+          context.signal,
           timeoutSignal,
         ]),
-        stderr: 'pipe',
-        stdout: 'ignore',
-      },
-    );
-    const [stderrText, exitCode] = await Promise.all([
-      streamTextOf({
-        limitBytes: input.outputLimitBytes,
-        stream: running.stderr,
-      }),
-      running.exited,
-    ]);
+      );
 
-    if (timeoutSignal.aborted) {
-      return {
-        status: SpecRunStatus.TimedOut,
-      };
-    }
+      if (timeoutSignal.aborted) {
+        return {
+          status: SpecRunStatus.TimedOut,
+        };
+      }
 
-    if (exitCode !== 0) {
-      return {
-        status: SpecRunStatus.Failed,
-        stderrText,
-      };
-    }
+      return run.exitCode === BunTestExitCode.Passed
+        ? {
+            status: SpecRunStatus.Passed,
+          }
+        : {
+            failureText: run.failureText,
+            status: SpecRunStatus.Failed,
+          };
+    },
+  };
+};
 
-    return {
-      status: SpecRunStatus.Passed,
-    };
-  },
-});
-
-export { bunTestSpecRunner };
+export { createBunTestSpecRunnerAdapter };

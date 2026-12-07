@@ -1,323 +1,256 @@
 libs-import-no-code-of-the-program:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=libs-import-no-code-of-the-program.lib]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.lib}'
-            - '${marker.production-code}'
-        layers[name=libs-import-no-code-of-the-program.outside]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.lib}'
-        ruleset:
-          libs-import-no-code-of-the-program.lib:
-            disallow_layer_dependencies:
-            - libs-import-no-code-of-the-program.outside
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=libs-import-no-code-of-the-program.lib]:
+            collectors:
+              - type: file_regex
+                regex: !regex
+                  - '${marker.lib}'
+                  - '${marker.production-code}'
+          layers[name=libs-import-no-code-of-the-program.outside]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.lib}'
+          ruleset:
+            libs-import-no-code-of-the-program.lib:
+              disallow_layer_dependencies:
+                - libs-import-no-code-of-the-program.outside
 adapter-imports-only-its-owners-domain-ports-or-shared-layers:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.adapter]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.adapter}'
-        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.use-case]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.use-case}'
-        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.presentation]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.presentation}'
-        layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.root]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.composition-root}'
-        ruleset:
-          adapter-imports-only-its-owners-domain-ports-or-shared-layers.adapter:
-            disallow_layer_dependencies:
-            - adapter-imports-only-its-owners-domain-ports-or-shared-layers.use-case
-            - adapter-imports-only-its-owners-domain-ports-or-shared-layers.presentation
-            - adapter-imports-only-its-owners-domain-ports-or-shared-layers.root
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.adapter]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.adapter}'
+          layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.use-case]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.use-case}'
+          layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.presentation]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.presentation}'
+          layers[name=adapter-imports-only-its-owners-domain-ports-or-shared-layers.root]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.composition-root}'
+          ruleset:
+            adapter-imports-only-its-owners-domain-ports-or-shared-layers.adapter:
+              disallow_layer_dependencies:
+                - adapter-imports-only-its-owners-domain-ports-or-shared-layers.use-case
+                - adapter-imports-only-its-owners-domain-ports-or-shared-layers.presentation
+                - adapter-imports-only-its-owners-domain-ports-or-shared-layers.root
 entrypoint-never-imported:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=entrypoint-never-imported.entrypoint]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.entrypoint}'
-        layers[name=entrypoint-never-imported.outside]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: ^
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.entrypoint}'
-        ruleset:
-          entrypoint-never-imported.outside:
-            disallow_layer_dependencies:
-            - entrypoint-never-imported.entrypoint
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=entrypoint-never-imported.entrypoint]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.entrypoint}'
+          layers[name=entrypoint-never-imported.outside]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: ^
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.entrypoint}'
+          ruleset:
+            entrypoint-never-imported.outside:
+              disallow_layer_dependencies:
+                - entrypoint-never-imported.entrypoint
 side-imports-nothing-of-the-other-side:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=side-imports-nothing-of-the-other-side.read]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.read-side}'
-        layers[name=side-imports-nothing-of-the-other-side.command]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.command}'
-        ruleset:
-          side-imports-nothing-of-the-other-side.read:
-            disallow_layer_dependencies:
-            - side-imports-nothing-of-the-other-side.command
-          side-imports-nothing-of-the-other-side.command:
-            disallow_layer_dependencies:
-            - side-imports-nothing-of-the-other-side.read
+  - with: []
+    # Why: a file_regex layer cannot tell one feature from another, so the entry bars a side's
+    # imports
+    # of the other side of every feature, further than its rule, which bars only its own feature's.
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=side-imports-nothing-of-the-other-side.read]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.read-side}'
+          layers[name=side-imports-nothing-of-the-other-side.command]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.command}'
+          ruleset:
+            side-imports-nothing-of-the-other-side.read:
+              disallow_layer_dependencies:
+                - side-imports-nothing-of-the-other-side.command
+            side-imports-nothing-of-the-other-side.command:
+              disallow_layer_dependencies:
+                - side-imports-nothing-of-the-other-side.read
 domain-and-application-log-nothing:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=domain-and-application-log-nothing.layers]:
-          collectors:
-          - type: bool
-            any_of:
-            - type: file_regex
-              regex: !regex '${marker.domain-layer}'
-            - type: file_regex
-              regex: !regex '${marker.application-layer}'
-        ruleset:
-          domain-and-application-log-nothing.layers:
-            disallow_external_imports:
-            - logging
-- with:
-  - structlog
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=domain-and-application-log-nothing.layers]:
-          collectors:
-          - type: bool
-            any_of:
-            - type: file_regex
-              regex: !regex '${marker.domain-layer}'
-            - type: file_regex
-              regex: !regex '${marker.application-layer}'
-        ruleset:
-          domain-and-application-log-nothing.layers:
-            disallow_external_imports:
-            - structlog
-layer-imports-dependencies-by-its-role:
-- with:
-  - fastapi
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=layer-imports-dependencies-by-its-role.inner]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.domain-layer}'
-            - '${marker.production-code}'
-          - type: file_regex
-            regex: !regex
-            - '${marker.application-layer}'
-            - '${marker.production-code}'
-          - type: file_regex
-            regex: !regex
-            - '${marker.kernel}'
-            - '${marker.production-code}'
-        ruleset:
-          layer-imports-dependencies-by-its-role.inner:
-            disallow_external_imports:
-            - fastapi
-- with:
-  - fastmcp
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=layer-imports-dependencies-by-its-role.inner]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.domain-layer}'
-            - '${marker.production-code}'
-          - type: file_regex
-            regex: !regex
-            - '${marker.application-layer}'
-            - '${marker.production-code}'
-          - type: file_regex
-            regex: !regex
-            - '${marker.kernel}'
-            - '${marker.production-code}'
-        ruleset:
-          layer-imports-dependencies-by-its-role.inner:
-            disallow_external_imports:
-            - fastmcp
-- with:
-  - structlog
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=layer-imports-dependencies-by-its-role.inner]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.domain-layer}'
-            - '${marker.production-code}'
-          - type: file_regex
-            regex: !regex
-            - '${marker.application-layer}'
-            - '${marker.production-code}'
-          - type: file_regex
-            regex: !regex
-            - '${marker.kernel}'
-            - '${marker.production-code}'
-        ruleset:
-          layer-imports-dependencies-by-its-role.inner:
-            disallow_external_imports:
-            - structlog
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=domain-and-application-log-nothing.layers]:
+            collectors:
+              - type: bool
+                any_of:
+                  - type: file_regex
+                    regex: !regex '${marker.domain-layer}'
+                  - type: file_regex
+                    regex: !regex '${marker.application-layer}'
+          ruleset:
+            domain-and-application-log-nothing.layers:
+              disallow_external_imports:
+                - logging
+  - with:
+      - structlog
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=domain-and-application-log-nothing.layers]:
+            collectors:
+              - type: bool
+                any_of:
+                  - type: file_regex
+                    regex: !regex '${marker.domain-layer}'
+                  - type: file_regex
+                    regex: !regex '${marker.application-layer}'
+          ruleset:
+            domain-and-application-log-nothing.layers:
+              disallow_external_imports:
+                - structlog
 import-points-inward:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        layers[name=import-points-inward.kernel]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.kernel}'
-            - '${marker.production-code}'
-        layers[name=import-points-inward.outside-kernel]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.kernel}'
-        layers[name=import-points-inward.domain]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.domain-layer}'
-            - '${marker.production-code}'
-        layers[name=import-points-inward.outside-domain]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.domain-layer}'
-            - type: file_regex
-              regex: !regex '${marker.kernel}'
-        layers[name=import-points-inward.port]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.port}'
-        layers[name=import-points-inward.application]:
-          collectors:
-          - type: file_regex
-            regex: !regex
-            - '${marker.application-layer}'
-            - '${marker.production-code}'
-        layers[name=import-points-inward.outside-application]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.application-layer}'
-            - type: file_regex
-              regex: !regex '${marker.domain-layer}'
-            - type: file_regex
-              regex: !regex '${marker.kernel}'
-            - type: file_regex
-              regex: !regex '${marker.feature}/${marker.surface}'
-        layers[name=import-points-inward.feature-application]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex
-              - '${marker.application-layer}'
-              - '${marker.feature}'
-              - '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.composition-module}'
-        layers[name=import-points-inward.composition]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.composition-module}'
-        layers[name=import-points-inward.root]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.composition-root}'
-        layers[name=import-points-inward.outside-root]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.entry-file}'
-            - type: file_regex
-              regex: !regex '${marker.composition-root}'
-        layers[name=import-points-inward.integration]:
-          collectors:
-          - type: file_regex
-            regex: !regex '${marker.integration}'
-        layers[name=import-points-inward.outside-integration]:
-          collectors:
-          - type: bool
-            must:
-            - type: file_regex
-              regex: !regex '${marker.production-code}'
-            must_not:
-            - type: file_regex
-              regex: !regex '${marker.integration}'
-        ruleset:
-          import-points-inward.kernel:
-            disallow_layer_dependencies:
-            - import-points-inward.outside-kernel
-          import-points-inward.domain:
-            disallow_layer_dependencies:
-            - import-points-inward.outside-domain
-            - import-points-inward.port
-          import-points-inward.application:
-            disallow_layer_dependencies:
-            - import-points-inward.outside-application
-          import-points-inward.feature-application:
-            disallow_layer_dependencies:
-            - import-points-inward.composition
-          import-points-inward.outside-root:
-            disallow_layer_dependencies:
-            - import-points-inward.root
-          import-points-inward.outside-integration:
-            disallow_layer_dependencies:
-            - import-points-inward.integration
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          layers[name=import-points-inward.kernel]:
+            collectors:
+              - type: file_regex
+                regex: !regex
+                  - '${marker.kernel}'
+                  - '${marker.production-code}'
+          layers[name=import-points-inward.outside-kernel]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.kernel}'
+          layers[name=import-points-inward.domain]:
+            collectors:
+              - type: file_regex
+                regex: !regex
+                  - '${marker.domain-layer}'
+                  - '${marker.production-code}'
+          layers[name=import-points-inward.outside-domain]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.domain-layer}'
+                  - type: file_regex
+                    regex: !regex '${marker.kernel}'
+          layers[name=import-points-inward.port]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.port}'
+          layers[name=import-points-inward.application]:
+            collectors:
+              - type: file_regex
+                regex: !regex
+                  - '${marker.application-layer}'
+                  - '${marker.production-code}'
+          layers[name=import-points-inward.outside-application]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.application-layer}'
+                  - type: file_regex
+                    regex: !regex '${marker.domain-layer}'
+                  - type: file_regex
+                    regex: !regex '${marker.kernel}'
+                  - type: file_regex
+                    regex: !regex '${marker.feature}/${marker.surface}'
+          layers[name=import-points-inward.feature-application]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex
+                      - '${marker.application-layer}'
+                      - '${marker.feature}'
+                      - '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.composition-module}'
+          layers[name=import-points-inward.composition]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.composition-module}'
+          layers[name=import-points-inward.root]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.composition-root}'
+          layers[name=import-points-inward.outside-root]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.entry-file}'
+                  - type: file_regex
+                    regex: !regex '${marker.composition-root}'
+          layers[name=import-points-inward.integration]:
+            collectors:
+              - type: file_regex
+                regex: !regex '${marker.integration}'
+          layers[name=import-points-inward.outside-integration]:
+            collectors:
+              - type: bool
+                must:
+                  - type: file_regex
+                    regex: !regex '${marker.production-code}'
+                must_not:
+                  - type: file_regex
+                    regex: !regex '${marker.integration}'
+          ruleset:
+            import-points-inward.kernel:
+              disallow_layer_dependencies:
+                - import-points-inward.outside-kernel
+            import-points-inward.domain:
+              disallow_layer_dependencies:
+                - import-points-inward.outside-domain
+                - import-points-inward.port
+            import-points-inward.application:
+              disallow_layer_dependencies:
+                - import-points-inward.outside-application
+            import-points-inward.feature-application:
+              disallow_layer_dependencies:
+                - import-points-inward.composition
+            import-points-inward.outside-root:
+              disallow_layer_dependencies:
+                - import-points-inward.root
+            import-points-inward.outside-integration:
+              disallow_layer_dependencies:
+                - import-points-inward.integration

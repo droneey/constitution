@@ -1,325 +1,336 @@
 suppression-silences-one-finding:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - PGH003
-      - PGH004
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - PGH003
+          - PGH004
 dead-code-deleted:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - ARG
-      - F401
-      - F841
-      - F842
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - ARG
+          - F401
+          - F841
+          - F842
 error-keeps-its-cause:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - B904
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - B904
 catch-handles-only-what-it-recognises:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - BLE001
-      - E722
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - BLE001
+          - E722
 failure-ignored-on-purpose-by-suppress:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - SIM105
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S110
-      - S112
-      - SIM105
-      flake8-bandit:
-        check-typed-exception: true
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - SIM105
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S110
+          - S112
+          - SIM105
+        flake8-bandit:
+          check-typed-exception: true
 function-takes-no-boolean-position:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - FBT001
-      - FBT002
-      - FBT003
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - FBT001
+          - FBT002
+          - FBT003
 comment-is-of-a-known-kind:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - ERA001
-      - FIX001
-      - FIX002
-      - FIX003
-      - FIX004
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - ERA001
+          - FIX001
+          - FIX002
+          - FIX003
+          - FIX004
 function-positional-parameters-bounded:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - PLR0917
-      pylint:
-        max-positional-args: ${parameter.max-positional-parameters}
-value-subset-named-beside-its-set:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - PLR2004
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - PLR0917
+        pylint:
+          max-positional-args: ${parameter.max-positional-parameters}
+literal-with-a-meaning-is-named:
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - PLR2004
 specs-lift-only-assert-package-and-literal-rules:
-- pyproject.toml:
-    tool:
-      ruff:
-        lint:
-          extend-per-file-ignores:
-            ${parameter.separate-spec-folder}/**:
-            - S101
-            - INP001
-            - PLR2004
+  - pyproject.toml:
+      tool:
+        ruff:
+          lint:
+            extend-per-file-ignores:
+              ${parameter.separate-spec-folder}/**:
+                - S101
+                - INP001
+                - PLR2004
 async-work-awaited-or-held-by-a-scope:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - RUF006
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - RUF006
+async-functions-never-block:
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - ASYNC210
+          - ASYNC212
+          - ASYNC220
+          - ASYNC221
+          - ASYNC222
+          - ASYNC230
+          - ASYNC251
 outside-call-has-a-timeout:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S113
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S113
 outside-input-never-rebuilt-as-objects:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S301
-      - S302
-      - S506
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S301
+          - S302
+          - S506
 outside-input-reaches-interpreters-as-parameters:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S308
-      - S602
-      - S604
-      - S605
-      - S608
-      - S610
-      - S611
-      - S701
-      - S702
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - G001
-      - G002
-      - G003
-      - G004
-      - S608
-      - S704
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S308
+          - S602
+          - S604
+          - S605
+          - S608
+          - S610
+          - S611
+          - S701
+          - S702
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - G001
+          - G002
+          - G003
+          - G004
+          - S608
+          - S704
 process-started-with-an-argument-list:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S602
-      - S604
-      - S605
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S602
+          - S604
+          - S605
 outside-input-parsed-without-external-references:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S313
-      - S314
-      - S315
-      - S316
-      - S317
-      - S318
-      - S319
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S313
+          - S314
+          - S315
+          - S316
+          - S317
+          - S318
+          - S319
 cryptographic-algorithm-approved-by-current-guidance:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S303
-      - S304
-      - S305
-      - S324
-      - S502
-      - S503
-      - S504
-      - S505
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S303
+          - S304
+          - S305
+          - S324
+          - S502
+          - S503
+          - S504
+          - S505
 text-never-passed-to-eval-or-exec:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S102
-      - S307
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S102
+          - S307
 opened-connection-verifies-its-peer:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S323
-      - S501
-      - S507
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S323
+          - S501
+          - S507
 temporary-file-named-unpredictably:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S108
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S108
 temporary-file-made-exclusively:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S306
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S306
 secret-never-in-the-repository:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S105
-      - S106
-      - S107
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S105
+          - S106
+          - S107
 guarding-token-from-a-cryptographic-random-source:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - S311
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - S311
 formatters-share-one-indent:
-- ${constitution.presets}/ruff/ruff.toml:
-    indent-width: ${parameter.indent-width}
-    format:
-      indent-style: space
+  - ${constitution.presets}/ruff/ruff.toml:
+      indent-width: ${parameter.indent-width}
+      format:
+        indent-style: space
 formatters-share-one-width:
-- whole: true
-  ${constitution.presets}/ruff/ruff.toml:
-    line-length: ${parameter.max-line-width}
+  - whole: true
+    ${constitution.presets}/ruff/ruff.toml:
+      line-length: ${parameter.max-line-width}
 debug-output-never-ships:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - T100
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - T100
 diagnostics-written-through-a-logger:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - T20
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - T20
 unchecked-type-never-used:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - ANN401
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - ANN001
-      - ANN002
-      - ANN003
-      - ANN201
-      - ANN202
-      - ANN204
-      - ANN205
-      - ANN206
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - ANN401
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - ANN001
+          - ANN002
+          - ANN003
+          - ANN201
+          - ANN202
+          - ANN204
+          - ANN205
+          - ANN206
 file-name-in-its-owners-case:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - N999
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - N999
 state-never-global-and-mutable:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - PLW0602
-      - PLW0603
-      - RUF012
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - PLW0602
+          - PLW0603
+          - RUF012
 resource-released-on-every-path:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - SIM115
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - SIM115
 narrowing-proves-all-it-claims:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - TID251
-      flake8-tidy-imports:
-        banned-api:
-          typing.cast:
-            msg: a type is proven by a check, never claimed by a cast
-          typing_extensions.cast:
-            msg: a type is proven by a check, never claimed by a cast
-overrides-marked-by-decorator:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - UP037
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - TID251
+        flake8-tidy-imports:
+          banned-api:
+            typing.cast:
+              msg: a type is proven by a check, never claimed by a cast
+            typing_extensions.cast:
+              msg: a type is proven by a check, never claimed by a cast
+annotation-never-stringified:
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - UP037
 deprecated-form-never-used:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - UP
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - UP
 generated-file-never-edited:
-- pyproject.toml:
-    tool:
-      ruff:
-        extend-exclude:
-        - '${marker.generated-file}'
+  - pyproject.toml:
+      tool:
+        ruff:
+          extend-exclude:
+            - '${marker.generated-file}'
 error-carries-a-code-never-a-status:
-- with:
-  - fastapi
-  - rest
-  ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - TID251
-      flake8-tidy-imports:
-        banned-api:
-          fastapi.HTTPException:
-            msg: the program raises the error kit's errors, which the handlers answer
-          starlette.exceptions.HTTPException:
-            msg: the program raises the error kit's errors, which the handlers answer
+  - with:
+      - fastapi
+      - rest
+    ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - TID251
+        flake8-tidy-imports:
+          banned-api:
+            fastapi.HTTPException:
+              msg: the program raises the error kit's errors, which the handlers answer
+            starlette.exceptions.HTTPException:
+              msg: the program raises the error kit's errors, which the handlers answer
 test-runs-in-a-sandbox:
-- with:
-  - pytest
-  ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - TID251
-      flake8-tidy-imports:
-        banned-api:
-          pytest.mark.flaky:
-            msg: a flaky case is fixed or deleted, never run again
+  - with:
+      - pytest
+    ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - TID251
+        flake8-tidy-imports:
+          banned-api:
+            pytest.mark.flaky:
+              msg: a flaky case is fixed or deleted, never run again
 coverage-gate-with-branches:
-- ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - TID251
-      flake8-tidy-imports:
-        banned-api:
-          pytest_asyncio:
-            msg: async specs run on AnyIO's plugin
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - TID251
+        flake8-tidy-imports:
+          banned-api:
+            pytest_asyncio:
+              msg: async specs run on AnyIO's plugin
 effect-faked-never-mocked:
-- with:
-  - pytest
-  ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - TID251
-      flake8-tidy-imports:
-        banned-api:
-          unittest.mock:
-            msg: an effect is replaced by the fake of its contract
+  - with:
+      - pytest
+    ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - TID251
+        flake8-tidy-imports:
+          banned-api:
+            unittest.mock:
+              msg: an effect is replaced by the fake of its contract
 test-runs-unconditionally:
-- with:
-  - pytest
-  ${constitution.presets}/ruff/ruff.toml:
-    lint:
-      extend-select:
-      - TID251
-      flake8-tidy-imports:
-        banned-api:
-          pytest.importorskip:
-            msg: a spec runs whole, or is deleted
-          pytest.mark.skip:
-            msg: a spec runs whole, or is deleted
-          pytest.mark.skipif:
-            msg: a spec runs whole, or is deleted
-          pytest.mark.xfail:
-            msg: a spec runs whole, or is deleted
-          pytest.skip:
-            msg: a spec runs whole, or is deleted
-          pytest.xfail:
-            msg: a spec runs whole, or is deleted
+  - with:
+      - pytest
+    ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - TID251
+        flake8-tidy-imports:
+          banned-api:
+            pytest.importorskip:
+              msg: a spec runs whole, or is deleted
+            pytest.mark.skip:
+              msg: a spec runs whole, or is deleted
+            pytest.mark.skipif:
+              msg: a spec runs whole, or is deleted
+            pytest.mark.xfail:
+              msg: a spec runs whole, or is deleted
+            pytest.skip:
+              msg: a spec runs whole, or is deleted
+            pytest.xfail:
+              msg: a spec runs whole, or is deleted

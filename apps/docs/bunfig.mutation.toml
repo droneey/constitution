@@ -5,6 +5,7 @@ preload = [
   "./.droneey/constitution/presets.gen/bun-test/dom.ts",
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
   "./src/__tests__/dom.fixtures.ts",
+  "./src/__tests__/property-seed.fixtures.ts",
   "./src/__tests__/sandbox.fixtures.ts"
 ]
 

@@ -1,4 +1,0 @@
-# The book of the design packages under packages/@design: what only they hold, beside book-standard.
-id: design
-requires:
-  - book-standard:code

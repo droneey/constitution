@@ -1,40 +1,38 @@
 ---
 level: must
-fact-type: artefact-imports-artefact
+fact-type: code-declares-declaration
 about:
-  role: importer
+  role: code
   concept: nest-module
 with: []
 tightens: null
 ---
 
-No **feature**'s **Nest module** imports another **feature**'s **Nest module**. It imports only **Nest modules** of its own **feature**, of ${parameter.piece}/ and those an installed **library** ships. No **module** is `@Global()`, but one a **library** ships that only the root's **module** imports.
+No **Nest module** of a **feature** is `@Global()`.
 
 ## Why
 
-A feature's module that imports another feature's ties the two features as an import of code would.
+A global module's providers reach every module with no import line, so one feature injects another's providers where no import, and no check of imports, shows that the two are tied.
 
 It builds on `feature-never-imports-a-feature`.
 
 ## Examples
 
 ```ts title="Avoid"
-// src/features/orders/presentation/module/orders.module.ts
-import { PaymentsModule } from '../../../payments';
-
+// src/features/payments/presentation/module/payments.module.ts
+@Global()
 @Module({
-  imports: [PaymentsModule],
-  controllers: [OrdersController],
+  providers: [PaymentGateway],
+  exports: [PaymentGateway],
 })
-export class OrdersModule {}
+export class PaymentsModule {}
 ```
 
 ```ts title="Prefer"
-// src/features/orders/presentation/module/orders.module.ts
-@Module({})
-export class OrdersModule {
-  static register({ imports }: OrdersModuleOptions): DynamicModule {
-    return { module: OrdersModule, imports, controllers: [OrdersController] };
-  }
-}
+// src/features/payments/presentation/module/payments.module.ts
+@Module({
+  providers: [PaymentGateway],
+  exports: [PaymentGateway],
+})
+export class PaymentsModule {}
 ```

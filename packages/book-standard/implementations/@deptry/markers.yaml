@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']deptry(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["deptry>=1"]'
+    - 'dependencies = ["deptry>=1"]'
   neg:
-  - 'dependencies = ["deptryx>=1"]'
+    - 'dependencies = ["deptryx>=1"]'

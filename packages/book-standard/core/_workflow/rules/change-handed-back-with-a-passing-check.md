@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **change** is reported done only once the **check** passes with no error and no warning.
+Every **change** is reported done only once the **check** passes with no error and no warning. Every **change** to what a **user** or a caller observes is also seen working before it is handed back, as by the **subcommand** run, the endpoint called, the screen used or the **published entry** called.
 
 ## Why
 
-A change handed back red, or with warnings, passes its failure to the next person, who did not cause it — the definition of done.
+A change handed back red, or with warnings, passes its failure to the next person, who did not cause it, and a passing check proves only the cases written, so a change handed back unrun fails its user at the first use the cases missed — the definition of done.
 
 ## Examples
 

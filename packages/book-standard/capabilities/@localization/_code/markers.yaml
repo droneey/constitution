@@ -3,25 +3,25 @@
   host: program-file
   regex: '\{\s*\w+\s*,\s*(?:plural|select|selectordinal)\s*,|^msgid\s+"|\bmessages\.format\s*\('
   pos:
-  - '"{count, plural, one {# line} other {# lines}}"'
-  - 'msgid "Order placed"'
-  - 'return messages.format("order.placed", { total });'
+    - '"{count, plural, one {# line} other {# lines}}"'
+    - 'msgid "Order placed"'
+    - 'return messages.format("order.placed", { total });'
   neg:
-  - 'const total = { count, plural };'
-  - 'const message = error.message;'
+    - 'const total = { count, plural };'
+    - 'const message = error.message;'
 - id: catalogue-message.path
   concept: catalogue-message
   glob:
-  - '${marker.message-file}'
-  - '**/*.po'
-  - '**/*.pot'
-  - '**/*.xliff'
-  - '**/*.xlf'
-  - '**/*.arb'
+    - '${marker.message-file}'
+    - '**/*.po'
+    - '**/*.pot'
+    - '**/*.xliff'
+    - '**/*.xlf'
+    - '**/*.arb'
   pos:
-  - locales/uk/messages.po
-  - lib/l10n/app_en.arb
+    - locales/uk/messages.po
+    - lib/l10n/app_en.arb
   neg:
-  - src/messages.md
-  - src/message.ts
-  - policy.postscript
+    - src/messages.md
+    - src/message.ts
+    - policy.postscript

@@ -1,0 +1,10 @@
+{
+  "font": {
+    "weight": {
+      "$type": "fontWeight",
+      "normal": {
+        "$value": 370
+      }
+    }
+  }
+}

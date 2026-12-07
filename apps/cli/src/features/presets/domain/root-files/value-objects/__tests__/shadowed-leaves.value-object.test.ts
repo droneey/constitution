@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { YamlValue } from '@droneey/constitution-model';
-import { FileFormat } from '@droneey/constitution-model';
+import { FileFormat, KEYED_ITEM_TAG } from '@droneey/constitution-model';
 
 import type { GeneratedFile } from '../../../generation/value-objects';
 import type { LeafPath } from '../../../shared/value-objects';
@@ -20,6 +20,20 @@ const readAt = (...keys: readonly string[]): LeafPath =>
   keys.map((k) => ({
     k,
   }));
+
+const buildKeyed = (keyedItem: YamlValue): YamlValue => ({
+  tag: KEYED_ITEM_TAG,
+  value: map(
+    [
+      'field',
+      'name',
+    ],
+    [
+      'item',
+      keyedItem,
+    ],
+  ),
+});
 
 const buildGeneratedFile = (path: string, content: YamlValue, unit = ''): GeneratedFile => ({
   content,
@@ -342,6 +356,151 @@ const cases: readonly ShadowCase[] = [
     condition: 'when the map that holds the import is absent from the tree',
     shadowed: [],
     tree: map(),
+  },
+  {
+    answer: extendsAnswer,
+    condition:
+      'when the imported file keys a list, only at the field of an item of an imported key, not as a map over it, and whole beside a list it does not key',
+    generated: [
+      buildGeneratedFile(
+        'presets.gen/a.json',
+        map(
+          [
+            'forbidden',
+            [
+              buildKeyed(
+                map(
+                  [
+                    'name',
+                    'a',
+                  ],
+                  [
+                    'severity',
+                    'error',
+                  ],
+                  [
+                    'from',
+                    map([
+                      'path',
+                      'x',
+                    ]),
+                  ],
+                ),
+              ),
+              buildKeyed(
+                map(
+                  [
+                    'name',
+                    'b',
+                  ],
+                  [
+                    'severity',
+                    'warn',
+                  ],
+                ),
+              ),
+              map([
+                'severity',
+                'info',
+              ]),
+            ],
+          ],
+          [
+            'required',
+            [
+              buildKeyed(
+                map(
+                  [
+                    'name',
+                    'r',
+                  ],
+                  [
+                    'severity',
+                    'error',
+                  ],
+                ),
+              ),
+            ],
+          ],
+          [
+            'plugins',
+            [
+              'p',
+            ],
+          ],
+        ),
+      ),
+    ],
+    shadowed: [
+      [
+        {
+          k: 'forbidden',
+        },
+        {
+          f: 'name',
+          v: 'a',
+        },
+        {
+          k: 'severity',
+        },
+      ],
+      readAt('plugins'),
+    ],
+    tree: map(
+      [
+        'extends',
+        [
+          './presets.gen/a.json',
+        ],
+      ],
+      [
+        'forbidden',
+        [
+          map(
+            [
+              'name',
+              'a',
+            ],
+            [
+              'severity',
+              'warn',
+            ],
+            [
+              'comment',
+              'c',
+            ],
+          ),
+          map(
+            [
+              'name',
+              'c',
+            ],
+            [
+              'severity',
+              'error',
+            ],
+          ),
+          map([
+            'severity',
+            'info',
+          ]),
+          'text',
+        ],
+      ],
+      [
+        'required',
+        map([
+          'name',
+          'r',
+        ]),
+      ],
+      [
+        'plugins',
+        [
+          'q',
+        ],
+      ],
+    ),
   },
 ];
 

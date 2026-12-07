@@ -18,10 +18,10 @@ Text that reaches `eval` runs with the program's rights, whoever wrote it.
 
 ```py title="Avoid"
 def read_shipping_zones(text: str) -> object:
-    return eval(text)
+  return eval(text)
 ```
 
 ```py title="Prefer"
 def read_shipping_zones(text: str) -> object:
-    return ast.literal_eval(text)
+  return ast.literal_eval(text)
 ```

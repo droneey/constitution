@@ -1,5 +1,7 @@
-/* biome-ignore lint/nursery/useLayeredStyles: Tailwind reads @theme only outside a layer */
+/* biome-ignore lint/nursery/useLayeredStyles: its @theme blocks are no style rules, and it declares its own layers for the rest */
 @import './theme/theme.css';
+/* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
+@import './theme/code-tokens.css';
 /* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */
 @import './components/docs-layout/docs-layout.css';
 /* biome-ignore lint/nursery/useLayeredStyles: it declares its own layers */

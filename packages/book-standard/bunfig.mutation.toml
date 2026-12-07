@@ -1,0 +1,12 @@
+[run]
+bun = true
+
+[test]
+root = "."
+coverage = false
+pathIgnorePatterns = [
+  "**/tests/**",
+]
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+]

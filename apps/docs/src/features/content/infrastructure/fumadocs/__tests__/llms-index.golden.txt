@@ -3,8 +3,11 @@
 - [Overview](/docs): About Overview
 - [Start](/docs/quick-start): About Start
 - [Upgrade](/docs/guides/upgrade): About Upgrade
-- [Glossary](/docs/glossary#main)
-- [Names](/docs/core:code)
+- [Glossary](/docs/glossary)
+
+- **Rules**
 - Core
   - [Core](/docs/core): About Core
   - [Code](/docs/core:code): About Code
+- Reference
+  - [Terms](/docs/reference:terms): About Terms

@@ -1,24 +1,28 @@
 concepts:
-- id: app-manifest
-  preferred: app manifest
-  admitted: []
-  kind-of: config-file
-  part-of: []
-  with: []
-  definition: An **app manifest** is the **configuration file** the system reads an app's capabilities from.
-- id: per-app-language
-  preferred: per-app language
-  admitted: []
-  kind-of: natural-language
-  part-of: []
-  with: []
-  definition: An app's **per-app language** is a natural language, the one the system keeps for that app apart from the device's own languages, whether its user set it in the system's settings or inside the app.
-- id: push-payload
-  preferred: push notification's payload
-  admitted: []
-  kind-of: output
-  part-of: []
-  with: []
-  definition: A **push notification's payload** is output, the data a push notification carries to the app.
+  - id: app-manifest
+    preferred: app manifest
+    admitted: []
+    kind-of: config-file
+    part-of: []
+    with: []
+    definition: An **app manifest** is the **configuration file** the system reads an app's
+      capabilities from.
+  - id: per-app-language
+    preferred: per-app language
+    admitted: []
+    kind-of: natural-language
+    part-of: []
+    with: []
+    definition: An app's **per-app language** is a natural language, the one the system keeps for
+      that app apart from the device's own languages, whether its user set it in the system's
+      settings or inside the app.
+  - id: push-payload
+    preferred: push notification's payload
+    admitted: []
+    kind-of: output
+    part-of: []
+    with: []
+    definition: A **push notification's payload** is output, the data a push notification carries to
+      the app.
 fact-types: []
 parameters: []

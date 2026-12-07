@@ -1,0 +1,40 @@
+[test]
+randomize = true
+pathIgnorePatterns = [
+  "**/tests/**",
+]
+coverage = true
+coverageReporter = [
+  "text",
+]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = [
+  "**/tests/e2e/**/test_*.py",
+  "**/*.e2e.test.*",
+  "**/*_fake.py",
+  "**/*.fake.*",
+  "**/*_fixtures.py",
+  "**/*.fixtures.*",
+  "**/*.golden.*",
+  "**/tests/integration/**/test_*.py",
+  "**/*.integration.test.*",
+  "**/__snapshots__/*.snap",
+  "**/test_*.py",
+  "**/*.test.*",
+  "**/*.gen/**",
+  "**/*_gen/**",
+  "**/*.gen.*",
+  "**/*_gen.py",
+  ".droneey/constitution/presets.gen/**",
+  "**/main.py",
+  "**/__main__.py",
+  "**/main.ts",
+  "../**",
+]
+preload = [
+  "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
+]
+
+[test.coverageThreshold]
+functions = 1
+lines = 1

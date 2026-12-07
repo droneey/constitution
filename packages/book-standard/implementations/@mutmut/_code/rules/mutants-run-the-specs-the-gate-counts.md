@@ -68,17 +68,17 @@ do_not_mutate_patterns = [
 ```
 
 ```py title="Avoid"
-_FIXTURES: Final = Path(__file__).parents[2] / "fixtures" / "invoices"
+_FIXTURES: Final = Path(__file__).parents[2] / 'fixtures' / 'invoices'
 ```
 
 ```py title="Prefer"
 def _find_up(name: str) -> Path:
-    for folder in Path(__file__).parents:
-        if (folder / name).exists():
-            return folder / name
+  for folder in Path(__file__).parents:
+    if (folder / name).exists():
+      return folder / name
 
-    raise FileNotFoundError(name)
+  raise FileNotFoundError(name)
 
 
-_FIXTURES: Final = _find_up("fixtures") / "invoices"
+_FIXTURES: Final = _find_up('fixtures') / 'invoices'
 ```

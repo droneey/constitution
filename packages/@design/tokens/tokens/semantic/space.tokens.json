@@ -1,0 +1,58 @@
+{
+  "space": {
+    "$type": "dimension",
+    "$description": "The distance between things: inset, from a container's edge to what it holds; gap, between siblings.",
+    "inset": {
+      "2xs": {
+        "$value": "{size.dimension.4}"
+      },
+      "xs": {
+        "$value": "{size.dimension.8}"
+      },
+      "sm": {
+        "$value": "{size.dimension.16}"
+      },
+      "md": {
+        "$value": "{size.dimension.24}"
+      },
+      "lg": {
+        "$value": "{size.dimension.32}"
+      },
+      "xl": {
+        "$value": "{size.dimension.48}"
+      }
+    },
+    "gap": {
+      "2xs": {
+        "$value": "{size.dimension.4}"
+      },
+      "xs": {
+        "$value": "{size.dimension.8}"
+      },
+      "sm": {
+        "$value": "{size.dimension.16}"
+      },
+      "lg": {
+        "$value": "{size.dimension.32}"
+      },
+      "xl": {
+        "$value": "{size.dimension.48}"
+      },
+      "2xl": {
+        "$value": "{size.dimension.64}"
+      }
+    },
+    "ring": {
+      "focus": {
+        "$value": "{size.dimension.2}",
+        "$description": "The gap between the focus ring and the edge of what it marks."
+      }
+    },
+    "popup": {
+      "offset": {
+        "$value": "{size.dimension.8}",
+        "$description": "The distance a popup keeps from the control that opens it."
+      }
+    }
+  }
+}

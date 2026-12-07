@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: code-performs-effect
 about:
   role: code
@@ -13,7 +13,7 @@ Wherever the **theme** has an increased-contrast mode, every **page** shows it w
 
 ## Why
 
-A person with low vision asks every site for more contrast once, in their settings, and a page that ignores the request is one they cannot read.
+A person with low vision asks every site for more contrast once, in their settings, and a page that ignores the request makes them find the program's own setting first, on a screen they can barely read.
 
 ## Examples
 

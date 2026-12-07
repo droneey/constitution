@@ -2,7 +2,7 @@
   "name": "@droneey/constitution-brand",
   "version": "0.0.0",
   "private": true,
-  "description": "The Constitution's own accent, the brand tokens its program and its site are drawn with.",
+  "description": "The Constitution's own brand: its brand.yaml, and the accent scale and README images generated from it, which its program, its site and its README are drawn with.",
   "license": "SEE LICENSE IN LICENSE.md",
   "author": {
     "name": "Dmytro Kurovskyi",
@@ -16,7 +16,8 @@
   },
   "type": "module",
   "exports": {
-    ".": "./brand.tokens.json"
+    ".": "./.droneey/brand/brand.tokens.json",
+    "./brand.yaml": "./brand.yaml"
   },
   "scripts": {
     "check": "bun run --sequential 'check:*'",
@@ -24,11 +25,16 @@
     "check:lint": "ast-grep scan && biome check --formatter-enabled=false --error-on-warnings",
     "fix": "bun run --sequential 'fix:*'",
     "fix:format:biome": "biome format --write",
-    "fix:lint:biome": "biome check --write"
+    "fix:format:syncpack": "syncpack format",
+    "fix:format:tombi": "tombi format",
+    "fix:lint:biome": "biome check --write",
+    "fix:lint:syncpack": "syncpack fix",
+    "generate": "brand generate"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",
-    "@droneey/constitution-book-standard": "workspace:^"
+    "@droneey/constitution-book-standard": "workspace:^",
+    "@droneey/design-brand": "workspace:^"
   },
   "trustedDependencies": []
 }

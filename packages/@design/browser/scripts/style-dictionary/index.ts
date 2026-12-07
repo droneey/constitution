@@ -1,1 +1,0 @@
-export { configOf } from './utils';

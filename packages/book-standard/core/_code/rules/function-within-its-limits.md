@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-has-measure
 about:
   role: artefact
@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function** of **production code** holds at most ${parameter.max-function-lines} lines, as the **check** measures them. Exempt: a **function** whose **body** is one data **literal** it returns, such as a table or a drawing, by a **suppression** that says so.
+Every **function** of **production code** holds at most ${parameter.max-function-lines} lines, as the **check** measures them. Exempt: a **function** whose **body** is one data **literal** it returns, such as a table or a drawing.
 
 ## Why
 

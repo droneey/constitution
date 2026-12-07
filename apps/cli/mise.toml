@@ -1,0 +1,21 @@
+# Why: mise installs yamllint from PyPI with this uv, on this python.
+[tools]
+ast-grep = "0.51.1"
+bun = "1.4.4"
+python = "3.14.8"
+rumdl = "0.2.79"
+tombi = "1.11.3"
+uv = "0.13.5"
+yamllint = "1.38.0"
+
+# Why: quint 0.33.1 fetches its Rust evaluator from GitHub at first use, checked against nothing; this
+# installs that same release checked against mise.lock and links it, on every install, a cached one's
+# too, as the rust-evaluator-v<version> of the QUINT_HOME inside its own install folder, where quint
+# finds it first. A quint bump names its own evaluator release: bump both.
+[tools."github:quint-co/quint"]
+version = "0.7.1"
+version_prefix = "evaluator/v"
+postinstall = { run = 'mkdir -p "$MISE_TOOL_INSTALL_PATH/home" && ln -sfn .. "$MISE_TOOL_INSTALL_PATH/home/rust-evaluator-v$MISE_TOOL_VERSION"', when = "always" }
+
+[env]
+QUINT_HOME = { value = "{{ tools['github:quint-co/quint'].path }}/home", tools = true }

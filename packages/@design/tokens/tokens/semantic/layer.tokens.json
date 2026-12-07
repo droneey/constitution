@@ -1,0 +1,20 @@
+{
+  "layer": {
+    "$type": "number",
+    "$description": "The stacking order, as a z-index: the roles that read the orders. A role places a surface among what shares its stacking context.",
+    "surface": {
+      "below": {
+        "$value": "{layer.order.minus-1}",
+        "$description": "A surface drawn under its siblings, such as the block that slides under a list's rows."
+      },
+      "overlay": {
+        "$value": "{layer.order.50}",
+        "$description": "A surface laid over the page, such as a popup."
+      },
+      "top": {
+        "$value": "{layer.order.60}",
+        "$description": "A surface over every overlay, such as the link that skips to the content."
+      }
+    }
+  }
+}

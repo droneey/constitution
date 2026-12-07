@@ -3,6 +3,6 @@
   host: manifest
   regex: '["'']hypothesis(?:\[[\w,.-]+\])?\s*(?:[<>=!~;,"'']|$)'
   pos:
-  - 'dependencies = ["hypothesis>=1"]'
+    - 'dependencies = ["hypothesis>=1"]'
   neg:
-  - 'dependencies = ["hypothesisx>=1"]'
+    - 'dependencies = ["hypothesisx>=1"]'

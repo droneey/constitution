@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-While the **program** stores the **aggregate** its **command** starts, every outside **identifier** and follow-up **value** of it is saved with it. Every **identifier** an **outside system** mints for that **aggregate** is saved beside the caller's **identifier**. The **port** to that system reports such an **identifier** as the outcome of the change. Every **value** from an **outside system** that the **user** needs at once to follow up the change, such as the **address** of a payment **page** or a booking's **confirmation** code, is saved with the **aggregate**. Both are saved by the **use case** through the **aggregate repository**, for a **query** to read.
+While the **program** stores the **aggregate** its **command** starts, every **identifier** an **outside system** mints for it is saved with it. Each is saved beside the caller's **identifier**. Every **value** from that system that the **user** needs at once to follow up the change, such as the **address** of a payment **page** or a booking's **confirmation** code, is saved with the **aggregate** too, for a **query** to read.
 
 ## Why
 

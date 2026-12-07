@@ -5,7 +5,7 @@ export const Route = createFileRoute('/llms-full.txt')({
   server: {
     handlers: {
       // biome-ignore lint/style/useNamingConvention: TanStack Start keys a route's server handlers by their HTTP method
-      GET: async ({ context }) => new Response(await context.getFullText()),
+      GET: async ({ context, request }) => new Response(await context.readLlmsText(request.signal)),
     },
   },
 });

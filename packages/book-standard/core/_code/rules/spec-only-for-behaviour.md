@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **spec** proves **behaviour**, and **types**, **constants**, **schemas**, **entry files**, **generated files** and third-party **code** get none. Exempt: a **spec** of what a reader outside the **code** relies on that a **rule** of an active pack asks for, such as the table that pins a **set** of **constants**, a **type** **case** of an exported generic or conditional **type** of a **package** others import, a check that a committed generated **schema** matches a fresh generation, or a **boot spec**.
+Every **spec** proves **behaviour** or what a reader outside the **code** relies on, never a **type**, a **constant**, a **schema**, an **entry file** or a **generated file** that only the **code** itself reads, nor third-party **code**.
 
 ## Why
 

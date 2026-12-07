@@ -21,19 +21,19 @@ It builds on `diagnostics-written-through-a-logger`.
 
 ```py title="Avoid"
 config = uvicorn.Config(
-    app,
-    host=settings.host,
-    port=settings.port,
-    timeout_graceful_shutdown=settings.graceful_shutdown_seconds,
+  app,
+  host=settings.host,
+  port=settings.port,
+  timeout_graceful_shutdown=settings.graceful_shutdown_seconds,
 )
 ```
 
 ```py title="Prefer"
 config = uvicorn.Config(
-    app,
-    host=settings.host,
-    port=settings.port,
-    log_config=None,
-    timeout_graceful_shutdown=settings.graceful_shutdown_seconds,
+  app,
+  host=settings.host,
+  port=settings.port,
+  log_config=None,
+  timeout_graceful_shutdown=settings.graceful_shutdown_seconds,
 )
 ```

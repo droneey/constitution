@@ -1,0 +1,8 @@
+- id: dependency.fast-check.fast-check
+  concept: dependency
+  host: manifest
+  regex: '"fast-check"\s*:'
+  pos:
+    - '{"devDependencies": {"fast-check": "4.11.0"}}'
+  neg:
+    - '{"devDependencies": {"@fast-check/vitest": "0.2.0"}}'

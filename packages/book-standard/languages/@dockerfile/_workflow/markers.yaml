@@ -1,29 +1,29 @@
 - id: build-context-filter.is
   concept: build-context-filter
   glob:
-  - '**/.dockerignore'
+    - '**/.dockerignore'
   pos:
-  - src/.dockerignore
+    - src/.dockerignore
   neg:
-  - src/.gitignore
-  - src/.dockerignore.bak
-  - src/dockerignore
+    - src/.gitignore
+    - src/.dockerignore.bak
+    - src/dockerignore
 - id: build-stage.holds
   concept: build-stage
   host: dockerfile
   regex: (?i:^\s*FROM\s+\S)
   pos:
-  - 'FROM node:22.11.0-bookworm-slim AS build
+    - 'FROM node:22.11.0-bookworm-slim AS build
 
-    RUN npm ci
+      RUN npm ci
 
-    '
-  - 'from scratch
+      '
+    - 'from scratch
 
-    '
+      '
   neg:
-  - '# FROM is the first instruction
+    - '# FROM is the first instruction
 
-    RUN echo FROM
+      RUN echo FROM
 
-    '
+      '

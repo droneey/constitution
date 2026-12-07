@@ -9,6 +9,8 @@ import {
   LawFamily,
 } from '@droneey/constitution-model';
 
+import { markedTheme, markedThemes } from '#/__tests__/themes.fixtures';
+
 import { DifferenceKind } from '../../../domain/drift/value-objects';
 import type { Failure } from '../../../domain/generation/value-objects';
 import { FailureKind, Refusal, RefusalCode } from '../../../domain/generation/value-objects';
@@ -32,6 +34,7 @@ import {
   READ_AGAIN,
   REFUSED,
   RUN_FROM_PROJECT,
+  RUN_WRITE,
 } from '../presets-report.messages';
 import { PresetsReport } from '../presets-report.renderer';
 
@@ -77,35 +80,42 @@ const noWrite = {
 
 const writtenFinding = `${finding.family} ${finding.code} ${finding.subject}: ${describeFinding(finding)}`;
 
+const writtenNote = `<info>ℹ</info> *${NOTE} ${finding.family} ${finding.code} ${finding.subject}*\n  ${describeFinding(finding)}`;
+
+const hint = (text: string): string => `  <muted>→ ${text}</muted>`;
+
 describe('PresetsReport.writeWrite', () => {
   it('should print a record a line for each written, removed, overwritten and left path, and a note for each finding, when a write is done', () => {
     // Act
-    const report = PresetsReport.writeWrite({
-      failedHooks: [],
-      held: [],
-      left: [
-        {
-          leaf: [
-            {
-              k: 'b',
-            },
-          ],
-          path: buildPath('b.json'),
-        },
-      ],
-      notes: [
-        finding,
-      ],
-      overwritten: [
-        overwritten,
-      ],
-      removed: [
-        buildPath('old.json'),
-      ],
-      written: [
-        buildPath('a.json'),
-      ],
-    });
+    const report = PresetsReport.writeWrite(
+      {
+        failedHooks: [],
+        held: [],
+        left: [
+          {
+            leaf: [
+              {
+                k: 'b',
+              },
+            ],
+            path: buildPath('b.json'),
+          },
+        ],
+        notes: [
+          finding,
+        ],
+        overwritten: [
+          overwritten,
+        ],
+        removed: [
+          buildPath('old.json'),
+        ],
+        written: [
+          buildPath('a.json'),
+        ],
+      },
+      markedThemes,
+    );
 
     // Assert
     expect(report).toStrictEqual({
@@ -148,36 +158,39 @@ describe('PresetsReport.writeWrite', () => {
         ],
       },
       errors: [
-        `${NOTE} ${writtenFinding}`,
+        writtenNote,
       ],
       lines: [
-        'written a.json',
-        'removed old.json',
-        `${OVERWRITTEN} a.json [{"k":"a"}] from absent to {"x":1}`,
-        `${LEFT} b.json [{"k":"b"}]`,
+        '<success>✓</success> written <accent>a.json</accent>',
+        '<success>✓</success> removed <accent>old.json</accent>',
+        `<warning>⚠</warning> ${OVERWRITTEN} <accent>a.json</accent> [{"k":"a"}]<muted> — from absent to {"x":1}</muted>`,
+        `<muted>•</muted> ${LEFT} <accent>b.json</accent> [{"k":"b"}]`,
       ],
     });
   });
 
   it('should fail and print each failed hook with its unit, command, exit and output when a hook fails after a write', () => {
     // Act
-    const report = PresetsReport.writeWrite({
-      ...noWrite,
-      failedHooks: [
-        {
-          code: 3,
-          command: 'bun run fix',
-          output: 'one\n\ntwo\n',
-          unit: buildPath(''),
-        },
-        {
-          code: undefined,
-          command: 'nope',
-          output: '',
-          unit: buildPath('apps/a'),
-        },
-      ],
-    });
+    const report = PresetsReport.writeWrite(
+      {
+        ...noWrite,
+        failedHooks: [
+          {
+            code: 3,
+            command: 'bun run fix',
+            output: 'one\n\ntwo\n',
+            unit: buildPath(''),
+          },
+          {
+            code: undefined,
+            command: 'nope',
+            output: '',
+            unit: buildPath('apps/a'),
+          },
+        ],
+      },
+      markedThemes,
+    );
 
     // Assert
     expect([
@@ -186,38 +199,39 @@ describe('PresetsReport.writeWrite', () => {
     ]).toStrictEqual([
       ExitCode.Failure,
       [
-        `${HOOK_FAILED} .: bun run fix (exit 3)`,
-        '    one',
-        '    two',
-        `${HOOK_FAILED} apps/a: nope (no exit code)`,
+        `<error>✗</error> *${HOOK_FAILED} <accent>.</accent>: bun run fix (exit 3)*\n    one\n    two`,
+        `<error>✗</error> *${HOOK_FAILED} <accent>apps/a</accent>: nope (no exit code)*`,
       ],
     ]);
   });
 
   it('should fail, list each held change with what it would destroy and name --force, when a write holds changes back', () => {
     // Act
-    const report = PresetsReport.writeWrite({
-      ...noWrite,
-      held: [
-        {
-          kind: HeldKind.Overwrite,
-          leaves: [
-            overwritten,
-          ],
-          path: buildPath('a.json'),
-        },
-        {
-          kind: HeldKind.Remove,
-          now: '{\n}\n',
-          path: buildPath('p/stray.json'),
-        },
-        {
-          kind: HeldKind.Remove,
-          now: undefined,
-          path: buildPath('p/link'),
-        },
-      ],
-    });
+    const report = PresetsReport.writeWrite(
+      {
+        ...noWrite,
+        held: [
+          {
+            kind: HeldKind.Overwrite,
+            leaves: [
+              overwritten,
+            ],
+            path: buildPath('a.json'),
+          },
+          {
+            kind: HeldKind.Remove,
+            now: '{\n}\n',
+            path: buildPath('p/stray.json'),
+          },
+          {
+            kind: HeldKind.Remove,
+            now: undefined,
+            path: buildPath('p/link'),
+          },
+        ],
+      },
+      markedThemes,
+    );
 
     // Assert
     expect(report).toStrictEqual({
@@ -261,35 +275,58 @@ describe('PresetsReport.writeWrite', () => {
         written: [],
       },
       errors: [
-        HELD,
-        `  ${OVERWRITE} a.json [{"k":"a"}] from absent to {"x":1}`,
-        '  remove p/stray.json',
-        '    {',
-        '    }',
-        '  remove p/link',
-        HELD_HINT,
+        [
+          `<error>✗</error> *${HELD}*`,
+          `  ${OVERWRITE} <accent>a.json</accent> [{"k":"a"}] from absent to {"x":1}`,
+          '  remove <accent>p/stray.json</accent>',
+          '    {',
+          '    }',
+          '  remove <accent>p/link</accent>',
+          hint(HELD_HINT),
+        ].join('\n'),
       ],
       lines: [],
     });
   });
 });
 
+describe('PresetsReport.listHeld', () => {
+  it('should warn of each held change before its person is asked', () => {
+    // Act
+    const listed = PresetsReport.listHeld(markedTheme, [
+      {
+        kind: HeldKind.Remove,
+        now: 'x\n',
+        path: buildPath('p/stray.json'),
+      },
+    ]);
+
+    // Assert
+    expect(listed).toStrictEqual([
+      `<warning>⚠</warning> *${HELD}*\n  remove <accent>p/stray.json</accent>\n    x`,
+    ]);
+  });
+});
+
 describe('PresetsReport.writeDeclined', () => {
   it('should fail and say only that nothing was written, besides the notes, when its person declines a held write', () => {
     // Act
-    const report = PresetsReport.writeDeclined({
-      ...noWrite,
-      held: [
-        {
-          kind: HeldKind.Remove,
-          now: undefined,
-          path: buildPath('p/link'),
-        },
-      ],
-      notes: [
-        finding,
-      ],
-    });
+    const report = PresetsReport.writeDeclined(
+      {
+        ...noWrite,
+        held: [
+          {
+            kind: HeldKind.Remove,
+            now: undefined,
+            path: buildPath('p/link'),
+          },
+        ],
+        notes: [
+          finding,
+        ],
+      },
+      markedThemes,
+    );
 
     // Assert
     expect([
@@ -298,8 +335,8 @@ describe('PresetsReport.writeDeclined', () => {
     ]).toStrictEqual([
       ExitCode.Failure,
       [
-        DECLINED,
-        `${NOTE} ${writtenFinding}`,
+        `<error>✗</error> *${DECLINED}*`,
+        writtenNote,
       ],
     ]);
   });
@@ -308,42 +345,58 @@ describe('PresetsReport.writeDeclined', () => {
 describe('PresetsReport.writeCheck', () => {
   it('should print a record a line for each difference, its leaves and the path it overrides, when a check finds differences', () => {
     // Act
-    const report = PresetsReport.writeCheck({
-      differences: [
-        {
-          kind: DifferenceKind.Changed,
-          leaves: [
-            [
-              {
-                k: 'a',
-              },
+    const report = PresetsReport.writeCheck(
+      {
+        differences: [
+          {
+            kind: DifferenceKind.Changed,
+            leaves: [
+              [
+                {
+                  k: 'a',
+                },
+              ],
+              [
+                {
+                  k: 'b',
+                },
+              ],
             ],
-            [
-              {
-                k: 'b',
-              },
-            ],
-          ],
-          path: buildPath('a.json'),
-        },
-        {
-          imported: buildPath('presets.gen/a.json'),
-          kind: DifferenceKind.Shadowed,
-          leaves: [],
-          path: buildPath('b.json'),
-        },
-      ],
-      notes: [],
-    });
+            path: buildPath('a.json'),
+          },
+          {
+            imported: buildPath('presets.gen/a.json'),
+            kind: DifferenceKind.Shadowed,
+            leaves: [],
+            path: buildPath('b.json'),
+          },
+          {
+            kind: DifferenceKind.Missing,
+            leaves: [],
+            path: buildPath('c.json'),
+          },
+        ],
+        notes: [
+          finding,
+        ],
+      },
+      markedThemes,
+    );
 
     // Assert
     expect([
       report.lines,
+      report.errors,
       report.document,
     ]).toStrictEqual([
       [
-        'differs changed a.json [{"k":"a"}] [{"k":"b"}]',
-        'differs shadowed b.json overriding presets.gen/a.json',
+        '<warning>⚠</warning> differs changed <accent>a.json</accent><muted> — [{"k":"a"}] [{"k":"b"}]</muted>',
+        '<warning>⚠</warning> differs shadowed <accent>b.json</accent><muted> — overriding <accent>presets.gen/a.json</accent></muted>',
+        '<warning>⚠</warning> differs missing <accent>c.json</accent>',
+      ],
+      [
+        `<info>ℹ</info> *${RUN_WRITE}*`,
+        writtenNote,
       ],
       {
         differences: [
@@ -369,8 +422,15 @@ describe('PresetsReport.writeCheck', () => {
             leaves: [],
             path: 'b.json',
           },
+          {
+            kind: DifferenceKind.Missing,
+            leaves: [],
+            path: 'c.json',
+          },
         ],
-        notes: [],
+        notes: [
+          finding,
+        ],
       },
     ]);
   });
@@ -391,8 +451,7 @@ describe('PresetsReport.writeFailure', () => {
         },
       },
       errors: [
-        `${NO_REPOSITORY} /work`,
-        RUN_FROM_PROJECT,
+        `<error>✗</error> *${NO_REPOSITORY} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
       ],
       failure: {
         kind: FailureKind.NoRepository,
@@ -406,8 +465,7 @@ describe('PresetsReport.writeFailure', () => {
         },
       },
       errors: [
-        `${NO_PROJECT} /work`,
-        RUN_FROM_PROJECT,
+        `<error>✗</error> *${NO_PROJECT} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
       ],
       failure: {
         kind: FailureKind.NoProject,
@@ -424,9 +482,7 @@ describe('PresetsReport.writeFailure', () => {
         },
       },
       errors: [
-        INPUT_REFUSED,
-        `  ${describeInputProblem(missingRoot)}`,
-        READ_AGAIN,
+        `<error>✗</error> *${INPUT_REFUSED}*\n  ${describeInputProblem(missingRoot)}\n${hint(READ_AGAIN)}`,
       ],
       failure: {
         kind: FailureKind.InputRefused,
@@ -459,11 +515,13 @@ describe('PresetsReport.writeFailure', () => {
         },
       },
       errors: [
-        `${REFUSED} ${RefusalCode.RootFileUneditable}`,
-        '  a.yaml',
-        '  [{"k":"a"}]',
-        `  ${writtenFinding}`,
-        READ_AGAIN,
+        [
+          `<error>✗</error> *${REFUSED} ${RefusalCode.RootFileUneditable}*`,
+          '  <accent>a.yaml</accent>',
+          '  [{"k":"a"}]',
+          `  ${writtenFinding}`,
+          hint(READ_AGAIN),
+        ].join('\n'),
       ],
       failure: {
         kind: FailureKind.Refused,
@@ -491,7 +549,7 @@ describe('PresetsReport.writeFailure', () => {
     'should name what failed on the standard error and in its JSON $condition',
     ({ document, errors, failure }) => {
       // Act
-      const report = PresetsReport.writeFailure(failure, project);
+      const report = PresetsReport.writeFailure(failure, project, markedThemes);
 
       // Assert
       expect([

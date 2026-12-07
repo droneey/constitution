@@ -1,24 +1,43 @@
 concepts:
-- id: caller-outside-react
-  preferred: caller outside React
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **caller outside React** is code that calls a binding unit and that React does not render, such as a loader or a guard.
-- id: effect-hook
-  preferred: effect hook
-  admitted: []
-  kind-of: react-hook
-  part-of: []
-  with: []
-  definition: An **effect hook** is a React hook that runs a React effect, one of `useEffect`, `useLayoutEffect` and `useInsertionEffect`.
-- id: react-context
-  preferred: React context
-  admitted: []
-  kind-of: value
-  part-of: []
-  with: []
-  definition: A **React context** is a value that a provider hands to every component below it that reads it, made by `createContext`.
+  - id: caller-outside-react
+    preferred: caller outside React
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **caller outside React** is code that calls a binding unit and that React does not
+      render, such as a loader or a guard.
+  - id: effect-hook
+    preferred: effect hook
+    admitted: []
+    kind-of: react-hook
+    part-of: []
+    with: []
+    definition: An **effect hook** is a React hook that runs a React effect, one of `useEffect`,
+      `useLayoutEffect` and `useInsertionEffect`.
+  - id: provider
+    preferred: provider
+    admitted: []
+    kind-of: component
+    part-of: []
+    with: []
+    definition: A **provider** is a component that supplies its subtree with what the components
+      below it use, such as a React context, and renders only the children its caller hands it.
+  - id: react-context
+    preferred: React context
+    admitted: []
+    kind-of: value
+    part-of: []
+    with: []
+    definition: A **React context** is a value that a provider hands to every component below it
+      that reads it, made by `createContext`.
 fact-types: []
-parameters: []
+parameters:
+  - id: provider
+    type: text
+    default: providers
+    tighten: null
+  - id: hook-folder
+    type: text
+    default: hooks
+    tighten: null

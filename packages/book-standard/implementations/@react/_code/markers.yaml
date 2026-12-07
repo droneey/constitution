@@ -3,67 +3,67 @@
   host: program-file
   regex: <(button|input|select|textarea|label)\b|\baria-role=|\brole=["'](button|checkbox|radio|switch|textbox|combobox|slider)
   pos:
-  - '<button onClick={save}>Save</button>'
-  - <input type="text" name="email" />
+    - '<button onClick={save}>Save</button>'
+    - <input type="text" name="email" />
   neg:
-  - <p>Saved</p>
-  - <section>Orders</section>
+    - <p>Saved</p>
+    - <section>Orders</section>
 - id: error-boundary.holds
   concept: error-boundary
   host: program-file
   regex: \bErrorBoundary\b|\bgetDerivedStateFromError\b|\bcomponentDidCatch\b|\bon(Uncaught|Caught|Recoverable)Error\b
   pos:
-  - '<ErrorBoundary fallback={<Oops />}><Page /></ErrorBoundary>'
-  - 'static getDerivedStateFromError(error) { return { failed: true }; }'
+    - '<ErrorBoundary fallback={<Oops />}><Page /></ErrorBoundary>'
+    - 'static getDerivedStateFromError(error) { return { failed: true }; }'
   neg:
-  - '<Suspense fallback={<Spinner />}><Page /></Suspense>'
-  - const total = 3;
+    - '<Suspense fallback={<Spinner />}><Page /></Suspense>'
+    - const total = 3;
 - id: external-store.holds
   concept: external-store
   host: program-file
   regex: \buseSyncExternalStore\b|\bsubscribe\s*=\s*\(
   pos:
-  - 'const state = useSyncExternalStore(store.subscribe, store.getSnapshot);'
+    - 'const state = useSyncExternalStore(store.subscribe, store.getSnapshot);'
   neg:
-  - 'const [n, setN] = useState(0);'
-  - 'const total = useMemo(() => sum(lines), [lines]);'
+    - 'const [n, setN] = useState(0);'
+    - 'const total = useMemo(() => sum(lines), [lines]);'
 - id: react-effect.holds
   concept: react-effect
   host: program-file
   regex: \buse(Layout|Insertion)?Effect\s*\(
   pos:
-  - 'useEffect(() => { document.title = title; }, [title]);'
-  - 'useLayoutEffect(() => measure(), []);'
+    - 'useEffect(() => { document.title = title; }, [title]);'
+    - 'useLayoutEffect(() => measure(), []);'
   neg:
-  - 'const total = useMemo(() => sum(lines), [lines]);'
-  - 'const [n, setN] = useState(0);'
+    - 'const total = useMemo(() => sum(lines), [lines]);'
+    - 'const [n, setN] = useState(0);'
 - id: react-root.holds
   concept: react-root
   host: program-file
   regex: \b(createRoot|hydrateRoot)\s*\(|\brender\s*\(\s*<
   pos:
-  - createRoot(document.getElementById("root")!).render(<App />);
-  - 'hydrateRoot(el, <App />);'
+    - createRoot(document.getElementById("root")!).render(<App />);
+    - 'hydrateRoot(el, <App />);'
   neg:
-  - const el = document.getElementById("root");
-  - const total = 3;
+    - const el = document.getElementById("root");
+    - const total = 3;
 - id: render-error.holds
   concept: render-error
   host: program-file
   regex: \bgetDerivedStateFromError\b|\bcomponentDidCatch\b|\bon(Uncaught|Caught|Recoverable)Error\b
   pos:
-  - 'static getDerivedStateFromError(error) { return { failed: true }; }'
-  - 'createRoot(el, { onUncaughtError: report });'
+    - 'static getDerivedStateFromError(error) { return { failed: true }; }'
+    - 'createRoot(el, { onUncaughtError: report });'
   neg:
-  - const total = 3;
-  - 'const [n, setN] = useState(0);'
+    - const total = 3;
+    - 'const [n, setN] = useState(0);'
 - id: render.holds
   concept: render
   host: program-file
   regex: \b(ReactElement|ReactNode|JSX\.Element)\b|\breturn\s*\(?\s*<[A-Za-z>]|=>\s*\(?\s*<[A-Za-z>]
   pos:
-  - 'function Card({ title }) { return <section>{title}</section>; }'
-  - 'const Row = (p: Props): JSX.Element => <tr />;'
+    - 'function Card({ title }) { return <section>{title}</section>; }'
+    - 'const Row = (p: Props): JSX.Element => <tr />;'
   neg:
-  - const total = sum(lines);
-  - 'const isSmall = (a, b) => a < b;'
+    - const total = sum(lines);
+    - 'const isSmall = (a, b) => a < b;'

@@ -3,509 +3,509 @@
   host: program-file
   regex: \b\w*(Asker|Query|Lookup|Ask)\b
   pos:
-  - 'export interface CatalogueLookup { find(sku: string): Price }'
-  - 'class StockQuery(Protocol):'
+    - 'export interface CatalogueLookup { find(sku: string): Price }'
+    - 'class StockQuery(Protocol):'
   neg:
-  - 'export interface OrderRepository { save(o: Order): void }'
-  - 'const lookups = [];'
+    - 'export interface OrderRepository { save(o: Order): void }'
+    - 'const lookups = [];'
 - id: business-value.holds
   concept: business-value
   host: program-file
   regex: (\b(type|interface|enum)\s+[A-Z]\w*|\bclass\s+[A-Z]\w*|^\s*[A-Z]\w*\s*=\s*(TypedDict|NamedTuple|Literal)\b)
   pos:
-  - 'type Email = string & { __brand: "Email" };'
-  - 'class Money:'
+    - 'type Email = string & { __brand: "Email" };'
+    - 'class Money:'
   neg:
-  - let counter = 0;
-  - return total;
+    - let counter = 0;
+    - return total;
 - id: call-outcome.holds
   concept: call-outcome
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - type SagaStepOutcome = "landed" | "refused" | "failed";
+    - type SagaStepOutcome = "landed" | "refused" | "failed";
   neg:
-  - type StepKind = "plain" | "pivot";
-  - const price = 3;
+    - type StepKind = "plain" | "pivot";
+    - const price = 3;
 - id: combine.holds
   concept: combine
   host: program-file
   regex: \S
   pos:
-  - 'const total = sum(orders, refunds);'
-  - 'rows = join(orders, customers)'
+    - 'const total = sum(orders, refunds);'
+    - 'rows = join(orders, customers)'
   neg:
-  - ''
-  - '   '
+    - ''
+    - '   '
 - id: command-report.holds
   concept: command-report
   host: program-file
   regex: (?i:(progress_?reporter|\breporter\b))
   pos:
-  - 'await reporter.report({ step: "build", done: 3 });'
-  - progress_reporter.update(done=3)
+    - 'await reporter.report({ step: "build", done: 3 });'
+    - progress_reporter.update(done=3)
   neg:
-  - const total = 3;
-  - const reported = true;
+    - const total = 3;
+    - const reported = true;
 - id: compensable.holds
   concept: compensable
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - 'saga.step("reserve-seat", { compensate: releaseSeat });'
-  - 'saga = [reserve_seat, charge_card]'
+    - 'saga.step("reserve-seat", { compensate: releaseSeat });'
+    - 'saga = [reserve_seat, charge_card]'
   neg:
-  - const step = "reserve-seat";
-  - const price = 3;
+    - const step = "reserve-seat";
+    - const price = 3;
 - id: compensation.holds
   concept: compensation
   host: program-file
   regex: (?i:\bcompensat\w*)
   pos:
-  - 'await compensate(order.id, "refund-charge");'
-  - 'def compensate_hold(seat):'
+    - 'await compensate(order.id, "refund-charge");'
+    - 'def compensate_hold(seat):'
   neg:
-  - const compass = 1;
-  - const total = 3;
+    - const compass = 1;
+    - const total = 3;
 - id: delivery-unit.holds
   concept: delivery-unit
   host: program-file
   regex: (\.addCommand\(|\.command\(|\bapp\.(get|post|put|delete|use)\(|\brouter\.\w+\(|@app\.(get|post|route)|\.route\()
   pos:
-  - 'app.get("/orders/:id", getOrder);'
-  - program.command("sync").action(run);
+    - 'app.get("/orders/:id", getOrder);'
+    - program.command("sync").action(run);
   neg:
-  - const orders = await store.list();
-  - cache.get("orders");
+    - const orders = await store.list();
+    - cache.get("orders");
 - id: domain-event.holds
   concept: domain-event
   host: program-file
   regex: \b[A-Z]\w*Event\b|\bDomainEvent\b
   pos:
-  - 'class OrderPlacedEvent:'
-  - 'type OrderPlacedEvent = { orderId: string; at: string };'
+    - 'class OrderPlacedEvent:'
+    - 'type OrderPlacedEvent = { orderId: string; at: string };'
   neg:
-  - 'class OrderService:'
-  - const total = 3;
+    - 'class OrderService:'
+    - const total = 3;
 - id: edge-worker.holds
   concept: edge-worker
   host: program-file
   regex: (?i:\b(outbox|edge[_ ]?worker|relay)\b)
   pos:
-  - await outbox.relay(handlers);
-  - edge_worker.start()
+    - await outbox.relay(handlers);
+    - edge_worker.start()
   neg:
-  - const queue = new Queue();
-  - const relayed = true;
-- id: format-library.holds
-  concept: format-library
+    - const queue = new Queue();
+    - const relayed = true;
+- id: pure-library.holds
+  concept: pure-library
   host: program-file
   regex: (from\s+['\"](?![./#]|node:|bun:)[@\w]|^\s*import\s+['\"](?![./#]|node:|bun:)[@\w]|require\(['\"](?![./#]|node:)[@\w]|^import\s+(?!type\b)\w+(\.\w+)*(\s+as\s+\w+)?\s*$|^from\s+(?!\.)\w+(\.\w+)*\s+import)
   pos:
-  - import Decimal from "decimal.js";
-  - from phonenumbers import parse
+    - import Decimal from "decimal.js";
+    - from phonenumbers import parse
   neg:
-  - 'import { total } from "./total";'
-  - 'import fs from "node:fs";'
+    - 'import { total } from "./total";'
+    - 'import fs from "node:fs";'
 - id: generic-feature.holds
   concept: generic-feature
   host: document-file
   regex: (?i:\bgeneric\b)
   pos:
-  - 'subdomain: generic'
-  - '| notifications | generic | sends emails |'
+    - 'subdomain: generic'
+    - '| notifications | generic | sends emails |'
   neg:
-  - 'subdomain: core'
-  - '| orders | core | places orders |'
+    - 'subdomain: core'
+    - '| orders | core | places orders |'
 - id: give-up.holds
   concept: give-up
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - 'saga.giveUp(stepId, "operator decision");'
-  - await saga.abandon(reactionId);
+    - 'saga.giveUp(stepId, "operator decision");'
+    - await saga.abandon(reactionId);
   neg:
-  - step.retry(stepId);
-  - const total = 3;
+    - step.retry(stepId);
+    - const total = 3;
 - id: interface-check.holds
   concept: interface-check
   host: program-file
   regex: (\bz\.\w+\(|\.refine\(|\bschema\b|\bvalidat\w*)
   pos:
-  - 'const Body = z.object({ qty: z.number().int().positive() });'
-  - validateBody(req.body);
+    - 'const Body = z.object({ qty: z.number().int().positive() });'
+    - validateBody(req.body);
   neg:
-  - const total = 3;
-  - return items.map(double);
+    - const total = 3;
+    - return items.map(double);
 - id: interface-rule.holds
   concept: interface-rule
   host: program-file
   regex: (\bstatus(Code)?\s*[:=(]\s*[1-5]\d\d\b|\bExitCode\b|process\.exit|\bres\.status\(|HTTPException|\bexit_code\b)
   pos:
-  - 'res.status(422).json({ error: "qty must be positive" });'
-  - raise HTTPException(status_code=409)
+    - 'res.status(422).json({ error: "qty must be positive" });'
+    - raise HTTPException(status_code=409)
   neg:
-  - res.json(order);
-  - return order
+    - res.json(order);
+    - return order
 - id: late-outcome.holds
   concept: late-outcome
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - 'if (saga.outcome(callId) === undefined) { settleLate(callId); }'
+    - 'if (saga.outcome(callId) === undefined) { settleLate(callId); }'
   neg:
-  - 'if (call.done) { return; }'
-  - const total = 3;
+    - 'if (call.done) { return; }'
+    - const total = 3;
 - id: piece.path
   concept: piece
   glob:
-  - '**/${parameter.piece}/**'
+    - '**/${parameter.piece}/**'
   pos:
-  - src/shared/a.ts
+    - src/shared/a.ts
   neg:
-  - src/shared.ts
-  - src/share/a.ts
-  - src/features/orders/shared-cart.ts
+    - src/shared.ts
+    - src/share/a.ts
+    - src/features/orders/shared-cart.ts
 - id: port-call.holds
   concept: port-call
   host: program-file
   regex: \bawait\s+\w+\.\w+\(
   pos:
-  - const order = await orders.find(id);
+    - const order = await orders.find(id);
   neg:
-  - const total = sum(lines);
-  - await sleep(10);
+    - const total = sum(lines);
+    - await sleep(10);
 - id: reaction.holds
   concept: reaction
   host: program-file
   regex: (?i:\breaction\w*|(^|/)reactions?/)
   pos:
-  - 'const reaction = onEvent(OrderPlaced, sendReceipt);'
-  - 'import { sendReceipt } from ''./reactions/order-placed'';'
+    - 'const reaction = onEvent(OrderPlaced, sendReceipt);'
+    - "import { sendReceipt } from './reactions/order-placed';"
   neg:
-  - const total = 3;
-  - const interaction = 1;
+    - const total = 3;
+    - const interaction = 1;
 - id: read-model.holds
   concept: read-model
   host: program-file
   regex: \b\w+(View|ReadModel|Summary)\b
   pos:
-  - 'type OrderSummary = { id: string; total: number };'
-  - 'interface OrderView { id: string }'
+    - 'type OrderSummary = { id: string; total: number };'
+    - 'interface OrderView { id: string }'
   neg:
-  - 'type Order = { id: string };'
-  - const total = 3;
+    - 'type Order = { id: string };'
+    - const total = 3;
 - id: repeated-outcome.holds
   concept: repeated-outcome
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - const recorded = saga.readOutcome(callId);
+    - const recorded = saga.readOutcome(callId);
   neg:
-  - const recorded = call.outcome;
-  - const total = 3;
+    - const recorded = call.outcome;
+    - const total = 3;
 - id: retryable.holds
   concept: retryable
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - 'saga.step("send-receipt", { retryable: true });'
+    - 'saga.step("send-receipt", { retryable: true });'
   neg:
-  - const step = "send-receipt";
-  - const total = 3;
+    - const step = "send-receipt";
+    - const total = 3;
 - id: rule-of-one-thing.holds
   concept: rule-of-one-thing
   host: program-file
   regex: (=>|\bfunction\b|^\s*(async\s+)?def\s+\w+|\bfn\s+\w+\s*[(<]|\bfunc\s+\w+\s*\()
   pos:
-  - "    def cancel(self):\n        if self.paid:\n            raise AlreadyPaid()"
+    - "    def cancel(self):\n        if self.paid:\n            raise AlreadyPaid()"
   neg:
-  - const total = 3;
-  - '# a note'
+    - const total = 3;
+    - '# a note'
 - id: saga-call.holds
   concept: saga-call
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - await saga.run(reserveSeat);
+    - await saga.run(reserveSeat);
   neg:
-  - await reserveSeat();
-  - const total = 3;
+    - await reserveSeat();
+    - const total = 3;
 - id: saga-step.holds
   concept: saga-step
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - 'saga.step("reserve-seat", reserveSeat);'
+    - 'saga.step("reserve-seat", reserveSeat);'
   neg:
-  - 'pipeline.step("trim", trim);'
-  - const total = 3;
+    - 'pipeline.step("trim", trim);'
+    - const total = 3;
 - id: saga.holds
   concept: saga
   host: program-file
   regex: (?i:\bsaga)
   pos:
-  - const saga = defineSaga("checkout");
+    - const saga = defineSaga("checkout");
   neg:
-  - const workflow = defineFlow("checkout");
-  - const total = 3;
+    - const workflow = defineFlow("checkout");
+    - const total = 3;
 - id: translation-table.holds
   concept: translation-table
   host: program-file
   regex: (Record<[^=]+>\s*=\s*\{|satisfies\s+Record<|:\s*dict\[[^\]]+\]\s*=\s*\{)
   pos:
-  - "const toBilling: Record<Stage, BillingState> = {\n  placed: \"open\",\n};"
+    - "const toBilling: Record<Stage, BillingState> = {\n  placed: \"open\",\n};"
   neg:
-  - 'const names: string[] = [];'
-  - const total = 3;
+    - 'const names: string[] = [];'
+    - const total = 3;
 - id: adapter-module.in
   concept: adapter-module
   glob:
-  - '**/${parameter.infrastructure-folder}/*/'
+    - '**/${parameter.infrastructure-folder}/*/'
   pos:
-  - src/infrastructure/a/a.ts
+    - src/infrastructure/a/a.ts
   neg:
-  - src/infrastructure/a.ts
-  - src/infrastructures/a/a.ts
-  - src/infra/a/a.ts
+    - src/infrastructure/a.ts
+    - src/infrastructures/a/a.ts
+    - src/infra/a/a.ts
 - id: aggregate-transition-folder.path
   concept: aggregate-transition
   glob:
-  - '**/${parameter.aggregate-transition-folder}/**'
+    - '**/${parameter.aggregate-transition-folder}/**'
   pos:
-  - src/transitions/a.ts
+    - src/transitions/a.ts
   neg:
-  - src/transition/a.ts
-  - src/transitions.ts
-  - src/state-transitions/a.ts
+    - src/transition/a.ts
+    - src/transitions.ts
+    - src/state-transitions/a.ts
 - id: application-layer.in
   concept: application-layer
   glob:
-  - '**/${parameter.application-folder}/'
+    - '**/${parameter.application-folder}/'
   pos:
-  - src/application/a.ts
-  - src/features/orders/application/place-order.ts
+    - src/application/a.ts
+    - src/features/orders/application/place-order.ts
   neg:
-  - src/applications/a.ts
-  - src/application.ts
-  - src/app/a.ts
+    - src/applications/a.ts
+    - src/application.ts
+    - src/app/a.ts
 - id: binding-unit.path
   concept: binding-unit
   glob:
-  - '**/${parameter.binding-unit}/**'
+    - '**/${parameter.binding-unit}/**'
   pos:
-  - src/bindings/a.ts
+    - src/bindings/a.ts
   neg:
-  - src/binding/a.ts
-  - src/bindings.ts
-  - src/key-bindings/a.ts
+    - src/binding/a.ts
+    - src/bindings.ts
+    - src/key-bindings/a.ts
 - id: composition-module.in
   concept: composition-module
   glob:
-  - '**/${parameter.composition-folder}/*/'
+    - '**/${parameter.composition-folder}/*/'
   pos:
-  - src/composition/a/a.ts
+    - src/composition/a/a.ts
   neg:
-  - src/composition/a.ts
-  - src/compositions/a/a.ts
-  - src/composition.ts
+    - src/composition/a.ts
+    - src/compositions/a/a.ts
+    - src/composition.ts
 - id: delivery-unit.in
   concept: delivery-unit
   glob:
-  - '**/${parameter.presentation-folder}/**'
+    - '**/${parameter.presentation-folder}/**'
   pos:
-  - src/presentation/a.ts
+    - src/presentation/a.ts
   neg:
-  - src/presentations/a.ts
-  - src/presentation.ts
-  - src/presenter/a.ts
+    - src/presentations/a.ts
+    - src/presentation.ts
+    - src/presenter/a.ts
 - id: domain-event-folder.path
   concept: domain-event
   glob:
-  - '**/${parameter.domain-event-folder}/**'
+    - '**/${parameter.domain-event-folder}/**'
   pos:
-  - src/events/a.ts
+    - src/events/a.ts
   neg:
-  - src/event/a.ts
-  - src/events.ts
-  - src/domain-events/a.ts
+    - src/event/a.ts
+    - src/events.ts
+    - src/domain-events/a.ts
 - id: domain-layer.in
   concept: domain-layer
   glob:
-  - '**/${parameter.domain-folder}/'
+    - '**/${parameter.domain-folder}/'
   pos:
-  - src/domain/a.ts
-  - src/features/orders/domain/order.ts
+    - src/domain/a.ts
+    - src/features/orders/domain/order.ts
   neg:
-  - src/domains/a.ts
-  - src/domain.ts
-  - src/subdomain/a.ts
+    - src/domains/a.ts
+    - src/domain.ts
+    - src/subdomain/a.ts
 - id: domain-service-folder.path
   concept: domain-service
   glob:
-  - '**/${parameter.domain-service-folder}/**'
+    - '**/${parameter.domain-service-folder}/**'
   pos:
-  - src/services/a.ts
+    - src/services/a.ts
   neg:
-  - src/service/a.ts
-  - src/services.ts
-  - src/microservices/a.ts
+    - src/service/a.ts
+    - src/services.ts
+    - src/microservices/a.ts
 - id: entrypoint.path
   concept: entrypoint
   glob:
-  - '**/${parameter.entrypoint}/**'
+    - '**/${parameter.entrypoint}/**'
   pos:
-  - src/entrypoints/a.ts
+    - src/entrypoints/a.ts
   neg:
-  - src/entrypoint/a.ts
-  - src/entrypoints.ts
-  - src/entry/a.ts
+    - src/entrypoint/a.ts
+    - src/entrypoints.ts
+    - src/entry/a.ts
 - id: infrastructure.in
   concept: infrastructure
   glob:
-  - '**/${parameter.infrastructure-folder}/**'
+    - '**/${parameter.infrastructure-folder}/**'
   pos:
-  - src/infrastructure/a.ts
+    - src/infrastructure/a.ts
   neg:
-  - src/infra/a.ts
-  - src/infrastructure.ts
-  - src/infrastructures/a.ts
+    - src/infra/a.ts
+    - src/infrastructure.ts
+    - src/infrastructures/a.ts
 - id: kernel.in
   concept: kernel
   glob:
-  - '**/${parameter.kernel-folder}/**'
+    - '**/${parameter.kernel-folder}/**'
   pos:
-  - src/kernel/a.ts
+    - src/kernel/a.ts
   neg:
-  - src/kernels/a.ts
-  - src/kernel.ts
-  - src/kernel-config/a.ts
+    - src/kernels/a.ts
+    - src/kernel.ts
+    - src/kernel-config/a.ts
 - id: lib.in
   concept: lib
   glob:
-  - '**/${parameter.libs}/*/'
+    - '**/${parameter.libs}/*/'
   pos:
-  - src/libs/a/a.ts
+    - src/libs/a/a.ts
   neg:
-  - src/libs/a.ts
-  - src/lib/a/a.ts
-  - src/libs.ts
+    - src/libs/a.ts
+    - src/lib/a/a.ts
+    - src/libs.ts
 - id: libs.path
   concept: libs
   glob:
-  - '**/${parameter.libs}/**'
+    - '**/${parameter.libs}/**'
   pos:
-  - src/libs/a.ts
+    - src/libs/a.ts
   neg:
-  - src/lib/a.ts
-  - src/libs.ts
-  - src/stdlibs/a.ts
+    - src/lib/a.ts
+    - src/libs.ts
+    - src/stdlibs/a.ts
 - id: port-folder.path
   concept: port
   glob:
-  - '**/${parameter.contract}/**'
+    - '**/${parameter.contract}/**'
   pos:
-  - src/contracts/a.ts
+    - src/contracts/a.ts
   neg:
-  - src/contract/a.ts
-  - src/contracts.ts
-  - src/smart-contracts/a.ts
+    - src/contract/a.ts
+    - src/contracts.ts
+    - src/smart-contracts/a.ts
 - id: port-callback.path
   concept: port-callback
   glob:
-  - '**/${parameter.port-callback}/**'
+    - '**/${parameter.port-callback}/**'
   pos:
-  - src/callbacks/a.ts
+    - src/callbacks/a.ts
   neg:
-  - src/callback/a.ts
-  - src/callbacks.ts
-  - src/oauth-callbacks/a.ts
+    - src/callback/a.ts
+    - src/callbacks.ts
+    - src/oauth-callbacks/a.ts
 - id: program-presentation.in
   concept: program-presentation
   glob:
-  - '**/${parameter.source-folder}/${parameter.presentation-folder}/**'
+    - '**/${parameter.source-folder}/${parameter.presentation-folder}/**'
   pos:
-  - src/src/presentation/a.ts
+    - src/src/presentation/a.ts
   neg:
-  - src/lib/presentation/a.ts
-  - lib/presentation/a.ts
-  - src/presentations/a.ts
+    - src/lib/presentation/a.ts
+    - lib/presentation/a.ts
+    - src/presentations/a.ts
 - id: read-side.path
   concept: read-side
   glob:
-  - '**/${parameter.query}/**'
+    - '**/${parameter.query}/**'
   pos:
-  - src/queries/a.ts
+    - src/queries/a.ts
   neg:
-  - src/query/a.ts
-  - src/queries.ts
-  - src/graphql-queries/a.ts
+    - src/query/a.ts
+    - src/queries.ts
+    - src/graphql-queries/a.ts
 - id: wire-model-folder.path
   concept: wire-model
   glob:
-  - '**/${parameter.wire-model-folder}/**'
+    - '**/${parameter.wire-model-folder}/**'
   pos:
-  - src/dtos/a.ts
+    - src/dtos/a.ts
   neg:
-  - src/dto/a.ts
-  - src/dtos.ts
-  - src/a.dto.ts
+    - src/dto/a.ts
+    - src/dtos.ts
+    - src/a.dto.ts
 - id: presentation-layer.in
   concept: presentation-layer
   glob:
-  - '**/${parameter.presentation-folder}/**'
+    - '**/${parameter.presentation-folder}/**'
   pos:
-  - src/presentation/a.ts
+    - src/presentation/a.ts
   neg:
-  - src/presentations/a.ts
-  - src/presentation.ts
-  - src/presenter/a.ts
+    - src/presentations/a.ts
+    - src/presentation.ts
+    - src/presenter/a.ts
 - id: use-case-folder.path
   concept: use-case
   glob:
-  - '**/${parameter.use-case-folder}/**'
+    - '**/${parameter.use-case-folder}/**'
   pos:
-  - src/use-cases/a.ts
+    - src/use-cases/a.ts
   neg:
-  - src/use-case/a.ts
-  - src/usecases/a.ts
-  - src/use-cases.ts
+    - src/use-case/a.ts
+    - src/usecases/a.ts
+    - src/use-cases.ts
 - id: feature.in
   concept: feature
   glob:
-  - '**/${parameter.feature-folder}/*/'
+    - '**/${parameter.feature-folder}/*/'
   pos:
-  - src/features/a/a.ts
+    - src/features/a/a.ts
   neg:
-  - src/features/a.ts
-  - src/feature/a/a.ts
-  - src/features.ts
+    - src/features/a.ts
+    - src/feature/a/a.ts
+    - src/features.ts
 - id: edge.path
   concept: edge
   glob:
-  - '${marker.infrastructure}'
-  - '${marker.libs}'
-  - '${marker.composition-root}'
-  - '${marker.entry-file}'
+    - '${marker.infrastructure}'
+    - '${marker.libs}'
+    - '${marker.composition-root}'
+    - '${marker.entry-file}'
   pos:
-  - src/infrastructure/stripe/stripe-payments.adapter.ts
-  - src/features/orders/infrastructure/db/orders.adapter.ts
-  - src/libs/http/client.ts
-  - src/root/container.ts
-  - src/entrypoints/worker/main.ts
-  - src/integrations/vite-plugin.ts
+    - src/infrastructure/stripe/stripe-payments.adapter.ts
+    - src/features/orders/infrastructure/db/orders.adapter.ts
+    - src/libs/http/client.ts
+    - src/root/container.ts
+    - src/entrypoints/worker/main.ts
+    - src/integrations/vite-plugin.ts
   neg:
-  - src/features/orders/domain/order.ts
-  - src/shared/clock.ts
-  - src/kernel/money.ts
-  - src/features/orders/presentation/screens/cart.tsx
+    - src/features/orders/domain/order.ts
+    - src/shared/clock.ts
+    - src/kernel/money.ts
+    - src/features/orders/presentation/screens/cart.tsx
 - id: integration.path
   concept: integration
   glob:
-  - '**/${parameter.integration}/**'
+    - '**/${parameter.integration}/**'
   pos:
-  - src/integrations/a.ts
+    - src/integrations/a.ts
   neg:
-  - src/integration/a.ts
-  - src/integrations.ts
-  - src/tests/integration/a.ts
+    - src/integration/a.ts
+    - src/integrations.ts
+    - src/tests/integration/a.ts

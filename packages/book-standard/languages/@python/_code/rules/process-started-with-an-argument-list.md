@@ -18,19 +18,19 @@ Each item of a list reaches the program as one argument, while a shell parses th
 
 ```py title="Avoid"
 def archive_invoices(folder: Path, archive: Path) -> None:
-    subprocess.run(
-        f"/usr/bin/tar -czf {archive} {folder}",
-        shell=True,
-        env={"LC_ALL": "C.UTF-8"},
-        check=True,
-    )
+  subprocess.run(
+    f'/usr/bin/tar -czf {archive} {folder}',
+    shell=True,
+    env={'LC_ALL': 'C.UTF-8'},
+    check=True,
+  )
 ```
 
 ```py title="Prefer"
 def archive_invoices(folder: Path, archive: Path) -> None:
-    subprocess.run(
-        ["/usr/bin/tar", "-czf", str(archive), str(folder)],
-        env={"LC_ALL": "C.UTF-8"},
-        check=True,
-    )
+  subprocess.run(
+    ['/usr/bin/tar', '-czf', str(archive), str(folder)],
+    env={'LC_ALL': 'C.UTF-8'},
+    check=True,
+  )
 ```

@@ -1,85 +1,87 @@
 concepts:
-- id: consumer
-  preferred: consumer
-  admitted: []
-  kind-of: participant
-  part-of: []
-  with: []
-  definition: A distributed package's **consumer** is a participant who installs it.
-- id: release-of-a-distributed-package
-  preferred: release of a distributed package
-  admitted: []
-  kind-of: null
-  part-of: []
-  with: []
-  definition: A **release of a distributed package** is one version of the package as the project
-    releases it, from the steps that prepare it to its publishing, with what the project publishes beside
-    the package, such as a page or files attached to it.
-- id: released-program
-  preferred: released program
-  admitted: []
-  kind-of: program
-  part-of: []
-  with: []
-  definition: A **released program** is a program or a package the project releases for others to install
-    and run, whether from a package registry, a store or a download, such as a distributed package, a
-    mobile app or a desktop app.
-- id: security-incident
-  preferred: security incident
-  admitted: []
-  kind-of: occurrence
-  part-of: []
-  with: []
-  definition: A **security incident** is an occurrence, either a vulnerability actively exploited in a
-    released program, or a severe event, severe by the measure of the law that binds the product, that
-    harms the confidentiality, integrity or availability of a released program, its data or its users.
-- id: version-of-a-distributed-package
-  preferred: version of a distributed package
-  admitted: []
-  kind-of: shipped-artefact
-  part-of: []
-  with: []
-  definition: A **version of a distributed package** is a shipped artefact, the distributed package as its
-    registry serves it under one version number; a page or a file the project publishes beside it is none.
+  - id: consumer
+    preferred: consumer
+    admitted: []
+    kind-of: participant
+    part-of: []
+    with: []
+    definition: A distributed package's **consumer** is a participant who installs it.
+  - id: release-of-a-distributed-package
+    preferred: release of a distributed package
+    admitted: []
+    kind-of: null
+    part-of: []
+    with: []
+    definition: A **release of a distributed package** is one version of the package as the project
+      releases it, from the steps that prepare it to its publishing, with what the project
+      publishes beside the package, such as a page or files attached to it.
+  - id: released-program
+    preferred: released program
+    admitted: []
+    kind-of: program
+    part-of: []
+    with: []
+    definition: A **released program** is a program or a package the project releases for others to
+      install and run, whether from a package registry, a store or a download, such as a
+      distributed package, a mobile app or a desktop app.
+  - id: security-incident
+    preferred: security incident
+    admitted: []
+    kind-of: occurrence
+    part-of: []
+    with: []
+    definition: A **security incident** is an occurrence, either a vulnerability actively exploited
+      in a released program, or a severe event, severe by the measure of the law that binds the
+      product, that harms the confidentiality, integrity or availability of a released program,
+      its data or its users.
+  - id: version-of-a-distributed-package
+    preferred: version of a distributed package
+    admitted: []
+    kind-of: shipped-artefact
+    part-of: []
+    with: []
+    definition: A **version of a distributed package** is a shipped artefact, the distributed
+      package as its registry serves it under one version number; a page or a file the project
+      publishes beside it is none.
 fact-types:
-- id: release-carries-artefact
-  roles:
-  - id: release
-    concept: release-of-a-distributed-package
-  - id: carried
-    concept: artefact
-  reading: <release> carries <carried>
-  with: []
-- id: release-follows-artefact
-  roles:
-  - id: release
-    concept: version-of-a-distributed-package
-  - id: followed
-    concept: artefact
-  reading: <release> follows <followed>
-  with: []
-- id: release-published-with-credential
-  roles:
-  - id: release
-    concept: version-of-a-distributed-package
-  - id: credential
-    concept: credential
-  reading: <release> is published with <credential>
-  with: []
-- id: version-carries-artefact
-  roles:
-  - id: version
-    concept: version-of-a-distributed-package
-  - id: carried
-    concept: artefact
-  reading: <version> carries <carried>
-  with: []
-- id: occurrence-reported-to-participant
-  roles:
-  - id: occurrence
-    concept: occurrence
-  - id: participant
-    concept: participant
-  reading: <occurrence> is reported to <participant>
-  with: []
+  - id: release-carries-artefact
+    roles:
+      - id: release
+        concept: release-of-a-distributed-package
+      - id: carried
+        concept: artefact
+    reading: <release> carries <carried>
+    with: []
+  - id: release-follows-artefact
+    roles:
+      - id: release
+        concept: version-of-a-distributed-package
+      - id: followed
+        concept: artefact
+    reading: <release> follows <followed>
+    with: []
+  - id: release-published-with-credential
+    roles:
+      - id: release
+        concept: version-of-a-distributed-package
+      - id: credential
+        concept: credential
+    reading: <release> is published with <credential>
+    with: []
+  - id: version-carries-artefact
+    roles:
+      - id: version
+        concept: version-of-a-distributed-package
+      - id: carried
+        concept: artefact
+    reading: <version> carries <carried>
+    with: []
+  - id: occurrence-reported-to-participant
+    roles:
+      - id: occurrence
+        concept: occurrence
+      - id: participant
+        concept: participant
+    reading: <occurrence> is reported to <participant>
+    with: []
 parameters: []

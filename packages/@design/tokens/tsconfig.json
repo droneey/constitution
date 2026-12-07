@@ -2,11 +2,8 @@
   "extends": [
     "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
   ],
-  "compilerOptions": {
-    "paths": {
-      "#/*": [
-        "./src/*"
-      ]
-    }
-  }
+  "files": [
+    "./__tests__/proofs.fixtures.ts",
+    "./__tests__/proofs.test.ts"
+  ]
 }

@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: artefact-copies-artefact
 about:
   role: copy

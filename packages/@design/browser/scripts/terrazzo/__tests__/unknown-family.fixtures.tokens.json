@@ -1,0 +1,10 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "serif": {
+        "$value": "Geist Serif"
+      }
+    }
+  }
+}

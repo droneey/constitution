@@ -3,28 +3,52 @@
   host: program-file
   regex: \b(loader|beforeLoad|guard|canActivate)\b\s*[:=(]
   pos:
-  - 'export const Route = createFileRoute("/orders")({ loader: async () => fetchOrders() });'
-  - 'beforeLoad: () => requireUser(),'
+    - 'export const Route = createFileRoute("/orders")({ loader: async () => fetchOrders() });'
+    - 'beforeLoad: () => requireUser(),'
   neg:
-  - const loaderData = 1;
-  - const total = 3;
+    - const loaderData = 1;
+    - const total = 3;
 - id: effect-hook.holds
   concept: effect-hook
   host: program-file
   regex: \buse(Layout|Insertion)?Effect\s*\(
   pos:
-  - 'useEffect(() => { document.title = title; }, [title]);'
-  - 'useLayoutEffect(() => measure(), []);'
+    - 'useEffect(() => { document.title = title; }, [title]);'
+    - 'useLayoutEffect(() => measure(), []);'
   neg:
-  - 'const [n, setN] = useState(0);'
-  - 'const total = useMemo(() => sum(lines), [lines]);'
+    - 'const [n, setN] = useState(0);'
+    - 'const total = useMemo(() => sum(lines), [lines]);'
 - id: react-context.holds
   concept: react-context
   host: program-file
   regex: \bcreateContext\s*[<(]|\buse(Context)?\s*\(\s*\w+Context\b|<\w+Context[\s.>]
   pos:
-  - const ThemeContext = createContext<Theme>("light");
-  - const theme = use(ThemeContext);
+    - const ThemeContext = createContext<Theme>("light");
+    - const theme = use(ThemeContext);
   neg:
-  - 'const [n, setN] = useState(0);'
-  - const total = 3;
+    - 'const [n, setN] = useState(0);'
+    - const total = 3;
+- id: provider.holds
+  concept: provider
+  host: program-file
+  regex: <\w+Context(\.Provider)?\s+value=\{.*?\}\s*>\s*\{\s*children\s*\}
+  pos:
+    - 'return <ThemeContext value={theme}>{children}</ThemeContext>;'
+    - '<ThemeContext.Provider value={{ theme, mode }}>{children}</ThemeContext.Provider>'
+    - "<LocaleContext value={locale}>\n  {children}\n</LocaleContext>"
+  neg:
+    - '<UseCasesContext value={useCases}><RouterProvider router={router} /></UseCasesContext>'
+    - const theme = use(ThemeContext);
+    - '<ThemeContext value={theme}>{props.label}</ThemeContext>'
+- id: provider.path
+  concept: provider
+  glob:
+    - '**/${parameter.provider}/**'
+    - '!${marker.test-code}'
+  pos:
+    - src/providers/a.tsx
+  neg:
+    - src/provider/a.tsx
+    - src/providers.ts
+    - src/auth-providers/a.tsx
+    - src/providers/__tests__/a.test.tsx

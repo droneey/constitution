@@ -1,14 +1,14 @@
 unit-checked-by-its-own-tools:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        exclude_files:
-        - ^${unit.members}/
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          exclude_files:
+            - ^${unit.members}/
 one-check-runs-every-tool:
-- with: []
-  pyproject.toml:
-    tool:
-      deply:
-        exclude_files:
-        - !regex '${unit.exclude}'
+  - with: []
+    pyproject.toml:
+      tool:
+        deply:
+          exclude_files:
+            - !regex '${unit.exclude}'

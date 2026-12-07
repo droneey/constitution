@@ -8,7 +8,7 @@ with: []
 tightens: test-runs-in-a-sandbox
 ---
 
-Every unit or **integration spec** that drives a server drives it in the **spec**'s own **process**, through its real middleware and parsing. It never calls a **handler** directly. Every **spec** that starts a server has it listen on a loopback endpoint the system chooses, never one it picks itself. Exempt: from the first two sentences, an **end-to-end spec**, and a **spec** that proves the server's own start or stop, which reach it as its callers or its **host** do.
+Every **unit spec** or **integration spec** that drives a server drives it in the **spec**'s own **process**, through its real middleware and parsing, never by calling a **handler** directly. Every **spec** that starts a server has it listen on a loopback endpoint the system chooses, never one it picks itself. Exempt: from the first sentence, a **spec** that proves the server's own start or stop.
 
 ## Why
 

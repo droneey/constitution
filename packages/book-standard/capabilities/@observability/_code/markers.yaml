@@ -3,97 +3,97 @@
   host: program-file
   regex: \b(?:logger|log|logging)\.(?:debug|info|warn|warning|error|critical|fatal|exception)\s*\(
   pos:
-  - 'logger.info("order placed", { orderId: order.id })
+    - 'logger.info("order placed", { orderId: order.id })
 
-    '
-  - 'log.error("payment failed", fields)
+      '
+    - 'log.error("payment failed", fields)
 
-    '
+      '
   neg:
-  - 'let total = Math.log(amount)
+    - 'let total = Math.log(amount)
 
-    '
-  - 'console.info("charging")
+      '
+    - 'console.info("charging")
 
-    '
+      '
 - id: logging-facade.holds
   concept: logging-facade
   host: program-file
   regex: \b(?:getLogger|get_logger|createLogger|create_logger)\s*\(
   pos:
-  - 'logger = logging.getLogger(__name__)
+    - 'logger = logging.getLogger(__name__)
 
-    '
-  - 'let logger = createLogger({ sink })
+      '
+    - 'let logger = createLogger({ sink })
 
-    '
+      '
   neg:
-  - 'let logger = deps.logger
+    - 'let logger = deps.logger
 
-    '
+      '
 - id: metric.holds
   concept: metric
   host: program-file
   regex: \bmeter\.(?:counter|histogram|gauge|upDownCounter|create_counter|create_histogram|create_gauge|create\w+)\s*\(|\b(?:getMeter|get_meter)\s*\(
   pos:
-  - 'let checkouts = meter.counter("checkouts")
+    - 'let checkouts = meter.counter("checkouts")
 
-    '
-  - 'meter = metrics.get_meter(__name__)
+      '
+    - 'meter = metrics.get_meter(__name__)
 
-    '
+      '
   neg:
-  - 'let meters = kilometres * 1000
+    - 'let meters = kilometres * 1000
 
-    '
+      '
 - id: span.holds
   concept: span
   host: program-file
   regex: \b(?:startSpan|start_span|startActiveSpan|start_as_current_span|withClientSpan)\s*\(|\bspan\.(?:end|setAttribute|setAttributes|setStatus|setOutcome|addEvent|set_attribute|set_status|add_event)\s*\(
   pos:
-  - 'let span = tracer.startSpan("place order")
+    - 'let span = tracer.startSpan("place order")
 
-    '
-  - 'span.setAttribute("url.full", url)
+      '
+    - 'span.setAttribute("url.full", url)
 
-    '
-  - 'with tracer.start_as_current_span("charge"):
+      '
+    - 'with tracer.start_as_current_span("charge"):
 
-    '
+      '
   neg:
-  - 'let spanWidth = columns * 2
+    - 'let spanWidth = columns * 2
 
-    '
-  - 'span.textContent = label
+      '
+    - 'span.textContent = label
 
-    '
+      '
 - id: trace-context.holds
   concept: trace-context
   host: program-file
   regex: (?i:\btraceparent\b|\btrace[_-]?context\b|traceContext)
   pos:
-  - 'headers: { traceparent: readCurrentTraceparent() }
+    - 'headers: { traceparent: readCurrentTraceparent() }
 
-    '
-  - 'let sent = extractTraceContext(message.headers)
+      '
+    - 'let sent = extractTraceContext(message.headers)
 
-    '
+      '
   neg:
-  - 'headers: { accept: "application/json" }
+    - 'headers: { accept: "application/json" }
 
-    '
+      '
 - id: trace-id.holds
   concept: trace-id
   host: program-file
   regex: (?i:\btrace[_-]?id\b)
   pos:
-  - 'logger.info("x", { traceId: span.traceId })
+    - 'logger.info("x", { traceId: span.traceId })
 
-    '
-  - 'trace_id = context.trace_id
+      '
+    - 'trace_id = context.trace_id
 
-    '
+      '
   neg:
-  - 'let tracer = createTracer()
+    - 'let tracer = createTracer()
 
-    '
+      '

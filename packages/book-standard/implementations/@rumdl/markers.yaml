@@ -1,26 +1,26 @@
 - id: config-file.rumdl.rumdl-toml
   concept: config-file
   glob:
-  - '**/.rumdl.toml'
+    - '**/.rumdl.toml'
   pos:
-  - a/.rumdl.toml
+    - a/.rumdl.toml
   neg:
-  - a/.rumdl.toml.bak
-  - a/.ruff.toml
+    - a/.rumdl.toml.bak
+    - a/.ruff.toml
 - id: suppression.holds.rumdl
   concept: suppression
   host: document-file
   regex: <!--\s*rumdl-disable
   pos:
-  - '<!-- Why: the table is generated and wider than the line limit -->
+    - '<!-- Why: the table is generated and wider than the line limit -->
 
-    <!-- rumdl-disable-next-line MD013 -->
+      <!-- rumdl-disable-next-line MD013 -->
 
-    '
-  - '<!-- rumdl-disable-file -->
+      '
+    - '<!-- rumdl-disable-file -->
 
-    '
+      '
   neg:
-  - '<!-- markdownlint-disable-next-line MD013 -->
+    - '<!-- markdownlint-disable-next-line MD013 -->
 
-    '
+      '

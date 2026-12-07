@@ -1,11 +1,12 @@
 concepts:
-- id: native-project-file
-  preferred: native project file
-  admitted:
-  - file of the native projects
-  kind-of: file
-  part-of: []
-  with: []
-  definition: A **native project file** is a file in one of the native projects, `ios/` and `android/`, the folders prebuild writes.
+  - id: native-project-file
+    preferred: native project file
+    admitted:
+      - file of the native projects
+    kind-of: file
+    part-of: []
+    with: []
+    definition: A **native project file** is a file in one of the native projects, `ios/` and
+      `android/`, the folders prebuild writes.
 fact-types: []
 parameters: []

@@ -1,36 +1,49 @@
 generated-file-never-edited:
-- .yamlignore:
-  - ${marker.generated-file}
-- with:
-  - mise
-  .yamlignore:
-  - .mise/locks/
+  - .yamlignore:
+      - ${marker.generated-file}
+  - with:
+      - mise
+    .yamlignore:
+      - .mise/locks/
 reader-resolves-scalars-by-the-core-schema:
-- ${constitution.presets}/yamllint/.yamllint.yaml:
-    rules:
-      octal-values:
-        forbid-explicit-octal: true
-        forbid-implicit-octal: true
-      truthy:
-        level: error
-        allowed-values:
-        - 'true'
-        - 'false'
-        check-keys: false
+  - ${constitution.presets}/yamllint/.yamllint.yaml:
+      rules:
+        octal-values:
+          forbid-explicit-octal: true
+          forbid-implicit-octal: true
+        truthy:
+          level: error
+          allowed-values:
+            - 'true'
+            - 'false'
+          check-keys: false
 formatters-share-one-indent:
-- ${constitution.presets}/yamllint/.yamllint.yaml:
-    rules:
-      indentation:
-        spaces: ${parameter.indent-width}
-        indent-sequences: true
+  - ${constitution.presets}/yamllint/.yamllint.yaml:
+      rules:
+        indentation:
+          spaces: ${parameter.indent-width}
+          indent-sequences: true
+  - with:
+      - biome
+    ${constitution.presets}/yamllint/.yamllint.yaml:
+      rules:
+        # Why: Biome formats YAML where it holds, and the formatter keeps the layout.
+        indentation: disable
 formatters-share-one-width:
-- ${constitution.presets}/yamllint/.yamllint.yaml:
-    rules:
-      line-length:
-        max: ${parameter.max-line-width}
-        allow-non-breakable-inline-mappings: true
+  - ${constitution.presets}/yamllint/.yamllint.yaml:
+      rules:
+        line-length:
+          max: ${parameter.max-line-width}
+          allow-non-breakable-inline-mappings: true
+  - with:
+      - biome
+    ${constitution.presets}/yamllint/.yamllint.yaml:
+      rules:
+        # Why: Biome formats YAML where it holds, and a line it cannot break, such as a tagged
+        # scalar's, is no formatter's to break.
+        line-length: disable
 dead-code-deleted:
-- ${constitution.presets}/yamllint/.yamllint.yaml:
-    rules:
-      anchors:
-        forbid-unused-anchors: true
+  - ${constitution.presets}/yamllint/.yamllint.yaml:
+      rules:
+        anchors:
+          forbid-unused-anchors: true

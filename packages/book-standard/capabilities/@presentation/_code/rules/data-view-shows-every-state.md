@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **component** that shows data it loads shows each state its data can have, never a default for data not yet loaded. Those states are loading, **failure**, content, and empty or not found. Its **loading indicator** appears only once a load outlasts a delay the project sets. A reload keeps shown content in place, beside the **error** when it fails. A list read again for new input, such as a search as the **person** types, keeps its previous result shown until the new one arrives. Exempt: a load that ends before that delay, whose loading state shows no indicator.
+Every **component** that shows data it loads shows each state its data can have, never a default for data not yet loaded. Those states are loading, **failure**, content, and empty or not found. A reload, such as a list read again as the **person** types, keeps the shown content in place until the new one arrives, beside the **error** when it fails.
 
 ## Why
 

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function** either answers a question or changes something, never both: one that changes anything returns nothing but its **failure**, and one that answers changes nothing. Every **function** does one thing, at one level of abstraction: it calls steps named for what they do, or does one step itself. Exempt: from the first sentence, a primitive whose one atomic step changes and reports, such as a compare-and-set or a take from a queue, and a **call** to an **outside system** that reports the **identifier** it minted.
+Every **function** either answers a question or changes something, never both: one that changes anything returns nothing but its **failure**, and one that answers changes nothing. Exempt: a primitive whose one atomic step changes and reports, such as a compare-and-set or a take from a queue, and a **call** to an **outside system** that reports the **identifier** it minted.
 
 ## Why
 

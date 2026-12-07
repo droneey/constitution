@@ -18,18 +18,10 @@
     "!**/entrypoints/**",
     "!**/integrations/**",
     "!**/*.messages.*",
-    "src/**/*.{ts,tsx}",
-    "!src/**/__tests__/**",
-    "!src/main.{ts,tsx}",
-    "!src/**/*.gen.*",
     "!src/**/*.d.ts",
     "scripts/**/*.ts",
     "!scripts/**/__tests__/**",
     "!scripts/*/main.ts",
-    "!src/router.{ts,tsx}",
-    "!src/client.{ts,tsx}",
-    "!src/entrypoints/*/main.{ts,tsx}",
-    "!src/integrations/*/main.{ts,tsx}",
     "!src/root/**"
   ],
   "thresholds": {

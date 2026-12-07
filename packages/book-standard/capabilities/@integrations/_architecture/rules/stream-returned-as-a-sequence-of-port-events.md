@@ -8,27 +8,33 @@ with: []
 tightens: null
 ---
 
-Every **remote system**'s **stream** of **events** reaches the **application layer** as an asynchronous **sequence** of **port events** in the **feature**'s **words**. The **events** are no **domain events** but a union to which the **adapter** maps the wire's **events**, and the **sequence** completes at its end and fails at a **failure**.
+Every **remote system**'s **stream** of **events** reaches the **application layer** as an asynchronous **sequence** of **port events**, never of **domain events**, that completes only at the **stream**'s end and fails at every **failure**, a cut connection among them.
 
 ## Why
 
-A stream that hands the wire's events inward changes the application layer with every change of the remote transport.
+A stream that ends quietly when its connection is cut is read as complete, and one handed inward as domain events passes off what the remote system reported as facts its own feature decided.
 
 ## Examples
 
 ```pseudo title="Avoid"
-# reports/application/contracts/report-stream.port
-type ReportStreamPort = {
-  open: function(ReportRequest, CallContext): AsyncSequence of AnalyticsWireMessage
-}
+# reports/infrastructure/analytics/report-stream.adapter
+function open(request, context) yields ReportStreamEvent
+  for await message in analytics.stream("/reports", request, { signal: context.signal })
+    when message.type
+      is "row" then yield RowArrived(parseRow(message.data))
+      is "done" then yield ReportFinished()
+  # a cut connection ends the loop, and the sequence completes as if whole
 ```
 
 ```pseudo title="Prefer"
-# reports/application/contracts/report-stream.port
-type ReportStreamEvent = RowArrived | ReportFinished
+# reports/infrastructure/analytics/report-stream.adapter
+function open(request, context) yields ReportStreamEvent
+  for await message in analytics.stream("/reports", request, { signal: context.signal })
+    when message.type
+      is "row" then yield RowArrived(parseRow(message.data))
+      is "done" then
+        yield ReportFinished()
+        return
 
-type ReportStreamPort = {
-  open: function(ReportRequest, CallContext): AsyncSequence of ReportStreamEvent
-    fails with ReportStreamCutError, AnalyticsUnavailableError
-}
+  throw new ReportStreamCutError(request.reportId)
 ```

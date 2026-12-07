@@ -1,5 +1,5 @@
 requires:
-- presentation
-- browser
-- css
+  - presentation
+  - browser
+  - css
 sets: {}

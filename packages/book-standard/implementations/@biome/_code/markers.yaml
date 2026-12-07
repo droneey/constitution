@@ -1,10 +1,10 @@
 - id: lint-rule.is.biome
   concept: lint-rule
   glob:
-  - '**/*.grit'
+    - '**/*.grit'
   pos:
-  - src/a.grit
+    - src/a.grit
   neg:
-  - src/a.grit.bak
-  - src/a.gritql
-  - src/grit/a.ts
+    - src/a.grit.bak
+    - src/a.gritql
+    - src/grit/a.ts

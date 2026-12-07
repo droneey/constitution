@@ -5,7 +5,8 @@ export const Route = createFileRoute('/api/navigation')({
   server: {
     handlers: {
       // biome-ignore lint/style/useNamingConvention: TanStack Start keys a route's server handlers by their HTTP method
-      GET: async ({ context }) => Response.json(await context.getNavigation()),
+      GET: async ({ context, request }) =>
+        Response.json(await context.readNavigation(request.signal)),
     },
   },
 });

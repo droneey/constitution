@@ -1,9 +1,9 @@
 module-imports-form-no-cycle:
-- with: []
-  pyproject.toml:
-    tool:
-      importlinter:
-        contracts[name=module-imports-form-no-cycle]:
-          type: acyclic_siblings
-          ancestors:
-          - '*'
+  - with: []
+    pyproject.toml:
+      tool:
+        importlinter:
+          contracts[name=module-imports-form-no-cycle]:
+            type: acyclic_siblings
+            ancestors:
+              - '*'

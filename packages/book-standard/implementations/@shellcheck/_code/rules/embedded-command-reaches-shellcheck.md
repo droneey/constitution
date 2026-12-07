@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every piece of shell **code** another **file** holds reaches ShellCheck. It reaches it through the **linter** of that **file**, with ShellCheck pinned beside it where that **linter** runs the one it finds, or through a **spec** that extracts it from the **file**; shell **code** that reaches it in neither way moves into a **script** the other **file** runs.
+Every piece of shell **code** another **file** holds reaches ShellCheck. It reaches it through the **linter** of that **file**, with ShellCheck pinned beside it where that **linter** runs the one it finds, or through a **spec** that extracts it from the **file**; shell **code** that reaches it in neither way moves into a **script** the other **file** runs. Exempt: one **shell command** of literal words.
 
 ## Why
 

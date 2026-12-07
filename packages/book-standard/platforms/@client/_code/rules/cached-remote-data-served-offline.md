@@ -9,7 +9,7 @@ with:
 tightens: null
 ---
 
-Every **device program** works offline first, serving the **remote data** it has cached while offline, even after a restart. It shows its **user** the **time** each piece was fetched.
+Every **device program** serves the **remote data** it has cached while offline, even after a restart. It shows its **user** the **time** each piece it serves offline was fetched.
 
 ## Why
 

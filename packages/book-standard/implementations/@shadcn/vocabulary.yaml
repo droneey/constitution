@@ -1,10 +1,11 @@
 concepts:
-- id: shadcn-source
-  preferred: shadcn source
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: '**shadcn source** is code that shadcn ships for a project to copy and make its own, as it arrives or once adapted.'
+  - id: shadcn-source
+    preferred: shadcn source
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: '**shadcn source** is code that shadcn ships for a project to copy and make its own,
+      as it arrives or once adapted.'
 fact-types: []
 parameters: []

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **write** that changes several things lands whole or not at all. It goes through one **transaction** or a **temporary file** renamed into place once whole. A **write** that can go through neither, such as a **write** to systems outside, is idempotent, so a rerun completes what a stop left half done. Exempt: from the first two sentences, a **write** that can go through neither one **transaction** nor a **temporary file** renamed into place.
+Every **write** that changes several things lands whole or not at all, or completes when rerun. It goes through one **transaction** or a **temporary file** renamed into place once whole, or, while it can go through neither, such as a **write** to systems outside, it is idempotent, so a rerun completes what a stop left half done.
 
 ## Why
 

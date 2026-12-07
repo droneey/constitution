@@ -1,28 +1,37 @@
 # Design tokens
 
-The tokens every Droneey interface is drawn with, in the [W3C Design Tokens format](https://www.designtokens.org/tr/drafts/format/) 2025.10, and the runner that builds each platform's theme from them.
+The tokens every Droneey interface is drawn with, in the [W3C Design Tokens format](https://www.designtokens.org/tr/drafts/format/) 2025.10, the resolver of their modes, and the proofs over them. The package holds data only: no code, no dependency.
 
 | File | Holds |
 |---|---|
-| `tokens/color.tokens.json` | every scale written by hand in OKLCH with an sRGB `hex`, the overlays laid over a surface at a share of opacity, and `brand`, the accent's scale, violet-fuchsia by default |
-| `tokens/size.tokens.json` | the dimensions on the 8-pixel grid, the spacings, sizes and radii, and two lines off the grid: the widths of a border and the focus ring's width and offset |
-| `tokens/font.tokens.json` | the type: a scale for each property of text — its size, leading, family and tracking — and the styles of text, one typography composite each, named by their kind: `font.body`, `font.label`, `font.heading`, `font.code`, `font.overline` |
-| `tokens/motion.tokens.json` | the durations and easings, and the scales a surface enters from and a pressed control shrinks to |
-| `tokens/shadow.tokens.json` | the shadows that lift a surface off the page |
-| `tokens/layer.tokens.json` | the stacking order: a surface below its siblings, raised over the page, and over every raised one |
-| `tokens/theme/light.tokens.json`, `tokens/theme/dark.tokens.json` | the same roles naming other steps in each mode, the focus ring's colour among them, and the font weights, lighter in the dark mode |
-| `tokens/design.resolver.json` | the resolver of the 2025.10 Resolver module: the sets every mode takes, and the `theme` modifier whose contexts are the two mode files |
+| `tokens/primitive/color.tokens.json` | every colour scale but the accent's, written by hand in OKLCH with an sRGB `hex`, and the overlays laid over a surface at a share of opacity |
+| `tokens/primitive/brand.tokens.json` | `color.brand`, the accent's scale: eleven steps from 50 to 950, violet-fuchsia by default |
+| `tokens/primitive/size.tokens.json` | one length scale, `size.dimension`, by pixels: the 4-pixel grid, and 1 and 2 under it for lines; and the widths of a line that are no length, `stroke.width`, such as an icon's stroke in its 24-unit box |
+| `tokens/primitive/font.tokens.json` | a scale for each property of text: its size, leading, family, weight and tracking |
+| `tokens/primitive/motion.tokens.json` | the durations and easings |
+| `tokens/primitive/scale.tokens.json` | the factors an element is scaled by, each a share of its size in percent |
+| `tokens/primitive/shadow.tokens.json` | the drops a shadow is cast with |
+| `tokens/primitive/layer.tokens.json` | the stacking orders, as a z-index |
+| `tokens/semantic/size.tokens.json` | the sizes of a control, an icon and a box within a line of text |
+| `tokens/semantic/space.tokens.json` | the spaces: inset, from a container's edge to what it holds, gap, between siblings, the focus ring's offset and a popup's distance from its control |
+| `tokens/semantic/radius.tokens.json` | the radii of a control, a surface and a box within a line of text |
+| `tokens/semantic/stroke.tokens.json` | the strokes: a border's, the focus ring's and the icons' |
+| `tokens/semantic/font.tokens.json` | the styles of text, one typography composite each, named by their kind: `font.body`, `font.label`, `font.heading`, `font.code`, `font.inline` |
+| `tokens/semantic/motion.tokens.json` | the transitions by the kind of change they play: `motion.enter`, `motion.exit`, `motion.move`, `motion.feedback` |
+| `tokens/semantic/scale.tokens.json` | the scales a surface enters from and a pressed control shrinks to |
+| `tokens/semantic/shadow.tokens.json` | the shadows that lift a surface off the page |
+| `tokens/semantic/layer.tokens.json` | the stacking order: a surface below its siblings, an overlay over the page, and the top over every overlay |
+| `tokens/common/size.tokens.json` | the constants of the application's shell: the header's height, the narrowest and widest a popup opens, and the widths of the column and the page |
+| `tokens/theme/light.tokens.json`, `tokens/theme/dark.tokens.json` | the same colour roles naming other steps in each mode, the focus ring's colour among them; a mode holds nothing but colours |
+| `tokens/contrast.pairs.json` | the pairs of a foreground role and the background it sits on, each with the least contrast it keeps in every mode |
+| `tokens/design.resolver.json` | the resolver of the 2025.10 Resolver module: a set for each token tier, `primitive`, `semantic` and `common`, which every mode takes, and the `theme` modifier whose contexts are the two mode files |
 
-A tool that reads resolvers takes `design.resolver.json`; one that does not, such as Figma's import or Tokens Studio's sets, takes the files of the mode it shows. A platform's package reads them only through this package's runner, which reads the resolver.
+A token's folder is its tier. A primitive token holds a raw value; a semantic or a common token, and every role of a mode, names a purpose and refers only to primitives, a composite in each of its fields.
 
-The specs in `tests/proofs` prove the default theme: every pair of roles it declares reaches its contrast in both modes, the focus ring against the surfaces it is drawn on among them, every size sits on the grid, and the line each leading gives its step of the type scale is whole even pixels.
+A tool that reads resolvers takes `design.resolver.json`; one that does not, such as Figma's import or Tokens Studio's sets, takes the files of the mode it shows. Each platform builds its own theme with [Terrazzo](https://terrazzo.app) from `@droneey/design-tokens/tokens/design.resolver.json`, with plugins of its own; this package names no tool that reads it.
 
-## The build
-
-A platform's package imports no code of this one, only the types of that module's contract, `ThemeMode` and `ConfigOfMode`, from `@droneey/design-tokens`. It keeps its Style Dictionary configuration and its own formats in a module whose default export is a function: given a mode of the resolver's `theme` modifier, `{ name, isDefault }`, it returns the configuration of that mode — its platforms with their transforms, formats and `buildPath`, the hooks that register its own, and its log — and names no tokens. The platform runs it through this package's command from its own folder: `design-tokens generate <config>` generates each mode with the configuration `<config>` exports, one after the other, and writes their files. It writes a file only when its content differs, under a fresh name beside it then renamed over it, so several builds at once — the hooks of two scripts run side by side — never leave one half written, and a build that changes nothing touches no file.
-
-For each mode the runner reads `design.resolver.json` and gives the configuration the files of every set as its `include` and the files of the mode's own context as its `source`, in place of any the platform names. It exits with 0 when sound, and with 1 when it is given any other arguments, nothing lies at the module, the module lies outside the working folder or exports no function, the function returns no object for a mode, or the build fails; each refusal names its next step. A platform names it `build`, and the files it writes are ignored by git, not committed.
+The specs in `__tests__` prove the default theme: every pair of `contrast.pairs.json` reaches its contrast in both modes, the focus ring and the borders against the surfaces they are drawn on among them, every space and size a role reads is a whole multiple of 4 pixels, save the focus ring's offset, which goes with its line, and the line each leading gives its step of the type scale is whole even pixels. They prove the modes too: the resolver's default names one of the `theme` modifier's contexts, every context declares the same tokens, each a colour, and each names one token of the shared sets. They prove the tiers by path: every token file lies in the folder of its tier, a primitive refers to no token, a token of `semantic/`, `common/` or `theme/` refers to primitives alone, `theme/` holds only colours, each token is defined in one file, the mode files counting as one, and `primitive/brand.tokens.json` holds exactly the eleven steps of `color.brand`. They read the files themselves: the shared sets merged with one context, `$type` inherited, and each `{…}` reference followed to its value.
 
 ## The accent
 
-An app changes one thing: the accent's scale, `color.brand`, eleven steps from 50 to 950. It writes its own scale in a `brand.tokens.json`, the same paths as the default's, and hands it to its platform's `ThemeProvider`. The roles of the accent — `color.accent.solid`, `hover`, `pressed`, `subtle`, `text`, `muted`, `end` and `on-solid` — read the same steps of whichever scale is there; an app's own scale is calibrated by its author, and nothing checks it.
+An app changes one thing: the accent's scale, `color.brand`, eleven steps from 50 to 950. It writes its own scale in a `brand.tokens.json`, the same paths as the default's, `tokens/primitive/brand.tokens.json`, which it replaces file for file, and hands it to its platform's `ThemeProvider`. The roles of the accent — `color.fill.accent`, `color.fill.accent-muted`, `color.text.accent`, `color.text.accent-strong`, `color.border.accent`, the focus ring and the selection — read the same steps of whichever scale is there; an app's own scale is calibrated by its author, and nothing checks it.

@@ -1,23 +1,23 @@
 - id: config-file.uv.uv-toml
   concept: config-file
   glob:
-  - '**/uv.toml'
+    - '**/uv.toml'
   pos:
-  - a/uv.toml
+    - a/uv.toml
   neg:
-  - a/uv.lock
-  - a/uv.toml.bak
+    - a/uv.lock
+    - a/uv.toml.bak
 - id: lockfile.is.uv
   concept: lockfile
   glob:
-  - '**/uv.lock'
+    - '**/uv.lock'
   pos:
-  - src/uv.lock
-  - a/uv.lock
+    - src/uv.lock
+    - a/uv.lock
   neg:
-  - src/uv.toml
-  - src/uv.lock.bak
-  - src/poetry.lock
-  - a/uv.toml
-  - a/uv.lock.bak
-  - a/poetry.lock
+    - src/uv.toml
+    - src/uv.lock.bak
+    - src/poetry.lock
+    - a/uv.toml
+    - a/uv.lock.bak
+    - a/poetry.lock

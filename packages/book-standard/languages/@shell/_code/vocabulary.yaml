@@ -1,17 +1,19 @@
 concepts:
-- id: shell-command
-  preferred: shell command
-  admitted: []
-  kind-of: code
-  part-of: []
-  with: []
-  definition: A **shell command** is code, one invocation, in shell code, of a program, a builtin or a function, with its arguments.
-- id: sourced-file
-  preferred: sourced file
-  admitted: []
-  kind-of: shell-script
-  part-of: []
-  with: []
-  definition: A **sourced file** is a shell script that other shell code reads with `.` or `source` and never runs on its own.
+  - id: shell-command
+    preferred: shell command
+    admitted: []
+    kind-of: code
+    part-of: []
+    with: []
+    definition: A **shell command** is code, one invocation, in shell code, of a program, a builtin
+      or a function, with its arguments.
+  - id: sourced-file
+    preferred: sourced file
+    admitted: []
+    kind-of: shell-script
+    part-of: []
+    with: []
+    definition: A **sourced file** is a shell script that other shell code reads with `.` or
+      `source` and never runs on its own.
 fact-types: []
 parameters: []

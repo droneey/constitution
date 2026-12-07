@@ -1,5 +1,5 @@
 ---
-level: must
+level: should
 fact-type: code-declares-declaration
 about:
   role: code

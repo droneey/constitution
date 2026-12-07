@@ -1,891 +1,860 @@
 unchecked-type-never-used:
-- ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        complexity:
-          noBannedTypes: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noEvolvingTypes: error
-          noExplicitAny: error
-structure-appears-only-on-a-present-need:
-- ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        complexity:
-          noStaticOnlyClass: error
-value-immutable-by-default:
-- ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useConst: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        performance:
-          noDelete: error
-        style:
-          useReadonlyClassProperties: error
-closed-set-declared-as-one-enumeration:
-- ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useLiteralEnumMembers: error
-        suspicious:
-          noDuplicateEnumValues: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noDuplicateEnumValues: error
-value-subset-named-beside-its-set:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.production-code}
-      linter:
-        rules:
-          style:
-            noMagicNumbers: error
-deprecated-form-never-used:
-- ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noDeprecatedMediaType: error
-          noOctalEscape: error
-          noProto: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noProto: error
-          noDeprecatedImports: error
-        style:
-          noSubstr: error
-        nursery:
-          noObsoleteTags: error
-- with:
-  - react
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noReactForwardRef: error
-          noReactStringRefs: error
-narrowing-proves-all-it-claims:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noExtraNonNullAssertion: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          noNonNullAssertion: error
-        nursery:
-          noUnsafeTypeAssertion: error
-dead-code-deleted:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noUnusedExpressions: error
-          noConstantBinaryExpressions: error
-          noUnassignedVariables: error
-          noUnnecessaryConditions: error
-          noParametersOnlyUsedInRecursion: error
-        correctness:
-          noUnusedInstantiation: error
-          noUnreachable: error
-          noUnusedFunctionParameters: error
-          noUnusedImports: error
-          noUnusedLabels: error
-          noUnusedPrivateClassMembers: error
-          noUnusedVariables: error
-    overrides:
-    - includes:
-      - '**/*.d.ts'
-      linter:
-        rules:
-          correctness:
-            noUnusedVariables: 'off'
-- with:
-  - css
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noUnusedClasses: error
-expected-failure-carries-a-stable-code:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          useErrorMessage: error
-file-holds-one-topic:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          noExcessiveClassesPerFile: error
-package-is-an-es-module:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        correctness:
-          noGlobalDirnameFilename: error
-        style:
-          noCommonJs: error
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.config-file}
-      - '**/.*rc.ts'
-      - '**/.*rc.js'
-      - '**/.*rc.mjs'
-      - '**/.*rc.cjs'
-      linter:
-        rules:
-          style:
-            noDefaultExport: 'off'
-    - includes:
-      - '**/*.d.ts'
-      linter:
-        rules:
-          style:
-            noDefaultExport: 'off'
-    linter:
-      rules:
-        style:
-          noDefaultExport: error
-- with:
-  - dependency-cruiser
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - '**/.dependency-cruiser.js'
-      - '**/.dependency-cruiser.mjs'
-      - '**/.dependency-cruiser.cjs'
-      linter:
-        rules:
-          style:
-            noDefaultExport: 'off'
-outside-call-never-made-per-item:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        performance:
-          noAwaitInLoops: error
-state-never-global-and-mutable:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noExtendNative: error
-case-named-by-its-behaviour-and-condition-words:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - '**'
-      linter:
-        rules:
-          suspicious:
-            noIdenticalTestTitle: error
-formatters-share-one-indent:
-- ${constitution.presets}/biome/biome.jsonc:
-    formatter:
-      indentStyle: space
-      indentWidth: ${parameter.indent-width}
-formatters-share-one-width:
-- ${constitution.presets}/biome/biome.jsonc:
-    formatter:
-      lineWidth: ${parameter.max-line-width}
-test-runs-unconditionally:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noSkippedTests: error
-          noFocusedTests: error
-    overrides:
-    - includes:
-      - ${marker.spec}
-      linter:
-        domains:
-          test: all
-package-declares-every-dependency-it-imports:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        correctness:
-          noUndeclaredDependencies: error
-file-length-bounded:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.production-code}
-      linter:
-        rules:
-          style:
-            noExcessiveLinesPerFile:
-              level: error
-              options:
-                maxLines: ${parameter.max-file-lines}
-error-keeps-its-cause:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useErrorCause: error
-function-complexity-bounded:
-- with:
-  - typescript
-  whole: true
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        complexity:
-          noExcessiveCognitiveComplexity:
-            level: error
-            options:
-              maxAllowedComplexity: ${parameter.max-cognitive-complexity}
-function-within-its-limits:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.production-code}
+  - ${constitution.presets}/biome/biome.jsonc:
       linter:
         rules:
           complexity:
-            noExcessiveLinesPerFunction:
+            noBannedTypes: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noEvolvingTypes: error
+            noExplicitAny: error
+structure-appears-only-on-a-present-need:
+  - ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          complexity:
+            noStaticOnlyClass: error
+value-immutable-by-default:
+  - ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useConst: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          performance:
+            noDelete: error
+          style:
+            useReadonlyClassProperties: error
+closed-set-declared-as-one-enumeration:
+  - ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useLiteralEnumMembers: error
+          suspicious:
+            noDuplicateEnumValues: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noDuplicateEnumValues: error
+literal-with-a-meaning-is-named:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.production-code}
+          linter:
+            rules:
+              style:
+                noMagicNumbers: error
+deprecated-form-never-used:
+  - ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noDeprecatedMediaType: error
+            noOctalEscape: error
+            noProto: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noProto: error
+            noDeprecatedImports: error
+          style:
+            noSubstr: error
+          nursery:
+            noObsoleteTags: error
+  - with:
+      - react
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noReactForwardRef: error
+            noReactStringRefs: error
+narrowing-proves-all-it-claims:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noExtraNonNullAssertion: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            noNonNullAssertion: error
+          nursery:
+            noUnsafeTypeAssertion: error
+dead-code-deleted:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noUnusedExpressions: error
+            noConstantBinaryExpressions: error
+            noUnassignedVariables: error
+            noUnnecessaryConditions: error
+            noParametersOnlyUsedInRecursion: error
+          correctness:
+            noUnusedInstantiation: error
+            noUnreachable: error
+            noUnusedFunctionParameters: error
+            noUnusedImports: error
+            noUnusedLabels: error
+            noUnusedPrivateClassMembers: error
+            noUnusedVariables: error
+      overrides:
+        - includes:
+            - '**/*.d.ts'
+          linter:
+            rules:
+              correctness:
+                noUnusedVariables: 'off'
+  - with:
+      - css
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noUnusedClasses: error
+expected-failure-carries-a-stable-code:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            useErrorMessage: error
+file-holds-one-topic:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            noExcessiveClassesPerFile: error
+package-is-an-es-module:
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          correctness:
+            noGlobalDirnameFilename: error
+          style:
+            noCommonJs: error
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.config-file}
+            - '**/.*rc.ts'
+            - '**/.*rc.js'
+            - '**/.*rc.mjs'
+            - '**/.*rc.cjs'
+          linter:
+            rules:
+              style:
+                noDefaultExport: 'off'
+        - includes:
+            - '**/*.d.ts'
+          linter:
+            rules:
+              style:
+                noDefaultExport: 'off'
+      linter:
+        rules:
+          style:
+            noDefaultExport: error
+  - with:
+      - dependency-cruiser
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - '**/.dependency-cruiser.js'
+            - '**/.dependency-cruiser.mjs'
+            - '**/.dependency-cruiser.cjs'
+          linter:
+            rules:
+              style:
+                noDefaultExport: 'off'
+outside-call-never-made-per-item:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          performance:
+            noAwaitInLoops: error
+state-never-global-and-mutable:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noExtendNative: error
+case-named-by-its-behaviour-and-condition-words:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - '**'
+          linter:
+            rules:
+              suspicious:
+                noIdenticalTestTitle: error
+formatters-share-one-indent:
+  - ${constitution.presets}/biome/biome.jsonc:
+      formatter:
+        indentStyle: space
+        indentWidth: ${parameter.indent-width}
+formatters-share-one-width:
+  - ${constitution.presets}/biome/biome.jsonc:
+      formatter:
+        lineWidth: ${parameter.max-line-width}
+test-runs-unconditionally:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noSkippedTests: error
+            noFocusedTests: error
+      overrides:
+        - includes:
+            - ${marker.spec}
+          linter:
+            domains:
+              test: all
+package-declares-every-dependency-it-imports:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          correctness:
+            noUndeclaredDependencies: error
+file-length-bounded:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.production-code}
+          linter:
+            rules:
+              style:
+                noExcessiveLinesPerFile:
+                  level: error
+                  options:
+                    maxLines: ${parameter.max-file-lines}
+error-keeps-its-cause:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useErrorCause: error
+function-complexity-bounded:
+  - with:
+      - typescript
+    whole: true
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          complexity:
+            noExcessiveCognitiveComplexity:
               level: error
               options:
-                maxLines: ${parameter.max-function-lines}
+                maxAllowedComplexity: ${parameter.max-cognitive-complexity}
+function-within-its-limits:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.production-code}
+          linter:
+            rules:
+              complexity:
+                noExcessiveLinesPerFunction:
+                  level: error
+                  options:
+                    maxLines: ${parameter.max-function-lines}
 function-positional-parameters-bounded:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        complexity:
-          useMaxParams:
-            level: error
-            options:
-              max: ${parameter.max-positional-parameters}
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          complexity:
+            useMaxParams:
+              level: error
+              options:
+                max: ${parameter.max-positional-parameters}
 secret-never-in-the-repository:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        security:
-          noSecrets:
-            level: error
-            options:
-              entropyThreshold: 60
-- with:
-  - dependency-cruiser
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - '**/.dependency-cruiser.js'
-      - '**/.dependency-cruiser.mjs'
-      - '**/.dependency-cruiser.cjs'
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          security:
+            noSecrets:
+              level: error
+              options:
+                entropyThreshold: 60
+  - with:
+      - dependency-cruiser
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - '**/.dependency-cruiser.js'
+            - '**/.dependency-cruiser.mjs'
+            - '**/.dependency-cruiser.cjs'
+          linter:
+            rules:
+              security:
+                noSecrets: 'off'
+  - with:
+      - betterleaks
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
       linter:
         rules:
           security:
             noSecrets: 'off'
-- with:
-  - betterleaks
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        security:
-          noSecrets: 'off'
 case-holds-no-logic:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noConditionalExpect: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noMisplacedAssertion: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useNodeAssertStrict: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          useExpect: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noConditionalExpect: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noMisplacedAssertion: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useNodeAssertStrict: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            useExpect: error
 debug-output-never-ships:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noAlert: error
-          noDebugger: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noAlert: error
+            noDebugger: error
 generated-file-never-edited:
-- ${constitution.presets}/biome/biome.jsonc:
-    files:
-      includes:
-      - '!${marker.generated-file}'
-- with:
-  - mise
-  ${constitution.presets}/biome/biome.jsonc:
-    files:
-      includes:
-      - '!!**/.mise/locks'
+  - ${constitution.presets}/biome/biome.jsonc:
+      files:
+        includes:
+          - '!${marker.generated-file}'
+  - with:
+      - mise
+    ${constitution.presets}/biome/biome.jsonc:
+      files:
+        includes:
+          - '!!**/.mise/locks'
 style-rule-in-a-named-layer:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          useLayeredStyles: error
-          useNamedLayer: error
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            useLayeredStyles: error
+            useNamedLayer: error
 animated-custom-property-registered:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noInvalidPropertyInitValue: error
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noInvalidPropertyInitValue: error
 capability-beyond-the-target-detected-first:
-- with:
-  - css
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          useBaseline: error
-color-scheme-declared-on-root:
-- with:
-  - design-system
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          noHexColors: error
+  - with:
+      - css
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            useBaseline: error
 nestjs-keeps-decorator-metadata:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.nest-controller}
-      - ${marker.nest-filter}
-      - ${marker.nest-pipe}
-      - ${marker.nest-guard}
-      - ${marker.nest-interceptor}
-      linter:
-        rules:
-          style:
-            useImportType: 'off'
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.nest-controller}
+            - ${marker.nest-filter}
+            - ${marker.nest-pipe}
+            - ${marker.nest-guard}
+            - ${marker.nest-interceptor}
+          linter:
+            rules:
+              style:
+                useImportType: 'off'
 diagnostics-written-through-a-logger:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noConsole: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noConsole: error
 locators-never-by-test-id-selector-or-handle:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.end-to-end-spec}
-      linter:
-        rules:
-          style:
-            noPlaywrightElementHandle: error
-    - includes:
-      - ${marker.end-to-end-spec}
-      linter:
-        rules:
-          style:
-            noPlaywrightEval: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.test-code}
-      linter:
-        rules:
-          suspicious:
-            noPlaywrightForceOption: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.end-to-end-spec}
+          linter:
+            rules:
+              style:
+                noPlaywrightElementHandle: error
+        - includes:
+            - ${marker.end-to-end-spec}
+          linter:
+            rules:
+              style:
+                noPlaywrightEval: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.test-code}
+          linter:
+            rules:
+              suspicious:
+                noPlaywrightForceOption: error
 test-runs-in-a-sandbox:
-- with:
-  - playwright
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.end-to-end-spec}
-      linter:
-        rules:
-          style:
-            noPlaywrightWaitForSelector: error
-    - includes:
-      - ${marker.end-to-end-spec}
-      linter:
-        rules:
-          suspicious:
-            noPlaywrightNetworkidle: error
-    - includes:
-      - ${marker.end-to-end-spec}
-      linter:
-        rules:
-          suspicious:
-            noPlaywrightWaitForNavigation: error
-    - includes:
-      - ${marker.end-to-end-spec}
-      linter:
-        rules:
-          suspicious:
-            noPlaywrightWaitForTimeout: error
+  - with:
+      - playwright
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.end-to-end-spec}
+          linter:
+            rules:
+              style:
+                noPlaywrightWaitForSelector: error
+        - includes:
+            - ${marker.end-to-end-spec}
+          linter:
+            rules:
+              suspicious:
+                noPlaywrightNetworkidle: error
+        - includes:
+            - ${marker.end-to-end-spec}
+          linter:
+            rules:
+              suspicious:
+                noPlaywrightWaitForNavigation: error
+        - includes:
+            - ${marker.end-to-end-spec}
+          linter:
+            rules:
+              suspicious:
+                noPlaywrightWaitForTimeout: error
 effects-only-for-external-systems:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - '**/*.ts'
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - '**/*.ts'
+          linter:
+            rules:
+              correctness:
+                useExhaustiveDependencies: error
       linter:
         rules:
           correctness:
             useExhaustiveDependencies: error
-    linter:
-      rules:
-        correctness:
-          useExhaustiveDependencies: error
 react-compiler-on:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          useReactCompiler: error
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        performance:
-          noJsxPropsBind: 'off'
-ids-from-use-id:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        correctness:
-          useUniqueElementIds: error
-raw-html-never-reaches-the-dom:
-- with:
-  - react-dom
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        security:
-          noDangerouslySetInnerHtml: error
-          noDangerouslySetInnerHtmlWithChildren: error
-wcag-aa-conformance:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useHeadingContent: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          noAutofocus: error
-- with:
-  - html
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          noPositiveTabindex: error
-- with:
-  - html
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          noAriaHiddenOnFocusable: error
-- with:
-  - html
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useValidAutocomplete: error
-- with:
-  - html
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noNonScalableViewport: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useAnchorContent: error
-          useAltText: error
-          noLabelWithoutControl: error
-          useIframeTitle: error
-          noSvgWithoutTitle: error
-        nursery:
-          useControlLabel: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useHtmlLang: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useAriaPropsForRole: error
-          noInteractiveElementToNoninteractiveRole: error
-          useValidAriaValues: error
-          useValidAriaProps: error
-          useValidAriaRole: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useFocusableInteractive: error
-          useKeyWithClickEvents: error
-non-text-content-has-a-text-alternative:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          noRedundantAlt: error
-data-view-shows-every-state:
-- with:
-  - html
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        correctness:
-          useImageSize: error
-native-semantics-first:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          noRedundantRoles: error
-- with:
-  - html
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        a11y:
-          useButtonType: error
-          useValidAnchor: error
-          useSemanticElements: error
-          noStaticElementInteractions: error
-          noNoninteractiveElementInteractions: error
-          noNoninteractiveElementToInteractiveRole: error
-        nursery:
-          noMisplacedListElements: error
-dependency-reached-through-its-published-entries:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        suspicious:
-          noReactNativeDeepImports: error
-tokens-single-source-of-appearance:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          noReactNativeLiteralColors: error
-utilities-only-from-tokens:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noTailwindArbitraryValue: error
-tokens-declared-in-the-token-source:
-- with:
-  - tailwind
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noTailwindRawColors: error
-file-name-in-its-owners-case:
-- with:
-  - tanstack-router
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.route-file}
-      linter:
-        rules:
-          style:
-            useFilenamingConvention: 'off'
-closed-name-set-is-a-string-enum:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useConsistentEnumValueType: error
-          useEnumInitializers: error
-package-export-typed-explicitly:
-- with:
-  - distribution
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.production-code}
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
       linter:
         rules:
           nursery:
-            useExplicitReturnType: error
-name-cased-by-the-typescript-conventions:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useNamingConvention:
-            level: error
-            options:
-              conventions:
-              - selector:
-                  kind: typeParameter
-                match: T([A-Z].*)?
-                formats:
-                - PascalCase
-              - selector:
-                  kind: objectLiteralProperty
-                match: '[_$]*([^_$].*?)[_$]*'
-                formats:
-                - camelCase
-                - PascalCase
-              - selector:
-                  kind: typeProperty
-                match: '[_$]*([^_$].*?)[_$]*'
-                formats:
-                - camelCase
-                - PascalCase
-    overrides:
-    - includes:
-      - '**/*.d.ts'
+            useReactCompiler: error
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          performance:
+            noJsxPropsBind: 'off'
+raw-html-never-reaches-the-dom:
+  - with:
+      - react-dom
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          security:
+            noDangerouslySetInnerHtml: error
+            noDangerouslySetInnerHtmlWithChildren: error
+wcag-aa-conformance:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useHeadingContent: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            noAutofocus: error
+  - with:
+      - html
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            noPositiveTabindex: error
+  - with:
+      - html
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            noAriaHiddenOnFocusable: error
+  - with:
+      - html
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useValidAutocomplete: error
+  - with:
+      - html
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noNonScalableViewport: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useAnchorContent: error
+            useAltText: error
+            noLabelWithoutControl: error
+            useIframeTitle: error
+            noSvgWithoutTitle: error
+          nursery:
+            useControlLabel: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useHtmlLang: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useAriaPropsForRole: error
+            noInteractiveElementToNoninteractiveRole: error
+            useValidAriaValues: error
+            useValidAriaProps: error
+            useValidAriaRole: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useFocusableInteractive: error
+            useKeyWithClickEvents: error
+non-text-content-has-a-text-alternative:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            noRedundantAlt: error
+late-content-reserves-its-space:
+  - with:
+      - html
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          correctness:
+            useImageSize: error
+native-semantics-first:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            noRedundantRoles: error
+  - with:
+      - html
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          a11y:
+            useButtonType: error
+            useValidAnchor: error
+            useSemanticElements: error
+            noStaticElementInteractions: error
+            noNoninteractiveElementInteractions: error
+            noNoninteractiveElementToInteractiveRole: error
+          nursery:
+            noMisplacedListElements: error
+dependency-reached-through-its-published-entries:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          suspicious:
+            noReactNativeDeepImports: error
+tokens-single-source-of-appearance:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
       linter:
         rules:
           style:
-            useNamingConvention: 'off'
-- with:
-  - react
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          useReactNamingConvention: error
+            noReactNativeLiteralColors: error
+utilities-only-from-tokens:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noTailwindArbitraryValue: error
+tokens-declared-in-the-token-source:
+  - with:
+      - tailwind
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noTailwindRawColors: error
+file-name-in-its-owners-case:
+  - with:
+      - tanstack-router
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.route-file}
+          linter:
+            rules:
+              style:
+                useFilenamingConvention: 'off'
+closed-name-set-is-a-string-enum:
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useConsistentEnumValueType: error
+            useEnumInitializers: error
+package-export-typed-explicitly:
+  - with:
+      - distribution
+    ${constitution.presets}/biome/biome.jsonc:
+      overrides:
+        - includes:
+            - ${marker.production-code}
+          linter:
+            rules:
+              nursery:
+                useExplicitReturnType: error
+name-cased-by-the-typescript-conventions:
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useNamingConvention:
+              level: error
+              options:
+                conventions:
+                  - selector:
+                      kind: typeParameter
+                    match: T([A-Z].*)?
+                    formats:
+                      - PascalCase
+                  - selector:
+                      kind: objectLiteralProperty
+                    match: '[_$]*([^_$].*?)[_$]*'
+                    formats:
+                      - camelCase
+                      - PascalCase
+                  - selector:
+                      kind: typeProperty
+                    match: '[_$]*([^_$].*?)[_$]*'
+                    formats:
+                      - camelCase
+                      - PascalCase
+      overrides:
+        - includes:
+            - '**/*.d.ts'
+          linter:
+            rules:
+              style:
+                useNamingConvention: 'off'
+  - with:
+      - react
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            useReactNamingConvention: error
 outside-code-written-out-on-its-member:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useEnumInitializers: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            useEnumInitializers: error
 source-file-named-in-kebab-case:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          useFilenamingConvention:
-            level: error
-            options:
-              strictCase: true
-              filenameCases:
-              - kebab-case
-overrides-marked-by-keyword:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        style:
-          noRestrictedImports:
-            level: error
-            options:
-              paths:
-                moment: 'Use Temporal: date libraries wrap the Date it replaces'
-                dayjs: 'Use Temporal: date libraries wrap the Date it replaces'
-                date-fns: 'Use Temporal: date libraries wrap the Date it replaces'
-                luxon: 'Use Temporal: date libraries wrap the Date it replaces'
-              patterns:
-              - group:
-                - moment/**
-                - dayjs/**
-                - date-fns/**
-                - luxon/**
-                message: 'Use Temporal: date libraries wrap the Date it replaces'
-code-never-run-from-a-string:
-- with: []
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        security:
-          noGlobalEval: error
-        nursery:
-          noImpliedEval: error
-closed-set-branched-exhaustively:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          useExhaustiveSwitchCases: error
-resource-released-on-every-path:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          useDisposables: error
-async-work-awaited-or-held-by-a-scope:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        nursery:
-          noFloatingPromises: error
-          noMisusedPromises: error
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        complexity:
-          noVoid: error
-        nursery:
-          noFloatingPromises: error
-          noMisusedPromises: error
-- with:
-  - playwright
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    linter:
-      rules:
-        correctness:
-          noPlaywrightMissingAwait: error
-file-named-for-its-kind:
-- with:
-  - typescript
-  ${constitution.presets}/biome/biome.jsonc:
-    overrides:
-    - includes:
-      - ${marker.spec-folder}
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
       linter:
         rules:
           style:
             useFilenamingConvention:
               level: error
               options:
+                strictCase: true
                 filenameCases:
-                - kebab-case
-                match: ([^.]+)[.]((?:[^.]+[.])?(?:integration[.]|e2e[.])?(?:test|fake|suite|fixtures)[.]tsx?)
+                  - kebab-case
+overrides-marked-by-keyword:
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          style:
+            noRestrictedImports:
+              level: error
+              options:
+                paths:
+                  moment: 'Use Temporal: date libraries wrap the Date it replaces'
+                  dayjs: 'Use Temporal: date libraries wrap the Date it replaces'
+                  date-fns: 'Use Temporal: date libraries wrap the Date it replaces'
+                  luxon: 'Use Temporal: date libraries wrap the Date it replaces'
+                patterns:
+                  - group:
+                      - moment/**
+                      - dayjs/**
+                      - date-fns/**
+                      - luxon/**
+                    message: 'Use Temporal: date libraries wrap the Date it replaces'
+code-never-run-from-a-string:
+  - with: []
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          security:
+            noGlobalEval: error
+          nursery:
+            noImpliedEval: error
+closed-set-branched-exhaustively:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            useExhaustiveSwitchCases: error
+resource-released-on-every-path:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            useDisposables: error
+async-work-awaited-or-held-by-a-scope:
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          nursery:
+            noFloatingPromises: error
+            noMisusedPromises: error
+  - with:
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          complexity:
+            noVoid: error
+          nursery:
+            noFloatingPromises: error
+            noMisusedPromises: error
+  - with:
+      - playwright
+      - typescript
+    ${constitution.presets}/biome/biome.jsonc:
+      linter:
+        rules:
+          correctness:
+            noPlaywrightMissingAwait: error

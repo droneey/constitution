@@ -2,8 +2,6 @@ books:
   - ./node_modules/@droneey/constitution-book-standard:code
   - ./node_modules/@droneey/constitution-book-standard:architecture
   - ./node_modules/@droneey/constitution-book-standard:workflow
-  - ./node_modules/@droneey/constitution-book-stryker-bun:code
-  - ./node_modules/@droneey/design-book:code
 chapters:
   - version-control
   - workspace
@@ -21,6 +19,7 @@ chapters:
   - tsc
   - ast-grep
   - biome
+  - syncpack
   - dependency-cruiser
   - knip
   - jscpd
@@ -28,11 +27,8 @@ chapters:
   - yamllint
   - tombi
   - bun-test
-  - stryker
-  - stryker-bun
-  - stryker-bun-installed
-  - design-packages
+  - mise
 exclude: []
 hooks:
-  presets-written: bun run fix
+  presets-written: mise exec -- bun run fix
 overrides: []

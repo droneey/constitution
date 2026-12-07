@@ -11,7 +11,7 @@
 
   [role='main'] > nav:last-child > a {
     background-color: var(--color-fill-field);
-    transition: background-color var(--duration-fast) var(--ease-standard);
+    transition: background-color var(--motion-feedback-base);
 
     &:hover {
       background-color: var(--color-fill-field-hover);

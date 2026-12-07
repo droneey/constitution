@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **parse** of, **conversion** into and **derived value** of a **type** is spelled on that **type**, in the form its **language** gives a **type**'s own **functions**. Exempt: a **parse** or a **conversion** from an **outside system**'s own **shape**, such as a response or a row, though the **text** of one **value**, such as an amount's, is no such **shape**; a rendering of the **value** for a **person**, such as its **text** in a **locale**; and a **conversion** between two **types** whose homes are barred from knowing each other.
+Every **parse** of a **type** from the **text** of one **value**, and every **derived value** of a **type** that needs nothing but that **type**'s **value**, is spelled on that **type**, in the form its **language** gives a **type**'s own **functions**.
 
 ## Why
 

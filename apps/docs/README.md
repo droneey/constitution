@@ -25,17 +25,22 @@ Both listen on `127.0.0.1:3000`, or on `DOCS_PORT`. The image builds from the re
 
 ### Versions
 
-Each release attaches its site as `constitution-docs.tar.gz` with its checksum. The production image keeps the last ten releases that carry one, each unpacked under its version, and the working tree's build where no release carries its version; `scripts/fetch-releases.sh` lays them out at the image's build. It writes `versions.json`, which the version menu of every release's site reads at the host's root, listing every release but the pre-releases, redirects `/`, `/docs/…` and `llms*.txt` to the release GitHub calls the latest, and answers an address with no file with the app shell of the release it names, so each release shows its own not-found page. `scripts/run.sh prod up` serves the working tree's build alone, under its version; `DOCS_KEPT_RELEASES=10` keeps the releases beside it. A build with `--secret id=github_token,env=GITHUB_TOKEN` lifts the API's limit of 60 requests an hour, and `--no-cache-filter releases` reads the releases again after one is promoted.
+Each release attaches its site as `constitution-docs.tar.gz` with its checksum. The production image keeps the last ten releases after v0.95.0 that carry one, each unpacked under its version, and the working tree's build where no release carries its version; the sites of v0.95.0 and earlier write markup from strings, which the Trusted Types policy below blocks, so they are not served, and while no later release exists the image serves the working tree's build alone; `scripts/fetch-releases/main.ts` lays them out at the image's build. It writes `versions.json`, which the version menu of every release's site reads at the host's root, listing every release but the pre-releases, redirects `/`, `/docs/…` and `llms*.txt` to the release GitHub calls the latest, and answers an address with no file with the latest release's app shell as `404.html`, which shows the not-found page. `scripts/run.sh prod up` serves the working tree's build alone, under its version; `DOCS_KEPT_RELEASES=10` keeps the releases beside it. A build with `--secret id=github_token,env=GITHUB_TOKEN` lifts the API's limit of 60 requests an hour, and `--no-cache-filter releases` reads the releases again after one is promoted.
+
+The script also writes the host's headers to `server.toml`: every document gets a content security policy that allows only its own scripts, each inline one by its hash and each one it loads by the integrity it binds it to, and requires Trusted Types; every answer gets the other security headers and its caching. `bun run test:e2e:bun-test` builds and serves the image through Compose and reads them from what it sends.
 
 ## How it is laid out
 
 | Folder | Holds |
 |---|---|
-| `src/root` | the wiring of every adapter and use case, the routes, the router and the document, which hand each screen its data |
-| `src/composition/docs` | the documentation's screens, widgets and components, the styles of rendered rules, and the document's frame, which the sidebar marks |
-| `src/features/content` | the pages and their search, behind ports: `infrastructure/fumadocs-mdx` compiles the collections at build time — the remark plugins, the repository's sidebar, the schema, and `bookModules`, the Vite plugin that serves the book's pages from memory — `infrastructure/fumadocs` serves them on the server, and `infrastructure/fumadocs-browser` loads their bodies and searches their index in the tab |
-| `src/features/versions` | the releases the version menu lists, read from the host's `versions.json` |
-| `src/libs/ui` | the Fumadocs components the site composes, from the library it installs, and its skin: the stylesheets that map Fumadocs onto the design system's tokens, and `keepOneLayout` |
-| `docker`, `compose.yaml`, `scripts` | the image, its Compose services, the script that runs them and the one that lays out the releases' sites |
+| `src/client.tsx`, `src/server.ts` | the entry files: the tab's hydration, and the server's, which builds the content once and hands it to every request as its context |
+| `src/root` | the wiring of every adapter and use case per router, the server's content, the query client, the routes, the router and the document, which hand each screen its data, and the declarations of the `#site/*` modules the build serves |
+| `src/presentation` | the documentation's screens and widgets, the styles of rendered rules, and the translations |
+| `src/features/content` | the pages, their navigation and their search, read through TanStack Query behind ports: `infrastructure/fumadocs` serves them on the server and exports them as files, and `infrastructure/static-site` reads those files and searches their index in the tab |
+| `src/features/releases` | the releases the version menu lists, read in the tab from the host's `versions.json` through TanStack Query |
+| `src/libs` | the Fumadocs components the site composes and their skin, with `keepOneLayout` and the sidebar's hooks; the compiled bodies of the pages; the read of a served JSON file within a timeout |
+| `scripts/fetch-releases` | the image's releases, the not-found page and the host's `server.toml`, laid out from GitHub's releases |
+| `scripts/site` | the build: `siteModules`, the Vite plugin that serves the book's pages, their bodies and the sidebar's layout from memory, the remark plugins, the schema and the readers of the repository |
+| `docker`, `compose.yaml`, `scripts/*.sh` | the image, its Compose services, the script that runs them and the one that lays out the releases' sites |
 
 The site's look is `@droneey/design-browser`'s: its stylesheet, its Tailwind theme and its components, icons and popover through `@droneey/design-browser/react-dom`, with the site's own Fumadocs skin over them, and the repository's accent, `@droneey/constitution-brand`'s `brand.tokens.json`, which the root route hands to its `ThemeProvider`.
