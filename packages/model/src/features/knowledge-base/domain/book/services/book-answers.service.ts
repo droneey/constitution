@@ -19,9 +19,7 @@ const listServed = (
   // Why: `part-of` gives no place, so a part is reached only by its own markers and its kinds'.
   new Set(
     concepts.filter((concept) =>
-      [
-        ...marked,
-      ].some((kind) =>
+      marked.values().some((kind) =>
         ConceptGraph.checkIsKindOf(graph, {
           concept: kind,
           genus: concept,

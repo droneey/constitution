@@ -58,9 +58,7 @@ const placeRule = (
   return topChapters.length > 1 && hits.length !== 1
     ? {
         status: PlacementStatus.Tied,
-        tied: [
-          ...topChapters,
-        ].sort(compareCodePoints),
+        tied: topChapters.toSorted(compareCodePoints),
       }
     : {
         home,

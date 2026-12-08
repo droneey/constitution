@@ -17,9 +17,7 @@ const readBounded = (path: string, text: string): string => {
 const findBook = (memory: MemoryProject, at: string, name: string): BookFiles | undefined => {
   const folder = at === '' ? '' : `${at}/`;
 
-  return [
-    ...memory.files.keys(),
-  ].some((path) => path.startsWith(folder))
+  return memory.files.keys().some((path) => path.startsWith(folder))
     ? {
         files: [
           ...memory.files,
@@ -39,9 +37,7 @@ const findBook = (memory: MemoryProject, at: string, name: string): BookFiles | 
 };
 
 const readFolderKind = (memory: MemoryProject, path: string): PathKind =>
-  [
-    ...memory.files.keys(),
-  ].some((each) => each.startsWith(`${path}/`))
+  memory.files.keys().some((each) => each.startsWith(`${path}/`))
     ? PathKind.Other
     : PathKind.Absent;
 

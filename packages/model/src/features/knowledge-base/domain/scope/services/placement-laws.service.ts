@@ -57,11 +57,7 @@ const listScopeFindings = (contents: Contents): readonly Finding[] =>
                 }),
               ),
             ]),
-        ...[
-          ...to.with,
-        ]
-          .filter((chapter) => !conditions.has(chapter))
-          .map(createScopeFinding),
+        ...to.with.difference(conditions).values().map(createScopeFinding),
       ]);
     });
 

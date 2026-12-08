@@ -34,12 +34,8 @@ const checkCovers = (
 ): boolean =>
   checkIsEverywhere(held) ||
   (!checkIsEverywhere(setter) &&
-    [
-      ...setter.holdsIn,
-    ].every((concept) =>
-      [
-        ...held.holdsIn,
-      ].some((kind) =>
+    setter.holdsIn.values().every((concept) =>
+      held.holdsIn.values().some((kind) =>
         ConceptGraph.checkIsKindOf(contents.concepts, {
           concept,
           genus: kind,
@@ -54,12 +50,8 @@ const checkPlacesMeet = (contents: Contents, a: Setter, b: Setter): boolean => {
   return (
     checkIsEverywhere(a) ||
     checkIsEverywhere(b) ||
-    [
-      ...a.holdsIn,
-    ].some((x) =>
-      [
-        ...b.holdsIn,
-      ].some(
+    a.holdsIn.values().some((x) =>
+      b.holdsIn.values().some(
         (y) =>
           ConceptGraph.checkIsKin(contents.concepts, x, y) ||
           [
@@ -209,11 +201,7 @@ const listClashFindings = (
   const presentSetters = listSetters(contents, parameterId).filter(
     createDeclaredSetterCheck(contents.shelf, reading.declaration),
   );
-  const isRead = reading.readers.some((reader) =>
-    [
-      ...reader,
-    ].every((chapter) => held.has(chapter)),
-  );
+  const isRead = reading.readers.some((reader) => reader.isSubsetOf(held));
 
   const checkSettles = ({
     a,

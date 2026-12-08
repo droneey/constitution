@@ -75,11 +75,7 @@ const updateChild = (
     const updated = update(node.get(segment.k));
 
     if (updated.status === UpdateStatus.Dropped) {
-      return new Map(
-        [
-          ...node,
-        ].filter(([key]) => key !== segment.k),
-      );
+      return new Map(node.entries().filter(([key]) => key !== segment.k));
     }
 
     return new Map(node).set(segment.k, updated.value);

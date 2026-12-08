@@ -33,11 +33,7 @@ const readOutside = (token: RegExpExecArray): readonly string[] => {
 
 // Why: the regex core is what ECMAScript, Python, PCRE, Java and .NET all read alike, so a marker's regex means one thing in every engine.
 const listOutsideCore = (pattern: string): readonly string[] => [
-  ...new Set(
-    [
-      ...pattern.matchAll(TOKEN),
-    ].flatMap(readOutside),
-  ),
+  ...new Set(pattern.matchAll(TOKEN).flatMap(readOutside)),
 ];
 
 export { listOutsideCore };

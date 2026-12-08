@@ -79,9 +79,7 @@ const convertToNative = (node: YamlValue): unknown => {
 
   if (node instanceof Map) {
     return new Map(
-      [
-        ...node,
-      ].map(([key, child]) => [
+      node.entries().map(([key, child]) => [
         key,
         convertToNative(child),
       ]),

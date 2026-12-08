@@ -107,9 +107,7 @@ const listParameterLiterals = (
   )) {
     for (const given of [
       parameter.fallback,
-      ...[
-        ...closure,
-      ].map((each) => chapters.get(each)?.sets.get(parameter.id)?.value),
+      ...closure.values().map((each) => chapters.get(each)?.sets.get(parameter.id)?.value),
     ]) {
       for (const member of Array.isArray(given)
         ? given

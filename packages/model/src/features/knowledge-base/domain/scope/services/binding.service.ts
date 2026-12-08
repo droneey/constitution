@@ -44,9 +44,7 @@ interface PlacedRule {
 const checkHoldsConditions = (shelf: Shelf, declaration: Declaration, placed: Placed): boolean => {
   const held = getHeldChapters(shelf, declaration);
 
-  return [
-    ...getPlacedConditions(shelf, placed),
-  ].every((chapter) => held.has(chapter));
+  return getPlacedConditions(shelf, placed).isSubsetOf(held);
 };
 
 const checkIsSliceOf = (requirement: Requirement, placed: Placed): boolean =>

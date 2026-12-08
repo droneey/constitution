@@ -219,9 +219,7 @@ const listAboutFindings = (words: BookWords, question: AboutQuestion): readonly 
         ]
       : []),
     ...(concept !== undefined &&
-    ![
-      ...question.uses,
-    ].some((used) =>
+    !question.uses.values().some((used) =>
       ConceptGraph.checkIsKindOf(words.graph, {
         concept: used,
         genus: concept,
@@ -245,18 +243,14 @@ const NEAR = 0.85;
 
 const listStatementWords = (statement: string): ReadonlySet<string> =>
   new Set(
-    Array.from(
-      removeBold(statement)
-        .toLowerCase()
-        .matchAll(/[a-z][a-z'-]+/g),
-      ([word]) => word,
-    ),
+    removeBold(statement)
+      .toLowerCase()
+      .matchAll(/[a-z][a-z'-]+/g)
+      .map(([word]) => word),
   );
 
 const checkIsNear = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean => {
-  const shared = [
-    ...a,
-  ].filter((word) => b.has(word)).length;
+  const shared = a.intersection(b).size;
 
   return shared / (a.size + b.size - shared) >= NEAR;
 };

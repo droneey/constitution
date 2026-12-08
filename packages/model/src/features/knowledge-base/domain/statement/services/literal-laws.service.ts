@@ -53,11 +53,7 @@ const listRuleIdFindings = (literals: BookLiterals): readonly Finding[] => {
 
   return literals.rules.flatMap((rule) =>
     [
-      ...new Set(
-        [
-          ...rule.statement.matchAll(/[\w-]+/g),
-        ].map((match) => match[0]),
-      ),
+      ...new Set(rule.statement.matchAll(/[\w-]+/g).map((match) => match[0])),
     ]
       .filter((word) => ids.has(word))
       .sort((a, b) => b.length - a.length || compareCodePoints(a, b))
@@ -254,9 +250,7 @@ const listSpanFindings = (
         return (
           subject === undefined ||
           named === undefined ||
-          [
-            ...named,
-          ].some((concept) => ConceptGraph.checkIsKin(words.graph, subject, concept))
+          named.values().some((concept) => ConceptGraph.checkIsKin(words.graph, subject, concept))
         );
       })
       .flatMap((parameter) =>
@@ -325,9 +319,9 @@ const listDefaultFindings = (
 
             return (
               (named === undefined ||
-                [
-                  ...named,
-                ].some((other) => ConceptGraph.checkIsKin(words.graph, concept.id, other))) &&
+                named
+                  .values()
+                  .some((other) => ConceptGraph.checkIsKin(words.graph, concept.id, other))) &&
               sees(placeAlone(words.book, parameter))
             );
           })

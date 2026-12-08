@@ -115,9 +115,7 @@ const createTailwindThemePlugin = ({ filename, theme }: TailwindThemeOptions): P
       formatBlock('@theme inline', [
         ...others.filter((namedToken) => !checkIsOwnName(namedToken)).map(formatAlias),
         ...texts.flatMap(listTextAliases),
-        ...[
-          ...familyByKind,
-        ].map(([kind, family]) => `  --font-${kind}: ${String(family)};`),
+        ...familyByKind.entries().map(([kind, family]) => `  --font-${kind}: ${String(family)};`),
       ]),
     ];
 

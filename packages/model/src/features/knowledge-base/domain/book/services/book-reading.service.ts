@@ -151,9 +151,8 @@ const readSets = (subject: string, raw: YamlValue): Built<ReadonlyMap<string, Se
             `sets.${parameter}.${field}`,
           ]),
         ),
-      ...[
-        ...setting.keys(),
-      ]
+      ...setting
+        .keys()
         .filter((field) => field !== RecordField.Value && field !== RecordField.In)
         .map((field) =>
           createRecordFinding(FindingCode.ExtraField, subject, [

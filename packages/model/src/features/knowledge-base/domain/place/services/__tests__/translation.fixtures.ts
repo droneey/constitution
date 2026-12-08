@@ -125,9 +125,7 @@ const renderGlobs = (globs: readonly string[], values: Values): readonly string[
 
 const createMarkers = (suite: GlobFixture, values: Values): ReadonlyMap<string, GlobMarker> =>
   new Map(
-    [
-      ...suite.markers,
-    ].map(([id, marker]) => [
+    suite.markers.entries().map(([id, marker]) => [
       id,
       {
         chapter: ChapterId.create('x'),

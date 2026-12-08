@@ -321,9 +321,7 @@ async function listFiles(
   unitFiles: ReadonlyMap<string, string>,
 ): Promise<readonly UnitFile[]> {
   const files = await Promise.all(
-    [
-      ...unitFiles,
-    ].map(async ([realName, fileName]) => ({
+    unitFiles.entries().map(async ([realName, fileName]) => ({
       name: path.relative(unit, realName),
       source: await project.program.getSourceFile(fileName),
     })),

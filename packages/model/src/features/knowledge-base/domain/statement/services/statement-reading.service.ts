@@ -231,9 +231,7 @@ const readStatements = (
   );
   const context: StatementsContext = {
     books: new Map(
-      [
-        ...asked,
-      ].map((book) => [
+      asked.values().map((book) => [
         book,
         joinBook(library, book),
       ]),

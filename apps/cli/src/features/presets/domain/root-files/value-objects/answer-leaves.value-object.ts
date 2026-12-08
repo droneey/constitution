@@ -10,11 +10,7 @@ interface AnswerLeaf {
 
 // Why: a keyed item's key field is part of its identity, never a leaf of its own.
 const listFields = (keyed: KeyedItem): YamlMap =>
-  new Map(
-    [
-      ...keyed.item,
-    ].filter(([key]) => key !== keyed.field),
-  );
+  new Map(keyed.item.entries().filter(([key]) => key !== keyed.field));
 
 const createKeyedSegment = (keyed: KeyedItem): KeyedSegment => ({
   f: keyed.field,

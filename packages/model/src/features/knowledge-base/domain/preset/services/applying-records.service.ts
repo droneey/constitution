@@ -134,9 +134,7 @@ const listWriters = (
 
   return {
     reading,
-    writers: [
-      ...writers,
-    ].sort(compareWriters),
+    writers: writers.toSorted(compareWriters),
   };
 };
 

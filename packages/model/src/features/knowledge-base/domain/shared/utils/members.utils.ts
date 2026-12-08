@@ -11,10 +11,7 @@ interface SetPair<T> {
 }
 
 const checkIsStrictSubset = <T>({ subset, superset }: SetPair<T>): boolean =>
-  subset.size < superset.size &&
-  [
-    ...subset,
-  ].every((member) => superset.has(member));
+  subset.size < superset.size && subset.isSubsetOf(superset);
 
 const mapById = <
   T extends {

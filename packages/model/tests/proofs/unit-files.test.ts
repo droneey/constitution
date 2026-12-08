@@ -102,9 +102,7 @@ const writePlain = (node: YamlValue): unknown => {
 
   if (node instanceof Map) {
     return Object.fromEntries(
-      [
-        ...node,
-      ].map(([key, setting]) => [
+      node.entries().map(([key, setting]) => [
         key,
         writePlain(setting),
       ]),

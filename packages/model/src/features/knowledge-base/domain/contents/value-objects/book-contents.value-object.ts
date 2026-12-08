@@ -93,9 +93,7 @@ const listFieldReferences = (read: ReadBook): readonly Reference[] => [
 
     return [
       ...chapter.requires.map(refer(RecordKind.Chapter, ReferenceVia.Requires)),
-      ...[
-        ...chapter.sets,
-      ].flatMap(([parameter, setting]) => [
+      ...chapter.sets.entries().flatMap(([parameter, setting]) => [
         refer(RecordKind.Parameter, ReferenceVia.Sets)(parameter),
         ...setting.holdsIn.map(refer(RecordKind.Concept, ReferenceVia.In)),
       ]),

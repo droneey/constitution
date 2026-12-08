@@ -194,9 +194,7 @@ const visitList = (walk: Walk, place: ListPlace): void => {
 
   const { kept, misplaced, removed } = scanList(walk, place, place.answer);
   const rankAt = new Map(
-    [
-      ...kept,
-    ].map(([rank, index]) => [
+    kept.entries().map(([rank, index]) => [
       index,
       rank,
     ]),

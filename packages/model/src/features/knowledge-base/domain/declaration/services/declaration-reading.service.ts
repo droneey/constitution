@@ -66,12 +66,7 @@ const checkExcludeItem = (name: string, member: YamlValue, index: number): reado
 
 const readOverride = (member: YamlValue): OverrideRecord | undefined => {
   if (
-    !(
-      YamlValue.checkIsMap(member) &&
-      [
-        ...member.keys(),
-      ].every((field) => overrideFields.has(field))
-    )
+    !(YamlValue.checkIsMap(member) && member.keys().every((field) => overrideFields.has(field)))
   ) {
     return;
   }

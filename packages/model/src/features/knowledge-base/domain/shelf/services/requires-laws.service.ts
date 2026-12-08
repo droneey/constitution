@@ -20,10 +20,7 @@ const listRedundantFindings = (
   found: Chapter,
 ): readonly Finding[] => {
   const givers = [
-    ...new Set([
-      ...found.requires,
-      ...found.parents,
-    ]),
+    ...found.requires.union(found.parents),
   ];
 
   return [
