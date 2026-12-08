@@ -8,7 +8,7 @@ with: []
 tightens: tool-pinned-exactly-by-the-repository
 ---
 
-Every **tool** a **dev container** installs takes the version the **repository** already pins for it. The **dev container** installs it through the installer that reads that pin, never at a version of its own, such as the runtime its image or one of its features brings.
+Every **tool** a **dev container** installs takes the version the **repository** already pins for it. The **dev container** installs it through the installer that reads that pin, never at a version of its own, such as the runtime its image or one of its features brings. Exempt: Docker's client and its CLI plugins, such as Compose and Buildx, that the feature which reaches the machine's Docker socket installs.
 
 ## Why
 
