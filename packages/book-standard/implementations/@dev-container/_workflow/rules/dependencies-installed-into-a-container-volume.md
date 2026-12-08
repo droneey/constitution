@@ -32,7 +32,7 @@ On the bind mount the container and the machine it runs on share one install, so
     "dependencies": [
       "sudo",
       "chown",
-      "vscode:vscode",
+      "dev:dev",
       "${containerWorkspaceFolder}/node_modules",
       "${containerWorkspaceFolder}/apps/shop/node_modules"
     ]

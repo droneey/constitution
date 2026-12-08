@@ -27,6 +27,6 @@ A server that listens is a sign-in open to every process and host that reaches i
 ```text title="Prefer"
 ~/.ssh/config
   Host shop
-    User vscode
+    User dev
     ProxyCommand docker exec -i -u root shop-dev /usr/sbin/sshd -i
 ```

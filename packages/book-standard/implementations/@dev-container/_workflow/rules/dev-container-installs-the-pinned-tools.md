@@ -30,7 +30,7 @@ A dev container that sets its own versions runs other tools than the machines an
 
 ```json title="Prefer"
 {
-  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
+  "image": "debian:trixie-20261123",
   "features": {
     "ghcr.io/devcontainers-extra/features/mise:1.0.0": {
       "version": "2026.12.5"

@@ -7,7 +7,7 @@ dev-container-installs-the-pinned-tools:
           version: 2026.12.5
       containerEnv:
         MISE_TRUSTED_CONFIG_PATHS: ${containerWorkspaceFolder}
-        PATH: /home/vscode/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+        PATH: /home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       postCreateCommand: mise install
 dependencies-installed-into-a-container-volume:
   - with:
@@ -20,19 +20,25 @@ dependencies-installed-into-a-container-volume:
         dependencies:
           - sudo
           - chown
-          - vscode:vscode
+          - dev:dev
           - ${containerWorkspaceFolder}/node_modules
           - ${containerWorkspaceFolder}/${unit.members}/node_modules
 dev-container-runs-as-an-account-other-than-root:
   - ${unit.top}/.devcontainer/devcontainer.json:
-      remoteUser: vscode
+      features:
+        ghcr.io/devcontainers/features/common-utils:2.7.2:
+          username: dev
+      # The other features find the account, sudo and curl it installs.
+      overrideFeatureInstallOrder:
+        - ghcr.io/devcontainers/features/common-utils
+      remoteUser: dev
       onCreateCommand:
         umask:
           - sudo
           - usermod
           - --comment
           - umask=022
-          - vscode
+          - dev
 dev-container-reaches-docker-through-the-machines-socket:
   - with:
       - dockerfile
@@ -51,42 +57,42 @@ dev-container-keeps-sign-ins-in-a-named-volume:
       - claude-code
     ${unit.top}/.devcontainer/devcontainer.json:
       mounts:
-        - source=${devcontainerId}-claude,target=/home/vscode/.claude,type=volume
-        - source=${devcontainerId}-ssh,target=/home/vscode/.ssh,type=volume
+        - source=${devcontainerId}-claude,target=/home/dev/.claude,type=volume
+        - source=${devcontainerId}-ssh,target=/home/dev/.ssh,type=volume
         - source=${devcontainerId}-ssh-host-keys,target=/var/lib/ssh-host-keys,type=volume
       containerEnv:
-        CLAUDE_CONFIG_DIR: /home/vscode/.claude
+        CLAUDE_CONFIG_DIR: /home/dev/.claude
       onCreateCommand:
         sign-ins:
           - sudo
           - chown
-          - vscode:vscode
-          - /home/vscode/.claude
-          - /home/vscode/.ssh
+          - dev:dev
+          - /home/dev/.claude
+          - /home/dev/.ssh
   - with:
       - git
     ${unit.top}/.devcontainer/devcontainer.json:
       mounts:
-        - source=${devcontainerId}-git,target=/home/vscode/.config/git,type=volume
+        - source=${devcontainerId}-git,target=/home/dev/.config/git,type=volume
       containerEnv:
-        GIT_CONFIG_GLOBAL: /home/vscode/.config/git/config
+        GIT_CONFIG_GLOBAL: /home/dev/.config/git/config
       onCreateCommand:
         sign-ins:
           - sudo
           - chown
-          - vscode:vscode
-          - /home/vscode/.config/git
+          - dev:dev
+          - /home/dev/.config/git
   - with:
       - github-actions
     ${unit.top}/.devcontainer/devcontainer.json:
       mounts:
-        - source=${devcontainerId}-gh,target=/home/vscode/.config/gh,type=volume
+        - source=${devcontainerId}-gh,target=/home/dev/.config/gh,type=volume
       onCreateCommand:
         sign-ins:
           - sudo
           - chown
-          - vscode:vscode
-          - /home/vscode/.config/gh
+          - dev:dev
+          - /home/dev/.config/gh
 dev-container-takes-ssh-sessions-through-the-engine:
   - with:
       - claude-code

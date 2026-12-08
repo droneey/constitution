@@ -18,14 +18,19 @@ A check run with other rights over files than the machines and CI have reports s
 
 ```json title="Avoid"
 {
-  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
+  "image": "debian:trixie-20261123",
   "remoteUser": "root"
 }
 ```
 
 ```json title="Prefer"
 {
-  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
-  "remoteUser": "vscode"
+  "image": "debian:trixie-20261123",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "username": "dev"
+    }
+  },
+  "remoteUser": "dev"
 }
 ```

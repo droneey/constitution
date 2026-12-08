@@ -1,5 +1,5 @@
 {
-  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
+  "image": "debian:trixie-20261123",
   "mounts": [
     "target=${containerWorkspaceFolder}/node_modules,type=volume",
     "target=${containerWorkspaceFolder}/apps/cli/node_modules,type=volume",
@@ -12,17 +12,17 @@
     "target=${containerWorkspaceFolder}/packages/brand/node_modules,type=volume",
     "target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
     "target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume",
-    "source=${devcontainerId}-claude,target=/home/vscode/.claude,type=volume",
-    "source=${devcontainerId}-ssh,target=/home/vscode/.ssh,type=volume",
+    "source=${devcontainerId}-claude,target=/home/dev/.claude,type=volume",
+    "source=${devcontainerId}-ssh,target=/home/dev/.ssh,type=volume",
     "source=${devcontainerId}-ssh-host-keys,target=/var/lib/ssh-host-keys,type=volume",
-    "source=${devcontainerId}-git,target=/home/vscode/.config/git,type=volume",
-    "source=${devcontainerId}-gh,target=/home/vscode/.config/gh,type=volume"
+    "source=${devcontainerId}-git,target=/home/dev/.config/git,type=volume",
+    "source=${devcontainerId}-gh,target=/home/dev/.config/gh,type=volume"
   ],
   "onCreateCommand": {
     "dependencies": [
       "sudo",
       "chown",
-      "vscode:vscode",
+      "dev:dev",
       "${containerWorkspaceFolder}/node_modules",
       "${containerWorkspaceFolder}/apps/cli/node_modules",
       "${containerWorkspaceFolder}/apps/docs/node_modules",
@@ -38,18 +38,18 @@
     "sign-ins": [
       "sudo",
       "chown",
-      "vscode:vscode",
-      "/home/vscode/.claude",
-      "/home/vscode/.ssh",
-      "/home/vscode/.config/git",
-      "/home/vscode/.config/gh"
+      "dev:dev",
+      "/home/dev/.claude",
+      "/home/dev/.ssh",
+      "/home/dev/.config/git",
+      "/home/dev/.config/gh"
     ],
     "umask": [
       "sudo",
       "usermod",
       "--comment",
       "umask=022",
-      "vscode"
+      "dev"
     ],
     "ssh-server": [
       "sudo",
@@ -67,6 +67,9 @@
     },
     "ghcr.io/devcontainers-extra/features/apt-packages:1.0.6": {
       "packages": "openssh-server"
+    },
+    "ghcr.io/devcontainers/features/common-utils:2.7.2": {
+      "username": "dev"
     }
   },
   "runArgs": [
@@ -74,16 +77,19 @@
   ],
   "containerEnv": {
     "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",
-    "PATH": "/home/vscode/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
-    "GIT_CONFIG_GLOBAL": "/home/vscode/.config/git/config"
+    "PATH": "/home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "CLAUDE_CONFIG_DIR": "/home/dev/.claude",
+    "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config"
   },
   "remoteEnv": {
-    "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
+    "PATH": "/home/dev/.local/share/mise/shims:${containerEnv:PATH}"
   },
   "postCreateCommand": "mise install",
-  "remoteUser": "vscode",
+  "remoteUser": "dev",
   "postStartCommand": {
     "ssh-server-checked": "sudo /usr/sbin/sshd -t"
-  }
+  },
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
 }
