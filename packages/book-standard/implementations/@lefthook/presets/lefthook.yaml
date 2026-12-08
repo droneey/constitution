@@ -3,8 +3,16 @@
       extends:
         - ${constitution.presets}/lefthook/lefthook.yaml
     ${constitution.presets}/lefthook/lefthook.yaml:
+      assert_lefthook_installed: true
       pre-commit:
         parallel: true
+  # Why: a hook holds the path to the lefthook that installed it, so a hook installed in a container
+  # finds no lefthook on the machine; a command finds it in both. lefthook reads this key only from
+  # the root file, never from a file it extends.
+  - with:
+      - mise
+    lefthook.yaml:
+      lefthook: mise exec -- lefthook
   - ${constitution.presets}/lefthook/lefthook.yaml:
       commit-msg:
         jobs[name=commit-header-length]:

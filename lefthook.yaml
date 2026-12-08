@@ -49,3 +49,4 @@ pre-commit:
       root: packages/stryker-bun/
       glob: '*'
       run: *unit-check
+lefthook: mise exec -- lefthook
