@@ -156,7 +156,11 @@ describe('the Stryker entry of the ignorer', () => {
     // Arrange
     process.chdir(repositoryPath);
 
-    const ignorer = strykerPlugins[1].factory();
+    const ignorer = strykerPlugins[1].factory({
+      [join(repositoryPath, 'src/price.ts')]: {
+        mutate: true,
+      },
+    });
 
     // Act
     const reasons = [

@@ -1,5 +1,6 @@
 import { relative } from 'node:path';
 
+import type { FileDescriptions } from '@stryker-mutator/api/core';
 import type { Ignorer, NodePath } from '@stryker-mutator/api/ignore';
 
 import type { FindMutationScopeUseCase } from '../../application/use-cases/queries';
@@ -9,6 +10,8 @@ import { OUTSIDE_CHANGE_REASON } from './changed-lines-ignorer.messages.ts';
 import { nodePathSchema } from './dtos/node-path.dto.ts';
 
 interface ChangedLinesIgnorerDependencies {
+  // Why: Stryker's account of each file of the run, by its full path, and whether it mutates it.
+  readonly fileDescriptions: FileDescriptions;
   readonly findMutationScope: FindMutationScopeUseCase;
   readonly unitFolderPath: string;
 }
@@ -16,7 +19,14 @@ interface ChangedLinesIgnorerDependencies {
 // Why: Stryker leaves out a node with every node inside it, so only a node none of whose lines the
 // change touched is left out; a node it cannot place, without a file or lines, is kept.
 const createChangedLinesIgnorer = (dependencies: ChangedLinesIgnorerDependencies): Ignorer => {
-  const scope = dependencies.findMutationScope();
+  const scope = dependencies.findMutationScope(
+    new Set(
+      Object.entries(dependencies.fileDescriptions)
+        .filter(([, { mutate }]) => mutate !== false)
+        .map(([fileName]) => relative(dependencies.unitFolderPath, fileName))
+        .filter(UnitRelativePath.checkIs),
+    ),
+  );
 
   return {
     shouldIgnore: (path: NodePath): string | undefined => {

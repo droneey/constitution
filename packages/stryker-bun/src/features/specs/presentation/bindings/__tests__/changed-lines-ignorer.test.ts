@@ -10,6 +10,7 @@ import { createChangedLinesIgnorer } from '../changed-lines-ignorer.ts';
 const UNIT_FOLDER_PATH = '/work/unit';
 
 const ignorer = createChangedLinesIgnorer({
+  fileDescriptions: {},
   findMutationScope: () => ({
     kind: MutationScopeKind.Change,
     lineNumbersByPath: new Map([
@@ -50,6 +51,56 @@ const createNodePath = (fileName: string, firstLine: number, lastLine: number) =
 });
 
 describe('createChangedLinesIgnorer', () => {
+  it('should measure the change against the files of the unit Stryker mutates', () => {
+    // Arrange
+    const mutatedPathSets: ReadonlySet<UnitRelativePath>[] = [];
+
+    // Act
+    createChangedLinesIgnorer({
+      fileDescriptions: {
+        [join(UNIT_FOLDER_PATH, 'src/order.ts')]: {
+          mutate: true,
+        },
+        [join(UNIT_FOLDER_PATH, 'src/price.ts')]: {
+          mutate: [
+            {
+              end: {
+                column: 0,
+                line: 4,
+              },
+              start: {
+                column: 0,
+                line: 2,
+              },
+            },
+          ],
+        },
+        [join(UNIT_FOLDER_PATH, 'src/__tests__/order.test.ts')]: {
+          mutate: false,
+        },
+        '/work/other/src/shop.ts': {
+          mutate: true,
+        },
+      },
+      findMutationScope: (mutatedPaths) => {
+        mutatedPathSets.push(mutatedPaths);
+
+        return {
+          kind: MutationScopeKind.Whole,
+        };
+      },
+      unitFolderPath: UNIT_FOLDER_PATH,
+    });
+
+    // Assert
+    expect(mutatedPathSets).toStrictEqual([
+      new Set([
+        UnitRelativePath.create('src/order.ts'),
+        UnitRelativePath.create('src/price.ts'),
+      ]),
+    ]);
+  });
+
   it.each([
     {
       condition: 'its lines end before the changed line',

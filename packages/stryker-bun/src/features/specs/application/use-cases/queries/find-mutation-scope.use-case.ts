@@ -1,4 +1,4 @@
-import { basename, join, matchesGlob } from 'node:path';
+import { basename } from 'node:path';
 
 import type { MutationScope } from '../../../domain/mutation-scope/value-objects';
 import { MutationScopeKind } from '../../../domain/mutation-scope/value-objects';
@@ -16,62 +16,21 @@ import { createFindUnitSpecs } from './find-unit-specs.use-case.ts';
 interface FindMutationScopeDependencies {
   readonly changeReader: ChangeReaderPort;
   readonly importGraph: ImportGraphPort;
-  // Why: the folder of the package that holds this runner, to the unit's; empty in that package.
-  readonly runnerFolderPath: string;
   readonly specFinder: SpecFinderPort;
 }
 
-type FindMutationScopeUseCase = () => MutationScope;
+// Why: the files Stryker mutates, as its settings choose them; a changed file it does not mutate is
+// one of the tests, or no file the specs import.
+type FindMutationScopeUseCase = (mutatedPaths: ReadonlySet<UnitRelativePath>) => MutationScope;
 
 type UnitFileChange = FileChange & {
   readonly filePath: UnitRelativePath;
 };
 
-// Why: each of them sets how Stryker runs the specs, how Bun loads and tests the code, or which
-// dependencies are installed, so a change to one can change the result of every mutant.
-const UNIT_SETTINGS_GLOBS = [
-  'stryker.config.json',
-  'mise.lock',
-  '.droneey/constitution/presets.gen/{bun-test,stryker,stryker-bun,tsc}/**',
-] as const;
-
-// Why: settings the unit and the folders above it, up to the workspace's root, each may hold: the
-// root pins Bun and holds the lockfile and the catalog of every unit.
-const SHARED_SETTINGS_GLOBS = [
-  'bun.lock',
-  'package.json',
-  'mise.toml',
-  'bunfig*.toml',
-  'tsconfig*.json',
-] as const;
-
-const PARENT_FOLDER_NAME = '..';
-
 const surfaceNames: ReadonlySet<string> = new Set([
   'index.ts',
   'index.tsx',
 ]);
-
-const checkIsSpecNamed = (filePath: string): boolean => basename(filePath).includes('.test.');
-
-const checkIsTestFile = (filePath: string): boolean =>
-  checkIsSpecNamed(filePath) || filePath.split('/').includes('__tests__');
-
-const checkIsSharedSetting = (filePath: string): boolean =>
-  filePath
-    .split('/')
-    .slice(0, -1)
-    .every((name) => name === PARENT_FOLDER_NAME) &&
-  SHARED_SETTINGS_GLOBS.some((glob) => matchesGlob(basename(filePath), glob));
-
-const createChecksEverything =
-  (runnerFolderPath: string) =>
-  (filePath: string): boolean =>
-    UNIT_SETTINGS_GLOBS.some((glob) => matchesGlob(filePath, glob)) ||
-    checkIsSharedSetting(filePath) ||
-    (runnerFolderPath !== '' &&
-      filePath.startsWith(`${join(runnerFolderPath, 'src')}/`) &&
-      !checkIsTestFile(filePath));
 
 // Why: a spec reaches the code it proves through surfaces, which only re-export, so the files past
 // them are the ones it proves.
@@ -116,8 +75,7 @@ const findUnitSpecsOrNone = (findUnitSpecs: () => UnitSpecs): UnitSpecs | undefi
 };
 
 // Why: a changed spec, or a changed file of the tests that specs import, weakens or strengthens the
-// specs, so the files they prove run whole; undefined when the change may reach every spec, as a
-// removed spec or a changed file of the tests no spec imports, such as a preload, does.
+// specs, so the files they prove run whole; undefined when the specs cannot be read.
 const listSpecProvedPaths = (
   dependencies: FindMutationScopeDependencies,
   testChanges: readonly UnitFileChange[],
@@ -129,14 +87,6 @@ const listSpecProvedPaths = (
   }
 
   const specPaths = new Set(unitSpecs.specPaths);
-  const checkReachesEverySpec = ({ filePath, kind }: UnitFileChange): boolean =>
-    kind === FileChangeKind.Deleted
-      ? checkIsSpecNamed(filePath)
-      : !checkIsSpecNamed(filePath) && UnitSpecs.selectSpecPaths(unitSpecs, filePath).length === 0;
-
-  if (testChanges.some(checkReachesEverySpec)) {
-    return undefined;
-  }
 
   return [
     ...new Set(
@@ -153,14 +103,10 @@ const listSpecProvedPaths = (
 
 const createFindMutationScope =
   (dependencies: FindMutationScopeDependencies): FindMutationScopeUseCase =>
-  (): MutationScope => {
+  (mutatedPaths): MutationScope => {
     const fileChanges = dependencies.changeReader.readFileChanges();
-    const checksEverything = createChecksEverything(dependencies.runnerFolderPath);
 
-    if (
-      fileChanges === undefined ||
-      fileChanges.some(({ filePath }) => checksEverything(filePath))
-    ) {
+    if (fileChanges === undefined) {
       return {
         kind: MutationScopeKind.Whole,
       };
@@ -176,7 +122,10 @@ const createFindMutationScope =
           ]
         : [],
     );
-    const testChanges = unitChanges.filter(({ filePath }) => checkIsTestFile(filePath));
+    // Why: a removed file is imported by no spec left, and the specs that imported it changed too.
+    const testChanges = unitChanges.filter(
+      ({ filePath, kind }) => kind !== FileChangeKind.Deleted && !mutatedPaths.has(filePath),
+    );
     const provedPaths =
       testChanges.length === 0 ? [] : listSpecProvedPaths(dependencies, testChanges);
 
@@ -186,12 +135,10 @@ const createFindMutationScope =
       };
     }
 
-    const codeChanges = unitChanges.filter(({ filePath }) => !checkIsTestFile(filePath));
-
     return {
       kind: MutationScopeKind.Change,
       lineNumbersByPath: new Map(
-        codeChanges
+        unitChanges
           .filter(({ kind }) => kind === FileChangeKind.Modified)
           .map(({ filePath, lineNumbers }) => [
             filePath,
@@ -199,7 +146,7 @@ const createFindMutationScope =
           ]),
       ),
       wholePaths: new Set([
-        ...codeChanges
+        ...unitChanges
           .filter(({ kind }) => kind === FileChangeKind.Added)
           .map(({ filePath }) => filePath),
         ...provedPaths,

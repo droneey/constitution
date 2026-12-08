@@ -83,6 +83,14 @@ const createChangeScope = (
   wholePaths: new Set(wholePaths),
 });
 
+const mutatedPaths = new Set([
+  orderPath,
+  pricePath,
+  shopPath,
+  viewPath,
+  UnitRelativePath.create('src/new.ts'),
+]);
+
 const orderSpecProvedPaths = [
   orderFixturesPath,
   orderPath,
@@ -96,58 +104,11 @@ describe('createFindMutationScope', () => {
       condition: 'the repository shows no base to measure the change from',
       fileChanges: undefined,
     },
-    ...[
-      'stryker.config.json',
-      'bunfig.mutation.toml',
-      'package.json',
-      'bun.lock',
-      'mise.toml',
-      'mise.lock',
-      'tsconfig.json',
-      '.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts',
-      '../../bun.lock',
-      '../../package.json',
-      '../../mise.toml',
-      '../../bunfig.toml',
-      '../../tsconfig.base.json',
-      '../stryker-bun/src/root/index.ts',
-    ].map((filePath) => ({
-      condition: `the change edits ${filePath} beside code`,
-      fileChanges: [
-        createChange(
-          orderPath,
-          FileChangeKind.Modified,
-          [
-            1,
-          ],
-        ),
-        createChange(
-          filePath,
-          FileChangeKind.Modified,
-          [
-            1,
-          ],
-        ),
-      ],
-    })),
     {
-      condition: 'the change removes a spec',
-      fileChanges: [
-        createChange('src/__tests__/gone.test.ts', FileChangeKind.Deleted),
-      ],
-    },
-    {
-      condition: 'the change edits a spec and a file of the tests no spec imports',
+      condition: 'a spec changed and the settings of the specs fail',
       fileChanges: [
         createChange(
           orderSpecPath,
-          FileChangeKind.Modified,
-          [
-            1,
-          ],
-        ),
-        createChange(
-          'src/__tests__/preload.fixtures.ts',
           FileChangeKind.Modified,
           [
             1,
@@ -160,38 +121,11 @@ describe('createFindMutationScope', () => {
     const findMutationScope = createFindMutationScope({
       changeReader: createChangeReaderFake(fileChanges),
       importGraph,
-      runnerFolderPath: '../stryker-bun',
-      specFinder,
-    });
-
-    // Act
-    const scope = findMutationScope();
-
-    // Assert
-    expect(scope).toStrictEqual({
-      kind: MutationScopeKind.Whole,
-    });
-  });
-
-  it('should mutate the whole unit when a spec changed and the settings of the specs fail', () => {
-    // Arrange
-    const findMutationScope = createFindMutationScope({
-      changeReader: createChangeReaderFake([
-        createChange(
-          orderSpecPath,
-          FileChangeKind.Modified,
-          [
-            1,
-          ],
-        ),
-      ]),
-      importGraph,
-      runnerFolderPath: '',
       specFinder: failingSpecFinder,
     });
 
     // Act
-    const scope = findMutationScope();
+    const scope = findMutationScope(mutatedPaths);
 
     // Assert
     expect(scope).toStrictEqual({
@@ -201,14 +135,9 @@ describe('createFindMutationScope', () => {
 
   it.each([
     {
-      condition:
-        'the change edits, adds and removes code, and edits a file of another unit and a generated setting of another tool',
+      condition: 'the change edits, adds and removes code, and edits a file of another unit',
       fileChanges: [
         createChange('../model/package.json', FileChangeKind.Modified),
-        createChange(
-          '.droneey/constitution/presets.gen/biome/biome.jsonc',
-          FileChangeKind.Modified,
-        ),
         createChange('src/new.ts', FileChangeKind.Added),
         createChange('src/old.ts', FileChangeKind.Deleted),
         createChange(
@@ -223,10 +152,6 @@ describe('createFindMutationScope', () => {
       scope: createChangeScope(
         new Map([
           [
-            UnitRelativePath.create('.droneey/constitution/presets.gen/biome/biome.jsonc'),
-            [],
-          ],
-          [
             orderPath,
             [
               3,
@@ -238,17 +163,30 @@ describe('createFindMutationScope', () => {
           UnitRelativePath.create('src/new.ts'),
         ],
       ),
-      runnerFolderPath: '',
       specFinder: failingSpecFinder,
     },
     {
-      condition: "the change edits files of the runner's package that are not its code",
+      condition: 'the change edits a file Stryker does not mutate and no spec imports',
       fileChanges: [
-        createChange('../stryker-bun/README.md', FileChangeKind.Modified),
-        createChange('../stryker-bun/src/__tests__/sandbox.fixtures.ts', FileChangeKind.Modified),
+        createChange(
+          'README.md',
+          FileChangeKind.Modified,
+          [
+            2,
+          ],
+        ),
       ],
-      runnerFolderPath: '../stryker-bun',
-      scope: createChangeScope(new Map(), []),
+      scope: createChangeScope(
+        new Map([
+          [
+            UnitRelativePath.create('README.md'),
+            [
+              2,
+            ],
+          ],
+        ]),
+        [],
+      ),
       specFinder,
     },
     {
@@ -262,8 +200,17 @@ describe('createFindMutationScope', () => {
           ],
         ),
       ],
-      runnerFolderPath: '',
-      scope: createChangeScope(new Map(), orderSpecProvedPaths),
+      scope: createChangeScope(
+        new Map([
+          [
+            orderSpecPath,
+            [
+              1,
+            ],
+          ],
+        ]),
+        orderSpecProvedPaths,
+      ),
       specFinder,
     },
     {
@@ -271,40 +218,26 @@ describe('createFindMutationScope', () => {
       fileChanges: [
         createChange(orderSpecPath, FileChangeKind.Added),
       ],
-      runnerFolderPath: '',
-      scope: createChangeScope(new Map(), orderSpecProvedPaths),
+      scope: createChangeScope(new Map(), [
+        orderSpecPath,
+        ...orderSpecProvedPaths,
+      ]),
       specFinder,
     },
     {
       condition: 'the change edits a file of the tests a spec imports',
       fileChanges: [
-        createChange(
-          orderFixturesPath,
-          FileChangeKind.Modified,
-          [
-            1,
-          ],
-        ),
+        createChange(orderFixturesPath, FileChangeKind.Modified),
       ],
-      runnerFolderPath: '',
-      scope: createChangeScope(new Map(), orderSpecProvedPaths),
-      specFinder,
-    },
-    {
-      condition:
-        'the change removes a file of the tests, and edits a spec the mutation run leaves out',
-      fileChanges: [
-        createChange('src/__tests__/gone.fixtures.ts', FileChangeKind.Deleted),
-        createChange(
-          'tests/acceptance/run.test.ts',
-          FileChangeKind.Modified,
+      scope: createChangeScope(
+        new Map([
           [
-            1,
+            orderFixturesPath,
+            [],
           ],
-        ),
-      ],
-      runnerFolderPath: '',
-      scope: createChangeScope(new Map(), []),
+        ]),
+        orderSpecProvedPaths,
+      ),
       specFinder,
     },
   ])('should mutate only what the change touches when $condition', (input) => {
@@ -312,12 +245,11 @@ describe('createFindMutationScope', () => {
     const findMutationScope = createFindMutationScope({
       changeReader: createChangeReaderFake(input.fileChanges),
       importGraph,
-      runnerFolderPath: input.runnerFolderPath,
       specFinder: input.specFinder,
     });
 
     // Act
-    const scope = findMutationScope();
+    const scope = findMutationScope(mutatedPaths);
 
     // Assert
     expect(scope).toStrictEqual(input.scope);
@@ -339,13 +271,12 @@ describe('createFindMutationScope', () => {
         ),
       ]),
       importGraph,
-      runnerFolderPath: '',
       specFinder: createSpecFinderFake(defect),
     });
 
     // Act
     const failure = await catchFailure({
-      call: findMutationScope,
+      call: () => findMutationScope(mutatedPaths),
       kind: DefectError,
     });
 
