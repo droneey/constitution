@@ -1,4 +1,11 @@
-# Why: the dev container, whose MISE_ENV is dev-container, installs GitHub's CLI, for pushes, from this pin;
-# the machines and CI never run it, so mise.toml leaves it out.
+# Why: the dev container, whose MISE_ENV is dev-container, installs GitHub's CLI, for pushes, and the
+# shell's tools from these pins; the machines and CI never run them, so mise.toml leaves them out.
 [tools]
+bat = "0.27.0"
+btop = "1.4.8"
+eza = "0.23.5"
+fd = "10.5.2"
+fzf = "0.75.0"
 gh = "2.106.1"
+lazygit = "0.67.0"
+starship = "1.27.0"

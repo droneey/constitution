@@ -1,0 +1,138 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+format = """
+[](fg:color_pill)\
+$os\
+[](fg:color_sep bg:color_pill)\
+$directory\
+$git_branch\
+$git_status\
+$nodejs\
+$bun\
+$python\
+$java\
+$swift\
+$rust\
+[](fg:color_pill)\
+$jobs\
+$fill\
+[](fg:color_pill)\
+$cmd_duration\
+$time\
+[](fg:color_pill)\
+$line_break$character"""
+
+palette = "vivid"
+
+[palettes.vivid]
+color_pill = "#33363d"
+color_sep = "#868d99"
+color_white = "#ffffff"
+color_gray = "#9aa0aa"
+color_aqua = "#22d3ee"
+color_lime = "#a3e635"
+color_purple = "#d0a3ff"
+color_amber = "#fbbf24"
+color_red = "#fb7185"
+
+[fill]
+symbol = " "
+
+[os]
+disabled = false
+style = "fg:color_white bg:color_pill"
+format = "[ $symbol ]($style)"
+
+[os.symbols]
+Macos = "󰀵"
+Linux = "󰌽"
+Windows = "󰍲"
+Ubuntu = "󰕈"
+Debian = "󰣚"
+Arch = "󰣇"
+Alpine = ""
+Android = ""
+
+[username]
+disabled = true
+
+[directory]
+style = "fg:color_aqua bg:color_pill"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
+
+[git_branch]
+symbol = ""
+style = "fg:color_lime bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol $branch ]($style)"
+
+[git_status]
+style = "fg:color_lime bg:color_pill"
+format = "[($all_status$ahead_behind )]($style)"
+
+[nodejs]
+symbol = ""
+style = "fg:color_purple bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol( $version) ]($style)"
+
+[bun]
+symbol = ""
+style = "fg:color_purple bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol( $version) ]($style)"
+
+[rust]
+symbol = ""
+style = "fg:color_purple bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol( $version) ]($style)"
+
+[java]
+symbol = ""
+style = "fg:color_purple bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol( $version) ]($style)"
+
+[swift]
+symbol = ""
+style = "fg:color_purple bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol( $version) ]($style)"
+
+[python]
+symbol = ""
+style = "fg:color_purple bg:color_pill"
+format = "[](fg:color_sep bg:color_pill)[ $symbol( $version) ]($style)"
+
+[cmd_duration]
+min_time = 2_000
+style = "fg:color_amber bg:color_pill"
+format = "[  $duration ]($style)[](fg:color_sep bg:color_pill)"
+
+[jobs]
+symbol = ""
+style = "fg:color_aqua"
+number_threshold = 1
+format = "[ $symbol$number]($style)"
+
+[time]
+disabled = false
+time_format = "%R"
+style = "fg:color_gray bg:color_pill"
+format = "[  $time ]($style)"
+
+[line_break]
+disabled = false
+
+[character]
+disabled = false
+success_symbol = "[❯](bold fg:color_lime)"
+error_symbol = "[❯](bold fg:color_red)"
+vimcmd_symbol = "[❮](bold fg:color_lime)"
+vimcmd_replace_one_symbol = "[❯](bold fg:color_purple)"
+vimcmd_replace_symbol = "[❯](bold fg:color_purple)"
+vimcmd_visual_symbol = "[❮](bold fg:color_amber)"

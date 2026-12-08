@@ -41,7 +41,11 @@
       "moby": false
     },
     "ghcr.io/devcontainers/features/common-utils:2.7.2": {
-      "username": "dev"
+      "username": "dev",
+      "configureZshAsDefaultShell": true
+    },
+    "ghcr.io/devcontainers-extra/features/apt-packages:1.0.6": {
+      "packages": "zsh-autosuggestions,zsh-syntax-highlighting"
     }
   },
   "runArgs": [
@@ -52,7 +56,9 @@
     "PATH": "/home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config",
     "MISE_ENV": "dev-container",
-    "MISE_MONOREPO": "1"
+    "MISE_MONOREPO": "1",
+    "ZDOTDIR": "${containerWorkspaceFolder}/.devcontainer/zsh",
+    "STARSHIP_CONFIG": "${containerWorkspaceFolder}/.devcontainer/starship.toml"
   },
   "postCreateCommand": "mise install",
   "remoteUser": "dev",
