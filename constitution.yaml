@@ -23,6 +23,7 @@ chapters:
   - lefthook
   - betterleaks
   - mise
+  - dev-container
   - osv-scanner
   - shellcheck
   - shfmt

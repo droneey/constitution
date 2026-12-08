@@ -639,6 +639,20 @@
   - A `tsdown.config.ts` written by the presets: a copy is held whole, while the entries, the platform and the stylesheets differ by package, and the source folder and the specs' places it would name are values a base may not read.
 - **Why.** Consumers that import the build run what the package ships, the React Compiler's output and the generated files included, so a module the Compiler cannot compile or a generated file left out fails the package's own build, not a consumer's.
 
+## ADR-0069 — A project opts into a Dev Container built from ready features, its tools from its own pins
+
+**Date:** 2026-12-08 · **Status:** Accepted
+
+- **Decision.** The standard book's `@dev-container` chapter is opt-in: a unit lists `dev-container` among its chapters when it wants one, and nothing else brings it. Its rules, in the workflow slice: the container installs every tool from the pin the repository already reads (`dev-container-installs-the-pinned-tools`), keeps each package manager's install folder in a volume of its own rather than on the bind mount (`dependencies-installed-into-a-container-volume`), runs as an account other than root under a umask that lets only a new file's owner write it (`dev-container-runs-as-an-account-other-than-root`), and, while the project builds or runs images, reaches Docker through the machine's socket (`dev-container-reaches-docker-through-the-machines-socket`). Its presets write owned leaves of the root file `.devcontainer/devcontainer.json` in the outermost unit that declares the chapter: the image `mcr.microsoft.com/devcontainers/base`, whose `vscode` account is the non-root user; with mise, the `devcontainers-extra` mise feature, the feature `mise generate devcontainer` itself writes, and `mise install` after creation; with a JavaScript runtime, an anonymous volume on the root's and each member unit's `node_modules`, handed to `vscode` by `onCreateCommand`; with a Dockerfile or a Compose file, the `docker-outside-of-docker` feature on Docker CE. The image and each feature are pinned to an exact version. This repository declares the chapter at its root and adds, as its own keys, Docker and the host network that `apps/docs` needs.
+- **Rejected.**
+  - A Dockerfile of the project's own: it is a script the project keeps and bumps, where ready features and an image already install mise, Docker's client and a non-root user.
+  - Tools installed by their own features or by the image, such as a Node image or a Python feature: they bring a second pin beside the repository's, which drifts.
+  - `node_modules` on the bind mount: the host's macOS binaries break the container's, and installs and tests run several times slower.
+  - Named volumes for the members' `node_modules`: a volume's name admits no `/` or `@`, and the presets have no form that turns a member's folder into one; anonymous volumes keep the install for the life of the container.
+  - Docker in Docker: it needs a privileged container and keeps a second image store that each rebuild loses.
+  - The chapter on by default: most projects run on the machine and in CI alone, and a container description they never open is one more file to keep current.
+- **Why.** A contributor or an agent gets the repository's own toolchain in one step, isolated from the machine, with the speed of the machine, without a script of ours to keep.
+
 ## Old numbers
 
 Each entry above replaces the old entries listed beside it, and every other old entry was dropped, its text kept in the history of this file. A range runs over the old numbers that held an entry.

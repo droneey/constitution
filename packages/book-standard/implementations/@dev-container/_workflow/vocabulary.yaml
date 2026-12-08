@@ -1,0 +1,12 @@
+concepts:
+  - id: dev-container
+    preferred: dev container
+    admitted: []
+    kind-of: config-file
+    part-of: []
+    with: []
+    definition: A **dev container** is a configuration file, spelled `devcontainer.json`, that
+      describes the container a person or an agent develops the project in, its image, the tools
+      it installs and what it mounts.
+fact-types: []
+parameters: []

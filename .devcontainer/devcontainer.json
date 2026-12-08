@@ -1,0 +1,53 @@
+{
+  "image": "mcr.microsoft.com/devcontainers/base:2.2.7-trixie",
+  "mounts": [
+    "target=${containerWorkspaceFolder}/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/apps/cli/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/apps/docs/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/@design/brand/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/@design/browser/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/@design/cli/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/@design/tokens/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/book-standard/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/brand/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
+    "target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume"
+  ],
+  "onCreateCommand": {
+    "dependencies": [
+      "sudo",
+      "chown",
+      "vscode:vscode",
+      "${containerWorkspaceFolder}/node_modules",
+      "${containerWorkspaceFolder}/apps/cli/node_modules",
+      "${containerWorkspaceFolder}/apps/docs/node_modules",
+      "${containerWorkspaceFolder}/packages/@design/brand/node_modules",
+      "${containerWorkspaceFolder}/packages/@design/browser/node_modules",
+      "${containerWorkspaceFolder}/packages/@design/cli/node_modules",
+      "${containerWorkspaceFolder}/packages/@design/tokens/node_modules",
+      "${containerWorkspaceFolder}/packages/book-standard/node_modules",
+      "${containerWorkspaceFolder}/packages/brand/node_modules",
+      "${containerWorkspaceFolder}/packages/model/node_modules",
+      "${containerWorkspaceFolder}/packages/stryker-bun/node_modules"
+    ]
+  },
+  "features": {
+    "ghcr.io/devcontainers-extra/features/mise:1.0.0": {
+      "version": "2026.12.5"
+    },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3": {
+      "moby": false
+    }
+  },
+  "runArgs": [
+    "--network=host"
+  ],
+  "containerEnv": {
+    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}"
+  },
+  "remoteEnv": {
+    "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
+  },
+  "postCreateCommand": "mise install",
+  "remoteUser": "vscode"
+}

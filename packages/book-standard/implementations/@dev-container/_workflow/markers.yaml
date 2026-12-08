@@ -1,0 +1,14 @@
+- id: dev-container.path
+  concept: dev-container
+  glob:
+    - '**/.devcontainer/devcontainer.json'
+    - '**/.devcontainer/*/devcontainer.json'
+    - '**/.devcontainer.json'
+  pos:
+    - .devcontainer/devcontainer.json
+    - .devcontainer/python/devcontainer.json
+    - a/.devcontainer.json
+  neg:
+    - devcontainer.json
+    - .devcontainer/Dockerfile
+    - .devcontainer/devcontainer.json.bak
