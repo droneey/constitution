@@ -317,9 +317,7 @@ const listSettingSplices = (
     return [
       ...map,
     ].flatMap(([key, setting]) => [
-      ...[
-        ...key.matchAll(markerMark),
-      ].map((match) => ({
+      ...key.matchAll(markerMark).map((match) => ({
         concept: requireGroup(match, 'id'),
         form: SpliceForm.Key,
       })),
@@ -430,9 +428,7 @@ const listSettingLiterals = (
 
     return {
       keys: [
-        ...[
-          ...map.keys(),
-        ].map((key) => key.replace(GUARD, '')),
+        ...map.keys().map((key) => key.replace(GUARD, '')),
         ...inner.flatMap((each) => each.keys),
       ],
       values: inner.flatMap((each) => each.values),

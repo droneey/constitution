@@ -206,9 +206,7 @@ const listMissingNames = (book: PresetBook, presets: PresetRecords): readonly Mi
       });
     }
 
-    for (const parameter of [
-      ...reads.parameters,
-    ].filter((read) => !parameters.has(read))) {
+    for (const parameter of reads.parameters.difference(parameters)) {
       add({
         family: LawFamily.Parameters,
         named: [
@@ -219,9 +217,7 @@ const listMissingNames = (book: PresetBook, presets: PresetRecords): readonly Mi
       });
     }
 
-    for (const concept of [
-      ...reads.concepts,
-    ].filter((read) => !concepts.has(read))) {
+    for (const concept of reads.concepts.difference(concepts)) {
       add({
         family: LawFamily.Terms,
         named: [
@@ -312,9 +308,8 @@ const listFileFindings = (presets: PresetRecords): readonly Finding[] =>
         subject: base.file,
       })),
   ].flatMap(({ files, kind, reader, shown, subject }) => [
-    ...[
-      ...files.keys(),
-    ]
+    ...files
+      .keys()
       .map((fileKey) => getFilePath(fileKey).replace(KEY_TAG, ''))
       .filter(
         (key) =>

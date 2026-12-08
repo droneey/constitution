@@ -109,8 +109,8 @@ const listEntryReads = (
   return {
     concepts: new Set(
       texts.flatMap((text) => [
-        ...Array.from(text.matchAll(markerMark), (match) => requireGroup(match, 'id')),
-        ...Array.from(text.matchAll(splitMark), (match) => requireGroup(match, 'id')),
+        ...text.matchAll(markerMark).map((match) => requireGroup(match, 'id')),
+        ...text.matchAll(splitMark).map((match) => requireGroup(match, 'id')),
       ]),
     ),
     parameters: new Set(
@@ -139,9 +139,8 @@ const createReaderJoin = (
     markers: globMarkers,
     scope: new Set([
       ...conditions,
-      ...[
-        ...globMarkers,
-      ]
+      ...globMarkers
+        .entries()
         .filter(([id]) => seen.has(id))
         .map(([, globMarker]) => globMarker.place),
     ]),

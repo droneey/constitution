@@ -47,9 +47,7 @@ const checkDeclaration = (
       ...listNamesFindings(record, contents, declared.read.context.settings),
       ...listOffChapterFindings(contents, record.name, declaration),
       ...listUnmetFindings(contents.shelf, record.name, declaration),
-      ...[
-        ...contents.parameters.keys(),
-      ].flatMap((parameter) =>
+      ...contents.parameters.keys().flatMap((parameter) =>
         listClashFindings(contents, parameter, {
           ...reading,
           // Stryker disable next-line ArrayDeclaration: a parameter nothing reads has no reader of held chapters, nor has the mutant's text

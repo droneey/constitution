@@ -55,9 +55,7 @@ describe('compareCodePoints', () => {
     ];
 
     // Act
-    const sorted = [
-      ...texts,
-    ].sort(compareCodePoints);
+    const sorted = texts.toSorted(compareCodePoints);
 
     // Assert
     expect(sorted).toStrictEqual([

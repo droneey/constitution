@@ -94,7 +94,7 @@ const awaitFirstCommitHeading = async (
 };
 
 const selectLast = (elements: HTMLElement[]): HTMLElement => {
-  const [last] = elements.slice(-1);
+  const last = elements.at(-1);
 
   if (last === undefined) {
     throw new Error('expected at least one element');

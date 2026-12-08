@@ -37,7 +37,7 @@ const pathVariable = writeMark(MarkNamespace.Constitution, 'path');
 const wholeParameter = new RegExp(`^${parameterMark.source}$`);
 
 const listMarkIds = (text: string, mark: RegExp): ReadonlySet<string> =>
-  new Set(Array.from(text.matchAll(mark), (match) => requireGroup(match, 'id')));
+  new Set(text.matchAll(mark).map((match) => requireGroup(match, 'id')));
 
 const writeTyped = (inForce: Value): YamlValue => {
   switch (inForce.kind) {
@@ -212,9 +212,7 @@ function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
   if (YamlValue.checkIsMap(raw)) {
     return [
       new Map(
-        [
-          ...raw,
-        ].flatMap(([key, setting]) =>
+        raw.entries().flatMap(([key, setting]) =>
           fillSetting(setting, fill).flatMap((filled) =>
             (fillTexts(key, SpliceForm.Key, fill) ?? []).map(
               (name) =>

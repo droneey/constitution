@@ -38,20 +38,18 @@ const checkReaches = (setter: Setter, reading: Reading): boolean => {
   const { path } = reading;
 
   if (path !== undefined) {
-    return [
-      ...setter.holdsIn,
-    ].some((concept) => reading.concepts.places.get(concept)?.has(path) ?? false);
+    return setter.holdsIn
+      .values()
+      .some((concept) => reading.concepts.places.get(concept)?.has(path) ?? false);
   }
 
-  return [
-    ...reading.conditions,
-  ].some(
-    (chapter) =>
-      chapter !== coreChapter &&
-      [
-        ...setter.holdsIn,
-      ].some((concept) => reading.concepts.homes.get(concept) === chapter),
-  );
+  return reading.conditions
+    .values()
+    .some(
+      (chapter) =>
+        chapter !== coreChapter &&
+        setter.holdsIn.values().some((concept) => reading.concepts.homes.get(concept) === chapter),
+    );
 };
 
 interface ValueInForceQuestion {

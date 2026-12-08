@@ -38,11 +38,7 @@ const createSight = (shelf: Shelf, reader: Placed): Sight => {
   const conditions = getPlacedConditions(shelf, reader);
   const seesPlace = createPlaceSight(shelf, reader);
 
-  return (named) =>
-    seesPlace(named) &&
-    [
-      ...named.with,
-    ].every((chapter) => conditions.has(chapter));
+  return (named) => seesPlace(named) && named.with.isSubsetOf(conditions);
 };
 
 const checkIsPlaceSeen = (shelf: Shelf, { named, reader }: Sighting): boolean =>

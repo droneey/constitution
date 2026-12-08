@@ -102,8 +102,8 @@ const listWiderChapters = (
     ...new Set([
       targetPlaced.home,
       ...targetPlaced.with,
-    ]),
-  ].filter((chapter) => !own.has(chapter));
+    ]).difference(own),
+  ];
 };
 
 const listTighteningFindings = (contents: Contents): readonly Finding[] =>

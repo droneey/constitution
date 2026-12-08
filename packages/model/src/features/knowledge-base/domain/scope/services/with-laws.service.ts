@@ -94,9 +94,7 @@ const listWithNeedFindings = (
     return record.with
       .filter(
         (chapter) =>
-          ![
-            ...needs,
-          ].some((need) =>
+          !needs.values().some((need) =>
             checkGives(words, {
               chapter: need,
               given: chapter,
@@ -105,9 +103,7 @@ const listWithNeedFindings = (
       )
       .map((chapter) => ({
         chapter,
-        isShown: [
-          ...words.placed.values(),
-        ].some(
+        isShown: words.placed.values().some(
           (placed) =>
             checkGives(words, {
               chapter: placed.home,

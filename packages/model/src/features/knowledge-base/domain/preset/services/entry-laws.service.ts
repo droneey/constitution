@@ -51,9 +51,8 @@ const listReadFindings = (book: PresetBook, question: ReadQuestion): readonly Fi
 
     return [
       ...[
-        ...reads.parameters,
+        ...reads.parameters.difference(own),
       ]
-        .filter((parameter) => !own.has(parameter))
         .sort(compareCodePoints)
         .map((parameter) =>
           createEntryFinding(FindingCode.PresetReadsForeignParameter, entry.rule, [
@@ -194,9 +193,7 @@ const writeMember = (member: YamlValue): string | undefined => {
 
 const checkIsSameWords = (written: readonly YamlValue[], held: readonly string[]): boolean => {
   const words = written.map(writeMember);
-  const sortedHeld = [
-    ...held,
-  ].sort(compareCodePoints);
+  const sortedHeld = held.toSorted(compareCodePoints);
 
   return (
     // Stryker disable next-line ConditionalExpression,MethodExpression: a member that writes no word sorts last as undefined, which no held word equals, so the check only narrows the type

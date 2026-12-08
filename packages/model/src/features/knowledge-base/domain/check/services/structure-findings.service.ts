@@ -41,9 +41,9 @@ const listStructureFindings = (read: ReadBook, question: ContentsQuestion): read
     ...listNoPlaceFindings(read, question.values),
     ...listTighteningFindings(contents),
     ...listTightensScopeFindings(contents),
-    ...[
-      ...contents.parameters.keys(),
-    ].flatMap((parameter) => listWithoutEffectFindings(contents, parameter)),
+    ...contents.parameters
+      .keys()
+      .flatMap((parameter) => listWithoutEffectFindings(contents, parameter)),
     ...listRequiresFindings(contents.shelf),
     ...ConceptGraph.listCycleFindings(contents.concepts),
   ];

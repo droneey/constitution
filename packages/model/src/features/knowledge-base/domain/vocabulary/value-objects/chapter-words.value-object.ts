@@ -75,9 +75,9 @@ const checkNamesChapter = (words: ChapterWords, { chapter, text }: ChapterNaming
   const spelled = spellChapter(chapter);
 
   if (
-    [
-      ...listCodeSpans(text),
-    ].some((span) => span.toLowerCase() === spelled)
+    listCodeSpans(text)
+      .values()
+      .some((span) => span.toLowerCase() === spelled)
   ) {
     return true;
   }
@@ -85,24 +85,24 @@ const checkNamesChapter = (words: ChapterWords, { chapter, text }: ChapterNaming
   const code = removeCode(text);
   const prose = maskSpans(code, listBoldTerms(code));
 
-  return [
-    ...prose.matchAll(new RegExp(String.raw`(?<![\w-])${escapeRegex(spelled)}(?![\w-])`, 'gi')),
-  ].some((match) => {
-    if (match[0] === match[0].toLowerCase()) {
-      return false;
-    }
+  return prose
+    .matchAll(new RegExp(String.raw`(?<![\w-])${escapeRegex(spelled)}(?![\w-])`, 'gi'))
+    .some((match) => {
+      if (match[0] === match[0].toLowerCase()) {
+        return false;
+      }
 
-    const before = prose.slice(0, match.index);
-    const previous = /[A-Za-z][\w.-]*[ \t]+$/.exec(before);
-    const isNextCapital = /^[ \t]+[A-Z]/.test(prose.slice(match.index + match[0].length));
-    const previousOpens = previous !== null && checkOpensSentence(prose.slice(0, previous.index));
+      const before = prose.slice(0, match.index);
+      const previous = /[A-Za-z][\w.-]*[ \t]+$/.exec(before);
+      const isNextCapital = /^[ \t]+[A-Z]/.test(prose.slice(match.index + match[0].length));
+      const previousOpens = previous !== null && checkOpensSentence(prose.slice(0, previous.index));
 
-    return !(
-      isNextCapital ||
-      (previous !== null && /^[A-Z]/.test(previous[0]) && !previousOpens) ||
-      (checkOpensSentence(before) && words.english.has(chapter))
-    );
-  });
+      return !(
+        isNextCapital ||
+        (previous !== null && /^[A-Z]/.test(previous[0]) && !previousOpens) ||
+        (checkOpensSentence(before) && words.english.has(chapter))
+      );
+    });
 };
 
 const ChapterWords = {

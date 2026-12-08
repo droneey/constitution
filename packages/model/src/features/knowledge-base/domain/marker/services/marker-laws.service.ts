@@ -245,10 +245,7 @@ const listUnmarkedValueFindings = (
         return readers
           .filter(({ globs, marker }) => {
             const conditions = BookValues.getMarkerConditions(values, marker);
-            const widened = new Set([
-              ...conditions,
-              ...mine,
-            ]);
+            const widened = conditions.union(mine);
             const isChanged = globs.some(
               (glob) =>
                 BookValues.renderPattern(values, glob, {
@@ -268,13 +265,7 @@ const listUnmarkedValueFindings = (
                 BookValues.getMarkerConditions(values, other).has(setter.chapter),
             );
 
-            return (
-              [
-                ...conditions,
-              ].every((chapter) => mine.has(chapter)) &&
-              isChanged &&
-              !hasOwn
-            );
+            return conditions.isSubsetOf(mine) && isChanged && !hasOwn;
           })
           .map(({ marker }) =>
             createMarkingFinding(FindingCode.ValueMarksNothing, setter.chapter, [

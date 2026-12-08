@@ -88,9 +88,7 @@ const findRequiredBooks = (
       ...new Set(
         [
           ...(own.book?.requires ?? []),
-          ...[
-            ...required.values(),
-          ].flatMap((found) => found.book.requires),
+          ...required.values().flatMap((found) => found.book.requires),
         ]
           .map(({ book }) => book)
           .filter((book) => !byId.has(book)),
@@ -124,9 +122,7 @@ const joinChapters = (
   for (const { book: record, read } of required) {
     const book = record.id;
 
-    for (const chapter of [
-      ...read.chapters,
-    ].sort((a, b) => compareCodePoints(a.id, b.id))) {
+    for (const chapter of read.chapters.toSorted((a, b) => compareCodePoints(a.id, b.id))) {
       const held = chapters.get(chapter.id);
 
       if (held === undefined) {
@@ -214,9 +210,7 @@ const joinRequiredBooks = (own: ReadBook, library: readonly ReadBook[]): JoinedB
             chapter: {
               ...chapter,
               sets: new Map(
-                [
-                  ...chapter.sets,
-                ].map(([parameter, setting]) => [
+                chapter.sets.entries().map(([parameter, setting]) => [
                   RecordId.qualifyIn(parameter, book),
                   {
                     ...setting,

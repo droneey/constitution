@@ -356,9 +356,7 @@ const readItemLeaves = (
 
 const readTreeLeaves = (tree: ReadonlyMap<string, YamlValue>): ReadonlyMap<string, number> =>
   new Map(
-    [
-      ...tree,
-    ].flatMap(
+    tree.entries().flatMap(
       ([key, child]): readonly (readonly [
         string,
         number,

@@ -170,9 +170,8 @@ const checkEvidence = (
   return {
     status: EvidenceStatus.Decided,
     undeclared: [
-      ...listHomes(shown),
+      ...listHomes(shown).difference(held),
     ]
-      .filter((chapter) => !held.has(chapter))
       .sort(compareCodePoints)
       .map((chapter) => ({
         chapter,

@@ -48,9 +48,7 @@ const listBinding = (record: DeclarationRecord, library: readonly ReadBook[]): B
     ...contents.rules,
   ].filter(([rule]) => bound.has(rule));
   const read = new Set(
-    [
-      ...contents.rules.values(),
-    ].flatMap((facts) => [
+    contents.rules.values().flatMap((facts) => [
       ...facts.parameters,
     ]),
   );

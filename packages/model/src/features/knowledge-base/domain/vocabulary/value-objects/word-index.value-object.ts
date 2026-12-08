@@ -125,11 +125,7 @@ const createWordIndex = (concepts: readonly IndexedConcept[]): WordIndex => {
 };
 
 const filterSeen = (concepts: ReadonlySet<string>, sees: SeesConcept): ReadonlySet<string> =>
-  new Set(
-    [
-      ...concepts,
-    ].filter(sees),
-  );
+  new Set(concepts.values().filter(sees));
 
 const resolveWord = (index: WordIndex, text: string, sees: SeesConcept): ReadonlySet<string> => {
   for (const form of listSingularForms(text)) {

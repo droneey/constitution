@@ -21,9 +21,7 @@ const checkIsExcluded = (units: readonly UnitExclude[], path: string): boolean =
 const listUnits = (declarations: readonly UnitExclude[]): readonly UnitExclude[] => {
   const units = new Set<UnitExclude>();
 
-  for (const each of [
-    ...declarations,
-  ].sort((a, b) => a.folder.length - b.folder.length)) {
+  for (const each of declarations.toSorted((a, b) => a.folder.length - b.folder.length)) {
     if (
       !checkIsExcluded(
         [

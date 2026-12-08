@@ -49,9 +49,7 @@ const checkIsKin = (graph: ConceptGraph, a: string, b: string): boolean =>
   });
 
 const listCycleFindings = (graph: ConceptGraph): readonly Finding[] => [
-  ...[
-    ...graph.genera,
-  ].flatMap(([concept, genera]) =>
+  ...graph.genera.entries().flatMap(([concept, genera]) =>
     [
       ...genera,
     ]
@@ -65,9 +63,7 @@ const listCycleFindings = (graph: ConceptGraph): readonly Finding[] => [
         }),
       ),
   ),
-  ...[
-    ...graph.wholes,
-  ].flatMap(([concept, wholes]) =>
+  ...graph.wholes.entries().flatMap(([concept, wholes]) =>
     [
       ...wholes,
     ]

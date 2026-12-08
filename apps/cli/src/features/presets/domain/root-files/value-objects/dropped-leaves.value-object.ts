@@ -95,11 +95,7 @@ const checkHoldsWritten = (
   listed: YamlMap,
   { itemPath, leaves, segment }: DroppedItem,
 ): boolean => {
-  const fields = new Map(
-    [
-      ...listed,
-    ].filter(([key]) => key !== segment.f),
-  );
+  const fields = new Map(listed.entries().filter(([key]) => key !== segment.f));
   const held = AnswerLeaf.listLeaves(fields, itemPath);
   const written = new Map(
     leaves.map(({ leaf, values }) => [
@@ -116,9 +112,7 @@ const checkHoldsWritten = (
           .get(LeafPath.writeKey(path))
           ?.some(({ value: declined }) => Tree.checkIsEqual(declined, heldValue)) === true,
     ) &&
-    [
-      ...fields.keys(),
-    ].every((key) =>
+    fields.keys().every((key) =>
       leaves.some(({ leaf }) =>
         LeafPath.checkStartsWith({
           path: leaf,

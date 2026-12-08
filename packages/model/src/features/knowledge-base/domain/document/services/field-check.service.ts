@@ -290,10 +290,7 @@ const checkAbout = (subject: string, fields: Fields): readonly Finding[] => {
       Fields.checkHasExactly(about, [
         RecordField.Concept,
         RecordField.Role,
-      ]) &&
-      [
-        ...about.values(),
-      ].every((part) => typeof part === 'string')
+      ]) && about.values().every((part) => typeof part === 'string')
     )
     ? [
         createRecordFinding(FindingCode.WrongType, subject, [

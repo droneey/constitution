@@ -99,9 +99,7 @@ const createSyntaxTrees = async (
 
   const languages = new Map(
     await Promise.all(
-      [
-        ...grammars,
-      ].map(
+      grammars.entries().map(
         async ([name, wasm]): Promise<
           [
             string,

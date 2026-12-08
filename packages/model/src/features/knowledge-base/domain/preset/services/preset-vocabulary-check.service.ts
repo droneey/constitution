@@ -107,9 +107,7 @@ const checkCopy = (
     presetFile: at.presetFile,
     target: path,
   });
-  const copied = [
-    ...copy.texts,
-  ].find(([kept]) => kept === target);
+  const copied = copy.texts.entries().find(([kept]) => kept === target);
 
   if (copied === undefined) {
     return createChecked([
@@ -254,9 +252,7 @@ const checkValue = (
   if (YamlValue.checkIsMap(built)) {
     return joinChecked([
       tag,
-      ...[
-        ...built,
-      ].flatMap(([key, setting]) => [
+      ...built.entries().flatMap(([key, setting]) => [
         createChecked(
           checkPresetText({
             subject: at.subject,

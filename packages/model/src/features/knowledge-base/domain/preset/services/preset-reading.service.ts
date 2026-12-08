@@ -73,9 +73,7 @@ const readWith = (
 
 const readBody = (fields: YamlMap): YamlMap =>
   new Map(
-    [
-      ...fields,
-    ].filter(([key]) => key !== RecordField.With && key !== RecordField.Whole),
+    fields.entries().filter(([key]) => key !== RecordField.With && key !== RecordField.Whole),
   );
 
 const checkItemShape = (
@@ -100,9 +98,8 @@ const checkItemShape = (
   }
 
   return [
-    ...[
-      ...fields.keys(),
-    ]
+    ...fields
+      .keys()
       .filter(
         (key) =>
           !given.isBase &&
@@ -165,9 +162,7 @@ const checkRegexPlaces = (subject: string, body: YamlMap): readonly Finding[] =>
     if (Array.isArray(built)) {
       built.forEach(visit);
     } else if (YamlValue.checkIsMap(built)) {
-      [
-        ...built.values(),
-      ].forEach(visit);
+      built.values().forEach(visit);
     }
   };
 

@@ -45,9 +45,7 @@ const materialize = (node: YamlValue): YamlValue => {
 
   return node instanceof Map
     ? new Map(
-        [
-          ...node,
-        ].map(([key, child]) => [
+        node.entries().map(([key, child]) => [
           key,
           materialize(child),
         ]),
@@ -72,9 +70,9 @@ const checkIsEqual = (left: YamlValue, right: YamlValue): boolean => {
   if (left instanceof Map) {
     return (
       right instanceof Map &&
-      [
-        ...left,
-      ].every(([key, child]) => right.has(key) && checkIsEqual(child, right.get(key))) &&
+      left
+        .entries()
+        .every(([key, child]) => right.has(key) && checkIsEqual(child, right.get(key))) &&
       left.size === right.size
     );
   }

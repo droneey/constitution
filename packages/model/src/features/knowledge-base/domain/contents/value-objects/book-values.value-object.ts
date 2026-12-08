@@ -241,10 +241,7 @@ const listGlobMarkers = (
       const rendered = marker.pattern.globs.map((glob) =>
         renderPattern(values, glob, {
           conditions,
-          declared: new Set([
-            ...reading.held,
-            ...conditions,
-          ]),
+          declared: reading.held.union(conditions),
           isGlob: true,
         })?.replaceAll(presetsVariable, reading.presetsFolder),
       );
@@ -314,14 +311,14 @@ const createHeldJoin = (values: BookValues, held: HeldMarkers): Join => {
   return createBookJoin(
     values,
     new Map(
-      [
-        ...held.globMarkers,
-      ].filter(
-        ([id, marker]) =>
-          held.chapters.has(marker.chapter) &&
-          marker.with.every((chapter) => ChapterId.checkIsAmong(chapter, held.chapters)) &&
-          checkIsRequired(id, marker),
-      ),
+      held.globMarkers
+        .entries()
+        .filter(
+          ([id, marker]) =>
+            held.chapters.has(marker.chapter) &&
+            marker.with.every((chapter) => ChapterId.checkIsAmong(chapter, held.chapters)) &&
+            checkIsRequired(id, marker),
+        ),
     ),
   );
 };

@@ -51,15 +51,14 @@ const listBoldTerms = (text: string): readonly BoldTerm[] => {
 
 const listCodeSpans = (text: string): ReadonlySet<string> =>
   new Set(
-    [
-      ...text.matchAll(CODE_SPAN),
-    ]
+    text
+      .matchAll(CODE_SPAN)
       .map((match) => match[0].slice(1, -1).trim())
       .filter((span) => span !== ''),
   );
 
 const listParameterReads = (text: string): ReadonlySet<string> =>
-  new Set(Array.from(text.matchAll(parameterMark), (match) => requireGroup(match, 'id')));
+  new Set(text.matchAll(parameterMark).map((match) => requireGroup(match, 'id')));
 
 const splitExempt = (
   statement: string,
@@ -141,9 +140,7 @@ const listInlineSpans = (text: string): readonly InlineSpan[] =>
 
 const listCuts = (text: string, offset: number): readonly Cut[] => {
   const cuts = [
-    ...[
-      ...text.matchAll(CODE_SPAN),
-    ].map(
+    ...text.matchAll(CODE_SPAN).map(
       (match): Cut => ({
         end: match.index + match[0].length,
         span: {
