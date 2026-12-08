@@ -1,0 +1,11 @@
+id: cross-window-message-posted-to-a-named-origin@typescript
+valid:
+  - "frame.contentWindow.postMessage(data, 'https://app.example.com');"
+  - 'window.parent.postMessage(data, origin);'
+  - 'port.postMessage(data);'
+  - "worker.postMessage(data, { targetOrigin: 'https://app.example.com' });"
+invalid:
+  - "frame.contentWindow.postMessage(data, '*');"
+  - "window.parent.postMessage(data, '*');"
+  - "window.opener.postMessage(data, { targetOrigin: '*' });"
+  - 'popup.postMessage(data, "*", [port]);'

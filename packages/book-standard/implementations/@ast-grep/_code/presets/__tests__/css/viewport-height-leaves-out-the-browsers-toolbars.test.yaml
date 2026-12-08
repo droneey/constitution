@@ -1,0 +1,12 @@
+id: viewport-height-leaves-out-the-browsers-toolbars@css
+valid:
+  - 'a { height: 100svh; }'
+  - 'a { min-height: 100dvh; }'
+  - |-
+    @media (min-height: 100vh) {
+      a { color: red; }
+    }
+invalid:
+  - 'a { height: 100vh; }'
+  - 'a { min-height: 50lvh; }'
+  - 'a { height: calc(100vh - 2rem); }'

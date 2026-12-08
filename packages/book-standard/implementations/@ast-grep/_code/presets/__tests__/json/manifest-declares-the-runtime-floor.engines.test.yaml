@@ -1,0 +1,10 @@
+id: manifest-declares-the-runtime-floor.engines@json
+valid:
+  - '{ "name": "a", "engines": { "node": ">=20" } }'
+  - '{ "name": "a", "private": true }'
+  - '{ "name": "a", "private": true, "engines": { "node": "20" } }'
+invalid:
+  - '{ "name": "a" }'
+  - '{ "name": "a", "engines": {} }'
+  - '{ "name": "a", "engines": { "node": "20" } }'
+  - '{ "name": "a", "engines": { "node": ">=20", "bun": "1" } }'

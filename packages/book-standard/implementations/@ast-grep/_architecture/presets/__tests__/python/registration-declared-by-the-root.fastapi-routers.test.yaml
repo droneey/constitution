@@ -1,0 +1,39 @@
+id: registration-declared-by-the-root.fastapi-routers@python
+valid:
+  - |-
+    from fastapi import APIRouter
+
+    def build_router(context):
+        router = APIRouter()
+
+        @router.get('/orders')
+        def list_orders():
+            return []
+
+        return router
+  - |-
+    from fastapi import APIRouter
+    router = APIRouter()
+    router.add_api_route('/orders', list_orders)
+  - |-
+    from flask import Blueprint
+    router = Blueprint('orders')
+
+    @router.get('/orders')
+    def list_orders():
+        return []
+invalid:
+  - |-
+    from fastapi import APIRouter
+    router = APIRouter()
+
+    @router.get('/orders')
+    def list_orders():
+        return []
+  - |-
+    import fastapi
+    app = fastapi.FastAPI()
+
+    @app.post('/orders')
+    async def create_order():
+        return {}

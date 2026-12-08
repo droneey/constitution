@@ -1,0 +1,11 @@
+id: outside-value-unknown-until-parsed.ky-body@typescript
+valid:
+  - 'const body = Order.parse(await response.json());'
+  - 'const body = await ky.get(url).json();'
+  - 'const body = await ky(url).json();'
+  - 'const body = await response.json(schema);'
+invalid:
+  - 'const body = await response.json<Order>();'
+  - 'const body = await ky.get(url).json<Order>();'
+  - 'const body = await ky<Order>(url);'
+  - 'const body = await ky.post<Order>(url, { json });'

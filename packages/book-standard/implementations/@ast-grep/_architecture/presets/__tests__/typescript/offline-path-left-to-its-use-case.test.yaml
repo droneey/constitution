@@ -1,0 +1,27 @@
+id: offline-path-left-to-its-use-case@typescript
+valid:
+  - |-
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { networkMode: 'always' },
+        mutations: { networkMode: 'always' },
+      },
+    });
+  - |-
+    const query = useQuery({ queryKey: ['orders'], queryFn, networkMode: 'always' });
+  - 'const cache = new Map();'
+invalid:
+  - 'const client = new QueryClient();'
+  - 'const client = new QueryClient({});'
+  - |-
+    const client = new QueryClient({
+      defaultOptions: { queries: { networkMode: 'always' } },
+    });
+  - |-
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { networkMode: 'always' },
+      },
+    });
+  - "const query = useQuery({ queryKey: ['orders'], queryFn, networkMode: 'online' });"

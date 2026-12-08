@@ -1,0 +1,10 @@
+id: utilities-only-from-tokens.transition-all@css
+valid:
+  - '.a { @apply transition-colors duration-200; }'
+  - '.a { @apply transition-opacity; }'
+  - '.a { transition: opacity 0.2s; }'
+invalid:
+  - '.a { @apply transition-all; }'
+  - '.a { @apply px-2 transition-all duration-200; }'
+  - '.a { @apply hover:transition-all; }'
+  - '@utility fade { @apply transition-all; }'

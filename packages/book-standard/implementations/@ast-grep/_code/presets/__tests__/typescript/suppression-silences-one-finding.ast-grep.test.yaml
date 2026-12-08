@@ -1,0 +1,13 @@
+id: suppression-silences-one-finding.ast-grep@typescript
+valid:
+  - |-
+    // ast-grep-ignore: no-console@typescript
+    console.log(value);
+  - 'const value = 1;'
+invalid:
+  - |-
+    // ast-grep-ignore
+    console.log(value);
+  - |-
+    // ast-grep-ignore: no-console@typescript, no-debugger@typescript
+    console.log(value);

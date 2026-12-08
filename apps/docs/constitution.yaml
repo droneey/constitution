@@ -57,6 +57,7 @@ chapters:
   - tanstack-query
   - testing-library
   - vite
+  - bundlewatch
   - compose
   - hadolint
   - dclint

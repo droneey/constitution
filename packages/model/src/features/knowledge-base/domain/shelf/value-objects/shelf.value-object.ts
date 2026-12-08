@@ -72,7 +72,7 @@ const writeRequirement = (requirement: Requirement): string =>
 const ID_PART = '[a-z0-9][a-z0-9-]*';
 
 const requirementForm = new RegExp(
-  String.raw`^(?<book>${ID_PART})(?:${SLICE_SEPARATOR}(?<slice>${ID_PART}))?$`,
+  `^(?<book>${ID_PART})(?:${SLICE_SEPARATOR}(?<slice>${ID_PART}))?$`,
 );
 
 const Requirement = {
@@ -107,7 +107,7 @@ type BookItem = BookPath | Requirement;
 
 const PATH_START = '.';
 
-const sliceForm = new RegExp(String.raw`^${ID_PART}$`);
+const sliceForm = new RegExp(`^${ID_PART}$`);
 
 // Why: a path stays inside its unit, so it starts at the unit's folder and never climbs out of it; it ends at a
 // book's folder, never a slice's, since a slice is named after the colon.

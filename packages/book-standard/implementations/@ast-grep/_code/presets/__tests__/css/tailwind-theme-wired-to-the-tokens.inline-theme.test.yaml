@@ -1,0 +1,8 @@
+id: tailwind-theme-wired-to-the-tokens.inline-theme@css
+valid:
+  - '@theme inline { --color-brand: var(--brand); }'
+  - '@theme { --*: initial; }'
+  - '@theme { --*: initial; --color-brand: red; }'
+invalid:
+  - '@theme { --color-brand: red; }'
+  - '@theme static { --color-brand: red; }'

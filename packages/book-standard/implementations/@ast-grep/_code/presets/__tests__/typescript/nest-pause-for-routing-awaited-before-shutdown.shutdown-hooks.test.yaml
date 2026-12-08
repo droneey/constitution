@@ -1,0 +1,17 @@
+id: nest-pause-for-routing-awaited-before-shutdown.shutdown-hooks@typescript
+valid:
+  - |-
+    const app = await NestFactory.create(AppModule);
+    app.enableShutdownHooks();
+  - |-
+    const app = await NestFactory.createMicroservice(AppModule);
+    app.enableShutdownHooks();
+  - 'const app = await Factory.create(AppModule);'
+  - |-
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
+    app.enableShutdownHooks();
+invalid:
+  - 'const app = await NestFactory.create(AppModule);'
+  - 'const app = await NestFactory.createMicroservice(AppModule);'
+  - 'const app = await NestFactory.createApplicationContext(AppModule);'
+  - 'const app = await NestFactory.create<NestExpressApplication>(AppModule);'

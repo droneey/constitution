@@ -1,0 +1,14 @@
+id: values-formatted-by-the-active-locale.intl-locale@typescript
+valid:
+  - 'const text = date.toLocaleDateString(locale);'
+  - 'const text = amount.toLocaleString(locale, { style: "currency", currency: "EUR" });'
+  - 'const format = new Intl.NumberFormat(locale);'
+  - 'const text = new Intl.DateTimeFormat(locale, { dateStyle: "short" }).format(date);'
+  - 'const text = value.toString();'
+invalid:
+  - 'const text = date.toLocaleDateString();'
+  - 'const text = amount.toLocaleString(undefined, { style: "currency", currency: "EUR" });'
+  - 'const text = date.toLocaleTimeString([]);'
+  - 'const format = new Intl.NumberFormat();'
+  - 'const format = new Intl.DateTimeFormat(undefined, { dateStyle: "short" });'
+  - 'const text = Intl.NumberFormat().format(amount);'

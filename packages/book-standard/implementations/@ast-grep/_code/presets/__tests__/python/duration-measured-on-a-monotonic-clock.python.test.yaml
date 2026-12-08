@@ -1,0 +1,33 @@
+id: duration-measured-on-a-monotonic-clock.python@python
+valid:
+  - |-
+    def run():
+        start = time.monotonic()
+        work()
+        return time.monotonic() - start
+  - |-
+    def run():
+        start = time.perf_counter()
+        work()
+        return time.perf_counter() - start
+  - |-
+    def age(created_at):
+        return time.time() - created_at
+  - 'expires = time.time() + 60'
+invalid:
+  - |-
+    def run():
+        start = time.time()
+        work()
+        return time.time() - start
+  - |-
+    def run():
+        start = time.time()
+        work()
+        end = time.time()
+        return end - start
+  - |-
+    def run():
+        start = datetime.now()
+        work()
+        return datetime.now() - start

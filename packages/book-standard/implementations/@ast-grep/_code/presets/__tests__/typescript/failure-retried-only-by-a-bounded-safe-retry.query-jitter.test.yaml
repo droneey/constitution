@@ -1,0 +1,23 @@
+id: failure-retried-only-by-a-bounded-safe-retry.query-jitter@typescript
+valid:
+  - |-
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: {
+          retryDelay: (attempt) => Math.random() * Math.min(1000 * 2 ** attempt, 30000),
+        },
+      },
+    });
+  - |-
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+  - 'const options = { retryDelay: (attempt) => Math.random() * 2 ** attempt };'
+invalid:
+  - 'const client = new QueryClient();'
+  - |-
+    const client = new QueryClient({
+      defaultOptions: { queries: { staleTime: 1000 } },
+    });
+  - 'const options = { retryDelay: 1000 };'
+  - 'const options = { retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30000) };'

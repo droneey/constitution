@@ -1,0 +1,28 @@
+id: user-facing-text-from-the-catalogue.module-level-text@typescript
+valid:
+  - |-
+    import { msg } from '@lingui/core/macro';
+    export const title = msg`Orders`;
+  - |-
+    import { t } from '@lingui/core/macro';
+    export const render = () => t`Orders`;
+  - |-
+    import { t } from '@lingui/core/macro';
+    class Page {
+      title = t`Orders`;
+    }
+  - |-
+    import { t } from './translate';
+    export const title = t`Orders`;
+invalid:
+  - |-
+    import { t } from '@lingui/core/macro';
+    export const title = t`Orders`;
+  - |-
+    import { plural } from '@lingui/core/macro';
+    export const label = plural(count, { one: '# order', other: '# orders' });
+  - |-
+    import { t } from '@lingui/core/macro';
+    class Page {
+      static title = t`Orders`;
+    }

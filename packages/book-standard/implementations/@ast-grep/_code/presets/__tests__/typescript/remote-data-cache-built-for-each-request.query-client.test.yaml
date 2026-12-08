@@ -1,0 +1,20 @@
+id: remote-data-cache-built-for-each-request.query-client@typescript
+valid:
+  - |-
+    export const renderRequest = () => {
+      const queryClient = new QueryClient();
+      return queryClient;
+    };
+  - |-
+    export async function render(request: Request) {
+      const queryClient = new QueryClient({ defaultOptions: {} });
+      return queryClient;
+    }
+  - |-
+    class Handler {
+      client = new QueryClient();
+    }
+  - 'const cache = new Map();'
+invalid:
+  - 'const queryClient = new QueryClient();'
+  - 'export const queryClient = new QueryClient({ defaultOptions: {} });'

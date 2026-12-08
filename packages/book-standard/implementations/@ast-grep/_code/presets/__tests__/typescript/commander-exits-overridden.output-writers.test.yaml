@@ -1,0 +1,35 @@
+id: commander-exits-overridden.output-writers@typescript
+valid:
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+    program.configureOutput({ writeOut, writeErr, outputError });
+  - |-
+    import { Command } from 'commander';
+    const program = new Command().configureOutput({
+      writeOut: (text) => out.write(text),
+      writeErr: (text) => err.write(text),
+      outputError: (text) => err.write(text),
+    });
+  - |-
+    import { Command } from 'commander';
+    const build = () => new Command('build');
+  - |-
+    import { Command } from 'commander';
+    const sub = new Command('sub').copyInheritedSettings(program);
+  - |-
+    const program = new Command();
+invalid:
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+  - |-
+    import { createCommand } from 'commander';
+    const program = createCommand();
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+    program.configureOutput({ writeOut, writeErr });
+  - |-
+    import { program } from 'commander';
+    program.parse();

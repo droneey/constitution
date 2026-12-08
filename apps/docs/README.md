@@ -7,8 +7,8 @@ The site reads the repository's Markdown as GitHub shows it — the README, `doc
 ## Run it
 
 ```bash
-bun --cwd=apps/docs run run:dev   # the site with live reload, at localhost:3000/v<version>/
-bun --cwd=apps/docs run build     # the static site, in apps/docs/.output/public
+bun --cwd=apps/docs run run:dev:vite   # the site with live reload, at localhost:3000/v<version>/
+bun --cwd=apps/docs run build          # the static site, in apps/docs/.output/public
 ```
 
 The site builds from its own folder, two levels below the repository's root, where it finds the files it renders. It is served under `/v<version>/`, the version of `@droneey/constitution-book-standard`, as a release ships it; the dev server serves it there too and redirects `/` to it.
@@ -16,16 +16,16 @@ The site builds from its own folder, two levels below the repository's root, whe
 ### In Docker
 
 ```bash
-apps/docs/scripts/run.sh dev up     # the site with live reload, on the working tree
-apps/docs/scripts/run.sh prod up    # the built site, served as files by static-web-server
-apps/docs/scripts/run.sh dev down   # stops and removes the containers
+bun --cwd=apps/docs run run:dev:compose        # the site with live reload, on the working tree
+bun --cwd=apps/docs run run:prod:compose       # the built site, served as files by static-web-server
+docker compose --profile development down      # stops and removes the containers
 ```
 
-Both listen on `127.0.0.1:3000`, or on `DOCS_PORT`. The image builds from the repository's root, which the site reads; the development containers keep the dependencies installed for Linux in volumes, made again when `bun.lock` changes.
+The tasks run `docker compose` from `apps/docs`; run `down` there, or from anywhere with `-f apps/docs/compose.yaml`. Both listen on `127.0.0.1:3000`, or on `DOCS_PORT`. The image builds from the repository's root, which the site reads. The development image holds the dependencies installed for Linux and the sources it was built from; `--watch` first copies the working tree's sources into the container, then each change after, which Vite reloads, and builds the image again when a `package.json`, `bun.lock` or `patches/` changes. A change to the design system's sources builds it again in the container; `Ctrl-C` stops the containers, `down` removes them.
 
 ### Versions
 
-Each release attaches its site as `constitution-docs.tar.gz` with its checksum. The production image keeps the last ten releases after v0.95.0 that carry one, each unpacked under its version, and the working tree's build where no release carries its version; the sites of v0.95.0 and earlier write markup from strings, which the Trusted Types policy below blocks, so they are not served, and while no later release exists the image serves the working tree's build alone; `scripts/fetch-releases/main.ts` lays them out at the image's build. It writes `versions.json`, which the version menu of every release's site reads at the host's root, listing every release but the pre-releases, redirects `/`, `/docs/…` and `llms*.txt` to the release GitHub calls the latest, and answers an address with no file with the latest release's app shell as `404.html`, which shows the not-found page. `scripts/run.sh prod up` serves the working tree's build alone, under its version; `DOCS_KEPT_RELEASES=10` keeps the releases beside it. A build with `--secret id=github_token,env=GITHUB_TOKEN` lifts the API's limit of 60 requests an hour, and `--no-cache-filter releases` reads the releases again after one is promoted.
+Each release attaches its site as `constitution-docs.tar.gz` with its checksum. The production image keeps the last ten releases after v0.95.0 that carry one, each unpacked under its version, and the working tree's build where no release carries its version; the sites of v0.95.0 and earlier write markup from strings, which the Trusted Types policy below blocks, so they are not served, and while no later release exists the image serves the working tree's build alone; `scripts/fetch-releases/main.ts` lays them out at the image's build. It writes `versions.json`, which the version menu of every release's site reads at the host's root, listing every release but the pre-releases, redirects `/`, `/docs/…` and `llms*.txt` to the release GitHub calls the latest, and answers an address with no file with the latest release's app shell as `404.html`, which shows the not-found page. `docker compose --profile production up` serves the working tree's build alone, under its version; `DOCS_KEPT_RELEASES=10` keeps the releases beside it. A build with `--secret id=github_token,env=GITHUB_TOKEN` lifts the API's limit of 60 requests an hour, and `--no-cache-filter releases` reads the releases again after one is promoted.
 
 The script also writes the host's headers to `server.toml`: every document gets a content security policy that allows only its own scripts, each inline one by its hash and each one it loads by the integrity it binds it to, and requires Trusted Types; every answer gets the other security headers and its caching. `bun run test:e2e:bun-test` builds and serves the image through Compose and reads them from what it sends.
 

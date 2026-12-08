@@ -1,0 +1,45 @@
+id: case-holds-no-logic@typescript
+valid:
+  - |-
+    test('should add', () => {
+      expect(add(1, 2)).toBe(3);
+    });
+  - |-
+    function pick(a: number) {
+      return a > 1 ? 1 : 2;
+    }
+  - |-
+    test.each(table)('should add %s', (a, b, expected) => {
+      expect(add(a, b)).toBe(expected);
+    });
+invalid:
+  - |-
+    test('should add', () => {
+      if (flag) {
+        expect(add(1, 2)).toBe(3);
+      }
+    });
+  - |-
+    it('should add', () => {
+      const expected = flag ? 3 : 4;
+      expect(add(1, 2)).toBe(expected);
+    });
+  - |-
+    test('should add', () => {
+      for (const n of numbers) {
+        expect(add(n, 1)).toBe(n + 1);
+      }
+    });
+  - |-
+    it.each(table)('should add %s', (a, b) => {
+      switch (a) {
+        case 1:
+          expect(add(a, b)).toBe(3);
+      }
+    });
+  - |-
+    test.concurrent('should add', () => {
+      while (running) {
+        step();
+      }
+    });

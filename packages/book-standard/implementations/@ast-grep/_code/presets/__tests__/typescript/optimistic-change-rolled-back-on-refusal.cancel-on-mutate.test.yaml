@@ -1,0 +1,50 @@
+id: optimistic-change-rolled-back-on-refusal.cancel-on-mutate@typescript
+valid:
+  - |-
+    useMutation({
+      mutationFn: save,
+      onMutate: async (next) => {
+        await queryClient.cancelQueries({ queryKey });
+        queryClient.setQueryData(queryKey, next);
+      },
+    });
+  - |-
+    useMutation({
+      mutationFn: save,
+      onMutate: async (next) => {
+        const previous = queryClient.getQueryData(queryKey);
+        await queryClient.cancelQueries({ queryKey });
+        queryClient.setQueryData(queryKey, next);
+        return { previous };
+      },
+    });
+  - |-
+    useMutation({
+      mutationFn: save,
+      onSuccess: (saved) => {
+        queryClient.setQueryData(queryKey, saved);
+      },
+    });
+invalid:
+  - |-
+    useMutation({
+      mutationFn: save,
+      onMutate: async (next) => {
+        queryClient.setQueryData(queryKey, next);
+      },
+    });
+  - |-
+    useMutation({
+      mutationFn: save,
+      onMutate: (next) => {
+        queryClient.setQueriesData({ queryKey }, next);
+      },
+    });
+  - |-
+    useMutation({
+      mutationFn: save,
+      onMutate: async (next) => {
+        queryClient.setQueryData(queryKey, next);
+        await queryClient.cancelQueries({ queryKey });
+      },
+    });

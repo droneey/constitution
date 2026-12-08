@@ -1,0 +1,10 @@
+id: tool-defect-masked-by-mask-error-details@python
+valid:
+  - "server = FastMCP('app', mask_error_details=True)"
+  - "server = fastmcp.FastMCP('app', mask_error_details=True)"
+  - "server = FastMCP('app', **options)"
+  - "server = OtherServer('app')"
+invalid:
+  - "server = FastMCP('app')"
+  - "server = fastmcp.FastMCP('app', mask_error_details=False)"
+  - "server = FastMCP('app', mask_error_details=None)"

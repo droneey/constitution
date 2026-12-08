@@ -95,4 +95,8 @@ concepts:
     definition: An **HTML document** is a document written in HTML that a browser loads and
       renders as a page, whether the program serves it from a file or builds it at run time.
 fact-types: []
-parameters: []
+parameters:
+  - id: bundle-size-budget
+    type: number
+    default: 170
+    tighten: null

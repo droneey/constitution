@@ -1,0 +1,23 @@
+id: error-carries-a-code-never-a-status.nest-http-exception@typescript
+valid:
+  - |-
+    import { Injectable } from '@nestjs/common';
+    throw new OrderNotFoundError(id);
+  - |-
+    import { Injectable } from '@nestjs/common';
+    class OrderError extends AppError {}
+  - |-
+    throw new NotFoundException();
+invalid:
+  - |-
+    import { Injectable } from '@nestjs/common';
+    throw new NotFoundException('missing');
+  - |-
+    import { HttpException } from '@nestjs/common';
+    throw new HttpException('missing', 404);
+  - |-
+    import { BadRequestException } from '@nestjs/common';
+    class OrderError extends BadRequestException {}
+  - |-
+    import { ConflictException } from '@nestjs/common';
+    return Promise.reject(new ConflictException());

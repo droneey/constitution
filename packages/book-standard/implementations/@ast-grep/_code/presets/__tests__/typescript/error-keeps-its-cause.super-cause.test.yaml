@@ -1,0 +1,45 @@
+id: error-keeps-its-cause.super-cause@typescript
+valid:
+  - |-
+    class AppError extends Error {
+      constructor(message: string, options?: ErrorOptions) {
+        super(message, options);
+      }
+    }
+  - |-
+    class AppError extends Error {
+      constructor(message: string, { cause }: { cause?: unknown } = {}) {
+        super(message, { cause });
+      }
+    }
+  - |-
+    class AppError extends Error {
+      constructor(message: string) {
+        super(message);
+      }
+    }
+  - |-
+    class Plain {
+      constructor(options?: ErrorOptions) {
+        this.options = options;
+      }
+    }
+invalid:
+  - |-
+    class AppError extends Error {
+      constructor(message: string, options?: ErrorOptions) {
+        super(message);
+      }
+    }
+  - |-
+    class AppError extends Error {
+      constructor(message: string, { cause }: { cause?: unknown } = {}) {
+        super(message);
+      }
+    }
+  - |-
+    class AppError extends Error {
+      constructor(message: string, options: { cause?: unknown }) {
+        super(message, { reason: message });
+      }
+    }

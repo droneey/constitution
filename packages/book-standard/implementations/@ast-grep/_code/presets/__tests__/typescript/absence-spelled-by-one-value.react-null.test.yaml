@@ -1,0 +1,23 @@
+id: absence-spelled-by-one-value.react-null@typescript
+valid:
+  - |-
+    function Banner({ text }: Props) {
+      if (!text) {
+        return null;
+      }
+      return <p>{text}</p>;
+    }
+  - |-
+    const Banner = ({ text }: Props): ReactElement | null => text ? <p>{text}</p> : null;
+  - 'const empty = value === null;'
+  - 'const ref = useRef<HTMLDivElement>(null);'
+  - 'const text = JSON.stringify(value, null, 2);'
+  - 'const empty = value === undefined;'
+invalid:
+  - 'const name = null;'
+  - 'let user: User | null = null;'
+  - 'const order = { shippedOn: null };'
+  - |-
+    function find(id: string) {
+      return items.get(id) ?? null;
+    }

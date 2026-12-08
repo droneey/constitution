@@ -1,0 +1,10 @@
+id: page-exit-work-runs-when-the-page-hides@typescript
+valid:
+  - 'window.addEventListener("pagehide", flush);'
+  - 'document.addEventListener("visibilitychange", onChange);'
+  - 'window.onpagehide = flush;'
+invalid:
+  - 'window.addEventListener("unload", flush);'
+  - 'addEventListener("unload", flush);'
+  - 'window.onunload = flush;'
+  - 'document.body.addEventListener(`unload`, flush);'

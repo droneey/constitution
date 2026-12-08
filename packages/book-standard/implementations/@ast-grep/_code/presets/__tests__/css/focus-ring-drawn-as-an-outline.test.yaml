@@ -1,0 +1,10 @@
+id: focus-ring-drawn-as-an-outline@css
+valid:
+  - 'a:focus-visible { outline: 2px solid red; }'
+  - 'a:not(:focus-visible) { outline: none; }'
+  - 'a { outline-offset: 2px; }'
+invalid:
+  - 'a:focus { outline: none; }'
+  - 'a { outline: 0; }'
+  - 'a { outline-width: 0; }'
+  - 'a { outline-style: none; }'

@@ -1,0 +1,8 @@
+id: brand-is-a-unique-symbol-key@typescript
+valid:
+  - "type OrderId = string & { readonly [brand]: 'OrderId' };"
+  - 'type Named = { readonly name: string };'
+invalid:
+  - "type OrderId = string & { readonly __brand: 'OrderId' };"
+  - "type OrderId = string & { readonly [kind]: 'OrderId' };"
+  - "type Amount = number & { readonly 'brand': 'Amount' };"

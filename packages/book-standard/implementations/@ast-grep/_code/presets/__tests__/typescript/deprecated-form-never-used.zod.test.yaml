@@ -1,0 +1,35 @@
+id: deprecated-form-never-used.zod@typescript
+valid:
+  - |-
+    import { z } from 'zod';
+    const Role = z.enum(['admin', 'user']);
+  - |-
+    import { z } from 'zod';
+    const Email = z.email();
+  - |-
+    import { z } from 'zod';
+    const Strict = z.strictObject({ id: z.string() });
+  - |-
+    const Role = z.nativeEnum(Role);
+  - |-
+    import { z } from 'zod';
+    const Id = z.string().min(1);
+invalid:
+  - |-
+    import { z } from 'zod';
+    const Role = z.nativeEnum(Role);
+  - |-
+    import { z } from 'zod/v4';
+    const Email = z.string().email();
+  - |-
+    import { z } from 'zod';
+    const Loose = z.object({ id: z.string() }).passthrough();
+  - |-
+    import { z } from 'zod';
+    const Strict = UserSchema.strict();
+  - |-
+    import { z } from 'zod';
+    const Both = AddressSchema.merge(UserSchema);
+  - |-
+    import { z } from 'zod';
+    const Id = z.string().uuid();

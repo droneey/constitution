@@ -1,0 +1,11 @@
+# Why: `ast-grep test` loads the book's plugins as rules, a util among them, and runs the cases that
+# lie in each slice's presets/__tests__, outside the plugins folder that ruleDirs reads whole. It
+# holds no rule of this unit's own lint.
+ruleDirs:
+  - implementations/@ast-grep/_architecture/presets/plugins
+  - implementations/@ast-grep/_code/presets/plugins
+  - implementations/@ast-grep/_workflow/presets/plugins
+testConfigs:
+  - testDir: implementations/@ast-grep/_architecture/presets/__tests__
+  - testDir: implementations/@ast-grep/_code/presets/__tests__
+  - testDir: implementations/@ast-grep/_workflow/presets/__tests__

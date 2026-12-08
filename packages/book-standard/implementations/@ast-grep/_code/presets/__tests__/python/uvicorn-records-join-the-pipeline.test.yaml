@@ -1,0 +1,12 @@
+id: uvicorn-records-join-the-pipeline@python
+valid:
+  - 'uvicorn.run(app, log_config=None)'
+  - 'config = uvicorn.Config(app, log_config=None)'
+  - 'config = uvicorn.Config(app, **options)'
+  - 'server.run(app)'
+invalid:
+  - 'uvicorn.run(app)'
+  - "config = uvicorn.Config(app, log_config='logging.json')"
+  - |-
+    from uvicorn import run
+    run(app)

@@ -1,0 +1,21 @@
+id: suppression-silences-one-finding.stryker@typescript
+valid:
+  - |-
+    // Stryker disable next-line StringLiteral: the text is a label
+    const label = 'a';
+  - |-
+    // Stryker disable next-line StringLiteral,ConditionalExpression: both are equivalent
+    const label = 'a';
+invalid:
+  - |-
+    // Stryker disable all
+    const label = 'a';
+  - |-
+    // Stryker disable next-line all: nothing here matters
+    const label = 'a';
+  - |-
+    // Stryker restore all
+    const label = 'a';
+  - |-
+    // Stryker disable StringLiteral: to the end of the file
+    const label = 'a';

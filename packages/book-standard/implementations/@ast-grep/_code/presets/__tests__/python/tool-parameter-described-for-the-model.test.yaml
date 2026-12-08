@@ -1,0 +1,44 @@
+id: tool-parameter-described-for-the-model@python
+valid:
+  - |-
+    server = FastMCP('app')
+
+    @server.tool
+    def add(a: Annotated[int, Field(description='The first number')]) -> int:
+        return a
+  - |-
+    server = FastMCP('app')
+
+    @server.tool
+    def add(ctx: Context) -> int:
+        return 1
+  - |-
+    server = OtherServer('app')
+
+    @server.tool
+    def add(a: int) -> int:
+        return a
+  - |-
+    server = FastMCP('app')
+
+    def helper(a: int) -> int:
+        return a
+invalid:
+  - |-
+    server = FastMCP('app')
+
+    @server.tool
+    def add(a: int) -> int:
+        return a
+  - |-
+    server = FastMCP('app')
+
+    @server.tool()
+    def add(a: int, b: int = 2) -> int:
+        return a
+  - |-
+    server = FastMCP('app')
+
+    @server.tool
+    def add(a: Annotated[int, 'plain note']) -> int:
+        return a

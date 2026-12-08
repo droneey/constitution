@@ -1,0 +1,8 @@
+- id: dependency.bundlewatch.bundlewatch
+  concept: dependency
+  host: manifest
+  regex: '"bundlewatch"\s*:'
+  pos:
+    - '{"devDependencies": {"bundlewatch": "1.0.0"}}'
+  neg:
+    - '{"devDependencies": {"bundlewatch-extra": "1.0.0"}}'

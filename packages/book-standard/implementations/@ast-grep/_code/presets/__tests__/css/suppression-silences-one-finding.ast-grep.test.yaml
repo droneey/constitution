@@ -1,0 +1,13 @@
+id: suppression-silences-one-finding.ast-grep@css
+valid:
+  - |-
+    /* ast-grep-ignore: some-rule@css */
+    a { color: red; }
+  - '/* an ordinary comment */'
+invalid:
+  - |-
+    /* ast-grep-ignore */
+    a { color: red; }
+  - |-
+    /* ast-grep-ignore: one@css, two@css */
+    a { color: red; }

@@ -1,0 +1,11 @@
+id: utilities-only-from-tokens.default-step@typescript
+valid:
+  - 'const view = <p className="text-body font-heading" />;'
+  - 'const view = <p className="text-foreground" />;'
+  - "const style = cn('text-body', active && 'text-primary');"
+invalid:
+  - 'const view = <p className="text-lg" />;'
+  - 'const view = <p className="leading-tight text-body" />;'
+  - 'const view = <p className="tracking-wide" />;'
+  - "const style = cn('font-sans', active && 'text-primary');"
+  - "const style = cva('text-2xl');"

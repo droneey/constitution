@@ -59,3 +59,11 @@ generated-file-made-by-its-own-step:
       scripts:
         # Why: a unit with no generated file has no step to run before its build.
         build: bun run --if-present generate && tsdown
+page-meets-the-core-web-vitals:
+  - with:
+      - bundlewatch
+      - vite
+    package.json:
+      scripts:
+        # Why: the bundles exist only once built, and nothing else in the check builds them.
+        check:size:bundlewatch: vite build && bundlewatch

@@ -1,0 +1,14 @@
+id: live-region-mounted-before-message@typescript
+valid:
+  - '<div role="status">{message}</div>'
+  - '<div aria-live="polite">{error && <span>{error}</span>}</div>'
+  - '{open && <div role="dialog">Hello</div>}'
+  - '{error ? <p role="alert">{error}</p> : <p role="alert">Fine</p>}'
+  - '{error && <div aria-live="off">{error}</div>}'
+invalid:
+  - '{error && <div role="alert">{error}</div>}'
+  - '{error && <p aria-live="polite">{error}</p>}'
+  - '{error ? <div role="status">{error}</div> : null}'
+  - '{error ? null : <span role="log">{error}</span>}'
+  - '{error && (<div role="alert">{error}</div>)}'
+  - '{error && <div role="status" />}'

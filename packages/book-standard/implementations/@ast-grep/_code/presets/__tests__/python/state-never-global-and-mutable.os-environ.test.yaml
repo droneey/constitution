@@ -1,0 +1,24 @@
+id: state-never-global-and-mutable.os-environ@python
+valid:
+  - "token = os.environ['TOKEN']"
+  - "token = os.environ.get('TOKEN')"
+  - |-
+    @pytest.fixture
+    def env():
+        os.environ['TOKEN'] = 'x'
+  - |-
+    class TestApp:
+        def setup_method(self):
+            os.environ['TOKEN'] = 'x'
+invalid:
+  - "os.environ['TOKEN'] = 'x'"
+  - "del os.environ['TOKEN']"
+  - "os.environ.update({'TOKEN': 'x'})"
+  - "os.putenv('TOKEN', 'x')"
+  - |-
+    from os import environ
+    environ['TOKEN'] = 'x'
+  - |-
+    @pytest.fixture(scope='session')
+    def env():
+        os.environ['TOKEN'] = 'x'

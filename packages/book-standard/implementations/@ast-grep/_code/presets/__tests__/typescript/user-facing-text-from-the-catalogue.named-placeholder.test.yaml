@@ -1,0 +1,14 @@
+id: user-facing-text-from-the-catalogue.named-placeholder@typescript
+valid:
+  - 'const text = t`Hello ${name}`;'
+  - 'const text = t`Hello ${ph({ name: user.name })}`;'
+  - 'const text = t`${plural(count, { one: "# order", other: "# orders" })}`;'
+  - 'const view = <Trans>Hello {name}</Trans>;'
+  - 'const view = <Plural value={count} one="# order" other="# orders" />;'
+  - 'const label = plural(count, { one: "# order", other: "# orders" });'
+invalid:
+  - 'const text = t`Hello ${user.name}`;'
+  - 'const text = msg`Total ${order.total()}`;'
+  - 'const view = <Trans>Hello {user.name}</Trans>;'
+  - 'const label = plural(order.count, { one: "# order", other: "# orders" });'
+  - 'const view = <Plural value={order.count} one="# order" other="# orders" />;'

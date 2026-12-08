@@ -19,10 +19,7 @@ COPY --chown=1000:1000 --parents package.json bun.lock patches/ apps/*/package.j
 
 FROM packages-source AS install-dependencies
 
-SHELL ["/bin/ash", "-o", "pipefail", "-c"]
-
-RUN bun install --frozen-lockfile --ignore-scripts && \
-  sha256sum bun.lock | cut -d' ' -f1 > node_modules/.bun-lock-hash
+RUN bun install --frozen-lockfile --ignore-scripts
 
 FROM install-dependencies AS builder
 
@@ -43,7 +40,7 @@ COPY --chown=1000:1000 ./ ./
 RUN bun install --frozen-lockfile
 
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["bun", "run", "--cwd", "apps/docs", "run:dev", "--host"]
+CMD ["bun", "run", "--cwd", "apps/docs", "run:dev:vite", "--host"]
 
 FROM builder AS releases
 

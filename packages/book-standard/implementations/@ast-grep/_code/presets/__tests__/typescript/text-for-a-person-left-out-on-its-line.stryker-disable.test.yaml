@@ -1,0 +1,19 @@
+id: text-for-a-person-left-out-on-its-line.stryker-disable@typescript
+valid:
+  - |-
+    // Stryker disable next-line StringLiteral: the text is a label
+    const label = 'a';
+  - |-
+    /* Stryker disable next-line StringLiteral: the text is a label */
+    const label = 'a';
+  - 'const label = 1;'
+invalid:
+  - |-
+    // Stryker disable next-line StringLiteral
+    const label = 'a';
+  - |-
+    // Stryker disable next-line StringLiteral:
+    const label = 'a';
+  - |-
+    // Stryker disable all
+    const label = 'a';

@@ -1,0 +1,8 @@
+id: download-pinned-to-its-version.release-tag@json
+valid:
+  - '{ "extends": ["github>owner/repository#v1.2.3"] }'
+  - '{ "extends": ["config:recommended"] }'
+  - '{ "labels": ["github>owner/repository"] }'
+invalid:
+  - '{ "extends": ["github>owner/repository"] }'
+  - '{ "extends": ["github>owner/repository#main"] }'

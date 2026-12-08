@@ -1,0 +1,44 @@
+id: child-process-variables-built-for-it@typescript
+valid:
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status'], { env: { PATH: process.env.PATH } });
+  - |-
+    import { execFile } from 'node:child_process';
+    execFile('git', ['status'], { env });
+  - |-
+    import { spawn } from './spawn';
+    spawn('git', ['status']);
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status'], options);
+  - |-
+    import { $ } from 'bun';
+    await $`git status`.env({ PATH: '/usr/bin' });
+invalid:
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status']);
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status'], { cwd: '.' });
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status'], { env: process.env });
+  - |-
+    import { execFile } from 'node:child_process';
+    execFile('git', ['status'], { env: { ...process.env, A: '1' } });
+  - |-
+    import * as cp from 'node:child_process';
+    cp.spawn('git', ['status']);
+  - |-
+    import { spawn } from 'bun';
+    spawn(['git', 'status']);
+  - |-
+    const proc = Bun.spawn(['git', 'status']);
+  - |-
+    import { $ } from 'bun';
+    await $`git status`;
+  - |-
+    import { $ } from 'bun';
+    await $`git status`.env(process.env);

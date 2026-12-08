@@ -1,0 +1,40 @@
+id: async-work-started-in-a-task-group.cancellation@python
+valid:
+  - |-
+    try:
+        await work()
+    except asyncio.CancelledError:
+        cleanup()
+        raise
+  - |-
+    try:
+        await work()
+    except ValueError:
+        pass
+  - |-
+    with contextlib.suppress(KeyError):
+        cleanup()
+invalid:
+  - |-
+    try:
+        await work()
+    except asyncio.CancelledError:
+        cleanup()
+  - |-
+    try:
+        await work()
+    except BaseException:
+        cleanup()
+  - |-
+    try:
+        await work()
+    except (ValueError, CancelledError):
+        cleanup()
+  - |-
+    try:
+        await work()
+    except:
+        cleanup()
+  - |-
+    with contextlib.suppress(asyncio.CancelledError):
+        cleanup()

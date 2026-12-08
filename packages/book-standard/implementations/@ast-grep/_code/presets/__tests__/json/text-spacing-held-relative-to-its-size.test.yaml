@@ -1,0 +1,11 @@
+id: text-spacing-held-relative-to-its-size@json
+valid:
+  - '{ "lineHeight": 1.5 }'
+  - '{ "lineHeight": "{typography.line.base}" }'
+  - '{ "leading": { "$value": 1.5 } }'
+  - '{ "fontSize": "16px" }'
+invalid:
+  - '{ "lineHeight": "24px" }'
+  - '{ "line-height": "1.5rem" }'
+  - '{ "leading": { "$value": "24px" } }'
+  - '{ "lineHeight": { "value": 24, "unit": "px" } }'

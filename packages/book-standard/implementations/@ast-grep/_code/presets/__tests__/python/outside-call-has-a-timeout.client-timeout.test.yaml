@@ -1,0 +1,38 @@
+id: outside-call-has-a-timeout.client-timeout@python
+valid:
+  - |-
+    import httpx2
+    client = httpx2.AsyncClient(timeout=httpx2.Timeout(5.0, connect=2.0))
+  - |-
+    import httpx2
+    client = httpx2.Client(**options)
+  - |-
+    import httpx2
+    timeout = httpx2.Timeout(5.0)
+  - |-
+    import httpx2
+    response = await client.get(url)
+  - |-
+    response = await cache.get(url, timeout=None)
+invalid:
+  - |-
+    import httpx2
+    client = httpx2.AsyncClient()
+  - |-
+    import httpx2
+    client = httpx2.Client(timeout=10)
+  - |-
+    import httpx2
+    client = httpx2.Client(timeout=None)
+  - |-
+    import httpx2
+    timeout = httpx2.Timeout(None)
+  - |-
+    import httpx2
+    timeout = httpx2.Timeout(5.0, read=None)
+  - |-
+    import httpx2
+    response = await client.get(url, timeout=None)
+  - |-
+    from httpx2 import AsyncClient
+    client = AsyncClient()

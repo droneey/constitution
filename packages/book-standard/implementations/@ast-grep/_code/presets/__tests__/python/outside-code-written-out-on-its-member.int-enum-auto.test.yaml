@@ -1,0 +1,19 @@
+id: outside-code-written-out-on-its-member.int-enum-auto@python
+valid:
+  - |-
+    class Code(IntEnum):
+        OK = 200
+        MISSING = 404
+  - |-
+    class Color(Enum):
+        RED = auto()
+  - |-
+    class Kind(StrEnum):
+        A = auto()
+invalid:
+  - |-
+    class Code(IntEnum):
+        OK = auto()
+  - |-
+    class Code(enum.IntEnum):
+        OK = enum.auto()

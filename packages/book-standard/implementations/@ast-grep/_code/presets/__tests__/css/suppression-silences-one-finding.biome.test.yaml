@@ -1,0 +1,16 @@
+id: suppression-silences-one-finding.biome@css
+valid:
+  - |-
+    /* biome-ignore lint/suspicious/noDuplicateProperties: the fallback is on purpose */
+    a { color: red; }
+  - '/* an ordinary comment */'
+invalid:
+  - |-
+    /* biome-ignore lint/suspicious: the fallback is on purpose */
+    a { color: red; }
+  - |-
+    /* biome-ignore-all lint/suspicious/noDuplicateProperties: the fallback is on purpose */
+    a { color: red; }
+  - |-
+    /* biome-ignore */
+    a { color: red; }

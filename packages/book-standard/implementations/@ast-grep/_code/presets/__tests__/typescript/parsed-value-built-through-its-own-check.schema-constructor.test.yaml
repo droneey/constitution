@@ -1,0 +1,8 @@
+id: parsed-value-built-through-its-own-check.schema-constructor@typescript
+valid:
+  - 'const OrderId = z.string().uuid();'
+  - 'const orderId = OrderId.parse(raw);'
+  - 'const create = (raw: string) => OrderId.parse(raw) as OrderId;'
+invalid:
+  - 'const OrderId = z.string().uuid().brand<"OrderId">();'
+  - 'const OrderId = z.string().brand("OrderId");'

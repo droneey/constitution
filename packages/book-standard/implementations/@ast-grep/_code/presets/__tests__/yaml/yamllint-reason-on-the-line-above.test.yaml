@@ -1,0 +1,22 @@
+id: yamllint-reason-on-the-line-above@yaml
+valid:
+  - |-
+    # Why: the line holds a long URL
+    # yamllint disable-line rule:line-length
+    url: https://example.com/a/very/long/path
+  - |-
+    key: value # Why: the line holds a long URL
+    other: value # yamllint disable-line rule:line-length
+  - '# an ordinary comment'
+invalid:
+  - |-
+    key: value
+    # yamllint disable-line rule:line-length
+    url: https://example.com/a/very/long/path
+  - |-
+    # yamllint disable-line rule:line-length
+    url: https://example.com/a/very/long/path
+  - |-
+    # Why: the line holds a long URL
+    # yamllint disable-line rule:line-length because it is long
+    url: https://example.com/a/very/long/path

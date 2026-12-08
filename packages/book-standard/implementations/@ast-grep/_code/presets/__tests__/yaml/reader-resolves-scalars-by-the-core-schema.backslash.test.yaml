@@ -1,0 +1,12 @@
+id: reader-resolves-scalars-by-the-core-schema.backslash@yaml
+valid:
+  - 'pattern: ''\bword\b'''
+  - 'pattern: plain\bword'
+  - |-
+    pattern: |-
+      \bword\b
+  - 'text: "line\nbreak"'
+invalid:
+  - 'pattern: "\bword\b"'
+  - 'path: "a\\b"'
+  - 'pattern: "\Nword"'

@@ -1,0 +1,29 @@
+id: shellcheck-reason-in-a-comment-of-its-own@shell
+valid:
+  - |-
+    # Why: the variable is read by the sourced file
+    # shellcheck disable=SC2034
+    foo=1
+  - |-
+    # shellcheck disable=SC2034 # the variable is read by the sourced file
+    foo=1
+  - |-
+    #!/usr/bin/env bash
+    # shellcheck shell=bash
+    foo=1
+invalid:
+  - |-
+    # shellcheck disable=SC2034 the variable is read by the sourced file
+    foo=1
+  - |-
+    #!/usr/bin/env bash
+    # shellcheck disable=SC2034
+    foo=1
+  - |-
+    foo=1
+    # shellcheck disable=SC2034
+    bar=2
+  - |-
+    # shellcheck disable=SC2034
+    # shellcheck disable=SC2154
+    foo=1

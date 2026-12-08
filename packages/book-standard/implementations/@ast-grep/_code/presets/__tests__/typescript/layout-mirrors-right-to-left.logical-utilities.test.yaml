@@ -1,0 +1,13 @@
+id: layout-mirrors-right-to-left.logical-utilities@typescript
+valid:
+  - '<div className="ms-2 pe-4 text-start" />'
+  - '<div className="start-0 border-s rounded-s" />'
+  - 'const classes = cn("ms-2", "pe-4");'
+  - 'const note = "ml-2";'
+invalid:
+  - '<div className="ml-2" />'
+  - '<div className="pr-4 text-left" />'
+  - '<div className="absolute right-0" />'
+  - '<div className="float-right" />'
+  - '<div className="rounded-tl-lg" />'
+  - 'const classes = cn("rounded", "mr-2");'

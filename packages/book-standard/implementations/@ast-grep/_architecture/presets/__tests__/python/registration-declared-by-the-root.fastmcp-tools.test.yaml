@@ -1,0 +1,35 @@
+id: registration-declared-by-the-root.fastmcp-tools@python
+valid:
+  - |-
+    from fastmcp import FastMCP
+
+    def build_server(context):
+        server = FastMCP('app')
+
+        @server.tool
+        def add(a: int) -> int:
+            return a
+
+        return server
+  - |-
+    from other import Registry
+    registry = Registry()
+
+    @registry.tool
+    def add(a: int) -> int:
+        return a
+invalid:
+  - |-
+    from fastmcp import FastMCP
+    server = FastMCP('app')
+
+    @server.tool
+    def add(a: int) -> int:
+        return a
+  - |-
+    from fastmcp import FastMCP
+    server = FastMCP('app')
+
+    @server.tool(name='add')
+    def add(a: int) -> int:
+        return a

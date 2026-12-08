@@ -1,0 +1,28 @@
+id: case-named-test-should@python
+valid:
+  - |-
+    def test_should_add_numbers():
+        pass
+  - |-
+    def test_should_reject_a_negative_total_when_the_cart_is_empty():
+        pass
+  - |-
+    def helper():
+        pass
+  - |-
+    @pytest.fixture
+    def test_client():
+        return client()
+invalid:
+  - |-
+    def test_adds_numbers():
+        pass
+  - |-
+    def test_should_when_empty():
+        pass
+  - |-
+    def test_should_reject_when():
+        pass
+  - |-
+    async def test_():
+        pass

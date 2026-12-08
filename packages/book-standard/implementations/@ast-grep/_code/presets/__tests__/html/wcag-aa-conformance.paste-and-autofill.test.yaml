@@ -1,0 +1,8 @@
+id: wcag-aa-conformance.paste-and-autofill@html
+valid:
+  - '<input type="password" autocomplete="current-password">'
+  - '<input type="text" onpaste="log(event)">'
+invalid:
+  - '<input type="password" autocomplete="off">'
+  - '<input type="password" onpaste="event.preventDefault()">'
+  - '<input type="password" onpaste="return false">'

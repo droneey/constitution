@@ -1,0 +1,24 @@
+id: settings-model-sets-an-env-prefix@python
+valid:
+  - |-
+    class Settings(BaseSettings):
+        model_config = SettingsConfigDict(env_prefix='APP_')
+  - |-
+    class Settings(BaseSettings, env_prefix='APP_'):
+        pass
+  - |-
+    class Settings(BaseSettings):
+        model_config = {'env_prefix': 'APP_'}
+  - |-
+    class Payload(BaseModel):
+        name: str
+invalid:
+  - |-
+    class Settings(BaseSettings):
+        name: str
+  - |-
+    class Settings(BaseSettings):
+        model_config = SettingsConfigDict(env_file='.env')
+  - |-
+    class Settings(pydantic_settings.BaseSettings):
+        model_config = SettingsConfigDict(env_prefix='')

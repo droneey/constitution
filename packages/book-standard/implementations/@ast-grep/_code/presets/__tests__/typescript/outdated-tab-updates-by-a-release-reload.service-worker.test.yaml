@@ -1,0 +1,19 @@
+id: outdated-tab-updates-by-a-release-reload.service-worker@typescript
+valid:
+  - |-
+    self.addEventListener('message', (event) => {
+      if (event.data === 'SKIP_WAITING') self.skipWaiting();
+    });
+  - |-
+    self.onmessage = (event) => {
+      if (event.data === 'SKIP_WAITING') self.skipWaiting();
+    };
+  - 'const options = { clientsClaim: true };'
+invalid:
+  - 'self.skipWaiting();'
+  - |-
+    self.addEventListener('install', () => {
+      self.skipWaiting();
+    });
+  - 'skipWaiting();'
+  - 'generateSW({ skipWaiting: true });'

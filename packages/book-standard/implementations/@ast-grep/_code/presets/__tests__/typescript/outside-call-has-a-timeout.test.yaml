@@ -1,0 +1,20 @@
+id: outside-call-has-a-timeout@typescript
+valid:
+  - |-
+    import ky from 'ky';
+    const data = await ky.get(url, { timeout: 5000 });
+  - |-
+    import ky from 'ky';
+    const data = await ky.get(url, { timeout: false, signal: AbortSignal.timeout(5000) });
+  - |-
+    import ky from 'ky';
+    const data = await ky.get(url, { timeout: false, signal });
+  - |-
+    const data = await client.get(url, { timeout: false });
+invalid:
+  - |-
+    import ky from 'ky';
+    const data = await ky.get(url, { timeout: false });
+  - |-
+    import ky from "ky";
+    const api = ky.create({ timeout: false, retry: 0 });

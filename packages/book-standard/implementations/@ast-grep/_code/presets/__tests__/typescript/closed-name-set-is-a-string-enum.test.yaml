@@ -1,0 +1,21 @@
+id: closed-name-set-is-a-string-enum@typescript
+valid:
+  - |-
+    export enum OrderStatus {
+      Placed = 'placed',
+      Paid = 'paid',
+    }
+  - 'type Id = string | number;'
+  - 'type Name = string | undefined;'
+  - "type Rest = Exclude<OrderStatus, 'cancelled'>;"
+  - "type Paid = Pick<Order, 'id' | 'status'>;"
+invalid:
+  - 'type Value = typeof ORDER[keyof typeof ORDER];'
+  - "export type OrderStatus = 'placed' | 'paid' | 'shipped' | 'cancelled';"
+  - "type Mode = 'light' | 'dark';"
+  - |-
+    const STATUSES = ['placed', 'paid'] as const;
+    type OrderStatus = (typeof STATUSES)[number];
+  - |-
+    const STATUS = { placed: 'placed', paid: 'paid' } as const;
+    type OrderStatus = (typeof STATUS)[keyof typeof STATUS];

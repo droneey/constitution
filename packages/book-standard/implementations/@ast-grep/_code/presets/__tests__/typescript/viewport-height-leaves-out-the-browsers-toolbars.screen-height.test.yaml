@@ -1,0 +1,9 @@
+id: viewport-height-leaves-out-the-browsers-toolbars.screen-height@typescript
+valid:
+  - 'const view = <div className="h-svh" />;'
+  - 'const view = <div className="h-full min-h-svh" />;'
+  - "const style = cn('h-dvh', 'h-screen-sm');"
+invalid:
+  - 'const view = <div className="h-screen" />;'
+  - 'const view = <div className="p-4 min-h-screen" />;'
+  - "const style = cn('max-h-lvh', active && 'p-4');"

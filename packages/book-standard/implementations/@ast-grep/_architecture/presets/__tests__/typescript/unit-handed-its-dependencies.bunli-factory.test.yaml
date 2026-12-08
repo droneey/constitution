@@ -1,0 +1,30 @@
+id: unit-handed-its-dependencies.bunli-factory@typescript
+valid:
+  - |-
+    export const buildServe = (deps: Deps) =>
+      defineCommand({
+        name: 'serve',
+        description: 'Start the server',
+        options: {},
+        handler: async () => deps.run(),
+      });
+  - |-
+    export function buildServe(deps: Deps) {
+      return defineCommand({ name: 'serve', description: 'Start', options: {}, handler });
+    }
+invalid:
+  - |-
+    export const serve = defineCommand({
+      name: 'serve',
+      description: 'Start the server',
+      options: {},
+      handler: async () => run(),
+    });
+  - |-
+    export const buildServe = () =>
+      defineCommand({ name: 'serve', description: 'Start', options: {} });
+  - |-
+    export const buildServe = () => ({
+      name: 'serve',
+      handler: async () => run(),
+    });

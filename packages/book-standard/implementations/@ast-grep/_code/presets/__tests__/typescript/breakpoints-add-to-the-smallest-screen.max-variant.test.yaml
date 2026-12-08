@@ -1,0 +1,10 @@
+id: breakpoints-add-to-the-smallest-screen.max-variant@typescript
+valid:
+  - 'const view = <div className="flex md:flex-row lg:gap-4" />;'
+  - 'const view = <div className="flex md:max-lg:hidden" />;'
+  - "const classes = cn('flex', 'md:grid');"
+  - 'const view = <div title="max-w-lg: wide" />;'
+invalid:
+  - 'const view = <div className="flex max-md:hidden" />;'
+  - "const classes = cn('flex', 'max-lg:hidden');"
+  - 'const view = <div className={clsx(`block max-sm:flex`)} />;'

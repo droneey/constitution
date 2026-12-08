@@ -1,0 +1,11 @@
+id: stopping-program-ends-its-work-in-flight.uvicorn-timeout@python
+valid:
+  - 'config = uvicorn.Config(app, timeout_graceful_shutdown=10)'
+  - 'config = uvicorn.Config(app, **options)'
+  - 'uvicorn.run(app)'
+invalid:
+  - 'config = uvicorn.Config(app)'
+  - 'config = uvicorn.Config(app, timeout_graceful_shutdown=None)'
+  - |-
+    from uvicorn import Config
+    config = Config(app)

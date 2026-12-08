@@ -1,0 +1,27 @@
+id: commander-exits-overridden@typescript
+valid:
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+    program.exitOverride();
+  - |-
+    import { Command } from 'commander';
+    const program = new Command().exitOverride();
+  - |-
+    import { Command } from 'commander';
+    const sub = new Command('sub').copyInheritedSettings(program);
+  - |-
+    import { Command } from 'commander';
+    const build = () => new Command('build');
+  - |-
+    const program = new Command();
+invalid:
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+  - |-
+    import { createCommand } from '@commander-js/extra-typings';
+    const program = createCommand();
+  - |-
+    import { program } from 'commander';
+    program.parse();

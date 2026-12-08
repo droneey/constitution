@@ -1,0 +1,10 @@
+id: type-name-undecorated@typescript
+valid:
+  - 'interface PaymentPort { pay(): void }'
+  - 'type Order = { readonly id: string };'
+  - 'type Item = Order;'
+  - 'const x: OrderType = value;'
+invalid:
+  - 'interface IPaymentPort { pay(): void }'
+  - 'type OrderType = { readonly id: string };'
+  - 'interface InvoiceInterface { id: string }'

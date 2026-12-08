@@ -1,0 +1,24 @@
+id: commander-exits-overridden.copied-settings@typescript
+valid:
+  - |-
+    import { Command } from 'commander';
+    program.addCommand(build.copyInheritedSettings(program));
+  - |-
+    import { Command } from 'commander';
+    build.copyInheritedSettings(program);
+    program.addCommand(build);
+  - |-
+    import { Command } from 'commander';
+    set.add(item);
+  - |-
+    program.addCommand(build);
+invalid:
+  - |-
+    import { Command } from 'commander';
+    program.addCommand(build);
+  - |-
+    import { Command } from '@commander-js/extra-typings';
+    program.addCommand(buildCommand());
+  - |-
+    import { Command } from 'commander';
+    program.addCommand(build, { hidden: true });

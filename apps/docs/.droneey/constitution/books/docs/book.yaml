@@ -1,4 +1,5 @@
 id: docs
 requires:
   - book-standard:architecture
+  - book-standard:code
   - book-standard:workflow

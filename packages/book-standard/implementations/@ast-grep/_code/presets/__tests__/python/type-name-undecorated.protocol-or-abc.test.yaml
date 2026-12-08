@@ -1,0 +1,33 @@
+id: type-name-undecorated.protocol-or-abc@python
+valid:
+  - |-
+    class Repository(Protocol):
+        pass
+  - |-
+    class Shape(ABC):
+        pass
+  - |-
+    class IPv4Address:
+        pass
+  - |-
+    class BaseUrl:
+        pass
+invalid:
+  - |-
+    class RepositoryProtocol(Protocol):
+        pass
+  - |-
+    class IRepository(Protocol):
+        pass
+  - |-
+    class AbstractShape(ABC):
+        pass
+  - |-
+    class BaseShape(metaclass=ABCMeta):
+        pass
+  - |-
+    class OrderType:
+        pass
+  - |-
+    class OrderInterface:
+        pass

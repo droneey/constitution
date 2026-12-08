@@ -1,0 +1,36 @@
+id: service-image-checked-against-its-digest@yaml
+valid:
+  - |-
+    services:
+      web:
+        image: nginx:1.25.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  - |-
+    services:
+      web:
+        build: .
+        pull_policy: build
+        image: example/web:local
+  - |-
+    x-defaults:
+      image: nginx
+    services:
+      web:
+        image: nginx:1.25.0@sha256:0000000000000000000000000000000000000000000000000000000000000000
+invalid:
+  - |-
+    services:
+      web:
+        image: nginx:1.25.0
+  - |-
+    services:
+      web:
+        image: nginx
+  - |-
+    services:
+      web:
+        image: nginx@sha256:0000000000000000000000000000000000000000000000000000000000000000
+  - |-
+    services:
+      web:
+        build: .
+        image: example/web:local

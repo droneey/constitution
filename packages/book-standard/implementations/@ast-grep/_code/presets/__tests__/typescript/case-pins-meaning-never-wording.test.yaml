@@ -1,0 +1,14 @@
+id: case-pins-meaning-never-wording@typescript
+valid:
+  - "expect(error.code).toBe('ORDER_NOT_FOUND');"
+  - "expect(path).toBe('src/orders/order.ts');"
+  - 'expect(text).toMatchSnapshot();'
+  - "expect(report).toContain('failed');"
+  - 'expect(actual).toBe(row.message);'
+  - "expect(actual).toBe('The order was shipped', 'a note');"
+invalid:
+  - "expect(message).toBe('The order was not found');"
+  - "expect(message).toContain('order was not');"
+  - 'expect(message).toEqual(`The order ${id} was not found`);'
+  - 'expect(message).toMatch(/order was not found/);'
+  - "expect(() => run()).toThrow('The order was not found');"

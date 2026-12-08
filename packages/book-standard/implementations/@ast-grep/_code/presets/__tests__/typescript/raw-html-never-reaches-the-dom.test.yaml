@@ -1,0 +1,20 @@
+id: raw-html-never-reaches-the-dom@typescript
+valid:
+  - 'element.textContent = value;'
+  - 'element.append(node);'
+  - 'const view = <div>{html}</div>;'
+  - 'const view = <iframe src="/frame" />;'
+  - 'const parser = new DOMParser();'
+invalid:
+  - 'element.innerHTML = html;'
+  - 'element.outerHTML = html;'
+  - 'element.innerHTML += html;'
+  - 'element["innerHTML"] = html;'
+  - 'element.insertAdjacentHTML("beforeend", html);'
+  - 'element.setHTMLUnsafe(html);'
+  - 'const doc = new DOMParser().parseFromString(html, "text/html");'
+  - 'range.createContextualFragment(html);'
+  - 'document.write(html);'
+  - 'frame.setAttribute("srcdoc", html);'
+  - 'const view = <iframe srcDoc={html} />;'
+  - 'frame.srcdoc = html;'

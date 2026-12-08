@@ -1,0 +1,31 @@
+id: outside-value-untyped-until-parsed.bunli-flags@typescript
+valid:
+  - |-
+    defineCommand({
+      name: 'build',
+      options: {
+        target: option(z.string(), { short: 't', description: 'The target' }),
+      },
+    });
+  - |-
+    defineCommand({
+      name: 'build',
+      options: { target: targetOption },
+    });
+  - |-
+    const config = {
+      options: { target: 'x' },
+    };
+invalid:
+  - |-
+    defineCommand({
+      name: 'build',
+      options: {
+        target: { type: 'string', description: 'The target' },
+      },
+    });
+  - |-
+    defineCommand({
+      name: 'build',
+      options: { verbose: true },
+    });

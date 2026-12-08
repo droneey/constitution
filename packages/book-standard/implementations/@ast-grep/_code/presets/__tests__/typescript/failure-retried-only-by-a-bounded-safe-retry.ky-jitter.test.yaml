@@ -1,0 +1,11 @@
+id: failure-retried-only-by-a-bounded-safe-retry.ky-jitter@typescript
+valid:
+  - 'const api = ky.create({ retry: { limit: 3, jitter: true } });'
+  - 'const api = ky.extend({ retry: 0 });'
+  - 'const api = ky.create({ retry: { limit: 0 } });'
+  - 'const api = ky.extend({ retry: { limit: 2, jitter } });'
+invalid:
+  - 'const api = ky.create({ retry: { limit: 3 } });'
+  - 'const api = ky.extend({ prefixUrl: "/api" });'
+  - 'const api = ky.create();'
+  - 'const api = ky.create({ retry: { limit: 3, jitter: false } });'

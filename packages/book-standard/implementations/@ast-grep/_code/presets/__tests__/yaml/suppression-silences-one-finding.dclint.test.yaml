@@ -1,0 +1,24 @@
+id: suppression-silences-one-finding.dclint@yaml
+valid:
+  - |-
+    services:
+      # dclint disable-line service-image-require-explicit-tag
+      web:
+        image: nginx
+  - '# an ordinary comment'
+invalid:
+  - |-
+    # dclint disable
+    services:
+      web:
+        image: nginx
+  - |-
+    # dclint disable-file
+    services:
+      web:
+        image: nginx
+  - |-
+    # dclint disable-line one-rule another-rule
+    services:
+      web:
+        image: nginx

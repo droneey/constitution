@@ -1,0 +1,38 @@
+id: duration-measured-on-a-monotonic-clock.performance-now@typescript
+valid:
+  - |-
+    const start = performance.now();
+    run();
+    const elapsed = performance.now() - start;
+  - |-
+    const now = Date.now();
+    save(now);
+  - |-
+    const start = Date.now();
+    const elapsed = performance.now() - other;
+  - |-
+    const elapsed = Date.now() - createdAt;
+invalid:
+  - |-
+    const start = Date.now();
+    run();
+    const elapsed = Date.now() - start;
+  - |-
+    const start = new Date().getTime();
+    run();
+    const elapsed = new Date().getTime() - start;
+  - |-
+    let start = Date.now();
+    run();
+    log(Date.now() - start);
+  - |-
+    class Timer {
+      private started = Date.now();
+      elapsed() {
+        return Date.now() - this.started;
+      }
+    }
+  - |-
+    const start = Temporal.Now.instant();
+    run();
+    const elapsed = Temporal.Now.instant().since(start);

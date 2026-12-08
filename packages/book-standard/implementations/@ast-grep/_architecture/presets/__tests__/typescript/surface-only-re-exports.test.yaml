@@ -1,0 +1,19 @@
+id: surface-only-re-exports@typescript
+valid:
+  - "export * from './orders';"
+  - |-
+    export { Order, type OrderId } from './order';
+    export type { Money } from './money';
+  - "export * as orders from './orders';"
+  - 'export { Order };'
+invalid:
+  - |-
+    import { Order } from './order';
+    export { Order };
+  - 'export const answer = 42;'
+  - 'export function build() {}'
+  - |-
+    export * from './orders';
+    const local = 1;
+  - 'export default build;'
+  - 'if (ready) { run(); }'

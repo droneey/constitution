@@ -5,18 +5,17 @@
 // file prints of it: its annotations, heritage clauses, type parameters and members, the type
 // inferred where an annotation is missing, and the unit's own declarations these name, in turn. The
 // arguments name the files to leave out, as published-declarations.ts reads them.
-import { readFileSync, realpathSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 import type { Node } from 'typescript/unstable/ast';
-import { SyntaxKind } from 'typescript/unstable/ast';
+import { isStringLiteral, SyntaxKind } from 'typescript/unstable/ast';
 import type { Checker, Symbol as CompilerSymbol, Type } from 'typescript/unstable/async';
-import { API, SymbolFlags } from 'typescript/unstable/async';
+import { SymbolFlags } from 'typescript/unstable/async';
 
 import type { Published, UnitFile } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';
 
-// A declaration of these kinds with no annotation gets the type of its initializer.
+// A declaration of these kinds with no annotation gets the type of its initializer or its context.
 const inferredValueKinds = new Set<SyntaxKind>([
   SyntaxKind.Parameter,
   SyntaxKind.PropertyAssignment,
@@ -35,7 +34,10 @@ const inferredReturnKinds = new Set<SyntaxKind>([
 
 const manifest: {
   readonly dependencies?: Readonly<Record<string, string>>;
-} = JSON.parse(readFileSync('package.json', 'utf8'));
+} = JSON.parse(
+  // Stryker disable next-line StringLiteral: JSON.parse reads a buffer as its UTF-8 text too
+  readFileSync('package.json', 'utf8'),
+);
 const dependencies = Object.keys(manifest.dependencies ?? {});
 
 function findDependency(file: string): string | undefined {
@@ -71,7 +73,6 @@ async function listNamed(
   root: Node,
 ): Promise<ReadonlySet<string>> {
   const named = new Set<string>();
-  const seenNodes = new Set<string>();
   const seenSymbols = new Set<number>();
   const seenTypes = new Set<number>();
 
@@ -83,6 +84,7 @@ async function listNamed(
     } else if (unitPaths.has(handle.path)) {
       const node = await handle.resolve();
 
+      // Stryker disable next-line ConditionalExpression: a declaration of a file of the program resolves to its node always
       if (node !== undefined) {
         await walk(node);
       }
@@ -102,6 +104,7 @@ async function listNamed(
   }
 
   async function nameType(type: Type | undefined): Promise<void> {
+    // Stryker disable next-line ConditionalExpression: the checker gives a type for each declaration and signature the walk asks of it
     if (type === undefined || seenTypes.has(type.id)) {
       return;
     }
@@ -136,21 +139,18 @@ async function listNamed(
     const signature = await checker.getSignatureFromDeclaration(declaration);
 
     await nameType(
+      // Stryker disable next-line ConditionalExpression: the checker gives a signature for each declaration of these kinds
       signature === undefined ? undefined : await checker.getReturnTypeOfSignature(signature),
     );
   }
 
   function collect(node: Node, identifiers: Node[], inferred: Node[]): void {
+    // Stryker disable next-line ConditionalExpression: besides an identifier, only an import type's specifier names a symbol, and it is read below
     if (node.kind === SyntaxKind.Identifier) {
       identifiers.push(node);
     }
 
-    if (
-      node.kind === SyntaxKind.StringLiteral &&
-      node.parent?.parent?.kind === SyntaxKind.ImportType &&
-      'text' in node &&
-      typeof node.text === 'string'
-    ) {
+    if (isStringLiteral(node) && node.parent.parent.kind === SyntaxKind.ImportType) {
       const dependency = findImported(node.text);
 
       if (dependency !== undefined) {
@@ -160,8 +160,7 @@ async function listNamed(
 
     if (
       readField(node, 'type') === undefined &&
-      ((inferredValueKinds.has(node.kind) && readField(node, 'initializer') !== undefined) ||
-        inferredReturnKinds.has(node.kind))
+      (inferredValueKinds.has(node.kind) || inferredReturnKinds.has(node.kind))
     ) {
       inferred.push(node);
     }
@@ -174,14 +173,6 @@ async function listNamed(
   }
 
   async function walk(node: Node): Promise<void> {
-    const key = `${node.pos}.${node.kind}.${node.getSourceFile().path}`;
-
-    if (seenNodes.has(key)) {
-      return;
-    }
-
-    seenNodes.add(key);
-
     const identifiers: Node[] = [];
     const inferred: Node[] = [];
 
@@ -200,23 +191,9 @@ async function listNamed(
   return named;
 }
 
+// Stryker disable next-line MethodExpression: the runtime and the script, first in argv, name no file of the unit
 const unit = await readPublishedUnit(process.argv.slice(2));
-const unitFolder = realpathSync(process.cwd());
-// shortcut: PublishedUnit exposes no checker, so a second API opens the same project; read the
-// walker's checker once it exposes one.
-const api = new API({
-  cwd: unitFolder,
-});
-const snapshot = await api.updateSnapshot({
-  openProject: path.join(unitFolder, 'tsconfig.json'),
-});
-const [project] = snapshot.getProjects();
-
-if (project === undefined) {
-  throw new Error(`No TypeScript project opens at ${unitFolder}`);
-}
-
-const { checker } = project;
+const { checker } = unit;
 const filesByPath = new Map<string, UnitFile>(
   unit.files.map((file) => [
     file.source.path,
@@ -245,7 +222,6 @@ async function report({ file, node }: Published): Promise<readonly string[]> {
 
 const findings = (await Promise.all(unit.published.map(report))).flat();
 
-await api.close();
 await unit.close();
 
 const reported = [

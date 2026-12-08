@@ -1,0 +1,23 @@
+id: remote-data-failure-reaches-one-handler@typescript
+valid:
+  - |-
+    const client = new QueryClient({
+      queryCache: new QueryCache({ onError }),
+      mutationCache: new MutationCache({ onError }),
+    });
+  - |-
+    const client = new QueryClient({
+      queryCache: new QueryCache({ onError: reportFailure }),
+      mutationCache,
+    });
+  - 'const cache = new QueryCache({ onError });'
+  - 'const cache = new MutationCache({ onError: (error) => report(error) });'
+invalid:
+  - 'const client = new QueryClient();'
+  - 'const client = new QueryClient({ defaultOptions: {} });'
+  - |-
+    const client = new QueryClient({
+      queryCache: new QueryCache({ onError }),
+    });
+  - 'const cache = new QueryCache();'
+  - 'const cache = new MutationCache({ onSuccess });'

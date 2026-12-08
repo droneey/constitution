@@ -1,0 +1,5 @@
+id: yaml-file-ends-in-yaml@yaml
+valid:
+  - '%'
+invalid:
+  - 'key: value'

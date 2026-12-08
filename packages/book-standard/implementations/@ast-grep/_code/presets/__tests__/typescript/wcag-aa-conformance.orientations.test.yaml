@@ -1,0 +1,8 @@
+id: wcag-aa-conformance.orientations@typescript
+valid:
+  - "export default { orientation: 'default' };"
+  - "export default { name: 'App' };"
+invalid:
+  - "export default { orientation: 'portrait' };"
+  - "export default { expo: { orientation: 'landscape' } };"
+  - "export default { 'orientation': 'portrait' };"

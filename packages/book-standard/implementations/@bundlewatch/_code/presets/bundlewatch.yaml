@@ -1,0 +1,17 @@
+page-meets-the-core-web-vitals:
+  - with:
+      - vite
+    package.json:
+      bundlewatch:
+        files[compression=gzip]:
+          path: dist/assets/*.js
+          maxSize: ${parameter.bundle-size-budget}KB
+  # Why: TanStack Start builds with Vite into Nitro's output, so its path replaces Vite's own.
+  - with:
+      - tanstack-start
+      - vite
+    package.json:
+      bundlewatch:
+        files[compression=gzip]:
+          path: .output/public/assets/*.js
+          maxSize: ${parameter.bundle-size-budget}KB

@@ -1,0 +1,11 @@
+id: inline-style-holds-only-custom-properties@typescript
+valid:
+  - 'const view = <div style={{ "--progress": `${value}%` }} />;'
+  - 'const view = <div style={{ "--x": x, "--y": y }} />;'
+  - 'const view = <div className="bar" />;'
+invalid:
+  - 'const view = <div style={{ width: `${value}%` }} />;'
+  - 'const view = <div style={{ "--x": x, color: "red" }} />;'
+  - 'const view = <div style={styles} />;'
+  - 'const view = <div style={{ ...styles }} />;'
+  - 'const view = <div style="color: red" />;'

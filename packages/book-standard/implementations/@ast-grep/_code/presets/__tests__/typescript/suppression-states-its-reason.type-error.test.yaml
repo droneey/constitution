@@ -1,0 +1,19 @@
+id: suppression-states-its-reason.type-error@typescript
+valid:
+  - |-
+    // @ts-expect-error: the library types the argument too narrowly
+    call(value);
+  - |-
+    /* @ts-expect-error the library types the argument too narrowly */
+    call(value);
+  - 'call(value);'
+invalid:
+  - |-
+    // @ts-expect-error
+    call(value);
+  - |-
+    // @ts-expect-error:
+    call(value);
+  - |-
+    /* @ts-expect-error */
+    call(value);

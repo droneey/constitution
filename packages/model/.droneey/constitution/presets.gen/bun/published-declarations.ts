@@ -24,6 +24,7 @@ export interface UnitFile {
 }
 
 export interface PublishedUnit {
+  readonly checker: Checker;
   readonly close: () => Promise<void>;
   readonly files: readonly UnitFile[];
   readonly published: readonly Published[];
@@ -360,6 +361,7 @@ export async function readPublishedUnit(args: readonly string[]): Promise<Publis
     ]);
 
     return {
+      checker: project.checker,
       close: async () => {
         await api.close();
       },

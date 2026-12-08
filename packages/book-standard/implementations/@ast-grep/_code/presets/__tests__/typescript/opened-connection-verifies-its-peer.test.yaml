@@ -1,0 +1,14 @@
+id: opened-connection-verifies-its-peer@typescript
+valid:
+  - 'const socket = tls.connect({ host, port, rejectUnauthorized: true });'
+  - 'const socket = tls.connect({ host, port, ca: privateCa });'
+  - 'const socket = tls.connect({ host, checkServerIdentity: (name, cert) => verify(name, cert) });'
+  - 'process.env.NODE_TLS_REJECT_UNAUTHORIZED = "1";'
+invalid:
+  - 'const socket = tls.connect({ host, port, rejectUnauthorized: false });'
+  - 'const agent = new https.Agent({ "rejectUnauthorized": false });'
+  - 'const socket = tls.connect({ host, checkServerIdentity: () => undefined });'
+  - 'const socket = tls.connect({ host, checkServerIdentity: () => {} });'
+  - 'process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";'
+  - 'process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "0";'
+  - 'const env = { NODE_TLS_REJECT_UNAUTHORIZED: "0" };'

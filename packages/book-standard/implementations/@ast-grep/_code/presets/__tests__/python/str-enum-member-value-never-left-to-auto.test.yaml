@@ -1,0 +1,18 @@
+id: str-enum-member-value-never-left-to-auto@python
+valid:
+  - |-
+    class Kind(StrEnum):
+        A = 'a'
+  - |-
+    class Code(IntEnum):
+        OK = auto()
+  - |-
+    class Color(Enum):
+        RED = auto()
+invalid:
+  - |-
+    class Kind(StrEnum):
+        A = auto()
+  - |-
+    class Kind(enum.StrEnum):
+        A = enum.auto()

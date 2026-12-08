@@ -1,0 +1,30 @@
+id: outside-value-untyped-until-parsed.response-bytes@python
+valid:
+  - |-
+    import httpx2
+    response = await client.get(url)
+    order = Order.model_validate_json(response.content)
+  - |-
+    import httpx2
+    value = json.loads(response.content)
+  - |-
+    payload = mapping.json()
+  - |-
+    response = await client.get(url)
+    data = response.json()
+invalid:
+  - |-
+    import httpx2
+    response = await client.get(url)
+    data = response.json()
+  - |-
+    import httpx2
+    data = (await client.get(url)).json()
+  - |-
+    from httpx2 import AsyncClient
+    response = client.post(url, content=body)
+    data = response.json()
+  - |-
+    import httpx2
+    response = await client.get(url)
+    order = Order.model_validate_json(response.text)

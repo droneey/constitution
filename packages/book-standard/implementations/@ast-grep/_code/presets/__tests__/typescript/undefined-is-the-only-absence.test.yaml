@@ -1,0 +1,14 @@
+id: undefined-is-the-only-absence@typescript
+valid:
+  - 'const phone = undefined;'
+  - 'type Customer = { readonly phone?: PhoneNumber };'
+  - 'if (value === null) { handle(); }'
+  - 'const empty = value !== null;'
+  - 'const ref = useRef<HTMLDivElement>(null);'
+  - 'type Props = { readonly node: RefObject<HTMLDivElement | null> };'
+  - 'const bare = Object.create(null);'
+  - 'const text = JSON.stringify(value, null, 2);'
+invalid:
+  - 'type Customer = { readonly phone: PhoneNumber | null };'
+  - 'const phone = null;'
+  - "const coupon = form.couponCode === '' ? null : form.couponCode;"

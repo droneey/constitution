@@ -38,23 +38,29 @@ utils:
       - kind: call_expression
       - matches: cache-built
   query-cache-given:
-    kind: pair
-    has:
-      field: key
-      regex: ^["'`]?queryCache["'`]?$
-    all:
-      - has:
-          field: value
-          matches: cache-given
+    any:
+      - kind: pair
+        has:
+          field: key
+          regex: ^["'`]?queryCache["'`]?$
+        all:
+          - has:
+              field: value
+              matches: cache-given
+      - kind: shorthand_property_identifier
+        regex: ^queryCache$
   mutation-cache-given:
-    kind: pair
-    has:
-      field: key
-      regex: ^["'`]?mutationCache["'`]?$
-    all:
-      - has:
-          field: value
-          matches: cache-given
+    any:
+      - kind: pair
+        has:
+          field: key
+          regex: ^["'`]?mutationCache["'`]?$
+        all:
+          - has:
+              field: value
+              matches: cache-given
+      - kind: shorthand_property_identifier
+        regex: ^mutationCache$
   client-without-a-handler:
     matches: client-built
     has:

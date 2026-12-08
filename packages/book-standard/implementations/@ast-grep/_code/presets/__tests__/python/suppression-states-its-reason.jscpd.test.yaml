@@ -1,0 +1,15 @@
+id: suppression-states-its-reason.jscpd@python
+valid:
+  - |-
+    # jscpd:ignore-start: generated from the schema
+    value = 1
+    # jscpd:ignore-end
+  - '# a plain comment'
+invalid:
+  - |-
+    # jscpd:ignore-start
+    value = 1
+    # jscpd:ignore-end
+  - |-
+    # jscpd:ignore-start:
+    value = 1

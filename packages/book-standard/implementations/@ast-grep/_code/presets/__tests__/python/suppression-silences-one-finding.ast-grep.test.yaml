@@ -1,0 +1,18 @@
+id: suppression-silences-one-finding.ast-grep@python
+valid:
+  - |-
+    # ast-grep-ignore: some-rule@python
+    value = 1
+  - |-
+    # a plain comment
+    value = 1
+invalid:
+  - |-
+    # ast-grep-ignore
+    value = 1
+  - |-
+    # ast-grep-ignore: first@python, second@python
+    value = 1
+  - |-
+    # ast-grep-ignore: some-rule
+    value = 1

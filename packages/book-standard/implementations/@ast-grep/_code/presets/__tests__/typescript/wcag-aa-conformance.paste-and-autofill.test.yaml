@@ -1,0 +1,11 @@
+id: wcag-aa-conformance.paste-and-autofill@typescript
+valid:
+  - 'const view = <input autoComplete="current-password" />;'
+  - 'const view = <input onPaste={(event) => track(event)} />;'
+  - "field.addEventListener('paste', (event) => track(event));"
+  - "field.addEventListener('click', (event) => event.preventDefault());"
+invalid:
+  - 'const view = <input autoComplete="off" />;'
+  - 'const view = <input autoComplete={"off"} />;'
+  - 'const view = <input onPaste={(event) => event.preventDefault()} />;'
+  - "field.addEventListener('paste', (event) => event.preventDefault());"

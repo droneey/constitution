@@ -1,0 +1,11 @@
+id: wcag-aa-conformance.type-in-rem@css
+valid:
+  - 'a { font-size: 1rem; }'
+  - 'a { font-size: calc(1rem + 2px); }'
+  - 'a { width: 16px; }'
+  - 'a { font: 1rem/1.5 serif; }'
+invalid:
+  - 'a { font-size: 16px; }'
+  - ':root { --font-size-base: 12pt; }'
+  - 'a { font: 16px/1.5 serif; }'
+  - 'a { font: bold 14px sans-serif; }'

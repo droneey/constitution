@@ -1,0 +1,13 @@
+id: head-written-by-hoisted-elements@typescript
+valid:
+  - 'const page = <title>Orders</title>;'
+  - 'document.body.append(node);'
+  - 'const div = document.createElement("div");'
+  - 'import { useId } from "react";'
+invalid:
+  - 'document.title = "Orders";'
+  - 'document.head.innerHTML = "";'
+  - 'document.head.appendChild(node);'
+  - 'document.head.append(node);'
+  - 'const tag = document.createElement("meta");'
+  - 'import { Helmet } from "react-helmet-async";'

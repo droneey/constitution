@@ -163,8 +163,8 @@ describe('PresetsReport.writeWrite', () => {
       lines: [
         '<success>✓</success> written <accent>a.json</accent>',
         '<success>✓</success> removed <accent>old.json</accent>',
-        `<warning>⚠</warning> ${OVERWRITTEN} <accent>a.json</accent> [{"k":"a"}]<muted> — from absent to {"x":1}</muted>`,
-        `<muted>•</muted> ${LEFT} <accent>b.json</accent> [{"k":"b"}]`,
+        `<warning>⚠</warning> ${OVERWRITTEN} <accent>a.json</accent> a<muted> — from absent to {"x":1}</muted>`,
+        `<muted>•</muted> ${LEFT} <accent>b.json</accent> b`,
       ],
     });
   });
@@ -277,7 +277,7 @@ describe('PresetsReport.writeWrite', () => {
       errors: [
         [
           `<error>✗</error> *${HELD}*`,
-          `  ${OVERWRITE} <accent>a.json</accent> [{"k":"a"}] from absent to {"x":1}`,
+          `  ${OVERWRITE} <accent>a.json</accent> a from absent to {"x":1}`,
           '  remove <accent>p/stray.json</accent>',
           '    {',
           '    }',
@@ -390,7 +390,7 @@ describe('PresetsReport.writeCheck', () => {
       report.document,
     ]).toStrictEqual([
       [
-        '<warning>⚠</warning> differs changed <accent>a.json</accent><muted> — [{"k":"a"}] [{"k":"b"}]</muted>',
+        '<warning>⚠</warning> differs changed <accent>a.json</accent><muted> — a b</muted>',
         '<warning>⚠</warning> differs shadowed <accent>b.json</accent><muted> — overriding <accent>presets.gen/a.json</accent></muted>',
         '<warning>⚠</warning> differs missing <accent>c.json</accent>',
       ],
@@ -432,6 +432,94 @@ describe('PresetsReport.writeCheck', () => {
           finding,
         ],
       },
+    ]);
+  });
+  it('should print each leaf as a dotted path, quoting each key and key value that is not a plain word, when a check finds a difference', () => {
+    // Act
+    const report = PresetsReport.writeCheck(
+      {
+        differences: [
+          {
+            kind: DifferenceKind.Changed,
+            leaves: [
+              [
+                {
+                  k: 'rules',
+                },
+                {
+                  k: 'max-params',
+                },
+              ],
+              [
+                {
+                  k: '$schema',
+                },
+              ],
+              [
+                {
+                  k: '_a9',
+                },
+                {
+                  k: 'b$-_0',
+                },
+              ],
+              [
+                {
+                  k: 'overrides',
+                },
+                {
+                  k: '**/*.ts',
+                },
+              ],
+              [
+                {
+                  k: '1a',
+                },
+                {
+                  k: 'a.b',
+                },
+              ],
+              [
+                {
+                  k: 'pre-commit',
+                },
+                {
+                  k: 'jobs',
+                },
+                {
+                  f: 'name',
+                  v: 'secrets',
+                },
+              ],
+              [
+                {
+                  k: 'l',
+                },
+                {
+                  f: 'n',
+                  v: 'a b',
+                },
+              ],
+              [
+                {
+                  k: 'extends',
+                },
+                {
+                  i: '.droneey/a.jsonc',
+                },
+              ],
+            ],
+            path: buildPath('a.json'),
+          },
+        ],
+        notes: [],
+      },
+      markedThemes,
+    );
+
+    // Assert
+    expect(report.lines).toStrictEqual([
+      '<warning>⚠</warning> differs changed <accent>a.json</accent><muted> — rules.max-params $schema _a9.b$-_0 overrides["**/*.ts"] ["1a"]["a.b"] pre-commit.jobs[name=secrets] l[n="a b"] extends[=".droneey/a.jsonc"]</muted>',
     ]);
   });
 });
@@ -518,7 +606,7 @@ describe('PresetsReport.writeFailure', () => {
         [
           `<error>✗</error> *${REFUSED} ${RefusalCode.RootFileUneditable}*`,
           '  <accent>a.yaml</accent>',
-          '  [{"k":"a"}]',
+          '  a',
           `  ${writtenFinding}`,
           hint(READ_AGAIN),
         ].join('\n'),

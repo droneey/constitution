@@ -1,0 +1,10 @@
+id: wcag-aa-conformance.autocomplete@typescript
+valid:
+  - 'const view = <input type="email" autoComplete="email" />;'
+  - 'const view = <input type="password" autoComplete="current-password" />;'
+  - 'const view = <input type="text" />;'
+  - 'const view = <Input type="email" />;'
+invalid:
+  - 'const view = <input type="email" />;'
+  - 'const view = <input type="tel"></input>;'
+  - 'const view = <input type="password" name="secret" />;'

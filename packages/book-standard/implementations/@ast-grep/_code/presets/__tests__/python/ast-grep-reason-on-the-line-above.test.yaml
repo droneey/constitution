@@ -1,0 +1,21 @@
+id: ast-grep-reason-on-the-line-above@python
+valid:
+  - |-
+    # The legacy client has no stub.
+    # ast-grep-ignore: some-rule@python
+    value = legacy()
+  - |-
+    # The legacy client has no stub.
+    value = legacy()  # ast-grep-ignore: some-rule@python
+  - 'value = 1'
+invalid:
+  - |-
+    # ast-grep-ignore: some-rule@python
+    value = legacy()
+  - |-
+    value = 1
+    # ast-grep-ignore: some-rule@python
+    value = legacy()
+  - |-
+    # ast-grep-ignore: some-rule@python because the legacy client has no stub
+    value = legacy()

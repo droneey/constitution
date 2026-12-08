@@ -31,7 +31,8 @@ rule:
   all:
     - has:
         field: function
-        regex: ^NestFactory\s*\.\s*(?:create|createMicroservice|createApplicationContext)$
+        # Why: tree-sitter reads await f<T>() as a call of await f.
+        regex: ^(?:await\s+)?NestFactory\s*\.\s*(?:create|createMicroservice|createApplicationContext)$
     - any:
         - not:
             has:

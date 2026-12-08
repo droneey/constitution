@@ -1,0 +1,37 @@
+id: illegal-state-unrepresentable.status-union@typescript
+valid:
+  - |-
+    function useOrders() {
+      return useQuery({ queryKey: ['orders'], queryFn: fetchOrders });
+    }
+  - |-
+    const useOrders = () => {
+      const query = useQuery({ queryKey: ['orders'], queryFn: fetchOrders });
+      return query;
+    };
+  - |-
+    function useCounter() {
+      const [count, setCount] = useState(0);
+      return { count, setCount };
+    }
+  - |-
+    function loadOrders() {
+      const { data } = useQuery({ queryKey: ['orders'], queryFn: fetchOrders });
+      return data;
+    }
+invalid:
+  - |-
+    function useOrders() {
+      const { data, isPending } = useQuery({ queryKey: ['orders'], queryFn: fetchOrders });
+      return data;
+    }
+  - |-
+    const useSave = () => {
+      const [mutate] = useMutation({ mutationFn: save });
+      return mutate;
+    };
+  - |-
+    function useOrders() {
+      const query = useQuery({ queryKey: ['orders'], queryFn: fetchOrders });
+      return { orders: query.data, isLoading: query.isLoading };
+    }

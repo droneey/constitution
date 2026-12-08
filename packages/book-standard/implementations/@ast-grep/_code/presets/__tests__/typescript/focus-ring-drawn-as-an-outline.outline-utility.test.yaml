@@ -1,0 +1,10 @@
+id: focus-ring-drawn-as-an-outline.outline-utility@typescript
+valid:
+  - '<button className="focus-visible:outline-2 focus-visible:outline-offset-2" />'
+  - 'const classes = cn("rounded", "focus-visible:outline-2");'
+  - 'const note = "outline-none";'
+invalid:
+  - '<button className="outline-none" />'
+  - '<button className="rounded focus:outline-none" />'
+  - 'const classes = cn("rounded", "outline-none");'
+  - 'const button = cva("outline-none", { variants: {} });'

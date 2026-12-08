@@ -18,6 +18,12 @@ license.override = ["MIT"]
 reason = "deps.dev has not indexed @tanstack/react-query 5.108.4 and reports no licence for it; its package.json declares MIT, as does every indexed release"
 
 [[PackageOverrides]]
+name = "jsonpack"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "deps.dev reports no licence for jsonpack, which bundlewatch uses; its package.json uses the old licenses array, and its LICENSE.md is MIT"
+
+[[PackageOverrides]]
 name = "elkjs"
 ecosystem = "npm"
 license.ignore = true

@@ -1,0 +1,10 @@
+id: manifest-exports-with-types-condition.types-first@json
+valid:
+  - '{ "exports": { ".": { "types": "./a.d.ts", "default": "./a.js" } } }'
+  - '{ "exports": { "./package.json": "./package.json" } }'
+  - '{ "main": "./a.js" }'
+invalid:
+  - '{ "exports": "./a.js" }'
+  - '{ "exports": { ".": "./a.js" } }'
+  - '{ "exports": { ".": { "default": "./a.js" } } }'
+  - '{ "exports": { ".": { "import": "./a.js", "types": "./a.d.ts" } } }'

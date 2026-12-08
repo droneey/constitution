@@ -1,0 +1,29 @@
+id: failure-never-dropped-unread@typescript
+valid:
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw new Error('run failed', { cause: error });
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      logger.error(error);
+    }
+  - 'task().catch((error) => report(error));'
+invalid:
+  - |-
+    try {
+      run();
+    } catch (error) {
+    }
+  - |-
+    try {
+      run();
+    } catch {
+      // ignored
+    }
+  - 'task().catch(() => {});'
+  - 'task().catch(function () {});'

@@ -1,0 +1,9 @@
+id: utilities-only-from-tokens.screen-width@typescript
+valid:
+  - 'const view = <div className="w-full" />;'
+  - 'const view = <div className="w-screen-sm" />;'
+  - "const style = cn('w-1/2', 'max-w-prose');"
+invalid:
+  - 'const view = <div className="w-screen" />;'
+  - 'const view = <div className="p-4 max-w-dvw" />;'
+  - "const style = cn('min-w-screen', active && 'p-4');"

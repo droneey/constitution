@@ -1,0 +1,13 @@
+id: deprecated-form-never-used.react@typescript
+valid:
+  - 'const theme = use(ThemeContext);'
+  - 'const view = <ThemeContext value={theme}>{children}</ThemeContext>;'
+  - 'const ref = useRef<HTMLDivElement>(null);'
+  - 'function Card({ size = 1 }: Props) { return <div />; }'
+invalid:
+  - 'const theme = useContext(ThemeContext);'
+  - 'const theme = React.useContext(ThemeContext);'
+  - 'const view = <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;'
+  - 'Card.defaultProps = { size: 1 };'
+  - 'const ref = createRef<HTMLDivElement>();'
+  - 'const ref = React.createRef();'

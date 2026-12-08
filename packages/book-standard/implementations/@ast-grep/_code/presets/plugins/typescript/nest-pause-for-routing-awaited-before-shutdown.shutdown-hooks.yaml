@@ -12,7 +12,8 @@ rule:
   kind: call_expression
   has:
     field: function
-    regex: ^NestFactory\s*\.\s*(?:create|createMicroservice|createApplicationContext)$
+    # Why: tree-sitter reads await f<T>() as a call of await f.
+    regex: ^(?:await\s+)?NestFactory\s*\.\s*(?:create|createMicroservice|createApplicationContext)$
   not:
     inside:
       stopBy: end

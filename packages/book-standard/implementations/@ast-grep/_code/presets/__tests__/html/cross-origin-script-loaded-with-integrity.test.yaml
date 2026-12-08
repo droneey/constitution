@@ -1,0 +1,11 @@
+id: cross-origin-script-loaded-with-integrity@html
+valid:
+  - '<script src="https://cdn.example.com/a.js" integrity="sha384-abc" crossorigin="anonymous"></script>'
+  - '<script src="/a.js"></script>'
+  - '<script src="https://tags.example.com/loader.js" nonce="abc123"></script>'
+  - '<script>window.a = 1;</script>'
+invalid:
+  - '<script src="https://cdn.example.com/a.js"></script>'
+  - '<script src="//cdn.example.com/a.js"></script>'
+  - '<script src="https://cdn.example.com/a.js" integrity="sha384-abc"></script>'
+  - '<script src="https://cdn.example.com/a.js" crossorigin="anonymous"></script>'

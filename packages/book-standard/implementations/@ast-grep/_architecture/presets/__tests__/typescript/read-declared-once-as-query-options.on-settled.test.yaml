@@ -1,0 +1,32 @@
+id: read-declared-once-as-query-options.on-settled@typescript
+valid:
+  - |-
+    useMutation({
+      mutationFn,
+      onSettled: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    });
+  - |-
+    useMutation({
+      mutationFn,
+      onSuccess: () => toast('saved'),
+    });
+  - "queryClient.invalidateQueries({ queryKey: ['orders'] });"
+invalid:
+  - |-
+    useMutation({
+      mutationFn,
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
+    });
+  - |-
+    useMutation({
+      mutationFn,
+      onError: () => {
+        queryClient.refetchQueries({ queryKey: ['orders'] });
+      },
+    });
+  - |-
+    const options = {
+      onSuccess() {
+        queryClient.invalidateQueries({ queryKey: ['orders'] });
+      },
+    };

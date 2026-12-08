@@ -1,5 +1,6 @@
 # Why: mise installs yamllint from PyPI with this uv, on this python.
 [tools]
+ast-grep = "0.51.1"
 bun = "1.4.4"
 python = "3.14.8"
 ruff = "0.17.6"

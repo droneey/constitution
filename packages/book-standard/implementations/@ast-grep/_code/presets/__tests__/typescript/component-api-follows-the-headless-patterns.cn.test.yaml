@@ -1,0 +1,21 @@
+id: component-api-follows-the-headless-patterns.cn@typescript
+valid:
+  - |-
+    function Card({ className }: Props) {
+      return <div className={cn('card', className)} />;
+    }
+  - |-
+    const Card = ({ className, ...rest }: Props) => <div className={cn('card', className)} {...rest} />;
+invalid:
+  - |-
+    function Card({ className }: Props) {
+      return <div className={className} />;
+    }
+  - |-
+    function Card({ className }: Props) {
+      return <div className={cn(className, 'card')} />;
+    }
+  - |-
+    function Card({ className }: Props) {
+      return <div className={`card ${className}`} />;
+    }

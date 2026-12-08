@@ -46,14 +46,74 @@ services:
       - development
     networks:
       - app-network
-    volumes:
-      - ../../../../:/usr/src/app
-      - node-modules:/usr/src/app/node_modules
-      - node-modules-docs:/usr/src/app/apps/docs/node_modules
-      - node-modules-model:/usr/src/app/packages/model/node_modules
-      - node-modules-stryker-bun:/usr/src/app/packages/stryker-bun/node_modules
     environment:
       NODE_ENV: development
+    # Why: the image holds the dependencies and the sources it was built from; `up --watch` first copies
+    # the working tree's sources into the container, then each later change, which Vite reloads, and builds
+    # the image again when a manifest or the lock changes. The paths are the ones the site reads.
+    develop:
+      watch:
+        - action: rebuild
+          path: ../../../../
+          include:
+            - bun.lock
+            - package.json
+            - patches/**
+            - apps/*/package.json
+            - packages/*/package.json
+            - packages/@design/*/package.json
+        - action: sync
+          path: ../../../../apps/docs
+          target: /usr/src/app/apps/docs
+          x-initialSync: true
+          ignore:
+            - package.json
+            - reports/
+            - tsc-cache.gen/
+        - action: sync
+          path: ../../../../packages/model
+          target: /usr/src/app/packages/model
+          x-initialSync: true
+          ignore:
+            - package.json
+        - action: sync
+          path: ../../../../packages/book-standard
+          target: /usr/src/app/packages/book-standard
+          x-initialSync: true
+          ignore:
+            - package.json
+        - action: sync
+          path: ../../../../packages/brand
+          target: /usr/src/app/packages/brand
+          x-initialSync: true
+          ignore:
+            - package.json
+        - action: sync
+          path: ../../../../packages/@design/tokens
+          target: /usr/src/app/packages/@design/tokens
+          x-initialSync: true
+          ignore:
+            - package.json
+        # Why: the site imports the design system's build, which a source change makes again.
+        - action: sync+exec
+          path: ../../../../packages/@design/browser/src
+          target: /usr/src/app/packages/@design/browser/src
+          x-initialSync: true
+          exec:
+            command: bun run build
+            working_dir: /usr/src/app/packages/@design/browser
+        - action: sync
+          path: ../../../../docs
+          target: /usr/src/app/docs
+          x-initialSync: true
+        - action: sync
+          path: ../../../../
+          target: /usr/src/app
+          include:
+            - CONTRIBUTING.md
+            - DECISIONS.md
+            - PROJECT.md
+            - README.md
 
   docs-production:
     build:
@@ -69,17 +129,3 @@ services:
     networks:
       - app-network
     read_only: true
-
-volumes:
-  node-modules:
-    name: droneey-constitution-docs-node-modules
-    driver: local
-  node-modules-docs:
-    name: droneey-constitution-docs-node-modules-docs
-    driver: local
-  node-modules-model:
-    name: droneey-constitution-docs-node-modules-model
-    driver: local
-  node-modules-stryker-bun:
-    name: droneey-constitution-docs-node-modules-stryker-bun
-    driver: local

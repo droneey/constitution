@@ -1,0 +1,63 @@
+id: error-keeps-its-cause.cause-option@typescript
+valid:
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw new OrderError('failed', { cause: error });
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw new OrderError('failed', { code, cause: error });
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw error;
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw new OrderError('failed', options);
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      const handle = () => {
+        throw new OrderError('failed');
+      };
+    }
+  - |-
+    function check() {
+      throw new OrderError('failed');
+    }
+invalid:
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw new OrderError('failed');
+    }
+  - |-
+    try {
+      run();
+    } catch {
+      throw new Error('failed', { code: 1 });
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      return new OrderError('failed');
+    }
+  - |-
+    try {
+      run();
+    } catch (error) {
+      throw new OrderError(error);
+    }

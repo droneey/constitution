@@ -1,0 +1,19 @@
+id: suppression-silences-one-finding.biome@typescript
+valid:
+  - |-
+    // biome-ignore lint/suspicious/noExplicitAny: the library types it any
+    const value: any = input;
+  - 'const value = 1;'
+invalid:
+  - |-
+    // biome-ignore lint: the library types it any
+    const value: any = input;
+  - |-
+    // biome-ignore-all lint/suspicious/noExplicitAny: whole file
+    const value: any = input;
+  - |-
+    // biome-ignore format: keep the table
+    const table = [1,   2];
+  - |-
+    // biome-ignore lint/suspicious: the whole group
+    const value: any = input;

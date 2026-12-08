@@ -1,0 +1,15 @@
+id: third-party-script-declared-where-it-is-used.script-component@typescript
+valid:
+  - |-
+    const Widget = () => <script async src="https://cdn.example.com/widget.js" />;
+  - |-
+    const Local = () => <script src="/local.js" />;
+  - |-
+    const Inline = () => <script>{code}</script>;
+  - "const node = document.createElement('div');"
+invalid:
+  - "const node = document.createElement('script');"
+  - |-
+    const Widget = () => <script src="https://cdn.example.com/widget.js" />;
+  - |-
+    const Widget = () => <script src="//cdn.example.com/widget.js"></script>;

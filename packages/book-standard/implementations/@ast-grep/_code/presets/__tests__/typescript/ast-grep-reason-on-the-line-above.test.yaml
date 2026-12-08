@@ -1,0 +1,23 @@
+id: ast-grep-reason-on-the-line-above@typescript
+valid:
+  - |-
+    // The legacy API returns an any here.
+    // ast-grep-ignore: no-any@typescript
+    const value: any = read();
+  - |-
+    // Only the plain form is allowed here.
+    // ast-grep-ignore
+    const value: any = read();
+  - 'const value = read(); // a plain comment'
+  - |-
+    // The legacy API returns an any here.
+    const value: any = read(); // ast-grep-ignore: no-any@typescript
+invalid:
+  - |-
+    // ast-grep-ignore: no-any@typescript
+    const value: any = read();
+  - |-
+    // ast-grep-ignore: no-any@typescript because the legacy API returns it
+    const value: any = read();
+  - |-
+    const value: any = read(); // ast-grep-ignore: no-any@typescript

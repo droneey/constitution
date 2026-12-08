@@ -1,0 +1,9 @@
+id: error-carries-a-code-never-a-status.fastmcp-tool-error@python
+valid:
+  - "raise ErrorsError(code='not_found')"
+  - "raise ValueError('bad')"
+  - 'raise'
+invalid:
+  - "raise ToolError('not found')"
+  - 'raise ToolError'
+  - "raise fastmcp.exceptions.ToolError('not found')"

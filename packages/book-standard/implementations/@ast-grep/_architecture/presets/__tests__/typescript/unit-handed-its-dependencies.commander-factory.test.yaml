@@ -1,0 +1,21 @@
+id: unit-handed-its-dependencies.commander-factory@typescript
+valid:
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+    program.addCommand(buildServe());
+  - |-
+    import { Command } from 'commander';
+    const serve = new Command('serve').description('Start the server');
+  - |-
+    const program = makeProgram();
+    program.commands[0].description('Start the server');
+invalid:
+  - |-
+    import { Command } from 'commander';
+    const program = new Command();
+    program.commands[0].description('Start the server');
+  - |-
+    import { Command } from '@commander-js/extra-typings';
+    const program = new Command();
+    program.commands.find((c) => c.name() === 'serve')?.action(run);

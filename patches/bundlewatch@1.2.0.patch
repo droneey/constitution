@@ -1,0 +1,35 @@
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 2f9e6a0df6bcfbca6bb38a3f260b156fdc2ea3e0..f8c814e0e04a14747676aba9ea09447cbd551dfa 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -671,7 +671,7 @@ const resolveConfig = (customConfig = {}, { ciWarnings = true } = {}) => {
+ };
+ //#endregion
+ //#region src/measure.ts
+-const globFiles = (pattern, cwd = process.cwd()) => glob.default.sync(pattern, { cwd });
++const globFiles = (pattern, cwd = process.cwd()) => glob.globSync(pattern, { cwd });
+ /** Same settings as gzip-size@6 and brotli-size@4, which 0.x used. */
+ const compressedSize = (data, compression) => {
+ 	switch (compression) {
+diff --git a/dist/src.js b/dist/src.js
+index 6364483d6ca4a7fb4bae1d325d04d644ab6c23f4..a534b75bb4b250a2287111856617bf4d6b37c851 100644
+--- a/dist/src.js
++++ b/dist/src.js
+@@ -2,7 +2,7 @@ import jsonpack from "jsonpack/main.js";
+ import { readFileSync } from "node:fs";
+ import { styleText } from "node:util";
+ import { brotliCompressSync, constants, gzipSync } from "node:zlib";
+-import glob from "glob";
++import { globSync } from "glob";
+ //#region ../core/src/bytes.ts
+ const UNITS = {
+ 	b: 1,
+@@ -643,7 +643,7 @@ const resolveConfig = (customConfig = {}, { ciWarnings = true } = {}) => {
+ };
+ //#endregion
+ //#region src/measure.ts
+-const globFiles = (pattern, cwd = process.cwd()) => glob.sync(pattern, { cwd });
++const globFiles = (pattern, cwd = process.cwd()) => globSync(pattern, { cwd });
+ /** Same settings as gzip-size@6 and brotli-size@4, which 0.x used. */
+ const compressedSize = (data, compression) => {
+ 	switch (compression) {

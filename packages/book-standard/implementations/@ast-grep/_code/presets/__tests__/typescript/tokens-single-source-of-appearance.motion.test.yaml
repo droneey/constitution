@@ -1,0 +1,11 @@
+id: tokens-single-source-of-appearance.motion@typescript
+valid:
+  - 'useAnimation({ interval: motion.interval.fast });'
+  - 'useAnimation({ interval: fast });'
+  - 'useAnimation({ interval: base * 2 });'
+  - 'configure({ interval: 300 });'
+invalid:
+  - 'useAnimation({ interval: 300 });'
+  - 'useAnimation({ interval: 0.3 * 1000 });'
+  - 'useAnimation({ interval: -300 });'
+  - "useAnimation({ 'interval': (3 * 100) });"

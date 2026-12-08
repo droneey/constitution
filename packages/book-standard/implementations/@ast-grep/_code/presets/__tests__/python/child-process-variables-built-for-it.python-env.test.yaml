@@ -1,0 +1,19 @@
+id: child-process-variables-built-for-it.python-env@python
+valid:
+  - "subprocess.run(['ls'], env={'PATH': '/usr/bin'})"
+  - |-
+    env = build_env()
+    subprocess.run(['ls'], env=env)
+  - "subprocess.run(['ls'], **options)"
+  - "runner.run(['ls'])"
+invalid:
+  - "subprocess.run(['ls'])"
+  - "subprocess.run(['ls'], env=os.environ)"
+  - "subprocess.Popen(['ls'], env=None)"
+  - "subprocess.check_output(['ls'], env=dict(os.environ))"
+  - "subprocess.run(['ls'], env={**os.environ, 'A': '1'})"
+  - "await asyncio.create_subprocess_exec('ls')"
+  - "os.system('ls')"
+  - |-
+    from subprocess import run
+    run(['ls'])

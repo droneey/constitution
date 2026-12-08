@@ -1,0 +1,15 @@
+id: one-error-handler-registered-by-the-root.nest-exception-filter@typescript
+valid:
+  - |-
+    @UseGuards(AuthGuard)
+    class OrdersController {}
+  - 'providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }];'
+invalid:
+  - |-
+    @UseFilters(HttpExceptionFilter)
+    class OrdersController {}
+  - |-
+    class OrdersController {
+      @UseFilters(new HttpExceptionFilter())
+      create() {}
+    }

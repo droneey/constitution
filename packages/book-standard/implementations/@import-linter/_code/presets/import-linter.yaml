@@ -3,7 +3,8 @@ module-imports-form-no-cycle:
     pyproject.toml:
       tool:
         importlinter:
+          # Why: `ancestors` is the project's, its `root_packages` again: no pattern names only the
+          # project's own packages, as `*` takes in every external package too, squashed where
+          # `include_external_packages` holds, and import-linter cannot look into one of them.
           contracts[name=module-imports-form-no-cycle]:
             type: acyclic_siblings
-            ancestors:
-              - '*'

@@ -1,0 +1,16 @@
+id: suppression-states-its-reason.jscpd@typescript
+valid:
+  - |-
+    // jscpd:ignore-start: generated mapping tables
+    const a = 1;
+    // jscpd:ignore-end
+  - 'const a = 1;'
+invalid:
+  - |-
+    // jscpd:ignore-start
+    const a = 1;
+    // jscpd:ignore-end
+  - |-
+    /* jscpd:ignore-start */
+    const a = 1;
+    /* jscpd:ignore-end */

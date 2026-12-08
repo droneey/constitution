@@ -1,0 +1,25 @@
+id: ast-grep-reason-on-the-line-above@css
+valid:
+  - |-
+    /* Why: the colour is set by the theme */
+    /* ast-grep-ignore: some-rule@css */
+    a { color: red; }
+  - |-
+    a {
+      /* Why: the colour is set by the theme */
+      color: red; /* ast-grep-ignore: some-rule@css */
+    }
+  - '/* an ordinary comment */'
+invalid:
+  - |-
+    a {
+      /* ast-grep-ignore: some-rule@css because the colour is set by the theme */
+      color: red;
+    }
+  - |-
+    /* ast-grep-ignore: some-rule@css */
+    a { color: red; }
+  - |-
+    a { color: red; }
+    /* ast-grep-ignore: some-rule@css */
+    b { color: blue; }

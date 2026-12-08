@@ -1,0 +1,9 @@
+id: utilities-only-from-tokens.important-modifier@typescript
+valid:
+  - 'const view = <p className="text-body bg-surface" />;'
+  - 'const view = <p className="hover:bg-surface" />;'
+  - "const style = cn('p-4', active && 'bg-primary');"
+invalid:
+  - 'const view = <p className="!p-4" />;'
+  - 'const view = <p className="p-4!" />;'
+  - "const style = cn('bg-primary', 'hover:!bg-surface');"

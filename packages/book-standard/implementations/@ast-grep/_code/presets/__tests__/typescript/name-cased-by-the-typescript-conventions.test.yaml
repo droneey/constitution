@@ -1,0 +1,19 @@
+id: name-cased-by-the-typescript-conventions@typescript
+valid:
+  - 'const MAX_RETRIES = 3;'
+  - 'const DEFAULT_LABEL = "orders";'
+  - 'const MODES = ["a", "b"] as const;'
+  - 'const loadedAt = Date.now();'
+  - 'const Button = () => <button />;'
+  - 'const Context = createContext(null);'
+  - |-
+    function run() {
+      const maxRetries = 3;
+      return maxRetries;
+    }
+invalid:
+  - 'const maxRetries = 3;'
+  - 'const defaultLabel = "orders";'
+  - 'const modes = ["a", "b"] as const;'
+  - 'const LOADED_AT = Date.now();'
+  - 'const Config = loadConfig();'

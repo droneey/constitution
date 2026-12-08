@@ -23,6 +23,10 @@
     "!**/main.ts",
     "!**/*_messages.py",
     "!**/*.messages.*",
+    "implementations/@js-runtime/@bun/@bun-test/_code/presets/plugins/typescript/test-runs-in-a-sandbox.unit-spec-connections.ts",
+    "implementations/@tsc/_code/presets/plugins/typescript/comment-is-of-a-known-kind.documentation.ts",
+    "implementations/@tsc/_code/presets/plugins/typescript/published-declaration-documented.ts",
+    "implementations/@tsc/_code/presets/plugins/typescript/published-declaration-names-no-own-dependency.ts",
     "implementations/@tsc/_code/presets/plugins/typescript/published-declarations.ts"
   ],
   "reporters": [

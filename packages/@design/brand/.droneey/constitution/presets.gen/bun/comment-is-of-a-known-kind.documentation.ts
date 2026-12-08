@@ -16,15 +16,7 @@ const bodyKinds = new Set<SyntaxKind>([
 ]);
 
 function checkIsWithinSpan(host: Node, span: Node): boolean {
-  if (host.pos < span.pos || host.end > span.end) {
-    return false;
-  }
-
-  for (
-    let current = host.parent;
-    current !== undefined && current.pos >= span.pos;
-    current = current.parent
-  ) {
+  for (let current = host.parent; current !== undefined; current = current.parent) {
     if (current.pos === span.pos && current.end === span.end) {
       return true;
     }
@@ -34,7 +26,7 @@ function checkIsWithinSpan(host: Node, span: Node): boolean {
     }
   }
 
-  return true;
+  return false;
 }
 
 function checkIsPublished(host: Node, published: readonly Published[]): boolean {
@@ -43,6 +35,7 @@ function checkIsPublished(host: Node, published: readonly Published[]): boolean 
   );
 }
 
+// Stryker disable next-line MethodExpression: the runtime and the script, first in argv, name no file of the unit
 const unit = await readPublishedUnit(process.argv.slice(2));
 const findings: string[] = [];
 

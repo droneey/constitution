@@ -1,0 +1,12 @@
+id: closed-set-declared-as-one-enumeration.exit-codes@typescript
+valid:
+  - 'process.exit(ExitCode.Failure);'
+  - 'process.exitCode = ExitCode.Failure;'
+  - 'process.exit();'
+  - 'exit(1);'
+  - 'const code = 1;'
+invalid:
+  - 'process.exit(1);'
+  - 'process.exit(0);'
+  - 'process.exitCode = 2;'
+  - 'process.exit(-1);'

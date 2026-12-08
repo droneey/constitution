@@ -1,0 +1,12 @@
+id: case-holds-no-logic.strict-matcher@typescript
+valid:
+  - 'expect(actual).toStrictEqual(expected);'
+  - 'expect(actual).toBe(1);'
+  - 'expect(actual).toBeDefined();'
+invalid:
+  - 'expect(actual).toEqual(expected);'
+  - 'expect(actual).toMatchObject({ code: 1 });'
+  - 'expect(actual).toBeTruthy();'
+  - 'expect(actual).toBeFalsy();'
+  - 'expect(actual).toStrictEqual(expect.objectContaining({ code: 1 }));'
+  - 'expect(actual).toStrictEqual(expect.arrayContaining([1]));'

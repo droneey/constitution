@@ -1,0 +1,39 @@
+id: components-take-t-from-use-lingui@typescript
+valid:
+  - |-
+    import { useLingui } from '@lingui/react/macro';
+    function Title() {
+      const { t } = useLingui();
+      return <h1>{t`Orders`}</h1>;
+    }
+  - |-
+    import { t } from '@lingui/core/macro';
+    const label = t`Orders`;
+  - |-
+    import { t } from '@lingui/core/macro';
+    function label() {
+      return t`Orders`;
+    }
+  - |-
+    function Title() {
+      return <h1>{t`Orders`}</h1>;
+    }
+invalid:
+  - |-
+    import { t } from '@lingui/core/macro';
+    function Title() {
+      return <h1>{t`Orders`}</h1>;
+    }
+  - |-
+    import { t } from '@lingui/macro';
+    const Title = () => <h1>{t('Orders')}</h1>;
+  - |-
+    import { t } from '@lingui/core/macro';
+    function useTitle() {
+      return t`Orders`;
+    }
+  - |-
+    import { i18n } from '@lingui/core';
+    function Title() {
+      return <h1>{i18n._('Orders')}</h1>;
+    }

@@ -14,7 +14,7 @@ import type {
   ReportedLeaf,
 } from '../../domain/root-files/value-objects';
 import { HeldKind } from '../../domain/root-files/value-objects';
-import type { LeafPath, ProjectFolder } from '../../domain/shared/value-objects';
+import type { LeafPath, ProjectFolder, Segment } from '../../domain/shared/value-objects';
 import { LeafPath as Leaves, Tree } from '../../domain/shared/value-objects';
 import { ExitCode } from '../constants';
 import type { ReportThemes } from '../types';
@@ -54,7 +54,25 @@ interface Report {
   readonly lines: readonly string[];
 }
 
-const writeLeaf = (leaf: LeafPath): string => JSON.stringify(Leaves.write(leaf));
+const PLAIN_WORD = /^[A-Za-z_$-][\w$-]*$/;
+
+const quoteWord = (word: string): string => (PLAIN_WORD.test(word) ? word : JSON.stringify(word));
+
+const writeSegment = (segment: Segment, index: number): string => {
+  if ('k' in segment) {
+    if (!PLAIN_WORD.test(segment.k)) {
+      return `[${JSON.stringify(segment.k)}]`;
+    }
+
+    return index === 0 ? segment.k : `.${segment.k}`;
+  }
+
+  return 'f' in segment
+    ? `[${segment.f}=${quoteWord(segment.v)}]`
+    : `[=${JSON.stringify(Tree.convertToPlain(segment.i))}]`;
+};
+
+const writeLeaf = (leaf: LeafPath): string => leaf.map(writeSegment).join('');
 
 const writeNode = (node: YamlValue): string => {
   const plain = Tree.convertToPlain(node);

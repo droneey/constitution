@@ -1,0 +1,12 @@
+id: opened-connection-verifies-its-peer@python
+valid:
+  - "context = ssl.create_default_context(cafile='private-ca.pem')"
+  - 'context.check_hostname = True'
+  - 'context.verify_mode = ssl.CERT_REQUIRED'
+invalid:
+  - 'context.verify_mode = ssl.CERT_NONE'
+  - 'context = ssl._create_unverified_context()'
+  - 'context.check_hostname = False'
+  - |-
+    from ssl import CERT_NONE
+    context.verify_mode = CERT_NONE

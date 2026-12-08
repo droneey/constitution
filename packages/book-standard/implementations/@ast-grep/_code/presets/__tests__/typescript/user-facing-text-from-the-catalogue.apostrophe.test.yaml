@@ -1,0 +1,11 @@
+id: user-facing-text-from-the-catalogue.apostrophe@typescript
+valid:
+  - 'const text = t`Open ’${name}’`;'
+  - 'const text = t`Hello ${name}`;'
+  - 'const view = <Trans>Open ’{name}’</Trans>;'
+  - "const plain = `Open '${name}'`;"
+  - "const text = t`It's ${name}`;"
+invalid:
+  - "const text = t`Open '${name}'`;"
+  - "const text = msg`Hello '${name}`;"
+  - "const view = <Trans>Open '{name}'</Trans>;"

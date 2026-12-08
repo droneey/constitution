@@ -1,0 +1,12 @@
+id: suppression-silences-one-finding.ruff@python
+valid:
+  - 'value = 1  # noqa: E501'
+  - 'value = 1  # ruff: ignore[E501]'
+  - '# a plain comment'
+invalid:
+  - 'value = 1  # noqa'
+  - 'value = 1  # NOQA'
+  - 'value = 1  # noqa: E501, F401'
+  - '# ruff: noqa'
+  - '# flake8: noqa'
+  - 'value = 1  # ruff: ignore[E501, F401]'

@@ -1,0 +1,30 @@
+id: child-process-started-without-a-shell@typescript
+valid:
+  - |-
+    import { execFile } from 'node:child_process';
+    execFile('git', ['status']);
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status'], { shell: false });
+  - |-
+    import * as cp from 'node:child_process';
+    cp.execFile('git', ['status']);
+  - |-
+    import { exec } from './exec';
+    exec('git status');
+invalid:
+  - |-
+    import { exec } from 'node:child_process';
+    exec('git status');
+  - |-
+    import { execSync } from 'child_process';
+    execSync('git status');
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git status', { shell: true });
+  - |-
+    import { spawn } from 'node:child_process';
+    spawn('git', ['status'], { shell: '/bin/zsh' });
+  - |-
+    import * as cp from 'node:child_process';
+    cp.exec('git status');

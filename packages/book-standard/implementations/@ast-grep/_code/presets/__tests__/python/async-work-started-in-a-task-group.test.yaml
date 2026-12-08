@@ -1,0 +1,18 @@
+id: async-work-started-in-a-task-group@python
+valid:
+  - |-
+    async with asyncio.TaskGroup() as group:
+        group.create_task(work())
+  - |-
+    import asyncio
+    from asyncio import TaskGroup
+  - 'result = await asyncio.wait_for(work(), 5)'
+invalid:
+  - 'task = asyncio.create_task(work())'
+  - 'results = await asyncio.gather(first(), second())'
+  - 'from asyncio import create_task'
+  - 'asyncio.get_running_loop().create_task(work())'
+  - |-
+    async def run():
+        loop = asyncio.get_running_loop()
+        loop.create_task(work())

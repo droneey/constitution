@@ -1,0 +1,13 @@
+id: request-logger-takes-the-instance@typescript
+valid:
+  - 'app.use(pinoHttp({ logger }));'
+  - 'app.use(pinoHttp({ logger: pino({ level: "info" }) }));'
+  - 'app.use(pinoHttp(options));'
+  - 'const module = LoggerModule.forRoot({ pinoHttp: { logger } });'
+  - 'const module = LoggerModule.forRoot(config);'
+invalid:
+  - 'app.use(pinoHttp());'
+  - "app.use(pinoHttp({ level: 'info' }));"
+  - 'const module = LoggerModule.forRoot();'
+  - "const module = LoggerModule.forRoot({ pinoHttp: { level: 'info' } });"
+  - "const module = LoggerModule.forRoot({ renameContext: 'ctx' });"

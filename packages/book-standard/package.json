@@ -48,7 +48,9 @@
     "mutate": "stryker run",
     "test": "bun run --parallel 'test:*'",
     "test:integration:bun-test": "CI=1 bun --config=./bunfig.integration.toml test",
-    "test:unit:bun-test": "CI=1 bun test"
+    "test:plugins:ast-grep": "ast-grep test --config sgconfig.plugins.yaml --skip-snapshot-tests",
+    "test:unit:bun-test": "CI=1 bun test",
+    "test:unit:pytest": "uv run --locked pytest -p pytester implementations/@pytest/_code/presets/plugins/tests"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",

@@ -1,0 +1,12 @@
+id: value-immutable-by-default.readonly-type@typescript
+valid:
+  - 'type Order = { readonly id: string; readonly lines: readonly Line[] };'
+  - 'interface Order { readonly id: string }'
+  - 'type Draft = Readonly<{ id: string }>;'
+  - 'const pay = (order: { id: string }) => order;'
+  - 'type Handler = (event: { id: string }) => void;'
+invalid:
+  - 'type Order = { id: string };'
+  - 'interface Order { readonly id: string; total: number }'
+  - 'type Order = { readonly id: string; optional?: number };'
+  - 'type Lookup = { [key: string]: number };'

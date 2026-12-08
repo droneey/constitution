@@ -427,7 +427,7 @@
 
 **Date:** 2026-09-27 · **Status:** Accepted
 
-- **Decision.** Commits use the types `feat`, `fix`, `refactor` and `chore`, `!` for a breaking change, no scope, a capitalised subject; the commit hooks check the message and the branch name.
+- **Decision.** Commits use the types `feat`, `fix`, `refactor` and `chore`, `!` for a breaking change, no scope, a capitalised subject; the commit hooks check the message, and a branch's name is left free.
 - **Rejected.** The eleven common types, which the changelog ignores; scopes, which a single changelog does not read; a `BREAKING CHANGE` footer; a separate commit-message tool beside the hooks.
 - **Why.** `feat` and `fix` are what the changelog reads, `chore` carries the automation, and `refactor` promises what a reviewer can check: no change of behaviour.
 
@@ -569,7 +569,7 @@
 
 - **Decision.** In `apps/docs`, the Start server and everything an entry file reaches stay in `src/`: the router, the wiring, the routes with `/api/*`, `llms.txt` and the `.md` pages, and the Fumadocs adapters that answer them. The code reached only from `vite.config.ts` or `source.config.ts` lives in `scripts/site/`: the Vite plugin that serves the book's pages, their bodies and the sidebar's layout as `#site/*` modules, the remark plugins, the MDX schema and every reader of the repository. `src/` never imports `scripts/`, and declarations in `src/root/site/` type the `#site/*` modules.
 - **Rejected.**
-  - The server in `scripts/` too, since the published site is prerendered: `run:dev` serves the site from the same server, so it is a program the package runs, under the rules of shipped code.
+  - The server in `scripts/` too, since the published site is prerendered: `run:dev:vite` serves the site from the same server, so it is a program the package runs, under the rules of shipped code.
   - The build code left in `src/`: it would need exceptions from the rules on shipped code, above all the dependencies it may import, and each exception loosens them for the code that ships.
 - **Why.** The build-code rule exempts code an entry file reaches even where only its output ships, and the split by what an entry file reaches is the one a tool can check.
 

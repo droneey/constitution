@@ -1,0 +1,23 @@
+id: reader-resolves-scalars-by-the-core-schema.merge-key@yaml
+valid:
+  - |-
+    base:
+      a: 1
+    derived:
+      a: 1
+      b: 2
+  - |-
+    x-common: &common
+      restart: always
+    services:
+      web:
+        <<: *common
+        image: nginx
+invalid:
+  - |-
+    base: &base
+      a: 1
+    derived:
+      <<: *base
+      b: 2
+  - 'derived: { <<: *base, b: 2 }'

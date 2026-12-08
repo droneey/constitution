@@ -1,0 +1,53 @@
+id: file-holds-one-topic.component-module@typescript
+valid:
+  - |-
+    export function Button() {
+      return <button />;
+    }
+    export type ButtonProps = { label: string };
+  - |-
+    export const Card = () => <div />;
+    export interface CardProps {
+      title: string;
+    }
+  - |-
+    export const sizes = [1, 2, 3];
+    export function pickSize() {
+      return sizes[0];
+    }
+  - |-
+    function Panel() {
+      return <div />;
+    }
+    export { Panel };
+  - |-
+    const Panel = () => <div />;
+    export default Panel;
+invalid:
+  - |-
+    export const Button = () => <button />;
+    export const SIZES = [1, 2, 3];
+  - |-
+    export function Button() {
+      return <button />;
+    }
+    export function useButton() {
+      return 1;
+    }
+  - |-
+    export function Button() {
+      return <button />;
+    }
+    export class ButtonError extends Error {}
+  - |-
+    function Button() {
+      return <button />;
+    }
+    const limit = 3;
+    export { Button, limit };
+  - |-
+    export const Button = () => <button />;
+    export * from './sizes';
+  - |-
+    export const Button = () => <button />;
+    export default { name: 'button' };

@@ -7,12 +7,20 @@ utils:
   body-cast:
     kind: call_expression
     all:
+      # Why: tree-sitter reads await f<T>() as a call of await f, so the member may sit in an await.
       - has:
           field: function
-          kind: member_expression
-          has:
-            field: property
-            regex: ^json$
+          any:
+            - kind: member_expression
+              has:
+                field: property
+                regex: ^json$
+            - kind: await_expression
+              has:
+                kind: member_expression
+                has:
+                  field: property
+                  regex: ^json$
       - has:
           field: type_arguments
           kind: type_arguments
@@ -28,7 +36,7 @@ utils:
     all:
       - has:
           field: function
-          regex: ^ky(?:\s*\.\s*(?:get|post|put|patch|delete|head))?$
+          regex: ^(?:await\s+)?ky(?:\s*\.\s*(?:get|post|put|patch|delete|head))?$
       - has:
           field: type_arguments
           kind: type_arguments

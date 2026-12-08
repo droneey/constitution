@@ -1,0 +1,14 @@
+id: loader-declares-the-search-it-reads.head@typescript
+valid:
+  - 'const page = <main>Orders</main>;'
+  - |-
+    const icon = (
+      <svg>
+        <title>Orders</title>
+      </svg>
+    );
+  - 'const page = <Link to="/orders">Orders</Link>;'
+invalid:
+  - 'const page = <title>Orders</title>;'
+  - 'const page = <meta name="description" content="Orders" />;'
+  - 'const page = <link rel="stylesheet" href="/app.css" />;'

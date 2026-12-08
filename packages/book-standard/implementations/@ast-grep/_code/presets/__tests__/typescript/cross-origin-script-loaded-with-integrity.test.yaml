@@ -1,0 +1,11 @@
+id: cross-origin-script-loaded-with-integrity@typescript
+valid:
+  - 'const tag = <script src="https://cdn.example.com/lib.js" integrity="sha384-abc" crossOrigin="anonymous" />;'
+  - 'const tag = <script src="/local.js" />;'
+  - 'const tag = <script src="https://www.googletagmanager.com/gtm.js" nonce={nonce} />;'
+  - 'const tag = <img src="https://cdn.example.com/a.png" />;'
+invalid:
+  - 'const tag = <script src="https://cdn.example.com/lib.js" />;'
+  - 'const tag = <script src="//cdn.example.com/lib.js" async></script>;'
+  - 'const tag = <script src="https://cdn.example.com/lib.js" integrity="sha384-abc" />;'
+  - 'const tag = <script src={"https://cdn.example.com/lib.js"} crossOrigin="anonymous" />;'

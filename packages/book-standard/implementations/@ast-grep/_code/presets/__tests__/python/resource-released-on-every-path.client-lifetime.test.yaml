@@ -1,0 +1,28 @@
+id: resource-released-on-every-path.client-lifetime@python
+valid:
+  - |-
+    import httpx2
+    async with httpx2.AsyncClient() as client:
+        await run(client)
+  - |-
+    import httpx2
+    def build():
+        return httpx2.Client()
+  - |-
+    import httpx2
+    client = httpx2.Client()
+    with client:
+        run(client)
+  - |-
+    import httpx2
+    client = await stack.enter_async_context(httpx2.AsyncClient())
+  - |-
+    client = Client()
+invalid:
+  - |-
+    import httpx2
+    client = httpx2.AsyncClient()
+  - |-
+    from httpx2 import Client
+    client = Client()
+    run(client)

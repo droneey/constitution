@@ -1,0 +1,7 @@
+id: global-guard-registered-as-app-guard@typescript
+valid:
+  - 'providers: [{ provide: APP_GUARD, useClass: AuthGuard }];'
+  - 'app.useGlobalPipes(new ValidationPipe());'
+invalid:
+  - 'app.useGlobalGuards(new AuthGuard());'
+  - 'await (await NestFactory.create(AppModule)).useGlobalGuards(new AuthGuard());'

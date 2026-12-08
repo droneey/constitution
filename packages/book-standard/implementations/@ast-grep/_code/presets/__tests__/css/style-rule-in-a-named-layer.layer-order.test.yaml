@@ -1,0 +1,14 @@
+id: style-rule-in-a-named-layer.layer-order@css
+valid:
+  - |-
+    @layer base, components;
+    @layer base { a { color: red; } }
+  - '@layer base, components;'
+  - '@layer base { a { color: red; } }'
+invalid:
+  - |-
+    @layer base { a { color: red; } }
+    @layer base, components;
+  - |-
+    @import url('a.css') layer(base);
+    @layer base, components;

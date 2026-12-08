@@ -1,0 +1,13 @@
+id: ids-from-use-id@typescript
+valid:
+  - |-
+    function Field() {
+      const id = useId();
+      return <input id={id} />;
+    }
+  - 'const field = <input id="email" />;'
+  - 'const field = <input key={crypto.randomUUID()} />;'
+invalid:
+  - 'const field = <input id={crypto.randomUUID()} />;'
+  - 'const field = <input id={Math.random()} />;'
+  - 'const field = <input id={`field-${Math.random()}`} />;'

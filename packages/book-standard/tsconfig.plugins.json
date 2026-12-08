@@ -3,6 +3,7 @@
     "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
   ],
   "include": [
+    "${configDir}/core/**/*.ts",
     "${configDir}/implementations/**/*.ts"
   ],
   "exclude": [

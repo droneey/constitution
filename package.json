@@ -56,7 +56,8 @@
     "syncpack": "15.3.3"
   },
   "patchedDependencies": {
-    "@swc/core@1.16.20": "patches/@swc%2Fcore@1.16.20.patch"
+    "@swc/core@1.16.20": "patches/@swc%2Fcore@1.16.20.patch",
+    "bundlewatch@1.2.0": "patches/bundlewatch@1.2.0.patch"
   },
   "resolutions": {
     "cross-spawn": "7.1.2",

@@ -1,0 +1,9 @@
+id: utilities-only-from-tokens.transition-all@typescript
+valid:
+  - 'const view = <div className="transition-colors" />;'
+  - 'const view = <div className="transition transition-opacity" />;'
+  - "const style = cn('transition-transform', active && 'p-4');"
+invalid:
+  - 'const view = <div className="transition-all" />;'
+  - 'const view = <div className="p-4 transition-all duration-base" />;'
+  - "const style = cva('transition-all');"

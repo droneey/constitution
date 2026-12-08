@@ -31,7 +31,7 @@ utils:
               - matches: class-attribute-value
 rule:
   kind: string_fragment
-  regex: '[\w\])]!(?:[\s"''`]|$)|(?:^|[\s"''`])![a-z]'
+  regex: '[\w\])]!(?:[\s"''`]|$)|(?:^|[\s"''`:])![a-z]'
   inside:
     stopBy: end
     matches: class-list
