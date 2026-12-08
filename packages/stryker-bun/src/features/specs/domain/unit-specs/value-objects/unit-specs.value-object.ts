@@ -71,16 +71,26 @@ const measureImporterDepths = (
 };
 
 // Why: no file named means every spec of the unit; otherwise the specs whose imports reach the file,
-// the nearest first, since a spec that imports a file directly kills its mutants soonest.
+// or the covering specs when they are named, the nearest first, since a spec that imports a file
+// directly kills its mutants soonest; a covering spec the imports do not show to reach it runs last.
 const selectSpecPaths = (
   unitSpecs: UnitSpecs,
   filePath?: UnitRelativePath,
+  coveringSpecPaths?: readonly UnitRelativePath[],
 ): readonly UnitRelativePath[] => {
   if (filePath === undefined) {
     return unitSpecs.specPaths;
   }
 
   const depths = measureImporterDepths(unitSpecs, filePath);
+
+  if (coveringSpecPaths !== undefined) {
+    return coveringSpecPaths.toSorted(
+      (left, right) =>
+        (depths.get(left) ?? Number.POSITIVE_INFINITY) -
+        (depths.get(right) ?? Number.POSITIVE_INFINITY),
+    );
+  }
 
   return unitSpecs.specPaths
     .flatMap((specPath): readonly ReachingSpec[] => {

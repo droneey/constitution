@@ -34,9 +34,11 @@ describe('createRunSpecs', () => {
     {
       condition: 'it names no mutant',
       input: {
+        isCoverageRecorded: false,
         unitSpecs,
       },
       specs: {
+        isCoverageRecorded: false,
         specPaths: [
           orderSpecPath,
           shopSpecPath,
@@ -54,6 +56,7 @@ describe('createRunSpecs', () => {
     {
       condition: 'specs load the mutant’s file',
       input: {
+        isCoverageRecorded: false,
         mutant: {
           filePath: orderPath,
           id: '7',
@@ -62,6 +65,7 @@ describe('createRunSpecs', () => {
       },
       specs: {
         activeMutantId: '7',
+        isCoverageRecorded: false,
         specPaths: [
           orderSpecPath,
         ],
@@ -76,6 +80,7 @@ describe('createRunSpecs', () => {
     {
       condition: 'no spec loads the mutant’s file',
       input: {
+        isCoverageRecorded: false,
         mutant: {
           filePath: UnitRelativePath.create('src/lonely.ts'),
           id: '7',
@@ -84,11 +89,68 @@ describe('createRunSpecs', () => {
       },
       specs: {
         activeMutantId: '7',
+        isCoverageRecorded: false,
         specPaths: [],
       },
       selectedSpecsRun: {
         specPaths: [],
         status: SpecRunStatus.Passed,
+      },
+    },
+    {
+      condition: 'it records the coverage of every spec',
+      input: {
+        isCoverageRecorded: true,
+        unitSpecs: UnitSpecs.create({
+          edges: new Map(),
+          specPaths: [
+            orderSpecPath,
+          ],
+        }),
+      },
+      specs: {
+        isCoverageRecorded: true,
+        specPaths: [
+          orderSpecPath,
+        ],
+      },
+      selectedSpecsRun: {
+        coverage: {
+          perTest: {},
+          static: {},
+        },
+        specPaths: [
+          orderSpecPath,
+        ],
+        status: SpecRunStatus.Passed,
+      },
+    },
+    {
+      condition: 'the dry run names the specs that reached the mutant',
+      input: {
+        isCoverageRecorded: false,
+        mutant: {
+          coveringSpecPaths: [
+            shopSpecPath,
+          ],
+          filePath: orderPath,
+          id: '7',
+        },
+        unitSpecs,
+      },
+      specs: {
+        activeMutantId: '7',
+        isCoverageRecorded: false,
+        specPaths: [
+          shopSpecPath,
+        ],
+      },
+      selectedSpecsRun: {
+        failureText: shopSpecPath,
+        specPaths: [
+          shopSpecPath,
+        ],
+        status: SpecRunStatus.Failed,
       },
     },
   ])(

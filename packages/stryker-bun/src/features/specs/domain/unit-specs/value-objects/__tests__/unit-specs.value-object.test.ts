@@ -10,6 +10,7 @@ const checkoutPath = UnitRelativePath.create('src/checkout.ts');
 const taxPath = UnitRelativePath.create('src/tax.ts');
 const lonelyPath = UnitRelativePath.create('src/lonely.ts');
 const pricePath = UnitRelativePath.create('src/price.ts');
+const strayPath = UnitRelativePath.create('src/__tests__/stray.test.ts');
 
 // Why: both specs import the price; the checkout spec reaches the tax directly and the cart
 // through it, the cart spec the tax only through the cart, and the tax and the cart import each
@@ -148,6 +149,49 @@ describe('UnitSpecs.selectSpecPaths', () => {
     ({ filePath, specPaths }) => {
       // Act
       const selected = UnitSpecs.selectSpecPaths(unitSpecs, filePath);
+
+      // Assert
+      expect(selected).toStrictEqual(specPaths);
+    },
+  );
+
+  it.each([
+    {
+      condition: 'both reach the file',
+      coveringSpecPaths: [
+        cartSpecPath,
+        checkoutSpecPath,
+      ],
+      specPaths: [
+        checkoutSpecPath,
+        cartSpecPath,
+      ],
+    },
+    {
+      condition: 'one of the specs that reach the file covers it',
+      coveringSpecPaths: [
+        cartSpecPath,
+      ],
+      specPaths: [
+        cartSpecPath,
+      ],
+    },
+    {
+      condition: 'the imports show no way from a covering spec to the file',
+      coveringSpecPaths: [
+        strayPath,
+        cartSpecPath,
+      ],
+      specPaths: [
+        cartSpecPath,
+        strayPath,
+      ],
+    },
+  ])(
+    'should select only the covering specs, the nearest first, when $condition',
+    ({ coveringSpecPaths, specPaths }) => {
+      // Act
+      const selected = UnitSpecs.selectSpecPaths(unitSpecs, taxPath, coveringSpecPaths);
 
       // Assert
       expect(selected).toStrictEqual(specPaths);

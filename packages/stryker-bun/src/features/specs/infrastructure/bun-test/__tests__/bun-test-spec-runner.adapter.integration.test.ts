@@ -13,8 +13,16 @@ import { DefectError } from '../../../application/errors';
 import { SpecRunStatus } from '../../../domain/spec-run/value-objects';
 import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 import { createBunTestSpecRunnerAdapter } from '../bun-test-spec-runner.adapter.ts';
+import { COVERAGE_FILE_NAME } from '../coverage-file.constants.ts';
 import type { Files } from './bun-test-unit.fixtures.ts';
-import { crashWorkerDuringRun, layUnit, removeLaidUnits, UNIT } from './bun-test-unit.fixtures.ts';
+import {
+  COVERED_UNIT,
+  crashWorkerDuringRun,
+  layUnit,
+  removeLaidUnits,
+  selectUnitCoverage,
+  UNIT,
+} from './bun-test-unit.fixtures.ts';
 
 afterAll(removeLaidUnits);
 
@@ -53,6 +61,7 @@ describe('createBunTestSpecRunnerAdapter', () => {
     const run = await scenario.runner.runSpecs(
       {
         activeMutantId: '1',
+        isCoverageRecorded: false,
         specPaths: [
           SPEC_SCENARIO.failingPath,
         ],
@@ -75,6 +84,7 @@ describe('createBunTestSpecRunnerAdapter', () => {
     // Act
     await runner.runSpecs(
       {
+        isCoverageRecorded: false,
         specPaths: [
           SPEC_SCENARIO.failingPath,
           UnitRelativePath.create('src/__tests__/later.test.ts'),
@@ -85,6 +95,97 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
     // Assert
     expect(existsSync(join(unitFolderPath, 'ran'))).toBe(false);
+  });
+
+  it('should count each hit under the spec whose case made it, or as static while the files load, when it records the coverage', async () => {
+    // Arrange
+    const { runner, unitFolderPath } = createRunnerIn(COVERED_UNIT);
+
+    // Act
+    const run = await runner.runSpecs(
+      {
+        isCoverageRecorded: true,
+        specPaths: [
+          UnitRelativePath.create('src/__tests__/price.test.ts'),
+          UnitRelativePath.create('src/__tests__/idle.test.ts'),
+        ],
+      },
+      CONTEXT,
+    );
+
+    // Assert
+    expect({
+      coverage: selectUnitCoverage(run),
+      isCoverageFileLeft: existsSync(join(unitFolderPath, COVERAGE_FILE_NAME)),
+      status: run.status,
+    }).toStrictEqual({
+      coverage: {
+        perTest: {
+          'src/__tests__/price.test.ts': {
+            'price-call': 1,
+          },
+        },
+        static: {
+          'price-load': 1,
+        },
+      },
+      isCoverageFileLeft: false,
+      status: SpecRunStatus.Passed,
+    });
+  });
+
+  it('should record no coverage when it is not asked to', async () => {
+    // Arrange
+    const { runner, unitFolderPath } = createRunnerIn(COVERED_UNIT);
+
+    // Act
+    const run = await runner.runSpecs(
+      {
+        isCoverageRecorded: false,
+        specPaths: [
+          UnitRelativePath.create('src/__tests__/price.test.ts'),
+        ],
+      },
+      CONTEXT,
+    );
+
+    // Assert
+    expect({
+      isCoverageFileLeft: existsSync(join(unitFolderPath, COVERAGE_FILE_NAME)),
+      run,
+    }).toStrictEqual({
+      isCoverageFileLeft: false,
+      run: {
+        status: SpecRunStatus.Passed,
+      },
+    });
+  });
+
+  it('should fail with a defect of its own when the coverage the specs leave is not Stryker’s', async () => {
+    // Arrange
+    const { runner } = createRunnerIn({
+      ...COVERED_UNIT,
+      'src/__tests__/spoil.test.ts':
+        "import { test } from 'bun:test';\n\ntest('should hold', () => {\n  globalThis.__stryker__.mutantCoverage = { perTest: {}, static: { '1': 'many' } };\n});\n",
+    });
+
+    // Act
+    const failure = await catchFailure({
+      call: () =>
+        runner.runSpecs(
+          {
+            isCoverageRecorded: true,
+            specPaths: [
+              UnitRelativePath.create('src/__tests__/spoil.test.ts'),
+            ],
+          },
+          CONTEXT,
+        ),
+      kind: DefectError,
+    });
+
+    // Assert
+    expect(failure?.cause).toBeInstanceOf(Error);
   });
 
   it('should fail with a defect of its own when bun cannot start in the unit', async () => {
@@ -99,6 +200,7 @@ describe('createBunTestSpecRunnerAdapter', () => {
       call: () =>
         runner.runSpecs(
           {
+            isCoverageRecorded: false,
             specPaths: [
               SPEC_SCENARIO.passingPath,
             ],

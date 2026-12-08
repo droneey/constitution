@@ -53,6 +53,22 @@ const RUNS = {
     specPaths: [],
     status: SpecRunStatus.Passed,
   },
+  recorded: {
+    coverage: {
+      perTest: {
+        [orderSpecPath]: {
+          '7': 2,
+        },
+      },
+      static: {
+        '1': 1,
+      },
+    },
+    specPaths: [
+      orderSpecPath,
+    ],
+    status: SpecRunStatus.Passed,
+  },
   timedOut: {
     specPaths: [
       orderSpecPath,
@@ -62,10 +78,9 @@ const RUNS = {
 } as const satisfies Readonly<Record<string, SelectedSpecsRun>>;
 
 const DRY_RUN_OPTIONS = {
-  coverageAnalysis: 'off',
   disableBail: false,
   timeout: 1000,
-} as const satisfies DryRunOptions;
+} as const satisfies Omit<DryRunOptions, 'coverageAnalysis'>;
 
 const MUTANT_RUN_OPTIONS = {
   activeMutant: {
@@ -127,11 +142,14 @@ const createTest = (specPath: UnitRelativePath): TestResult => ({
 
 const dryRunCases: readonly {
   readonly condition: string;
+  readonly coverageAnalysis: DryRunOptions['coverageAnalysis'];
   readonly dryRunResult: DryRunResult;
+  readonly isCoverageRecorded: boolean;
   readonly run: SelectedSpecsRun;
 }[] = [
   {
     condition: 'every spec passes',
+    coverageAnalysis: 'off',
     dryRunResult: {
       status: DryRunStatus.Complete,
       tests: [
@@ -139,30 +157,50 @@ const dryRunCases: readonly {
         createTest(shopSpecPath),
       ],
     },
+    isCoverageRecorded: false,
     run: RUNS.passed,
   },
   {
     condition: 'a spec fails',
+    coverageAnalysis: 'off',
     dryRunResult: {
       errorMessage: 'expected 3',
       status: DryRunStatus.Error,
     },
+    isCoverageRecorded: false,
     run: RUNS.failed,
   },
   {
     condition: 'the specs outlast its time',
+    coverageAnalysis: 'off',
     dryRunResult: {
       status: DryRunStatus.Timeout,
     },
+    isCoverageRecorded: false,
     run: RUNS.timedOut,
   },
   {
     condition: 'the unit has no spec',
+    coverageAnalysis: 'off',
     dryRunResult: {
       status: DryRunStatus.Complete,
       tests: [],
     },
+    isCoverageRecorded: false,
     run: RUNS.passedNone,
+  },
+  {
+    condition: 'Stryker asks for the coverage of each test',
+    coverageAnalysis: 'perTest',
+    dryRunResult: {
+      mutantCoverage: RUNS.recorded.coverage,
+      status: DryRunStatus.Complete,
+      tests: [
+        createTest(orderSpecPath),
+      ],
+    },
+    isCoverageRecorded: true,
+    run: RUNS.recorded,
   },
 ];
 
@@ -225,12 +263,15 @@ describe('createBunSpecsRunner', () => {
 
   it.each(dryRunCases)(
     'should run every spec in the dry run and report when $condition',
-    async ({ dryRunResult, run }) => {
+    async ({ coverageAnalysis, dryRunResult, isCoverageRecorded, run }) => {
       // Arrange
       const answering = createAnsweringRunner(run);
 
       // Act
-      const dryRun = await answering.runner.dryRun(DRY_RUN_OPTIONS);
+      const dryRun = await answering.runner.dryRun({
+        ...DRY_RUN_OPTIONS,
+        coverageAnalysis,
+      });
 
       // Assert
       expect({
@@ -240,6 +281,7 @@ describe('createBunSpecsRunner', () => {
         calls: [
           {
             input: {
+              isCoverageRecorded,
               unitSpecs,
             },
             timeoutMs: 1000,
@@ -267,6 +309,7 @@ describe('createBunSpecsRunner', () => {
         calls: [
           {
             input: {
+              isCoverageRecorded: false,
               mutant: {
                 filePath: UnitRelativePath.create('src/order.ts'),
                 id: '7',
@@ -280,6 +323,37 @@ describe('createBunSpecsRunner', () => {
       });
     },
   );
+
+  it('should run only the specs that reached the mutant in the dry run when Stryker names them', async () => {
+    // Arrange
+    const answering = createAnsweringRunner(RUNS.failed);
+
+    // Act
+    await answering.runner.mutantRun({
+      ...MUTANT_RUN_OPTIONS,
+      testFilter: [
+        shopSpecPath,
+      ],
+    });
+
+    // Assert
+    expect(answering.calls).toStrictEqual([
+      {
+        input: {
+          isCoverageRecorded: false,
+          mutant: {
+            coveringSpecPaths: [
+              shopSpecPath,
+            ],
+            filePath: UnitRelativePath.create('src/order.ts'),
+            id: '7',
+          },
+          unitSpecs,
+        },
+        timeoutMs: 1000,
+      },
+    ]);
+  });
 
   it('should call off the running specs when Stryker disposes of it', async () => {
     // Arrange

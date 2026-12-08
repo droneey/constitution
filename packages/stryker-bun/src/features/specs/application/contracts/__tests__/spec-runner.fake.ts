@@ -45,9 +45,19 @@ const createSpecRunnerFake = (fakeSpecs: FakeSpecs = {}): SpecRunnerFake => {
         });
       }
 
-      return Promise.resolve({
-        status: SpecRunStatus.Passed,
-      });
+      return Promise.resolve(
+        specs.isCoverageRecorded
+          ? {
+              coverage: {
+                perTest: {},
+                static: {},
+              },
+              status: SpecRunStatus.Passed,
+            }
+          : {
+              status: SpecRunStatus.Passed,
+            },
+      );
     },
   };
 };

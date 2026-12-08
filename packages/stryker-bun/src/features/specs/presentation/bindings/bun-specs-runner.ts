@@ -66,8 +66,9 @@ const findUnitSpecsForStryker = (findUnitSpecs: FindUnitSpecsUseCase): UnitSpecs
   }
 };
 
-// Why: a run that stops at its first failure tells no case apart, so each spec counts as one test,
-// failed when the run failed.
+// Why: a run that stops at its first failure tells no case apart, and `bun test` names no case to the
+// code it runs, so each spec counts as one test, failed when the run failed, and reaches the mutants
+// its cases reach.
 const convertToDryRunResult = (run: SelectedSpecsRun, unitFolderPath: string): DryRunResult => {
   switch (run.status) {
     case SpecRunStatus.TimedOut:
@@ -81,6 +82,11 @@ const convertToDryRunResult = (run: SelectedSpecsRun, unitFolderPath: string): D
       };
     case SpecRunStatus.Passed:
       return {
+        ...(run.coverage === undefined
+          ? {}
+          : {
+              mutantCoverage: run.coverage,
+            }),
         status: DryRunStatus.Complete,
         tests: run.specPaths.map(
           (specPath): TestResult => ({
@@ -140,6 +146,7 @@ const createBunSpecsRunner = (dependencies: BunSpecsRunnerDependencies): TestRun
       convertToDryRunResult(
         await dependencies.runSpecs(
           {
+            isCoverageRecorded: options.coverageAnalysis !== 'off',
             unitSpecs,
           },
           createContext(options.timeout),
@@ -150,7 +157,13 @@ const createBunSpecsRunner = (dependencies: BunSpecsRunnerDependencies): TestRun
       convertToMutantRunResult(
         await dependencies.runSpecs(
           {
+            isCoverageRecorded: false,
             mutant: {
+              ...(options.testFilter === undefined
+                ? {}
+                : {
+                    coveringSpecPaths: options.testFilter.map(UnitRelativePath.create),
+                  }),
               filePath: UnitRelativePath.create(
                 relative(dependencies.unitFolderPath, options.sandboxFileName),
               ),

@@ -3,3 +3,4 @@ mutants-run-by-the-bun-specs-runner:
       - typescript
     stryker.config.json:
       testRunner: bun-specs
+      coverageAnalysis: perTest

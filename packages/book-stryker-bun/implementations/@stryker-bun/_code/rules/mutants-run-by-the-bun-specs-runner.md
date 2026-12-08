@@ -12,7 +12,7 @@ Every **mutant** of a unit runs through the bun-specs runner of `packages/stryke
 
 ## Why
 
-The runner runs only the specs that import a mutant's file, so a unit's mutation run takes minutes and not the hour Stryker's `command` runner takes over the whole suite. knip names the package of a test runner after `testRunner`, and this runner comes from `packages/stryker-bun`, not from a package of that name, so knip is told to ignore it.
+The runner records in the dry run which specs' cases reach each mutant, and runs a mutant only against those, or, when its code runs as the files load, against the specs that import its file; so a unit's mutation run takes minutes and not the hour Stryker's `command` runner takes over the whole suite. A mutant no case reaches is reported as not covered, which fails the threshold as a survivor does. knip names the package of a test runner after `testRunner`, and this runner comes from `packages/stryker-bun`, not from a package of that name, so knip is told to ignore it.
 
 ## Examples
 
