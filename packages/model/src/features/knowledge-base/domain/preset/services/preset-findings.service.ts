@@ -30,7 +30,7 @@ const listNamedConcepts = (
   const named = new Map<string, Set<string>>();
 
   const add = ({ concept, rule }: { readonly concept: string; readonly rule: string }): void => {
-    named.set(rule, (named.get(rule) ?? new Set()).add(concept));
+    named.getOrInsertComputed(rule, () => new Set()).add(concept);
   };
 
   for (const reference of references) {

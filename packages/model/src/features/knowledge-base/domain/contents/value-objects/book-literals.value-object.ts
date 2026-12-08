@@ -67,7 +67,7 @@ const listParameterSubjects = (
     readonly concept: string;
     readonly parameter: string;
   }): void => {
-    subjects.set(parameter, (subjects.get(parameter) ?? new Set()).add(concept));
+    subjects.getOrInsertComputed(parameter, () => new Set()).add(concept);
   };
 
   for (const {

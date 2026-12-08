@@ -125,7 +125,7 @@
     "shiki": "4.5.0",
     "syncpack": "15.3.3",
     "tailwindcss": "^4.3.3",
-    "typescript": "7.0.2",
+    "typescript": "7.1.1-rc",
     "unified": "11.0.5",
     "unist-util-visit": "5.1.0",
     "vfile": "6.0.3",

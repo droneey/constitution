@@ -89,17 +89,14 @@ const createReadsCheck = (
       return true;
     }
 
-    const known =
-      hosts.get(marker.host) ??
-      reach.join.decide({
-        concept: marker.host,
-        path,
-      }).isMarked;
-
-    // Stryker disable next-line CallExpression: a cache; the join decides the host the same again
-    hosts.set(marker.host, known);
-
-    return known;
+    return hosts.getOrInsertComputed(
+      marker.host,
+      (host) =>
+        reach.join.decide({
+          concept: host,
+          path,
+        }).isMarked,
+    );
   };
 };
 
@@ -160,12 +157,9 @@ const listMarkedCases = (
     indexes.set(id, index + 1);
 
     if (pattern?.form === MarkerForm.Regex) {
-      const regex = regexes.has(id)
-        ? regexes.get(id)
-        : renderContent(values, each.marker, pattern.regex);
-
-      // Stryker disable next-line CallExpression: a cache; the regex renders the same again
-      regexes.set(id, regex);
+      const regex = regexes.getOrInsertComputed(id, () =>
+        renderContent(values, each.marker, pattern.regex),
+      );
 
       return (
         regex !== undefined &&

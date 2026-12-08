@@ -113,12 +113,8 @@ function writeEvery(
     concept,
     ...sortCodePoints(stack),
   ]);
-  const text = writer.written.get(key) ?? writeMembers(writer, concept, stack);
 
-  // Stryker disable next-line CallExpression: a text left out of the cache is only written again, to the same text
-  writer.written.set(key, text);
-
-  return text;
+  return writer.written.getOrInsertComputed(key, () => writeMembers(writer, concept, stack));
 }
 
 function writeMembers(writer: Writer, concept: string, stack: ReadonlySet<string>): string {

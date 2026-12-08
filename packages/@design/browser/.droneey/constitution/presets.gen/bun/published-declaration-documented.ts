@@ -2,8 +2,8 @@
 // published-declarations.ts finds them, that carries no JSDoc. A name declared more than once, such
 // as a value and its type of one name or a function's overloads, needs JSDoc on one of them. The
 // arguments name the files to leave out, as published-declarations.ts reads them.
-import type { Node } from 'typescript/unstable/ast';
-import { SyntaxKind } from 'typescript/unstable/ast';
+import type { Node } from 'typescript/ast';
+import { SyntaxKind } from 'typescript/ast';
 
 import type { UnitFile } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';

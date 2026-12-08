@@ -92,9 +92,7 @@ const listCollisionFindings = (
   for (const collision of places.flatMap((place) => listMeetings(words, literals, place))) {
     const key = `${collision.first}\u0000${collision.second}`;
 
-    if (!found.has(key)) {
-      found.set(key, collision);
-    }
+    found.getOrInsert(key, collision);
   }
 
   return [

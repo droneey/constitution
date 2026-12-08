@@ -7,10 +7,10 @@
 // arguments name the files to leave out, as published-declarations.ts reads them.
 import { readFileSync } from 'node:fs';
 
-import type { Node } from 'typescript/unstable/ast';
-import { isStringLiteral, SyntaxKind } from 'typescript/unstable/ast';
-import type { Checker, Symbol as CompilerSymbol, Type } from 'typescript/unstable/async';
-import { SymbolFlags } from 'typescript/unstable/async';
+import type { Node } from 'typescript/ast';
+import { isStringLiteral, SyntaxKind } from 'typescript/ast';
+import type { Checker, Symbol as CompilerSymbol, Type } from 'typescript/async';
+import { SymbolFlags } from 'typescript/async';
 
 import type { Published, UnitFile } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';

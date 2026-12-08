@@ -51,13 +51,8 @@ const readDocument = (document: Document): YamlRead => {
   const targets = new Map<unknown, unknown>();
 
   // Why: `resolve` walks the document to the alias's anchor, and an expansion meets one alias many times.
-  const resolve = (alias: Alias): unknown => {
-    const target = targets.get(alias) ?? alias.resolve(document);
-
-    targets.set(alias, target);
-
-    return target;
-  };
+  const resolve = (alias: Alias): unknown =>
+    targets.getOrInsertComputed(alias, () => alias.resolve(document));
 
   const findFailure = (node: unknown, depth: number): YamlRefusal | undefined => {
     if (depth > MAX_NESTING_LEVELS) {

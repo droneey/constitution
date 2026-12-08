@@ -39,14 +39,8 @@ const readItem = (text: string): ListItem => {
 // Why: a list is read once for every path it decides, so its items are read once while the list lives.
 const readLists = new WeakMap<readonly string[], readonly ListItem[]>();
 
-const readList = (globs: readonly string[]): readonly ListItem[] => {
-  const items = readLists.get(globs) ?? globs.map(readItem);
-
-  // Stryker disable next-line CallExpression: a list left out of the cache is only read again, to the same items
-  readLists.set(globs, items);
-
-  return items;
-};
+const readList = (globs: readonly string[]): readonly ListItem[] =>
+  readLists.getOrInsertComputed(globs, () => globs.map(readItem));
 
 const listPrefixes = (path: string): readonly string[] => {
   const parts = path.replace(/\/+$/, '').split('/');

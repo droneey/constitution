@@ -7,10 +7,10 @@
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
-import type { Node, SourceFile } from 'typescript/unstable/ast';
-import { isIdentifier, isVariableStatement, SyntaxKind } from 'typescript/unstable/ast';
-import type { Checker, Symbol as CompilerSymbol, Project } from 'typescript/unstable/async';
-import { API, SymbolFlags } from 'typescript/unstable/async';
+import type { Node, SourceFile } from 'typescript/ast';
+import { isIdentifier, isVariableStatement, SyntaxKind } from 'typescript/ast';
+import type { Checker, Symbol as CompilerSymbol, Project } from 'typescript/async';
+import { API, SymbolFlags } from 'typescript/async';
 
 export interface Published {
   readonly file: string;
@@ -341,8 +341,10 @@ export async function readPublishedUnit(args: readonly string[]): Promise<Publis
 
   // The nodes are read through the API, so it stays open until the caller is done with them.
   try {
-    const snapshot = await api.updateSnapshot({
-      openProject: path.join(unit, 'tsconfig.json'),
+    const snapshot = await api.createSnapshot({
+      openProjects: [
+        path.join(unit, 'tsconfig.json'),
+      ],
     });
     const [project] = snapshot.getProjects();
 

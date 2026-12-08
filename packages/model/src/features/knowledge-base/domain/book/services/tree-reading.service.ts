@@ -34,16 +34,11 @@ const join = (folder: string, name: string): string => `${folder}/${name}`;
 const listFolders = (paths: readonly string[]): ReadonlyMap<string, Folder> => {
   const folders = new Map<string, Folder>();
 
-  const getFolder = (path: string): Folder => {
-    const found = folders.get(path) ?? {
+  const getFolder = (path: string): Folder =>
+    folders.getOrInsertComputed(path, () => ({
       files: new Set<string>(),
       folders: new Set<string>(),
-    };
-
-    folders.set(path, found);
-
-    return found;
-  };
+    }));
 
   for (const path of paths) {
     const parts = path.split('/');
