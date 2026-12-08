@@ -379,7 +379,6 @@ describe('generatorValues', () => {
         'top',
         'leaf',
         'members',
-        'members.name',
         'exclude',
       ]),
       namespace: 'unit',

@@ -8,7 +8,7 @@ with: []
 tightens: tool-pinned-exactly-by-the-repository
 ---
 
-Every **tool** outside the **package manager** is pinned exactly in `mise.toml`, or in the `mise.<env>.toml` beside it of a config environment that alone runs the **tool**, such as `mise.dev-container.toml`. Such **tools** include the runtime, the **package manager** itself and other **languages**' **linters**. Every **shared-configuration distribution** is such a **tool** of `mise.toml`, pinned exactly like the **tools** it configures.
+Every **tool** outside the **package manager** is pinned exactly in `mise.toml`, or in the `mise.<env>.toml` beside it of a config environment that alone runs the **tool**. Such **tools** include the runtime, the **package manager** itself and other **languages**' **linters**. Every **shared-configuration distribution** is such a **tool** of `mise.toml`, pinned exactly like the **tools** it configures.
 
 ## Why
 

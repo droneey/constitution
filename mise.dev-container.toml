@@ -1,5 +1,4 @@
-# Why: the dev container, whose MISE_ENV is dev-container, installs the agent's CLI and GitHub's, for
-# pushes, from these pins; the machines and CI never run them, so mise.toml leaves them out.
+# Why: the dev container, whose MISE_ENV is dev-container, installs GitHub's CLI, for pushes, from this pin;
+# the machines and CI never run it, so mise.toml leaves it out.
 [tools]
-claude = "2.1.337"
 gh = "2.106.1"

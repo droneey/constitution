@@ -8,11 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **dev container** keeps each **credential** an account signs in with inside it, the settings of those accounts, and the host key its SSH server proves itself with in named volumes of its own, never in the container's own files.
+Every **dev container** keeps each **credential** an account signs in with inside it and the settings of those accounts in named volumes of its own, never in the container's own files.
 
 ## Why
 
-A rebuild replaces the container's own files and an anonymous volume with it: every account is signed out and set up again after each rebuild, and a new host key makes SSH refuse the next session as a machine in the middle.
+A rebuild replaces the container's own files and an anonymous volume with it: every account is signed out and set up again after each rebuild.
 
 ## Examples
 
@@ -20,7 +20,7 @@ A rebuild replaces the container's own files and an anonymous volume with it: ev
 {
   "mounts": [
     {
-      "target": "/home/dev/.claude",
+      "target": "/home/dev/.config/gh",
       "type": "volume"
     }
   ]
@@ -31,8 +31,8 @@ A rebuild replaces the container's own files and an anonymous volume with it: ev
 {
   "mounts": [
     {
-      "source": "${devcontainerId}-claude",
-      "target": "/home/dev/.claude",
+      "source": "${devcontainerId}-gh",
+      "target": "/home/dev/.config/gh",
       "type": "volume"
     }
   ]

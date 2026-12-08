@@ -19,7 +19,6 @@ export {
   getFilePath,
   goneValues,
   KEY_TAG,
-  memberNameVariable,
   membersVariable,
   modelNamespaces,
   PresetTag,

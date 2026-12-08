@@ -6,11 +6,18 @@ Every change starts from an issue and reaches `main` through a pull request, as 
 
 ## Set up
 
+The repository is worked on in its dev container, `.devcontainer/devcontainer.json`, so the code it installs and runs never runs on the machine: open the folder in an editor that runs dev containers, such as Zed with "Open in Container". The container installs every unit's tools, the packages, the dev distribution and the git hooks when it is created, and every command below runs in its terminal, `git commit` and `git push` among them, as their hooks run the repository's tools. On the machine, `mise untrust` the folder, so that no shell there runs its tools.
+
+The sign-ins are each person's own, so each is made once in a new container, in a volume that outlasts a rebuild:
+
 ```bash
-mise trust --all && mise install --monorepo   # every unit's toolchain, the packages, the dev distribution and the git hooks
+gh auth login && gh auth setup-git   # a fine-grained token for this repository alone: Contents and Pull requests, read and write
+git config --global user.name '<name>' && git config --global user.email '<email>'
 ```
 
-Each unit pins the tools its own chapters run in its own `mise.toml` and `mise.lock`, and the root's pins only the root's; `--monorepo` installs them all, and `mise trust --all` trusts the units' files. A unit's command runs with its own tools under `mise exec`, as its `presets-written` hook, its git hook and CI run it. `mise install` sets up the dev distribution: it links the working tree's program, `apps/cli`, as `.droneey/constitution/vendor/program`, where a release would unpack it, so an edit reaches the next `presets check` with no build. Each unit's books are the workspace packages bun installs in its own `node_modules`, and its `constitution.yaml` names them by that path. The program runs from its sources:
+An agent runs on the machine and runs each command in the container through `docker exec`, as [AGENTS.md](AGENTS.md) says.
+
+Each unit pins the tools its own chapters run in its own `mise.toml` and `mise.lock`, and the root's pins only the root's; the container's `MISE_MONOREPO` makes `mise install` install them all, and `mise trust --all` trusts the units' files. A unit's command runs with its own tools under `mise exec`, as its `presets-written` hook, its git hook and CI run it. `mise install` sets up the dev distribution: it links the working tree's program, `apps/cli`, as `.droneey/constitution/vendor/program`, where a release would unpack it, so an edit reaches the next `presets check` with no build. Each unit's books are the workspace packages bun installs in its own `node_modules`, and its `constitution.yaml` names them by that path. The program runs from its sources:
 
 ```bash
 bun .droneey/constitution/vendor/program/src/main.ts presets write

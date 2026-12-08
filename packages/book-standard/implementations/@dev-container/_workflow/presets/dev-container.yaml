@@ -2,71 +2,29 @@ dev-container-installs-the-pinned-tools:
   - with:
       - mise
     ${unit.top}/.devcontainer/devcontainer.json:
-      features:
-        ghcr.io/devcontainers-extra/features/mise:1.0.0:
-          version: 2026.12.5
       containerEnv:
         MISE_TRUSTED_CONFIG_PATHS: ${containerWorkspaceFolder}
-        MISE_ENV: dev-container
         PATH: /home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       postCreateCommand: mise install
 dependencies-installed-into-a-container-volume:
-  # Why: a named volume is the one a rebuild finds again, where an anonymous one is left behind. A member's mount
-  # is a whole item, as a setting key reads no unit list; its name and target both follow the member. The chown
-  # reads the mounts, so it is one command whatever the members; it holds no `$`, as the devcontainer CLI copies
-  # the configuration into a label through a JavaScript replace, where `$'` reads as the rest of the Dockerfile.
+  # Why: a named volume is the one a rebuild finds again, where an anonymous one is left behind. The book knows
+  # the root's folder alone: a workspace's packages are the project's list, and the project mounts theirs. The
+  # chown reads the mounts, so it reaches the project's too; it holds no `$`, as the devcontainer CLI copies the
+  # configuration into a label through a JavaScript replace, where `$'` reads as the rest of the Dockerfile.
   - with:
       - js-runtime
     ${unit.top}/.devcontainer/devcontainer.json:
       mounts[source=${devcontainerId}-node-modules]:
         target: ${containerWorkspaceFolder}/node_modules
         type: volume
-      mounts:
-        - source=${devcontainerId}-node-modules-${unit.members.name},target=${containerWorkspaceFolder}/${unit.members}/node_modules,type=volume
       onCreateCommand:
         dependencies: findmnt -rno TARGET | grep -x '.*/node_modules' | xargs sudo chown dev:dev
 dev-container-runs-as-an-account-other-than-root:
   - ${unit.top}/.devcontainer/devcontainer.json:
-      features:
-        ghcr.io/devcontainers/features/common-utils:2.7.2:
-          username: dev
-      # The other features find the account, sudo, curl and git it installs. Named with its version, as Zed
-      # matches the feature's key whole.
-      overrideFeatureInstallOrder:
-        - ghcr.io/devcontainers/features/common-utils:2.7.2
       remoteUser: dev
       onCreateCommand:
         umask: sudo usermod --comment umask=022 dev
-dev-container-reaches-docker-through-the-machines-socket:
-  - with:
-      - dockerfile
-    ${unit.top}/.devcontainer/devcontainer.json:
-      features:
-        ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3:
-          moby: false
-  - with:
-      - compose
-    ${unit.top}/.devcontainer/devcontainer.json:
-      features:
-        ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3:
-          moby: false
 dev-container-keeps-sign-ins-in-a-named-volume:
-  - with:
-      - claude-code
-    ${unit.top}/.devcontainer/devcontainer.json:
-      mounts[source=${devcontainerId}-claude]:
-        target: /home/dev/.claude
-        type: volume
-      mounts[source=${devcontainerId}-ssh]:
-        target: /home/dev/.ssh
-        type: volume
-      mounts[source=${devcontainerId}-ssh-host-keys]:
-        target: /var/lib/ssh-host-keys
-        type: volume
-      containerEnv:
-        CLAUDE_CONFIG_DIR: /home/dev/.claude
-      onCreateCommand:
-        claude-sign-in: sudo chown dev:dev /home/dev/.claude /home/dev/.ssh
   - with:
       - git
     ${unit.top}/.devcontainer/devcontainer.json:
@@ -85,19 +43,3 @@ dev-container-keeps-sign-ins-in-a-named-volume:
         type: volume
       onCreateCommand:
         gh-sign-in: sudo chown dev:dev /home/dev/.config/gh
-dev-container-takes-ssh-sessions-through-the-engine:
-  - with:
-      - claude-code
-    ${unit.top}/.devcontainer/devcontainer.json:
-      features:
-        ghcr.io/devcontainers-extra/features/apt-packages:1.0.6:
-          packages: openssh-server
-      onCreateCommand:
-        ssh-server: >-
-          sudo mkdir -p /run/sshd
-          && { sudo test -f /var/lib/ssh-host-keys/ssh_host_ed25519_key
-          || sudo ssh-keygen -q -t ed25519 -N '' -f /var/lib/ssh-host-keys/ssh_host_ed25519_key; }
-          && echo 'HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key'
-          | sudo tee /etc/ssh/sshd_config.d/dev-container.conf > /dev/null
-      postStartCommand:
-        ssh-server-checked: sudo /usr/sbin/sshd -t

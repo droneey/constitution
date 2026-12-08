@@ -81,6 +81,7 @@ specifiers = ["1.4.4"]
 [tools.bun."platforms.linux-arm64"]
 checksum = "sha256:baa6bb36f51d6e58561e02bbea825038a9df454f673d6d776e8bbf86f8c7850e"
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.4.4/bun-linux-aarch64.zip"
+url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/665259460"
 
 [tools.bun."platforms.linux-arm64-musl"]
 checksum = "sha256:57f01b02ac7113c61c935f28f38c2eab849e3c970dab21f8b640a87b1ef65009"

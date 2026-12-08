@@ -17,21 +17,6 @@
     "source=${devcontainerId}-node-modules-packages-model,target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
     "source=${devcontainerId}-node-modules-packages-stryker-bun,target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume",
     {
-      "source": "${devcontainerId}-claude",
-      "target": "/home/dev/.claude",
-      "type": "volume"
-    },
-    {
-      "source": "${devcontainerId}-ssh",
-      "target": "/home/dev/.ssh",
-      "type": "volume"
-    },
-    {
-      "source": "${devcontainerId}-ssh-host-keys",
-      "target": "/var/lib/ssh-host-keys",
-      "type": "volume"
-    },
-    {
       "source": "${devcontainerId}-git",
       "target": "/home/dev/.config/git",
       "type": "volume"
@@ -45,8 +30,6 @@
   "onCreateCommand": {
     "dependencies": "findmnt -rno TARGET | grep -x '.*/node_modules' | xargs sudo chown dev:dev",
     "umask": "sudo usermod --comment umask=022 dev",
-    "ssh-server": "sudo mkdir -p /run/sshd && { sudo test -f /var/lib/ssh-host-keys/ssh_host_ed25519_key || sudo ssh-keygen -q -t ed25519 -N '' -f /var/lib/ssh-host-keys/ssh_host_ed25519_key; } && echo 'HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key' | sudo tee /etc/ssh/sshd_config.d/dev-container.conf > /dev/null",
-    "claude-sign-in": "sudo chown dev:dev /home/dev/.claude /home/dev/.ssh",
     "git-settings": "sudo chown dev:dev /home/dev/.config/git",
     "gh-sign-in": "sudo chown dev:dev /home/dev/.config/gh"
   },
@@ -56,9 +39,6 @@
     },
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3": {
       "moby": false
-    },
-    "ghcr.io/devcontainers-extra/features/apt-packages:1.0.6": {
-      "packages": "openssh-server"
     },
     "ghcr.io/devcontainers/features/common-utils:2.7.2": {
       "username": "dev"
@@ -70,15 +50,12 @@
   "containerEnv": {
     "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",
     "PATH": "/home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-    "CLAUDE_CONFIG_DIR": "/home/dev/.claude",
     "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config",
-    "MISE_ENV": "dev-container"
+    "MISE_ENV": "dev-container",
+    "MISE_MONOREPO": "1"
   },
   "postCreateCommand": "mise install",
   "remoteUser": "dev",
-  "postStartCommand": {
-    "ssh-server-checked": "sudo /usr/sbin/sshd -t"
-  },
   "overrideFeatureInstallOrder": [
     "ghcr.io/devcontainers/features/common-utils:2.7.2"
   ]

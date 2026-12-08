@@ -1,3 +1,0 @@
-'*':
-  - ${unit.top}/.devcontainer/devcontainer.json:
-      image: debian:trixie-20261123
