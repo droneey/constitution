@@ -15,6 +15,8 @@ import { INSTRUMENTER_CONSTANTS } from '@stryker-mutator/api/core';
 import { recognise } from '#/libs/errors';
 
 import { SPEC_SCENARIO } from '../../../application/contracts/__tests__/spec-runner.suite.ts';
+import type { MutantCoverage, SpecRun } from '../../../domain/spec-run/value-objects';
+import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 
 type Files = Readonly<Record<string, string>>;
 
@@ -26,6 +28,62 @@ const UNIT: Files = {
   [SPEC_SCENARIO.timingOutPath]: `import { test } from 'bun:test';\n\ntest('${SPEC_SCENARIO.caseTitle}', () => Bun.sleep(60_000), 60_000);\n`,
   'tests/e2e/order.e2e.test.ts': '',
 } as const;
+
+// Why: the code imitates Stryker's instrumented code, which counts each hit of a mutant under the
+// test the runner names, or as static while it names none; its ids are none an instrumenter gives.
+const COVERED_UNIT: Files = {
+  'bunfig.mutation.toml': '[test]\n',
+  'src/__tests__/idle.test.ts':
+    "import { test } from 'bun:test';\n\nimport '../price.ts';\n\ntest('should hold', () => {});\n",
+  'src/__tests__/price.test.ts':
+    "import { test } from 'bun:test';\n\nimport { price } from '../price.ts';\n\ntest('should hold', () => {\n  price();\n});\n",
+  'src/price.ts':
+    "const ns = (globalThis.__stryker__ ??= {});\nconst coverage = (ns.mutantCoverage ??= { perTest: {}, static: {} });\nconst cover = (id) => {\n  const hits = ns.currentTestId ? (coverage.perTest[ns.currentTestId] ??= {}) : coverage.static;\n  hits[id] = (hits[id] ?? 0) + 1;\n};\n\ncover('price-load');\n\nexport const price = () => {\n  cover('price-call');\n};\n\nexport const discount = () => {\n  cover('discount-call');\n};\n",
+} as const;
+
+const runawaySpecPath = UnitRelativePath.create('src/__tests__/runaway.test.ts');
+
+// Why: the spec imitates Stryker's instrumented code, which counts each hit of the active mutant
+// when the runner names a hit count, in a loop the active mutant would keep going a thousand times.
+const RUNAWAY_UNIT: Files = {
+  'bunfig.mutation.toml': '[test]\n',
+  [runawaySpecPath]:
+    "import { test } from 'bun:test';\n\nconst ns = (globalThis.__stryker__ ??= {});\nns.activeMutant ??= process.env.__STRYKER_ACTIVE_MUTANT__;\nconst isActive = (id) => {\n  if (ns.activeMutant !== id) {\n    return false;\n  }\n  if (ns.hitCount !== undefined && ++ns.hitCount > ns.hitLimit) {\n    throw new Error('Stryker: Hit count limit reached');\n  }\n  return true;\n};\n\ntest('should hold', () => {\n  for (let hit = 0; hit < 1000 && isActive('1'); hit += 1) {}\n});\n",
+} as const;
+
+const coveredUnitMutantIds: ReadonlySet<string> = new Set([
+  'discount-call',
+  'price-call',
+  'price-load',
+]);
+
+type HitCounts = MutantCoverage['static'];
+
+const selectUnitHits = (hits: HitCounts): HitCounts =>
+  Object.fromEntries(Object.entries(hits).filter(([id]) => coveredUnitMutantIds.has(id)));
+
+// Why: under Stryker the runner's own preload is instrumented too, and counts the hits of the
+// runner's mutants beside the unit's, so a case reads only the unit's.
+const selectUnitCoverage = (run: SpecRun): MutantCoverage | undefined => {
+  if (!('coverage' in run) || run.coverage === undefined) {
+    return undefined;
+  }
+
+  return {
+    perTest: Object.fromEntries(
+      Object.entries(run.coverage.perTest)
+        .map(
+          ([specPath, hits]) =>
+            [
+              specPath,
+              selectUnitHits(hits),
+            ] as const,
+        )
+        .filter(([, hits]) => Object.keys(hits).length > 0),
+    ),
+    static: selectUnitHits(run.coverage.static),
+  };
+};
 
 const laidFolderPaths: string[] = [];
 
@@ -64,7 +122,7 @@ const POLL_MS = 20;
 const WORKER_UNIT: Files = {
   ...UNIT,
   [HELD_SPEC_PATH]: `import { writeFileSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  writeFileSync('${RUN_PID_FILE_NAME}', String(process.pid));\n  await Bun.sleep(60_000);\n}, 120_000);\n`,
-  'worker.ts': `import { createBunTestSpecRunnerAdapter } from '${adapterPath}';\n\nawait createBunTestSpecRunnerAdapter({ environment: process.env, unitFolderPath: process.cwd() }).runSpecs({ specPaths: [process.argv[2]] }, { signal: new AbortController().signal, timeoutMs: 60_000 });\n`,
+  'worker.ts': `import { createBunTestSpecRunnerAdapter } from '${adapterPath}';\n\nawait createBunTestSpecRunnerAdapter({ environment: process.env, unitFolderPath: process.cwd() }).runSpecs({ isCoverageRecorded: false, specPaths: [process.argv[2]] }, { signal: new AbortController().signal, timeoutMs: 60_000 });\n`,
 } as const;
 
 const passedOnVariables = (): Readonly<Record<string, string>> =>
@@ -158,4 +216,13 @@ const crashWorkerDuringRun = async (): Promise<{
 };
 
 export type { Files };
-export { crashWorkerDuringRun, layUnit, removeLaidUnits, UNIT };
+export {
+  COVERED_UNIT,
+  crashWorkerDuringRun,
+  layUnit,
+  RUNAWAY_UNIT,
+  removeLaidUnits,
+  runawaySpecPath,
+  selectUnitCoverage,
+  UNIT,
+};

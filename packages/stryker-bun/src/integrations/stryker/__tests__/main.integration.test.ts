@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import { DryRunStatus, MutantRunStatus } from '@stryker-mutator/api/test-runner';
+import { DryRunStatus, MutantRunStatus, TestStatus } from '@stryker-mutator/api/test-runner';
 
 import { strykerPlugins } from '../main.ts';
 
@@ -43,7 +43,7 @@ describe('the Stryker entry', () => {
     // Act
     const runs = {
       dryRun: await runner?.dryRun({
-        coverageAnalysis: 'off',
+        coverageAnalysis: 'perTest',
         disableBail: false,
         timeout: 30_000,
       }),
@@ -68,16 +68,34 @@ describe('the Stryker entry', () => {
         mutantActivation: 'runtime',
         reloadEnvironment: true,
         sandboxFileName: join(unitFolderPath, 'src/price.ts'),
+        testFilter: [
+          'src/__tests__/price.test.ts',
+        ],
         timeout: 30_000,
       }),
     };
 
     // Assert
     expect({
-      dryRun: runs.dryRun?.status,
+      dryRun: runs.dryRun,
       mutantRun: runs.mutantRun?.status,
     }).toStrictEqual({
-      dryRun: DryRunStatus.Complete,
+      dryRun: {
+        mutantCoverage: {
+          perTest: expect.any(Object),
+          static: expect.any(Object),
+        },
+        status: DryRunStatus.Complete,
+        tests: [
+          {
+            fileName: join(unitFolderPath, 'src/__tests__/price.test.ts'),
+            id: 'src/__tests__/price.test.ts',
+            name: 'src/__tests__/price.test.ts',
+            status: TestStatus.Success,
+            timeSpentMs: 0,
+          },
+        ],
+      },
       mutantRun: MutantRunStatus.Killed,
     });
   });

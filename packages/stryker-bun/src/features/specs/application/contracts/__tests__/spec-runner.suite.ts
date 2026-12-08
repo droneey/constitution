@@ -61,6 +61,7 @@ const runSpecRunnerSuite = (input: SpecRunnerSuiteInput): void => {
         // Act
         const run = await runner.runSpecs(
           {
+            isCoverageRecorded: false,
             specPaths,
           },
           {
@@ -73,6 +74,34 @@ const runSpecRunnerSuite = (input: SpecRunnerSuiteInput): void => {
         expect(run.status).toBe(status);
       },
     );
+
+    it('should report the hits its specs made when it records the coverage', async () => {
+      // Arrange
+      const runner = input.createRunner();
+
+      // Act
+      const run = await runner.runSpecs(
+        {
+          isCoverageRecorded: true,
+          specPaths: [
+            SPEC_SCENARIO.passingPath,
+          ],
+        },
+        {
+          signal: new AbortController().signal,
+          timeoutMs: TIMEOUT_MS,
+        },
+      );
+
+      // Assert
+      expect(run).toStrictEqual({
+        coverage: {
+          perTest: expect.any(Object),
+          static: expect.any(Object),
+        },
+        status: SpecRunStatus.Passed,
+      });
+    });
   });
 };
 

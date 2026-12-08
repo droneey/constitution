@@ -54,7 +54,7 @@
   "commandRunner": {
     "command": "bun --config=./bunfig.mutation.toml test --bail"
   },
-  "coverageAnalysis": "off",
+  "coverageAnalysis": "perTest",
   "plugins": [
     "./src/integrations/stryker/main.ts"
   ]

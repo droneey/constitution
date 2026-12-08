@@ -1,10 +1,15 @@
+import { readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { INSTRUMENTER_CONSTANTS } from '@stryker-mutator/api/core';
 
 import type { SpecRunnerPort, SpecsToRun } from '../../application/contracts';
 import { DefectError } from '../../application/errors';
+import type { MutantCoverage, SpecRun } from '../../domain/spec-run/value-objects';
 import { SpecRunStatus } from '../../domain/spec-run/value-objects';
+import { COVERAGE_FILE_NAME } from './coverage-file.constants.ts';
+import { mutantCoverageSchema } from './dtos/mutant-coverage.dto.ts';
+import { HIT_LIMIT_EXIT_CODE, HIT_LIMIT_VARIABLE } from './hit-limit.constants.ts';
 import { MUTATION_CONFIG_FILE_NAME } from './mutation-config.constants.ts';
 import { selectNamedVariables } from './named-variables.utils.ts';
 import { readStreamText } from './stream-text.utils.ts';
@@ -38,13 +43,20 @@ const configOption = `--config=./${MUTATION_CONFIG_FILE_NAME}`;
 // Why: the preload ends the run when its worker dies, which leaves no runner to call it off.
 const preloadOption = `--preload=${join(import.meta.dir, '../../../../entrypoints/end-with-worker/main.ts')}`;
 
+// Why: the preload names each case's spec to Stryker's instrumented code, and writes the hits it
+// counted where the runner reads them.
+const recordingOption = `--preload=${join(import.meta.dir, '../../../../entrypoints/record-coverage/main.ts')}`;
+
+// Why: the preload ends the run the moment the active mutant passes its hit limit.
+const limitingOption = `--preload=${join(import.meta.dir, '../../../../entrypoints/limit-hits/main.ts')}`;
+
 // Why: a mutant's verdict needs no case past the first failure.
 const COMMAND = [
   'bun',
   configOption,
   'test',
   '--bail',
-  preloadOption,
+  limitingOption,
 ] as const;
 
 const createBunTestSpecRunnerAdapter = ({
@@ -61,12 +73,22 @@ const createBunTestSpecRunnerAdapter = ({
       const running = Bun.spawn(
         [
           ...COMMAND,
+          ...(specs.isCoverageRecorded
+            ? [
+                preloadOption,
+                recordingOption,
+              ]
+            : [
+                preloadOption,
+              ]),
           ...specs.specPaths.map((specPath) => `./${specPath}`),
         ],
         {
           cwd: unitFolderPath,
           env: {
             ...passedOnVariables,
+            // Why: a run with no hit limit runs with one no count passes.
+            [HIT_LIMIT_VARIABLE]: String(specs.hitLimit ?? Number.POSITIVE_INFINITY),
             // Stryker disable next-line ConditionalExpression: Bun leaves out a variable set to undefined, so the specs see the same variables either way
             ...(specs.activeMutantId === undefined
               ? {}
@@ -100,6 +122,34 @@ const createBunTestSpecRunnerAdapter = ({
     }
   };
 
+  const readCoverage = (): MutantCoverage => {
+    const coveragePath = join(unitFolderPath, COVERAGE_FILE_NAME);
+
+    try {
+      // Stryker disable next-line StringLiteral: JSON.parse reads bytes as UTF-8 when no encoding is named
+      const coverageText = readFileSync(coveragePath, 'utf8');
+
+      rmSync(coveragePath);
+
+      return mutantCoverageSchema.parse(JSON.parse(coverageText));
+    } catch (error) {
+      // Stryker disable next-line StringLiteral: the message only a person reads
+      throw new DefectError(`bun test left no coverage to read in ${unitFolderPath}`, {
+        cause: error,
+      });
+    }
+  };
+
+  const reportPassed = (specs: SpecsToRun): SpecRun =>
+    specs.isCoverageRecorded
+      ? {
+          coverage: readCoverage(),
+          status: SpecRunStatus.Passed,
+        }
+      : {
+          status: SpecRunStatus.Passed,
+        };
+
   return {
     runSpecs: async (specs, context) => {
       // Why: `bun test` named no spec runs every spec of the unit.
@@ -118,16 +168,16 @@ const createBunTestSpecRunnerAdapter = ({
         ]),
       );
 
-      if (timeoutSignal.aborted) {
+      // Why: a run past its hit limit runs away as one past its time does, and Stryker counts both as
+      // a timeout.
+      if (timeoutSignal.aborted || run.exitCode === HIT_LIMIT_EXIT_CODE) {
         return {
           status: SpecRunStatus.TimedOut,
         };
       }
 
       return run.exitCode === BunTestExitCode.Passed
-        ? {
-            status: SpecRunStatus.Passed,
-          }
+        ? reportPassed(specs)
         : {
             failureText: run.failureText,
             status: SpecRunStatus.Failed,

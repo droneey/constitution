@@ -50,7 +50,7 @@
   "timeoutMS": 30000,
   "concurrency": "75%",
   "testRunner": "bun-specs",
-  "coverageAnalysis": "off",
+  "coverageAnalysis": "perTest",
   "incremental": false,
   "commandRunner": {
     "command": "bun --config=./bunfig.mutation.toml test --bail"

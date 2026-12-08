@@ -5,11 +5,16 @@ import type { SpecRunnerPort } from '../../contracts';
 import type { CallContext } from '../../types';
 
 interface Mutant {
+  // Why: the specs whose cases reached the mutant in the dry run; left out, the mutant is reached as
+  // its file loads, or the coverage is unknown, so the specs whose imports reach its file run.
+  readonly coveringSpecPaths?: readonly UnitRelativePath[];
   readonly filePath: UnitRelativePath;
+  readonly hitLimit?: number;
   readonly id: string;
 }
 
 interface RunSpecsInput {
+  readonly isCoverageRecorded: boolean;
   // Why: no mutant is the dry run, of every spec.
   readonly mutant?: Mutant;
   readonly unitSpecs: UnitSpecs;
@@ -28,7 +33,11 @@ interface RunSpecsPorts {
 const createRunSpecs =
   (ports: RunSpecsPorts): RunSpecsUseCase =>
   async (input, context): Promise<SelectedSpecsRun> => {
-    const specPaths = UnitSpecs.selectSpecPaths(input.unitSpecs, input.mutant?.filePath);
+    const specPaths = UnitSpecs.selectSpecPaths(
+      input.unitSpecs,
+      input.mutant?.filePath,
+      input.mutant?.coveringSpecPaths,
+    );
     const specRun = await ports.specRunner.runSpecs(
       {
         ...(input.mutant === undefined
@@ -36,6 +45,12 @@ const createRunSpecs =
           : {
               activeMutantId: input.mutant.id,
             }),
+        ...(input.mutant?.hitLimit === undefined
+          ? {}
+          : {
+              hitLimit: input.mutant.hitLimit,
+            }),
+        isCoverageRecorded: input.isCoverageRecorded,
         specPaths,
       },
       context,
