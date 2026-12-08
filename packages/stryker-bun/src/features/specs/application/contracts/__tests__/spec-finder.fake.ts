@@ -1,12 +1,9 @@
 import type { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
-import { SpecSettingsError } from '../../errors';
 import type { SpecFinderPort } from '../spec-finder.port.ts';
 
-const createSpecFinderFake = (
-  answer: readonly UnitRelativePath[] | SpecSettingsError,
-): SpecFinderPort => ({
+const createSpecFinderFake = (answer: readonly UnitRelativePath[] | Error): SpecFinderPort => ({
   findSpecPaths: () => {
-    if (answer instanceof SpecSettingsError) {
+    if (answer instanceof Error) {
       throw answer;
     }
 

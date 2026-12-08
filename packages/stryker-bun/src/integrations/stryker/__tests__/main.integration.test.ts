@@ -6,6 +6,14 @@ import { afterAll, describe, expect, it } from 'bun:test';
 
 import { DryRunStatus, MutantRunStatus, TestStatus } from '@stryker-mutator/api/test-runner';
 
+import {
+  commitFiles,
+  createRepository,
+  removeFolder,
+  runGit,
+  writeFiles,
+} from '#/features/specs/infrastructure/git/__tests__/git-repository.fixtures.ts';
+
 import { strykerPlugins } from '../main.ts';
 
 const startFolderPath = process.cwd();
@@ -25,12 +33,54 @@ for (const [filePath, text] of Object.entries(UNIT)) {
   writeFileSync(join(unitFolderPath, filePath), text);
 }
 
+const repositoryPath = createRepository('stryker-entry');
+
+runGit(repositoryPath, [
+  'update-ref',
+  'refs/remotes/origin/main',
+  commitFiles(repositoryPath, UNIT),
+]);
+runGit(repositoryPath, [
+  'switch',
+  '--quiet',
+  '--create',
+  'work',
+]);
+commitFiles(repositoryPath, {
+  'README.md': 'The unit.\n',
+});
+writeFiles(repositoryPath, {
+  'src/price.ts': 'export const price = 1;\nexport const discount = 0;\n',
+});
+
 afterAll(() => {
   process.chdir(startFolderPath);
   rmSync(unitFolderPath, {
     force: true,
     recursive: true,
   });
+  removeFolder(repositoryPath);
+});
+
+// Why: the shape of Babel's path of a node, as Stryker hands it to an ignorer.
+const createNodePath = (line: number) => ({
+  hub: {
+    file: {
+      opts: {
+        filename: join(repositoryPath, 'src/price.ts'),
+      },
+    },
+  },
+  node: {
+    loc: {
+      end: {
+        line,
+      },
+      start: {
+        line,
+      },
+    },
+  },
 });
 
 describe('the Stryker entry', () => {
@@ -98,5 +148,26 @@ describe('the Stryker entry', () => {
       },
       mutantRun: MutantRunStatus.Killed,
     });
+  });
+});
+
+describe('the Stryker entry of the ignorer', () => {
+  it('should leave out only the nodes the change does not touch when Stryker builds its ignorer in a unit', () => {
+    // Arrange
+    process.chdir(repositoryPath);
+
+    const ignorer = strykerPlugins[1].factory();
+
+    // Act
+    const reasons = [
+      createNodePath(1),
+      createNodePath(2),
+    ].map((path) => ignorer.shouldIgnore(path));
+
+    // Assert
+    expect(reasons).toStrictEqual([
+      expect.any(String),
+      undefined,
+    ]);
   });
 });

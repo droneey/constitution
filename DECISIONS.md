@@ -353,11 +353,11 @@
 
 ## ADR-0040 — The gates: all logic covered, and every mutant of a change killed
 
-**Date:** 2026-10-27 · **Status:** Accepted
+**Date:** 2026-12-08 · **Status:** Accepted
 
-- **Decision.** All logic is held at 100 percent of lines, functions and branches, reached only through the specs of its boundaries; the composition root and the entries are left out. Every mutant on the lines a change touches and in its new files is killed, run only against the specs that load its file and never from a cached result. Text a person reads lives in files whose mutants are left out, and a format is pinned by one golden file per renderer.
-- **Rejected.** A coverage floor that only rises, or a percentage per layer; a mutation score below 100 percent; coverage as the measure of test quality; Stryker's incremental cache, which hid survivors; a scheduled full run or an advisory score; test-first as a mandate for every change.
-- **Why.** Specs at the boundaries reach every line a caller can reach, so the coverage gate costs nothing extra and catches dead code; a suite that lets mutants live is weaker than its coverage says, and tying mutants to the change keeps the gate's cost with the change.
+- **Decision.** All logic is held at 100 percent of lines, functions and branches, reached only through the specs of its boundaries; the composition root and the entries are left out. A change is measured against its merge base with the main line, and on the main line against the first parent of its last commit, up to the working tree: every mutant on a line one of its hunks touches is run and killed, a new file runs whole, and a changed spec runs whole the files it proves; a change to the settings of the run, a manifest or a lockfile runs every mutant. A mutant runs only against the specs that load its file, and no stored result is reused. Text a person reads lives in files whose mutants are left out, and a format is pinned by one golden file per renderer.
+- **Rejected.** A coverage floor that only rises, or a percentage per layer; a mutation score below 100 percent; coverage as the measure of test quality; Stryker's incremental cache, which hid survivors; a cache of results keyed by every file the killing specs load, sound but only 1.1 to 2 times faster, as barrels make one change re-run 50 to 95 percent of the mutants, where the run scoped to the change is about 10 times faster; a scheduled full run or an advisory score; test-first as a mandate for every change.
+- **Why.** Specs at the boundaries reach every line a caller can reach, so the coverage gate costs nothing extra and catches dead code; a suite that lets mutants live is weaker than its coverage says, and tying mutants to the change keeps the gate's cost with the change, while a result that is never stored cannot hide a survivor.
 
 ## ADR-0041 — One formatter per language, two spaces and 100 columns
 

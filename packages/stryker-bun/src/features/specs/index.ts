@@ -1,2 +1,6 @@
-export { createFindUnitSpecs, createRunSpecs } from './application/use-cases/queries';
-export { createBunSpecsRunner } from './presentation/bindings';
+export {
+  createFindMutationScope,
+  createFindUnitSpecs,
+  createRunSpecs,
+} from './application/use-cases/queries';
+export { createBunSpecsRunner, createChangedLinesIgnorer } from './presentation/bindings';
