@@ -28,9 +28,10 @@ dev-container-runs-as-an-account-other-than-root:
       features:
         ghcr.io/devcontainers/features/common-utils:2.7.2:
           username: dev
-      # The other features find the account, sudo and curl it installs.
+      # The other features find the account, sudo, curl and git it installs. Named with its version, as Zed
+      # matches the feature's key whole.
       overrideFeatureInstallOrder:
-        - ghcr.io/devcontainers/features/common-utils
+        - ghcr.io/devcontainers/features/common-utils:2.7.2
       remoteUser: dev
       onCreateCommand:
         umask:

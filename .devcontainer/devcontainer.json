@@ -81,15 +81,12 @@
     "CLAUDE_CONFIG_DIR": "/home/dev/.claude",
     "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config"
   },
-  "remoteEnv": {
-    "PATH": "/home/dev/.local/share/mise/shims:${containerEnv:PATH}"
-  },
   "postCreateCommand": "mise install",
   "remoteUser": "dev",
   "postStartCommand": {
     "ssh-server-checked": "sudo /usr/sbin/sshd -t"
   },
   "overrideFeatureInstallOrder": [
-    "ghcr.io/devcontainers/features/common-utils"
+    "ghcr.io/devcontainers/features/common-utils:2.7.2"
   ]
 }
