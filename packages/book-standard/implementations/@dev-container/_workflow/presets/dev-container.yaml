@@ -7,8 +7,7 @@ dev-container-installs-the-pinned-tools:
           version: 2026.12.5
       containerEnv:
         MISE_TRUSTED_CONFIG_PATHS: ${containerWorkspaceFolder}
-      remoteEnv:
-        PATH: /home/vscode/.local/share/mise/shims:${containerEnv:PATH}
+        PATH: /home/vscode/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       postCreateCommand: mise install
 dependencies-installed-into-a-container-volume:
   - with:
@@ -27,6 +26,13 @@ dependencies-installed-into-a-container-volume:
 dev-container-runs-as-an-account-other-than-root:
   - ${unit.top}/.devcontainer/devcontainer.json:
       remoteUser: vscode
+      onCreateCommand:
+        umask:
+          - sudo
+          - usermod
+          - --comment
+          - umask=022
+          - vscode
 dev-container-reaches-docker-through-the-machines-socket:
   - with:
       - dockerfile
@@ -40,3 +46,64 @@ dev-container-reaches-docker-through-the-machines-socket:
       features:
         ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3:
           moby: false
+dev-container-keeps-sign-ins-in-a-named-volume:
+  - with:
+      - claude-code
+    ${unit.top}/.devcontainer/devcontainer.json:
+      mounts:
+        - source=${devcontainerId}-claude,target=/home/vscode/.claude,type=volume
+        - source=${devcontainerId}-ssh,target=/home/vscode/.ssh,type=volume
+        - source=${devcontainerId}-ssh-host-keys,target=/var/lib/ssh-host-keys,type=volume
+      containerEnv:
+        CLAUDE_CONFIG_DIR: /home/vscode/.claude
+      onCreateCommand:
+        sign-ins:
+          - sudo
+          - chown
+          - vscode:vscode
+          - /home/vscode/.claude
+          - /home/vscode/.ssh
+  - with:
+      - git
+    ${unit.top}/.devcontainer/devcontainer.json:
+      mounts:
+        - source=${devcontainerId}-git,target=/home/vscode/.config/git,type=volume
+      containerEnv:
+        GIT_CONFIG_GLOBAL: /home/vscode/.config/git/config
+      onCreateCommand:
+        sign-ins:
+          - sudo
+          - chown
+          - vscode:vscode
+          - /home/vscode/.config/git
+  - with:
+      - github-actions
+    ${unit.top}/.devcontainer/devcontainer.json:
+      mounts:
+        - source=${devcontainerId}-gh,target=/home/vscode/.config/gh,type=volume
+      onCreateCommand:
+        sign-ins:
+          - sudo
+          - chown
+          - vscode:vscode
+          - /home/vscode/.config/gh
+dev-container-takes-ssh-sessions-through-the-engine:
+  - with:
+      - claude-code
+    ${unit.top}/.devcontainer/devcontainer.json:
+      features:
+        ghcr.io/devcontainers-extra/features/apt-packages:1.0.6:
+          packages: openssh-server
+      onCreateCommand:
+        ssh-server:
+          - sudo
+          - sh
+          - -c
+          - >-
+            mkdir -p /run/sshd
+            && { test -f /var/lib/ssh-host-keys/ssh_host_ed25519_key
+            || ssh-keygen -q -t ed25519 -N '' -f /var/lib/ssh-host-keys/ssh_host_ed25519_key; }
+            && echo 'HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key'
+            > /etc/ssh/sshd_config.d/dev-container.conf
+      postStartCommand:
+        ssh-server-checked: sudo /usr/sbin/sshd -t

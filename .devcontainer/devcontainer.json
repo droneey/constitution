@@ -11,7 +11,12 @@
     "target=${containerWorkspaceFolder}/packages/book-standard/node_modules,type=volume",
     "target=${containerWorkspaceFolder}/packages/brand/node_modules,type=volume",
     "target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume"
+    "target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume",
+    "source=${devcontainerId}-claude,target=/home/vscode/.claude,type=volume",
+    "source=${devcontainerId}-ssh,target=/home/vscode/.ssh,type=volume",
+    "source=${devcontainerId}-ssh-host-keys,target=/var/lib/ssh-host-keys,type=volume",
+    "source=${devcontainerId}-git,target=/home/vscode/.config/git,type=volume",
+    "source=${devcontainerId}-gh,target=/home/vscode/.config/gh,type=volume"
   ],
   "onCreateCommand": {
     "dependencies": [
@@ -29,6 +34,28 @@
       "${containerWorkspaceFolder}/packages/brand/node_modules",
       "${containerWorkspaceFolder}/packages/model/node_modules",
       "${containerWorkspaceFolder}/packages/stryker-bun/node_modules"
+    ],
+    "sign-ins": [
+      "sudo",
+      "chown",
+      "vscode:vscode",
+      "/home/vscode/.claude",
+      "/home/vscode/.ssh",
+      "/home/vscode/.config/git",
+      "/home/vscode/.config/gh"
+    ],
+    "umask": [
+      "sudo",
+      "usermod",
+      "--comment",
+      "umask=022",
+      "vscode"
+    ],
+    "ssh-server": [
+      "sudo",
+      "sh",
+      "-c",
+      "mkdir -p /run/sshd && { test -f /var/lib/ssh-host-keys/ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N '' -f /var/lib/ssh-host-keys/ssh_host_ed25519_key; } && echo 'HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key' > /etc/ssh/sshd_config.d/dev-container.conf"
     ]
   },
   "features": {
@@ -37,17 +64,26 @@
     },
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3": {
       "moby": false
+    },
+    "ghcr.io/devcontainers-extra/features/apt-packages:1.0.6": {
+      "packages": "openssh-server"
     }
   },
   "runArgs": [
     "--network=host"
   ],
   "containerEnv": {
-    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}"
+    "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",
+    "PATH": "/home/vscode/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude",
+    "GIT_CONFIG_GLOBAL": "/home/vscode/.config/git/config"
   },
   "remoteEnv": {
     "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}"
   },
   "postCreateCommand": "mise install",
-  "remoteUser": "vscode"
+  "remoteUser": "vscode",
+  "postStartCommand": {
+    "ssh-server-checked": "sudo /usr/sbin/sshd -t"
+  }
 }
