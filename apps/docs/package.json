@@ -57,7 +57,6 @@
     "fix:lint:syncpack": "syncpack fix",
     "generate": "fumadocs-mdx",
     "mutate": "stryker run",
-    "run:dev:compose": "docker compose --profile development up --build --watch",
     "run:dev:vite": "vite dev",
     "run:preview:vite": "vite preview",
     "run:prod:compose": "docker compose --profile production up",

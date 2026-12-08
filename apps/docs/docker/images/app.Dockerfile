@@ -30,18 +30,6 @@ COPY --chown=1000:1000 ./ ./
 RUN bun install --frozen-lockfile && \
   bun run --cwd apps/docs build
 
-FROM install-dependencies AS development
-
-ENV NODE_ENV=development
-
-COPY --chown=1000:1000 ./ ./
-
-# Why: as in the builder, the root's install script builds every package and generates every app's files.
-RUN bun install --frozen-lockfile
-
-ENTRYPOINT ["dumb-init", "--"]
-CMD ["bun", "run", "--cwd", "apps/docs", "run:dev:vite", "--host"]
-
 FROM builder AS releases
 
 ARG KEPT_RELEASES=10

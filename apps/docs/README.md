@@ -16,12 +16,11 @@ The site builds from its own folder, two levels below the repository's root, whe
 ### In Docker
 
 ```bash
-bun --cwd=apps/docs run run:dev:compose        # the site with live reload, on the working tree
 bun --cwd=apps/docs run run:prod:compose       # the built site, served as files by static-web-server
-docker compose --profile development down      # stops and removes the containers
+docker compose --profile production down       # stops and removes the container
 ```
 
-The tasks run `docker compose` from `apps/docs`; run `down` there, or from anywhere with `-f apps/docs/compose.yaml`. Both listen on `127.0.0.1:3000`, or on `DOCS_PORT`. The image builds from the repository's root, which the site reads. The development image holds the dependencies installed for Linux and the sources it was built from; `--watch` first copies the working tree's sources into the container, then each change after, which Vite reloads, and builds the image again when a `package.json`, `bun.lock` or `patches/` changes. A change to the design system's sources builds it again in the container; `Ctrl-C` stops the containers, `down` removes them.
+The tasks run `docker compose` from `apps/docs`; run `down` there, or from anywhere with `-f apps/docs/compose.yaml`. It listens on `127.0.0.1:3000`, or on `DOCS_PORT`. The image builds from the repository's root, which the site reads. The site with live reload runs in the dev container with `run:dev:vite`; a `development` profile would hold only the services it needs beside it, such as a database.
 
 ### Versions
 
