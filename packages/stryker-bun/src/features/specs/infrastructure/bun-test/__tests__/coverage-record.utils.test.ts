@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { StrykerNamespace } from '../coverage-record.utils.ts';
 import { recordCoverage } from '../coverage-record.utils.ts';
+import type { StrykerNamespace } from '../stryker-namespace.types.ts';
 
 const SPEC_PATH = 'src/__tests__/order.test.ts';
 

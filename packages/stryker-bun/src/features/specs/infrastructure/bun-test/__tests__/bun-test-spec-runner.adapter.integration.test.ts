@@ -19,7 +19,9 @@ import {
   COVERED_UNIT,
   crashWorkerDuringRun,
   layUnit,
+  RUNAWAY_UNIT,
   removeLaidUnits,
+  runawaySpecPath,
   selectUnitCoverage,
   UNIT,
 } from './bun-test-unit.fixtures.ts';
@@ -186,6 +188,41 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
     // Assert
     expect(failure?.cause).toBeInstanceOf(Error);
+  });
+
+  it.each([
+    {
+      condition: 'the active mutant runs past its hit limit',
+      specs: {
+        activeMutantId: '1',
+        hitLimit: 10,
+        isCoverageRecorded: false,
+        specPaths: [
+          runawaySpecPath,
+        ],
+      },
+      status: SpecRunStatus.TimedOut,
+    },
+    {
+      condition: 'the run has no hit limit',
+      specs: {
+        activeMutantId: '1',
+        isCoverageRecorded: false,
+        specPaths: [
+          runawaySpecPath,
+        ],
+      },
+      status: SpecRunStatus.Passed,
+    },
+  ])('should end the run as timed out at once only when $condition', async ({ specs, status }) => {
+    // Arrange
+    const { runner } = createRunnerIn(RUNAWAY_UNIT);
+
+    // Act
+    const run = await runner.runSpecs(specs, CONTEXT);
+
+    // Assert
+    expect(run.status).toBe(status);
   });
 
   it('should fail with a defect of its own when bun cannot start in the unit', async () => {

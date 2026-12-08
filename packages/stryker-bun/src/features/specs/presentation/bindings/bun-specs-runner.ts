@@ -167,6 +167,11 @@ const createBunSpecsRunner = (dependencies: BunSpecsRunnerDependencies): TestRun
               filePath: UnitRelativePath.create(
                 relative(dependencies.unitFolderPath, options.sandboxFileName),
               ),
+              ...(options.hitLimit === undefined
+                ? {}
+                : {
+                    hitLimit: options.hitLimit,
+                  }),
               id: options.activeMutant.id,
             },
             unitSpecs,

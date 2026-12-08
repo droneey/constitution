@@ -9,6 +9,7 @@ interface Mutant {
   // its file loads, or the coverage is unknown, so the specs whose imports reach its file run.
   readonly coveringSpecPaths?: readonly UnitRelativePath[];
   readonly filePath: UnitRelativePath;
+  readonly hitLimit?: number;
   readonly id: string;
 }
 
@@ -43,6 +44,11 @@ const createRunSpecs =
           ? {}
           : {
               activeMutantId: input.mutant.id,
+            }),
+        ...(input.mutant?.hitLimit === undefined
+          ? {}
+          : {
+              hitLimit: input.mutant.hitLimit,
             }),
         isCoverageRecorded: input.isCoverageRecorded,
         specPaths,

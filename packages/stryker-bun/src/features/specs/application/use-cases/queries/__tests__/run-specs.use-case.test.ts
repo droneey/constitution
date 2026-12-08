@@ -134,12 +134,14 @@ describe('createRunSpecs', () => {
             shopSpecPath,
           ],
           filePath: orderPath,
+          hitLimit: 700,
           id: '7',
         },
         unitSpecs,
       },
       specs: {
         activeMutantId: '7',
+        hitLimit: 700,
         isCoverageRecorded: false,
         specPaths: [
           shopSpecPath,

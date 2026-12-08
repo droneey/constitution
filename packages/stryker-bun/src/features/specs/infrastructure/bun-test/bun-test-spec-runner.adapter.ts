@@ -9,6 +9,7 @@ import type { MutantCoverage, SpecRun } from '../../domain/spec-run/value-object
 import { SpecRunStatus } from '../../domain/spec-run/value-objects';
 import { COVERAGE_FILE_NAME } from './coverage-file.constants.ts';
 import { mutantCoverageSchema } from './dtos/mutant-coverage.dto.ts';
+import { HIT_LIMIT_EXIT_CODE, HIT_LIMIT_VARIABLE } from './hit-limit.constants.ts';
 import { MUTATION_CONFIG_FILE_NAME } from './mutation-config.constants.ts';
 import { selectNamedVariables } from './named-variables.utils.ts';
 import { readStreamText } from './stream-text.utils.ts';
@@ -46,12 +47,16 @@ const preloadOption = `--preload=${join(import.meta.dir, '../../../../entrypoint
 // counted where the runner reads them.
 const recordingOption = `--preload=${join(import.meta.dir, '../../../../entrypoints/record-coverage/main.ts')}`;
 
+// Why: the preload ends the run the moment the active mutant passes its hit limit.
+const limitingOption = `--preload=${join(import.meta.dir, '../../../../entrypoints/limit-hits/main.ts')}`;
+
 // Why: a mutant's verdict needs no case past the first failure.
 const COMMAND = [
   'bun',
   configOption,
   'test',
   '--bail',
+  limitingOption,
 ] as const;
 
 const createBunTestSpecRunnerAdapter = ({
@@ -82,6 +87,8 @@ const createBunTestSpecRunnerAdapter = ({
           cwd: unitFolderPath,
           env: {
             ...passedOnVariables,
+            // Why: a run with no hit limit runs with one no count passes.
+            [HIT_LIMIT_VARIABLE]: String(specs.hitLimit ?? Number.POSITIVE_INFINITY),
             // Stryker disable next-line ConditionalExpression: Bun leaves out a variable set to undefined, so the specs see the same variables either way
             ...(specs.activeMutantId === undefined
               ? {}
@@ -161,7 +168,9 @@ const createBunTestSpecRunnerAdapter = ({
         ]),
       );
 
-      if (timeoutSignal.aborted) {
+      // Why: a run past its hit limit runs away as one past its time does, and Stryker counts both as
+      // a timeout.
+      if (timeoutSignal.aborted || run.exitCode === HIT_LIMIT_EXIT_CODE) {
         return {
           status: SpecRunStatus.TimedOut,
         };

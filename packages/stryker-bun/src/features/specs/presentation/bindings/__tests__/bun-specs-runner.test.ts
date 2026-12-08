@@ -331,6 +331,7 @@ describe('createBunSpecsRunner', () => {
     // Act
     await answering.runner.mutantRun({
       ...MUTANT_RUN_OPTIONS,
+      hitLimit: 700,
       testFilter: [
         shopSpecPath,
       ],
@@ -346,6 +347,7 @@ describe('createBunSpecsRunner', () => {
               shopSpecPath,
             ],
             filePath: UnitRelativePath.create('src/order.ts'),
+            hitLimit: 700,
             id: '7',
           },
           unitSpecs,

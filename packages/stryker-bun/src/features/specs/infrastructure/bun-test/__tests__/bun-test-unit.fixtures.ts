@@ -16,6 +16,7 @@ import { recognise } from '#/libs/errors';
 
 import { SPEC_SCENARIO } from '../../../application/contracts/__tests__/spec-runner.suite.ts';
 import type { MutantCoverage, SpecRun } from '../../../domain/spec-run/value-objects';
+import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 
 type Files = Readonly<Record<string, string>>;
 
@@ -38,6 +39,16 @@ const COVERED_UNIT: Files = {
     "import { test } from 'bun:test';\n\nimport { price } from '../price.ts';\n\ntest('should hold', () => {\n  price();\n});\n",
   'src/price.ts':
     "const ns = (globalThis.__stryker__ ??= {});\nconst coverage = (ns.mutantCoverage ??= { perTest: {}, static: {} });\nconst cover = (id) => {\n  const hits = ns.currentTestId ? (coverage.perTest[ns.currentTestId] ??= {}) : coverage.static;\n  hits[id] = (hits[id] ?? 0) + 1;\n};\n\ncover('price-load');\n\nexport const price = () => {\n  cover('price-call');\n};\n\nexport const discount = () => {\n  cover('discount-call');\n};\n",
+} as const;
+
+const runawaySpecPath = UnitRelativePath.create('src/__tests__/runaway.test.ts');
+
+// Why: the spec imitates Stryker's instrumented code, which counts each hit of the active mutant
+// when the runner names a hit count, in a loop the active mutant would keep going a thousand times.
+const RUNAWAY_UNIT: Files = {
+  'bunfig.mutation.toml': '[test]\n',
+  [runawaySpecPath]:
+    "import { test } from 'bun:test';\n\nconst ns = (globalThis.__stryker__ ??= {});\nns.activeMutant ??= process.env.__STRYKER_ACTIVE_MUTANT__;\nconst isActive = (id) => {\n  if (ns.activeMutant !== id) {\n    return false;\n  }\n  if (ns.hitCount !== undefined && ++ns.hitCount > ns.hitLimit) {\n    throw new Error('Stryker: Hit count limit reached');\n  }\n  return true;\n};\n\ntest('should hold', () => {\n  for (let hit = 0; hit < 1000 && isActive('1'); hit += 1) {}\n});\n",
 } as const;
 
 const coveredUnitMutantIds: ReadonlySet<string> = new Set([
@@ -205,4 +216,13 @@ const crashWorkerDuringRun = async (): Promise<{
 };
 
 export type { Files };
-export { COVERED_UNIT, crashWorkerDuringRun, layUnit, removeLaidUnits, selectUnitCoverage, UNIT };
+export {
+  COVERED_UNIT,
+  crashWorkerDuringRun,
+  layUnit,
+  RUNAWAY_UNIT,
+  removeLaidUnits,
+  runawaySpecPath,
+  selectUnitCoverage,
+  UNIT,
+};

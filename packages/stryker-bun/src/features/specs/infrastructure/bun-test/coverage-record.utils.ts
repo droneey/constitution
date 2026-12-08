@@ -1,10 +1,5 @@
 import type { MutantCoverage } from '../../domain/spec-run/value-objects';
-
-// Why: the namespace Stryker's instrumented code reads the current test from and counts hits in.
-interface StrykerNamespace {
-  currentTestId?: string | undefined;
-  mutantCoverage?: MutantCoverage;
-}
+import type { StrykerNamespace } from './stryker-namespace.types.ts';
 
 type Hook = (run: () => void) => void;
 
@@ -36,5 +31,4 @@ const recordCoverage = (host: CoverageRecordHost): void => {
   });
 };
 
-export type { StrykerNamespace };
 export { recordCoverage };
