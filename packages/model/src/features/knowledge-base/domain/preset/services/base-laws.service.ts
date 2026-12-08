@@ -28,7 +28,7 @@ interface EntryWrites {
 }
 
 const addTo = <TKey>(map: Map<TKey, Set<string>>, key: TKey, rule: string): void => {
-  map.set(key, (map.get(key) ?? new Set()).add(rule));
+  map.getOrInsertComputed(key, () => new Set()).add(rule);
 };
 
 const listEntryWrites = (entries: readonly PresetEntry[]): EntryWrites => {
@@ -46,13 +46,11 @@ const listEntryWrites = (entries: readonly PresetEntry[]): EntryWrites => {
       if (list === undefined) {
         addTo(scalars, key, entry.rule);
       } else {
-        const byItem = items.get(key) ?? new Map<string, Set<string>>();
+        const byItem = items.getOrInsertComputed(key, () => new Map<string, Set<string>>());
 
         for (const member of list) {
           addTo(byItem, writeCanonical(member), entry.rule);
         }
-
-        items.set(key, byItem);
       }
     }
   }

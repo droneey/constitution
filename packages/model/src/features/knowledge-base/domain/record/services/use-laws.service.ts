@@ -94,7 +94,7 @@ const listUsers = (
       ],
       listNext,
     )) {
-      users.set(name, (users.get(name) ?? new Set()).add(rule.place.slice));
+      users.getOrInsertComputed(name, () => new Set()).add(rule.place.slice);
     }
   }
 

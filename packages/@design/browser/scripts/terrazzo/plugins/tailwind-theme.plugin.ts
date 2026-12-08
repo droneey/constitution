@@ -95,7 +95,7 @@ const createTailwindThemePlugin = ({ filename, theme }: TailwindThemeOptions): P
     for (const text of texts) {
       const kind = readKind(text.token);
       const family = readFamily(text);
-      const kindFamily = familyByKind.has(kind) ? familyByKind.get(kind) : family;
+      const kindFamily = familyByKind.getOrInsert(kind, family);
 
       if (family !== kindFamily) {
         logger.error({
@@ -105,8 +105,6 @@ const createTailwindThemePlugin = ({ filename, theme }: TailwindThemeOptions): P
           message: `${text.token.id} names another family than the rest of its kind, ${kind}`,
         });
       }
-
-      familyByKind.set(kind, kindFamily);
     }
 
     const blocks = [

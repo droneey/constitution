@@ -84,15 +84,13 @@ const createWordIndex = (concepts: readonly IndexedConcept[]): WordIndex => {
       for (const word of words) {
         const normal = normalizeWord(word);
         const key = `${kind}\u0000${normal}`;
-        const entry = merged.get(key) ?? {
+        const entry = merged.getOrInsertComputed(key, () => ({
           concepts: new Set<string>(),
           kind,
           word: normal,
-        };
+        }));
 
         entry.concepts.add(concept.id);
-
-        merged.set(key, entry);
       }
     }
   }

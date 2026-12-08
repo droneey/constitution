@@ -84,22 +84,16 @@ const bookReports = new Map<string, Reports>();
 const declarationReports = new Map<string, Reports>();
 
 // Why: a book is checked with the books beside it, or, for one that lies apart from the books it requires, with those.
-const readBookReports = (folder: string, required?: readonly string[]): Reports => {
-  const known =
-    bookReports.get(folder) ??
+const readBookReports = (folder: string, required?: readonly string[]): Reports =>
+  bookReports.getOrInsertComputed(folder, () =>
     checkBook({
       book: readFiles(folder),
       library: required === undefined ? readLibrary(folder) : required.map(readFiles),
-    });
+    }),
+  );
 
-  bookReports.set(folder, known);
-
-  return known;
-};
-
-const readDeclarationReports = (name: string): Reports => {
-  const known =
-    declarationReports.get(name) ??
+const readDeclarationReports = (name: string): Reports =>
+  declarationReports.getOrInsertComputed(name, () =>
     checkDeclaration({
       declaration: {
         name,
@@ -109,11 +103,7 @@ const readDeclarationReports = (name: string): Reports => {
         ...declarationLibrary,
         ...readInstalled(name),
       ],
-    });
-
-  declarationReports.set(name, known);
-
-  return known;
-};
+    }),
+  );
 
 export { readBookReports, readDeclarationReports, syntaxTrees };

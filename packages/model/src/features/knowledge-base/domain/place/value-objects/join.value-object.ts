@@ -32,32 +32,24 @@ const extend = (stack: ReadonlySet<string>, concept: string): ReadonlySet<string
     concept,
   ]);
 
-const listMembers = (state: JoinState, concept: string): readonly string[] => {
-  const known = state.members.get(concept);
+const listMembers = (state: JoinState, concept: string): readonly string[] =>
+  state.members.getOrInsertComputed(concept, () => {
+    const { scope } = state.source;
 
-  if (known !== undefined) {
-    return known;
-  }
-
-  const { scope } = state.source;
-  const found = [
-    ...state.source.markers,
-  ]
-    .filter(
-      ([, marker]) =>
-        (scope === undefined ||
-          (scope.has(marker.place) && marker.with.every((chapter) => scope.has(chapter)))) &&
-        // Stryker disable next-line ConditionalExpression: a marker of no concept is a kind of none; it narrows the type
-        marker.concept !== undefined &&
-        state.source.kindsOf(marker.concept).has(concept),
-    )
-    .map(([id]) => id)
-    .sort(compareCodePoints);
-
-  state.members.set(concept, found);
-
-  return found;
-};
+    return [
+      ...state.source.markers,
+    ]
+      .filter(
+        ([, marker]) =>
+          (scope === undefined ||
+            (scope.has(marker.place) && marker.with.every((chapter) => scope.has(chapter)))) &&
+          // Stryker disable next-line ConditionalExpression: a marker of no concept is a kind of none; it narrows the type
+          marker.concept !== undefined &&
+          state.source.kindsOf(marker.concept).has(concept),
+      )
+      .map(([id]) => id)
+      .sort(compareCodePoints);
+  });
 
 const listGlobs = (state: JoinState, marker: string): readonly string[] =>
   state.source.markers.get(marker)?.globs ?? [];
