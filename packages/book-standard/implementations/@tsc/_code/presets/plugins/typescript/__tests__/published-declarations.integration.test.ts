@@ -2,8 +2,8 @@ import path from 'node:path';
 
 import { afterAll, afterEach, describe, expect, it, spyOn } from 'bun:test';
 
-import { isVariableStatement, SyntaxKind } from 'typescript/unstable/ast';
-import { API } from 'typescript/unstable/async';
+import { isVariableStatement, SyntaxKind } from 'typescript/ast';
+import { API } from 'typescript/async';
 
 import type { PublishedUnit } from '../published-declarations.ts';
 import { nameHost } from '../published-declarations.ts';

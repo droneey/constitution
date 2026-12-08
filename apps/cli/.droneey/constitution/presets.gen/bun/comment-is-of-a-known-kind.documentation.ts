@@ -2,8 +2,8 @@
 // publish, with its members, as published-declarations.ts finds them. A JSDoc with a `@throws` tag,
 // which names an expected failure, or a `@deprecated` tag, which marks code kept for old callers,
 // is exempt. The arguments name the files to leave out, as published-declarations.ts reads them.
-import type { Node } from 'typescript/unstable/ast';
-import { SyntaxKind } from 'typescript/unstable/ast';
+import type { Node } from 'typescript/ast';
+import { SyntaxKind } from 'typescript/ast';
 
 import type { Published } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';

@@ -90,7 +90,7 @@
     "react": "^19.3.1",
     "syncpack": "15.3.3",
     "tsdown": "0.23.8",
-    "typescript": "7.0.2"
+    "typescript": "7.1.1-rc"
   },
   "peerDependencies": {
     "ink": "^8.0.0",

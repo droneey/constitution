@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import { API } from 'typescript/unstable/async';
+import { API } from 'typescript/async';
 
 import { layFolder, removeLaidFolders, unitTsconfig } from './published-declarations.fixtures.ts';
 
@@ -23,8 +23,10 @@ async function checkUnit(unit: string): Promise<
   });
 
   try {
-    const snapshot = await api.updateSnapshot({
-      openProject: path.join(unit, 'tsconfig.json'),
+    const snapshot = await api.createSnapshot({
+      openProjects: [
+        path.join(unit, 'tsconfig.json'),
+      ],
     });
     const diagnostics = (await snapshot.getProjects()[0]?.program.getSemanticDiagnostics()) ?? [];
 
