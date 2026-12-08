@@ -79,7 +79,8 @@
     "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",
     "PATH": "/home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
     "CLAUDE_CONFIG_DIR": "/home/dev/.claude",
-    "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config"
+    "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config",
+    "MISE_ENV": "dev-container"
   },
   "postCreateCommand": "mise install",
   "remoteUser": "dev",

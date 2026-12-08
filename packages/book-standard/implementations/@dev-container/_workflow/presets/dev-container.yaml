@@ -7,6 +7,7 @@ dev-container-installs-the-pinned-tools:
           version: 2026.12.5
       containerEnv:
         MISE_TRUSTED_CONFIG_PATHS: ${containerWorkspaceFolder}
+        MISE_ENV: dev-container
         PATH: /home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       postCreateCommand: mise install
 dependencies-installed-into-a-container-volume:

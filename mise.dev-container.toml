@@ -1,0 +1,5 @@
+# Why: the dev container, whose MISE_ENV is dev-container, installs the agent's CLI and GitHub's, for
+# pushes, from these pins; the machines and CI never run them, so mise.toml leaves them out.
+[tools]
+claude = "2.1.337"
+gh = "2.106.1"
