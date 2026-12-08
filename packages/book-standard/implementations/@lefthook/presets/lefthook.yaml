@@ -6,9 +6,8 @@
       assert_lefthook_installed: true
       pre-commit:
         parallel: true
-  # Why: a hook holds the path to the lefthook that installed it, so a hook installed in a container
-  # finds no lefthook on the machine; a command finds it in both. lefthook reads this key only from
-  # the root file, never from a file it extends.
+  # Why: lefthook reads this key only from the root file, and a command holds on the Mac and in a
+  # container alike, where the installer's own path holds in one.
   - with:
       - mise
     lefthook.yaml:
