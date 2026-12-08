@@ -24,7 +24,7 @@ import {
   readWhole,
 } from './itf.fixtures';
 
-// The spec's root files are trees of scalar leaves, keyed items and one list, whatever their format; each is replayed
+// Why: the spec's root files are trees of scalar leaves, keyed items and one list, whatever their format; each is replayed
 // as YAML: a leaf `k` at the top, a field `i.f` in the item named `i` of `items`, the list at `list`, a filler `z` so
 // no file is empty, `# layout` comment lines for the spec's layout and an anchor on the root for an uneditable file.
 const specPath = join(import.meta.dir, '..', '..', 'quint', 'mbt_presets.qnt');

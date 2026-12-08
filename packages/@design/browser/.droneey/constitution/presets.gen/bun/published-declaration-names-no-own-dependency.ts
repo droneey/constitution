@@ -1,10 +1,3 @@
-// Run from a unit's folder: reports each declaration the unit publishes, as
-// published-declarations.ts finds them, whose signature names a type declared in a package of the
-// unit's `dependencies`, its peers left out: a caller who reads the signature would need that
-// package's types, which only its peers are sure to install. The signature is what a declaration
-// file prints of it: its annotations, heritage clauses, type parameters and members, the type
-// inferred where an annotation is missing, and the unit's own declarations these name, in turn. The
-// arguments name the files to leave out, as published-declarations.ts reads them.
 import { readFileSync } from 'node:fs';
 
 import type { Node } from 'typescript/ast';
@@ -15,7 +8,7 @@ import { SymbolFlags } from 'typescript/async';
 import type { Published, UnitFile } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';
 
-// A declaration of these kinds with no annotation gets the type of its initializer or its context.
+// Why: a declaration of these kinds with no annotation gets the type of its initializer or its context.
 const inferredValueKinds = new Set<SyntaxKind>([
   SyntaxKind.Parameter,
   SyntaxKind.PropertyAssignment,
@@ -23,7 +16,7 @@ const inferredValueKinds = new Set<SyntaxKind>([
   SyntaxKind.VariableDeclaration,
 ]);
 
-// A declaration of these kinds with no annotation gets the return type of its body.
+// Why: a declaration of these kinds with no annotation gets the return type of its body.
 const inferredReturnKinds = new Set<SyntaxKind>([
   SyntaxKind.ArrowFunction,
   SyntaxKind.FunctionDeclaration,
@@ -52,7 +45,7 @@ function readField(node: Node, key: 'body' | 'initializer' | 'type'): unknown {
   return Reflect.get(node, key);
 }
 
-// A declaration file prints no body and no initializer, only what the signature says.
+// Why: a declaration file prints no body and no initializer, only what the signature says.
 function checkIsPrinted(parent: Node, child: Node): boolean {
   return (
     readField(parent, 'initializer') !== child &&

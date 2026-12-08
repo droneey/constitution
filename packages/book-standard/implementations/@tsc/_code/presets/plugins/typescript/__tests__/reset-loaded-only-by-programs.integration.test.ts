@@ -11,7 +11,6 @@ afterAll(removeLaidFolders);
 
 const book = path.join(import.meta.dir, '../../../../../../..');
 
-// Each type error, by the file it stands in and its code.
 async function checkUnit(unit: string): Promise<
   readonly (readonly [
     string,

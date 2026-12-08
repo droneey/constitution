@@ -1,9 +1,5 @@
-// Run from a unit's folder: reads the unit's TypeScript project and finds the declarations it
-// publishes, that is those an entry of its package.json (`exports`, `main`, `bin`) exports,
-// directly or through re-exports. Each argument is a glob of files to leave out, or `@<file>` for
-// the globs that file holds, one a line; the globs are read from the unit's folder.
-// shortcut: it reads TypeScript 7's unstable API, so a new TypeScript release may break it; move to
-// the stable API once TypeScript ships one.
+// Why: it reads TypeScript 7's unstable API, so a new TypeScript release may break it; move to the
+// stable API once TypeScript ships one.
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
@@ -30,7 +26,7 @@ export interface PublishedUnit {
   readonly published: readonly Published[];
 }
 
-// A declaration of these kinds is a value only, so a type-only export leaves it unpublished.
+// Why: a declaration of these kinds is a value only, so a type-only export leaves it unpublished.
 const valueOnlyKinds = new Set<SyntaxKind>([
   SyntaxKind.VariableDeclaration,
   SyntaxKind.FunctionDeclaration,
@@ -92,9 +88,9 @@ function collectTargets(value: unknown): readonly string[] {
   return Object.values(value).flatMap(collectTargets);
 }
 
-// A target's `*` stands for any text, slashes included, as in a subpath pattern of `exports`.
-// shortcut: a subpath pattern is matched against the source files only, so one into a build's
-// output finds no entry; map it back as `mapToSource` does once a unit exports one.
+// Why: a target's `*` stands for any text, slashes included, as in a subpath pattern of `exports`.
+// A subpath pattern is matched against the source files only, so one into a build's output finds
+// no entry; map it back as `mapToSource` does once a unit exports one.
 export function listEntryFiles(
   unit: string,
   manifest: Record<string, unknown>,
@@ -136,7 +132,7 @@ export function listEntryFiles(
 
 export function nameHost(host: Node): string {
   const named = isVariableStatement(host) ? host.declarationList.declarations[0] : host;
-  // A declaration's first identifier is its name: its modifiers are keywords.
+  // Why: a declaration's first identifier is its name: its modifiers are keywords.
   const name = named?.forEachChild((child) => (isIdentifier(child) ? child : undefined));
 
   return name === undefined ? `a ${SyntaxKind[host.kind]}` : `\`${name.text}\``;
@@ -173,7 +169,7 @@ function checkIsTypeOnlyAlias(node: Node): boolean {
   return false;
 }
 
-// A module is published once for its type-only exports and once for its values, so the order in
+// Why: a module is published once for its type-only exports and once for its values, so the order in
 // which concurrent calls reach it decides nothing.
 async function listPublished(
   checker: Checker,
@@ -181,7 +177,7 @@ async function listPublished(
 ): Promise<readonly Published[]> {
   const seenModules = new Set<string>();
 
-  // Each link of an alias chain names the next, so the chain is followed one call at a time.
+  // Why: each link of an alias chain names the next, so the chain is followed one call at a time.
   async function resolveAlias(
     symbol: CompilerSymbol,
     isTypeOnly: boolean,
@@ -267,7 +263,8 @@ async function listPublished(
   return found.flat();
 }
 
-// The unit's own files, by their real names: a workspace dependency's files are its own unit's.
+// Why: a workspace dependency's files are its own unit's, so only the unit's own files are listed,
+// by their real names.
 async function listUnitFiles(project: Project, unit: string): Promise<Map<string, string>> {
   const unitFiles = new Map<string, string>();
 
@@ -307,7 +304,7 @@ async function listEntrySymbols(
         );
       }
 
-      // An entry that is a script, not a module, exports nothing.
+      // Why: an entry that is a script, not a module, exports nothing.
       return project.checker.getSymbolAtLocation(sourceFile);
     }),
   );
@@ -339,7 +336,7 @@ export async function readPublishedUnit(args: readonly string[]): Promise<Publis
     cwd: unit,
   });
 
-  // The nodes are read through the API, so it stays open until the caller is done with them.
+  // Why: the nodes are read through the API, so it stays open until the caller is done with them.
   try {
     const snapshot = await api.createSnapshot({
       openProjects: [

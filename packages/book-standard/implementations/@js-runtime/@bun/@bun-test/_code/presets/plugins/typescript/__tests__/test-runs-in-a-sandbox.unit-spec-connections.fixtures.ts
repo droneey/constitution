@@ -122,7 +122,6 @@ function setTarget(owner: object, name: string, value: unknown): void {
   });
 }
 
-// Lays every target and fetch in place as the transports they stand for, then loads the plugin.
 async function loadPlugin(): Promise<Mock<(...args: unknown[]) => string>> {
   const fetchInPlace = mock((..._args: unknown[]) => 'fetched');
 
@@ -145,7 +144,7 @@ function restoreTargets(): void {
   setTarget(globalThis, 'fetch', originalFetch);
 }
 
-// A refusal is the plain Error the plugin throws, told apart from the TypeError of a bad call.
+// Why: a refusal is the plain Error the plugin throws, told apart from the TypeError of a bad call.
 function settle(call: () => unknown): unknown {
   try {
     return call();

@@ -1,14 +1,10 @@
-// Run from a unit's folder: reports each JSDoc that stands on a declaration the unit does not
-// publish, with its members, as published-declarations.ts finds them. A JSDoc with a `@throws` tag,
-// which names an expected failure, or a `@deprecated` tag, which marks code kept for old callers,
-// is exempt. The arguments name the files to leave out, as published-declarations.ts reads them.
 import type { Node } from 'typescript/ast';
 import { SyntaxKind } from 'typescript/ast';
 
 import type { Published } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';
 
-// A JSDoc inside a body documents a local of the published declaration, not one of its members.
+// Why: a JSDoc inside a body documents a local of the published declaration, not one of its members.
 const bodyKinds = new Set<SyntaxKind>([
   SyntaxKind.Block,
   SyntaxKind.ArrowFunction,
