@@ -1,62 +1,54 @@
 {
   "image": "debian:trixie-20261123",
   "mounts": [
-    "target=${containerWorkspaceFolder}/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/apps/cli/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/apps/docs/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/@design/brand/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/@design/browser/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/@design/cli/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/@design/tokens/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/book-standard/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/brand/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
-    "target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume",
-    "source=${devcontainerId}-claude,target=/home/dev/.claude,type=volume",
-    "source=${devcontainerId}-ssh,target=/home/dev/.ssh,type=volume",
-    "source=${devcontainerId}-ssh-host-keys,target=/var/lib/ssh-host-keys,type=volume",
-    "source=${devcontainerId}-git,target=/home/dev/.config/git,type=volume",
-    "source=${devcontainerId}-gh,target=/home/dev/.config/gh,type=volume"
+    {
+      "source": "${devcontainerId}-node-modules",
+      "target": "${containerWorkspaceFolder}/node_modules",
+      "type": "volume"
+    },
+    "source=${devcontainerId}-node-modules-apps-cli,target=${containerWorkspaceFolder}/apps/cli/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-apps-docs,target=${containerWorkspaceFolder}/apps/docs/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-design-brand,target=${containerWorkspaceFolder}/packages/@design/brand/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-design-browser,target=${containerWorkspaceFolder}/packages/@design/browser/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-design-cli,target=${containerWorkspaceFolder}/packages/@design/cli/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-design-tokens,target=${containerWorkspaceFolder}/packages/@design/tokens/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-book-standard,target=${containerWorkspaceFolder}/packages/book-standard/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-brand,target=${containerWorkspaceFolder}/packages/brand/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-model,target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
+    "source=${devcontainerId}-node-modules-packages-stryker-bun,target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume",
+    {
+      "source": "${devcontainerId}-claude",
+      "target": "/home/dev/.claude",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-ssh",
+      "target": "/home/dev/.ssh",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-ssh-host-keys",
+      "target": "/var/lib/ssh-host-keys",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-git",
+      "target": "/home/dev/.config/git",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-gh",
+      "target": "/home/dev/.config/gh",
+      "type": "volume"
+    }
   ],
   "onCreateCommand": {
-    "dependencies": [
-      "sudo",
-      "chown",
-      "dev:dev",
-      "${containerWorkspaceFolder}/node_modules",
-      "${containerWorkspaceFolder}/apps/cli/node_modules",
-      "${containerWorkspaceFolder}/apps/docs/node_modules",
-      "${containerWorkspaceFolder}/packages/@design/brand/node_modules",
-      "${containerWorkspaceFolder}/packages/@design/browser/node_modules",
-      "${containerWorkspaceFolder}/packages/@design/cli/node_modules",
-      "${containerWorkspaceFolder}/packages/@design/tokens/node_modules",
-      "${containerWorkspaceFolder}/packages/book-standard/node_modules",
-      "${containerWorkspaceFolder}/packages/brand/node_modules",
-      "${containerWorkspaceFolder}/packages/model/node_modules",
-      "${containerWorkspaceFolder}/packages/stryker-bun/node_modules"
-    ],
-    "sign-ins": [
-      "sudo",
-      "chown",
-      "dev:dev",
-      "/home/dev/.claude",
-      "/home/dev/.ssh",
-      "/home/dev/.config/git",
-      "/home/dev/.config/gh"
-    ],
-    "umask": [
-      "sudo",
-      "usermod",
-      "--comment",
-      "umask=022",
-      "dev"
-    ],
-    "ssh-server": [
-      "sudo",
-      "sh",
-      "-c",
-      "mkdir -p /run/sshd && { test -f /var/lib/ssh-host-keys/ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N '' -f /var/lib/ssh-host-keys/ssh_host_ed25519_key; } && echo 'HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key' > /etc/ssh/sshd_config.d/dev-container.conf"
-    ]
+    "dependencies": "findmnt -rno TARGET | grep -x '.*/node_modules' | xargs sudo chown dev:dev",
+    "umask": "sudo usermod --comment umask=022 dev",
+    "ssh-server": "sudo mkdir -p /run/sshd && { sudo test -f /var/lib/ssh-host-keys/ssh_host_ed25519_key || sudo ssh-keygen -q -t ed25519 -N '' -f /var/lib/ssh-host-keys/ssh_host_ed25519_key; } && echo 'HostKey /var/lib/ssh-host-keys/ssh_host_ed25519_key' | sudo tee /etc/ssh/sshd_config.d/dev-container.conf > /dev/null",
+    "claude-sign-in": "sudo chown dev:dev /home/dev/.claude /home/dev/.ssh",
+    "git-settings": "sudo chown dev:dev /home/dev/.config/git",
+    "gh-sign-in": "sudo chown dev:dev /home/dev/.config/gh"
   },
   "features": {
     "ghcr.io/devcontainers-extra/features/mise:1.0.0": {

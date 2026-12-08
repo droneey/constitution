@@ -19,7 +19,10 @@ A rebuild replaces the container's own files and an anonymous volume with it: ev
 ```json title="Avoid"
 {
   "mounts": [
-    "target=/home/dev/.claude,type=volume"
+    {
+      "target": "/home/dev/.claude",
+      "type": "volume"
+    }
   ]
 }
 ```
@@ -27,7 +30,11 @@ A rebuild replaces the container's own files and an anonymous volume with it: ev
 ```json title="Prefer"
 {
   "mounts": [
-    "source=${devcontainerId}-claude,target=/home/dev/.claude,type=volume"
+    {
+      "source": "${devcontainerId}-claude",
+      "target": "/home/dev/.claude",
+      "type": "volume"
+    }
   ]
 }
 ```
