@@ -40,17 +40,19 @@ class BookFileTooLargeError extends Error {
   }
 }
 
+// Why: Bun's recursive `readdirSync` descends into a linked folder, so the walk is by hand and stops at each link.
 const listFiles = (folder: string): readonly string[] =>
   readdirSync(folder, {
-    recursive: true,
     withFileTypes: true,
-  }).flatMap((entry) =>
-    entry.isDirectory()
-      ? []
+  }).flatMap((entry) => {
+    const path = join(folder, entry.name);
+
+    return entry.isDirectory()
+      ? listFiles(path)
       : [
-          join(entry.parentPath, entry.name),
-        ],
-  );
+          path,
+        ];
+  });
 
 const holdDescriptor = (
   descriptor: number,
@@ -88,18 +90,20 @@ const readText = (path: string): string | undefined => {
 const readBookFolder = (folder: string, name: string): BookFolderFiles | undefined =>
   existsSync(folder)
     ? {
-        files: listFiles(folder).flatMap((path) => {
-          const text = readText(path);
+        files: listFiles(folder)
+          .toSorted()
+          .flatMap((path) => {
+            const text = readText(path);
 
-          return text === undefined || text.includes(NUL)
-            ? []
-            : [
-                {
-                  path: relative(folder, path).split(sep).join('/'),
-                  text,
-                },
-              ];
-        }),
+            return text === undefined || text.includes(NUL)
+              ? []
+              : [
+                  {
+                    path: relative(folder, path).split(sep).join('/'),
+                    text,
+                  },
+                ];
+          }),
         name,
       }
     : undefined;

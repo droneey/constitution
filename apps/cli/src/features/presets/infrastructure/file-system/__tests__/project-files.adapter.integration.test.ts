@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from 'bun:test';
 import { layFolder, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
 
 import { runProjectFilesSuite } from '../../../application/contracts/__tests__/project-files.suite';
+import { PathKind } from '../../../domain/generation/value-objects';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createProjectFiles } from '../project-files.adapter';
 
@@ -55,6 +56,49 @@ describe('the project files adapter over the disk, reading', () => {
 
     // Assert
     expect(read).toBeUndefined();
+  });
+
+  it('should list a link in a folder as one path, not the files of the folder it leads to', () => {
+    // Arrange
+    const project = layFolder({
+      files: {
+        'listed/a.txt': 'a',
+        'real/b.txt': 'b',
+      },
+      links: {
+        'listed/linked': '../real',
+      },
+    });
+
+    // Act
+    const listed = createProjectFiles().listFolder(project, buildPath('listed'));
+
+    // Assert
+    expect(listed).toStrictEqual([
+      buildPath('listed/a.txt'),
+      buildPath('listed/linked'),
+    ]);
+  });
+
+  it('should see an absent file where its folder really lies when a folder on the path is a link', () => {
+    // Arrange
+    const project = layFolder({
+      files: {
+        'real/.keep': '',
+      },
+      links: {
+        linked: 'real',
+      },
+    });
+
+    // Act
+    const inspection = createProjectFiles().inspect(project, buildPath('linked/none.txt'));
+
+    // Assert
+    expect(inspection).toStrictEqual({
+      kind: PathKind.Absent,
+      realPath: buildPath('real/none.txt'),
+    });
   });
 
   it('should close the file when it reads its text', () => {

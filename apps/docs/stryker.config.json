@@ -48,7 +48,7 @@
   "tempDirName": ".stryker-tmp",
   "tsconfigFile": "stryker-has-no-tsconfig.json",
   "timeoutMS": 30000,
-  "concurrency": "50%",
+  "concurrency": "75%",
   "testRunner": "bun-specs",
   "coverageAnalysis": "off",
   "incremental": false,

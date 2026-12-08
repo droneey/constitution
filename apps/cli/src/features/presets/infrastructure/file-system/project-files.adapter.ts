@@ -13,20 +13,22 @@ import type { ProjectFolder } from '../../domain/shared/value-objects';
 import { ProjectPath } from '../../domain/shared/value-objects';
 import { checkIsAbsent, readDiskText } from './disk-text.utils';
 
+// Why: Bun's recursive `readdirSync` descends into a linked folder, so the walk is by hand and stops at each link.
 const listFiles = (folder: string): readonly string[] =>
   (existsSync(folder)
     ? readdirSync(folder, {
-        recursive: true,
         withFileTypes: true,
       })
     : []
-  ).flatMap((entry) =>
-    entry.isDirectory()
-      ? []
+  ).flatMap((entry) => {
+    const path = join(folder, entry.name);
+
+    return entry.isDirectory()
+      ? listFiles(path)
       : [
-          join(entry.parentPath, entry.name),
-        ],
-  );
+          path,
+        ];
+  });
 
 interface PathUnder {
   readonly folder: string;

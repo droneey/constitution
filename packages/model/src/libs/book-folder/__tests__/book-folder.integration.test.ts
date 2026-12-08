@@ -53,16 +53,19 @@ const layFolder = ({ files, links = {} }: FolderStart): string => {
 const countOpenFiles = (): number => readdirSync('/dev/fd').length;
 
 describe('readBookFolder', () => {
-  it('should read every text of the book at any depth, a link and a binary file left out, named as asked', () => {
+  it('should read every text of the book at any depth, a link to a file or a folder and a binary file left out, named as asked', () => {
     // Arrange
     const folder = layFolder({
       files: {
         'b/book.yaml': 'id: b\n',
         'b/copied/x.png': 'PNG\0',
         'b/core/chapter.yaml': 'requires: []\n',
+        'b/node_modules/.keep': '',
+        'elsewhere/x.yaml': 'x: 1\n',
       },
       links: {
         'b/link.yaml': 'book.yaml',
+        'b/node_modules/dependency': '../../elsewhere',
       },
     });
 
@@ -79,6 +82,10 @@ describe('readBookFolder', () => {
         {
           path: 'core/chapter.yaml',
           text: 'requires: []\n',
+        },
+        {
+          path: 'node_modules/.keep',
+          text: '',
         },
       ],
       name: './node_modules/b',

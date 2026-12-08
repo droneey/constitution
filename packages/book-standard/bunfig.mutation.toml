@@ -6,6 +6,8 @@ root = "."
 coverage = false
 pathIgnorePatterns = [
   "**/tests/**",
+  "**/plugins/shell/**",
+  "implementations/@ast-grep/presets/__tests__/**",
 ]
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
