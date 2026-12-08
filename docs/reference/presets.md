@@ -43,6 +43,7 @@ A setting key is the tool's own key, or `<list>[<field>=<value>]`, the item of a
 | `${constitution.presets}` | the generated folder, `.droneey/constitution/presets.gen` |
 | `${constitution.path}` | the program's folder, for its own tools |
 | `${unit.members}` | the folders of every unit this unit holds, one list item each |
+| `${unit.members.name}` | each of those folders as one word, every run of characters other than letters, digits, `_`, `.` and `-` written `-`, as a volume's name needs; in one item with `${unit.members}`, the same member's |
 | `${unit.exclude}` | the globs of the unit's [`exclude`](declaration.md#exclude), one list item each; `!regex '${unit.exclude}'` gives one regex for each |
 | `!copy <path>` | a file of the book, named from the preset file, copied as it is |
 | `!json`, `!ini` | the format of a file whose name has no extension |

@@ -90,7 +90,7 @@ const fill: SettingFill = {
   findValue: (parameter) => values.get(parameter),
   members: [
     'lib',
-    'svc/inner',
+    'svc/@inner',
   ],
   programPath: 'vendor/program',
   // Why: a place that holds a `!` cannot be negated or used as keys; a part is its
@@ -220,7 +220,7 @@ describe('fillSetting', () => {
           'foo',
           'bar',
           '/lib/**',
-          '/svc/inner/**',
+          '/svc/@inner/**',
           '!**/*.test.ts',
           '!**/test_*.py',
           2,
@@ -238,6 +238,21 @@ describe('fillSetting', () => {
         buildParameter('max'),
         buildParameter('folder'),
         true,
+      ],
+    },
+    {
+      condition: "when a list item reads each member's folder and its name",
+      filled: [
+        [
+          'name=lib,path=lib/node_modules',
+          'name=svc-inner,path=svc/@inner/node_modules',
+          'only=lib',
+          'only=svc-inner',
+        ],
+      ],
+      raw: [
+        `name=${writeVariable('unit.members.name')},path=${writeVariable('unit.members')}/node_modules`,
+        `only=${writeVariable('unit.members.name')}`,
       ],
     },
     {

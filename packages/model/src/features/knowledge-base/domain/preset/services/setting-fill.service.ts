@@ -14,6 +14,7 @@ import { translateGlob } from '../../place/services';
 import { requireGroup } from '../../shared/utils';
 import {
   excludeVariable,
+  memberNameVariable,
   membersVariable,
   PRESETS_FOLDER,
   PresetTag,
@@ -68,6 +69,9 @@ const fillSettingText = (text: string, fill: SettingFill): string | undefined =>
   return filled;
 };
 
+// Why: a member's folder named as one word, as a volume's name or a file's is, its slashes and `@` written `-`.
+const writeMemberName = (member: string): string => member.replaceAll(/[^A-Za-z0-9_.-]+/g, '-');
+
 // Why: a text that splices a place or a unit list (its members, its `exclude`) is one text for each glob or member, and
 // none of them is written where the place cannot be written exactly in that form or a parameter it reads is unset.
 const fillTexts = (
@@ -90,24 +94,24 @@ const fillTexts = (
     texts = texts.flatMap((each) => globs.map((glob) => each.replaceAll(mark, glob)));
   }
 
-  for (const [variable, members] of [
-    [
-      membersVariable,
-      fill.members,
-    ],
-    [
-      excludeVariable,
-      fill.exclude,
-    ],
-  ] as const) {
-    texts = texts.flatMap((each) =>
-      each.includes(variable)
-        ? members.map((member) => each.replaceAll(variable, member))
-        : [
-            each,
-          ],
-    );
-  }
+  texts = texts.flatMap((each) =>
+    each.includes(membersVariable) || each.includes(memberNameVariable)
+      ? fill.members.map((member) =>
+          each
+            .replaceAll(membersVariable, member)
+            .replaceAll(memberNameVariable, writeMemberName(member)),
+        )
+      : [
+          each,
+        ],
+  );
+  texts = texts.flatMap((each) =>
+    each.includes(excludeVariable)
+      ? fill.exclude.map((glob) => each.replaceAll(excludeVariable, glob))
+      : [
+          each,
+        ],
+  );
 
   const filled = texts.map((each) => fillSettingText(each, fill));
 

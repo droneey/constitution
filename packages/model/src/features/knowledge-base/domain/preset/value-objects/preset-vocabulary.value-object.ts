@@ -4,10 +4,13 @@ import { checkIsMember, requireGroup } from '../../shared/utils';
 
 const membersVariable = writeMark(MarkNamespace.Unit, 'members');
 
+const memberNameVariable = writeMark(MarkNamespace.Unit, 'members.name');
+
 const excludeVariable = writeMark(MarkNamespace.Unit, 'exclude');
 
 const UNIT_LISTS = [
   membersVariable,
+  memberNameVariable,
   excludeVariable,
 ] as const;
 
@@ -94,6 +97,7 @@ const generatorValues: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       'top',
       'leaf',
       'members',
+      'members.name',
       'exclude',
     ]),
   ],
@@ -249,6 +253,7 @@ export {
   getFilePath,
   goneValues,
   KEY_TAG,
+  memberNameVariable,
   membersVariable,
   modelNamespaces,
   PresetTag,
