@@ -1,6 +1,6 @@
 # Acceptance fixtures for `constitution presets write` and `presets check`
 
-These fixtures were written from `local/ontology/v9/CLI-PRESETS-DESIGN.md` alone, before `apps/cli` existed. The model's answers come from running its published queries on these trees. If the build disagrees with a fixture, the question goes back to the lead. Do not quietly edit the fixture.
+These fixtures were written from `.local/tasks/50/ontology/v9/CLI-PRESETS-DESIGN.md` alone, before `apps/cli` existed. The model's answers come from running its published queries on these trees. If the build disagrees with a fixture, the question goes back to the lead. Do not quietly edit the fixture.
 
 ## Ambiguities
 

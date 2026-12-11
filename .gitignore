@@ -36,7 +36,6 @@ id_rsa
 .claude/worktrees/
 .env*
 !.env.example
-/local/
 
 # js-runtime/bun
 
@@ -46,7 +45,7 @@ lefthook-local.yaml
 
 # mise
 mise.local.toml
-**/local/**
+**/.local/**
 
 # python
 __pycache__/

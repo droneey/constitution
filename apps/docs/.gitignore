@@ -48,7 +48,6 @@ reports/mutation/
 !**/.env.dist
 .env*
 !.env.example
-/local/
 
 # js-runtime/bun
 
@@ -59,7 +58,7 @@ reports/mutation/
 
 # mise
 mise.local.toml
-**/local/**
+**/.local/**
 
 # rumdl
 

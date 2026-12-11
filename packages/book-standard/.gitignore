@@ -45,7 +45,6 @@ __pycache__/
 **/node_modules/
 mise.local.toml
 .venv/
-**/local/**
+**/.local/**
 .env*
 !.env.example
-/local/

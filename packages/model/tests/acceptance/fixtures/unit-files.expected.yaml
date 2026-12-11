@@ -7,7 +7,7 @@
 # {family, code, subject}, compared as a multiset; then its declined files, in the files' shape: what
 # the unit would write were every `off` override lifted in every unit (CLI-PRESETS-DESIGN §1), an
 # alias of its files where no lifted rule changes them. A `!copy` body is {book, path}, the path from
-# the book's top. "MODEL n" is a line of local/ontology/v9/MODEL.md, "GD" GENERATION-DESIGN.md.
+# the book's top. "MODEL n" is a line of .local/tasks/50/ontology/v9/MODEL.md, "GD" GENERATION-DESIGN.md.
 #
 # Ambiguities, each resolved here by a choice (the owner decides where the build disagrees):
 #

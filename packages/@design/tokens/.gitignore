@@ -40,12 +40,11 @@ reports/mutation/
 !**/.env.dist
 .env*
 !.env.example
-/local/
 
 # js-runtime
 **/node_modules/
 mise.local.toml
-**/local/**
+**/.local/**
 
 # tsc
 tsc-cache.gen/

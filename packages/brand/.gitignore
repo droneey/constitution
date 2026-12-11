@@ -25,7 +25,6 @@ id_rsa
 *~
 .env*
 !.env.example
-/local/
 
 # js-runtime/bun
 .npmrc

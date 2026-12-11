@@ -1,7 +1,7 @@
 # What `checkEvidence`, `findConceptsMarking` and `readStatement` must give, over the library
 # [gen, gen-other] (QUERIES-DESIGN §2–4, §8). Written from MODEL.md and QUERIES-DESIGN alone,
 # before the queries exist; a disagreement goes back to the lead, never as a quiet edit here.
-# "MODEL n" is a line of local/ontology/v9/MODEL.md, "QD" QUERIES-DESIGN.md.
+# "MODEL n" is a line of .local/tasks/50/ontology/v9/MODEL.md, "QD" QUERIES-DESIGN.md.
 #
 # Inputs:
 # - A unit is {project, folder}: the declaration fixtures/projects/<project>/<folder>/constitution.yaml.

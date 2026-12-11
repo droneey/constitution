@@ -94,10 +94,11 @@
 - id: working-notes-folder.path
   concept: working-notes-folder
   glob:
-    - '**/${parameter.working-notes-folder}/**'
+    - '**/.${parameter.working-notes-folder}/**'
   pos:
-    - src/local/a.ts
+    - .local/a.md
+    - src/.local/a.ts
   neg:
-    - src/locale/a.ts
-    - src/local.ts
-    - src/locals/a.ts
+    - src/local/a.ts
+    - src/.locale/a.ts
+    - src/.local.ts
