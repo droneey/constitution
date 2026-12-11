@@ -43,3 +43,20 @@ dev-container-keeps-sign-ins-in-a-named-volume:
         type: volume
       onCreateCommand:
         gh-sign-in: sudo chown dev:dev /home/dev/.config/gh
+repository-code-runs-only-in-its-dev-container:
+  # Why: a line is known by its text, so a fence of three backticks would be taken for the fence of a block of the
+  # project's own further down, which a write then removes as out of order; four backticks are a fence few blocks use.
+  - ${unit.top}/AGENTS.md:
+      - '## Dev container'
+      - "The repository's code, its tools and its hooks run only in its dev container, never on the machine it runs on: files are read and edited from the machine, and every command runs in the container through its engine, in the folder it is run from, the repository's root, a worktree or a folder of either:"
+      - '````bash'
+      - 'root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"'
+      - 'docker exec -u dev -w "/workspaces/$(basename "$root")${PWD#"$root"}" "$(docker ps -q --filter label=devcontainer.local_folder="$root")" bash -lc ''<command>'''
+      - '````'
+      - 'When no container runs, the owner opens the folder in it; an agent never starts one or runs the command on the machine instead.'
+worktree-linked-by-relative-paths:
+  - with:
+      - git
+    ${unit.top}/.devcontainer/devcontainer.json:
+      onCreateCommand:
+        worktrees: git config worktree.useRelativePaths true

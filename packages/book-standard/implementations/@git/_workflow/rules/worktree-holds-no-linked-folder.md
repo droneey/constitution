@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No worktree holds, in a **folder**'s place, a link into another checkout, whether a **file** or a junction, such as a shared `node_modules` or `.venv`.
+No **worktree** holds, in a **folder**'s place, a link into another checkout, whether a **file** or a junction, such as a shared `node_modules` or `.venv`.
 
 ## Why
 

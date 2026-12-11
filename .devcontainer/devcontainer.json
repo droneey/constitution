@@ -31,7 +31,8 @@
     "dependencies": "findmnt -rno TARGET | grep -x '.*/node_modules' | xargs sudo chown dev:dev",
     "umask": "sudo usermod --comment umask=022 dev",
     "git-settings": "sudo chown dev:dev /home/dev/.config/git",
-    "gh-sign-in": "sudo chown dev:dev /home/dev/.config/gh"
+    "gh-sign-in": "sudo chown dev:dev /home/dev/.config/gh",
+    "worktrees": "git config worktree.useRelativePaths true"
   },
   "features": {
     "ghcr.io/devcontainers-extra/features/mise:1.0.0": {

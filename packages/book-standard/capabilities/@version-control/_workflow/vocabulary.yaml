@@ -195,6 +195,15 @@ concepts:
     with: []
     definition: The **working-notes folder** is the one folder a repository sets apart for
       its working notes.
+  - id: worktree
+    preferred: worktree
+    admitted: []
+    kind-of: folder
+    part-of: []
+    with: []
+    definition: A **worktree** is a folder that holds a checkout of the repository's files,
+      linked to the repository history of the clone it belongs to, which it shares with the
+      clone's other worktrees.
 fact-types: []
 parameters:
   - id: large-file-megabytes
