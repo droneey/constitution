@@ -36,7 +36,7 @@ dev-container-keeps-sign-ins-in-a-named-volume:
       onCreateCommand:
         git-settings: sudo chown dev:dev /home/dev/.config/git
   - with:
-      - github-actions
+      - github
     ${unit.top}/.devcontainer/devcontainer.json:
       mounts[source=${devcontainerId}-gh]:
         target: /home/dev/.config/gh

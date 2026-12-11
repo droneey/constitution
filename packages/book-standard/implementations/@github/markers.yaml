@@ -1,0 +1,38 @@
+- id: config-file.github.codeowners
+  concept: config-file
+  glob:
+    - CODEOWNERS
+    - .github/CODEOWNERS
+    - docs/CODEOWNERS
+  pos:
+    - CODEOWNERS
+    - .github/CODEOWNERS
+    - docs/CODEOWNERS
+  neg:
+    - src/CODEOWNERS
+    - .github/CODEOWNERS.md
+    - .github/workflows/CODEOWNERS
+- id: config-file.github.issue-template
+  concept: config-file
+  glob:
+    - '.github/ISSUE_TEMPLATE/*.yml'
+    - '.github/ISSUE_TEMPLATE/*.yaml'
+  pos:
+    - .github/ISSUE_TEMPLATE/bug.yml
+    - .github/ISSUE_TEMPLATE/config.yaml
+  neg:
+    - .github/ISSUE_TEMPLATE/bug.md
+    - .github/ISSUE_TEMPLATE/a/bug.yml
+    - src/.github/ISSUE_TEMPLATE/bug.yml
+- id: config-file.github.release-notes
+  concept: config-file
+  glob:
+    - .github/release.yml
+    - .github/release.yaml
+  pos:
+    - .github/release.yml
+    - .github/release.yaml
+  neg:
+    - release.yml
+    - .github/workflows/release.yml
+    - .github/releases.yml

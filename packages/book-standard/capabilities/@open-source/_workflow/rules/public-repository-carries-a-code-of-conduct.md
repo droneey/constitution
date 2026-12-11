@@ -12,7 +12,7 @@ Every **public repository** that **accepts contributions** carries a code of con
 
 ## Why
 
-A contributor who is harassed and finds no stated rules or contact has nowhere to turn, and leaves — GitHub's community health files.
+A contributor who is harassed and finds no stated rules or contact has nowhere to turn, and leaves — the OpenSSF Best Practices criteria.
 
 ## Examples
 

@@ -12,6 +12,7 @@ chapters:
   - yaml
   - shell
   - markdown
+  - github
   - github-actions
   - actionlint
   - js-runtime
