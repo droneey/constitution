@@ -55,8 +55,10 @@ repository-code-runs-only-in-its-dev-container:
       - '````'
       - 'When no container runs, the owner opens the folder in it; an agent never starts one or runs the command on the machine instead.'
 worktree-linked-by-relative-paths:
+  # Why: the commands of onCreateCommand run at once and git refuses a second writer of .git/config, so
+  # each writer waits for one lock on .git.
   - with:
       - git
     ${unit.top}/.devcontainer/devcontainer.json:
       onCreateCommand:
-        worktrees: git config worktree.useRelativePaths true
+        worktrees: flock .git git config worktree.useRelativePaths true

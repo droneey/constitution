@@ -32,7 +32,8 @@
     "umask": "sudo usermod --comment umask=022 dev",
     "git-settings": "sudo chown dev:dev /home/dev/.config/git",
     "gh-sign-in": "sudo chown dev:dev /home/dev/.config/gh",
-    "worktrees": "git config worktree.useRelativePaths true"
+    "worktrees": "flock .git git config worktree.useRelativePaths true",
+    "push-remote": "flock .git git config push.autoSetupRemote true"
   },
   "features": {
     "ghcr.io/devcontainers-extra/features/mise:1.0.0": {
