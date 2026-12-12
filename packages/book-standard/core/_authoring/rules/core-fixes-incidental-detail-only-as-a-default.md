@@ -34,5 +34,5 @@ core/vocabulary.yaml
     default: use-cases
     tighten: null
 core/_architecture/rules/use-case-lives-in-its-folder.md
-  Every **use case** lives in ${parameter.use-case-folder}/.
+  Every **use case** lives in `${parameter.use-case-folder}/`.
 ```

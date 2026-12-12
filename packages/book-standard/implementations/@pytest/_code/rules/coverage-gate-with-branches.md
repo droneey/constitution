@@ -9,9 +9,10 @@ tightens: logic-fully-covered
 ---
 
 Every pytest setup gates branch coverage of the **logic under coverage** at 100 percent of
-${parameter.source-folder}/ (`branch = true`, `fail_under = 100`). It leaves ${parameter.integration-spec}
-and ${parameter.end-to-end-spec-folder} out of unit runs by `norecursedirs`, keeping `.*`, and lifts
-them by `-o`, never by naming the folder.
+`${parameter.source-folder}/` (`branch = true`, `fail_under = 100`).
+It leaves `${parameter.integration-spec}`
+and `${parameter.end-to-end-spec-folder}` out of unit runs by `norecursedirs`, keeping `.*`,
+and lifts them by `-o`, never by naming the folder.
 It runs async specs on AnyIO with `anyio_mode = "auto"`, pytest-asyncio uninstalled.
 Exempt: the **code** of a **generated file**,
 of an **entry file** while it decides nothing and of **test code**,

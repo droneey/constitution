@@ -9,7 +9,7 @@ tightens: code-placed-by-its-reason-to-change
 ---
 
 Every **React hook** two or more **components** use, or a **library** offers,
-lies in a ${parameter.hook-folder}/ at the level it lifts to.
+lies in a `${parameter.hook-folder}/` at the level it lifts to.
 There each is a **folder module** of its own, such as `media-query/` for `useMediaQuery`.
 Exempt: a **React hook** that is a **binding unit**,
 and one that reads a **provider**'s **React context**.

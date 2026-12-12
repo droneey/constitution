@@ -8,8 +8,8 @@ with: []
 tightens: null
 ---
 
-No **package** of
-${parameter.deployed-unit}/ imports another **package** of ${parameter.deployed-unit}/.
+No **package** of `${parameter.deployed-unit}/` imports another **package** of
+`${parameter.deployed-unit}/`.
 
 ## Why
 

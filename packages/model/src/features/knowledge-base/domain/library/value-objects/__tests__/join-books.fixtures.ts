@@ -118,7 +118,7 @@ const baseBook: ReadBook = buildReadBook('base', {
       tightens: undefined,
       with: [],
     },
-    statement: `Every **code** keeps ${writeVariable('parameter.width')} spaces.`,
+    statement: `Every **code** keeps \`${writeVariable('parameter.width')}\` spaces.`,
   }),
   'core/_code/rules/say-it.md': buildRuleFile({
     front: {

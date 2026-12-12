@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **outside-sized work** grows no faster than ${parameter.max-time-growth} in time.
+All **outside-sized work** grows no faster than `${parameter.max-time-growth}` in time.
 Exempt: **capped work**.
 
 ## Why

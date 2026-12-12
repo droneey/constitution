@@ -130,6 +130,8 @@ const codeMessages = {
     `${subject}: its override of \`${rule}\` gives no reason`,
   [FindingCode.ParameterCollision]: (subject, [other = '', word = '', place = '']) =>
     `${subject}: writes \`${word}\` at \`${place}\`, as parameter \`${other}\` does`,
+  [FindingCode.ParameterOutsideCode]: (subject, [parameter = '']) =>
+    `${subject}: its statement reads parameter \`${parameter}\` outside a code span`,
   [FindingCode.PartCycle]: (subject, [whole = '']) =>
     `${subject}: is part of \`${whole}\`, which is part of it`,
   [FindingCode.PartInInstanceUntested]: (subject, [whole = '', part = '', file = '']) =>

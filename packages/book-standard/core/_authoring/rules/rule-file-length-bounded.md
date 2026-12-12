@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **rule**'s **file**, its **examples** counted,
-holds at most ${parameter.max-file-lines} lines, as a **file** of **code** does.
+holds at most `${parameter.max-file-lines}` lines, as a **file** of **code** does.
 
 ## Why
 

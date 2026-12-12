@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every new **release** of a **dependency** is adopted only
-after a cooldown of at least ${parameter.release-cooldown-days} days.
+after a cooldown of at least `${parameter.release-cooldown-days}` days.
 Exempt: a **release** that fixes a known **vulnerability**.
 
 ## Why

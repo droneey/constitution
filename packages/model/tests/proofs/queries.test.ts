@@ -10,6 +10,7 @@ import { describe, expect, it } from 'bun:test';
 import type {
   BookFiles,
   Finding,
+  InlinePart,
   InputRefusal,
   Marking,
   MarkingSubject,
@@ -205,7 +206,7 @@ const writeValue = (held: Value): unknown => {
 const writeInForce = (inForce: ValuesInForce): unknown =>
   inForce.status === ParameterStatus.Known ? inForce.values.map(writeValue) : inForce.status;
 
-const writePart = (part: StatementPart): unknown => {
+const writePart = (part: InlinePart | StatementPart): unknown => {
   switch (part.kind) {
     case PartKind.Code:
       return {
@@ -488,12 +489,16 @@ const readRuleChapter = (rule: string): string => {
   return /@(?<chapter>[^/]+)\/[^@]*$/.exec(file?.path ?? '')?.groups?.chapter ?? 'core';
 };
 
-const listBookParameters = (statement: InputRefusal | Statement): readonly StatementPart[] =>
+const listBookParameters = (
+  statement: InputRefusal | Statement,
+): readonly (InlinePart | StatementPart)[] =>
   statement.status === StatementStatus.Read
     ? [
         ...statement.demand,
         ...(statement.exempt ?? []),
-      ].flatMap((part) => (part.kind === PartKind.Code ? part.parts : part))
+      ].flatMap<InlinePart | StatementPart>((part) =>
+        part.kind === PartKind.Code ? part.parts : part,
+      )
     : [];
 
 const findBookValue = (rule: string, parameter: string): unknown => {
@@ -521,7 +526,7 @@ const findBookValue = (rule: string, parameter: string): unknown => {
     : question.problems;
 };
 
-const writeBack = (parts: readonly StatementPart[]): string =>
+const writeBack = (parts: readonly (InlinePart | StatementPart)[]): string =>
   parts
     .map((part) => {
       switch (part.kind) {
@@ -552,7 +557,7 @@ const writeStatementBack = (statement: InputRefusal | Statement): string =>
       ].join('')
     : JSON.stringify(statement);
 
-const listParameters = (parts: readonly StatementPart[]): readonly string[] =>
+const listParameters = (parts: readonly (InlinePart | StatementPart)[]): readonly string[] =>
   parts.flatMap((part) =>
     part.kind === PartKind.Parameter
       ? [
@@ -561,7 +566,7 @@ const listParameters = (parts: readonly StatementPart[]): readonly string[] =>
       : [],
   );
 
-const listFilled = (parts: readonly StatementPart[]): readonly unknown[] =>
+const listFilled = (parts: readonly (InlinePart | StatementPart)[]): readonly unknown[] =>
   parts.flatMap((part) =>
     part.kind === PartKind.Parameter
       ? [

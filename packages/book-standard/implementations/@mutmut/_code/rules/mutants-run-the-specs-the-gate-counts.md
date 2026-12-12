@@ -9,9 +9,8 @@ tightens: null
 ---
 
 Every mutmut **run** runs the specs the coverage **gate** counts, but never the **gate** itself.
-It lifts
-${parameter.integration-spec} from `norecursedirs`, which keeps ${parameter.end-to-end-spec-folder},
-and `addopts` holds no `--cov`.
+It lifts `${parameter.integration-spec}` from `norecursedirs`,
+which keeps `${parameter.end-to-end-spec-folder}`, and `addopts` holds no `--cov`.
 Every **spec** finds a **file** by searching up from `Path(__file__)`,
 never by a fixed `parents` depth.
 Text only a **person** reads is left out by `do_not_mutate_patterns` for the `logger` calls

@@ -9,7 +9,7 @@ tightens: null
 ---
 
 The **configuration provider** sits at the **edge**,
-in the top-level ${parameter.infrastructure-folder}/${parameter.configuration-provider}/.
+in the top-level `${parameter.infrastructure-folder}/${parameter.configuration-provider}/`.
 
 ## Why
 

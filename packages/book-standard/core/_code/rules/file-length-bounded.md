@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **file** of **production code** holds at most ${parameter.max-file-lines} lines.
+Every **file** of **production code** holds at most `${parameter.max-file-lines}` lines.
 Exempt: a **document** and data.
 
 ## Why

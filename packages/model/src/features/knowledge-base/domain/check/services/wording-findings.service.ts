@@ -8,6 +8,7 @@ import { listNeedFindings, listSpecificChapterFindings } from '../../scope/servi
 import { mapById } from '../../shared/utils';
 import { coreChapter } from '../../shelf/value-objects';
 import {
+  listBareParameterFindings,
   listDefaultFindings,
   listLayoutFindings,
   listLiteralInStatementFindings,
@@ -90,6 +91,7 @@ const listWordingFindings = (read: ReadBook, words: BookWords): BookWording => {
         }),
       ),
       ...listRuleIdFindings(literals),
+      ...listBareParameterFindings(read.rules),
       ...listLiteralInStatementFindings(literals),
       ...spans.findings,
       ...listDefaultFindings(words, literals, read.concepts),

@@ -10,7 +10,8 @@ tightens: formal-model-explored-over-its-reachable-states
 
 Every **invariant** of a **formal model** is a conjunct of one `val invariants` in the module
 that defines its `step`, and `quint run --invariant=invariants` explores
-that module over ${parameter.quint-run-traces} traces of up to ${parameter.quint-run-steps} steps.
+that module over `${parameter.quint-run-traces}` traces of up to `${parameter.quint-run-steps}`
+steps.
 Neither `quint typecheck` nor `quint test` explores it.
 
 ## Why

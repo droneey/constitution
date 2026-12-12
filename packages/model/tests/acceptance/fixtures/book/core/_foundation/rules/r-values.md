@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function** reads ${parameter.wordy}, ${parameter.countish}, ${parameter.growth}, ${parameter.keep-list}, ${parameter.order-list}, ${parameter.max-share}, ${parameter.allocators} and ${parameter.clash-word}.
+Every **function** reads `${parameter.wordy}`, `${parameter.countish}`, `${parameter.growth}`, `${parameter.keep-list}`, `${parameter.order-list}`, `${parameter.max-share}`, `${parameter.allocators}` and `${parameter.clash-word}`.
 
 ## Why
 

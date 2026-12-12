@@ -8,9 +8,9 @@ with: []
 tightens: null
 ---
 
-Every **pipeline's step** lives in the
-${parameter.pipeline-step}/ beside its **runner**, the **use case** or the **domain service** that runs it, and nowhere else. The **runner** and its ${parameter.pipeline-step}/
-sit in a **folder** of their own.
+Every **pipeline's step** lives in the `${parameter.pipeline-step}/` beside its **runner**,
+the **use case** or the **domain service** that runs it, and nowhere else.
+The **runner** and its `${parameter.pipeline-step}/` sit in a **folder** of their own.
 
 ## Why
 

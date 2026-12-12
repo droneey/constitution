@@ -10,13 +10,15 @@ tightens: unit-compiled-by-its-own-options
 
 Every TypeScript workspace is checked by `tsc -b` project references.
 Each **package** is `composite`, emits only declarations into its **declaration cache**,
-tsc-cache.${parameter.generated-file-folder}/, which every other **tool** leaves out, and references what it imports. The **compiler** checks ${parameter.source-folder}/,
-${parameter.build-code-folder}/ and ${parameter.separate-spec-folder}/.
+`tsc-cache.${parameter.generated-file-folder}/`, which every other **tool** leaves out,
+and references what it imports.
+The **compiler** checks `${parameter.source-folder}/`,
+`${parameter.build-code-folder}/` and `${parameter.separate-spec-folder}/`.
 While the program's configuration lacks Bun types, the specs have `tsconfig.test.json`,
 which extends `tsconfig.src.json`, and `tsconfig.json` extends `tsconfig.src.json`,
 holds no files and references both.
 `tsconfig.src.json` then leaves the **specs** out, and `tsconfig.test.json` adds `types: ["bun"]`,
-includes only ${parameter.colocated-spec-folder}/ and ${parameter.separate-spec-folder}/,
+includes only `${parameter.colocated-spec-folder}/` and `${parameter.separate-spec-folder}/`,
 and references `tsconfig.src.json` where that is `composite`.
 
 ## Why

@@ -10,8 +10,10 @@ tightens: null
 
 Every **function name** gives its **function**'s kind in the **word** the vocabulary gives
 that kind, and no kind's **word** names another kind.
-Every **function name** that holds the **factory** **word**,
-${parameter.factory-word}, names the building of a new **valid value** or **unit** by a **factory** or a **checked constructor**. No **function name** opens with a **hollow prefix**, one of ${parameter.hollow-prefixes}.
+Every **function name** that holds the **factory** **word**, `${parameter.factory-word}`,
+names the building of a new **valid value** or **unit** by a **factory**
+or a **checked constructor**.
+No **function name** opens with a **hollow prefix**, one of `${parameter.hollow-prefixes}`.
 Exempt: a **handler name** and an **imposed name**.
 
 ## Why

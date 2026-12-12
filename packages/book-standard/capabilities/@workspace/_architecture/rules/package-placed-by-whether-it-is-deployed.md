@@ -9,13 +9,13 @@ tightens: null
 ---
 
 Every **package** the **repository** ships or runs for its **users**,
-and nobody adds as a **dependency**, sits in the **apps folder**,
-${parameter.deployed-unit}/. Every other sits in the **packages folder**, ${parameter.dependency-unit}/.
+and nobody adds as a **dependency**, sits in the **apps folder**, `${parameter.deployed-unit}/`.
+Every other sits in the **packages folder**, `${parameter.dependency-unit}/`.
 Each **package** of a **group folder** is placed by its own deployment.
-A **package** of
-${parameter.deployed-unit}/ is one such as a site, a service, a mobile or desktop app or a binary its **users** download; a **package** of ${parameter.dependency-unit}/
-is what the apps share, or a **library**, a **tool** or a **configuration** others add as a
-**dependency**.
+A **package** of `${parameter.deployed-unit}/` is one such as a site, a service,
+a mobile or desktop app or a binary its **users** download;
+a **package** of `${parameter.dependency-unit}/` is what the apps share, or a **library**,
+a **tool** or a **configuration** others add as a **dependency**.
 
 ## Why
 

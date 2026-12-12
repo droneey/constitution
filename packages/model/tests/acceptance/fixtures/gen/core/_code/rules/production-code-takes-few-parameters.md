@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No function of **production code** takes more than ${parameter.max-parameters} parameters.
+No function of **production code** takes more than `${parameter.max-parameters}` parameters.
 
 ## Why
 

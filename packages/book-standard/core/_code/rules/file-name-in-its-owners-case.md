@@ -11,7 +11,7 @@ tightens: null
 Every **file** or **folder** is named in the **name case** its owner fixes:
 the **language**'s for its **source** **files** and **module** **folders**,
 a **tool**'s or a convention's for a **name** it looks up, and the project's,
-${parameter.name-case}, where the choice is the project's.
+`${parameter.name-case}`, where the choice is the project's.
 
 ## Why
 

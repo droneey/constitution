@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **feature**'s **key factory**, and each **composition module**'s, lives in `cache.ts`,
-in the ${parameter.piece}/ of its **presentation**'s ${parameter.binding-unit}/.
+in the `${parameter.piece}/` of its **presentation**'s `${parameter.binding-unit}/`.
 
 ## Why
 

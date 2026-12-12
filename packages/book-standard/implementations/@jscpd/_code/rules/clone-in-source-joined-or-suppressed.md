@@ -11,7 +11,7 @@ tightens: copies-joined-when-they-change-together
 Every duplicate jscpd reports in a **unit**'s **code** is joined,
 or suppressed with its **reason**. jscpd reports a duplicate of five lines
 and fifty tokens from its second **jscpd copy**,
-in ${parameter.source-folder}/ or ${parameter.build-code-folder}/,
+in `${parameter.source-folder}/` or `${parameter.build-code-folder}/`,
 leaving out its **test code** and its **generated files**.
 A duplicate the **rule** it tightens would join is joined into one home
 that each of its places reads; any other is suppressed on the **jscpd copy** written later,

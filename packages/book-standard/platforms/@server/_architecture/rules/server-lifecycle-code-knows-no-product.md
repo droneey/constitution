@@ -9,7 +9,7 @@ tightens: null
 ---
 
 No **probe** or **stop path** of a **server** knows anything of the **product**.
-Each lives in ${parameter.libs}/ or comes with the **server**'s **framework**
+Each lives in `${parameter.libs}/` or comes with the **server**'s **framework**
 as **helpers** the **program** calls,
 and no **feature** or **delivery unit** of the **product** holds one.
 

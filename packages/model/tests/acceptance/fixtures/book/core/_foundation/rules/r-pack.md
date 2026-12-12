@@ -8,7 +8,7 @@ with: []
 tightens: base/r-spin
 ---
 
-Every **sprocket** and **cog** spins within ${parameter.base/max-teeth} teeth.
+Every **sprocket** and **cog** spins within `${parameter.base/max-teeth}` teeth.
 
 ## Why
 

@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **port**'s **contract suite** and **fake** sit in the **folder of specs** beside the **port**,
-in its **port owner**'s ${parameter.contract}/.
+in its **port owner**'s `${parameter.contract}/`.
 
 ## Why
 

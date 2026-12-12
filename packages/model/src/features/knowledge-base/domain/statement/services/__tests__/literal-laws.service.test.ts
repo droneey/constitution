@@ -24,6 +24,7 @@ import {
   buildRule,
 } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
 import {
+  listBareParameterFindings,
   listDefaultFindings,
   listLayoutFindings,
   listLiteralInStatementFindings,
@@ -340,6 +341,38 @@ describe('listRuleIdFindings', () => {
         family: LawFamily.Lints,
         subject: 'name-it',
       },
+    ]);
+  });
+});
+
+describe('listBareParameterFindings', () => {
+  it('should find each parameter a statement reads outside a code span, once, in the order of its ids', () => {
+    // Act
+    const found = listBareParameterFindings([
+      buildRule({
+        id: 'keep-it',
+        statement: `By ${writeVariable('parameter.style')}, at most ${writeVariable('parameter.max-lines')} lines in \`${writeVariable('parameter.folder')}/\`, and ${writeVariable('parameter.max-lines')}.`,
+      }),
+      buildRule({
+        id: 'name-it',
+        statement: `Name it in \`${factoryWord}.ts\`.`,
+      }),
+    ]);
+
+    // Assert
+    expect(found).toStrictEqual([
+      createFinding(LawFamily.Lints, FindingCode.ParameterOutsideCode, {
+        detail: [
+          'max-lines',
+        ],
+        subject: 'keep-it',
+      }),
+      createFinding(LawFamily.Lints, FindingCode.ParameterOutsideCode, {
+        detail: [
+          'style',
+        ],
+        subject: 'keep-it',
+      }),
     ]);
   });
 });

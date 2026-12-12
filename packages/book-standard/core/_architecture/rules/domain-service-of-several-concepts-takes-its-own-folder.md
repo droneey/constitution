@@ -10,7 +10,7 @@ tightens: null
 
 Every **domain service** over the **aggregates** of several **concepts** sits in a
 **concept folder** of its own.
-It never sits in one of theirs or in the **domain layer**'s ${parameter.piece}/.
+It never sits in one of theirs or in the **domain layer**'s `${parameter.piece}/`.
 
 ## Why
 

@@ -33,7 +33,7 @@ const phantomStd = readStdWith({
   'core/_code/rules/keep-brief.md': buildRule({
     concept: 'function',
     level: 'must',
-    statement: `Every **function** holds at most ${writeVariable('parameter.max-lines')} lines.`,
+    statement: `Every **function** holds at most \`${writeVariable('parameter.max-lines')}\` lines.`,
   }),
   'core/_code/vocabulary.yaml': buildVocabulary({
     concepts: [

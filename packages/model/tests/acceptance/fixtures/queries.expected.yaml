@@ -739,10 +739,12 @@ statements:
             - gen/production-code
         - kind: text
           text: ' takes more than '
-        - kind: parameter
-          parameter: max-parameters
-          inForce:
-            - 3
+        - kind: code
+          parts:
+            - kind: parameter
+              parameter: max-parameters
+              inForce:
+                - 3
         - kind: text
           text: ' parameters.'
       exempt: null
@@ -762,10 +764,12 @@ statements:
             - gen/production-code
         - kind: text
           text: ' takes more than '
-        - kind: parameter  # typescript's `in: []`, the strictest of 3 and 2 (MODEL 137, 140)
-          parameter: max-parameters
-          inForce:
-            - 2
+        - kind: code
+          parts:
+            - kind: parameter  # typescript's `in: []`, the strictest of 3 and 2 (MODEL 137, 140)
+              parameter: max-parameters
+              inForce:
+                - 2
         - kind: text
           text: ' parameters.'
       exempt: null
@@ -785,10 +789,12 @@ statements:
             - gen/production-code
         - kind: text
           text: ' takes more than '
-        - kind: parameter  # typescript not declared here: its setter is filtered (MODEL 137)
-          parameter: max-parameters
-          inForce:
-            - 3
+        - kind: code
+          parts:
+            - kind: parameter  # typescript not declared here: its setter is filtered (MODEL 137)
+              parameter: max-parameters
+              inForce:
+                - 3
         - kind: text
           text: ' parameters.'
       exempt: null
@@ -805,11 +811,13 @@ statements:
             - gen/production-code
         - kind: text
           text: ' is a word of '
-        - kind: parameter
-          parameter: banned-words
-          inForce:
-            - - bar
-              - foo
+        - kind: code
+          parts:
+            - kind: parameter
+              parameter: banned-words
+              inForce:
+                - - bar
+                  - foo
         - kind: text
           text: .
       exempt: null
@@ -829,12 +837,14 @@ statements:
             - gen/production-code
         - kind: text
           text: ' is a word of '
-        - kind: parameter  # python-file's place holds the file; superset combines (MODEL 138, 140)
-          parameter: banned-words
-          inForce:
-            - - bar
-              - baz
-              - foo
+        - kind: code
+          parts:
+            - kind: parameter  # python-file's place holds the file; superset combines (MODEL 138, 140)
+              parameter: banned-words
+              inForce:
+                - - bar
+                  - baz
+                  - foo
         - kind: text
           text: .
       exempt: null
@@ -854,11 +864,13 @@ statements:
             - gen/production-code
         - kind: text
           text: ' is a word of '
-        - kind: parameter  # no file: python-file's chapter is not in core's conditions (MODEL 138)
-          parameter: banned-words
-          inForce:
-            - - bar
-              - foo
+        - kind: code
+          parts:
+            - kind: parameter  # no file: python-file's chapter is not in core's conditions (MODEL 138)
+              parameter: banned-words
+              inForce:
+                - - bar
+                  - foo
         - kind: text
           text: .
       exempt: null
@@ -878,11 +890,13 @@ statements:
             - gen/production-code
         - kind: text
           text: ' is a word of '
-        - kind: parameter  # a file outside the value's place (MODEL 138)
-          parameter: banned-words
-          inForce:
-            - - bar
-              - foo
+        - kind: code
+          parts:
+            - kind: parameter  # a file outside the value's place (MODEL 138)
+              parameter: banned-words
+              inForce:
+                - - bar
+                  - foo
         - kind: text
           text: .
       exempt: null
@@ -902,11 +916,13 @@ statements:
             - gen/production-code
         - kind: text
           text: ' is a word of '
-        - kind: parameter  # python is not declared: no place, no setter (MODEL 137, 138)
-          parameter: banned-words
-          inForce:
-            - - bar
-              - foo
+        - kind: code
+          parts:
+            - kind: parameter  # python is not declared: no place, no setter (MODEL 137, 138)
+              parameter: banned-words
+              inForce:
+                - - bar
+                  - foo
         - kind: text
           text: .
       exempt: null

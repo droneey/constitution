@@ -9,7 +9,7 @@ tightens: null
 ---
 
 While neither its **language** nor the **formatter** fixes the **indent**,
-every **formatter** indents by ${parameter.indent-width} spaces.
+every **formatter** indents by `${parameter.indent-width}` spaces.
 
 ## Why
 

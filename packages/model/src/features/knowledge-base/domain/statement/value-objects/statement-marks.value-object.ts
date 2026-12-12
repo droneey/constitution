@@ -15,14 +15,10 @@ interface BoldTerm {
 
 const removeCode = (text: string): string => text.replaceAll(CODE_SPAN, ' ');
 
-const removeParameterReads = (text: string): string => text.replaceAll(parameterMark, ' ');
-
 const maskSpan = (span: string): string => ' '.repeat(span.length);
 
-// Why: a term is found where its text lies,
-// so code spans and parameter reads keep their length as blanks.
-const maskMarks = (text: string): string =>
-  text.replaceAll(CODE_SPAN, maskSpan).replaceAll(parameterMark, maskSpan);
+// Why: a term is found where its text lies, so code spans keep their length as blanks.
+const maskCode = (text: string): string => text.replaceAll(CODE_SPAN, maskSpan);
 
 interface Span {
   readonly end: number;
@@ -61,15 +57,17 @@ const listCodeSpans = (text: string): ReadonlySet<string> =>
 const listParameterReads = (text: string): ReadonlySet<string> =>
   new Set(text.matchAll(parameterMark).map((match) => requireGroup(match, 'id')));
 
+const listBareParameterReads = (text: string): ReadonlySet<string> =>
+  listParameterReads(removeCode(text));
+
 const splitExempt = (
   statement: string,
 ): {
   readonly demand: string;
   readonly exempt: string | undefined;
 } => {
-  // Why: the mark is found where its text lies,
-  // so one a code span or a parameter read holds splits nothing.
-  const mark = EXEMPT_MARK.exec(maskMarks(statement));
+  // Why: the mark is found where its text lies, so one a code span holds splits nothing.
+  const mark = EXEMPT_MARK.exec(maskCode(statement));
 
   return mark === null
     ? {
@@ -100,8 +98,15 @@ type InlineSpan =
       readonly text: string;
     };
 
+type TextSpan = Extract<
+  InlineSpan,
+  {
+    readonly kind: PartKind.Text;
+  }
+>;
+
 type StatementSpan =
-  | InlineSpan
+  | TextSpan
   | {
       readonly kind: PartKind.Code;
       readonly parts: readonly InlineSpan[];
@@ -171,15 +176,27 @@ const listCuts = (text: string, offset: number): readonly Cut[] => {
     .sort((a, b) => a.start - b.start);
 };
 
+const listTextSpans = (text: string): readonly TextSpan[] =>
+  text === ''
+    ? []
+    : [
+        {
+          kind: PartKind.Text,
+          text,
+        },
+      ];
+
+// Why: a statement reads a parameter only inside a code span,
+// so the text between its cuts is read as it is written.
 const listPartSpans = (text: string, offset: number): readonly StatementSpan[] => {
   const cuts = listCuts(text, offset);
 
   return [
     ...cuts.flatMap((cut, index) => [
-      ...listInlineSpans(text.slice(cuts[index - 1]?.end ?? 0, cut.start)),
+      ...listTextSpans(text.slice(cuts[index - 1]?.end ?? 0, cut.start)),
       cut.span,
     ]),
-    ...listInlineSpans(text.slice(cuts.at(-1)?.end ?? 0)),
+    ...listTextSpans(text.slice(cuts.at(-1)?.end ?? 0)),
   ];
 };
 
@@ -200,17 +217,17 @@ const listStatementSpans = (statement: string): StatementSpans => {
   };
 };
 
-export type { InlineSpan, StatementSpan };
+export type { InlineSpan, StatementSpan, TextSpan };
 export {
+  listBareParameterReads,
   listBoldTerms,
   listCodeSpans,
   listParameterReads,
   listStatementSpans,
-  maskMarks,
+  maskCode,
   maskSpans,
   PartKind,
   removeBold,
   removeCode,
-  removeParameterReads,
   splitExempt,
 };

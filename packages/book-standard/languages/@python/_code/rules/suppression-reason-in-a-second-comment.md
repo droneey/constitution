@@ -9,7 +9,7 @@ tightens: suppression-states-its-reason
 ---
 
 Every **suppression** written in Python **code** gives its **reason** in a second **comment**
-after its codes, opened by `#` and the **reason marker**, ${parameter.reason-marker}.
+after its codes, opened by `#` and the **reason marker**, `${parameter.reason-marker}`.
 Exempt: a **suppression** whose **tool**'s **chapter** places its **reason** elsewhere,
 such as on the line above it.
 

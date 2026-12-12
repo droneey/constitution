@@ -9,7 +9,7 @@ tightens: null
 ---
 
 While it breaks lines at all, every **formatter** breaks a line longer than
-${parameter.max-line-width} columns.
+`${parameter.max-line-width}` columns.
 
 ## Why
 

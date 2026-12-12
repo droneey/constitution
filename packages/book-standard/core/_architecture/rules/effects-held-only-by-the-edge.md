@@ -13,7 +13,7 @@ Every other **unit** reaches one only through a **port** its **adapters** implem
 and the **domain layer** reaches none.
 No **unit** of **production code** outside the **edge** calls anything of a **library**
 or of the **standard library** that holds an **effect**,
-nor imports a **module** of ${parameter.effect-barred-imports}.
+nor imports a **module** of `${parameter.effect-barred-imports}`.
 Exempt: the **effect** of **writing** a **diagnostic** through the **diagnostic handles**,
 of a **binding unit**'s timer that schedules its own **work**,
 and of a **delivery unit**'s reading and **writing** through the input

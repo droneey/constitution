@@ -13,7 +13,7 @@ The **specs** of a project that uses pytest lift only the **Ruff rules** on `ass
 **import packages** and **literals**.
 The project's `extend-per-file-ignores` lifts only `S101`,
 `INP001` and `PLR2004` in `${parameter.separate-spec-folder}/**`: a **case** asserts with `assert`,
-${parameter.separate-spec-folder}/ is no **import package**,
+`${parameter.separate-spec-folder}/` is no **import package**,
 and a **case**'s **literals** are its data.
 
 ## Why

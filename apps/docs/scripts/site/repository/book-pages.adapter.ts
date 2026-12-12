@@ -180,8 +180,6 @@ const formatPartText = (index: BookIndex, part: StatementPart): string => {
   switch (part.kind) {
     case PartKind.Code:
       return `\`${part.parts.map(formatInlineText).join('')}\``;
-    case PartKind.Parameter:
-      return `\`${formatInlineText(part)}\``;
     case PartKind.Term: {
       const [concept] = part.concepts.flatMap((id) => index.concepts.get(id) ?? []);
 

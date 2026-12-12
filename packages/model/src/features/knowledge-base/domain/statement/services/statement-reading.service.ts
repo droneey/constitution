@@ -11,11 +11,11 @@ import { getPlacedConditions } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import type { BookId } from '../../shelf/value-objects';
 import { BookWords, RuleTerms } from '../../vocabulary/value-objects';
-import type { InlineSpan, StatementSpan } from '../value-objects';
+import type { InlineSpan, StatementSpan, TextSpan } from '../value-objects';
 import { listStatementSpans, PartKind } from '../value-objects';
 
 /**
- * A part of a statement a code span holds too:
+ * A part of a code span of a statement:
  * its text, or a parameter it reads with the values in force.
  */
 type InlinePart =
@@ -30,11 +30,11 @@ type InlinePart =
     };
 
 /**
- * A part of a statement: an inline part, a code span of them,
+ * A part of a statement: its text, a code span of inline parts,
  * or a bold term with the concepts it names, `[]` none.
  */
 type StatementPart =
-  | InlinePart
+  | TextSpan
   | {
       readonly concepts: readonly string[];
       readonly kind: PartKind.Term;
@@ -161,7 +161,7 @@ const fillSpan = (span: StatementSpan, filling: Filling): StatementPart => {
         written: span.written,
       };
     default:
-      return fillInline(span, filling.findValue);
+      return span;
   }
 };
 

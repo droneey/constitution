@@ -685,6 +685,14 @@ describe('describeFinding', () => {
       text: 'spoon: writes `spec` at `src/`, as parameter `test-word` does',
     },
     {
+      code: FindingCode.ParameterOutsideCode,
+      condition: 'when the finding is parameter-outside-code',
+      detail: [
+        'max-lines',
+      ],
+      text: 'spoon: its statement reads parameter `max-lines` outside a code span',
+    },
+    {
       code: FindingCode.PartCycle,
       condition: 'when the finding is part-cycle',
       detail: [

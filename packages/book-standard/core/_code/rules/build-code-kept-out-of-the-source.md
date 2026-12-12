@@ -11,7 +11,7 @@ tightens: null
 All **code** that only builds or generates a **package** and
 that no **entry file** of the **package**'s **program** reaches,
 such as a build **program** or a generator's **configuration**, sits in the **build-code folder**,
-${parameter.build-code-folder}/, never in the **source folder**.
+`${parameter.build-code-folder}/`, never in the **source folder**.
 Exempt: a **file** its **tool** finds by a fixed **name** alone.
 
 ## Why

@@ -8,8 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **message consumer** that is no **edge worker** lives in the ${parameter.message-consumer}/ of
-the **presentation** whose **operation** it calls.
+Every **message consumer** that is no **edge worker** lives in the `${parameter.message-consumer}/`
+of the **presentation** whose **operation** it calls.
 It sits in a **file** of its own.
 
 ## Why

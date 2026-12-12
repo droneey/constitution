@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function** holds at most ${parameter.max-lines} lines.
+Every **function** holds at most `${parameter.max-lines}` lines.
 
 ## Why
 

@@ -11,7 +11,7 @@ tightens: null
 Every **aggregate transition**
 and every **aggregate**'s **rebuild from storage** is a free **function**,
 never a **function** the **aggregate**'s **companion** holds.
-An **aggregate transition** is one of its **concept**'s ${parameter.aggregate-transition-folder}/.
+An **aggregate transition** is one of its **concept**'s `${parameter.aggregate-transition-folder}/`.
 A **rebuild from storage**, which its aggregate repository's **adapter** calls,
 is one its root's **file** exports beside the **type**.
 

@@ -11,14 +11,17 @@ tightens: null
 Every **piece** is placed by its owner and its meaning.
 Within a **feature**, a **piece** one **concept** owns — its **identifier**, its **value objects** —
 stays with it however many **concepts** use it,
-and only what no **concept** owns goes to the **domain layer**'s
-${parameter.piece}/. A **piece** shared across **features**, **composition modules** included, lifts to the **kernel** with a business meaning only as the **rules** of composition allow. Without one it goes to the top-level ${parameter.piece}/,
-or to a **role folder** of the **kernel** where the **domain layer**, the **application layer** or
-the **kernel** needs it, as a guard of exhaustiveness or a base **error** does.
+and only what no **concept** owns goes to the **domain layer**'s `${parameter.piece}/`.
+A **piece** shared across **features**, **composition modules** included,
+lifts to the **kernel** with a business meaning only as the **rules** of composition allow.
+Without one it goes to the top-level `${parameter.piece}/`,
+or to a **role folder** of the **kernel** where the **domain layer**,
+the **application layer** or the **kernel** needs it,
+as a guard of exhaustiveness or a base **error** does.
 One any **program** could use goes to **libs**, a vendor's **client** among them.
 One two **adapter modules** share goes to **libs**,
 taking what it needs of the **program** as **parameters**, or,
-where it knows the **program** and holds no **effect**, to the top-level ${parameter.piece}/.
+where it knows the **program** and holds no **effect**, to the top-level `${parameter.piece}/`.
 
 ## Why
 

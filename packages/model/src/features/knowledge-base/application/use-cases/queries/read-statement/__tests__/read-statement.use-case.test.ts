@@ -59,17 +59,22 @@ const buildStatement = (width: number): Statement => ({
       text: ' by ',
     },
     {
-      inForce: {
-        status: ParameterStatus.Known,
-        values: [
-          {
-            kind: ValueKind.Number,
-            number: width,
+      kind: PartKind.Code,
+      parts: [
+        {
+          inForce: {
+            status: ParameterStatus.Known,
+            values: [
+              {
+                kind: ValueKind.Number,
+                number: width,
+              },
+            ],
           },
-        ],
-      },
-      kind: PartKind.Parameter,
-      parameter: 'width',
+          kind: PartKind.Parameter,
+          parameter: 'width',
+        },
+      ],
     },
     {
       kind: PartKind.Text,

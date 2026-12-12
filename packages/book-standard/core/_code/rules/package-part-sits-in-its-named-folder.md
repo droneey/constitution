@@ -9,11 +9,13 @@ tightens: null
 ---
 
 Every **package**'s **source** and **specs** sit in the **folders** the vocabulary names for them:
-its **source** in its **source folder**,
-${parameter.source-folder}/, a **spec** kept beside the **code** it proves in a **folder of specs beside the code**, ${parameter.colocated-spec-folder}/,
+its **source** in its **source folder**, `${parameter.source-folder}/`,
+a **spec** kept beside the **code** it proves in a **folder of specs beside the code**,
+`${parameter.colocated-spec-folder}/`,
 one kept apart from the **source** in the **folder of specs apart from the source**,
-${parameter.separate-spec-folder}/, and an **end-to-end spec** in the **folder of end-to-end specs**, ${parameter.end-to-end-spec-folder}/,
-inside that one.
+`${parameter.separate-spec-folder}/`,
+and an **end-to-end spec** in the **folder of end-to-end specs**,
+`${parameter.end-to-end-spec-folder}/`, inside that one.
 
 ## Why
 

@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **name** says what its thing holds or does, never only an **empty name**,
-${parameter.empty-names}, or, for a **function**, an **empty verb**, ${parameter.empty-verbs}.
+`${parameter.empty-names}`, or, for a **function**, an **empty verb**, `${parameter.empty-verbs}`.
 Every **name** is spelled in whole **words**,
 with no **abbreviation** the business does not already use,
 and a **text** search for it finds its own uses, not a crowd of other **words** that contain it.

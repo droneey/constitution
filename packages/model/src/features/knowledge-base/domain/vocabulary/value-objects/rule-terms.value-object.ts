@@ -5,10 +5,9 @@ import { createSight } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import {
   listBoldTerms,
-  maskMarks,
+  maskCode,
   maskSpans,
   removeCode,
-  removeParameterReads,
   splitExempt,
 } from '../../statement/value-objects';
 import { BookWords } from './book-words.value-object';
@@ -53,7 +52,7 @@ const readPart = (
   readonly concepts: ReadonlySet<string>;
   readonly terms: readonly TermHit[];
 } => {
-  const plain = maskMarks(part.text);
+  const plain = maskCode(part.text);
   const read = listBoldTerms(plain).map((term) => ({
     hit: WordIndex.resolveBoldTerm(words.index, term.words, sees),
     term,
@@ -118,7 +117,7 @@ const readRuleTerms = (words: BookWords, rule: RuleRecord): RuleTerms => {
     term,
     hit: WordIndex.resolveBoldTerm(words.index, term.words, checkSeesAll),
   }));
-  const prose = removeParameterReads(removeCode(rule.statement));
+  const prose = removeCode(rule.statement);
   const parts = splitExempt(rule.statement);
   // Stryker disable next-line StringLiteral: a statement with no exempt reads no term from any text of no bold term
   const exemptText = parts.exempt ?? '';

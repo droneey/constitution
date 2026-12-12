@@ -9,8 +9,9 @@ tightens: null
 ---
 
 Every **role folder** holds only members of the role the vocabulary gives it:
-${parameter.helper-folder}/ only pure **helpers** with no meaning of the **product**, and ${parameter.constant-folder}/
-and ${parameter.type-folder}/ only **vocabulary with no behaviour**.
+`${parameter.helper-folder}/` only pure **helpers** with no meaning of the **product**,
+and `${parameter.constant-folder}/`
+and `${parameter.type-folder}/` only **vocabulary with no behaviour**.
 
 ## Why
 

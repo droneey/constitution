@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **error name** ends in the **error suffix**, ${parameter.error-suffix},
+Every **error name** ends in the **error suffix**, `${parameter.error-suffix}`,
 the same for every **error** of the **program**.
 Exempt: an **imposed name**.
 

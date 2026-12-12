@@ -161,6 +161,8 @@ is one.
 
 In the statement, every concept it names is in bold, and a value the rule demands is a parameter,
 `${parameter.<id>}`, filled with the value in force where the rule is read.
+A parameter is read only inside a code span, with the characters of its token,
+as in `` `${parameter.source-folder}/` ``; one written outside a code span is a defect.
 A rule binds in each unit whose declaration holds its slice,
 its chapter and its `with` chapters and does not turn it off, on every file of the unit;
 its concept's markers bring it to what they mark.

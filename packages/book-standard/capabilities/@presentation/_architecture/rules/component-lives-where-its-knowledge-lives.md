@@ -9,7 +9,7 @@ tightens: code-placed-by-its-reason-to-change
 ---
 
 Every **component** lives where its **knowledge** lives, one installed as **source** included.
-A generic **component primitive** lives in ${parameter.libs}/${parameter.ui-kit-folder}/
+A generic **component primitive** lives in `${parameter.libs}/${parameter.ui-kit-folder}/`
 or in a **library** of them; a **screen piece**, beside its **screen**;
 a **component** that one **feature** alone knows or uses, in that **feature**'s **presentation**;
 one that knows the **features** a **composition module** composes,

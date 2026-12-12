@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **port** to an **outside system** lies in the **kernel**'s ${parameter.contract}/ while two
+Every **port** to an **outside system** lies in the **kernel**'s `${parameter.contract}/` while two
 or more **features** need it in the same **words**, as a clock's or a mailer's,
 and otherwise with each **feature** that needs it, never sideways in another **feature**.
 

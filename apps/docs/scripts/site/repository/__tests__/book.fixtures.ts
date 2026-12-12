@@ -44,7 +44,7 @@ const files: Readonly<Record<string, string>> = {
     'concepts:\n- id: function\n  preferred: function\n  admitted: []\n  kind-of: code\n  part-of: []\n  with: []\n  definition: A **function** is code that takes inputs.\nfact-types: []\nparameters: []\n',
   'core/_code/rules/function-kept-short.md': createRule(
     createAbout('function'),
-    `Every **function** holds at most \${parameter.max-lines} lines, as \`max \${parameter.max-lines}\` says. Exempt: **code** written by a machine.`,
+    `Every **function** holds at most \`\${parameter.max-lines}\` lines, as \`max \${parameter.max-lines}\` says. Exempt: **code** written by a machine.`,
   ),
   'core/_code/rules/function-documented.md': createRule(
     createAbout('function'),

@@ -10,7 +10,7 @@ tightens: null
 
 All **production code** of an **application layer** imports no installed **dependency**.
 That of a **domain layer** or of the **kernel** imports none
-but a **pure library** the project names, ${parameter.pure-libraries}.
+but a **pure library** the project names, `${parameter.pure-libraries}`.
 Every other installed **dependency** these layers would need is imported only at the **edge**.
 
 ## Why

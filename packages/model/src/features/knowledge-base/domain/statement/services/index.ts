@@ -1,4 +1,5 @@
 export {
+  listBareParameterFindings,
   listDefaultFindings,
   listLayoutFindings,
   listLiteralInStatementFindings,

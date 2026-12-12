@@ -96,7 +96,7 @@ const baseFiles: BookFilesOf = {
   },
   'core/_code/rules/r-a.md': buildRule({
     about: 'code',
-    statement: `Keep a function under ${writeVariable('parameter.max-lines')} lines.`,
+    statement: `Keep a function under \`${writeVariable('parameter.max-lines')}\` lines.`,
     with: [],
   }),
   'core/_code/vocabulary.yaml': emptyVocabularyFile,

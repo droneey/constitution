@@ -272,7 +272,7 @@ describe('ReadBook.qualify', () => {
           role: 'caller',
         },
         'base/code-calls-code',
-        `Every **code** keeps ${writeVariable('parameter.base/width')} spaces.`,
+        `Every **code** keeps \`${writeVariable('parameter.base/width')}\` spaces.`,
         undefined,
       ],
       [

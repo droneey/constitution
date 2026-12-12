@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **sprocket** spins within ${parameter.spin-cap} turns of ${parameter.spin-turns} teeth.
+Every **sprocket** spins within `${parameter.spin-cap}` turns of `${parameter.spin-turns}` teeth.
 
 ## Why
 

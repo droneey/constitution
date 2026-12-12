@@ -10,7 +10,7 @@ with:
 tightens: null
 ---
 
-Every **function** holds ${parameter.ghost} things.
+Every **function** holds `${parameter.ghost}` things.
 
 ## Why
 

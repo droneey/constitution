@@ -41,23 +41,33 @@ const loose: Statement = {
       text: ' within ',
     },
     {
-      inForce: {
-        status: ParameterStatus.Unknown,
-      },
-      kind: PartKind.Parameter,
-      parameter: 'width',
+      kind: PartKind.Code,
+      parts: [
+        {
+          inForce: {
+            status: ParameterStatus.Unknown,
+          },
+          kind: PartKind.Parameter,
+          parameter: 'width',
+        },
+      ],
     },
     {
       kind: PartKind.Text,
       text: ' or ',
     },
     {
-      inForce: {
-        status: ParameterStatus.Known,
-        values: [],
-      },
-      kind: PartKind.Parameter,
-      parameter: 'unset',
+      kind: PartKind.Code,
+      parts: [
+        {
+          inForce: {
+            status: ParameterStatus.Known,
+            values: [],
+          },
+          kind: PartKind.Parameter,
+          parameter: 'unset',
+        },
+      ],
     },
     {
       kind: PartKind.Text,

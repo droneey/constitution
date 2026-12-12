@@ -15,7 +15,7 @@ A **comment** of no such kind, a to-do among them, is removed.
 A **comment** that stands in for a **name**,
 a **type** or an extracted **function** is replaced by it.
 A **tool's directive** is written in its **tool**'s own form,
-and a **reason comment** opens with the **reason marker**, ${parameter.reason-marker}.
+and a **reason comment** opens with the **reason marker**, `${parameter.reason-marker}`.
 Exempt: a **comment** in a **generated file**.
 
 ## Why

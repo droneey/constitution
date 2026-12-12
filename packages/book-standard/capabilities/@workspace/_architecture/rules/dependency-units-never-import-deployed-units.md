@@ -8,8 +8,8 @@ with: []
 tightens: dependency-points-toward-stability
 ---
 
-No **package** of
-${parameter.dependency-unit}/ imports a **package** of ${parameter.deployed-unit}/.
+No **package** of `${parameter.dependency-unit}/` imports a **package** of
+`${parameter.deployed-unit}/`.
 
 ## Why
 

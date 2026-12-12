@@ -23,10 +23,10 @@ import type { BookId } from '../../shelf/value-objects';
 import { Shelf } from '../../shelf/value-objects';
 import type { BookWords } from '../../vocabulary/value-objects';
 import {
+  listBareParameterReads,
   listCodeSpans,
   listParameterReads,
   removeCode,
-  removeParameterReads,
 } from '../value-objects';
 
 // Why: a name holding a space is no path, so the media type's parameters follow its `;` at once.
@@ -69,15 +69,30 @@ const listRuleIdFindings = (literals: BookLiterals): readonly Finding[] => {
   );
 };
 
+const listBareParameterFindings = (rules: readonly RuleRecord[]): readonly Finding[] =>
+  rules.flatMap((rule) =>
+    [
+      ...listBareParameterReads(rule.statement),
+    ]
+      .sort(compareCodePoints)
+      .map((parameter) =>
+        createFinding(LawFamily.Lints, FindingCode.ParameterOutsideCode, {
+          detail: [
+            parameter,
+          ],
+          subject: rule.id,
+        }),
+      ),
+  );
+
 const listLiteralInStatementFindings = (literals: BookLiterals): readonly Finding[] => {
   const bookChapters = [
     ...literals.chapters.keys(),
   ];
 
   return literals.rules.flatMap((rule) => {
-    const text = removeParameterReads(rule.statement);
-    const spans = listCodeSpans(text);
-    const prose = removeCode(text);
+    const spans = listCodeSpans(rule.statement);
+    const prose = removeCode(rule.statement);
 
     return [
       ...listParameterReads(rule.statement),
@@ -385,6 +400,7 @@ const listLayoutFindings = (markers: readonly MarkerRecord[]): readonly Finding[
   });
 
 export {
+  listBareParameterFindings,
   listDefaultFindings,
   listLayoutFindings,
   listLiteralInStatementFindings,

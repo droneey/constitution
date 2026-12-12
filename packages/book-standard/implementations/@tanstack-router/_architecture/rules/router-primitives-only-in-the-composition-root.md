@@ -8,10 +8,11 @@ with: []
 tightens: null
 ---
 
-In **production code**, only
-${parameter.composition-root}/ imports `@tanstack/react-router`. Its **routes**, the **router**'s **file** and the navigation the root hands down import it, never an **adapter** or **code** of ${parameter.libs}/,
-and a **binding unit** that answers the **router**, such as with `notFound`, takes that **answer**
-from the **route** that calls it.
+In **production code**, only `${parameter.composition-root}/` imports `@tanstack/react-router`.
+Its **routes**, the **router**'s **file** and the navigation the root hands down import it,
+never an **adapter** or **code** of `${parameter.libs}/`,
+and a **binding unit** that answers the **router**, such as with `notFound`,
+takes that **answer** from the **route** that calls it.
 
 ## Why
 

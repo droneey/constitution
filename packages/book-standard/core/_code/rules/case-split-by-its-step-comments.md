@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **case** opens each **arrange step**,
-**act step** and **assert step** it holds with its **step comment**, ${parameter.step-comments},
+**act step** and **assert step** it holds with its **step comment**, `${parameter.step-comments}`,
 on its own line.
 No **step comment** opens an empty step.
 

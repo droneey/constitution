@@ -9,10 +9,10 @@ tightens: null
 ---
 
 Every **route** is a **file** **route** under
-${parameter.composition-root}/${parameter.route-folder}/.
-TanStack **Router** generates its tree from them into
-${parameter.composition-root}/, and ${parameter.composition-root}/router.ts, or
-${parameter.composition-root}/router.tsx where it writes markup, creates the **router**.
+`${parameter.composition-root}/${parameter.route-folder}/`.
+TanStack **Router** generates its tree from them into `${parameter.composition-root}/`,
+and `${parameter.composition-root}/router.ts`,
+or `${parameter.composition-root}/router.tsx` where it writes markup, creates the **router**.
 
 ## Why
 

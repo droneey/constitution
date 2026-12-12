@@ -14,7 +14,7 @@ It speaks the **words** of that **inner layer** and is worded by its need,
 never as a general **contract** of what implements it.
 Exempt: a **port of a binding unit's own concern**, since no **presentation** declares a **port**,
 and the **event port**, which every **feature** hands its **events** through,
-both of which the **kernel**'s ${parameter.contract}/ declares.
+both of which the **kernel**'s `${parameter.contract}/` declares.
 
 ## Why
 

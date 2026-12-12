@@ -9,7 +9,8 @@ tightens: null
 ---
 
 Every **case name** gives its **behaviour** after the **behaviour word**,
-${parameter.behaviour-word}, then, where it depends on one, its condition after the **condition word**, ${parameter.condition-word}.
+`${parameter.behaviour-word}`, then, where it depends on one,
+its condition after the **condition word**, `${parameter.condition-word}`.
 The **case name** opens with the **behaviour word**.
 
 ## Why

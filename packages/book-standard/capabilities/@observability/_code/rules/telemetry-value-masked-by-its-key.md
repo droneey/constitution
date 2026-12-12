@@ -13,7 +13,7 @@ before any **output** or export.
 That holds for every key at any depth, such as a **log record**'s field,
 a **span**'s attribute or a **metric**'s exemplar.
 A key holds a **secret** word when one of its words, found across its case and separators,
-equals one of the **secret** words, ${parameter.secret-words}, as a whole word.
+equals one of the **secret** words, `${parameter.secret-words}`, as a whole word.
 
 ## Why
 

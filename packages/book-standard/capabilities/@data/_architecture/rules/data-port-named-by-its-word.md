@@ -10,8 +10,10 @@ tightens: null
 
 Every **aggregate repository** and every **queries port** is named in the singular,
 with its side's word just before its **role word**.
-An **aggregate repository** is named after its **aggregate**, with
-${parameter.repository-word}, as `OrderRepositoryPort` is and never `OrdersRepositoryPort` or `OrderStorePort`. A **queries port** is named after the **aggregate** it reads or, when it reads several, its **feature**, with ${parameter.queries-word},
+An **aggregate repository** is named after its **aggregate**, with `${parameter.repository-word}`,
+as `OrderRepositoryPort` is and never `OrdersRepositoryPort` or `OrderStorePort`.
+A **queries port** is named after the **aggregate** it reads or, when it reads several,
+its **feature**, with `${parameter.queries-word}`,
 as `OrderQueriesPort` is and never `OrdersQueriesPort`.
 
 ## Why

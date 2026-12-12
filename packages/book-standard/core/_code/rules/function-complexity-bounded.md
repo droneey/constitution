@@ -8,8 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **function** has a **cognitive complexity** of at most ${parameter.max-cognitive-complexity},
-as the **check** measures it.
+Every **function** has a **cognitive complexity** of at most
+`${parameter.max-cognitive-complexity}`, as the **check** measures it.
 
 ## Why
 

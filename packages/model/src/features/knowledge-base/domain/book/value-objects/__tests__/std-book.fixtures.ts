@@ -147,7 +147,7 @@ const stdFiles: BookFilesOf = {
   'core/_code/rules/keep-short.md': buildRule({
     concept: 'function',
     level: 'must',
-    statement: `Every **function** holds at most ${writeVariable('parameter.max-lines')} lines.`,
+    statement: `Every **function** holds at most \`${writeVariable('parameter.max-lines')}\` lines.`,
   }),
   'languages/@python/chapter.yaml': buildChapter({
     'max-lines': buildSet(50),
@@ -193,12 +193,12 @@ const stdFiles: BookFilesOf = {
   'languages/@python/_style/rules/keep-named.md': buildRule({
     concept: 'module',
     level: 'should',
-    statement: `Every **module** ends its name in ${writeVariable('parameter.suffix-word')}.`,
+    statement: `Every **module** ends its name in \`${writeVariable('parameter.suffix-word')}\`.`,
   }),
   'languages/@python/_style/rules/keep-retrying.md': buildRule({
     concept: 'code',
     level: 'must',
-    statement: `Every **code** in Python retries at most ${writeVariable('parameter.owed-limit')} times.`,
+    statement: `Every **code** in Python retries at most \`${writeVariable('parameter.owed-limit')}\` times.`,
   }),
 };
 

@@ -12,7 +12,7 @@ Every **import** points **inward**, toward **stability**, in the order the layou
 never the reverse way.
 It holds for an **import** made only for **types**.
 The **production code** of every **domain layer** imports, of the **program**'s **code**,
-only that **domain layer** and the **kernel** outside the **kernel**'s ${parameter.contract}/,
+only that **domain layer** and the **kernel** outside the **kernel**'s `${parameter.contract}/`,
 never a **port**, a **use case** or anything of the **presentation**.
 The **production code** of every **application layer** imports, of the **program**'s **code**,
 only that **application layer**, its **domain layer**, the **kernel** and,

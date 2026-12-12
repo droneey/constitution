@@ -722,6 +722,9 @@ findings:
   - law: L
     code: literal-in-statement
     subject: r-l3
+  - law: L  # ${parameter.max-lines}, outside a code span
+    code: parameter-outside-code
+    subject: r-l3
   - law: L  # `shared/`
     code: literal-house-form
     subject: r-bold
@@ -1573,6 +1576,9 @@ passes:
     subject: r-test
   - law: L
     code: literal-in-statement
+    subject: r-must-p
+  - law: L  # `${parameter.max-lines}`, inside a code span
+    code: parameter-outside-code
     subject: r-must-p
   - law: L
     code: literal-house-form

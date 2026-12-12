@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Everything of the **theme** lives in the **folder** `theme/` of
-${parameter.libs}/${parameter.ui-kit-folder}/, or of the **source folder** of a **library** of
+`${parameter.libs}/${parameter.ui-kit-folder}/`, or of the **source folder** of a **library** of
 **component primitives**.
 That is the **token source**, or the **generated files**
 that give the design tokens a **package** supplies their **values**,

@@ -55,7 +55,7 @@ const pythonBook = buildReadBook('mark', {
   'languages/@python/_code/rules/thing-kept.md': buildRule({
     concept: 'code',
     level: 'must',
-    statement: `Every **thing** is kept by ${writeVariable('parameter.width')}.`,
+    statement: `Every **thing** is kept by \`${writeVariable('parameter.width')}\`.`,
   }),
   'languages/@python/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
@@ -111,9 +111,14 @@ const buildKept = (width: ValuesInForce): Statement => ({
       text: ' by ',
     },
     {
-      inForce: width,
-      kind: PartKind.Parameter,
-      parameter: 'width',
+      kind: PartKind.Code,
+      parts: [
+        {
+          inForce: width,
+          kind: PartKind.Parameter,
+          parameter: 'width',
+        },
+      ],
     },
     {
       kind: PartKind.Text,
@@ -267,9 +272,14 @@ describe('readStatements', () => {
             text: ' is kept by ',
           },
           {
-            inForce: buildWidth(4),
-            kind: PartKind.Parameter,
-            parameter: 'width',
+            kind: PartKind.Code,
+            parts: [
+              {
+                inForce: buildWidth(4),
+                kind: PartKind.Parameter,
+                parameter: 'width',
+              },
+            ],
           },
           {
             kind: PartKind.Text,

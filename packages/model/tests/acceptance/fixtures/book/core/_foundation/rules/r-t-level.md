@@ -8,7 +8,7 @@ with: []
 tightens: r-must-p
 ---
 
-Every **function** holds at most ${parameter.max-lines} lines, and fewer.
+Every **function** holds at most `${parameter.max-lines}` lines, and fewer.
 
 ## Why
 

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function name** ends in ${parameter.error-suffix}.
+Every **function name** ends in `${parameter.error-suffix}`.
 
 ## Why
 

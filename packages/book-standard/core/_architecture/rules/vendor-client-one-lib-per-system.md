@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every vendor's **client** in ${parameter.libs}/ is a **folder module** of its own,
+Every vendor's **client** in `${parameter.libs}/` is a **folder module** of its own,
 one per **outside system**.
 
 ## Why

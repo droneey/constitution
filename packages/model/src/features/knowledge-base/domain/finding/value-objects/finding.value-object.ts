@@ -94,6 +94,7 @@ enum FindingCode {
   OverrideNotLower = 'override-not-lower',
   OverrideWithoutReason = 'override-without-reason',
   ParameterCollision = 'parameter-collision',
+  ParameterOutsideCode = 'parameter-outside-code',
   PartCycle = 'part-cycle',
   PartInInstanceUntested = 'part-in-instance-untested',
   PlacementUndecided = 'placement-undecided',

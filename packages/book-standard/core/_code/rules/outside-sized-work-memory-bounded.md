@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-All **outside-sized work** grows no faster than ${parameter.max-memory-growth} in memory.
+All **outside-sized work** grows no faster than `${parameter.max-memory-growth}` in memory.
 Exempt: **capped work**.
 
 ## Why

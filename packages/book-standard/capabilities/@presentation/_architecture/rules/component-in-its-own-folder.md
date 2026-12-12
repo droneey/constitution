@@ -10,7 +10,7 @@ tightens: null
 
 Every **component** is a **folder module** of its own.
 It holds its **files** and its sub-components,
-these in its own ${parameter.presentational-component}/.
+these in its own `${parameter.presentational-component}/`.
 
 ## Why
 

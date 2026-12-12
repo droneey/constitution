@@ -9,7 +9,7 @@ tightens: null
 ---
 
 **Look-alike copies** of **code** are joined only when they change together,
-and once there are at least ${parameter.copies-before-joining} of them.
+and once there are at least `${parameter.copies-before-joining}` of them.
 Exempt: two copies of one piece of **knowledge**.
 
 ## Why

@@ -11,7 +11,7 @@ tightens: null
 Every **class list** writes only the utilities of the **design tokens**,
 never a step of Tailwind's own scales that names no token, such as `text-sm`, `leading-6`,
 `tracking-wide`, `font-mono` or a radius step the project's tokens leave to Tailwind,
-${parameter.default-radius-steps}.
+`${parameter.default-radius-steps}`.
 An arbitrary **value** is written only where it assigns a token's variable, under a **suppression**.
 Every **class list** that sets a **style** of **text** writes `text-<kind>-<step> font-<kind>`.
 No **class list** holds the important modifier, a viewport-width class such as `w-screen`,

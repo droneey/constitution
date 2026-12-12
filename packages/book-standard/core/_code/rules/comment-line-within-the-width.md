@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every line of a **comment** is at most ${parameter.max-line-width} columns wide,
+Every line of a **comment** is at most `${parameter.max-line-width}` columns wide,
 its indentation included.
 Exempt: a **tool's directive**, and a **comment** in a **generated file**.
 

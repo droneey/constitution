@@ -8,8 +8,10 @@ with: []
 tightens: null
 ---
 
-Every Nest **module** lives in the
-${parameter.framework-module-folder}/ of the **presentation** it serves. Exempt: the root's **module**, ${parameter.composition-root}/${parameter.composition-root}.module.ts,
+Every Nest **module** lives in the `${parameter.framework-module-folder}/` of the **presentation**
+it serves.
+Exempt: the root's **module**,
+`${parameter.composition-root}/${parameter.composition-root}.module.ts`,
 one of the root's own **files**.
 
 ## Why

@@ -1,14 +1,14 @@
-export type { InlineSpan, StatementSpan } from './statement-marks.value-object';
+export type { InlineSpan, StatementSpan, TextSpan } from './statement-marks.value-object';
 export {
+  listBareParameterReads,
   listBoldTerms,
   listCodeSpans,
   listParameterReads,
   listStatementSpans,
-  maskMarks,
+  maskCode,
   maskSpans,
   PartKind,
   removeBold,
   removeCode,
-  removeParameterReads,
   splitExempt,
 } from './statement-marks.value-object';

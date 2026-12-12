@@ -40,7 +40,7 @@ const contentsBook: ReadBook = buildReadBook('std', {
         'react',
       ],
     },
-    statement: `Every **code** keeps ${writeVariable('parameter.width')} spaces.`,
+    statement: `Every **code** keeps \`${writeVariable('parameter.width')}\` spaces.`,
   }),
   'core/_code/rules/name-it.md': buildRuleFile({
     front: {

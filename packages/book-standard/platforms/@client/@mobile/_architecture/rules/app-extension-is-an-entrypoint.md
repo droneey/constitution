@@ -11,7 +11,7 @@ tightens: null
 Every part of the **app** that the system runs apart from it and
 that starts the **app**'s **composition root**,
 such as an extension shown on the home screen or the lock screen, a share or notification extension,
-or a watch **app**, is an **artefact** of its own under ${parameter.entrypoint}/,
+or a watch **app**, is an **artefact** of its own under `${parameter.entrypoint}/`,
 as an **entrypoint**.
 Exempt: such a part written in another **language** than the **app**,
 or built by a build of its own, apart from the **app**'s, which is a **package** of its own.

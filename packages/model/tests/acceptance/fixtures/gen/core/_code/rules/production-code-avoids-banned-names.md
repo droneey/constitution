@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-No name in **production code** is a word of ${parameter.banned-words}.
+No name in **production code** is a word of `${parameter.banned-words}`.
 
 ## Why
 

@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **sprocket** spins within ${parameter.max-teeth} teeth.
+Every **sprocket** spins within `${parameter.max-teeth}` teeth.
 
 ## Why
 

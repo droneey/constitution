@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **provider** lives in ${parameter.provider}/, never among the **presentational components**.
+Every **provider** lives in `${parameter.provider}/`, never among the **presentational components**.
 
 ## Why
 

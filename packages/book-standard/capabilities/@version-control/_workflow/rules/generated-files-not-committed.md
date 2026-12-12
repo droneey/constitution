@@ -13,7 +13,7 @@ or a reader outside the **code** needs it,
 and holds no **file** local to one machine and no **working note**.
 Files local to one machine, such as the **local environment file**
 and a **person**'s overrides of the project's **tools**, are on the **ignore list**.
-**Working notes** live in the **working-notes folder**, .${parameter.working-notes-folder}/.
+**Working notes** live in the **working-notes folder**, `.${parameter.working-notes-folder}/`.
 
 ## Why
 

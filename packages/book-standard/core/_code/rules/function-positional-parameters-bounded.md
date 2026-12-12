@@ -8,7 +8,7 @@ with: []
 tightens: null
 ---
 
-Every **function** takes at most ${parameter.max-positional-parameters} **positional parameters**.
+Every **function** takes at most `${parameter.max-positional-parameters}` **positional parameters**.
 Exempt: a **function with a framework's signature**.
 
 ## Why

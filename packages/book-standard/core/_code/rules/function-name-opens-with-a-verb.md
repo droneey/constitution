@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **function name** opens with a verb for what its **function** does,
-never with a **boolean prefix**, one of ${parameter.boolean-prefixes}.
+never with a **boolean prefix**, one of `${parameter.boolean-prefixes}`.
 Exempt: a **handler name**, an **imposed name**,
 and the **name** of a **function** read as the **value** it gives, such as a property's.
 

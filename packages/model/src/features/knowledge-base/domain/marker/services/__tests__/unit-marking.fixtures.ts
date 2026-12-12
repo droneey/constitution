@@ -84,7 +84,7 @@ const markFiles: BookFilesOf = {
   'core/_code/rules/code-kept.md': buildRule({
     concept: 'code',
     level: 'must',
-    statement: `Every **code** is kept under \`${width}/\` by ${width}. Exempt: **manifest**.`,
+    statement: `Every **code** is kept under \`${width}/\` by \`${width}\`. Exempt: **manifest**.`,
   }),
   'core/_code/rules/dependency-pinned.md': buildRule({
     concept: 'dependency',

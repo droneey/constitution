@@ -9,7 +9,7 @@ tightens: null
 ---
 
 Every **rule** opens with its **slogan**,
-which states the core of the **rule**'s demand on its own in at most ${parameter.max-slogan-words}
+which states the core of the **rule**'s demand on its own in at most `${parameter.max-slogan-words}`
 words.
 Every later sentence of its **statement** narrows the **slogan** and never contradicts it.
 

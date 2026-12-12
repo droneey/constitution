@@ -8,9 +8,9 @@ with: []
 tightens: spec-found-from-its-units-path
 ---
 
-Every **package**'s **specs** sit in
-${parameter.separate-spec-folder}/ beside ${parameter.source-folder}/, never inside the
-**import package**, in **folders** that mirror the **import package**'s.
+Every **package**'s **specs** sit in `${parameter.separate-spec-folder}/` beside
+`${parameter.source-folder}/`, never inside the **import package**, in **folders** that mirror the
+**import package**'s.
 
 ## Why
 

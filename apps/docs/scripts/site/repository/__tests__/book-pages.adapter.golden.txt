@@ -518,7 +518,7 @@ let x = 1
 
 **MUST** · held by check, lint
 
-Every **function** holds at most ${parameter.max-lines} lines, as `max ${parameter.max-lines}` says. Exempt: **code** written by a machine.
+Every **function** holds at most `${parameter.max-lines}` lines, as `max ${parameter.max-lines}` says. Exempt: **code** written by a machine.
 
 #### Why
 

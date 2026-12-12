@@ -2,16 +2,16 @@ import { describe, expect, it } from 'bun:test';
 
 import { writeVariable } from '../../../document/value-objects';
 import {
+  listBareParameterReads,
   listBoldTerms,
   listCodeSpans,
   listParameterReads,
   listStatementSpans,
-  maskMarks,
+  maskCode,
   maskSpans,
   PartKind,
   removeBold,
   removeCode,
-  removeParameterReads,
   splitExempt,
 } from '../statement-marks.value-object';
 
@@ -38,31 +38,6 @@ describe('removeCode', () => {
   ])('should put a space where each code span stood $condition', ({ removed, text }) => {
     // Act
     const kept = removeCode(text);
-
-    // Assert
-    expect(kept).toBe(removed);
-  });
-});
-
-describe('removeParameterReads', () => {
-  it.each<{
-    readonly condition: string;
-    readonly removed: string;
-    readonly text: string;
-  }>([
-    {
-      condition: 'when the text reads parameters',
-      removed: 'At most   lines of  .',
-      text: `At most ${maxLines} lines of ${stdWidth}.`,
-    },
-    {
-      condition: 'when the text reads none',
-      removed: 'At most four lines.',
-      text: 'At most four lines.',
-    },
-  ])('should put a space where each parameter read stood $condition', ({ removed, text }) => {
-    // Act
-    const kept = removeParameterReads(text);
 
     // Assert
     expect(kept).toBe(removed);
@@ -106,7 +81,7 @@ describe('maskSpans', () => {
   });
 });
 
-describe('maskMarks', () => {
+describe('maskCode', () => {
   it.each<{
     readonly blanked: string;
     readonly condition: string;
@@ -118,17 +93,20 @@ describe('maskMarks', () => {
       text: 'A **rule** of `code` words.',
     },
     {
-      blanked: 'A **rule** holds                        words.',
-      condition: 'when it reads a parameter',
+      blanked: `A **rule** holds ${maxLines} words.`,
+      condition: 'when it reads a parameter outside one',
       text: `A **rule** holds ${maxLines} words.`,
     },
-  ])('should blank each mark, keeping the length of the text, $condition', ({ blanked, text }) => {
-    // Act
-    const kept = maskMarks(text);
+  ])(
+    'should blank each code span, keeping the length of the text, $condition',
+    ({ blanked, text }) => {
+      // Act
+      const kept = maskCode(text);
 
-    // Assert
-    expect(kept).toBe(blanked);
-  });
+      // Assert
+      expect(kept).toBe(blanked);
+    },
+  );
 });
 
 describe('listBoldTerms', () => {
@@ -179,6 +157,22 @@ describe('listParameterReads', () => {
       new Set([
         'max-lines',
         'std/width',
+      ]),
+    );
+  });
+});
+
+describe('listBareParameterReads', () => {
+  it('should list the id of each parameter the text reads outside a code span, once', () => {
+    // Act
+    const reads = listBareParameterReads(
+      `${maxLines}, \`${stdWidth}/\` and ${maxLines}, not ${writeVariable('marker.x')}.`,
+    );
+
+    // Assert
+    expect(reads).toStrictEqual(
+      new Set([
+        'max-lines',
       ]),
     );
   });
@@ -245,7 +239,7 @@ describe('listStatementSpans', () => {
   }>([
     {
       condition:
-        'its demand holds a term, a parameter, a code span reading one, and braces of its own',
+        'its demand holds a term, a code span reading a parameter, a bare read, and braces of its own',
       spans: {
         demand: [
           {
@@ -276,15 +270,7 @@ describe('listStatementSpans', () => {
           },
           {
             kind: PartKind.Text,
-            text: ' holds ',
-          },
-          {
-            kind: PartKind.Parameter,
-            parameter: 'std/width',
-          },
-          {
-            kind: PartKind.Text,
-            text: ' {lines}.',
+            text: ` holds ${stdWidth} {lines}.`,
           },
         ],
         exempt: undefined,
