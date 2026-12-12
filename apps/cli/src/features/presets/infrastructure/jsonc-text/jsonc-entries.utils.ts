@@ -146,8 +146,8 @@ const findLineBreak = ({ layout, text }: Splicing, at: LineAt): number => {
   );
 };
 
-// Why: a trailing comma stays the file's own style, so the new entry goes after it, on its own line where its
-// sibling is on its, and takes a comma of its own.
+// Why: a trailing comma stays the file's own style, so the new entry goes after it,
+// on its own line where its sibling is on its, and takes a comma of its own.
 const insertAfterComma = (
   splicing: Splicing,
   after: {

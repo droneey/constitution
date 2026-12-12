@@ -8,11 +8,14 @@ with: []
 tightens: suppression-states-its-reason
 ---
 
-Every yamllint **suppression** has its **reason** in a **comment** on the line above it, never on the **suppression**'s own line.
+Every yamllint **suppression** has its **reason** in a **comment** on the line above it,
+never on the **suppression**'s own line.
 
 ## Why
 
-Yamllint takes a directive only when nothing follows its rule list, so a reason written on its line voids it, the finding stays reported, and the reason is dropped to make the suppression work.
+Yamllint takes a directive only when nothing follows its rule list,
+so a reason written on its line voids it, the finding stays reported,
+and the reason is dropped to make the suppression work.
 
 ## Examples
 

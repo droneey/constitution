@@ -2,12 +2,13 @@
 # (GENERATION-DESIGN §1–2 as amended by §7: no `held`). Written from MODEL.md alone, before the
 # query exists; a disagreement goes back to the lead, never as a quiet edit here.
 #
-# Shape: per project, the units in answer order (by folder), each with its files (by path) as
-# {key: {kind, path}, format, body: {kind, settings | copy}}, and its findings as
-# {family, code, subject}, compared as a multiset; then its declined files, in the files' shape: what
-# the unit would write were every `off` override lifted in every unit (CLI-PRESETS-DESIGN §1), an
-# alias of its files where no lifted rule changes them. A `!copy` body is {book, path}, the path from
-# the book's top. "MODEL n" is a line of .local/tasks/50/ontology/v9/MODEL.md, "GD" GENERATION-DESIGN.md.
+# Shape: per project, the units in answer order (by folder),
+# each with its files (by path) as {key: {kind, path}, format, body: {kind, settings | copy}},
+# and its findings as {family, code, subject}, compared as a multiset; then its declined files,
+# in the files' shape: what the unit would write were every `off` override lifted in every unit
+# (CLI-PRESETS-DESIGN §1), an alias of its files where no lifted rule changes them.
+# A `!copy` body is {book, path}, the path from the book's top.
+# "MODEL n" is a line of .local/tasks/50/ontology/v9/MODEL.md, "GD" GENERATION-DESIGN.md.
 #
 # Ambiguities, each resolved here by a choice (the owner decides where the build disagrees):
 #
@@ -35,14 +36,16 @@
 #   book breaks the tie after the chapter path.
 # Ambiguity 4, one finding per clashing leaf, never one per pair of writers (each clash below has
 #   exactly two writers, so the two readings agree here).
-# Ambiguity 5, the order of `${unit.members}`'s items. MODEL 355 says every held unit, any depth,
-#   and 343 "a fixed order"; chosen: by folder, code point by code point, as GD step 10 orders units.
+# Ambiguity 5, the order of `${unit.members}`'s items.
+#   MODEL 355 says every held unit, any depth, and 343 "a fixed order";
+#   chosen: by folder, code point by code point, as GD step 10 orders units.
 # Ambiguity 6, `${constitution.path}` is the caller's `programPath` (GD §1), written in as text
 #   inside a longer value, as `${constitution.presets}` is (MODEL 333, 342); the same string in
 #   every unit, not made relative to the unit. No project here reads it since the run plan went.
-# Ambiguity 7, `${constitution.presets}` in a file key and in a glob is the same folder name in
-#   every unit, `.droneey/constitution/presets.gen` (MODEL 333 "it has one value everywhere"), so a
-#   nested unit's generated file lies under its own folder (keys are paths from the unit, MODEL 340).
+# Ambiguity 7, `${constitution.presets}` in a file key and in a glob is the same folder name
+#   in every unit, `.droneey/constitution/presets.gen` (MODEL 333 "it has one value everywhere"),
+#   so a nested unit's generated file lies under its own folder
+#   (keys are paths from the unit, MODEL 340).
 # Ambiguity 8, a reference's order inside a splice. MODEL 283 inlines a marker's references "by
 #   their places' globs" and 287 orders the join; chosen: a referenced place is written in its own
 #   join's order (its `!` marker first, then by chapter path and marker id) at the reference's spot.
@@ -95,10 +98,12 @@ projects:
                     - bar
                     - foo
                   max-params: 2                    # a whole scalar takes the number; typescript's
-                                                   # `in: []` value 2 reaches every reader of the unit (MODEL 137–140)
+                                                   # `in: []` value 2 reaches every reader
+                                                   # of the unit (MODEL 137–140)
                   max-params-message: at most 2 parameters   # embedded: written as text
                   max-params-level: error          # the typescript entry's conditions strictly include
-                                                   # the plain one's (MODEL 343 "the one whose conditions … strictly include")
+                                                   # the plain one's (MODEL 343
+                                                   # "the one whose conditions … strictly include")
                 languages:
                   typescript:  # the base's seam entry, `with: [typescript]` (MODEL 257)
                     quotes: single
@@ -112,7 +117,8 @@ projects:
                     - '!**/*.test.ts'
                     - src/**/*.py
                     - '!.droneey/constitution/presets.gen/**'   # '!${marker.generated-file}': one `!` item per
-                                                   # glob; the marker reads ${constitution.presets} (MODEL 283, 335)
+                                                   # glob; the marker reads ${constitution.presets}
+                                                   # (MODEL 283, 335)
                 overrides:                         # a key `${marker.test-file}`: one key per glob (MODEL 283)
                   '**/test_*.py':
                     relaxed: true
@@ -129,7 +135,8 @@ projects:
                         name: module-never-imports-another-module
                         from:
                           path: &module-place '^(?:(?=((?:|.*?/)mods/[^/]*/)(?=.))|(?:(?:|.*?/)mods/[^/]*/.))'
-                                                   # the one translation, translatePlace's (MODEL 307–309; Ambiguity 1)
+                                                   # the one translation,
+                                                   # translatePlace's (MODEL 307–309; Ambiguity 1)
                         to:
                           path: *module-place
                           pathNot: ^$1             # the tool's own text, left as it stands (MODEL 310)
@@ -768,9 +775,11 @@ projects:
         findings: []
 
   # ---------------------------------------------------------------------------------------------
-  # excluded: the root unit alone, python, jtool and ttool declared, leaving vendor/** and
-  # fixtures/*.gen out. `${unit.exclude}` is built as `${unit.members}` is (MODEL 356): one whole
-  # list item per glob of the unit's `exclude`, from the unit's folder, with the item's text around it.
+  # excluded: the root unit alone, python, jtool and ttool declared,
+  # leaving vendor/** and fixtures/*.gen out.
+  # `${unit.exclude}` is built as `${unit.members}` is (MODEL 356):
+  # one whole list item per glob of the unit's `exclude`, from the unit's folder,
+  # with the item's text around it.
   excluded:
     units:
       - folder: ''
@@ -823,8 +832,9 @@ projects:
               settings:
                 - /.venv/**
                 - .droneey/constitution/presets.gen/**
-                # unit-checked-by-its-own-tools: '/${unit.members}/**' gives no item; '/${unit.exclude}'
-                # one per glob of `exclude`, in its order; its /.venv/** is written once
+                # unit-checked-by-its-own-tools: '/${unit.members}/**' gives no item;
+                # '/${unit.exclude}' one per glob of `exclude`, in its order;
+                # its /.venv/** is written once
                 - /vendor/**
                 - /fixtures/*.gen
           - key:

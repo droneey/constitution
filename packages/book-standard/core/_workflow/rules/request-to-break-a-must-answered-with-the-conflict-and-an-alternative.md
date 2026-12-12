@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **agent** or **person** asked to break a MUST **active rule** answers with the conflict and an alternative before acting.
+Every **agent** or **person** asked to break a MUST **active rule** answers with the conflict
+and an alternative before acting.
 
 ## Why
 
-Whoever obeys in silence breaks the rule with nobody having chosen to, while whoever asked, once they hear the conflict, can take the alternative or lower the rule with its reason.
+Whoever obeys in silence breaks the rule with nobody having chosen to, while whoever asked,
+once they hear the conflict, can take the alternative or lower the rule with its reason.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **MCP tool's definition** holds a description that says what its **MCP tool** does, when to call it and what it returns.
+Every **MCP tool's definition** holds a description that says what its **MCP tool** does,
+when to call it and what it returns.
 
 ## Why
 
-A language model picks a tool from its description alone, so a description that leaves out when to call the tool or what it returns leaves the model to guess from a name: it calls the wrong tool, or skips the one it needs.
+A language model picks a tool from its description alone,
+so a description that leaves out when to call the tool
+or what it returns leaves the model to guess from a name: it calls the wrong tool,
+or skips the one it needs.
 
 ## Examples
 

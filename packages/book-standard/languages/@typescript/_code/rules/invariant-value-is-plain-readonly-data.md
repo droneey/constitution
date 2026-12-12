@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-In a **typed file**, every **invariant value** is plain data, never a **class** instance. It is a primitive or a plain object with `readonly` fields.
+In a **typed file**, every **invariant value** is plain data, never a **class** instance.
+It is a primitive or a plain object with `readonly` fields.
 
 ## Why
 
-A class instance loses its methods when it crosses a boundary that carries plain data, and a field that is not `readonly` lets any holder break the invariant after its check.
+A class instance loses its methods when it crosses a boundary that carries plain data,
+and a field that is not `readonly` lets any holder break the invariant after its check.
 
 ## Examples
 

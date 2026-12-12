@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **consequential tool call** an **unattended run** makes within its **run grant** is recorded, **call** by **call**.
+Every **consequential tool call** an **unattended run** makes within its **run grant** is recorded,
+**call** by **call**.
 
 ## Why
 
-No person saw the call when it ran, so a call left unrecorded cannot be checked against the grant, answered for or undone.
+No person saw the call when it ran, so a call left unrecorded cannot be checked against the grant,
+answered for or undone.
 
 ## Examples
 

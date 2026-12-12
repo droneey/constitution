@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No two independent **chapters** that one **rule**'s **reach** holds set different values for one unordered **rule parameter**.
+No two independent **chapters** that one **rule**'s **reach** holds set different values
+for one unordered **rule parameter**.
 
 ## Why
 
-Of unordered values the one the most specific chapter in a rule's reach sets holds, and two chapters of which neither is more specific leave it no such one, so the rule demands one value or the other by the order its chapters are read in. Ordered values combine, the strictest holding, so two chapters that set a bound apart are both held and never clash.
+Of unordered values the one the most specific chapter in a rule's reach sets holds,
+and two chapters of which neither is more specific leave it no such one,
+so the rule demands one value or the other by the order its chapters are read in.
+Ordered values combine, the strictest holding,
+so two chapters that set a bound apart are both held and never clash.
 
 ## Examples
 

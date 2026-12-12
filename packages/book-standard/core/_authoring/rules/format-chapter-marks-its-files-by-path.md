@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **chapter** of a **language** or a **format** marks the kind of **file** it owns by a **path** **marker**.
+Every **chapter** of a **language**
+or a **format** marks the kind of **file** it owns by a **path** **marker**.
 
 ## Why
 
-A file kind no chapter marks is a plain file to every check, so the rules about that kind's files reach none of them, and the chapter that owns the format is the one place that knows its paths, which core, naming no language, cannot hold.
+A file kind no chapter marks is a plain file to every check,
+so the rules about that kind's files reach none of them,
+and the chapter that owns the format is the one place that knows its paths, which core,
+naming no language, cannot hold.
 
 ## Examples
 

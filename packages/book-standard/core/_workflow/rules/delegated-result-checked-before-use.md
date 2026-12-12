@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **delegating agent** names to its **sub-agent** the **rules** and **files** that govern the **task**. It checks what the **sub-agent** returns before it relies on it.
+Every **delegating agent** names to its **sub-agent** the **rules** and **files**
+that govern the **task**.
+It checks what the **sub-agent** returns before it relies on it.
 
 ## Why
 
-A sub-agent sees only what it is given, so one briefed without the rules breaks them, and findings relied on unchecked carry its mistakes into the work as facts — the brief-and-verify pattern of delegation.
+A sub-agent sees only what it is given, so one briefed without the rules breaks them,
+and findings relied on unchecked carry its mistakes into the work as facts —
+the brief-and-verify pattern of delegation.
 
 ## Examples
 

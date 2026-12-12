@@ -8,11 +8,14 @@ with: []
 tightens: missing-refused-or-failed-answered-in-the-presentation
 ---
 
-No **operation** of a served **API** answers a **failure** it raised or was returned. Every such **failure** reaches the **error** **handler** the **composition root** registered, which decides its **answer**.
+No **operation** of a served **API** answers a **failure** it raised or was returned.
+Every such **failure** reaches the **error** **handler** the **composition root** registered,
+which decides its **answer**.
 
 ## Why
 
-An operation that answers its own failures gives them a shape of its own and may leave one unmasked, and what each failure answers is then decided in as many places as there are operations.
+An operation that answers its own failures gives them a shape of its own and may leave one unmasked,
+and what each failure answers is then decided in as many places as there are operations.
 
 ## Examples
 

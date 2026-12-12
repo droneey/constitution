@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **component** is a **folder module** of its own. It holds its **files** and its sub-components, these in its own ${parameter.presentational-component}/.
+Every **component** is a **folder module** of its own.
+It holds its **files** and its sub-components,
+these in its own ${parameter.presentational-component}/.
 
 ## Why
 
-A component spread over shared folders is changed in several places, and internals reachable past a surface become what its callers depend on — information hiding.
+A component spread over shared folders is changed in several places,
+and internals reachable past a surface become what its callers depend on — information hiding.
 
 It builds on `module-has-the-one-form`.
 

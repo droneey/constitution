@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **receiver** gives a repeat that carries a key it has seen the **effect** of the first, once. It keeps the keys it has seen for as long as their sender may repeat.
+Every **receiver** gives a repeat that carries a key it has seen the **effect** of the first, once.
+It keeps the keys it has seen for as long as their sender may repeat.
 
 ## Why
 
-A receiver that acts on every repeat repeats the effect, and one that forgets a key before its sender stops repeating lets a late repeat through — the idempotent receiver.
+A receiver that acts on every repeat repeats the effect,
+and one that forgets a key before its sender stops repeating lets a late repeat through —
+the idempotent receiver.
 
 ## Examples
 

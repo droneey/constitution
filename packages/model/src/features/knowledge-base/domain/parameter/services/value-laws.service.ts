@@ -148,8 +148,8 @@ const listWithoutEffectFindings = (contents: Contents, parameterId: string): rea
         candidates.map((candidate) => candidate.value),
         tighten,
       );
-      // Why: the reference names the first value that alone leaves this one nothing to add, or else every value it
-      // weighed, so a reader sees what the value adds nothing to.
+      // Why: the reference names the first value that alone leaves this one nothing to add,
+      // or else every value it weighed, so a reader sees what the value adds nothing to.
       const alone = candidates.find(
         (candidate) =>
           !Value.checkIsSame(candidate.value, setter.value) &&

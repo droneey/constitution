@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every record of the **log** passes one structlog chain over the **standard library**. The root handler's `ProcessorFormatter` runs the same processors in `foreign_pre_chain`. Each **request** or task clears the context with `clear_contextvars` before binding its **trace id**. Only the **composition root** calls `structlog.configure` and sets that handler, and no other **code** adds a handler or calls `logging.basicConfig`, which adds one.
+Every record of the **log** passes one structlog chain over the **standard library**.
+The root handler's `ProcessorFormatter` runs the same processors in `foreign_pre_chain`.
+Each **request** or task clears the context with `clear_contextvars`
+before binding its **trace id**.
+Only the **composition root** calls `structlog.configure` and sets that handler,
+and no other **code** adds a handler or calls `logging.basicConfig`, which adds one.
 
 ## Why
 
-Foreign records otherwise skip the processors, and an uncleared context tags a record with the last request's id — structlog.
+Foreign records otherwise skip the processors,
+and an uncleared context tags a record with the last request's id — structlog.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **distributed package** ships the **licence** of all **code** it carries. It ships its own **licence** **file**. Where it bundles **code** of others, it ships the **licence** notices of that **code**.
+Every **distributed package** ships the **licence** of all **code** it carries.
+It ships its own **licence** **file**.
+Where it bundles **code** of others, it ships the **licence** notices of that **code**.
 
 ## Why
 
-A package is used apart from its repository, so without its licence beside it nobody can lawfully use it, and most licences allow redistribution only with their notice, so a bundle without it breaks the licence of every library inside.
+A package is used apart from its repository,
+so without its licence beside it nobody can lawfully use it,
+and most licences allow redistribution only with their notice,
+so a bundle without it breaks the licence of every library inside.
 
 ## Examples
 

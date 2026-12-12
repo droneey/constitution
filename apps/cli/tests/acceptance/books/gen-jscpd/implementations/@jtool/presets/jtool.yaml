@@ -1,4 +1,5 @@
-# jtool's base, as gen's, plus a root JSON list of two globs in the books' order (switch dry run, defect 2)
+# jtool's base, as gen's, plus a root JSON list of two globs in the books' order
+# (switch dry run, defect 2)
 '*':
   - with: []
     jtool.json:

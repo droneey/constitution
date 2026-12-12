@@ -12,7 +12,10 @@ Every **repeated transition** changes nothing and runs none of its **effects** a
 
 ## Why
 
-A transition repeated after it took effect runs its effects again, such as a second notice or a second charge, while an adding transition told from the next by its input alone drops a real second deposit as a repeat.
+A transition repeated after it took effect runs its effects again,
+such as a second notice or a second charge,
+while an adding transition told from the next by its input alone drops a real second deposit
+as a repeat.
 
 ## Examples
 

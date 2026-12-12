@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **combination** across **features** is an **operation** of a **composition module** from its first use.
+Every **combination** across **features** is an **operation** of a **composition module** from its
+first use.
 
 ## Why
 
-A rule across features written in one screen is copied by every other interface that needs it and drifts between them. Showing or handing on several features' answers together combines nothing of the business.
+A rule across features written in one screen is copied by every other interface that needs it
+and drifts between them.
+Showing or handing on several features' answers together combines nothing of the business.
 
 ## Examples
 

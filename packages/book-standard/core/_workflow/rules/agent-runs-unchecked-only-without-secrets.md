@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-No **secret** is on a machine where an **agent** runs without its **permission** checks. Exempt: the **agent**'s own **credential** for its model provider, the one **secret** that machine holds.
+No **secret** is on a machine where an **agent** runs without its **permission** checks.
+Exempt: the **agent**'s own **credential** for its model provider,
+the one **secret** that machine holds.
 
 ## Why
 
-An agent with no checks does whatever the text it reads asks, so only a machine with nothing to take and nowhere to send it bounds the harm, and the one credential it cannot run without is bounded by its provider's own scope and lifetime.
+An agent with no checks does whatever the text it reads asks,
+so only a machine with nothing to take and nowhere to send it bounds the harm,
+and the one credential it cannot run without is bounded by its provider's own scope and lifetime.
 
 ## Examples
 

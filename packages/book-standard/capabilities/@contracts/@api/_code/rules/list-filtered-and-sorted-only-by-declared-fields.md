@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **list** is filtered and sorted only by the fields its **operation** declares for each. An **API request** that filters or sorts by another field is refused.
+Every **list** is filtered and sorted only by the fields its **operation** declares for each.
+An **API request** that filters or sorts by another field is refused.
 
 ## Why
 
-A filter or a sort on a hidden field tells its caller, by the rows it returns or their order, what that field holds, and one on a field the store has no index for is a full scan.
+A filter or a sort on a hidden field tells its caller, by the rows it returns or their order,
+what that field holds, and one on a field the store has no index for is a full scan.
 
 ## Examples
 

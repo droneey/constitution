@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Wherever the law that binds the **product** asks it, every **person** can see, such as in a **status message**, that their **opt-out preference signal** was honoured.
+Wherever the law that binds the **product** asks it, every **person** can see,
+such as in a **status message**, that their **opt-out preference signal** was honoured.
 
 ## Why
 
-A choice the person cannot see honoured is a choice they cannot trust — California's 11 CCR §7025(c)(6).
+A choice the person cannot see honoured is a choice they cannot trust —
+California's 11 CCR §7025(c)(6).
 
 ## Examples
 

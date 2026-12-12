@@ -505,7 +505,8 @@ describe('listAboutFindings', () => {
 
 const LONG_STATEMENT = 'Keep each **rule** short and clear in every file.';
 
-// Why: seventeen words two statements share, so one more word in one and two more in the other weigh them at 17/20.
+// Why: seventeen words two statements share,
+// so one more word in one and two more in the other weigh them at 17/20.
 const NATO =
   'Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec';
 

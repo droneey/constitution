@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **screen** renders its data only through **screen pieces** of its own and **widgets**, never in markup of its own.
+Every **screen** renders its data only through **screen pieces** of its own and **widgets**,
+never in markup of its own.
 
 ## Why
 
-Data a screen renders in markup of its own is proven only through the screen and its loading, never alone with the data it is handed.
+Data a screen renders in markup of its own is proven only through the screen and its loading,
+never alone with the data it is handed.
 
 ## Examples
 

@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **spec** proves one **boundary**. All **code** the **boundary** uses is proven through that **spec**. Exempt: a **helper's spec** of its own, and the **code** of the **helper** it proves, for a **mutant** of the **helper** that its **boundary**'s **spec** does not kill.
+Every **spec** proves one **boundary**.
+All **code** the **boundary** uses is proven through that **spec**.
+Exempt: a **helper's spec** of its own, and the **code** of the **helper** it proves,
+for a **mutant** of the **helper** that its **boundary**'s **spec** does not kill.
 
 ## Why
 
-A spec per file mirrors the layout, not the behaviour, and breaks when a helper moves while the behaviour stays, and a behaviour proven in two kinds of spec is read, run and updated twice for a bug either catches alone.
+A spec per file mirrors the layout, not the behaviour,
+and breaks when a helper moves while the behaviour stays,
+and a behaviour proven in two kinds of spec is read,
+run and updated twice for a bug either catches alone.
 
 ## Examples
 

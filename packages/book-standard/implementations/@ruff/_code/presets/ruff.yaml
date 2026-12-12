@@ -52,6 +52,13 @@ comment-is-of-a-known-kind:
           - FIX002
           - FIX003
           - FIX004
+comment-line-within-the-width:
+  - ${constitution.presets}/ruff/ruff.toml:
+      lint:
+        extend-select:
+          - W505
+        pycodestyle:
+          max-doc-length: ${parameter.max-line-width}
 function-positional-parameters-bounded:
   - ${constitution.presets}/ruff/ruff.toml:
       lint:

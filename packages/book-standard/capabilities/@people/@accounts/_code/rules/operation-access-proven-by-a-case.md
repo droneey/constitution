@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **operation** an outside caller reaches has a **case** that calls it as a caller its **access** refuses. Such an **operation** is a route, an endpoint, a **subcommand** or a **tool**. Exempt: an **operation** open to every caller, declared so where the **operation** is defined.
+Every **operation** an outside caller reaches has a **case** that calls it
+as a caller its **access** refuses.
+Such an **operation** is a route, an endpoint, a **subcommand** or a **tool**.
+Exempt: an **operation** open to every caller, declared so where the **operation** is defined.
 
 ## Why
 
-An operation that forgot its rule reads like every other in review, and without a case that calls it as a refused caller it ships open.
+An operation that forgot its rule reads like every other in review,
+and without a case that calls it as a refused caller it ships open.
 
 It builds on `declared-failure-has-a-case`.
 

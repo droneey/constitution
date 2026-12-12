@@ -6,8 +6,8 @@ import type { ReadingDependencies } from '../../queries/read-book';
 import type { ParsedInput } from '../parse-chapters';
 import { InputProblemCode, InputStatus } from '../parse-chapters';
 
-// Why: a text that is no YAML map is refused at the field's path, so a query never answers a declaration it could not
-// read as one that declares nothing.
+// Why: a text that is no YAML map is refused at the field's path,
+// so a query never answers a declaration it could not read as one that declares nothing.
 const createReadUnitDeclaration =
   (ports: ReadingDependencies) =>
   (

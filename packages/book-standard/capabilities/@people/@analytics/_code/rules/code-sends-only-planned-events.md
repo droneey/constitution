@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **analytics event** the **code** sends follows its **tracking plan**. It is declared there with its text **parameters**' closed sets, sent once per **occurrence**, and never renamed or redefined once sent. Every outcome of each **critical scenario** of `PROJECT.md` has an **analytics event**: succeeded, abandoned, or blocked and why.
+Every **analytics event** the **code** sends follows its **tracking plan**.
+It is declared there with its text **parameters**' closed sets, sent once per **occurrence**,
+and never renamed or redefined once sent.
+Every outcome of each **critical scenario** of `PROJECT.md` has an **analytics event**: succeeded,
+abandoned, or blocked and why.
 
 ## Why
 
-An event sent past the plan, twice, or under a changed name or meaning reads wrong in every report that counts it, and an outcome nobody tracks is a decision made without its data — the tracking plan.
+An event sent past the plan, twice,
+or under a changed name or meaning reads wrong in every report that counts it,
+and an outcome nobody tracks is a decision made without its data — the tracking plan.
 
 ## Examples
 

@@ -8,13 +8,24 @@ with: []
 tightens: null
 ---
 
-Every **service** runs its **program** with only the rights its job needs. It sets `cap_drop: [ALL]` and adds back with `cap_add` only the **capabilities** its **program** needs. It runs its **program** on a read-only file system, `read_only: true`, writing only to its volumes and its `tmpfs`. Its `security_opt` includes `no-new-privileges:true` for its **program**.
+Every **service** runs its **program** with only the rights its job needs.
+It sets `cap_drop: [ALL]` and adds back with `cap_add` only the **capabilities** its **program**
+needs.
+It runs its **program** on a read-only file system, `read_only: true`,
+writing only to its volumes and its `tmpfs`.
+Its `security_opt` includes `no-new-privileges:true` for its **program**.
 
 ## Why
 
-A process broken into inside a container does whatever the container lets it: it reaches the kernel's privileged calls through capabilities its job never uses, rewrites its own code and leaves its tools behind for the next run on a file system it can write, and gains rights through a program that raises them, such as one with the set-user-ID bit — least privilege.
+A process broken into inside a container does whatever the container lets it:
+it reaches the kernel's privileged calls through capabilities its job never uses,
+rewrites its own code and leaves its tools behind for the next run on a file system it can write,
+and gains rights through a program that raises them, such as one with the set-user-ID bit —
+least privilege.
 
-It states for its own case what process-runs-with-only-the-rights-its-job-needs demands in general; that rule stays in the `code` slice, and since the slices of one book are independent, this rule no longer `tightens` it.
+It states for its own case what process-runs-with-only-the-rights-its-job-needs demands in general;
+that rule stays in the `code` slice, and since the slices of one book are independent,
+this rule no longer `tightens` it.
 
 ## Examples
 

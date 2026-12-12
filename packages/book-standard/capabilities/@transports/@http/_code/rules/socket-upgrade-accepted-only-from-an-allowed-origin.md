@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every credentialed **WebSocket** upgrade is accepted only from the **program**'s own **origin** or one its allowlist names. Exempt: an upgrade with no `Origin`, which no browser sends.
+Every credentialed **WebSocket** upgrade is accepted only from the **program**'s own **origin**
+or one its allowlist names.
+Exempt: an upgrade with no `Origin`, which no browser sends.
 
 ## Why
 
-An upgrade is a `GET` no cross-origin policy guards, so without the check any page the person visits opens a socket with their cookies.
+An upgrade is a `GET` no cross-origin policy guards,
+so without the check any page the person visits opens a socket with their cookies.
 
 ## Examples
 

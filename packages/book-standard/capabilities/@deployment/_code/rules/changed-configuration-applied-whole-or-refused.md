@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-While the **program** runs, the **settings** its **host** hands it change only as a whole set its **declaration** checked: a changed set is checked whole and swapped in at once, and a set that fails is refused, the last valid set kept. A **setting** that sized or opened something at start, such as a pool, a listening **address** or a storage **path**, changes only by a restart. Every **operation** runs to its end on the set of **settings** it started with.
+While the **program** runs, the **settings** its **host** hands it change only
+as a whole set its **declaration** checked: a changed set is checked whole and swapped in at once,
+and a set that fails is refused, the last valid set kept.
+A **setting** that sized or opened something at start, such as a pool,
+a listening **address** or a storage **path**, changes only by a restart.
+Every **operation** runs to its end on the set of **settings** it started with.
 
 ## Why
 
-A changed value applied in part, unchecked, or under something it sized at start runs the program on a state no start validated — the atomic configuration swap.
+A changed value applied in part, unchecked,
+or under something it sized at start runs the program on a state no start validated —
+the atomic configuration swap.
 
 ## Examples
 

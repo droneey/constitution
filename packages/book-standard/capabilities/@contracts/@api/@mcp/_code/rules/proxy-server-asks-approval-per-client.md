@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **proxy tool server** asks the **user** to approve each client before forwarding it to the third party's authorization.
+Every **proxy tool server** asks the **user** to approve each client
+before forwarding it to the third party's authorization.
 
 ## Why
 
-The third party's cookie of an earlier approval otherwise sends an authorization code to an attacker's registered redirect — the confused deputy of MCP's security best practices.
+The third party's cookie of an earlier approval otherwise sends an authorization code to an
+attacker's registered redirect — the confused deputy of MCP's security best practices.
 
 ## Examples
 

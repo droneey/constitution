@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-When a **parse** of a **value from outside** fails, it lists every problem at once, as one **expected failure** whose details name every problem found.
+When a **parse** of a **value from outside** fails, it lists every problem at once,
+as one **expected failure** whose details name every problem found.
 
 ## Why
 

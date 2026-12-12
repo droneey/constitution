@@ -64,7 +64,8 @@ const readStep = (glob: string): GlobStep => {
   };
 };
 
-// Why: each step reads the head of what is left, so the glob shortens on every call and the reading ends.
+// Why: each step reads the head of what is left,
+// so the glob shortens on every call and the reading ends.
 function writeGlobBody(glob: string): string {
   if (glob === '') {
     return '';
@@ -87,8 +88,10 @@ const readModulePath = (glob: string): string | undefined => {
   return glob.endsWith(anyPathEnd) ? glob.slice(0, -anyPathEnd.length) : undefined;
 };
 
-// Why: a module name has a whole name or a whole wildcard at each step and no root of the project's own, so only a glob
-// led by `**/` whose every step is one writes as module names; a folder holds its own module and every one below it.
+// Why: a module name has a whole name or a whole wildcard at each step
+// and no root of the project's own,
+// so only a glob led by `**/` whose every step is one writes as module names;
+// a folder holds its own module and every one below it.
 const writeGlobModules = (glob: string): readonly string[] | undefined => {
   const isFile = PYTHON_FILE.test(glob);
   const path = isFile ? glob.replace(PYTHON_FILE, '') : readModulePath(glob);

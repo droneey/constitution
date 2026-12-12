@@ -25,7 +25,8 @@ import { UnitRelativePath } from '#/features/specs/domain/unit-specs/value-objec
 import { createBunSpecsRunner } from '#/features/specs/presentation/bindings/bun-specs-runner.ts';
 
 const modelPath = join(import.meta.dir, '../../../../quint/mutation.qnt');
-// Why: a fixed seed draws the same traces in every run, so a mutant survives or dies by the code alone.
+// Why: a fixed seed draws the same traces in every run,
+// so a mutant survives or dies by the code alone.
 const SEED = '0x5eed';
 const TRACES = 200;
 const STEPS = 30;
@@ -341,7 +342,8 @@ const takeStep = async (
       break;
     case 'StrykerTimeout':
     case 'Dispose':
-      // Why: the runner is dropped, but the run it held stays to show whether disposal called it off.
+      // Why: the runner is dropped,
+      // but the run it held stays to show whether disposal called it off.
       workers.set(name, {
         ...createWorker(),
         held: worker.held,

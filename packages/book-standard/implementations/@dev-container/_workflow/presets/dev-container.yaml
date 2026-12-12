@@ -7,10 +7,11 @@ dev-container-installs-the-pinned-tools:
         PATH: /home/dev/.local/share/mise/shims:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
       postCreateCommand: mise install
 dependencies-installed-into-a-container-volume:
-  # Why: a named volume is the one a rebuild finds again, where an anonymous one is left behind. The book knows
-  # the root's folder alone: a workspace's packages are the project's list, and the project mounts theirs. The
-  # chown reads the mounts, so it reaches the project's too; it holds no `$`, as the devcontainer CLI copies the
-  # configuration into a label through a JavaScript replace, where `$'` reads as the rest of the Dockerfile.
+  # Why: a named volume is the one a rebuild finds again, where an anonymous one is left behind.
+  # The book knows the root's folder alone: a workspace's packages are the project's list,
+  # and the project mounts theirs. The chown reads the mounts, so it reaches the project's too;
+  # it holds no `$`, as the devcontainer CLI copies the configuration into a label
+  # through a JavaScript replace, where `$'` reads as the rest of the Dockerfile.
   - with:
       - js-runtime
     ${unit.top}/.devcontainer/devcontainer.json:
@@ -44,19 +45,18 @@ dev-container-keeps-sign-ins-in-a-named-volume:
       onCreateCommand:
         gh-sign-in: sudo chown dev:dev /home/dev/.config/gh
 repository-code-runs-only-in-its-dev-container:
-  # Why: a line is known by its text, so a fence of three backticks would be taken for the fence of a block of the
-  # project's own further down, which a write then removes as out of order; four backticks are a fence few blocks use.
   - ${unit.top}/AGENTS.md:
       - '## Dev container'
       - "The repository's code, its tools and its hooks run only in its dev container, never on the machine it runs on: files are read and edited from the machine, and every command runs in the container through its engine, in the folder it is run from, the repository's root, a worktree or a folder of either:"
-      - '````bash'
-      - 'root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"'
-      - 'docker exec -u dev -w "/workspaces/$(basename "$root")${PWD#"$root"}" "$(docker ps -q --filter label=devcontainer.local_folder="$root")" bash -lc ''<command>'''
-      - '````'
+      - |-
+        ```bash
+        root="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
+        docker exec -u dev -w "/workspaces/$(basename "$root")${PWD#"$root"}" "$(docker ps -q --filter label=devcontainer.local_folder="$root")" bash -lc '<command>'
+        ```
       - 'When no container runs, the owner opens the folder in it; an agent never starts one or runs the command on the machine instead.'
 worktree-linked-by-relative-paths:
-  # Why: the commands of onCreateCommand run at once and git refuses a second writer of .git/config, so
-  # each writer waits for one lock on .git.
+  # Why: the commands of onCreateCommand run at once and git refuses a second writer of .git/config,
+  # so each writer waits for one lock on .git.
   - with:
       - git
     ${unit.top}/.devcontainer/devcontainer.json:

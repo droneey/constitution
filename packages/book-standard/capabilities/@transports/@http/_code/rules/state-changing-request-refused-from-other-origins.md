@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **credentialed request** that changes **state** is refused from an **origin** the **program** does not trust. It is refused when its `Origin` names an **origin** that is neither the **program**'s own nor on its allowlist or, where it carries no `Origin`, when its `Sec-Fetch-Site` is neither `same-origin` nor `none`. Exempt: a **request** with neither header, which no browser sends.
+Every **credentialed request**
+that changes **state** is refused from an **origin** the **program** does not trust.
+It is refused when its `Origin` names an **origin** that is neither the **program**'s own
+nor on its allowlist or, where it carries no `Origin`,
+when its `Sec-Fetch-Site` is neither `same-origin` nor `none`.
+Exempt: a **request** with neither header, which no browser sends.
 
 ## Why
 
-A browser attaches its cookies to a request any page sends, and `SameSite` still lets a sibling host of the same site through, so without this check a page the user visits changes their data in their name — defence in depth.
+A browser attaches its cookies to a request any page sends,
+and `SameSite` still lets a sibling host of the same site through,
+so without this check a page the user visits changes their data in their name — defence in depth.
 
 ## Examples
 

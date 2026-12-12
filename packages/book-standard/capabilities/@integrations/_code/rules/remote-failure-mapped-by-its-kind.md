@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **failure** of a **call** to a **remote system** is mapped by its kind. A **failure** the **remote system** answered, a lost **connection** and a **timeout** each maps to an **error** of the **program**'s own.
+Every **failure** of a **call** to a **remote system** is mapped by its kind.
+A **failure** the **remote system** answered,
+a lost **connection** and a **timeout** each maps to an **error** of the **program**'s own.
 
 ## Why
 
-The three map to different errors of the program, each with its own next step, so a program that maps them alike sends its user to retry what was refused or to fix what only timed out.
+The three map to different errors of the program, each with its own next step,
+so a program that maps them alike sends its user to retry what was refused
+or to fix what only timed out.
 
 ## Examples
 

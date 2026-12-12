@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every **tool server** over HTTP meant to run on the **user**'s machine requires a **token** on every **request**.
+Every **tool server** over HTTP meant to run on the **user**'s machine requires a **token** on every
+**request**.
 
 ## Why
 
-A server on the loopback without a token serves every process and page on the machine — the MCP specification's security best practices.
+A server on the loopback without a token serves every process and page on the machine —
+the MCP specification's security best practices.
 
 ## Examples
 

@@ -636,8 +636,8 @@ describe('tomlText.splice', () => {
   });
 });
 
-// Why: a text nested past the stack, and a tree nested past what smol-toml writes, are no TOML a book gives: the
-// model reads no setting deeper than a hundred levels.
+// Why: a text nested past the stack, and a tree nested past what smol-toml writes,
+// are no TOML a book gives: the model reads no setting deeper than a hundred levels.
 const DEEP_LEVELS = 100_000;
 
 const WRITTEN_LEVELS = 1001;

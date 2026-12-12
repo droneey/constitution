@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **component**'s **folder** **name** carries its location. It takes no prefix in `libs/ui`, `shared/ui` and the **program's presentation**, the **feature**'s **name** in a **feature**, the **composition module**'s **name** in a **composition module**, and on a sub-component the **name** of the **component** that holds it.
+Every **component**'s **folder** **name** carries its location.
+It takes no prefix in `libs/ui`, `shared/ui` and the **program's presentation**,
+the **feature**'s **name** in a **feature**,
+the **composition module**'s **name** in a **composition module**,
+and on a sub-component the **name** of the **component** that holds it.
 
 ## Why
 
-A component named without its location must be opened to learn where it comes from, and two components of one name in different homes are taken for one.
+A component named without its location must be opened to learn where it comes from,
+and two components of one name in different homes are taken for one.
 
 ## Examples
 

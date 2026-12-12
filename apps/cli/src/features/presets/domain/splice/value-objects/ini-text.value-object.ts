@@ -61,8 +61,8 @@ interface IniPair {
   readonly valueOffset: number;
 }
 
-// Why: a key runs to the line's first `=` and opens with no comment mark, as INI's readers take it; a line with no `=`
-// holds the empty key, which opens with no mark at all.
+// Why: a key runs to the line's first `=` and opens with no comment mark, as INI's readers take it;
+// a line with no `=` holds the empty key, which opens with no mark at all.
 const readPair = (line: string): IniPair | undefined => {
   const equals = line.indexOf(EQUALS);
   const key = line.slice(0, Math.max(equals, 0)).trim();
@@ -336,7 +336,8 @@ const readSection = (path: LeafPath): string | undefined => {
   return segment !== undefined && rest.length === 0 && 'k' in segment ? segment.k : undefined;
 };
 
-// Why: a key in a section the file holds twice, or a key it holds twice, cannot be told apart, so it is refused.
+// Why: a key in a section the file holds twice, or a key it holds twice, cannot be told apart,
+// so it is refused.
 const spliceIn = (splicing: Splicing, edit: Edit): EditSpliced => {
   if (edit.kind !== EditKind.Set && edit.kind !== EditKind.Remove) {
     return FileText.notSpliced;

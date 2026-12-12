@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-No **domain service** takes a **port**. It decides only on the **values** it is handed.
+No **domain service** takes a **port**.
+It decides only on the **values** it is handed.
 
 ## Why
 
-A service that asks a port mixes the decision with the effect, so its decision is proven only through a fake of the port, while one handed what it decides on is proven on plain values — the domain service pattern, in its stricter form that takes no port, and a functional core in an imperative shell.
+A service that asks a port mixes the decision with the effect,
+so its decision is proven only through a fake of the port,
+while one handed what it decides on is proven on plain values — the domain service pattern,
+in its stricter form that takes no port, and a functional core in an imperative shell.
 
 ## Examples
 

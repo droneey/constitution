@@ -9,15 +9,17 @@ interface ValueReading {
   readonly path: string | undefined;
 }
 
-/** Whether the parameter a {@link ValueReading} names is one the book or a book it requires holds. */
+/**
+ * Whether the parameter a {@link ValueReading} names is one the book or a book it requires holds.
+ */
 enum ParameterStatus {
   Known = 'known',
   Unknown = 'unknown',
 }
 
 /**
- * What a {@link ValueReading} answers: the parameter unknown; or known, with its values in force, none where neither its
- * default nor a `sets` reaches the reader.
+ * What a {@link ValueReading} answers: the parameter unknown; or known, with its values in force,
+ * none where neither its default nor a `sets` reaches the reader.
  */
 type ValuesInForce =
   | {

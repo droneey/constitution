@@ -12,7 +12,8 @@ Every **access** changes only the fields of an object its caller may change.
 
 ## Why
 
-A caller allowed to change an object is not allowed every field of it, and one field too many lets it raise its own rights or change what others own.
+A caller allowed to change an object is not allowed every field of it,
+and one field too many lets it raise its own rights or change what others own.
 
 ## Examples
 

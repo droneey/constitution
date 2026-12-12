@@ -115,8 +115,9 @@
   neg:
   - shop/pot.txt
 # core's test.crate keeps its own value on python's files, so python,
-# which sets crate-folder in its modules, writes its own marker of test, reading the parameter (passes V6
-# value-marks-nothing on python; passes V6 marker-restated: one glob text, two values)
+# which sets crate-folder in its modules, writes its own marker of test,
+# reading the parameter (passes V6 value-marks-nothing on python; passes V6 marker-restated:
+# one glob text, two values)
 - id: test.crate.python
   concept: test
   glob:

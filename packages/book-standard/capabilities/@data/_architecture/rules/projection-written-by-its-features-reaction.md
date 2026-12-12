@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **projection** a **feature** keeps is written only by the **feature**'s own **reaction** to its **events**, a **command** that writes through a **projection port**, or by the **command** that rebuilds it from what the **write side** stores.
+Every **projection** a **feature** keeps is written only by the **feature**'s own **reaction** to
+its **events**, a **command** that writes through a **projection port**, or by the **command** that
+rebuilds it from what the **write side** stores.
 
 ## Why
 
-A projection written by the command that made the change ties the write to the reads' store, and one written by another feature's code changes whenever that feature does — command–query responsibility segregation.
+A projection written by the command that made the change ties the write to the reads' store,
+and one written by another feature's code changes whenever that feature does —
+command–query responsibility segregation.
 
 ## Examples
 

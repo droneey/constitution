@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **secret** that encrypts at rest the data of a **store** the **program** owns or its **backups**, such as a key, is kept apart from what it encrypts.
+Every **secret** that encrypts at rest the data of a **store** the **program** owns
+or its **backups**, such as a key, is kept apart from what it encrypts.
 
 ## Why
 
-A key that leaves with the disk, the store snapshot or the backup it encrypts opens it for whoever holds them.
+A key that leaves with the disk,
+the store snapshot or the backup it encrypts opens it for whoever holds them.
 
 ## Examples
 

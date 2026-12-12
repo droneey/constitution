@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **control** or status an **Ink tree** renders, such as a choice, a check, a **field**, a progress bar or a spinner, carries the `aria-role` and `aria-state` Ink offers for it.
+Every **control** or status an **Ink tree** renders, such as a choice, a check, a **field**,
+a progress bar or a spinner, carries the `aria-role` and `aria-state` Ink offers for it.
 
 ## Why
 
-In Ink's screen-reader mode these props are what is read out, so without them a person who cannot see the frame never learns the role and the state of the control — WCAG 2.2, Name, Role, Value.
+In Ink's screen-reader mode these props are what is read out,
+so without them a person who cannot see the frame never learns the role
+and the state of the control — WCAG 2.2, Name, Role, Value.
 
 ## Examples
 

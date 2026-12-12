@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **custom property** that is animated or transitioned is registered by `@property` with its syntax, its inheritance and a valid initial **value**.
+Every **custom property** that is animated
+or transitioned is registered by `@property` with its syntax,
+its inheritance and a valid initial **value**.
 
 ## Why
 
-An unregistered property is plain text to the browser: it jumps instead of animating, and a value of the wrong type passes until it breaks the declaration that reads it.
+An unregistered property is plain text to the browser: it jumps instead of animating,
+and a value of the wrong type passes until it breaks the declaration that reads it.
 
 ## Examples
 

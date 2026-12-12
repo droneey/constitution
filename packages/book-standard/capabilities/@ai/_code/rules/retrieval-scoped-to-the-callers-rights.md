@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **search that finds documents for a language model** applies its caller's rights, such as an **account**'s, inside the search, before ranking. No **document** its caller may not read is ranked.
+Every **search that finds documents for a language model** applies its caller's rights,
+such as an **account**'s, inside the search, before ranking.
+No **document** its caller may not read is ranked.
 
 ## Why
 
-A document dropped only after ranking leaves the caller fewer answers than the documents they may read hold, and one left for the language model to withhold is one a question can undo.
+A document dropped only after ranking leaves the caller fewer answers than the documents they may
+read hold, and one left for the language model to withhold is one a question can undo.
 
 ## Examples
 

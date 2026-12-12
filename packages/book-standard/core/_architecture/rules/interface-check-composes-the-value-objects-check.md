@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **stricter check an interface asks for** of a **value** composes the **value object**'s check and never restates it.
+Every **stricter check an interface asks for** of a **value** composes the **value object**'s check
+and never restates it.
 
 ## Why
 
-A check restated at an interface drifts from the value object's, so the interface accepts a value the domain model refuses or refuses one it accepts.
+A check restated at an interface drifts from the value object's,
+so the interface accepts a value the domain model refuses or refuses one it accepts.
 
 ## Examples
 

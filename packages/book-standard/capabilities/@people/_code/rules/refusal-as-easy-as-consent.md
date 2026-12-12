@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Wherever **processing consent** is first asked, a **refusal of processing consent** takes no more steps than consenting.
+Wherever **processing consent** is first asked,
+a **refusal of processing consent** takes no more steps than consenting.
 
 ## Why
 

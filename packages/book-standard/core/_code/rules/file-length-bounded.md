@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **file** of **production code** holds at most ${parameter.max-file-lines} lines. Exempt: a **document** and data.
+Every **file** of **production code** holds at most ${parameter.max-file-lines} lines.
+Exempt: a **document** and data.
 
 ## Why
 
-Past this size a file no longer fits in a reader's head as a whole, so a change to it is made without seeing what else it touches.
+Past this size a file no longer fits in a reader's head as a whole,
+so a change to it is made without seeing what else it touches.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: credential-stored-only-in-the-protected-store
 ---
 
-Every **credential**, **token** or key an iOS **app** stores is a keychain item of an accessibility class that never leaves the device. Such a class is one whose **name** ends in `ThisDeviceOnly`, which no backup carries to another device.
+Every **credential**, **token**
+or key an iOS **app** stores is a keychain item of an accessibility class
+that never leaves the device.
+Such a class is one whose **name** ends in `ThisDeviceOnly`,
+which no backup carries to another device.
 
 ## Why
 
-A keychain item of a class that migrates travels in the device's backup and is restored on a device its user may not control.
+A keychain item of a class that migrates travels in the device's backup
+and is restored on a device its user may not control.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **contract** offers what one role of caller needs, such as reading, **writing** or notifying, never the whole of what an **implementation** can do, and is shared by every caller of that role, even one that calls only part of it.
+Every **contract** offers what one role of caller needs, such as reading, **writing** or notifying,
+never the whole of what an **implementation** can do, and is shared by every caller of that role,
+even one that calls only part of it.
 
 ## Why
 
-A contract wider than its role couples every caller to operations it never uses, and a contract cut per caller multiplies contracts that change together — the interface segregation principle.
+A contract wider than its role couples every caller to operations it never uses,
+and a contract cut per caller multiplies contracts that change together —
+the interface segregation principle.
 
 ## Examples
 

@@ -12,7 +12,8 @@ Every **folder of specs** holds only **test code**.
 
 ## Why
 
-Production code kept among the specs is held to the rules of test code by every tool that finds tests by their folder.
+Production code kept among the specs is held to the rules of test code by every tool
+that finds tests by their folder.
 
 ## Examples
 

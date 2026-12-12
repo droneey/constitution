@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-While the on-screen keyboard is shown, every focused field of an **app** and its action stay above it.
+While the on-screen keyboard is shown,
+every focused field of an **app** and its action stay above it.
 
 ## Why
 

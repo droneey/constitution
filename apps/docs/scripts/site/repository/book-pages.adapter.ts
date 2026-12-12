@@ -291,8 +291,8 @@ interface PageText {
   readonly title: string;
 }
 
-// Why: a page's file keeps the folders of its chapter, so the sidebar nests a slice in its chapter; it is served at its
-// address.
+// Why: a page's file keeps the folders of its chapter, so the sidebar nests a slice in its chapter;
+// it is served at its address.
 const createWrittenPage = (
   {
     address,
@@ -339,8 +339,9 @@ const formatSection = (heading: string, items: readonly string[]): readonly stri
         items.join('\n'),
       ];
 
-// Why: a chapter with slices is a folder: its index holds the chapter's own records, and each slice is a page of its
-// rules; a chapter with none, or with chapters inside, needs the folder for them too.
+// Why: a chapter with slices is a folder: its index holds the chapter's own records,
+// and each slice is a page of its rules; a chapter with none, or with chapters inside,
+// needs the folder for them too.
 const buildChapterPages = (index: BookIndex, chapter: ChapterRecord): BookPage[] => {
   const formatPlace = (slice: string | undefined): string =>
     formatPlacePage(index, {

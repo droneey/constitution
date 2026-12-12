@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **secret** is compared in **constant** time, over **digests** of both sides where their lengths may differ.
+Every **secret** is compared in **constant** time,
+over **digests** of both sides where their lengths may differ.
 
 ## Why
 
-A comparison that stops at the first difference tells an attacker, by its timing, how much of a guess was right.
+A comparison that stops at the first difference tells an attacker, by its timing,
+how much of a guess was right.
 
 ## Examples
 

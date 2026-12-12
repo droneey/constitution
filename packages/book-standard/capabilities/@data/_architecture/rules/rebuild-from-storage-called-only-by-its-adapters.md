@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **production code** but its **aggregate repository**'s **adapter** and a **queries port**'s **adapter** calls an **aggregate**'s **rebuild from storage**.
+No **production code** but its **aggregate repository**'s **adapter**
+and a **queries port**'s **adapter** calls an **aggregate**'s **rebuild from storage**.
 
 ## Why
 
-A use case that builds an aggregate through its rebuild skips the precondition its starting transition checks, and makes a state the business never allowed.
+A use case that builds an aggregate through its rebuild skips the precondition its starting
+transition checks, and makes a state the business never allowed.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every web view's bridge to native **code** answers only a **page** or a frame whose **origin** is on the **app**'s allowlist.
+Every web view's bridge to native **code** answers only a **page**
+or a frame whose **origin** is on the **app**'s allowlist.
 
 ## Why
 
-A page that reaches the bridge reaches whatever the app can, and a frame of another origin inside an allowed page reaches it as easily as the page.
+A page that reaches the bridge reaches whatever the app can,
+and a frame of another origin inside an allowed page reaches it as easily as the page.
 
 It builds on `outside-address-followed-only-from-an-allowlist`.
 

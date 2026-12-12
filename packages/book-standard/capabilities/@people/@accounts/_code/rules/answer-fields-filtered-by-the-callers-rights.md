@@ -12,7 +12,8 @@ Every **answer** carries only the fields of an object its caller may see.
 
 ## Why
 
-A caller allowed to see an object is not allowed every field of it, and one field too many leaks what the object hides.
+A caller allowed to see an object is not allowed every field of it,
+and one field too many leaks what the object hides.
 
 ## Examples
 

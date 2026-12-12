@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-The **remote transport**'s **mapper** itself maps its system's **unauthenticated failure** and **forbidden failure** to its **access errors**.
+The **remote transport**'s **mapper** itself maps its system's **unauthenticated failure**
+and **forbidden failure** to its **access errors**.
 
 ## Why
 
-An access failure mapped by each feature its own way cannot be recognised in one place, so the program ends a session for one feature's refusal and misses another's expiry.
+An access failure mapped by each feature its own way cannot be recognised in one place,
+so the program ends a session for one feature's refusal and misses another's expiry.
 
 ## Examples
 

@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Wherever the **product** asks for **processing consent**, a **control** that changes it is reachable from every **screen**.
+Wherever the **product** asks for **processing consent**,
+a **control** that changes it is reachable from every **screen**.
 
 ## Why
 
-A choice changed only from one place is out of reach wherever the person is, so withdrawing becomes harder than giving was.
+A choice changed only from one place is out of reach wherever the person is,
+so withdrawing becomes harder than giving was.
 
 ## Examples
 

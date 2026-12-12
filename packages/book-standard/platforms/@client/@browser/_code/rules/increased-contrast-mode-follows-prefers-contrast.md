@@ -9,11 +9,16 @@ with:
 tightens: null
 ---
 
-Wherever the **theme** has an increased-contrast mode, every **page** shows it while `prefers-contrast: more` matches, until its **user** chooses a **theme mode** in the **program**. It follows each change of the query.
+Wherever the **theme** has an increased-contrast mode,
+every **page** shows it while `prefers-contrast: more` matches,
+until its **user** chooses a **theme mode** in the **program**.
+It follows each change of the query.
 
 ## Why
 
-A person with low vision asks every site for more contrast once, in their settings, and a page that ignores the request makes them find the program's own setting first, on a screen they can barely read.
+A person with low vision asks every site for more contrast once, in their settings,
+and a page that ignores the request makes them find the program's own setting first,
+on a screen they can barely read.
 
 ## Examples
 

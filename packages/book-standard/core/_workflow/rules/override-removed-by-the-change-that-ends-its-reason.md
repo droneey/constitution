@@ -12,7 +12,8 @@ Every **override** is removed by the **change** that ends its **reason**.
 
 ## Why
 
-An override left after its reason is gone keeps a rule lowered for nothing, and every later change breaks the rule unseen.
+An override left after its reason is gone keeps a rule lowered for nothing,
+and every later change breaks the rule unseen.
 
 ## Examples
 

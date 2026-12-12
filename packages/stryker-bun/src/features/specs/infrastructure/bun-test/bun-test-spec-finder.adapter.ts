@@ -18,7 +18,8 @@ interface BunTestSpecFinderOptions {
 // Why: a bunfig of a unit holds a few hundred bytes, so a thousand times that is no bunfig.
 const CONFIG_LIMIT_BYTES = 1_048_576;
 
-// Why: a bunfig nests two or three levels, and Bun's TOML parser runs out of stack some thousands deep.
+// Why: a bunfig nests two or three levels,
+// and Bun's TOML parser runs out of stack some thousands deep.
 const NESTING_LIMIT_LEVELS = 16;
 
 const ROOT_SETTING_PATH = 'test.root';
@@ -58,8 +59,8 @@ const parseToml = (configText: string): unknown => {
 };
 
 /**
- * @throws {SpecSettingsError} when the unit has none, or it is larger or deeper than its limits, or no TOML of
- * the shape `bun test` reads
+ * @throws {SpecSettingsError} when the unit has none, or it is larger or deeper than its limits,
+ * or no TOML of the shape `bun test` reads
  */
 const readSettings = (unitFolderPath: string): BunfigDto['test'] => {
   const configPath = join(unitFolderPath, MUTATION_CONFIG_FILE_NAME);
@@ -95,7 +96,10 @@ const readSettings = (unitFolderPath: string): BunfigDto['test'] => {
   return parsing.data.test;
 };
 
-/** @throws {SpecSettingsError} when the root is no folder, or, its links followed, lies outside the unit */
+/**
+ * @throws {SpecSettingsError} when the root is no folder,
+ * or, its links followed, lies outside the unit
+ */
 const confineRoot = (unitRealPath: string, root: string): UnitRelativePath => {
   const rootFullPath = resolve(unitRealPath, root);
   const rootPath =

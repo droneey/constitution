@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **change to an account** links a provider's email identity to an existing **account** until the provider verified it and the owner confirmed by signing in. The email is one an **outside provider** gives, and the owner is the **account**'s.
+No **change to an account** links a provider's email identity to an existing **account**
+until the provider verified it and the owner confirmed by signing in.
+The email is one an **outside provider** gives, and the owner is the **account**'s.
 
 ## Why
 
-An email the provider never verified is whatever its holder typed, so linking by it hands an existing account to anyone who claims its address.
+An email the provider never verified is whatever its holder typed,
+so linking by it hands an existing account to anyone who claims its address.
 
 ## Examples
 

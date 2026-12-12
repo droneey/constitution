@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **entity** lifts to the **kernel**. Every **feature** that needs another **feature**'s **entity** keeps a narrow view of its own, a **type** of its own or a reference by **identifier**, into which composition translates the other's.
+No **entity** lifts to the **kernel**.
+Every **feature** that needs another **feature**'s **entity** keeps a narrow view of its own,
+a **type** of its own or a reference by **identifier**,
+into which composition translates the other's.
 
 ## Why
 
-One feature owns an entity's life, so an entity in the kernel lets every feature change what one feature owns, and its life follows no one feature's rules — shared kernel.
+One feature owns an entity's life,
+so an entity in the kernel lets every feature change what one feature owns,
+and its life follows no one feature's rules — shared kernel.
 
 ## Examples
 

@@ -12,7 +12,8 @@ Every **store** the **program** owns, and every **backup** of one, is encrypted 
 
 ## Why
 
-A disk, a store snapshot or a backup that leaves the store's control is read by whoever holds it — defence in depth.
+A disk, a store snapshot or a backup that leaves the store's control is read by whoever holds it —
+defence in depth.
 
 ## Examples
 

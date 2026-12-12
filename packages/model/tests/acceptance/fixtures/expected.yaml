@@ -1,9 +1,10 @@
 # What the model must give on fixtures/book and on fixtures/bare (a book with no record).
 # findings, notes: exactly this multiset of {law, code, subject}; a missing or an extra one fails.
-# passes: for every law code, a record built to meet it, which must not be reported under that code
-# (tests/proofs/passes.test.ts).
-# answers: {question, subject, detail} that must be given; absent_answers: that must not be. A detail's
-# binding is {rule, level}, {rule, target} or {parameter, value}, and its metric {concept}.
+# passes: for every law code, a record built to meet it,
+# which must not be reported under that code (tests/proofs/passes.test.ts).
+# answers: {question, subject, detail} that must be given; absent_answers: that must not be.
+# A detail's binding is {rule, level}, {rule, target} or {parameter, value},
+# and its metric {concept}.
 bare:
   - law: B
     code: book-record-missing
@@ -505,7 +506,8 @@ findings:
   - law: T5
     code: join-unwritable
     subject: r-yard
-  # r-yard's split.json: a part as a key, a scalar, after a `!`, an unknown part, a part inside `!regex`
+  # r-yard's split.json: a part as a key, a scalar, after a `!`, an unknown part,
+  # a part inside `!regex`
   - law: R0
     code: bad-value
     subject: r-yard
@@ -1815,8 +1817,10 @@ answers:
     detail:
       unreached_held_whole:
         concept: module
-  # MODEL 166: `part-of` gives no place, so case, a part of test, is reached only by its own markers;
-  # a recorded divergence from the reference's queries.lp `within`, which reaches a part through its whole
+  # MODEL 166: `part-of` gives no place, so case, a part of test,
+  # is reached only by its own markers;
+  # a recorded divergence from the reference's queries.lp `within`,
+  # which reaches a part through its whole
   - question: metric
     subject: r-case
     detail:
@@ -1970,7 +1974,8 @@ absent_answers:
       binds:
         rule: r-must-p
         level: must
-# {parameter, conditions: the reader's, chapters: the unit's, file: the file read for or null, values: in force}
+# {parameter, conditions: the reader's, chapters: the unit's, file: the file read for or null,
+# values: in force}
 in_force:
   - parameter: ext-word  # read for a file: the value whose place holds it
     conditions:

@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **sign-in password** a **person** chooses is refused when it appears in a list of breached **passwords**.
+Every **sign-in password** a **person** chooses is refused
+when it appears in a list of breached **passwords**.
 
 ## Why
 

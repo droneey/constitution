@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **permission** the **platform** asks for is requested when the **person** first reaches the **capability** needing it, after the **screen** says why. A refusal costs only that **capability**, which then says what it lacks and how to grant it in the **platform**'s **settings**.
+Every **permission** the **platform** asks for is requested
+when the **person** first reaches the **capability** needing it, after the **screen** says why.
+A refusal costs only that **capability**,
+which then says what it lacks and how to grant it in the **platform**'s **settings**.
 
 ## Why
 
-A request out of context is refused for good, and a refusal that breaks more, or fails silently, leaves the person no way back — the platforms' permission guidelines.
+A request out of context is refused for good, and a refusal that breaks more, or fails silently,
+leaves the person no way back — the platforms' permission guidelines.
 
 ## Examples
 

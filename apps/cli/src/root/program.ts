@@ -29,8 +29,9 @@ interface Program {
   readonly run: (argv: readonly string[]) => Promise<ExitCode>;
 }
 
-// Why: the root registers each subcommand it builds (registration-declared-by-the-root), so the commands are
-// joined here rather than beside what they serve (delivery-unit-beside-what-it-serves).
+// Why: the root registers each subcommand it builds (registration-declared-by-the-root),
+// so the commands are joined here rather than beside what they serve
+// (delivery-unit-beside-what-it-serves).
 const buildCommands = (
   dependencies: ProgramDependencies,
   exit: (code: ExitCode) => void,

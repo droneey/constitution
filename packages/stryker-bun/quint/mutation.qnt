@@ -8,7 +8,17 @@ module mutation {
   type Verdict = Killed | Survived | TimedOut | Errored
   type DryRun = NotRun | InFlight | Complete | Failed | DryTimedOut | DryErrored
   type Phase = Down | Idle | DryRunning | DryRestarting | Running(str) | Restarting(str) | Disposed
-  type StepKind = Init | Start | Retry | BeginDryRun | BeginMutantRun | SpecsEnd | RunnerTimeout | StrykerTimeout | Crash | Dispose | Stay
+  type StepKind = Init
+                | Start
+                | Retry
+                | BeginDryRun
+                | BeginMutantRun
+                | SpecsEnd
+                | RunnerTimeout
+                | StrykerTimeout
+                | Crash
+                | Dispose
+                | Stay
   type Step = { kind: StepKind, worker: str, mutant: str }
   // Why: Stryker drops the late answer of a runner it disposed of, so the runner's answers are kept
   // apart from the verdicts.
@@ -33,7 +43,8 @@ module mutation {
   var liveRuns: Set[str]
   var last: Step
   var answer: Answer
-  // Why: a run is called off only by disposing of its runner, which the code shows on the run's signal.
+  // Why: a run is called off only by disposing of its runner,
+  // which the code shows on the run's signal.
   var calledOff: bool
 
   pure def heldOf(phase: Phase): str = match phase {
@@ -57,9 +68,13 @@ module mutation {
 
   pure def sortOf(s: Specs): Verdict = if (s == Fail) Killed else Survived
 
-  // Why: Stryker runs no mutant once the dry run fails, times out or errs, and disposes of every runner.
+  // Why: Stryker runs no mutant once the dry run fails, times out or errs,
+  // and disposes of every runner.
   def isDone: bool = and {
-    dryRun == Failed or dryRun == DryTimedOut or dryRun == DryErrored or (dryRun == Complete and pending == Set()),
+    dryRun == Failed
+      or dryRun == DryTimedOut
+      or dryRun == DryErrored
+      or (dryRun == Complete and pending == Set()),
     WORKERS.forall(w => not(isBusy(phases.get(w)))),
   }
 
@@ -112,22 +127,50 @@ module mutation {
   action beginDryRun(w: str): bool = all {
     phases.get(w) == Idle,
     dryRun == NotRun,
-    become(phases.set(w, DryRunning), pending, crashes, dryCrashes, verdicts, InFlight, liveRuns.union(Set(w)),
-      { kind: BeginDryRun, worker: w, mutant: "" }, NoAnswer, false),
+    become(
+      phases.set(w, DryRunning),
+      pending,
+      crashes,
+      dryCrashes,
+      verdicts,
+      InFlight,
+      liveRuns.union(Set(w)),
+      { kind: BeginDryRun, worker: w, mutant: "" },
+      NoAnswer,
+      false),
   }
 
-  // Why: a mutant no spec reaches runs no spec, so the runner answers at once and starts no `bun test`.
+  // Why: a mutant no spec reaches runs no spec,
+  // so the runner answers at once and starts no `bun test`.
   action beginMutantRun(w: str, m: str): bool = all {
     phases.get(w) == Idle,
     dryRun == Complete,
     pending.contains(m),
     val step = { kind: BeginMutantRun, worker: w, mutant: m }
     if (specs.get(m) == Unreached)
-      become(phases, pending.exclude(Set(m)), crashes, dryCrashes, verdicts.put(m, Survived), dryRun, liveRuns,
-        step, MutantAnswer(Survived), false)
+      become(
+        phases,
+        pending.exclude(Set(m)),
+        crashes,
+        dryCrashes,
+        verdicts.put(m, Survived),
+        dryRun,
+        liveRuns,
+        step,
+        MutantAnswer(Survived),
+        false)
     else
-      become(phases.set(w, Running(m)), pending.exclude(Set(m)), crashes, dryCrashes, verdicts, dryRun,
-        liveRuns.union(Set(w)), step, NoAnswer, false),
+      become(
+        phases.set(w, Running(m)),
+        pending.exclude(Set(m)),
+        crashes,
+        dryCrashes,
+        verdicts,
+        dryRun,
+        liveRuns.union(Set(w)),
+        step,
+        NoAnswer,
+        false),
   }
 
   action specsEnd(w: str): bool = {
@@ -139,11 +182,30 @@ module mutation {
       phase == DryRunning or (isRunning(phase) and specs.get(m) != Hang),
       if (phase == DryRunning) {
         val ended = if (baseline == Pass) Complete else Failed
-        become(phases.set(w, Idle), pending, crashes, dryCrashes, verdicts, ended, live, step, DryAnswer(ended), false)
+        become(
+          phases.set(w, Idle),
+          pending,
+          crashes,
+          dryCrashes,
+          verdicts,
+          ended,
+          live,
+          step,
+          DryAnswer(ended),
+          false)
       } else {
         val verdict = sortOf(specs.get(m))
-        become(phases.set(w, Idle), pending, crashes, dryCrashes, verdicts.put(m, verdict), dryRun, live, step,
-          MutantAnswer(verdict), false)
+        become(
+          phases.set(w, Idle),
+          pending,
+          crashes,
+          dryCrashes,
+          verdicts.put(m, verdict),
+          dryRun,
+          live,
+          step,
+          MutantAnswer(verdict),
+          false)
       },
     }
   }
@@ -160,8 +222,17 @@ module mutation {
         become(phases.set(w, Idle), pending, crashes, dryCrashes, verdicts, DryTimedOut, live, step,
           DryAnswer(DryTimedOut), false)
       else
-        become(phases.set(w, Idle), pending, crashes, dryCrashes, verdicts.put(m, TimedOut), dryRun, live, step,
-          MutantAnswer(TimedOut), false),
+        become(
+          phases.set(w, Idle),
+          pending,
+          crashes,
+          dryCrashes,
+          verdicts.put(m, TimedOut),
+          dryRun,
+          live,
+          step,
+          MutantAnswer(TimedOut),
+          false),
     }
   }
 
@@ -175,15 +246,35 @@ module mutation {
     all {
       phase == DryRunning or isRunning(phase),
       if (phase == DryRunning)
-        become(phases.set(w, Down), pending, crashes, dryCrashes, verdicts, DryTimedOut, live, step, NoAnswer, true)
+        become(
+          phases.set(w, Down),
+          pending,
+          crashes,
+          dryCrashes,
+          verdicts,
+          DryTimedOut,
+          live,
+          step,
+          NoAnswer,
+          true)
       else
-        become(phases.set(w, Down), pending, crashes, dryCrashes, verdicts.put(m, TimedOut), dryRun, live, step,
-          NoAnswer, true),
+        become(
+          phases.set(w, Down),
+          pending,
+          crashes,
+          dryCrashes,
+          verdicts.put(m, TimedOut),
+          dryRun,
+          live,
+          step,
+          NoAnswer,
+          true),
     }
   }
 
-  // Why: a worker's process that dies leaves no runner to dispose of; its `bun test` sees the worker's
-  // end of its standard input close and ends with it, before Stryker has built the worker again.
+  // Why: a worker's process that dies leaves no runner to dispose of;
+  // its `bun test` sees the worker's end of its standard input close and ends with it,
+  // before Stryker has built the worker again.
   action crash(w: str): bool = {
     val phase = phases.get(w)
     val m = heldOf(phase)
@@ -194,17 +285,55 @@ module mutation {
       if (phase == DryRunning) {
         val tried = dryCrashes + 1
         if (tried < TRIES)
-          become(phases.set(w, DryRestarting), pending, crashes, tried, verdicts, dryRun, live, step, NoAnswer, false)
+          become(
+            phases.set(w, DryRestarting),
+            pending,
+            crashes,
+            tried,
+            verdicts,
+            dryRun,
+            live,
+            step,
+            NoAnswer,
+            false)
         else
-          become(phases.set(w, Down), pending, crashes, tried, verdicts, DryErrored, live, step, NoAnswer, false)
+          become(
+            phases.set(w, Down),
+            pending,
+            crashes,
+            tried,
+            verdicts,
+            DryErrored,
+            live,
+            step,
+            NoAnswer,
+            false)
       } else {
         val tried = crashes.get(m) + 1
         if (tried < TRIES)
-          become(phases.set(w, Restarting(m)), pending, crashes.set(m, tried), dryCrashes, verdicts, dryRun, live,
-            step, NoAnswer, false)
+          become(
+            phases.set(w, Restarting(m)),
+            pending,
+            crashes.set(m, tried),
+            dryCrashes,
+            verdicts,
+            dryRun,
+            live,
+            step,
+            NoAnswer,
+            false)
         else
-          become(phases.set(w, Down), pending, crashes.set(m, tried), dryCrashes, verdicts.put(m, Errored), dryRun,
-            live, step, NoAnswer, false)
+          become(
+            phases.set(w, Down),
+            pending,
+            crashes.set(m, tried),
+            dryCrashes,
+            verdicts.put(m, Errored),
+            dryRun,
+            live,
+            step,
+            NoAnswer,
+            false)
       },
     }
   }
@@ -270,12 +399,15 @@ module mutation {
       == 1
   )
 
-  val isNoMutantRunBeforeTheDryRun = dryRun != Complete implies (pending == MUTANTS and verdicts.keys() == Set())
+  val isNoMutantRunBeforeTheDryRun = dryRun != Complete
+    implies (pending == MUTANTS and verdicts.keys() == Set())
 
   val isEveryMutantSortedOnceDisposed =
-    (dryRun == Complete and WORKERS.forall(w => phases.get(w) == Disposed)) implies verdicts.keys() == MUTANTS
+    (dryRun == Complete and WORKERS.forall(w => phases.get(w) == Disposed))
+      implies verdicts.keys() == MUTANTS
 
-  val isNoRunLeftBehind = liveRuns == WORKERS.filter(w => phases.get(w) == DryRunning or isRunning(phases.get(w)))
+  val isNoRunLeftBehind = liveRuns
+    == WORKERS.filter(w => phases.get(w) == DryRunning or isRunning(phases.get(w)))
 
   val invariants = and {
     isEverySortTrue,
@@ -285,14 +417,16 @@ module mutation {
     isNoRunLeftBehind,
   }
 
-  val witnessSortedEveryWay = Set(Killed, Survived, TimedOut).subseteq(verdicts.keys().map(m => verdicts.get(m)))
+  val witnessSortedEveryWay = Set(Killed, Survived, TimedOut)
+    .subseteq(verdicts.keys().map(m => verdicts.get(m)))
 
   val witnessRetriedBesideAnotherRun = and {
     WORKERS.exists(w => isRunning(phases.get(w)) and crashes.get(heldOf(phases.get(w))) == 1),
     WORKERS.forall(w => isRunning(phases.get(w))),
   }
 
-  val witnessDryRunFailedAndDisposed = dryRun == Failed and WORKERS.forall(w => phases.get(w) == Disposed)
+  val witnessDryRunFailedAndDisposed = dryRun == Failed
+    and WORKERS.forall(w => phases.get(w) == Disposed)
 
   val witnessErroredAndTimedOutByStrykerThenDisposed = and {
     dryRun == Complete,
@@ -307,5 +441,6 @@ module mutation {
     liveRuns.size() == 1,
   }
 
-  val witnessDryRunErroredAfterTwoCrashes = dryRun == DryErrored and WORKERS.forall(w => phases.get(w) == Disposed)
+  val witnessDryRunErroredAfterTwoCrashes = dryRun == DryErrored
+    and WORKERS.forall(w => phases.get(w) == Disposed)
 }

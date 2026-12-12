@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Wherever an **app** is listed on Google Play, every **account** it creates can be deleted from a web **page** its listing links.
+Wherever an **app** is listed on Google Play,
+every **account** it creates can be deleted from a web **page** its listing links.
 
 ## Why
 
-A person who no longer has the app, or the device it ran on, has no other way to leave, and Google Play refuses an app whose listing links no such page.
+A person who no longer has the app, or the device it ran on, has no other way to leave,
+and Google Play refuses an app whose listing links no such page.
 
 It builds on `personal-data-erased-on-request`.
 

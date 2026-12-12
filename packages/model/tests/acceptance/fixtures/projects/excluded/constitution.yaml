@@ -1,4 +1,5 @@
-# the root unit alone, leaving two places out: ${unit.exclude} gives one item per glob, from the unit's folder
+# the root unit alone, leaving two places out: ${unit.exclude} gives one item per glob,
+# from the unit's folder
 books:
   - gen:code
 chapters:

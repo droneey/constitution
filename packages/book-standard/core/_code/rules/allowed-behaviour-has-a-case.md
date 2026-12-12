@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every behaviour an **outside system** the **program** reaches is documented to allow, such as a repeat, a reordering, a **timeout** or a lost connection, has a **case** that meets the **program** with it. So does every limit a **boundary** sets on its input, with a **case** on the limit and one just past it.
+Every behaviour an **outside system** the **program** reaches is documented to allow,
+such as a repeat, a reordering, a **timeout** or a lost connection,
+has a **case** that meets the **program** with it.
+So does every limit a **boundary** sets on its input,
+with a **case** on the limit and one just past it.
 
 ## Why
 
-Code is written for the delivery its author expects, so what the other side is allowed to do and rarely does, and the values at the edge of a limit, are where it breaks unnoticed until production meets them — equivalence partitioning and boundary-value analysis.
+Code is written for the delivery its author expects,
+so what the other side is allowed to do and rarely does, and the values at the edge of a limit,
+are where it breaks unnoticed until production meets them —
+equivalence partitioning and boundary-value analysis.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **component** of a **feature** reaches a **use case** or a **port**, the **kernel**'s among them, only through a **binding unit**.
+Every **component** of a **feature** reaches a **use case** or a **port**,
+the **kernel**'s among them, only through a **binding unit**.
 
 ## Why
 
-An interface that imports how a feature works changes whenever that does, and a change of adapter reaches a screen — the dependency rule.
+An interface that imports how a feature works changes whenever that does,
+and a change of adapter reaches a screen — the dependency rule.
 
 ## Examples
 

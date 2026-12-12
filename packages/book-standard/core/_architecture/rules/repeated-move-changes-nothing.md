@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-When an **aggregate move** is repeated after it took effect, it returns the same **state** and no **event**. Exempt: a repeat a **rule of the business** refuses.
+When an **aggregate move** is repeated after it took effect,
+it returns the same **state** and no **event**.
+Exempt: a repeat a **rule of the business** refuses.
 
 ## Why
 
-A move repeated by a retry that changes the state again or yields a second event turns every retry of a command into a second change, and a deposit taken for a repeat by its amount alone drops a second real one — Helland's idempotence, the idempotency key and Richardson's idempotent consumer. Confirming an order again is a repeat, and so is a deposit made again under its intent's identifier, while a deposit under a new identifier is a new move.
+A move repeated by a retry that changes the state again
+or yields a second event turns every retry of a command into a second change,
+and a deposit taken for a repeat by its amount alone drops a second real one —
+Helland's idempotence, the idempotency key and Richardson's idempotent consumer.
+Confirming an order again is a repeat, and so is a deposit made again under its intent's identifier,
+while a deposit under a new identifier is a new move.
 
 ## Examples
 

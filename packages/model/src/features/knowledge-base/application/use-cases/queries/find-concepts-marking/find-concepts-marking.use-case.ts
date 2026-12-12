@@ -19,7 +19,10 @@ interface MarkingQuestion extends DeclarationAndLibrary {
   readonly subject: MarkingSubject;
 }
 
-/** A marking question as its caller writes it, before {@link parseMarkingQuestion}: an event's chapter unparsed. */
+/**
+ * A marking question as its caller writes it, before {@link parseMarkingQuestion}:
+ * an event's chapter unparsed.
+ */
 interface UnvalidatedMarkingQuestion extends DeclarationAndLibrary {
   readonly subject:
     | Extract<
@@ -76,10 +79,12 @@ const parseMarkingQuestion = (
 };
 
 /**
- * Finds what marks a file or an event in a unit: the concepts its applying markers mark there, their genera included,
- * each with the markers that mark it, and the rules the unit binds that they bring, at their levels in force. It
- * answers `left-out` for a file the declaration's `exclude` holds, and `text-needed` for a file without its text that a
- * content marker reads; called again with the text, it decides. It refuses a declaration it cannot read.
+ * Finds what marks a file or an event in a unit:
+ * the concepts its applying markers mark there, their genera included,
+ * each with the markers that mark it, and the rules the unit binds that they bring,
+ * at their levels in force. It answers `left-out` for a file the declaration's `exclude` holds,
+ * and `text-needed` for a file without its text that a content marker reads;
+ * called again with the text, it decides. It refuses a declaration it cannot read.
  */
 const createFindConceptsMarking =
   (ports: CheckingDependencies) =>

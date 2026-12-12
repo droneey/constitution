@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **package** is an ES **module**, with no `require`, `module.exports`, `__dirname`, `import … = require()` or `export =`. Every **module** exports by **name**, never by default. No **type** of the **program** is declared ambient. Exempt: a **configuration file** a **tool** cannot load as ESM, and a default export a **framework** or a **tool** reads, under a **suppression**.
+Every **package** is an ES **module**, with no `require`, `module.exports`, `__dirname`,
+`import … = require()` or `export =`.
+Every **module** exports by **name**, never by default.
+No **type** of the **program** is declared ambient.
+Exempt: a **configuration file** a **tool** cannot load as ESM,
+and a default export a **framework** or a **tool** reads, under a **suppression**.
 
 ## Why
 
-One module system gives every import one meaning, a default export takes a new name at each import, and an ambient type reaches every file unseen — ECMAScript modules.
+One module system gives every import one meaning, a default export takes a new name at each import,
+and an ambient type reaches every file unseen — ECMAScript modules.
 
 ## Examples
 

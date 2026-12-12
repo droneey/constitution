@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **tool**'s **configuration** in the **repository**'s root or a **package** holds every **setting** the **presets** of the active **chapters** give for the **rules** in force there, in the slices turned on there, computed from the **chapters**.
+Every **tool**'s **configuration** in the **repository**'s root
+or a **package** holds every **setting** the **presets** of the active **chapters** give
+for the **rules** in force there, in the slices turned on there, computed from the **chapters**.
 
 ## Why
 
-A configuration kept by hand drifts from the chapters: a setting goes missing, loosens or outlives its rule unseen.
+A configuration kept by hand drifts from the chapters: a setting goes missing,
+loosens or outlives its rule unseen.
 
 ## Examples
 

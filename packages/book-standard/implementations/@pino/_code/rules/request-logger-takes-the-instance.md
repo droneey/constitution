@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every pino-http logger, through which the **log records** of **HTTP requests** pass, takes the **program**'s **pino instance** as `logger`.
+Every pino-http logger, through which the **log records** of **HTTP requests** pass,
+takes the **program**'s **pino instance** as `logger`.
 
 ## Why
 
-Pino-http given no `logger` builds an instance of its own, which writes the caller's `authorization` header unmasked.
+Pino-http given no `logger` builds an instance of its own,
+which writes the caller's `authorization` header unmasked.
 
 ## Examples
 

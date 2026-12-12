@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **delegating agent** takes every question of an **agent's consent** to its **person**, never giving its **sub-agent** one itself.
+Every **delegating agent** takes every question of an **agent's consent** to its **person**,
+never giving its **sub-agent** one itself.
 
 ## Why
 

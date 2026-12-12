@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **statement** writes each value its **rule** demands that a technology or a project may choose as a **rule parameter**, by its **parameter reference**, never as the value itself.
+Every **statement** writes each value its **rule** demands that a technology or a project may choose
+as a **rule parameter**, by its **parameter reference**, never as the value itself.
 
 ## Why
 
-A value written into a statement is fixed for every project and technology the rule binds, so a chapter that needs another value must loosen or restate the rule, and the presets and markers that use the value copy it where it drifts from the statement; written as a parameter, it lives once, a chapter sets it, and a preset entry or a marker reads it by reference.
+A value written into a statement is fixed for every project and technology the rule binds,
+so a chapter that needs another value must loosen or restate the rule,
+and the presets and markers that use the value copy it where it drifts from the statement;
+written as a parameter, it lives once, a chapter sets it,
+and a preset entry or a marker reads it by reference.
 
 ## Examples
 

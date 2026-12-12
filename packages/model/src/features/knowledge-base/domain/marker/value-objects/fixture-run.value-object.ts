@@ -15,8 +15,8 @@ interface TreeQuery {
 }
 
 /**
- * What `SyntaxTrees` is asked: a grammar by its name, the tree-sitter queries to run in it, and the texts to read in it,
- * each text parsed once for every query.
+ * What `SyntaxTrees` is asked: a grammar by its name, the tree-sitter queries to run in it,
+ * and the texts to read in it, each text parsed once for every query.
  */
 interface GrammarQuestion {
   readonly grammar: string;
@@ -31,8 +31,9 @@ enum GrammarStatus {
 }
 
 /**
- * What `SyntaxTrees` answers of a grammar: missing; or installed, with how many syntax errors each text's tree holds,
- * in the question's order, and for each query in its order whether it marked each text, none where it did not load.
+ * What `SyntaxTrees` answers of a grammar: missing;
+ * or installed, with how many syntax errors each text's tree holds, in the question's order,
+ * and for each query in its order whether it marked each text, none where it did not load.
  */
 type GrammarReading =
   | {
@@ -80,7 +81,8 @@ const listGrammarQuestions = (queries: readonly TreeQuery[]): readonly GrammarQu
     };
   });
 
-// Why: the port answers a text for each text it is asked, in order, so a reading without one is a defect.
+// Why: the port answers a text for each text it is asked, in order,
+// so a reading without one is a defect.
 const readQuery = (
   question: {
     readonly indexes: ReadonlyMap<string, number>;
@@ -113,8 +115,8 @@ const readQuery = (
   };
 };
 
-// Why: a text is read in the grammar whose tree holds the fewest syntax errors, the first among equals, and a query
-// that does not load there marks nothing.
+// Why: a text is read in the grammar whose tree holds the fewest syntax errors,
+// the first among equals, and a query that does not load there marks nothing.
 const decideTreeRun = (
   query: TreeQuery,
   readings: readonly (QueryReading | undefined)[],
@@ -129,7 +131,8 @@ const decideTreeRun = (
       return FixtureOutcome.Error;
     }
 
-    // Why: each grammar reads every fixture, so each slice holds one grammar's reading of the text at the index.
+    // Why: each grammar reads every fixture,
+    // so each slice holds one grammar's reading of the text at the index.
     const best = installed
       .flatMap(({ texts }) => texts.slice(index, index + 1))
       .reduce((chosen, each) => (each.syntaxErrors < chosen.syntaxErrors ? each : chosen));

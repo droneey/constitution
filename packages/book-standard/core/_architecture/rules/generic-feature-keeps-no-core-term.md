@@ -12,7 +12,8 @@ No **generic feature** holds a **term** of the **core domain**.
 
 ## Why
 
-A generic feature that carries the core domain's terms can no longer be replaced by what others built, and changes whenever the core domain does — the distillation of the core domain.
+A generic feature that carries the core domain's terms can no longer be replaced by what others
+built, and changes whenever the core domain does — the distillation of the core domain.
 
 ## Examples
 

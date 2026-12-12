@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every check, a **decision**, that a **device program** makes and another party relies on is repeated where the **device program** cannot reach it. Such a check is of any kind, such as a validation, a **permission**, a limit or a price.
+Every check, a **decision**, that a **device program** makes and another party relies on is repeated
+where the **device program** cannot reach it.
+Such a check is of any kind, such as a validation, a **permission**, a limit or a price.
 
 ## Why
 
-A device program's check is for the user's convenience, and a modified device program skips it, so a server or another party that trusts it acts on whatever the user chose to send.
+A device program's check is for the user's convenience, and a modified device program skips it,
+so a server or another party that trusts it acts on whatever the user chose to send.
 
 ## Examples
 

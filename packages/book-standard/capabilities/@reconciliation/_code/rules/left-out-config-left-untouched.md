@@ -8,11 +8,20 @@ with: []
 tightens: null
 ---
 
-Every **reconciliation run** leaves untouched what a section, or a later field, that the **config file** leaves out would manage. For a section it leaves out, the **reconciliation run** creates, changes and removes nothing of what that section would manage. A later field is one a later release added to a **section of the config file**, and while the **config file** leaves it out, the **reconciliation run** changes nothing of what that field would manage.
+Every **reconciliation run** leaves untouched what a section, or a later field,
+that the **config file** leaves out would manage.
+For a section it leaves out, the **reconciliation run** creates,
+changes and removes nothing of what that section would manage.
+A later field is one a later release added to a **section of the config file**,
+and while the **config file** leaves it out,
+the **reconciliation run** changes nothing of what that field would manage.
 
 ## Why
 
-A missing section read as “remove everything” destroys what the user only chose not to manage, and a later field filled in by default makes a decision the user never saw, while what is left out and left untouched keeps every config file written before it doing what it did.
+A missing section read as “remove everything” destroys what the user only chose not to manage,
+and a later field filled in by default makes a decision the user never saw,
+while what is left out and left untouched keeps every config file written
+before it doing what it did.
 
 ## Examples
 

@@ -17,7 +17,8 @@ coveragePathIgnorePatterns = [
   "**/integrations/**",
   "tests/acceptance/books/**",
   "tests/acceptance/fixtures/**",
-  # Why: the model's own files, which its own coverage holds, are reached through the workspace link.
+  # Why: the model's own files, which its own coverage holds,
+  # are reached through the workspace link.
   "../**",
 ]
 

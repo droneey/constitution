@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **webhook** whose delivery failed for good, or past its **retries**, is held as failed. It stays held until a replay by its **receiving endpoint**'s owner or the **program**'s **operator**, or until a retention the project sets for it ends, and is never dropped before. Exempt: a **webhook** whose sender waits for an **answer** decided from it, beyond its acknowledgement, such as a card authorization's approval.
+Every **webhook** whose delivery failed for good, or past its **retries**, is held as failed.
+It stays held until a replay by its **receiving endpoint**'s owner
+or the **program**'s **operator**, or until a retention the project sets for it ends,
+and is never dropped before.
+Exempt: a **webhook** whose sender waits for an **answer** decided from it,
+beyond its acknowledgement, such as a card authorization's approval.
 
 ## Why
 
-A webhook dropped once its retries end is lost to an outage of its receiver that outlasted them, with nothing left to replay.
+A webhook dropped once its retries end is lost to an outage of its receiver that outlasted them,
+with nothing left to replay.
 
 ## Examples
 

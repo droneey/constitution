@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **credentialed request** from another **origin** is allowed only for an **origin** the **program**'s allowlist names exactly. The **program** never echoes a **request**'s `Origin` unchecked, and never answers `Access-Control-Allow-Origin: *` beside `Access-Control-Allow-Credentials: true`.
+Every **credentialed request** from another **origin** is allowed only
+for an **origin** the **program**'s allowlist names exactly.
+The **program** never echoes a **request**'s `Origin` unchecked,
+and never answers `Access-Control-Allow-Origin: *` beside `Access-Control-Allow-Credentials: true`.
 
 ## Why
 
-A browser sends a user's cookies with a cross-origin request, so an origin allowed unchecked reads the program's answers in that user's name, while an answer to a request without them holds only what any caller outside a browser reads.
+A browser sends a user's cookies with a cross-origin request,
+so an origin allowed unchecked reads the program's answers in that user's name,
+while an answer to a request without them holds only what any caller outside a browser reads.
 
 ## Examples
 

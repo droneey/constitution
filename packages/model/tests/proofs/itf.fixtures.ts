@@ -101,7 +101,8 @@ const drawTraces = (spec: string, seed: string): readonly unknown[] => {
         'run',
         spec,
         '--mbt',
-        // Why: the TypeScript backend draws these traces from the npm package alone, with no evaluator to download.
+        // Why: the TypeScript backend draws these traces from the npm package alone,
+        // with no evaluator to download.
         '--backend=typescript',
         `--seed=${seed}`,
         `--max-samples=${TRACES}`,

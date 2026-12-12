@@ -12,7 +12,8 @@ No way into an **operation** adds a rights check of its own beside the **operati
 
 ## Why
 
-A check a way in adds beside the operation's is a second copy of the rule, which drifts from it, and reads as the one check to whoever reviews that way in.
+A check a way in adds beside the operation's is a second copy of the rule, which drifts from it,
+and reads as the one check to whoever reviews that way in.
 
 ## Examples
 

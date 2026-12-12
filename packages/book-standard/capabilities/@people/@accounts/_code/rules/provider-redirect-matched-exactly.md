@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **sign-in** through an **outside provider** uses a `redirect_uri` the provider matches exactly.
+Every **sign-in** through an **outside provider** uses a `redirect_uri` the provider matches
+exactly.
 
 ## Why
 

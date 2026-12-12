@@ -12,7 +12,8 @@ Every **account** is found from an outside identity by that identity's issuer an
 
 ## Why
 
-An email or a name the provider gives changes and is reused, so an account found by it is handed to whoever holds that value next.
+An email or a name the provider gives changes and is reused,
+so an account found by it is handed to whoever holds that value next.
 
 ## Examples
 

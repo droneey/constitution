@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **secret** a **pydantic model** holds that is a **token**, a **password** or a key is typed `SecretStr`.
+Every **secret** a **pydantic model** holds that is a **token**,
+a **password** or a key is typed `SecretStr`.
 
 ## Why
 
-A secret typed `str` prints and serialises in clear, so a pydantic model logged or dumped whole leaks it, while `SecretStr` prints and serialises as asterisks.
+A secret typed `str` prints and serialises in clear,
+so a pydantic model logged or dumped whole leaks it,
+while `SecretStr` prints and serialises as asterisks.
 
 ## Examples
 

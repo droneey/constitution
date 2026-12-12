@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **rule** holds one **obligation**: one act or state demanded of its subjects, whose breach fails the way its Why names. Every other part of it is a qualifier of that **obligation**, such as its scope, a further subject of the same act or an **exemption**. A part is no qualifier where some case breaks it while keeping the **obligation**, or where its breach fails in a way the Why does not name.
+Every **rule** holds one **obligation**: one act or state demanded of its subjects,
+whose breach fails the way its Why names.
+Every other part of it is a qualifier of that **obligation**, such as its scope,
+a further subject of the same act or an **exemption**.
+A part is no qualifier where some case breaks it while keeping the **obligation**,
+or where its breach fails in a way the Why does not name.
 
 ## Why
 
-A rule that bundles obligations is half remembered and half checked, and an override that lowers it lowers both; a shared origin, Why or example shows where two parts came from, not that they are one — the singular requirement.
+A rule that bundles obligations is half remembered and half checked,
+and an override that lowers it lowers both; a shared origin,
+Why or example shows where two parts came from, not that they are one — the singular requirement.
 
 ## Examples
 

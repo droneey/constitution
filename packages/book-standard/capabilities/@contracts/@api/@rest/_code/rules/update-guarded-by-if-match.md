@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every **REST resource** several callers may change is written by HTTP's conditional requests. It answers with an `ETag`. Every `PUT`, `PATCH` or `DELETE` of it honours `If-Match` and answers `412` when the tag no longer matches. One of an existing **REST resource** that carries no `If-Match` is answered `428`. Exempt: from the third and fourth sentences, a `DELETE` of a **REST resource** already gone, and a repeat of an **API write** told by its **idempotency key** or by the **identifier** of what it creates.
+Every **REST resource** several callers may change is written by HTTP's conditional requests.
+It answers with an `ETag`.
+Every `PUT`, `PATCH` or `DELETE` of it honours `If-Match` and answers `412`
+when the tag no longer matches.
+One of an existing **REST resource** that carries no `If-Match` is answered `428`.
+Exempt: from the third and fourth sentences, a `DELETE` of a **REST resource** already gone,
+and a repeat of an **API write** told by its **idempotency key**
+or by the **identifier** of what it creates.
 
 ## Why
 
-A write made on a stale read, or on no read anyone can check, overwrites the change between, and the tag is how HTTP carries the version read — RFC 9110 and RFC 6585.
+A write made on a stale read, or on no read anyone can check, overwrites the change between,
+and the tag is how HTTP carries the version read — RFC 9110 and RFC 6585.
 
 ## Examples
 

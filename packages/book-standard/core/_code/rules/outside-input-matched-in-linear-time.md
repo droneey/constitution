@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **pattern** matched against **outside input** runs in time linear in the input's length. It runs on a matcher that never backtracks, or has no nested or overlapping repetition.
+Every **pattern** matched against **outside input** runs in time linear in the input's length.
+It runs on a matcher that never backtracks, or has no nested or overlapping repetition.
 
 ## Why
 
-A backtracking pattern turns one crafted string into minutes of work, and one request takes the program down.
+A backtracking pattern turns one crafted string into minutes of work,
+and one request takes the program down.
 
 ## Examples
 

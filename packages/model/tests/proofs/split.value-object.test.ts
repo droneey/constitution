@@ -1,5 +1,6 @@
-// Why: sets aside spec-found-from-its-units-path: the property case splits 200,000 random trees, too slow for the unit
-// and mutation runs, so this second spec of split.value-object.ts lives in tests/proofs, which test:proofs runs.
+// Why: sets aside spec-found-from-its-units-path: the property case splits 200,000 random trees,
+// too slow for the unit and mutation runs,
+// so this second spec of split.value-object.ts lives in tests/proofs, which test:proofs runs.
 
 import { describe, expect, it } from 'bun:test';
 

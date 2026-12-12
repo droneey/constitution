@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every principle, pattern or reference a **rule's Why** closes on is an established one that the **rule** applies.
+Every principle, pattern or reference a **rule's Why** closes on is an established one
+that the **rule** applies.
 
 ## Why
 
-A principle named where the rule does not apply it, or invented for it, sends the reader to argue with the wrong body of practice.
+A principle named where the rule does not apply it, or invented for it,
+sends the reader to argue with the wrong body of practice.
 
 ## Examples
 

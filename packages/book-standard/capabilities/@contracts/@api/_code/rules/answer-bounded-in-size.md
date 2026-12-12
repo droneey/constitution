@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **answer** is bounded in **size** by a maximum the server holds. One cut to that maximum says so, either saying how to narrow the **API request** or carrying the **cursor** of the rest.
+Every **answer** is bounded in **size** by a maximum the server holds.
+One cut to that maximum says so,
+either saying how to narrow the **API request** or carrying the **cursor** of the rest.
 
 ## Why
 
-An unbounded answer exhausts the caller and the server, and a silent cut makes its caller believe it saw everything.
+An unbounded answer exhausts the caller and the server,
+and a silent cut makes its caller believe it saw everything.
 
 ## Examples
 

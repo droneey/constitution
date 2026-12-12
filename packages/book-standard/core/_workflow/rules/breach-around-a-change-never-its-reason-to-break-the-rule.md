@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **change** takes a nearby breach of an **active rule**, in any **artefact**, as a **reason** to break that **rule**. Such an **artefact** may be **code**, a **document** or a **setting** the **change** touches or lies beside.
+No **change** takes a nearby breach of an **active rule**, in any **artefact**,
+as a **reason** to break that **rule**.
+Such an **artefact** may be **code**,
+a **document** or a **setting** the **change** touches or lies beside.
 
 ## Why
 
-Work made like its neighbours copies their breaches, so one breach left in place, in code, a document or a setting, spreads to every change made beside it, until the rule is kept nowhere near it.
+Work made like its neighbours copies their breaches, so one breach left in place, in code,
+a document or a setting, spreads to every change made beside it,
+until the rule is kept nowhere near it.
 
 ## Examples
 

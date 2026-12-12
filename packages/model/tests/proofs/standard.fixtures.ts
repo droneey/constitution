@@ -13,8 +13,8 @@ interface StandardUnits {
   readonly standard: BookFiles;
 }
 
-// Why: book-standard keeps no declarations, so it is declared as its check's synthetic ones are: the root with every
-// chapter, holding one unit for each chapter alone.
+// Why: book-standard keeps no declarations, so it is declared as its check's synthetic ones are:
+// the root with every chapter, holding one unit for each chapter alone.
 const declareStandardUnits = (): StandardUnits => {
   const standard = readFiles(STANDARD);
   const read = createReadBook({
@@ -32,7 +32,8 @@ const declareStandardUnits = (): StandardUnits => {
     ),
   ];
   const chapters = read.chapters.map(({ id }) => id).filter((id) => id !== 'core');
-  // Why: a place's slice keeps its folder's `_` mark, and a declaration names the slice bare after a colon.
+  // Why: a place's slice keeps its folder's `_` mark,
+  // and a declaration names the slice bare after a colon.
   const books = `[${slices.map((slice) => `book-standard:${slice.slice(1)}`).join(', ')}]`;
 
   const declare = (declared: readonly string[]): string =>

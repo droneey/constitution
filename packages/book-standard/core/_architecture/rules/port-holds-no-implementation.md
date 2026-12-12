@@ -12,7 +12,10 @@ Every **port** holds no **implementation**, and no **adapter** extends it.
 
 ## Why
 
-A port that holds an implementation, or a base class its adapter extends, ties the adapter to the inner layer's code, so neither the adapter nor a fake can change without touching the code that depends on the port — the dependency inversion principle.
+A port that holds an implementation, or a base class its adapter extends,
+ties the adapter to the inner layer's code,
+so neither the adapter nor a fake can change without touching the code that depends on the port —
+the dependency inversion principle.
 
 ## Examples
 

@@ -13,7 +13,8 @@ Every **field** **error** the **remote system** returns is shown on the **field*
 
 ## Why
 
-An error shown away from its field leaves the user searching the form for what the remote system refused.
+An error shown away from its field leaves the user searching the form
+for what the remote system refused.
 
 ## Examples
 

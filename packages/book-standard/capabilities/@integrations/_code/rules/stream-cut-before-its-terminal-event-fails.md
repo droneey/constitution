@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **stream** that ends without its terminal **event** fails with an **expected failure** of its own **type**, never ending as complete.
+Every **stream** that ends without its terminal **event** fails with an **expected failure** of its
+own **type**, never ending as complete.
 
 ## Why
 
-A stream broken off otherwise looks like a complete one, and the user takes a partial result for the final one.
+A stream broken off otherwise looks like a complete one,
+and the user takes a partial result for the final one.
 
 It builds on `failure-is-expected-or-defect`.
 

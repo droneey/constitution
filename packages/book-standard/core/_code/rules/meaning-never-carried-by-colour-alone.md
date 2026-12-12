@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **meaning** a **colour** carries is carried by a word or a symbol too, never by the **colour** alone. The word or the symbol says the same with the **colour** gone.
+Every **meaning** a **colour** carries is carried by a word or a symbol too,
+never by the **colour** alone.
+The word or the symbol says the same with the **colour** gone.
 
 ## Why
 
-A reader who cannot tell the colours apart, a monochrome screen and a log with its colour stripped lose whatever colour alone says — WCAG, Use of Color.
+A reader who cannot tell the colours apart,
+a monochrome screen and a log with its colour stripped lose whatever colour alone says — WCAG,
+Use of Color.
 
 ## Examples
 

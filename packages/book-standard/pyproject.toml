@@ -6,8 +6,8 @@ dev = ["pytest==9.2.0"]
 # is a top-level module, so the folder that holds it here is a source root, not a package.
 [tool.ruff]
 src = ["**/presets/plugins/python"]
-# Why: a book holds only what its tree gives, so the specs beside a Python plugin lie in a folder with
-# no __init__.py.
+# Why: a book holds only what its tree gives,
+# so the specs beside a Python plugin lie in a folder with no __init__.py.
 namespace-packages = ["implementations/@pytest/_code/presets/plugins/tests"]
 extend = ".droneey/constitution/presets.gen/ruff/ruff.toml"
 extend-exclude = [

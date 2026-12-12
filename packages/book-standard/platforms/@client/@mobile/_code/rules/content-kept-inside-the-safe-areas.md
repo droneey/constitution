@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **text** and control, the content a **person** reads or operates, lies inside the screen's safe areas.
+Every **text** and control, the content a **person** reads or operates,
+lies inside the screen's safe areas.
 
 ## Why
 
-Outside them, the notch, the rounded corners and the system bars hide what is there, and a control they cover cannot be operated.
+Outside them, the notch, the rounded corners and the system bars hide what is there,
+and a control they cover cannot be operated.
 
 ## Examples
 

@@ -70,9 +70,11 @@ const measureImporterDepths = (
   return depths;
 };
 
-// Why: no file named means every spec of the unit; otherwise the specs whose imports reach the file,
-// or the covering specs when they are named, the nearest first, since a spec that imports a file
-// directly kills its mutants soonest; a covering spec the imports do not show to reach it runs last.
+// Why: no file named means every spec of the unit;
+// otherwise the specs whose imports reach the file,
+// or the covering specs when they are named, the nearest first,
+// since a spec that imports a file directly kills its mutants soonest;
+// a covering spec the imports do not show to reach it runs last.
 const selectSpecPaths = (
   unitSpecs: UnitSpecs,
   filePath?: UnitRelativePath,

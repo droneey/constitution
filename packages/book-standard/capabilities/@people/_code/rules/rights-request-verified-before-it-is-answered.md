@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **request about a person's data** is answered only once the requester is shown to be that **person**: by their sign-in where they have an account, otherwise by a check proportionate to the data.
+Every **request about a person's data** is answered only once the requester is shown to be
+that **person**: by their sign-in where they have an account,
+otherwise by a check proportionate to the data.
 
 ## Why
 
-An export sent to an impostor is a breach, and an erasure on a stranger's word destroys a person's data.
+An export sent to an impostor is a breach,
+and an erasure on a stranger's word destroys a person's data.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **file** of one **format** carries the same **extension** across the **repository**. Exempt: a **file** a **tool** reads by a fixed **name** alone.
+Every **file** of one **format** carries the same **extension** across the **repository**.
+Exempt: a **file** a **tool** reads by a fixed **name** alone.
 
 ## Why
 
-A format spelled two ways is missed by every glob, tool and reader that looks for one spelling of it.
+A format spelled two ways is missed by every glob,
+tool and reader that looks for one spelling of it.
 
 ## Examples
 

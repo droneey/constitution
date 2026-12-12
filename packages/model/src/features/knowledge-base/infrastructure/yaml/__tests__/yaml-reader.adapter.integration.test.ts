@@ -23,8 +23,8 @@ const writeDoublingAliases = (links: number): string =>
     ),
   ].join('\n');
 
-// Why: each alias expands its anchor's list and every member of it, so `aliases` aliases of `members` members expand
-// `aliases * (members + 1)` nodes.
+// Why: each alias expands its anchor's list and every member of it,
+// so `aliases` aliases of `members` members expand `aliases * (members + 1)` nodes.
 const writeAliasedList = (members: number, aliases: number): string =>
   [
     `a: &a [${'x, '.repeat(members - 1)}x]`,

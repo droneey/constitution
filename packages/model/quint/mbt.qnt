@@ -1,6 +1,6 @@
-// Traces for the TypeScript model to replay
-// (tests/proofs/quint-traces.test.ts): every step draws a small shelf
-// and a question, and records the spec's answer. The code must give the same answer on every state of every trace.
+// Traces for the TypeScript model to replay (tests/proofs/quint-traces.test.ts):
+// every step draws a small shelf and a question, and records the spec's answer.
+// The code must give the same answer on every state of every trace.
 module mbt {
   import structure.* from "./structure"
   import values.* from "./values"
@@ -64,7 +64,8 @@ module mbt {
     nondet requires = CHAPTERS.setOfMaps(CHAPTERS.powerset()).oneOf()
     nondet parents = CHAPTERS.setOfMaps(Set(Set()).union(CHAPTERS.map(c => Set(c)))).oneOf()
     nondet ranks = CHAPTERS.setOfMaps(0.to(4)).oneOf()
-    nondet acme = Set(Set(), Set({ book: "std", slice: "" }), Set({ book: "std", slice: "_code" })).oneOf()
+    nondet acme = Set(Set(), Set({ book: "std", slice: "" }), Set({ book: "std", slice: "_code" }))
+      .oneOf()
     nondet start = CHAPTERS.powerset().oneOf()
     nondet rBook = Set("std", "acme").oneOf()
     nondet rHome = ANY_CHAPTER.oneOf()
@@ -74,7 +75,12 @@ module mbt {
     nondet nHome = ANY_CHAPTER.oneOf()
     nondet nSlice = SLICES.oneOf()
     nondet nWith = CHAPTERS.powerset().oneOf()
-    nondet dBooks = Set({ book: "std", slice: "_code" }, { book: "std", slice: "_arch" }, { book: "acme", slice: "_code" }).powerset().oneOf()
+    nondet dBooks = Set(
+      { book: "std", slice: "_code" },
+      { book: "std", slice: "_arch" },
+      { book: "acme", slice: "_code" })
+      .powerset()
+      .oneOf()
     nondet dChapters = CHAPTERS.powerset().oneOf()
     nondet dOffs = Set(Set(), Set(("std", "r1")), Set(("acme", "r1"))).oneOf()
     nondet dOffChapters = Set(Set(), Set(("std", "a")), Set(("acme", "b"))).oneOf()
@@ -93,13 +99,20 @@ module mbt {
     nondet given = VALUES.powerset().filter(s => s.size() <= 3).oneOf()
     val shelf = {
       books: Map("std" -> { requires: Set() }, "acme" -> { requires: acme }),
-      chapters: CHAPTERS.mapBy(c => { parent: parents.get(c), requires: requires.get(c), rank: ranks.get(c) }),
+      chapters: CHAPTERS.mapBy(c =>
+        { parent: parents.get(c), requires: requires.get(c), rank: ranks.get(c) }),
     }
     val q = {
       start: start,
       reader: { book: rBook, home: rHome, slice: rSlice, with: rWith, ruleConditions: Set() },
       named: { book: nBook, home: nHome, slice: nSlice, with: nWith, ruleConditions: Set() },
-      declaration: { books: dBooks, chapters: dChapters, offs: dOffs, lowers: Set(), offChapters: dOffChapters },
+      declaration: {
+        books: dBooks,
+        chapters: dChapters,
+        offs: dOffs,
+        lowers: Set(),
+        offChapters: dOffChapters,
+      },
       concepts: { home: homes, place: places },
       parameter: { tighten: tighten, default: fallback },
       setters: [s1, s2, s3].slice(0, count).foldl(Set(), (acc, s) => acc.union(Set(s))),

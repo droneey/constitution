@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-All **outside input** is read only by a **format** that builds plain data, never by one that builds objects or runs **code**.
+All **outside input** is read only by a **format** that builds plain data,
+never by one that builds objects or runs **code**.
 
 ## Why
 

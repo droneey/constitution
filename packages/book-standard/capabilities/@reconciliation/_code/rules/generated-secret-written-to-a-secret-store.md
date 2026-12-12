@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **secret** a **reconciliation apply** generates itself is written, as it is generated, to a **secret** **store** the **config file** names.
+Every **secret** a **reconciliation apply** generates itself is written, as it is generated,
+to a **secret** **store** the **config file** names.
 
 ## Why
 
-A generated secret held only in memory is lost with the reconciliation run, so the next reconciliation apply generates another and locks out what the first one opened.
+A generated secret held only in memory is lost with the reconciliation run,
+so the next reconciliation apply generates another and locks out what the first one opened.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every binary **file** larger than ${parameter.large-file-megabytes} MB lives outside the **repository history**, which keeps only a reference to it.
+Every binary **file** larger than ${parameter.large-file-megabytes} MB lives outside the
+**repository history**, which keeps only a reference to it.
 
 ## Why
 
-A large file in the repository history is downloaded by every clone for ever, even after it is deleted.
+A large file in the repository history is downloaded by every clone for ever,
+even after it is deleted.
 
 ## Examples
 

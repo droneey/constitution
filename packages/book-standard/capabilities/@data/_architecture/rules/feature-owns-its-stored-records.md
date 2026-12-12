@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **feature**'s **stored records** are read and written only by its own **adapter modules**, with their **edge workers**. Another **feature** reaches them only through the owner's **operations**, composed in composition, never by a **read** of the owner's **store**, a join or a view over its records.
+Every **feature**'s **stored records** are read and written only by its own **adapter modules**,
+with their **edge workers**.
+Another **feature** reaches them only through the owner's **operations**, composed in composition,
+never by a **read** of the owner's **store**, a join or a view over its records.
 
 ## Why
 
-A read of another feature's records couples the two through the store, where no import rule sees it, and the owner can no longer change its schema alone.
+A read of another feature's records couples the two through the store, where no import rule sees it,
+and the owner can no longer change its schema alone.
 
 ## Examples
 

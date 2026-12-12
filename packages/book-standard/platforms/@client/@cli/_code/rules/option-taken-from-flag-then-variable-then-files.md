@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every option a **run** takes from several sources ranks its **flag** first, then its **environment variable**, then its **configuration files**. Those rank the project's first, then the **user**'s, then the system's **configuration file**.
+Every option a **run** takes from several sources ranks its **flag** first,
+then its **environment variable**, then its **configuration files**.
+Those rank the project's first, then the **user**'s, then the system's **configuration file**.
 
 ## Why
 

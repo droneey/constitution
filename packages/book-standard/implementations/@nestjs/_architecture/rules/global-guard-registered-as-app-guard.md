@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every global **guard** is an **interface-wide unit** of the **presentation**, which the root's **module** registers as `APP_GUARD`.
+Every global **guard** is an **interface-wide unit** of the **presentation**,
+which the root's **module** registers as `APP_GUARD`.
 
 ## Why
 
-A guard bound route by route leaves the route someone forgot open to every caller, and a global guard kept among the root's files decides who passes where no case proves it.
+A guard bound route by route leaves the route someone forgot open to every caller,
+and a global guard kept among the root's files decides who passes where no case proves it.
 
 ## Examples
 

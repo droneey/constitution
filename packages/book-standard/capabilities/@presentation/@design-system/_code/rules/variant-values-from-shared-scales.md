@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **component variant** takes its values from the scale the **design system** declares once for an axis its **design tokens** also have, such as a size of `sm`, `md` and `lg` or a tone of `neutral`, `brand` and `danger`. Each **component** takes the subset it needs.
+Every **component variant** takes its values from the scale the **design system** declares once
+for an axis its **design tokens** also have, such as a size of `sm`,
+`md` and `lg` or a tone of `neutral`, `brand` and `danger`.
+Each **component** takes the subset it needs.
 
 ## Why
 
-A component with a scale of its own gives a size or a tone another meaning than its neighbours do, so its `md` no longer matches the `md` token it reads, and a caller learns a new word for each component.
+A component with a scale of its own gives a size or a tone another meaning than its neighbours do,
+so its `md` no longer matches the `md` token it reads,
+and a caller learns a new word for each component.
 
 ## Examples
 

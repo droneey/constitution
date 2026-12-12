@@ -1,9 +1,9 @@
 import type { SplitItem, SplitList } from '../split.value-object';
 import { checkIsGuarded, readSplitParts } from '../split.value-object';
 
-// Why: a glob is read as the set of paths it holds, over a few paths, so a tool's include and exclude lists and the
-// place's last-match lists are decided by brute force. A glob that ends in an extension holds only the paths of that
-// extension.
+// Why: a glob is read as the set of paths it holds, over a few paths,
+// so a tool's include and exclude lists and the place's last-match lists are decided
+// by brute force. A glob that ends in an extension holds only the paths of that extension.
 const PATHS = 5;
 const GLOBS = 4;
 const TREES = 200_000;
@@ -47,7 +47,8 @@ const drawGlob = (names: readonly string[], isNegated: boolean): SplitItem => ({
   isNegated,
 });
 
-// Why: a negated reference reads a place that holds no `!`, as every other is join-unwritable before the split.
+// Why: a negated reference reads a place that holds no `!`,
+// as every other is join-unwritable before the split.
 const drawLists = (names: readonly string[], depth: number): readonly SplitList[] =>
   Array.from(
     {

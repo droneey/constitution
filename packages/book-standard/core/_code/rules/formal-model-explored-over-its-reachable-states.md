@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **formal model** is explored by a **tool** that walks the **states** it reaches from its start, every one of them within a bound on its steps or those of many random **runs**, and fails on the first **state** that breaks an **invariant**. A **case** that walks one scripted path explores none of the others.
+Every **formal model** is explored by a **tool**
+that walks the **states** it reaches from its start,
+every one of them within a bound on its steps or those of many random **runs**,
+and fails on the first **state** that breaks an **invariant**.
+A **case** that walks one scripted path explores none of the others.
 
 ## Why
 
-A model that is only parsed and type-checked, or walked along the paths its cases script, proves nothing its author did not already think of, so the interleaving it was written to find stays unfound while the model reads as proof.
+A model that is only parsed and type-checked, or walked along the paths its cases script,
+proves nothing its author did not already think of,
+so the interleaving it was written to find stays unfound while the model reads as proof.
 
 ## Examples
 

@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **typed file** uses the current language forms. An overriding **method** carries `override`, and a **decorator** takes the TC39 form. Every date and **time** is a `Temporal` **value**, never a `Date`. A **promise** returned inside `try` or a `using` scope is written `return await`. Exempt: the legacy decorator form where a **framework**'s **chapter** requires it, and a `Date` an API demands, converted at that **call**.
+Every **typed file** uses the current language forms.
+An overriding **method** carries `override`, and a **decorator** takes the TC39 form.
+Every date and **time** is a `Temporal` **value**, never a `Date`.
+A **promise** returned inside `try` or a `using` scope is written `return await`.
+Exempt: the legacy decorator form where a **framework**'s **chapter** requires it,
+and a `Date` an API demands, converted at that **call**.
 
 ## Why
 
-Each legacy form fails silently: an override of a renamed method, a decorator run at another time, a `Date` mixing zone and instant, and a rejection that escapes its `catch` — TC39 decorators and Temporal.
+Each legacy form fails silently: an override of a renamed method, a decorator run at another time,
+a `Date` mixing zone and instant, and a rejection that escapes its `catch` —
+TC39 decorators and Temporal.
 
 ## Examples
 

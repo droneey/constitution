@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **personal data breach** is notified to the authority the law that binds the **product** names, within the time that law sets. Exempt: a breach that law does not ask to be notified, such as one unlikely to put people at risk.
+Every **personal data breach** is notified to the authority the law
+that binds the **product** names, within the time that law sets.
+Exempt: a breach that law does not ask to be notified, such as one unlikely to put people at risk.
 
 ## Why
 
-The deadline runs from when the breach is known, 72 hours under the GDPR's Article 33, and a late notice is a breach of its own.
+The deadline runs from when the breach is known, 72 hours under the GDPR's Article 33,
+and a late notice is a breach of its own.
 
 ## Examples
 

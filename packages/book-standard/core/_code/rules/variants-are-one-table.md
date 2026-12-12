@@ -12,7 +12,8 @@ The **variants** of every **behaviour** are one **table of cases**, each row nam
 
 ## Why
 
-Variants spread over separate cases hide which conditions are covered, so the missing one goes unseen.
+Variants spread over separate cases hide which conditions are covered,
+so the missing one goes unseen.
 
 ## Examples
 

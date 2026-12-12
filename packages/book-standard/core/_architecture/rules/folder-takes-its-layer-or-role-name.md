@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **folder** takes the **name** the vocabulary gives its **layer** or role, wherever one names its purpose. A **layer**'s **name** is a fixed **word** whatever its grammatical number.
+Every **folder** takes the **name** the vocabulary gives its **layer** or role,
+wherever one names its purpose.
+A **layer**'s **name** is a fixed **word** whatever its grammatical number.
 
 ## Why
 
-A folder named its own way hides its place in the tree, and the settings that find a layer or a role by name miss it.
+A folder named its own way hides its place in the tree,
+and the settings that find a layer or a role by name miss it.
 
 ## Examples
 

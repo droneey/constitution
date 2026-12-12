@@ -5,8 +5,9 @@ import type { DeclarationAndLibrary } from '../check-declaration';
 import type { ReadingDependencies } from '../read-book';
 
 /**
- * Lists what binds in a unit: the rules its declaration binds and at which level,
- * their `tightens` links, and its strictest ordered values. A declaration that gives no record binds nothing.
+ * Lists what binds in a unit:
+ * the rules its declaration binds and at which level, their `tightens` links,
+ * and its strictest ordered values. A declaration that gives no record binds nothing.
  */
 const createListBoundRules =
   (ports: ReadingDependencies) =>

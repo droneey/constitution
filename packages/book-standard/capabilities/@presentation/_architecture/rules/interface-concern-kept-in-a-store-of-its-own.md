@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Each part of the **interface**'s **state** that every **screen** shares and that the **interface** owns, such as the **theme**, the notices or whether a session exists, lives in a **state store** of its own, which holds that part alone.
+Each part of the **interface**'s **state** that every **screen** shares and
+that the **interface** owns, such as the **theme**, the notices or whether a session exists,
+lives in a **state store** of its own, which holds that part alone.
 
 ## Why
 
-Two concerns in one state store change and notify their readers together, and one concern spread over several stores shows two screens two themes or two lists of notices — a single source of truth.
+Two concerns in one state store change and notify their readers together,
+and one concern spread over several stores shows two screens two themes or two lists of notices —
+a single source of truth.
 
 ## Examples
 

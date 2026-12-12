@@ -95,9 +95,11 @@ const findBooks = (
     }),
   );
 
-// Why: a unit's books are found from its own folder alone, by the paths its `books` names and the ids its books
-// require, so no unit reads a book from another's folder. A path that holds no book is left to the model's check,
-// which names it as the unit wrote it; an id no folder holds refuses the run.
+// Why: a unit's books are found from its own folder alone,
+// by the paths its `books` names and the ids its books require,
+// so no unit reads a book from another's folder.
+// A path that holds no book is left to the model's check, which names it as the unit wrote it;
+// an id no folder holds refuses the run.
 const readUnitLibrary = (
   reading: Reading,
   { declaration, unit }: UnitSearch,

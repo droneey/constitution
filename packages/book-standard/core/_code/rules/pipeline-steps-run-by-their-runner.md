@@ -12,7 +12,8 @@ Every **pipeline's steps** are run in order by its **runner** alone, and no step
 
 ## Why
 
-A step that calls the next hides the pipeline's order inside its steps, so none is added, removed or tested alone — pipes and filters.
+A step that calls the next hides the pipeline's order inside its steps, so none is added,
+removed or tested alone — pipes and filters.
 
 ## Examples
 

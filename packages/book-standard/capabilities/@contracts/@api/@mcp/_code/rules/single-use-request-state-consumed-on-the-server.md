@@ -12,7 +12,8 @@ Every **request state** that may be used once is consumed on the server when it 
 
 ## Why
 
-A state checked only by its seal and its expiry is used again as many times as its holder sends it within its life.
+A state checked only by its seal and its expiry is used again as many times
+as its holder sends it within its life.
 
 ## Examples
 

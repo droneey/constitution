@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **service** that depends on another starts its **run** only once the other is ready: `condition: service_healthy` on a **service** that declares a `healthcheck`, `condition: service_completed_successfully` on a one-off job.
+Every **service** that depends on another starts its **run** only once the other is ready:
+`condition: service_healthy` on a **service** that declares a `healthcheck`,
+`condition: service_completed_successfully` on a one-off job.
 
 ## Why
 
-Compose starts a service once the containers it depends on have started, not once they are ready or, for a one-off job, done, so a local or test run sends its first steps to a service still starting and fails for no fault of the code.
+Compose starts a service once the containers it depends on have started, not once they are ready or,
+for a one-off job, done, so a local or test run sends its first steps to a service still starting
+and fails for no fault of the code.
 
 ## Examples
 

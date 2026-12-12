@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-While it breaks lines at all, every **formatter** breaks a line longer than ${parameter.max-line-width} columns.
+While it breaks lines at all, every **formatter** breaks a line longer than
+${parameter.max-line-width} columns.
 
 ## Why
 
-Formatters that disagree on the width make one repository read differently in every editor and diff, and at 80 columns a typed signature or a call of a few arguments breaks into several lines that 100 keeps on one.
+Formatters that disagree on the width make one repository read differently in every editor and diff,
+and at 80 columns a typed signature or a call of a few arguments breaks into several lines
+that 100 keeps on one.
 
 ## Examples
 

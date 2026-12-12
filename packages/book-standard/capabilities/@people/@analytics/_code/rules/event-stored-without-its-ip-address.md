@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **analytics event** is stored by its **analytics service** with the IP **address** it came from truncated or dropped.
+Every **analytics event** is stored by its **analytics service** with the IP **address** it came
+from truncated or dropped.
 
 ## Why
 
-A service that keeps the address each event comes from identifies its person by it, so personal data leaks on the first event — privacy by default.
+A service that keeps the address each event comes from identifies its person by it,
+so personal data leaks on the first event — privacy by default.
 
 ## Examples
 

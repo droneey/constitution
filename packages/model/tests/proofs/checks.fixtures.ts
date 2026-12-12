@@ -64,8 +64,9 @@ const declarationLibrary = readLibrary(join(FIXTURES, 'declarations'));
 
 const INSTALLED = 'installed';
 
-// Why: a declaration names a book by the path it was installed at, so each book under a fixture declaration's own
-// `installed/` joins its library, named by that path.
+// Why: a declaration names a book by the path it was installed at,
+// so each book under a fixture declaration's own `installed/` joins its library,
+// named by that path.
 const readInstalled = (name: string): readonly BookFiles[] => {
   const folder = join(declarationsFolder, name, INSTALLED);
 
@@ -77,13 +78,14 @@ const readInstalled = (name: string): readonly BookFiles[] => {
     : [];
 };
 
-// Why: the proofs run in one process and several read the same book's check, the standard's taking seconds, so each
-// folder's is read once.
+// Why: the proofs run in one process and several read the same book's check,
+// the standard's taking seconds, so each folder's is read once.
 const bookReports = new Map<string, Reports>();
 
 const declarationReports = new Map<string, Reports>();
 
-// Why: a book is checked with the books beside it, or, for one that lies apart from the books it requires, with those.
+// Why: a book is checked with the books beside it,
+// or, for one that lies apart from the books it requires, with those.
 const readBookReports = (folder: string, required?: readonly string[]): Reports =>
   bookReports.getOrInsertComputed(folder, () =>
     checkBook({

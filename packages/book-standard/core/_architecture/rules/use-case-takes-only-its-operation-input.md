@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **use case** takes only its **operation input** and the **call context**, and parses nothing itself. No **unvalidated input** reaches it.
+Every **use case** takes only its **operation input** and the **call context**,
+and parses nothing itself.
+No **unvalidated input** reaches it.
 
 ## Why
 
-A use case that parses its own input, or takes it unparsed, runs on values the domain model never checked and fills its specs with malformed input — parse, don't validate.
+A use case that parses its own input, or takes it unparsed,
+runs on values the domain model never checked and fills its specs with malformed input — parse,
+don't validate.
 
 ## Examples
 

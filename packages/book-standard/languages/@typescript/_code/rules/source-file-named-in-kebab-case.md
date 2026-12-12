@@ -8,11 +8,13 @@ with: []
 tightens: file-name-in-its-owners-case
 ---
 
-Every **source** **file**'s **name** is in kebab-case. Exempt: a **name** a **framework** or a **tool** reads by its spelling, which its **chapter** names.
+Every **source** **file**'s **name** is in kebab-case.
+Exempt: a **name** a **framework** or a **tool** reads by its spelling, which its **chapter** names.
 
 ## Why
 
-A file in another case is missed by the reader who looks for it by its name, and two names that differ only by case collide on a file system that ignores case.
+A file in another case is missed by the reader who looks for it by its name,
+and two names that differ only by case collide on a file system that ignores case.
 
 ## Examples
 

@@ -9,7 +9,8 @@ with:
 tightens: null
 ---
 
-All **third-party content** waiting for **processing consent** leaves a placeholder that says what loading it shares and with whom.
+All **third-party content** waiting for **processing consent** leaves a placeholder
+that says what loading it shares and with whom.
 
 ## Why
 

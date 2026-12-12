@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **entity**'s **identifier** **type** is given only by the one **function** that mints new ones, or where one is parsed from outside.
+Every **entity**'s **identifier** **type** is given only by the one **function**
+that mints new ones, or where one is parsed from outside.
 
 ## Why
 
-An identifier type given anywhere else proves nothing of where its value came from, so a value made up in passing passes for one the program minted.
+An identifier type given anywhere else proves nothing of where its value came from,
+so a value made up in passing passes for one the program minted.
 
 ## Examples
 

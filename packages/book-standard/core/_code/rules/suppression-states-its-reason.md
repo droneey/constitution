@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **suppression** states its **reason**, in the **suppression** itself where its form takes one. Exempt: a **suppression** a **preset** writes, whose **reason** is the Why of the **rule** it is keyed by.
+Every **suppression** states its **reason**, in the **suppression** itself where its form takes one.
+Exempt: a **suppression** a **preset** writes,
+whose **reason** is the Why of the **rule** it is keyed by.
 
 ## Why
 
-A suppression without its reason leaves the next reader unable to tell whether the exception still holds, so it is kept for ever or removed blind.
+A suppression without its reason leaves the next reader unable to tell
+whether the exception still holds, so it is kept for ever or removed blind.
 
 ## Examples
 

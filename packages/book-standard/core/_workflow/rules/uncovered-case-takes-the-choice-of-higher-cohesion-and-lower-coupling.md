@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-When the nearest **active rule** leaves two choices open, every **uncovered case** takes the one that raises cohesion and lowers coupling. Exempt: an **uncovered case** opened by an **override** that turns a **rule** off.
+When the nearest **active rule** leaves two choices open,
+every **uncovered case** takes the one that raises cohesion and lowers coupling.
+Exempt: an **uncovered case** opened by an **override** that turns a **rule** off.
 
 ## Why
 
-A choice that spreads one reason to change over several places, or ties one place to many, makes each later change of it touch more code and break more callers than its task needs.
+A choice that spreads one reason to change over several places, or ties one place to many,
+makes each later change of it touch more code and break more callers than its task needs.
 
 ## Examples
 

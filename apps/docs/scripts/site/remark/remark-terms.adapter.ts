@@ -20,7 +20,8 @@ const createRow = (cells: TableCell[]): TableRow => ({
   type: 'tableRow',
 });
 
-// Why: a definition names other concepts in bold, which the table keeps; it holds no block, so one paragraph.
+// Why: a definition names other concepts in bold, which the table keeps; it holds no block,
+// so one paragraph.
 const parseDefinition = (definition: string): PhrasingContent[] => {
   const [paragraph] = fromMarkdown(definition).children;
 

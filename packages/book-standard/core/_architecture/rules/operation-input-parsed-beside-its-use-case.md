@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **parse** of an **operation**'s **unvalidated input** into its **operation input** sits beside that **operation**'s **use case**.
+Every **parse** of an **operation**'s **unvalidated input** into its **operation input** sits beside
+that **operation**'s **use case**.
 
 ## Why
 
-A parse kept away from its use case is not found where the operation is read — parse, don't validate.
+A parse kept away from its use case is not found where the operation is read — parse,
+don't validate.
 
 ## Examples
 

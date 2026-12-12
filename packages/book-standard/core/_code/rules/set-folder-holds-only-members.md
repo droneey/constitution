@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-The **members** of every **open set** live in a **folder** of their own, and nothing else lives there.
+The **members** of every **open set** live in a **folder** of their own,
+and nothing else lives there.
 
 ## Why
 
-Members mixed with their machinery are told apart only by their names, so a member is taken for machinery or the reverse, and adding one means first finding where it goes.
+Members mixed with their machinery are told apart only by their names,
+so a member is taken for machinery or the reverse, and adding one means first finding where it goes.
 
 ## Examples
 

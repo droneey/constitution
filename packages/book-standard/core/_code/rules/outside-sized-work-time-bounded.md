@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **outside-sized work** grows no faster than ${parameter.max-time-growth} in time. Exempt: **capped work**.
+All **outside-sized work** grows no faster than ${parameter.max-time-growth} in time.
+Exempt: **capped work**.
 
 ## Why
 
-A nested loop over a list a sender sends is instant on test data, and a sender who sends a long one spends the program's time at will, denying it to every other user.
+A nested loop over a list a sender sends is instant on test data,
+and a sender who sends a long one spends the program's time at will, denying it to every other user.
 
 ## Examples
 

@@ -60,8 +60,9 @@ interface FumadocsContentInput {
   readonly servedBase: string;
 }
 
-// Why: the book's pages are built in memory from the model, so the loader takes them as files no disk holds; each is
-// searched by the text its compiled body holds, as a collection's page is.
+// Why: the book's pages are built in memory from the model,
+// so the loader takes them as files no disk holds;
+// each is searched by the text its compiled body holds, as a collection's page is.
 const buildBookSource = (pages: readonly BookPage[]): SiteSource => ({
   files: pages.map(({ body, description, markdown, path, slugs, title }) => ({
     data: {

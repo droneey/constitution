@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **message** carries only the **personal data** its **message consumers** need. They reach the rest by an **identifier**.
+Every **message** carries only the **personal data** its **message consumers** need.
+They reach the rest by an **identifier**.
 
 ## Why
 
-Every message consumer, dead letter and replay holds a copy of what a message carries, so a field no message consumer needs spreads the data to places that never needed it — data minimisation.
+Every message consumer, dead letter and replay holds a copy of what a message carries,
+so a field no message consumer needs spreads the data to places that never needed it —
+data minimisation.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **adapter module**, each **adapter** and **edge worker** in it, imports no **use case**, no **presentation**, no **composition root** and no other **adapter module**.
+Every **adapter module**, each **adapter** and **edge worker** in it, imports no **use case**,
+no **presentation**, no **composition root** and no other **adapter module**.
 
 ## Why
 
-Adapters and edge workers that know each other or their callers form a hidden second program beside the domain.
+Adapters and edge workers that know each other
+or their callers form a hidden second program beside the domain.
 
 ## Examples
 

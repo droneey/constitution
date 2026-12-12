@@ -75,7 +75,8 @@ const listAnsweredPrefixes = (answer: YamlValue): ReadonlySet<string> =>
     ),
   );
 
-// Why: a keyed item no book answers any more was written whole by the books that declined it, so it goes whole.
+// Why: a keyed item no book answers any more was written whole by the books that declined it,
+// so it goes whole.
 const findDroppedItem = (
   leaf: LeafPath,
   answeredPrefixes: ReadonlySet<string>,
@@ -152,7 +153,8 @@ const dropItem = (walk: Walk, current: YamlValue, dropped: DroppedItem): readonl
     ];
   }
 
-  // Why: a list the books wrote for this item alone goes with it, as an array of tables holds no empty list.
+  // Why: a list the books wrote for this item alone goes with it,
+  // as an array of tables holds no empty list.
   if (list.length === 1 && path.length > 0) {
     walk.edits.push({
       kind: EditKind.Remove,
@@ -259,7 +261,8 @@ const dropUnowned = (walk: Walk, { answer, current }: TreePair): readonly LeafPa
     }
   }
 
-  // Why: a list item is known by its value, so the items a list drops are removed together, by their indices.
+  // Why: a list item is known by its value, so the items a list drops are removed together,
+  // by their indices.
   const lists = Map.groupBy(items, ({ leaf }) => LeafPath.writeKey(leaf.slice(0, -1)));
 
   for (const [listKey, dropped] of lists) {

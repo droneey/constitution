@@ -11,7 +11,8 @@ interface UnvalidatedPresetsInput {
   readonly options: unknown;
 }
 
-// Why: commander types an option as whatever the command line held, so `--project` is read as text or left out.
+// Why: commander types an option as whatever the command line held,
+// so `--project` is read as text or left out.
 const parsePresetsInput = ({ cwd, options }: UnvalidatedPresetsInput): PresetsInput => {
   const project: unknown = Reflect.get(new Object(options), 'project');
 

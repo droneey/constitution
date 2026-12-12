@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **calendar date** in **machine text** is an RFC 3339 `full-date`, never a date-time at midnight. Exempt: a **calendar date** whose form an **outside format** fixes.
+Every **calendar date** in **machine text** is an RFC 3339 `full-date`,
+never a date-time at midnight.
+Exempt: a **calendar date** whose form an **outside format** fixes.
 
 ## Why
 
-A date written as a date-time at midnight falls on the day before for a reader in a zone west of the writer's — RFC 3339.
+A date written as a date-time at midnight falls on the day before
+for a reader in a zone west of the writer's — RFC 3339.
 
 ## Examples
 

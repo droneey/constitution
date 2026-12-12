@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **message consumer** is measured by its lag, such as by a **metric**: the age of its oldest waiting **message** and the count of those waiting.
+Every **message consumer** is measured by its lag, such as by a **metric**:
+the age of its oldest waiting **message** and the count of those waiting.
 
 ## Why
 
-A queue hides an outage behind a growing backlog, and without its lag nobody can tell a slow message consumer from an idle one when the objective starts to burn.
+A queue hides an outage behind a growing backlog,
+and without its lag nobody can tell a slow message consumer from an idle one
+when the objective starts to burn.
 
 ## Examples
 

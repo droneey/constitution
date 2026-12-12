@@ -12,7 +12,8 @@ No **term** names two **concepts** that the **reach** of one **rule** holds.
 
 ## Why
 
-A rule whose reach holds two concepts of one word is read by each reader with the concept they know, and its bold word resolves to one of them by chance — the ubiquitous language.
+A rule whose reach holds two concepts of one word is read by each reader with the concept they know,
+and its bold word resolves to one of them by chance — the ubiquitous language.
 
 ## Examples
 

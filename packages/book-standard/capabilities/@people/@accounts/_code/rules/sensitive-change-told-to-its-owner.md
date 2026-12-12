@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **change to an account** that alters its email, **password** or **factors** is told to its owner through the means they had before it.
+Every **change to an account** that alters its email,
+**password** or **factors** is told to its owner through the means they had before it.
 
 ## Why
 
-The owner otherwise learns of a stolen account only when they are locked out, and a notice sent to the new address reaches only the thief.
+The owner otherwise learns of a stolen account only when they are locked out,
+and a notice sent to the new address reaches only the thief.
 
 ## Examples
 

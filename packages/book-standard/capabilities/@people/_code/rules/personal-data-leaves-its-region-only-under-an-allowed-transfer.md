@@ -12,7 +12,8 @@ All **personal data** leaves the region whose law protects it only under a trans
 
 ## Why
 
-Data sent out of its region under no allowed transfer loses the protection the GDPR gave it, and its sender answers for the loss.
+Data sent out of its region under no allowed transfer loses the protection the GDPR gave it,
+and its sender answers for the loss.
 
 ## Examples
 

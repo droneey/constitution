@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **remote-data cache** of one **person**'s **remote data** is cleared when that **person**'s **session** ends. It is also cleared when another **person** signs in, in memory and wherever it persists.
+Every **remote-data cache** of one **person**'s **remote data** is cleared when
+that **person**'s **session** ends.
+It is also cleared when another **person** signs in, in memory and wherever it persists.
 
 ## Why
 
-The remote-data cache holds what the last person was allowed to read, and the next person on the device otherwise sees it.
+The remote-data cache holds what the last person was allowed to read,
+and the next person on the device otherwise sees it.
 
 ## Examples
 

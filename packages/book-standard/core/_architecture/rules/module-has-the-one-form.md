@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **source** of a **package** others import, **feature**, **composition module**, **lib**, and **folder** of a **module** in a **shared layer** or in a **role folder** has the one form of a **folder module**, at any depth.
+Every **source** of a **package** others import, **feature**, **composition module**, **lib**,
+and **folder** of a **module** in a **shared layer**
+or in a **role folder** has the one form of a **folder module**, at any depth.
 
 ## Why
 
-A folder module laid out its own way must be learned before it is read, and a role folder that means one thing here and another there misleads the reader who knows it from elsewhere.
+A folder module laid out its own way must be learned before it is read,
+and a role folder that means one thing here
+and another there misleads the reader who knows it from elsewhere.
 
 ## Examples
 

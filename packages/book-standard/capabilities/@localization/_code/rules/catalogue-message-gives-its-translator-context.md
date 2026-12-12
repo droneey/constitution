@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every short or ambiguous **catalogue message** carries a **comment** or a context for its translator.
+Every short or ambiguous **catalogue message** carries a **comment** or a context
+for its translator.
 
 ## Why
 
-A translator shown a lone word, such as Archive, cannot tell a verb from a noun, and a wrong guess ships a wrong label in that locale — gettext's comments for translators.
+A translator shown a lone word, such as Archive, cannot tell a verb from a noun,
+and a wrong guess ships a wrong label in that locale — gettext's comments for translators.
 
 ## Examples
 

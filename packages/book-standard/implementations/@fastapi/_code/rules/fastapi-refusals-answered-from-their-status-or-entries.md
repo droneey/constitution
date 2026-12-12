@@ -9,11 +9,22 @@ with:
 tightens: framework-refusal-answered-as-the-callers-failure
 ---
 
-Every refusal FastAPI raises before a **handler** runs, on the **REST API** or elsewhere, is answered as the caller's **failure** of its kind, by the **program**'s own **handler**. A `RequestValidationError` is answered as a validation **failure** with one detail per entry of its `errors()`, by the entry's `loc` and `type` alone, never its `msg`, `input` or `ctx`; Starlette's `HTTPException`, an unknown route or a method not allowed, is answered as the kind its **status** maps to.
+Every refusal FastAPI raises before a **handler** runs, on the **REST API** or elsewhere,
+is answered as the caller's **failure** of its kind, by the **program**'s own **handler**.
+A `RequestValidationError` is answered
+as a validation **failure** with one detail per entry of its `errors()`,
+by the entry's `loc` and `type` alone, never its `msg`, `input` or `ctx`;
+Starlette's `HTTPException`, an unknown route or a method not allowed,
+is answered as the kind its **status** maps to.
 
 ## Why
 
-FastAPI raises these before any handler runs, with no code of the program's error library, so an answer not built from their status or their entries reaches the caller in the framework's shape; FastAPI's default answer to a `RequestValidationError` carries each entry's `msg` and `input`, and pydantic's `msg` can quote the value it refused, so only `loc` and `type`, the field's path and a stable code, leave the program.
+FastAPI raises these before any handler runs, with no code of the program's error library,
+so an answer not built from their status
+or their entries reaches the caller in the framework's shape;
+FastAPI's default answer to a `RequestValidationError` carries each entry's `msg` and `input`,
+and pydantic's `msg` can quote the value it refused, so only `loc` and `type`,
+the field's path and a stable code, leave the program.
 
 ## Examples
 

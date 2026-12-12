@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-All **personal data** is deleted or made anonymous when the retention period of its purpose ends, and its copy in a backup when the retention period the project sets for its backups ends.
+All **personal data** is deleted or made anonymous when the retention period of its purpose ends,
+and its copy in a backup when the retention period the project sets for its backups ends.
 
 ## Why
 

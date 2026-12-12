@@ -33,7 +33,10 @@ const openText = (path: string): number | undefined => {
   }
 };
 
-/** @throws {FileTooLargeError} when the file holds more than `MAX_TEXT_BYTES`, sized before any byte is read */
+/**
+ * @throws {FileTooLargeError} when the file holds more than `MAX_TEXT_BYTES`,
+ * sized before any byte is read
+ */
 const readDiskText = (project: ProjectFolder, path: ProjectPath): string | undefined => {
   const descriptor = openText(join(project, path));
 

@@ -8,11 +8,14 @@ with: []
 tightens: suppression-states-its-reason
 ---
 
-Every **suppression** by a fingerprint in `.betterleaksignore` has its **reason** in a `#` **comment** line above it, never after it on its line.
+Every **suppression** by a fingerprint in `.betterleaksignore` has its **reason** in a `#`
+**comment** line above it, never after it on its line.
 
 ## Why
 
-Betterleaks reads the words after a fingerprint as part of it, so a reason written there voids the allowance, the finding stays reported, and the reason is dropped to make the allowance work.
+Betterleaks reads the words after a fingerprint as part of it,
+so a reason written there voids the allowance, the finding stays reported,
+and the reason is dropped to make the allowance work.
 
 ## Examples
 

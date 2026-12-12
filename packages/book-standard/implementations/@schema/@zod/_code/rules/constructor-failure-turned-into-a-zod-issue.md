@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **failure** of a **value**'s constructor inside a zod **schema** becomes an issue of the **parse**, never a throw. The transform that calls the constructor adds the **failure** to its context's issues.
+Every **failure** of a **value**'s constructor inside a zod **schema** becomes an issue of the
+**parse**, never a throw.
+The transform that calls the constructor adds the **failure** to its context's issues.
 
 ## Why
 
-A transform that throws escapes `safeParse`, which then reports none of the input's issues and hands its caller an exception instead of a result.
+A transform that throws escapes `safeParse`,
+which then reports none of the input's issues and hands its caller an exception instead of a result.
 
 ## Examples
 

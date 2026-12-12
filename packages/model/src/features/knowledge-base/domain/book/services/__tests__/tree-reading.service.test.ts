@@ -7,7 +7,8 @@ import { ChapterId } from '../../../shelf/value-objects';
 import { FileRole } from '../../value-objects';
 import { readBookTree } from '../tree-reading.service';
 
-// Why: the paths come out of name order, so the tree is read in name order whatever order its paths come in.
+// Why: the paths come out of name order,
+// so the tree is read in name order whatever order its paths come in.
 const wellLaidPaths: readonly string[] = [
   'languages/@python/chapter.yaml',
   'languages/@python/vocabulary.yaml',

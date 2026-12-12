@@ -1,4 +1,7 @@
-/** The family of laws a finding's law belongs to; each member's value is the short code a report shows for it. */
+/**
+ * The family of laws a finding's law belongs to;
+ * each member's value is the short code a report shows for it.
+ */
 enum LawFamily {
   About = 'A1',
   Books = 'B',
@@ -131,8 +134,9 @@ enum FindingCode {
 }
 
 /**
- * A law a record or a file breaks: `subject` names what breaks it, and `detail` the values that show how, each an id, a
- * path, a field, a number or a closed code (a `FindingReason`, a `YamlKind` or a `YamlRefusal`), never a sentence.
+ * A law a record or a file breaks: `subject` names what breaks it,
+ * and `detail` the values that show how, each an id, a path, a field, a number or a closed code
+ * (a `FindingReason`, a `YamlKind` or a `YamlRefusal`), never a sentence.
  */
 interface Finding {
   readonly code: FindingCode;

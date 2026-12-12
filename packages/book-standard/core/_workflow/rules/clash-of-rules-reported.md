@@ -12,7 +12,8 @@ Every **agent** or **person** who meets a **clash of rules** reports it.
 
 ## Why
 
-A clash met and left unsaid is met again by every change of that case, each deciding it its own way, and the rule that is wrong is never fixed.
+A clash met and left unsaid is met again by every change of that case, each deciding it its own way,
+and the rule that is wrong is never fixed.
 
 ## Examples
 

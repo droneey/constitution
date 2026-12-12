@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **module** offers little and hides much: few **operations**, each doing much its callers need not know.
+Every **module** offers little and hides much: few **operations**,
+each doing much its callers need not know.
 
 ## Why
 

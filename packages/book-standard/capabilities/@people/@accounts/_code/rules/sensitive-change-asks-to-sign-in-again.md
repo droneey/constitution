@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **change to an account** that alters its email, **password** or **factors** asks its **person** to prove their identity again.
+Every **change to an account** that alters its email,
+**password** or **factors** asks its **person** to prove their identity again.
 
 ## Why
 

@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every handling of a **message** runs in a **span** of the consumer kind, linked to the **trace context** the **message** carries.
+Every handling of a **message** runs in a **span** of the consumer kind,
+linked to the **trace context** the **message** carries.
 
 ## Why
 
-A handling with no link shows as a trace of its own, cut off from the publish that caused it across the time the message waited — OpenTelemetry's messaging conventions.
+A handling with no link shows as a trace of its own,
+cut off from the publish that caused it across the time the message waited —
+OpenTelemetry's messaging conventions.
 
 ## Examples
 

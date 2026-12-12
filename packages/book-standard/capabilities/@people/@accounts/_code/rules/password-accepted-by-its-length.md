@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **sign-in password** is accepted from eight characters up to at least 64, never truncated, and refused below eight. A character is one Unicode code point, as NIST SP 800-63B-4 counts it. Eight is the length floor NIST SP 800-63B-4 sets for a **password** used with another **factor**.
+Every **sign-in password** is accepted from eight characters up to at least 64, never truncated,
+and refused below eight.
+A character is one Unicode code point, as NIST SP 800-63B-4 counts it.
+Eight is the length floor NIST SP 800-63B-4 sets for a **password** used with another **factor**.
 
 ## Why
 
-Length stops the passwords attackers try, and a truncated password is weaker than the one its person chose — NIST SP 800-63B-4.
+Length stops the passwords attackers try,
+and a truncated password is weaker than the one its person chose — NIST SP 800-63B-4.
 
 ## Examples
 

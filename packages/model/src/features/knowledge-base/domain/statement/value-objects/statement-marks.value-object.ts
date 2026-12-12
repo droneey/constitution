@@ -19,7 +19,8 @@ const removeParameterReads = (text: string): string => text.replaceAll(parameter
 
 const maskSpan = (span: string): string => ' '.repeat(span.length);
 
-// Why: a term is found where its text lies, so code spans and parameter reads keep their length as blanks.
+// Why: a term is found where its text lies,
+// so code spans and parameter reads keep their length as blanks.
 const maskMarks = (text: string): string =>
   text.replaceAll(CODE_SPAN, maskSpan).replaceAll(parameterMark, maskSpan);
 
@@ -66,7 +67,8 @@ const splitExempt = (
   readonly demand: string;
   readonly exempt: string | undefined;
 } => {
-  // Why: the mark is found where its text lies, so one a code span or a parameter read holds splits nothing.
+  // Why: the mark is found where its text lies,
+  // so one a code span or a parameter read holds splits nothing.
   const mark = EXEMPT_MARK.exec(maskMarks(statement));
 
   return mark === null

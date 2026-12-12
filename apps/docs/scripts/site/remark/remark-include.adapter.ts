@@ -13,7 +13,8 @@ import { readHeadingText } from '../markdown';
 import { dropTitle } from './remark-drop-title.adapter';
 import { cutSectionUnder } from './remark-sections.adapter';
 
-// Why: the title marks the link, so GitHub shows it as the plain link it is, to the one home of the text.
+// Why: the title marks the link, so GitHub shows it as the plain link it is,
+// to the one home of the text.
 const INCLUDE_TITLE = 'include';
 
 const TITLE_DEPTH = 1;
@@ -47,14 +48,16 @@ const parseInclusion = (node: RootContent, from: string): Inclusion | undefined 
   };
 };
 
-// Why: an anchor is GitHub's, which rumdl checks: the heading's words in lower case, its punctuation dropped.
+// Why: an anchor is GitHub's, which rumdl checks: the heading's words in lower case,
+// its punctuation dropped.
 const formatAnchor = (heading: Heading): string =>
   readHeadingText(heading)
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
     .replaceAll(' ', '-');
 
-// Why: a link of the included text leads from its own file, so it is written again from the file that includes it.
+// Why: a link of the included text leads from its own file,
+// so it is written again from the file that includes it.
 const rebaseLinks = (nodes: readonly RootContent[], from: string, into: string): void => {
   for (const node of nodes) {
     visit(node, (child) => {
@@ -72,7 +75,8 @@ const rebaseLinks = (nodes: readonly RootContent[], from: string, into: string):
   }
 };
 
-// Why: a shift only deepens a heading below the one the link stands under, so a depth is never above the title's.
+// Why: a shift only deepens a heading below the one the link stands under,
+// so a depth is never above the title's.
 const checkIsDepth = (depth: number): depth is Heading['depth'] =>
   // Stryker disable next-line EqualityOperator: the deepest depth is kept as it is either way
   depth <= DEEPEST_DEPTH;
@@ -102,7 +106,10 @@ interface Expansion {
   readonly parse: (text: string) => Root;
 }
 
-/** @throws {SourceError} when an included file or anchor is missing, or a file includes itself through others */
+/**
+ * @throws {SourceError} when an included file or anchor is missing,
+ * or a file includes itself through others
+ */
 const expand = (
   nodes: readonly RootContent[],
   { depth: under, path }: Place,
@@ -175,8 +182,8 @@ const expandInclusion = (inclusion: Inclusion, host: Host, expansion: Expansion)
   const under = section?.heading.depth ?? TITLE_DEPTH;
   const body = section?.body ?? tree.children;
 
-  // Why: the text for language models is cut from the sources, so the included one takes the link's place there
-  // before the include links it holds take theirs.
+  // Why: the text for language models is cut from the sources,
+  // so the included one takes the link's place there before the include links it holds take theirs.
   embedSource(expansion.file, host.link, text, body);
 
   const nodes = expand(
@@ -198,7 +205,8 @@ const expandInclusion = (inclusion: Inclusion, host: Host, expansion: Expansion)
 };
 
 /**
- * @throws {SourceError} when an included file or anchor is missing, or a file includes itself through others
+ * @throws {SourceError} when an included file or anchor is missing,
+ * or a file includes itself through others
  */
 function remarkInclude(this: Processor): (tree: Root, file: VFile) => void {
   const parse = (text: string): Root => {

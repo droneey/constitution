@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **checked constructor** throws when the **invariant** fails. It never returns a **value** in place of the one it builds.
+Every **checked constructor** throws when the **invariant** fails.
+It never returns a **value** in place of the one it builds.
 
 ## Why
 
-A constructor that answers a failed check with a value hands its caller something that looks built, so the failure passes on as data.
+A constructor that answers a failed check with a value hands its caller something that looks built,
+so the failure passes on as data.
 
 ## Examples
 

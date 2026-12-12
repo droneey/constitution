@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every part split off a **rule** as an **obligation** of its own becomes a **rule** under a new **slug**, the old **slug** staying with the part that keeps the old **rule**'s meaning.
+Every part split off a **rule**
+as an **obligation** of its own becomes a **rule** under a new **slug**,
+the old **slug** staying with the part that keeps the old **rule**'s meaning.
 
 ## Why
 
-A split that moves the old slug to a new meaning breaks every override, setting and reference that named it.
+A split that moves the old slug to a new meaning breaks every override,
+setting and reference that named it.
 
 ## Examples
 

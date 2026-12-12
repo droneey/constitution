@@ -1,11 +1,13 @@
 requires: []
 # P4 names-nothing: no parameter ghost-param (each item `{value, in}`, `[]` the whole unit)
-# passes P4 set-clash: ext-word in js-file and python's in py-file, declared together in d-two, places apart
-# P4 set-clash: clash-word in js-file beside python's `[]`, declared together in d-two: the
-# places meet
-# P4 set-in-no-place twice: `file`, core's concept (though javascript marks it), and js-word, which no glob marker
-# marks; V5 names-nothing: ghost-place
-# R0 wrong-type: max-share, an item that is no {value, in}; R0 missing-field twice and extra-field: width's {val: 2}
+# passes P4 set-clash: ext-word in js-file and python's in py-file, declared together in d-two,
+# places apart
+# P4 set-clash: clash-word in js-file beside python's `[]`, declared together in d-two:
+# the places meet
+# P4 set-in-no-place twice: `file`, core's concept (though javascript marks it),
+# and js-word, which no glob marker marks; V5 names-nothing: ghost-place
+# R0 wrong-type: max-share, an item that is no {value, in};
+# R0 missing-field twice and extra-field: width's {val: 2}
 sets:
   ghost-param:
     value: 3

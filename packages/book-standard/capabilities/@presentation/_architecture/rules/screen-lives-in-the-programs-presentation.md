@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **screen** is a **page** of the **program**, in the **program's presentation**, whatever **features** it shows. A **feature** and a **composition module** offer their **widgets**, **components** and **binding units**, never a **screen**.
+Every **screen** is a **page** of the **program**, in the **program's presentation**,
+whatever **features** it shows.
+A **feature** and a **composition module** offer their **widgets**,
+**components** and **binding units**, never a **screen**.
 
 ## Why
 
-A screen is a place in the product, not an operation of a feature nor a rule of the business, so one kept in a feature must move the day it shows a second.
+A screen is a place in the product, not an operation of a feature nor a rule of the business,
+so one kept in a feature must move the day it shows a second.
 
 It builds on `delivery-unit-beside-what-it-serves`.
 

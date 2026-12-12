@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **sign-in** through an outside OAuth 2.0 or OpenID Connect provider uses the authorization code flow with PKCE. It never uses the implicit flow, nor a **password** the **user** hands to the **program** for the provider.
+Every **sign-in** through an outside OAuth 2.0
+or OpenID Connect provider uses the authorization code flow with PKCE.
+It never uses the implicit flow,
+nor a **password** the **user** hands to the **program** for the provider.
 
 ## Why
 
-Without PKCE a code intercepted on its way back is redeemed by whoever caught it, and the older flows hand a token or a password to places that keep it — RFC 9700.
+Without PKCE a code intercepted on its way back is redeemed by whoever caught it,
+and the older flows hand a token or a password to places that keep it — RFC 9700.
 
 ## Examples
 

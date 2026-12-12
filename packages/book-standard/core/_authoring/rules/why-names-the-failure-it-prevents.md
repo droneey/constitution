@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **rule's Why** names the failure the **rule** prevents: what breaks, for whom, when the **rule** is broken.
+Every **rule's Why** names the failure the **rule** prevents: what breaks, for whom,
+when the **rule** is broken.
 
 ## Why
 

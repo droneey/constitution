@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **instant** is an exact **time**, in UTC or carrying its offset, never a **time** without one. It is a **type** of its own, kept apart from a **calendar date** and a **wall time**.
+Every **instant** is an exact **time**, in UTC or carrying its offset, never a **time** without one.
+It is a **type** of its own, kept apart from a **calendar date** and a **wall time**.
 
 ## Why
 
-A time without its offset names a different moment on each machine, and a date or a wall time taken for an instant, or an instant taken for one of them, moves with the zone it is read in.
+A time without its offset names a different moment on each machine,
+and a date or a wall time taken for an instant, or an instant taken for one of them,
+moves with the zone it is read in.
 
 ## Examples
 

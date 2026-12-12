@@ -168,8 +168,8 @@ const createBunTestSpecRunnerAdapter = ({
         ]),
       );
 
-      // Why: a run past its hit limit runs away as one past its time does, and Stryker counts both as
-      // a timeout.
+      // Why: a run past its hit limit runs away as one past its time does,
+      // and Stryker counts both as a timeout.
       if (timeoutSignal.aborted || run.exitCode === HIT_LIMIT_EXIT_CODE) {
         return {
           status: SpecRunStatus.TimedOut,

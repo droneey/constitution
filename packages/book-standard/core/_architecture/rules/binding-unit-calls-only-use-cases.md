@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **binding unit** reaches its **operation** only through the **operation**'s **use case**, never through a **port** of its **feature**. Every **delivery unit** that serves several **operations** reaches each of them the same way, through the **operation**'s **binding unit** or by binding it itself as that **binding unit** would.
+Every **binding unit** reaches its **operation** only through the **operation**'s **use case**,
+never through a **port** of its **feature**.
+Every **delivery unit** that serves several **operations** reaches each of them the same way,
+through the **operation**'s **binding unit** or by binding it itself as that **binding unit** would.
 
 ## Why
 
-A binding or delivery unit that reaches an operation past its use case skips the use case with its rules and steps, and ties the interface to the store or service the root chose — ports and adapters.
+A binding or delivery unit that reaches an operation past its use case skips the use case with its
+rules and steps, and ties the interface to the store or service the root chose — ports and adapters.
 
 ## Examples
 

@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import type { HookRunner } from '../../application/contracts';
 import { HookStatus } from '../../application/contracts';
 
-// Why: a hook is the project's own fix, run once per unit; past this bound a hung one is a defect, never a wait.
+// Why: a hook is the project's own fix, run once per unit; past this bound a hung one is a defect,
+// never a wait.
 const TIMEOUT_MILLISECONDS = 600_000;
 
 // Why: a fix prints as it pleases, so its output is kept past the 1 MiB spawnSync keeps by default.

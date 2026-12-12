@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every REST **answer** whose **message body** is a **JSON payload** is an object at its top level, never a bare array or **value**. A **collection**'s items sit in one of its fields.
+Every REST **answer** whose **message body** is a **JSON payload** is an object at its top level,
+never a bare array or **value**.
+A **collection**'s items sit in one of its fields.
 
 ## Why
 

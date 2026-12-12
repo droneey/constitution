@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **request** driven by typing, such as one to a **remote system**, is sent once the typing pauses, for a pause the project sets, never on every keystroke **interaction**.
+Every **request** driven by typing, such as one to a **remote system**,
+is sent once the typing pauses, for a pause the project sets,
+never on every keystroke **interaction**.
 
 ## Why
 
-A request per keystroke floods the remote system and shows results for words the user is still typing.
+A request per keystroke floods the remote system and shows results
+for words the user is still typing.
 
 ## Examples
 

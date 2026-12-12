@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **screen piece** whose loading would hold back its **screen** becomes a **widget** that loads its own data through a **binding unit**.
+Every **screen piece** whose loading would hold back its **screen** becomes a **widget**
+that loads its own data through a **binding unit**.
 
 ## Why
 
-A slow screen piece loaded by its screen holds the whole screen behind its wait, though the rest has its data.
+A slow screen piece loaded by its screen holds the whole screen behind its wait,
+though the rest has its data.
 
 ## Examples
 

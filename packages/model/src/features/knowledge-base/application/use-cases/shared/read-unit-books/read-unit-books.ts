@@ -11,8 +11,9 @@ interface UnitBooks {
   readonly record: DeclarationRecord;
 }
 
-// Why: a declaration names a book by its path, while the books join by their `book.yaml` ids, so each path is read
-// as the id of the book of the unit's library found at it before any book is joined.
+// Why: a declaration names a book by its path, while the books join by their `book.yaml` ids,
+// so each path is read as the id of the book of the unit's library found at it
+// before any book is joined.
 const createReadUnitBooks =
   (ports: ReadingDependencies) =>
   (record: DeclarationRecord, library: readonly BookFiles[]): UnitBooks => {

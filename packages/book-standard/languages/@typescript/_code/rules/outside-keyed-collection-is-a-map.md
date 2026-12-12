@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **collection** keyed by **values** from outside the **program** is a `Map`, or an object made by `Object.create(null)`. No **outside input** is merged into a plain object by its own keys.
+Every **collection** keyed by **values** from outside the **program** is a `Map`,
+or an object made by `Object.create(null)`.
+No **outside input** is merged into a plain object by its own keys.
 
 ## Why
 
-A key such as `__proto__` or `constructor` written into a plain object changes the prototype every object shares, and with it the checks and defaults of the whole program.
+A key such as `__proto__` or `constructor` written into a plain object changes the prototype every
+object shares, and with it the checks and defaults of the whole program.
 
 ## Examples
 

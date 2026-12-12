@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every **package** that holds **state** or **types** across the **program** resolves to one version in the **lockfile**. Such **packages** include a validation **library** and a user-interface **framework**.
+Every **package** that holds **state**
+or **types** across the **program** resolves to one version in the **lockfile**.
+Such **packages** include a validation **library** and a user-interface **framework**.
 
 ## Why
 

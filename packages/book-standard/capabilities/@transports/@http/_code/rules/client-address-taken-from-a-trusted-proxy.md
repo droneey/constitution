@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every caller's **address** and scheme are taken from forwarding headers only when a proxy the **program** names set them. They are read from `Forwarded`, or from `X-Forwarded-For` and `X-Forwarded-Proto`, only then, and otherwise from the **connection**.
+Every caller's **address** and scheme are taken from forwarding headers only
+when a proxy the **program** names set them.
+They are read from `Forwarded`, or from `X-Forwarded-For` and `X-Forwarded-Proto`, only then,
+and otherwise from the **connection**.
 
 ## Why
 
-A header any caller can write otherwise decides its rate limit, the address the program records for it and whether it is redirected to TLS.
+A header any caller can write otherwise decides its rate limit,
+the address the program records for it and whether it is redirected to TLS.
 
 ## Examples
 

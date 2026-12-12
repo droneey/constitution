@@ -9,7 +9,8 @@ with:
 tightens: null
 ---
 
-Every **URL elicitation** is carried out only by the **user** it was issued for. The server checks this by its own **sign-in** before it keeps what the flow yields.
+Every **URL elicitation** is carried out only by the **user** it was issued for.
+The server checks this by its own **sign-in** before it keeps what the flow yields.
 
 ## Why
 

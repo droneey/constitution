@@ -26,7 +26,8 @@ const placeRule = (
   rule: RuleRecord,
   concepts: ReadonlyMap<string | undefined, ConceptRecord>,
 ): Placement => {
-  // Why: the rule's own folder is a chapter even where its chapter.yaml is missing, which the finding `chapter-record-missing` reports.
+  // Why: the rule's own folder is a chapter even where its chapter.yaml is missing,
+  // which the finding `chapter-record-missing` reports.
   const known = [
     ...new Set([
       rule.place.chapter,

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **change** that leaves a SHOULD **active rule** unmet states the **reason** for leaving it where its reader meets it. Such a place is beside the breach, as a **comment**, or the **change**'s **description** or **hand-back**.
+Every **change** that leaves a SHOULD **active rule** unmet states the **reason** for leaving it
+where its reader meets it.
+Such a place is beside the breach, as a **comment**,
+or the **change**'s **description** or **hand-back**.
 
 ## Why
 
-A SHOULD left without a reason cannot be told from one broken by oversight, so the next reader undoes a choice made on purpose or copies a breach that was not one.
+A SHOULD left without a reason cannot be told from one broken by oversight,
+so the next reader undoes a choice made on purpose or copies a breach that was not one.
 
 ## Examples
 

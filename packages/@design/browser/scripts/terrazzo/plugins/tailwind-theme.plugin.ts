@@ -50,7 +50,8 @@ const listNamedTokens = (getTransforms: GetTransforms, theme: TailwindThemeMap):
         getTransforms({
           format: FORMAT_ID,
           id: glob,
-          // Why: a name and what it refers to are the same in every mode, so the default one serves.
+          // Why: a name and what it refers to are the same in every mode,
+          // so the default one serves.
           input: {},
         })
           .filter(checkRefersToToken)
@@ -83,7 +84,9 @@ const readFamily = ({ token }: NamedToken): string | undefined =>
 // Why: a token whose Tailwind name is its own variable is only declared to Tailwind, `reference`,
 // since `--x: var(--x)` on the root is a cycle; every other name is an alias of the variable that
 // `theme.gen.css` declares, so a colour keeps its `light-dark()`.
-/** @throws {Error} through the logger when two styles of one kind of text name different families */
+/**
+ * @throws {Error} through the logger when two styles of one kind of text name different families
+ */
 const createTailwindThemePlugin = ({ filename, theme }: TailwindThemeOptions): Plugin => ({
   name: PLUGIN_NAME,
   build: ({ context: { logger }, getTransforms, outputFile }) => {

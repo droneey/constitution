@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-The **configuration provider** sits at the **edge**, in the top-level ${parameter.infrastructure-folder}/${parameter.configuration-provider}/.
+The **configuration provider** sits at the **edge**,
+in the top-level ${parameter.infrastructure-folder}/${parameter.configuration-provider}/.
 
 ## Why
 
-A provider placed inside a feature is reached by the units beside it, so the host's settings are read deep inside the program, where no spec drives that code without setting them.
+A provider placed inside a feature is reached by the units beside it,
+so the host's settings are read deep inside the program,
+where no spec drives that code without setting them.
 
 ## Examples
 

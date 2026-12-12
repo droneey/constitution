@@ -8,7 +8,10 @@ with: []
 tightens: null
 ---
 
-Every kind of **personal data** the **program** collects, stores or passes on is listed in the **inventory**. It is listed with its purpose, the legal basis of that purpose, its retention period, the **data recipients** it reaches and the regions it is sent to.
+Every kind of **personal data** the **program** collects,
+stores or passes on is listed in the **inventory**.
+It is listed with its purpose, the legal basis of that purpose, its retention period,
+the **data recipients** it reaches and the regions it is sent to.
 
 ## Why
 

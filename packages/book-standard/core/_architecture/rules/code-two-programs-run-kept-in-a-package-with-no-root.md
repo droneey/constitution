@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-All **code** two **programs** with roots of their own both run lives in a **package** with no root. All **code** run by **programs** of several products that knows nothing of those products lives in a **library** of its own.
+All **code** two **programs** with roots of their own both run lives in a **package** with no root.
+All **code** run by **programs** of several products
+that knows nothing of those products lives in a **library** of its own.
 
 ## Why
 
-Code kept in one of the programs' packages ties the others to that program's root and everything it assembles, and can import that program's product, while code copied into each drifts between the copies.
+Code kept in one of the programs' packages ties the others to that program's root
+and everything it assembles, and can import that program's product,
+while code copied into each drifts between the copies.
 
 ## Examples
 

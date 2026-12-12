@@ -8,7 +8,8 @@ import { readFileValue } from './file-value.adapter';
 import { brandModel } from './models';
 import { resolveRepositoryPath } from './repository.adapter';
 
-// Why: the brand is its own package's, read through that package's export, never by a path into its folder.
+// Why: the brand is its own package's, read through that package's export,
+// never by a path into its folder.
 const resolveBrandFilePath = (): string =>
   createRequire(import.meta.url).resolve('@droneey/constitution-brand/brand.yaml');
 

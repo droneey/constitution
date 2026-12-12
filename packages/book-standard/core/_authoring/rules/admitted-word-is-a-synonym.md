@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every admitted **word** of a **concept** is a synonym of its preferred **term**, never the **term** of a wider or a narrower **concept**.
+Every admitted **word** of a **concept** is a synonym of its preferred **term**,
+never the **term** of a wider or a narrower **concept**.
 
 ## Why
 
-An admitted word that names a wider or a narrower concept turns a rule written with it into a rule about another subject, binding more or fewer things than its author meant.
+An admitted word that names a wider
+or a narrower concept turns a rule written with it into a rule about another subject,
+binding more or fewer things than its author meant.
 
 ## Examples
 

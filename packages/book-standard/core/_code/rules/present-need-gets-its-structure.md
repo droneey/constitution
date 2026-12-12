@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **present need** has the **structure** it demands for as long as the need stands, never a **concept** or a **decision** left as a plain **string**, a flag or a repeated **branch**.
+Every **present need** has the **structure** it demands for as long as the need stands,
+never a **concept** or a **decision** left as a plain **string**, a flag or a repeated **branch**.
 
 ## Why
 
-A need with no structure of its own is handled again wherever it is met, and each copy of the handling drifts from the others.
+A need with no structure of its own is handled again wherever it is met,
+and each copy of the handling drifts from the others.
 
 ## Examples
 

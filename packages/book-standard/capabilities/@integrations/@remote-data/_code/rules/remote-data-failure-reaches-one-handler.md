@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **failure** of a **remote-data read** or of a **remote-data write** reaches one **handler** the **program** registers on its **remote-data cache**.
+Every **failure** of a **remote-data read**
+or of a **remote-data write** reaches one **handler** the **program** registers on its
+**remote-data cache**.
 
 ## Why
 
-A failure any read or write can meet, such as an ended session, is otherwise handled at each read and write, each its own way, and missed at one of them.
+A failure any read or write can meet, such as an ended session,
+is otherwise handled at each read and write, each its own way, and missed at one of them.
 
 ## Examples
 

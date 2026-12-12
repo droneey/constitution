@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **remote transport**'s **failures** are mapped by one **mapper** all its **adapters** share. It maps them into the **failures** of the **ports** they implement, a transient one included.
+Every **remote transport**'s **failures** are mapped by one **mapper** all its **adapters** share.
+It maps them into the **failures** of the **ports** they implement, a transient one included.
 
 ## Why
 
-A mapping repeated in each adapter drifts, so one system's failure reaches different features as different errors, and each feature restates what they all share.
+A mapping repeated in each adapter drifts,
+so one system's failure reaches different features as different errors,
+and each feature restates what they all share.
 
 ## Examples
 

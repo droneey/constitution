@@ -45,7 +45,8 @@ const buildBook = (
   ),
 });
 
-// Why: the shelf of the Quint spec's cases, so a case ported from tests/quint/*.test.qnt reads as it does there.
+// Why: the shelf of the Quint spec's cases,
+// so a case ported from tests/quint/*.test.qnt reads as it does there.
 const shelf: Shelf = {
   books: new Map<BookId | undefined, Book>([
     [

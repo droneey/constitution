@@ -12,7 +12,8 @@ Every **password** the **program** verifies is stored only by a password-hashing
 
 ## Why
 
-A password stored any other way is read or cracked by whoever reaches the store, and reused against its owner's other accounts.
+A password stored any other way is read or cracked by whoever reaches the store,
+and reused against its owner's other accounts.
 
 ## Examples
 

@@ -12,7 +12,8 @@ Every **assessment of a processing's impact** is kept beside the **inventory**.
 
 ## Why
 
-An assessment kept apart from the inventory is not found when the processing it weighed changes, so the change goes on unassessed.
+An assessment kept apart from the inventory is not found when the processing it weighed changes,
+so the change goes on unassessed.
 
 ## Examples
 

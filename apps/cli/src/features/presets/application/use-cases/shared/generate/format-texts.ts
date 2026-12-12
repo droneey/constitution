@@ -1,7 +1,12 @@
 import { FileFormat } from '@droneey/constitution-model';
 
 import type { FormatText } from '../../../../domain/splice/value-objects';
-import { IniText, LinesText, WholeText } from '../../../../domain/splice/value-objects';
+import {
+  IniText,
+  LinesText,
+  MarkdownText,
+  WholeText,
+} from '../../../../domain/splice/value-objects';
 import type { JsonText, TomlText, YamlText } from '../../../contracts';
 
 interface FormatPorts {
@@ -21,6 +26,8 @@ const createFormatTexts =
         return ports.jsonText;
       case FileFormat.Lines:
         return LinesText;
+      case FileFormat.Markdown:
+        return MarkdownText;
       case FileFormat.Text:
         return WholeText;
       case FileFormat.Toml:

@@ -9,7 +9,8 @@ with:
 tightens: null
 ---
 
-Every **control** that refuses **processing consent** sits beside the one that accepts, with the same **visual size** and the same weight.
+Every **control** that refuses **processing consent** sits beside the one that accepts,
+with the same **visual size** and the same weight.
 
 ## Why
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **implementation** of a **contract** keeps all of it. No **operation** of it refuses as unsupported, requires more or promises less than the **contract** says.
+Every **implementation** of a **contract** keeps all of it.
+No **operation** of it refuses as unsupported,
+requires more or promises less than the **contract** says.
 
 ## Why
 
-A caller written against the contract breaks on the first call that reaches an implementation keeping less of it — the Liskov substitution principle.
+A caller written against the contract breaks on the first call
+that reaches an implementation keeping less of it — the Liskov substitution principle.
 
 ## Examples
 

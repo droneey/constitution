@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **work item** continues the **trace** its caller sent only when that caller is a **trusted caller**. From any other caller it starts a new **trace**.
+Every **work item** continues the **trace** its caller sent only when
+that caller is a **trusted caller**.
+From any other caller it starts a new **trace**.
 
 ## Why
 
-A trace id taken from anyone lets an outsider tie their requests into the program's traces or flood one trace with records.
+A trace id taken from anyone lets an outsider tie their requests into the program's traces
+or flood one trace with records.
 
 ## Examples
 

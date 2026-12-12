@@ -13,7 +13,8 @@ No **native project file** is committed, in git or in any other repository.
 
 ## Why
 
-Prebuild makes them again from the configuration, so a copy kept in the history drifts from it, and a reviewer reads a diff that no one wrote.
+Prebuild makes them again from the configuration, so a copy kept in the history drifts from it,
+and a reviewer reads a diff that no one wrote.
 
 It builds on `generated-files-not-committed`.
 

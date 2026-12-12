@@ -41,7 +41,8 @@ const notFound = {
   status: FindStatus.Missing,
 } satisfies Found;
 
-// Why: a segment is written with its fields in one order, `k`, then `f` and `v`, then `i`, so equal paths give one text.
+// Why: a segment is written with its fields in one order, `k`, then `f` and `v`, then `i`,
+// so equal paths give one text.
 const writeSegment = (segment: Segment): unknown => {
   if ('k' in segment) {
     return {

@@ -12,7 +12,8 @@ Every **time** is read in a zone the **code** names, never in the machine's zone
 
 ## Why
 
-A time read in the machine's zone changes its meaning with the machine the program runs on, so a deployment in another zone moves every time it reads.
+A time read in the machine's zone changes its meaning with the machine the program runs on,
+so a deployment in another zone moves every time it reads.
 
 ## Examples
 

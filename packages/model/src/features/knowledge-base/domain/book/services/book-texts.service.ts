@@ -23,7 +23,8 @@ const draftBook = (book: BookFiles): BookDraft => {
       file.text,
     ]),
   );
-  // Why: the tree is read from the book's own paths, so a file of the tree without its text is a defect.
+  // Why: the tree is read from the book's own paths,
+  // so a file of the tree without its text is a defect.
   const files = tree.files.map((at) => ({
     at,
     // Stryker disable next-line StringLiteral: the message only a person reads

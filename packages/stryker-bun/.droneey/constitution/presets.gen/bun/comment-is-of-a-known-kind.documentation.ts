@@ -4,7 +4,8 @@ import { SyntaxKind } from 'typescript/ast';
 import type { Published } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';
 
-// Why: a JSDoc inside a body documents a local of the published declaration, not one of its members.
+// Why: a JSDoc inside a body documents a local of the published declaration,
+// not one of its members.
 const bodyKinds = new Set<SyntaxKind>([
   SyntaxKind.Block,
   SyntaxKind.ArrowFunction,

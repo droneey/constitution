@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **dependency** runs **code** as it is installed or built only when it is listed by **name** as allowed to.
+Every **dependency** runs **code** as it is installed or built only when it is listed by **name**
+as allowed to.
 
 ## Why
 

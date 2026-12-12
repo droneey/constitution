@@ -12,7 +12,8 @@ Every **failure** is told apart by its **type** or its code, never by its messag
 
 ## Why
 
-A message is text anyone may reword at any time, so code that branches on it breaks silently at the next rewording.
+A message is text anyone may reword at any time,
+so code that branches on it breaks silently at the next rewording.
 
 ## Examples
 

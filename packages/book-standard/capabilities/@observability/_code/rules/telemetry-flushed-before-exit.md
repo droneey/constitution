@@ -8,11 +8,13 @@ with: []
 tightens: stopping-program-ends-its-work-in-flight
 ---
 
-Every **program** told to stop flushes the **telemetry signals** it holds in buffers before it exits, within the bound of its stop.
+Every **program** told to stop flushes the **telemetry signals** it holds in buffers
+before it exits, within the bound of its stop.
 
 ## Why
 
-The telemetry signals of the last seconds, often the ones that explain the stop, are otherwise lost with the process.
+The telemetry signals of the last seconds, often the ones that explain the stop,
+are otherwise lost with the process.
 
 ## Examples
 

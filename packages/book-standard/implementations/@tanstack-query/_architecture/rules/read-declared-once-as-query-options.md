@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **read** is declared once, as `queryOptions` that take its **use case**, beside its **key factory**. A `queryFn` is written only there. Every **write** invalidates its keys in `onSettled` and returns that invalidation's promise. The cache's **error** **type** is registered once, as `defaultError` of Query's `Register`.
+Every **read** is declared once, as `queryOptions` that take its **use case**,
+beside its **key factory**.
+A `queryFn` is written only there.
+Every **write** invalidates its keys in `onSettled` and returns that invalidation's promise.
+The cache's **error** **type** is registered once, as `defaultError` of Query's `Register`.
 
 ## Why
 
-A read declared twice runs with two sets of options, a refresh missed after a failed-but-landed write shows stale data, and an error type per read drifts from what the cache receives — TanStack Query.
+A read declared twice runs with two sets of options,
+a refresh missed after a failed-but-landed write shows stale data,
+and an error type per read drifts from what the cache receives — TanStack Query.
 
 ## Examples
 

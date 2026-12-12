@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **program** with a **catalogue** offers a pseudo-locale in development, accented and longer than its **source** and optionally right to left.
+Every **program** with a **catalogue** offers a pseudo-locale in development,
+accented and longer than its **source** and optionally right to left.
 
 ## Why
 
-Without it, text written outside the catalogue, text cut by its box and sentences built by joining reach the first real translation unseen.
+Without it, text written outside the catalogue,
+text cut by its box and sentences built by joining reach the first real translation unseen.
 
 ## Examples
 

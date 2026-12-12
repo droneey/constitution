@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **indexed chunk** keeps the **identifier** and the version of the **document**, record or other content it came from.
+Every **indexed chunk** keeps the **identifier** and the version of the **document**,
+record or other content it came from.
 
 ## Why
 
-A chunk with no source can be neither cited, corrected nor erased, so a change or an erasure of its document never reaches it.
+A chunk with no source can be neither cited, corrected nor erased,
+so a change or an erasure of its document never reaches it.
 
 ## Examples
 

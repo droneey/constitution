@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **product** is described in `PROJECT.md` with its **users**, its core **entities** and their relations, and what it does not do.
+Every **product** is described in `PROJECT.md` with its **users**,
+its core **entities** and their relations, and what it does not do.
 
 ## Why
 
-A product known only from its code is learnt anew by every person and agent who works on it, and a change that fits its task but not the product, built for the wrong users, on a misread entity or for something it does not do, is found out only once it ships.
+A product known only from its code is learnt anew by every person and agent who works on it,
+and a change that fits its task but not the product, built for the wrong users,
+on a misread entity or for something it does not do, is found out only once it ships.
 
 ## Examples
 

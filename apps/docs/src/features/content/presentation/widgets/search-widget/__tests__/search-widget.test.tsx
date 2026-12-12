@@ -27,7 +27,8 @@ const htmlStringSetters = [
   descriptor: Object.getOwnPropertyDescriptor(prototype, 'innerHTML'),
 }));
 
-// Why: as a browser does under `require-trusted-types-for 'script'`, which happy-dom does not enforce.
+// Why: as a browser does under `require-trusted-types-for 'script'`,
+// which happy-dom does not enforce.
 const refuseHtmlStrings = (): void => {
   for (const { prototype, descriptor } of htmlStringSetters) {
     Object.defineProperty(prototype, 'innerHTML', {

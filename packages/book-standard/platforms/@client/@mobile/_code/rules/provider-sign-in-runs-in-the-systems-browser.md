@@ -9,11 +9,14 @@ with:
 tightens: sign-in-through-a-provider-uses-code-with-pkce
 ---
 
-Every **sign-in** through an **outside provider** runs in a browser session the system keeps apart from the **app**. It never runs in a web view the **app** embeds.
+Every **sign-in** through an **outside provider** runs in a browser session the system keeps apart
+from the **app**.
+It never runs in a web view the **app** embeds.
 
 ## Why
 
-A web view the app controls can read the password typed into it, and its user can neither see the address they sign in to nor reuse the session their browser holds.
+A web view the app controls can read the password typed into it,
+and its user can neither see the address they sign in to nor reuse the session their browser holds.
 
 ## Examples
 

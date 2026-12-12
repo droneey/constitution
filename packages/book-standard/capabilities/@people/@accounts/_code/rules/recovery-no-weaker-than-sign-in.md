@@ -8,7 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **account recovery** is no weaker than **sign-in**, proving as many **factors** as **sign-in** takes. Each is no weaker than the **factor** it stands for, a phishing-resistant one for a **privileged account**, and a recovery code or **link** sent to an address the **account** holds counts as one of them.
+Every **account recovery** is no weaker than **sign-in**,
+proving as many **factors** as **sign-in** takes.
+Each is no weaker than the **factor** it stands for,
+a phishing-resistant one for a **privileged account**,
+and a recovery code or **link** sent to an address the **account** holds counts as one of them.
 
 ## Why
 

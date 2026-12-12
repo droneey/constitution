@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **aggregate move** that adds to a **value** or takes from it, as a deposit or a seat added to a booking does, carries the **identifier** of its **intent** in its input.
+Every **aggregate move** that adds to a **value** or takes from it,
+as a deposit or a seat added to a booking does,
+carries the **identifier** of its **intent** in its input.
 
 ## Why
 
-An adding move told from the next by its amount alone cannot be told from its own retry, so the aggregate either takes a retried deposit twice or drops a second real one — the idempotency key.
+An adding move told from the next by its amount alone cannot be told from its own retry,
+so the aggregate either takes a retried deposit twice or drops a second real one —
+the idempotency key.
 
 ## Examples
 

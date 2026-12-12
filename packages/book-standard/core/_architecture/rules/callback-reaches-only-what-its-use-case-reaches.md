@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **port callback** reaches only what the **use case** that hands it may reach, keeping to that **use case**'s **side**. One an **outside system** calls reaches another **feature**'s data only through an **asking port** of its own **feature**.
+Every **port callback** reaches only what the **use case** that hands it may reach,
+keeping to that **use case**'s **side**.
+One an **outside system** calls reaches another **feature**'s data only through an **asking port**
+of its own **feature**.
 
 ## Why
 
-A port callback that reaches past what its use case may reach opens, to whatever calls it, a door past the use case's side and the features' surfaces that no rule of the program guards, as a tool handed to a language model or a check a solver runs on each candidate would — ports and adapters.
+A port callback that reaches past what its use case may reach opens, to whatever calls it,
+a door past the use case's side and the features' surfaces that no rule of the program guards,
+as a tool handed to a language model or a check a solver runs on each candidate would —
+ports and adapters.
 
 ## Examples
 

@@ -1,6 +1,6 @@
-# Why: each unit pins the tools its own chapters run in its own mise.toml and mise.lock, so it lifts
-# out of the monorepo whole; this file pins only the root's. `mise install --monorepo` installs every
-# unit's tools too, as mise-action does in CI.
+# Why: each unit pins the tools its own chapters run in its own mise.toml and mise.lock,
+# so it lifts out of the monorepo whole; this file pins only the root's.
+# `mise install --monorepo` installs every unit's tools too, as mise-action does in CI.
 monorepo_root = true
 
 [monorepo]

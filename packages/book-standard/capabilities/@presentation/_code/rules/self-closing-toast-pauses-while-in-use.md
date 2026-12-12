@@ -12,7 +12,8 @@ Every **toast** that closes by itself pauses while the pointer rests on it or it
 
 ## Why
 
-A toast that closes while it is read or reached for takes its words with it before a slow reader or a keyboard user is done.
+A toast that closes while it is read or reached for takes its words with it before a slow reader
+or a keyboard user is done.
 
 ## Examples
 

@@ -21,7 +21,8 @@ const themes = createProcessThemes({
   isOutputTerminal: process.stdout.isTTY,
 });
 
-// Why: Bun throws a closed pipe's EPIPE with its stack and exits 1, so the program ends the run by its exit map.
+// Why: Bun throws a closed pipe's EPIPE with its stack and exits 1,
+// so the program ends the run by its exit map.
 process.stdout.on('error', (error) => {
   process.exit(
     endOnOutputFailure(error, {
@@ -32,7 +33,8 @@ process.stdout.on('error', (error) => {
   );
 });
 
-// Why: a prompt is asked on the standard error, which a pipe of the result leaves to the person at the terminal.
+// Why: a prompt is asked on the standard error,
+// which a pipe of the result leaves to the person at the terminal.
 const ask = async (question: string): Promise<string> => {
   const lines = createInterface({
     input: process.stdin,

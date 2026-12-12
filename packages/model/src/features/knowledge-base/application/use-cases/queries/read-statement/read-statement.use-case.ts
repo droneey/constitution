@@ -7,8 +7,8 @@ import type { ReadingDependencies } from '../read-book';
 import { createReadStatements } from '../read-statements';
 
 /**
- * A rule by `<book>/<id>`, the books that may hold it, and the unit it is read in, with the file it is read for or
- * none; no unit, to read it as its book does.
+ * A rule by `<book>/<id>`, the books that may hold it, and the unit it is read in,
+ * with the file it is read for or none; no unit, to read it as its book does.
  */
 interface StatementQuestion {
   readonly library: readonly BookFiles[];
@@ -22,10 +22,11 @@ interface StatementQuestion {
 }
 
 /**
- * Reads a rule's statement as a value: its demand and its exemptions, each part in order, each bold term resolved to
- * its concepts and each parameter filled with its values in force, in the unit for its file, or for no file under the
- * rule's conditions where no unit is given. It answers `unknown` where the library holds no such rule, and refuses a
- * unit's declaration it cannot read.
+ * Reads a rule's statement as a value: its demand and its exemptions, each part in order,
+ * each bold term resolved to its concepts and each parameter filled with its values in force,
+ * in the unit for its file, or for no file under the rule's conditions where no unit is given.
+ * It answers `unknown` where the library holds no such rule,
+ * and refuses a unit's declaration it cannot read.
  */
 const createReadStatement =
   (ports: ReadingDependencies) =>

@@ -55,8 +55,8 @@ interface Generating {
 const readText = ({ dependencies, project }: Generating, path: ProjectPath): string | undefined =>
   dependencies.projectFiles.readText(project, path);
 
-// Why: a book is found under the path a unit names it by, so a copy is read from the book of its unit's library whose
-// `book.yaml` gives the copy's book id.
+// Why: a book is found under the path a unit names it by,
+// so a copy is read from the book of its unit's library whose `book.yaml` gives the copy's book id.
 const readCopy = ({ dependencies }: Generating, declarations: readonly UnitDeclaration[]) => {
   const libraries = new Map(
     declarations.map(({ folder, library }) => [

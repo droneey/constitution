@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **failure** ends the **program** only at a **handler of last resort**. A **failure** that no **work** owns ends the **program** there, with a failing **exit code**, taking no more **work** even while something still routes **work** to it.
+Every **failure** ends the **program** only at a **handler of last resort**.
+A **failure** that no **work** owns ends the **program** there, with a failing **exit code**,
+taking no more **work** even while something still routes **work** to it.
 
 ## Why
 
-Code that ends the program where it meets a failure skips the handler that would show its user what happened, and the cleanup a stop owes its work, while a program that serves on after a failure nothing owns, as through a pause for routing, corrupts what it touches next — fail fast.
+Code that ends the program where it meets a failure skips the handler
+that would show its user what happened, and the cleanup a stop owes its work,
+while a program that serves on after a failure nothing owns, as through a pause for routing,
+corrupts what it touches next — fail fast.
 
 ## Examples
 

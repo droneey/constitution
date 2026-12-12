@@ -1,5 +1,6 @@
-// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
-// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+// Why: sets aside spec-found-from-its-units-path:
+// a proof drives the published entries over book-standard and the acceptance fixtures,
+// too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
 
 import { join } from 'node:path';
 
@@ -12,7 +13,8 @@ import { FIXTURES } from './acceptance.fixtures';
 import { declarationNames, readTriples } from './book-files.fixtures';
 import { readBookReports, readDeclarationReports } from './checks.fixtures';
 
-// Why: expected.yaml writes the fixture book's own ids bare, while a declaration's check writes them `<book>/<id>`.
+// Why: expected.yaml writes the fixture book's own ids bare,
+// while a declaration's check writes them `<book>/<id>`.
 const writeReport = (finding: Finding): string =>
   [
     finding.family,

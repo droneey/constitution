@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every **raster image** a **document** shows in its content, such as one a **component** renders, offers its sources by `srcset`. It offers them by width with `sizes`, or by pixel density where the image is shown at one fixed size.
+Every **raster image** a **document** shows in its content, such as one a **component** renders,
+offers its sources by `srcset`.
+It offers them by width with `sizes`,
+or by pixel density where the image is shown at one fixed size.
 
 ## Why
 
-An `<img src>` alone gives the browser one file for every screen, and only `srcset` lets it pick by density, and with `sizes` by box, before the layout is known.
+An `<img src>` alone gives the browser one file for every screen,
+and only `srcset` lets it pick by density, and with `sizes` by box, before the layout is known.
 
 ## Examples
 

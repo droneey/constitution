@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **personal data** is collected, and every access to it is asked for, only as far as a stated purpose needs.
+All **personal data** is collected, and every access to it is asked for,
+only as far as a stated purpose needs.
 
 ## Why
 
-Data collected beyond what a purpose needs can leak, be misused and must be found for every request, though nothing needed it — data minimisation.
+Data collected beyond what a purpose needs can leak, be misused and must be found for every request,
+though nothing needed it — data minimisation.
 
 ## Examples
 

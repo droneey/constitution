@@ -15,8 +15,8 @@ type HookRun =
       readonly status: HookStatus.Passed;
     };
 
-// Why: a hook is the project's own command, its words split at whitespace and run with no shell, so no input of the
-// program is parsed as a command (child-process-started-without-a-shell).
+// Why: a hook is the project's own command, its words split at whitespace and run with no shell,
+// so no input of the program is parsed as a command (child-process-started-without-a-shell).
 interface HookRunner {
   readonly run: (project: ProjectFolder, folder: ProjectPath, command: string) => HookRun;
 }

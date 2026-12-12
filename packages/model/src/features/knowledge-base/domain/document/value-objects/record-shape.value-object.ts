@@ -168,7 +168,8 @@ const fieldsHoldingLists: ReadonlySet<RecordField> = new Set([
   RecordField.Exclude,
   RecordField.Overrides,
 ]);
-// Why: a declaration that names no hook leaves `hooks` out, so it is the one field a declaration may omit.
+// Why: a declaration that names no hook leaves `hooks` out,
+// so it is the one field a declaration may omit.
 const DECLARATION_OPTIONAL_FIELDS = [
   RecordField.Hooks,
 ] as const;

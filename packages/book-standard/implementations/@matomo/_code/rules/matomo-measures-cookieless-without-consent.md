@@ -8,11 +8,13 @@ with: []
 tightens: processing-waits-for-its-consent
 ---
 
-Every **measurement** Matomo makes without the **person**'s consent stores nothing on their device, `disableCookies` or `requireCookieConsent` being set before the first push.
+Every **measurement** Matomo makes without the **person**'s consent stores nothing on their device,
+`disableCookies` or `requireCookieConsent` being set before the first push.
 
 ## Why
 
-Matomo sets its cookies from the first page view unless told otherwise, and a cookie set where no consent was asked stores on the device what only consent would allow.
+Matomo sets its cookies from the first page view unless told otherwise,
+and a cookie set where no consent was asked stores on the device what only consent would allow.
 
 ## Examples
 

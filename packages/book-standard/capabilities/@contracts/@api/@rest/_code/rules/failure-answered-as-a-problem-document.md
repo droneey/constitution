@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every REST **failure** is answered as an RFC 9457 **problem document**, with the **status** its code or kind maps to. Every **problem document** of an **expected failure** names the **failure**'s code in its `type`. A **problem document** that names its **failure**'s **occurrence** names it in its `instance`. Every **defect** is answered `500`.
+Every REST **failure** is answered as an RFC 9457 **problem document**,
+with the **status** its code or kind maps to.
+Every **problem document** of an **expected failure** names the **failure**'s code in its `type`.
+A **problem document** that names its **failure**'s **occurrence** names it in its `instance`.
+Every **defect** is answered `500`.
 
 ## Why
 
-A failure in a shape of the program's own is parsed by every client its own way, while a problem document is read by every client and tool that knows the standard — RFC 9457.
+A failure in a shape of the program's own is parsed by every client its own way,
+while a problem document is read by every client and tool that knows the standard — RFC 9457.
 
 ## Examples
 

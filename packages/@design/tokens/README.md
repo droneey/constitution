@@ -1,6 +1,9 @@
 # Design tokens
 
-The tokens every Droneey interface is drawn with, in the [W3C Design Tokens format](https://www.designtokens.org/tr/drafts/format/) 2025.10, the resolver of their modes, and the proofs over them. The package holds data only: no code, no dependency.
+The tokens every Droneey interface is drawn with,
+in the [W3C Design Tokens format](https://www.designtokens.org/tr/drafts/format/) 2025.10,
+the resolver of their modes, and the proofs over them.
+The package holds data only: no code, no dependency.
 
 | File | Holds |
 |---|---|
@@ -26,12 +29,39 @@ The tokens every Droneey interface is drawn with, in the [W3C Design Tokens form
 | `tokens/contrast.pairs.json` | the pairs of a foreground role and the background it sits on, each with the least contrast it keeps in every mode |
 | `tokens/design.resolver.json` | the resolver of the 2025.10 Resolver module: a set for each token tier, `primitive`, `semantic` and `common`, which every mode takes, and the `theme` modifier whose contexts are the two mode files |
 
-A token's folder is its tier. A primitive token holds a raw value; a semantic or a common token, and every role of a mode, names a purpose and refers only to primitives, a composite in each of its fields.
+A token's folder is its tier.
+A primitive token holds a raw value; a semantic or a common token, and every role of a mode,
+names a purpose and refers only to primitives, a composite in each of its fields.
 
-A tool that reads resolvers takes `design.resolver.json`; one that does not, such as Figma's import or Tokens Studio's sets, takes the files of the mode it shows. Each platform builds its own theme with [Terrazzo](https://terrazzo.app) from `@droneey/design-tokens/tokens/design.resolver.json`, with plugins of its own; this package names no tool that reads it.
+A tool that reads resolvers takes `design.resolver.json`; one that does not,
+such as Figma's import or Tokens Studio's sets, takes the files of the mode it shows.
+Each platform builds its own theme with [Terrazzo](https://terrazzo.app) from
+`@droneey/design-tokens/tokens/design.resolver.json`, with plugins of its own; this package names no
+tool that reads it.
 
-The specs in `__tests__` prove the default theme: every pair of `contrast.pairs.json` reaches its contrast in both modes, the focus ring and the borders against the surfaces they are drawn on among them, every space and size a role reads is a whole multiple of 4 pixels, save the focus ring's offset, which goes with its line, and the line each leading gives its step of the type scale is whole even pixels. They prove the modes too: the resolver's default names one of the `theme` modifier's contexts, every context declares the same tokens, each a colour, and each names one token of the shared sets. They prove the tiers by path: every token file lies in the folder of its tier, a primitive refers to no token, a token of `semantic/`, `common/` or `theme/` refers to primitives alone, `theme/` holds only colours, each token is defined in one file, the mode files counting as one, and `primitive/brand.tokens.json` holds exactly the eleven steps of `color.brand`. They read the files themselves: the shared sets merged with one context, `$type` inherited, and each `{…}` reference followed to its value.
+The specs in `__tests__` prove the default theme:
+every pair of `contrast.pairs.json` reaches its contrast in both modes,
+the focus ring and the borders against the surfaces they are drawn on among them,
+every space and size a role reads is a whole multiple of 4 pixels, save the focus ring's offset,
+which goes with its line, and the line each leading gives its step of the type scale is whole even
+pixels.
+They prove the modes too: the resolver's default names one of the `theme` modifier's contexts,
+every context declares the same tokens, each a colour, and each names one token of the shared sets.
+They prove the tiers by path: every token file lies in the folder of its tier,
+a primitive refers to no token, a token of `semantic/`,
+`common/` or `theme/` refers to primitives alone, `theme/` holds only colours,
+each token is defined in one file, the mode files counting as one,
+and `primitive/brand.tokens.json` holds exactly the eleven steps of `color.brand`.
+They read the files themselves: the shared sets merged with one context, `$type` inherited,
+and each `{…}` reference followed to its value.
 
 ## The accent
 
-An app changes one thing: the accent's scale, `color.brand`, eleven steps from 50 to 950. It writes its own scale in a `brand.tokens.json`, the same paths as the default's, `tokens/primitive/brand.tokens.json`, which it replaces file for file, and hands it to its platform's `ThemeProvider`. The roles of the accent — `color.fill.accent`, `color.fill.accent-muted`, `color.text.accent`, `color.text.accent-strong`, `color.border.accent`, the focus ring and the selection — read the same steps of whichever scale is there; an app's own scale is calibrated by its author, and nothing checks it.
+An app changes one thing: the accent's scale, `color.brand`, eleven steps from 50 to 950.
+It writes its own scale in a `brand.tokens.json`, the same paths as the default's,
+`tokens/primitive/brand.tokens.json`, which it replaces file for file,
+and hands it to its platform's `ThemeProvider`.
+The roles of the accent — `color.fill.accent`, `color.fill.accent-muted`, `color.text.accent`,
+`color.text.accent-strong`, `color.border.accent`, the focus ring and the selection —
+read the same steps of whichever scale is there; an app's own scale is calibrated by its author,
+and nothing checks it.

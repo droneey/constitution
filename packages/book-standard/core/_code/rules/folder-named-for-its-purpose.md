@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **folder**'s **name** says what its contents are for, never a **catch-all name**. Exempt: a role a **chapter**'s vocabulary names with its purpose.
+Every **folder**'s **name** says what its contents are for, never a **catch-all name**.
+Exempt: a role a **chapter**'s vocabulary names with its purpose.
 
 ## Why
 
-A folder named by a catch-all word draws every file that has no other home, until nobody can say what it holds.
+A folder named by a catch-all word draws every file that has no other home,
+until nobody can say what it holds.
 
 ## Examples
 

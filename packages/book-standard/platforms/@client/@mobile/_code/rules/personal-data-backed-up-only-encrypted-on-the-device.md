@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every piece of **personal data** the **app** lets into the device's backups goes only into a backup encrypted on the device. Exempt: **personal data** the **app** keeps on a system that lets no **app** require that encryption.
+Every piece of **personal data** the **app** lets into the device's backups goes only into a backup
+encrypted on the device.
+Exempt: **personal data** the **app** keeps on a system that lets no **app** require
+that encryption.
 
 ## Why
 
-A backup not encrypted on the device can be read wherever it is kept, such as in the cloud account it goes to, so it hands the data to whoever reads it there.
+A backup not encrypted on the device can be read wherever it is kept,
+such as in the cloud account it goes to, so it hands the data to whoever reads it there.
 
 ## Examples
 

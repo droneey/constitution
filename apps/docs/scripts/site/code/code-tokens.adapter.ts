@@ -1,8 +1,9 @@
 import type { ShikiTransformer } from 'shiki';
 import { createCssVariablesTheme } from 'shiki';
 
-// Why: each token names its kind by a variable of this theme, which the transformer turns into a
-// data attribute, so the site's stylesheet colors code from the design tokens and no token carries a style.
+// Why: each token names its kind by a variable of this theme,
+// which the transformer turns into a data attribute,
+// so the site's stylesheet colors code from the design tokens and no token carries a style.
 const codeTheme = createCssVariablesTheme({
   name: 'code-tokens',
 });

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **app**'s oldest supported system version is reviewed each year, with its **reason** recorded where the **app** declares that version. The review weighs the versions the **app**'s **users** run and those the system's vendor still ships security updates for.
+Every **app**'s oldest supported system version is reviewed each year,
+with its **reason** recorded where the **app** declares that version.
+The review weighs the versions the **app**'s **users** run
+and those the system's vendor still ships security updates for.
 
 ## Why
 
-An app that still supports a system its vendor no longer patches runs on known holes its own code cannot close, and a minimum nobody reviews stays where it was set.
+An app that still supports a system its vendor no longer patches runs on known holes its own code
+cannot close, and a minimum nobody reviews stays where it was set.
 
 ## Examples
 

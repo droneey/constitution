@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **composition module**'s **domain model** holds only rules that span the **features** it composes, belonging to no one of their languages, and its **sagas**' **state** with the rules of its own transitions.
+Every **composition module**'s **domain model** holds only rules
+that span the **features** it composes, belonging to no one of their languages,
+and its **sagas**' **state** with the rules of its own transitions.
 
 ## Why
 
-A rule of one feature kept in composition is skipped by that feature's own use cases, and grows a second model of the feature beside its own. A composition module may have no domain model at all.
+A rule of one feature kept in composition is skipped by that feature's own use cases,
+and grows a second model of the feature beside its own.
+A composition module may have no domain model at all.
 
 ## Examples
 

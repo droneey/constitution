@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **failure** is logged once, never again by each **unit** it passes. The **unit** that handles it logs it or, where that **unit** logs nothing, the one it reports the **failure** to does.
+Every **failure** is logged once, never again by each **unit** it passes.
+The **unit** that handles it logs it or, where that **unit** logs nothing,
+the one it reports the **failure** to does.
 
 ## Why
 
-A failure logged by every unit it passes reads as several, and whoever reads the log chases incidents that never happened.
+A failure logged by every unit it passes reads as several,
+and whoever reads the log chases incidents that never happened.
 
 ## Examples
 

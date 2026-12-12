@@ -9,7 +9,12 @@ with:
 tightens: null
 ---
 
-Every **unauthenticated failure** ends the **session** once, in the **remote-data cache**'s one **failure** **handler**, through the **surface** of the **feature** owning **sessions**. Such a **failure** is one of a **remote-data read** or a **remote-data write** made with the **person**'s **session** that the **remote transport**'s renewal of the **session**, where it has one, could not cure.
+Every **unauthenticated failure** ends the **session** once,
+in the **remote-data cache**'s one **failure** **handler**,
+through the **surface** of the **feature** owning **sessions**.
+Such a **failure** is one of a **remote-data read**
+or a **remote-data write** made with the **person**'s **session**
+that the **remote transport**'s renewal of the **session**, where it has one, could not cure.
 
 ## Why
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-While the **program** trusts several **outside providers**, every **sign-in** answer's `iss` **value** is checked against the provider it asked.
+While the **program** trusts several **outside providers**,
+every **sign-in** answer's `iss` **value** is checked against the provider it asked.
 
 ## Why
 
-An answer from another provider mixes up whose code it is, so an attacker's provider redeems a code meant for an honest one — RFC 9207.
+An answer from another provider mixes up whose code it is,
+so an attacker's provider redeems a code meant for an honest one — RFC 9207.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Wherever several **features** take a **section of the config file**, only the **composition module** that splits the parsed **file** sees it whole. No **feature** reads the **file**, and every **feature** receives an input built from its own section, in its own **words**.
+Wherever several **features** take a **section of the config file**,
+only the **composition module** that splits the parsed **file** sees it whole.
+No **feature** reads the **file**,
+and every **feature** receives an input built from its own section, in its own **words**.
 
 ## Why
 
-A feature that reads the file depends on every other feature's section and on the file's format, so a change to any of them reaches it.
+A feature that reads the file depends on every other feature's section and on the file's format,
+so a change to any of them reaches it.
 
 ## Examples
 

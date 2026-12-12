@@ -77,7 +77,8 @@ const readPart = (
   );
 
   return {
-    // Why: a phrasal verb ("gives up") is the verb of an event's word, so it leaves no choice of word.
+    // Why: a phrasal verb ("gives up") is the verb of an event's word,
+    // so it leaves no choice of word.
     admitted: found
       .filter(
         (hit) =>

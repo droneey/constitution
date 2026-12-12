@@ -12,7 +12,8 @@ Every **sub-agent** hands its work back to the **agent** that delegated to it, n
 
 ## Why
 
-The person sees only the agent they talk to, so a submission a sub-agent makes is one no person asked for or saw.
+The person sees only the agent they talk to,
+so a submission a sub-agent makes is one no person asked for or saw.
 
 ## Examples
 

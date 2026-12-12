@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **member** of an **enumeration** of another party's codes has its code written out. It never takes a code the **language** counts from the **members**' order.
+Every **member** of an **enumeration** of another party's codes has its code written out.
+It never takes a code the **language** counts from the **members**' order.
 
 ## Why
 
-A code counted from the order shifts when a member is added, moved or removed, so the program sends and reads codes the party that owns them gives other meanings, and every check passes.
+A code counted from the order shifts when a member is added, moved or removed,
+so the program sends and reads codes the party that owns them gives other meanings,
+and every check passes.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **asking port** is answered in composition only by **queries** of the **feature** it asks, called through that **feature**'s **surface**.
+Every **asking port** is answered in composition only by **queries** of the **feature** it asks,
+called through that **feature**'s **surface**.
 
 ## Why
 
-An ask answered by a command of the other feature changes what the asker only meant to read, and one answered past the other's surface ties composition to its internals — an anti-corruption layer.
+An ask answered by a command of the other feature changes what the asker only meant to read,
+and one answered past the other's surface ties composition to its internals —
+an anti-corruption layer.
 
 ## Examples
 

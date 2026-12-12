@@ -6,7 +6,8 @@ with: []
 tightens: null
 ---
 
-Every **dependency** that is a native **module** is at the version the project's Expo SDK supports, as `expo install --check` reports it.
+Every **dependency** that is a native **module** is at the version the project's Expo SDK supports,
+as `expo install --check` reports it.
 
 ## Why
 

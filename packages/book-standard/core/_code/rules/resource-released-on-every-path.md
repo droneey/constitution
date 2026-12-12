@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **resource** the **code** acquires, a handle, a connection, a **lock** or a subscription, is released on every **way out**, a **failure**'s included. One that outlives the block of **code** that acquired it is released by the owner that holds it. Where the **language** has a scoped form of release, a **resource** whose life is one block of **code** is released by it.
+Every **resource** the **code** acquires, a handle, a connection, a **lock** or a subscription,
+is released on every **way out**, a **failure**'s included.
+One that outlives the block of **code** that acquired it is released by the owner that holds it.
+Where the **language** has a scoped form of release,
+a **resource** whose life is one block of **code** is released by it.
 
 ## Why
 
-A release written only on the path that succeeds leaks on the first failure, and the leak shows far from its cause.
+A release written only on the path that succeeds leaks on the first failure,
+and the leak shows far from its cause.
 
 ## Examples
 

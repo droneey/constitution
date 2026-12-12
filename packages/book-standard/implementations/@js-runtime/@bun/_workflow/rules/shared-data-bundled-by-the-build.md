@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **program**'s and TypeScript **package**'s build that no other **chapter** owns is `bun build`. It bundles each data **file** it reads at run time from its single **source**.
+Every **program**'s and TypeScript **package**'s build
+that no other **chapter** owns is `bun build`.
+It bundles each data **file** it reads at run time from its single **source**.
 
 ## Why
 
-A build that resolves otherwise ships code other than what was tested, and a published import of a data file fails for its consumer — Bun bundler.
+A build that resolves otherwise ships code other than what was tested,
+and a published import of a data file fails for its consumer — Bun bundler.
 
 ## Examples
 

@@ -8,7 +8,10 @@ with: []
 tightens: null
 ---
 
-No `async def` **function** blocks the event loop. A synchronous input or output **call** it needs, such as `Path.read_text` or one of a synchronous database driver, and its heavy **work** run in a thread, through `asyncio.to_thread` or its **framework**'s own.
+No `async def` **function** blocks the event loop.
+A synchronous input or output **call** it needs,
+such as `Path.read_text` or one of a synchronous database driver,
+and its heavy **work** run in a thread, through `asyncio.to_thread` or its **framework**'s own.
 
 ## Why
 

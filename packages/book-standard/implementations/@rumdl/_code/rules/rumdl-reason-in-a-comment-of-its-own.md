@@ -8,11 +8,14 @@ with: []
 tightens: suppression-states-its-reason
 ---
 
-Every rumdl **suppression**'s **reason** stands in an HTML **comment** of its own, on the **suppression**'s line or on the line above it. It is never written after the **rule**'s code inside the **suppression**.
+Every rumdl **suppression**'s **reason** stands in an HTML **comment** of its own,
+on the **suppression**'s line or on the line above it.
+It is never written after the **rule**'s code inside the **suppression**.
 
 ## Why
 
-Rumdl reads each word after the code as the name of another rule, so a reason written there is no reason to rumdl and names rules it does not know.
+Rumdl reads each word after the code as the name of another rule,
+so a reason written there is no reason to rumdl and names rules it does not know.
 
 ## Examples
 

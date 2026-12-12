@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **unit** is ready to use once its constructor or **factory** returns, never waiting for a further **call** to set it up.
+Every **unit** is ready to use once its constructor or **factory** returns,
+never waiting for a further **call** to set it up.
 
 ## Why
 
-A unit that needs a call after it is built fails for the first caller who does not make it, at run time and far from the step it missed.
+A unit that needs a call after it is built fails for the first caller who does not make it,
+at run time and far from the step it missed.
 
 ## Examples
 

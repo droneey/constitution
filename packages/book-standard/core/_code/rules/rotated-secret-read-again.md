@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-While the **program** runs, every **secret** its **host** rotates is read again, through the **name** and **type** it was first read through.
+While the **program** runs, every **secret** its **host** rotates is read again,
+through the **name** and **type** it was first read through.
 
 ## Why
 

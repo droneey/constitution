@@ -34,8 +34,9 @@ const checkExcludeItem = (name: string, member: YamlValue, index: number): reado
     ];
   }
 
-  // Why: `${unit.exclude}` hands each glob to a tool as text inside the tool's own form (`'!!…'`, `'!…'`), where a `!`
-  // of the glob's own is no re-inclusion, as the model reads it, but a turned form.
+  // Why: `${unit.exclude}` hands each glob to a tool as text inside the tool's own form
+  // (`'!!…'`, `'!…'`), where a `!` of the glob's own is no re-inclusion, as the model reads it,
+  // but a turned form.
   if (GlobItem.checkIsNegated(member)) {
     return [
       createRecordFinding(FindingCode.BadValue, name, [

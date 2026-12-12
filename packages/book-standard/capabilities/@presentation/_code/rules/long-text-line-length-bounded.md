@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every line of long-form **text** holds at most 80 characters, and at most 40 in Chinese, Japanese and Korean. Long-form **text** includes an article and a **page** of help.
+Every line of long-form **text** holds at most 80 characters, and at most 40 in Chinese,
+Japanese and Korean.
+Long-form **text** includes an article and a **page** of help.
 
 ## Why
 
-The eye loses its place on the way back from the end of a long line to the start of the next, so the reader rereads or skips a line — WCAG 2.2, Visual Presentation, a criterion of level AAA.
+The eye loses its place on the way back from the end of a long line to the start of the next,
+so the reader rereads or skips a line — WCAG 2.2, Visual Presentation, a criterion of level AAA.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **sign-in password** is changed by force on a schedule. Exempt: a **password** with **evidence** of its compromise.
+No **sign-in password** is changed by force on a schedule.
+Exempt: a **password** with **evidence** of its compromise.
 
 ## Why
 
-Forced rotation pushes people to a predictable next password, one character away from the last — NIST SP 800-63B-4.
+Forced rotation pushes people to a predictable next password, one character away from the last —
+NIST SP 800-63B-4.
 
 ## Examples
 

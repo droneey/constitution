@@ -1,4 +1,5 @@
-# a rule turned off: its entries apply nowhere here; `exclude` leaves vendor/ out of every rule (MODEL 369)
+# a rule turned off: its entries apply nowhere here;
+# `exclude` leaves vendor/ out of every rule (MODEL 369)
 books:
   - ./node_modules/gen:code
 chapters:

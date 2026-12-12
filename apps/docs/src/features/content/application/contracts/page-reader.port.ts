@@ -43,7 +43,9 @@ interface Navigation {
 }
 
 interface PageReaderPort {
-  /** @throws {ExportError} when the site serves no list of its pages in time, or none it can read */
+  /**
+   * @throws {ExportError} when the site serves no list of its pages in time, or none it can read
+   */
   readonly find: (address: PageAddress, signal: AbortSignal) => Promise<Page | undefined>;
   /** @throws {ExportError} when the site serves no navigation in time, or none it can read */
   readonly readNavigation: (signal: AbortSignal) => Promise<Navigation>;

@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every **HTML document** is served with a same-origin opener policy. It is `Cross-Origin-Opener-Policy: same-origin`, or `same-origin-allow-popups` where the **program** opens a window it talks to.
+Every **HTML document** is served with a same-origin opener policy.
+It is `Cross-Origin-Opener-Policy: same-origin`,
+or `same-origin-allow-popups` where the **program** opens a window it talks to.
 
 ## Why
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **failure** crossing a **port**, a **port callback**'s among them, is one the **port** declares or a **defect** of the **program**'s own, never of the **dependency**'s own **type**.
+Every **failure** crossing a **port**, a **port callback**'s among them,
+is one the **port** declares or a **defect** of the **program**'s own,
+never of the **dependency**'s own **type**.
 
 ## Why
 
-A caller of a port acts on the port's failures alone, so a failure the port never declared reaches it as a case none of its callers wrote, and a vendor's failure type that passes as a defect ties every layer it crosses to that vendor — ports and adapters.
+A caller of a port acts on the port's failures alone,
+so a failure the port never declared reaches it as a case none of its callers wrote,
+and a vendor's failure type that passes as a defect ties every layer it crosses to that vendor —
+ports and adapters.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-While its **store** grants **access** by **namespace**, every **credential** through which a **feature**'s own **code** reaches the **feature**'s **stored records** is granted that **feature**'s **namespace** alone.
+While its **store** grants **access** by **namespace**,
+every **credential** through which a **feature**'s own **code** reaches the **feature**'s
+**stored records** is granted that **feature**'s **namespace** alone.
 
 ## Why
 
-A credential granted every feature's namespace lets a read across features go through unrefused, so the store holds no line that the import rules draw — least privilege.
+A credential granted every feature's namespace lets a read across features go through unrefused,
+so the store holds no line that the import rules draw — least privilege.
 
 ## Examples
 

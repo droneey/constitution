@@ -1,6 +1,7 @@
 requires: []
 sets:
-  # Why: the site's main bundle is about 276 KB after gzip; the budget holds it there until it is trimmed.
+  # Why: the site's main bundle is about 276 KB after gzip;
+  # the budget holds it there until it is trimmed.
   book-standard/bundle-size-budget:
     value: 300
     in: []

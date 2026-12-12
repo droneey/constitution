@@ -8,11 +8,18 @@ with: []
 tightens: test-runs-in-a-sandbox
 ---
 
-Every **unit spec** or **integration spec** that drives a server drives it in the **spec**'s own **process**, through its real middleware and parsing, never by calling a **handler** directly. Every **spec** that starts a server has it listen on a loopback endpoint the system chooses, never one it picks itself. Exempt: from the first sentence, a **spec** that proves the server's own start or stop.
+Every **unit spec** or **integration spec**
+that drives a server drives it in the **spec**'s own **process**,
+through its real middleware and parsing, never by calling a **handler** directly.
+Every **spec** that starts a server has it listen on a loopback endpoint the system chooses,
+never one it picks itself.
+Exempt: from the first sentence, a **spec** that proves the server's own start or stop.
 
 ## Why
 
-A spec that starts the server apart leaves a process behind, one that skips the middleware passes faults a caller's request meets, and one that picks its endpoint collides with another run's.
+A spec that starts the server apart leaves a process behind,
+one that skips the middleware passes faults a caller's request meets,
+and one that picks its endpoint collides with another run's.
 
 ## Examples
 

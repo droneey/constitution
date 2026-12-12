@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-All view **state** that a **link** or a restart brings back lives in the **platform**'s navigation **state**. Such **state** includes a filter, a sort, a page and the open tab.
+All view **state** that a **link**
+or a restart brings back lives in the **platform**'s navigation **state**.
+Such **state** includes a filter, a sort, a page and the open tab.
 
 ## Why
 
-State a link must carry is lost on reload or shared by accident anywhere else — a single source of truth.
+State a link must carry is lost on reload or shared by accident anywhere else —
+a single source of truth.
 
 ## Examples
 

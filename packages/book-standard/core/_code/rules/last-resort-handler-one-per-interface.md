@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Each **interface** of the **program** has one **handler of last resort**. Every **defect** caught anywhere in that **interface**, however many places catch **failures** there, is handed to its **handler of last resort**. It turns every **failure** that reaches it into what that **interface**'s **user** sees.
+Each **interface** of the **program** has one **handler of last resort**.
+Every **defect** caught anywhere in that **interface**,
+however many places catch **failures** there, is handed to its **handler of last resort**.
+It turns every **failure** that reaches it into what that **interface**'s **user** sees.
 
 ## Why
 
-Without one handler per interface, a failure reaches its user in whatever shape the code that met it chose, or in the runtime's own, with internals shown and no next step.
+Without one handler per interface,
+a failure reaches its user in whatever shape the code that met it chose, or in the runtime's own,
+with internals shown and no next step.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **tool server**'s **list of tools** is pinned by a **spec**. The list it pins holds the **MCP tools**' **names**, descriptions, **schemas** and annotations.
+Every **tool server**'s **list of tools** is pinned by a **spec**.
+The list it pins holds the **MCP tools**' **names**, descriptions, **schemas** and annotations.
 
 ## Why
 
-A description is the prompt every client sends, so a change to it that no diff shows changes how every language model calls the tool, unreviewed, while a pinned list shows every change to what language models read as a diff.
+A description is the prompt every client sends,
+so a change to it that no diff shows changes how every language model calls the tool, unreviewed,
+while a pinned list shows every change to what language models read as a diff.
 
 ## Examples
 

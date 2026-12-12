@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every guard that authenticates decides whether an **operation** needs a verified identity only from its **binding unit**'s **declaration**. Exempt: a guard the **calling framework** runs where it fixes the place of **registration**.
+Every guard that authenticates decides
+whether an **operation** needs a verified identity only from its **binding unit**'s **declaration**.
+Exempt: a guard the **calling framework** runs where it fixes the place of **registration**.
 
 ## Why
 
-A guard that also reads a list of its own decides each operation's access in two places, so a unit reviewed as protected ships open where the list says otherwise.
+A guard that also reads a list of its own decides each operation's access in two places,
+so a unit reviewed as protected ships open where the list says otherwise.
 
 ## Examples
 

@@ -12,7 +12,9 @@ Every **failure** is carried as the kind it is, an **expected failure** or a **d
 
 ## Why
 
-A caller handles only what it foresees, so a defect carried as an expected failure hands it a case it cannot act on, and an expected failure carried as a defect ends work a caller could have saved.
+A caller handles only what it foresees,
+so a defect carried as an expected failure hands it a case it cannot act on,
+and an expected failure carried as a defect ends work a caller could have saved.
 
 ## Examples
 

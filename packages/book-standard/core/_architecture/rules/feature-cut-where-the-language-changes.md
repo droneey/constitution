@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **feature** is cut where the **ubiquitous language** and its **domain model** change. Inside it each **word** has one meaning and it holds one **domain model**, never cut per **interface**, kind of stored record or **entity**; two **features** that share an **aggregate** or its rules to say what they do are one **feature**.
+Every **feature** is cut where the **ubiquitous language** and its **domain model** change.
+Inside it each **word** has one meaning and it holds one **domain model**,
+never cut per **interface**, kind of stored record or **entity**;
+two **features** that share an **aggregate** or its rules to say what they do are one **feature**.
 
 ## Why
 
-A feature cut finer than its model duplicates the model and translates between its copies on every call, and one that spans two languages gives a word two meanings inside it — bounded context, in the stricter form that makes each feature one.
+A feature cut finer than its model duplicates the model
+and translates between its copies on every call,
+and one that spans two languages gives a word two meanings inside it — bounded context,
+in the stricter form that makes each feature one.
 
 ## Examples
 

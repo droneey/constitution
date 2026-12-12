@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **component primitive** built from **shadcn source** has one polymorphism, Base UI's `render` **prop**. A polymorphic **render** goes through it, and no primitive adds an `as` or `asChild` of its own.
+Every **component primitive** built from **shadcn source** has one polymorphism,
+Base UI's `render` **prop**.
+A polymorphic **render** goes through it, and no primitive adds an `as` or `asChild` of its own.
 
 ## Why
 
-A second mechanism gives each component its own way to swap its element, which callers learn one by one and which joins the primitive's behaviour to the element differently each time.
+A second mechanism gives each component its own way to swap its element,
+which callers learn one by one and
+which joins the primitive's behaviour to the element differently each time.
 
 ## Examples
 

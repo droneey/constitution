@@ -61,8 +61,8 @@ const listScopeFindings = (contents: Contents): readonly Finding[] =>
       ]);
     });
 
-// Why: a rule lies where the placement law puts it, by its own conditions and its subject, so this law leaves rules
-// to it.
+// Why: a rule lies where the placement law puts it, by its own conditions and its subject,
+// so this law leaves rules to it.
 const listMisplacedFindings = (contents: Contents): readonly Finding[] =>
   [
     ...contents.records.values(),

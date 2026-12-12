@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **index of embeddings** records the **language model** and the settings that built its vectors. Every **embedded query** built by another **language model** or other settings fails, never searching.
+Every **index of embeddings** records the **language model** and the settings
+that built its vectors.
+Every **embedded query** built by another **language model** or other settings fails,
+never searching.
 
 ## Why
 
-Vectors of two language models are not comparable, and a search across them returns plausible noise with no error.
+Vectors of two language models are not comparable,
+and a search across them returns plausible noise with no error.
 
 ## Examples
 

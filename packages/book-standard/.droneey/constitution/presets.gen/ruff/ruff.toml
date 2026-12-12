@@ -41,6 +41,7 @@ extend-select = [
   "FIX002",
   "FIX003",
   "FIX004",
+  "W505",
   "S303",
   "S304",
   "S305",
@@ -119,6 +120,9 @@ explicit-preview-rules = true
 
 [lint.pydocstyle]
 convention = "google"
+
+[lint.pycodestyle]
+max-doc-length = 100
 
 [lint.flake8-bandit]
 check-typed-exception = true

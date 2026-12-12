@@ -181,8 +181,8 @@ const listLeafClashFindings = (
     .flatMap(([, items]) => listLeafWriteClashes(items));
 };
 
-// Why: a YAML list may write a number where a parameter's list holds its word, so a number counts as its decimal
-// word; a map, a list or a boolean item writes none.
+// Why: a YAML list may write a number where a parameter's list holds its word,
+// so a number counts as its decimal word; a map, a list or a boolean item writes none.
 const writeMember = (member: YamlValue): string | undefined => {
   if (typeof member === 'number') {
     return String(member);
@@ -293,8 +293,8 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
       .flatMap((concept) => {
         const globs = new Set(
           join.listMembers(concept).flatMap((marker) =>
-            // Why: a literal is matched without its negation and only when it holds no mark, so a negated glob
-            // or one that starts with a mark never matches one.
+            // Why: a literal is matched without its negation and only when it holds no mark,
+            // so a negated glob or one that starts with a mark never matches one.
             join.listGlobs(marker).flatMap((glob) =>
               GlobItem.checkIsFolder(glob)
                 ? [

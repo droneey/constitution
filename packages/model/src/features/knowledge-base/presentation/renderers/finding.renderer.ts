@@ -69,7 +69,8 @@ const writeValue = (written: string | undefined): string => {
     : writeReasonValueMessage(reasonTexts[reason]);
 };
 
-// Why: a split is written as globs, never as a regex, so each of its kinds names what breaks it in words of its own.
+// Why: a split is written as globs, never as a regex,
+// so each of its kinds names what breaks it in words of its own.
 const splitTexts: ReadonlyMap<string | undefined, Describe> = new Map(
   [
     FindingReason.Leak,
@@ -165,7 +166,8 @@ const codeTexts = {
   ...variedTexts,
 } satisfies Readonly<Record<FindingCode, Describe>>;
 
-// Why: these laws name the situation they found first, before the values, and the words for it say the rest.
+// Why: these laws name the situation they found first, before the values,
+// and the words for it say the rest.
 const reasonedCodes: ReadonlySet<FindingCode> = new Set([
   FindingCode.BadValue,
   FindingCode.UnknownFile,
@@ -174,8 +176,9 @@ const reasonedCodes: ReadonlySet<FindingCode> = new Set([
 ]);
 
 /**
- * Writes a finding as a sentence for a person: what breaks the law, and the values that show how. The wording is the
- * renderer's own and may change; a caller that branches reads the finding's code and detail, never this text.
+ * Writes a finding as a sentence for a person: what breaks the law, and the values that show how.
+ * The wording is the renderer's own and may change;
+ * a caller that branches reads the finding's code and detail, never this text.
  */
 const describeFinding = (finding: Finding): string => {
   const [first, ...rest] = finding.detail;

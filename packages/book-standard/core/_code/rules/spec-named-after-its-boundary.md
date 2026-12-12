@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **spec** is named after the **boundary** it proves. Exempt: a **helper's spec** of its own.
+Every **spec** is named after the **boundary** it proves.
+Exempt: a **helper's spec** of its own.
 
 ## Why
 
-A spec named for anything else is not found by the reader of its boundary, and outlives a boundary it no longer names.
+A spec named for anything else is not found by the reader of its boundary,
+and outlives a boundary it no longer names.
 
 ## Examples
 

@@ -8,11 +8,20 @@ with: []
 tightens: null
 ---
 
-Every mutmut **run** runs the specs the coverage **gate** counts, but never the **gate** itself. It lifts ${parameter.integration-spec} from `norecursedirs`, which keeps ${parameter.end-to-end-spec-folder}, and `addopts` holds no `--cov`. Every **spec** finds a **file** by searching up from `Path(__file__)`, never by a fixed `parents` depth. Text only a **person** reads is left out by `do_not_mutate_patterns` for the `logger` calls and `do_not_mutate` for message **modules**.
+Every mutmut **run** runs the specs the coverage **gate** counts, but never the **gate** itself.
+It lifts
+${parameter.integration-spec} from `norecursedirs`, which keeps ${parameter.end-to-end-spec-folder},
+and `addopts` holds no `--cov`.
+Every **spec** finds a **file** by searching up from `Path(__file__)`,
+never by a fixed `parents` depth.
+Text only a **person** reads is left out by `do_not_mutate_patterns` for the `logger` calls
+and `do_not_mutate` for message **modules**.
 
 ## Why
 
-A mutant killed only by integration specs survives otherwise, a gate fails every mutant's partial run, mutmut's copy is one folder deeper, and wording mutants prove nothing — mutmut.
+A mutant killed only by integration specs survives otherwise,
+a gate fails every mutant's partial run, mutmut's copy is one folder deeper,
+and wording mutants prove nothing — mutmut.
 
 ## Examples
 

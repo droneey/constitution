@@ -8,7 +8,11 @@ with: []
 tightens: null
 ---
 
-When the **calling framework** fixes the place of **registration**, the root's **registration** there holds only the **address**, its **parse** and the handoff. Every guard or loader the **calling framework** runs there only applies the **answer** its **binding unit** or **interface-wide unit** decided. Such a place is a **folder** or a **manifest**.
+When the **calling framework** fixes the place of **registration**,
+the root's **registration** there holds only the **address**, its **parse** and the handoff.
+Every guard or loader the **calling framework** runs there only applies the **answer** its
+**binding unit** or **interface-wide unit** decided.
+Such a place is a **folder** or a **manifest**.
 
 ## Why
 

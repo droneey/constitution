@@ -8,6 +8,7 @@ enum FileFormat {
   Json = 'json',
   Jsonc = 'jsonc',
   Lines = 'lines',
+  Markdown = 'markdown',
   Text = 'text',
   Toml = 'toml',
   Yaml = 'yaml',
@@ -25,6 +26,10 @@ const formatExtensions: ReadonlyMap<string, FileFormat> = new Map([
   [
     '.jsonc',
     FileFormat.Jsonc,
+  ],
+  [
+    '.md',
+    FileFormat.Markdown,
   ],
   [
     '.toml',
@@ -52,13 +57,13 @@ const formatTags: ReadonlyMap<string, FileFormat> = new Map([
 ]);
 
 /**
- * Reads the format of the file at a path from what an entry writes there: text for a `!copy`, whatever its name, since
- * a copy is its bytes; else by the name's extension, else by a format tag on a map or a list, else lines for a list;
- * none for anything else.
+ * Reads the format of the file at a path from what an entry writes there: text for a `!copy`,
+ * whatever its name, since a copy is its bytes; else by the name's extension,
+ * else by a format tag on a map or a list, else lines for a list; none for anything else.
  */
 const readFileFormat = (path: string, raw: YamlValue): FileFormat | undefined => {
-  // Why: each known extension starts with a dot and holds no slash, so the path's tail from its last dot is one only
-  // where the file's own name ends in it.
+  // Why: each known extension starts with a dot and holds no slash,
+  // so the path's tail from its last dot is one only where the file's own name ends in it.
   const extension = path.slice(path.lastIndexOf('.')).toLowerCase();
   const tagged = YamlValue.readAsTagged(raw);
   const built = YamlValue.untag(raw);
@@ -105,14 +110,16 @@ interface CopyReference {
 }
 
 /**
- * The tag of a list item a setting key `<list>[<field>=<value>]` made or filled, kept in its list as
- * `{ tag, value: { field, item } }`: the key's field, and the item, which holds that field.
+ * The tag of a list item a setting key `<list>[<field>=<value>]` made or filled,
+ * kept in its list as `{ tag, value: { field, item } }`: the key's field, and the item,
+ * which holds that field.
  */
 const KEYED_ITEM_TAG = 'keyed-item';
 
 /**
- * What a generated file holds: its merged settings, an item a key made or filled tagged {@link KEYED_ITEM_TAG}; or a
- * book's file copied verbatim.
+ * What a generated file holds:
+ * its merged settings, an item a key made or filled tagged {@link KEYED_ITEM_TAG};
+ * or a book's file copied verbatim.
  */
 type FileBody =
   | {

@@ -214,8 +214,8 @@ const checkValue = (
   };
   const tag = checkTag(at, node);
 
-  // Why: `!regex '${unit.exclude}'` gives one regex for each glob, so it stands only as a whole list item; a regex text
-  // is checked as any other value is.
+  // Why: `!regex '${unit.exclude}'` gives one regex for each glob,
+  // so it stands only as a whole list item; a regex text is checked as any other value is.
   if (tagged?.tag === PresetTag.Regex) {
     const text =
       tagged.value === excludeVariable && !node.isItem

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Within the **program**, the **event port's adapter** **module** hands each **event**, as it is, to the **dispatcher**. It maps to its **integration event** only an **event** that leaves the **program**.
+Within the **program**, the **event port's adapter** **module** hands each **event**, as it is,
+to the **dispatcher**.
+It maps to its **integration event** only an **event** that leaves the **program**.
 
 ## Why
 
-An event sent within the program through a transport other programs read, or mapped as though it left, ties every reaction to that transport's shape and delay, and turns the domain model's own events into a contract no other program asked for.
+An event sent within the program through a transport other programs read,
+or mapped as though it left, ties every reaction to that transport's shape and delay,
+and turns the domain model's own events into a contract no other program asked for.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **dependency** update arrives as a Renovate **change request** under one shared **Renovate preset**. Each range of a **package** never published has its floor raised to each **release** Renovate adopts.
+Every **dependency** update arrives
+as a Renovate **change request** under one shared **Renovate preset**.
+Each range of a **package** never published has its floor raised to each **release** Renovate
+adopts.
 
 ## Why
 
-Updates by hand pile up, policies copied per repository drift, and a stale floor claims support nobody ran — Renovate.
+Updates by hand pile up, policies copied per repository drift,
+and a stale floor claims support nobody ran — Renovate.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-While an **agent** runs without its **permission** checks, the machine it runs on reaches only an allowlist of hosts.
+While an **agent** runs without its **permission** checks,
+the machine it runs on reaches only an allowlist of hosts.
 
 ## Why
 
-An agent with no checks does whatever the text it reads asks, so only a machine with nowhere to send what it reaches bounds the harm.
+An agent with no checks does whatever the text it reads asks,
+so only a machine with nowhere to send what it reaches bounds the harm.
 
 ## Examples
 

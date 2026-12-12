@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every new **release** of a **dependency** is adopted only after a cooldown of at least ${parameter.release-cooldown-days} days. Exempt: a **release** that fixes a known **vulnerability**.
+Every new **release** of a **dependency** is adopted only
+after a cooldown of at least ${parameter.release-cooldown-days} days.
+Exempt: a **release** that fixes a known **vulnerability**.
 
 ## Why
 
-Of ten major hijacked releases of 2024 and 2025, seven were found within hours, and the largest package registry lets an author unpublish a release for its first three days, so a release that waited three days has outlived most hijacks and can no longer vanish from under its adopters — Woodruff's dependency cooldowns (2025).
+Of ten major hijacked releases of 2024 and 2025, seven were found within hours,
+and the largest package registry lets an author unpublish a release for its first three days,
+so a release that waited three days has outlived most hijacks
+and can no longer vanish from under its adopters — Woodruff's dependency cooldowns (2025).
 
 ## Examples
 

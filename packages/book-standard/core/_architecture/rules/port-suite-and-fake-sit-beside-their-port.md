@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **port**'s **contract suite** and **fake** sit in the **folder of specs** beside the **port**, in its **port owner**'s ${parameter.contract}/.
+Every **port**'s **contract suite** and **fake** sit in the **folder of specs** beside the **port**,
+in its **port owner**'s ${parameter.contract}/.
 
 ## Why
 
-A suite or a fake kept beside one adapter or one spec is not found by the next, which copies the fake or answers to no suite, and one kept away from its port is missed when the port changes.
+A suite or a fake kept beside one adapter or one spec is not found by the next,
+which copies the fake or answers to no suite,
+and one kept away from its port is missed when the port changes.
 
 ## Examples
 

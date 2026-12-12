@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every absolute **address** the **program** builds of itself takes its **origin** from **configuration**, never from the **request**'s `Host` or `X-Forwarded-Host`. Such **addresses** include a **link** to reset a **password**, a callback and a redirect.
+Every absolute **address** the **program** builds of itself takes its **origin** from
+**configuration**, never from the **request**'s `Host` or `X-Forwarded-Host`.
+Such **addresses** include a **link** to reset a **password**, a callback and a redirect.
 
 ## Why
 
-A request's host is the sender's to choose, so a reset link built from it sends the person's token to the attacker's server.
+A request's host is the sender's to choose,
+so a reset link built from it sends the person's token to the attacker's server.
 
 ## Examples
 

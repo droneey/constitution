@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **tool server**'s instructions and every **MCP tool's definition** change only with a release. The instructions, and each definition's **name**, description, **schemas** and annotations, come from the **program**'s **code**, never built from stored data, a caller's input or anything fetched at **run** time.
+Every **tool server**'s instructions and every **MCP tool's definition** change only with a release.
+The instructions, and each definition's **name**, description, **schemas** and annotations,
+come from the **program**'s **code**, never built from stored data,
+a caller's input or anything fetched at **run** time.
 
 ## Why
 
-A client hands the server's instructions and each tool's description to the language model as guidance it obeys, so guidance built from data lets that data steer the model, and lets it change after it was approved.
+A client hands the server's instructions and each tool's description to the language model
+as guidance it obeys, so guidance built from data lets that data steer the model,
+and lets it change after it was approved.
 
 ## Examples
 

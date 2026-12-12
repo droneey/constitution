@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **receiving endpoint** the **program** disables has its owner told that it was disabled and why. Every **receiving endpoint** whose **webhooks** keep failing past a period the project sets is disabled.
+Every **receiving endpoint** the **program** disables has its owner told that it was disabled
+and why.
+Every **receiving endpoint** whose **webhooks** keep failing past a period the project sets is
+disabled.
 
 ## Why
 
-A receiver disabled in silence stops getting webhooks with nobody aware, so its owner learns of it from the data that never arrived — Standard Webhooks.
+A receiver disabled in silence stops getting webhooks with nobody aware,
+so its owner learns of it from the data that never arrived — Standard Webhooks.
 
 ## Examples
 

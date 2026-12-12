@@ -22,7 +22,8 @@ interface FactsOf {
 }
 
 const buildFacts = (facts: FactsOf): RuleFacts => ({
-  // Why: a key written as undefined is a rule that names no such fact, so only a key left out takes the default.
+  // Why: a key written as undefined is a rule that names no such fact,
+  // so only a key left out takes the default.
   about: 'about' in facts ? facts.about : 'spoon',
   factType: 'factType' in facts ? facts.factType : 'holds',
   level: facts.level ?? Level.Must,

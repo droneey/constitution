@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **app** survives the system's lifecycle. Its input and view **state** survive being backgrounded, suspended and ended by the system. **Work** that has to finish after the **app** leaves the foreground goes to the system's background scheduler, never to a timer or a task of the **app**. Exempt: from the second sentence, a **secret** typed into a field; from the third, **work** the system keeps running in a mode it grants, such as audio, navigation or a call.
+Every **app** survives the system's lifecycle.
+Its input and view **state** survive being backgrounded, suspended and ended by the system.
+**Work** that has to finish after the **app** leaves the foreground goes to the system's background
+scheduler, never to a timer or a task of the **app**.
+Exempt: from the second sentence, a **secret** typed into a field; from the third,
+**work** the system keeps running in a mode it grants, such as audio, navigation or a call.
 
 ## Why
 
-The system suspends and ends apps without warning, so what no scheduler and no saved state hold is lost — the mobile app lifecycle.
+The system suspends and ends apps without warning,
+so what no scheduler and no saved state hold is lost — the mobile app lifecycle.
 
 ## Examples
 

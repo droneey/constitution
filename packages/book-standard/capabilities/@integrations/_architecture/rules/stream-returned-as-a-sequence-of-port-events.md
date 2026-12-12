@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **remote system**'s **stream** of **events** reaches the **application layer** as an asynchronous **sequence** of **port events**, never of **domain events**, that completes only at the **stream**'s end and fails at every **failure**, a cut connection among them.
+Every **remote system**'s **stream** of **events** reaches the **application layer**
+as an asynchronous **sequence** of **port events**, never of **domain events**,
+that completes only at the **stream**'s end and fails at every **failure**,
+a cut connection among them.
 
 ## Why
 
-A stream that ends quietly when its connection is cut is read as complete, and one handed inward as domain events passes off what the remote system reported as facts its own feature decided.
+A stream that ends quietly when its connection is cut is read as complete,
+and one handed inward as domain events passes off what the remote system reported
+as facts its own feature decided.
 
 ## Examples
 

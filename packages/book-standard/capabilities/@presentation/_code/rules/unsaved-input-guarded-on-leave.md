@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-All **outside input** the **person** has not saved survives a navigation away: the **screen** asks before discarding it, or keeps it as a draft to return to.
+All **outside input** the **person** has not saved survives a navigation away:
+the **screen** asks before discarding it, or keeps it as a draft to return to.
 
 ## Why
 

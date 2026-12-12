@@ -1,5 +1,6 @@
-// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
-// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+// Why: sets aside spec-found-from-its-units-path:
+// a proof drives the published entries over book-standard and the acceptance fixtures,
+// too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
 
 import { join } from 'node:path';
 
@@ -11,8 +12,8 @@ import { FIXTURES } from './acceptance.fixtures';
 import { declarationNames, readTriples, Side } from './book-files.fixtures';
 import { readBookReports } from './checks.fixtures';
 
-// Why: a regex outside the shared core never runs, which the records law reports, so the markers law's findings on
-// these markers' fixtures are left out of the compare.
+// Why: a regex outside the shared core never runs, which the records law reports,
+// so the markers law's findings on these markers' fixtures are left out of the compare.
 const setAsideMarkers = new Set([
   'error.flagged',
   'error.multiline',
@@ -33,8 +34,9 @@ const readBookFindings = (folder: string, side: Side, required?: readonly string
     )
     .sort();
 
-// Why: a declaration is no part of a book, and another book's record is its own check's, so expected.yaml's
-// declaration and `<book>:<chapter>` subjects are left to declaration-check.test.ts and to rival's case.
+// Why: a declaration is no part of a book, and another book's record is its own check's,
+// so expected.yaml's declaration and `<book>:<chapter>` subjects are left
+// to declaration-check.test.ts and to rival's case.
 const readExpected = (key: string): string[] =>
   readTriples(key)
     .filter(
@@ -74,7 +76,8 @@ describe('checking a book', () => {
     },
     {
       book: join(FIXTURES, 'rival'),
-      // Why: rival's `sets` are its own records, which expected.yaml writes under the fixture book as `rival:core`.
+      // Why: rival's `sets` are its own records,
+      // which expected.yaml writes under the fixture book as `rival:core`.
       condition: 'when the rival book is checked',
       findings: [
         'S|refers-outside-scope|core',

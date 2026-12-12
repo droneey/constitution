@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **rule** opens with its **slogan**, which states the core of the **rule**'s demand on its own in at most ${parameter.max-slogan-words} words. Every later sentence of its **statement** narrows the **slogan** and never contradicts it.
+Every **rule** opens with its **slogan**,
+which states the core of the **rule**'s demand on its own in at most ${parameter.max-slogan-words}
+words.
+Every later sentence of its **statement** narrows the **slogan** and never contradicts it.
 
 ## Why
 
-A rule whose first sentence carries its lists and exceptions, or runs too long to hold in mind, is misremembered by the reader who stops there, and a later sentence that contradicts it is lost on that reader — the inverted pyramid.
+A rule whose first sentence carries its lists and exceptions, or runs too long to hold in mind,
+is misremembered by the reader who stops there,
+and a later sentence that contradicts it is lost on that reader — the inverted pyramid.
 
 ## Examples
 

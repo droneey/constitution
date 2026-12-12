@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **access identifier** in **outside input** that is brought to its NFKC form is refused when that form holds a default-ignorable or control code point.
+Every **access identifier** in **outside input** that is brought to its NFKC form is refused when
+that form holds a default-ignorable or control code point.
 
 ## Why
 
-A default-ignorable code point, such as a zero-width joiner, survives every fold and makes a second spelling that looks the same, and a control code point, such as a line break, splits the identifier where a log or a list reads it by lines — Unicode Standard Annex #31.
+A default-ignorable code point, such as a zero-width joiner,
+survives every fold and makes a second spelling that looks the same, and a control code point,
+such as a line break, splits the identifier where a log or a list reads it by lines —
+Unicode Standard Annex #31.
 
 ## Examples
 

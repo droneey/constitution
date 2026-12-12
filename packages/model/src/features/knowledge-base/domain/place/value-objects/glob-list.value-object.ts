@@ -36,7 +36,8 @@ const readItem = (text: string): ListItem => {
       };
 };
 
-// Why: a list is read once for every path it decides, so its items are read once while the list lives.
+// Why: a list is read once for every path it decides,
+// so its items are read once while the list lives.
 const readLists = new WeakMap<readonly string[], readonly ListItem[]>();
 
 const readList = (globs: readonly string[]): readonly ListItem[] =>

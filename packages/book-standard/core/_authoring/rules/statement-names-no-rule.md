@@ -12,7 +12,10 @@ No **statement** names a **rule** by its **slug**.
 
 ## Why
 
-A rule is served, lowered and turned off by its id alone, so a statement that leans on another rule's id points its reader at a rule the project may have turned off or never been handed; the link between two rules is `tightens`, which the checker and the delivery read.
+A rule is served, lowered and turned off by its id alone,
+so a statement that leans on another rule's id points its reader at a rule the project may have
+turned off or never been handed; the link between two rules is `tightens`, which the checker and the
+delivery read.
 
 ## Examples
 

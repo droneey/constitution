@@ -8,11 +8,16 @@ with: []
 tightens: async-work-awaited-or-held-by-a-scope
 ---
 
-All concurrent **work** follows structured concurrency: it starts in a **task group**, never by a bare `create_task`, `ensure_future` or `gather`. A **catch clause** that catches the **cancellation** **exception** raises it again after its cleanup. A **failure** out of a **task group** is caught by `except*` naming the **types** it handles.
+All concurrent **work** follows structured concurrency: it starts in a **task group**,
+never by a bare `create_task`, `ensure_future` or `gather`.
+A **catch clause** that catches the **cancellation** **exception** raises it again
+after its cleanup.
+A **failure** out of a **task group** is caught by `except*` naming the **types** it handles.
 
 ## Why
 
-A bare task fails unseen, a swallowed cancellation breaks the scope's timeout, and a plain `except` never matches an `ExceptionGroup` — structured concurrency.
+A bare task fails unseen, a swallowed cancellation breaks the scope's timeout,
+and a plain `except` never matches an `ExceptionGroup` — structured concurrency.
 
 ## Examples
 

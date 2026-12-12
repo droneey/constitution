@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every part of the **app**, such as a component the system starts for another **app**, a scheme or a **link** the **app** answers, a file type it opens and a share target, lets another **app** start it, send it data or read from it only where one of them needs to reach it.
+Every part of the **app**, such as a component the system starts for another **app**,
+a scheme or a **link** the **app** answers, a file type it opens and a share target,
+lets another **app** start it,
+send it data or read from it only where one of them needs to reach it.
 
 ## Why
 
-Every open part is a door other apps on the device can open, and one left open by accident is a door nobody guards — least privilege.
+Every open part is a door other apps on the device can open,
+and one left open by accident is a door nobody guards — least privilege.
 
 ## Examples
 

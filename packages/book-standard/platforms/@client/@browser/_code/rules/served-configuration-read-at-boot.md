@@ -9,11 +9,19 @@ with:
 tightens: null
 ---
 
-Every **tab** reads each **setting its host hands** the **program** once, before the **program** starts. It reads them from a source such as a file the **host** serves beside the **bundle** or the **document** its server renders.
+Every **tab** reads each **setting its host hands** the **program** once,
+before the **program** starts.
+It reads them from a source such as a file the **host** serves beside the **bundle**
+or the **document** its server renders.
 
 ## Why
 
-A tab has no environment variables of its host to read, so a setting not taken from what its host serves, a file beside the bundle or the document its server renders, is built into the bundle and carries one deployment environment's values wherever the bundle goes, while settings read once before the program starts fail at its start, not in the middle of a session — the twelve-factor app.
+A tab has no environment variables of its host to read,
+so a setting not taken from what its host serves,
+a file beside the bundle or the document its server renders,
+is built into the bundle and carries one deployment environment's values wherever the bundle goes,
+while settings read once before the program starts fail at its start,
+not in the middle of a session — the twelve-factor app.
 
 It builds on `one-artefact-serves-every-environment`.
 

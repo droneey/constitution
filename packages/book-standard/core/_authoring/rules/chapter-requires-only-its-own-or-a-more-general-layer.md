@@ -12,7 +12,10 @@ Every **chapter** requires only **chapters** of its own **layer** or of a more g
 
 ## Why
 
-A general chapter that requires a specific one turns that chapter on in every project of the general one, so knowledge flows down the layers instead of up, and the general chapter's rules come to lean on a stack most of its projects lack.
+A general chapter that requires a specific one turns
+that chapter on in every project of the general one,
+so knowledge flows down the layers instead of up,
+and the general chapter's rules come to lean on a stack most of its projects lack.
 
 ## Examples
 

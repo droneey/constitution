@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every build of a Nest **program** keeps the legacy **decorator** metadata Nest's injector reads: `experimentalDecorators` and `emitDecoratorMetadata`, and swc's `legacyDecorator` and `decoratorMetadata`. Every **class** a decorated constructor names, such as that of a **controller**, a **guard**, an **exception filter**, a **pipe** or an **interceptor**, is imported as a **value**, never with `import type`.
+Every build of a Nest **program** keeps the legacy **decorator** metadata Nest's injector reads:
+`experimentalDecorators` and `emitDecoratorMetadata`,
+and swc's `legacyDecorator` and `decoratorMetadata`.
+Every **class** a decorated constructor names, such as that of a **controller**, a **guard**,
+an **exception filter**, a **pipe** or an **interceptor**, is imported as a **value**,
+never with `import type`.
 
 ## Why
 
-The injector finds a provider by the type its constructor names, which only that metadata carries, and a type-only import erases it to `Object` — NestJS dependency injection.
+The injector finds a provider by the type its constructor names, which only that metadata carries,
+and a type-only import erases it to `Object` — NestJS dependency injection.
 
 ## Examples
 

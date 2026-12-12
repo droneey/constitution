@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **write** decided on data read earlier lands only while that data stays as it was read, and is rejected when it changed. While another writer may change that data, the **write** checks it by a version, a compare-and-set or a **lock**.
+Every **write** decided on data read earlier lands only while that data stays as it was read,
+and is rejected when it changed.
+While another writer may change that data, the **write** checks it by a version,
+a compare-and-set or a **lock**.
 
 ## Why
 
-Two writers who read the same state otherwise overwrite each other, and the first update is lost without a trace — optimistic concurrency control.
+Two writers who read the same state otherwise overwrite each other,
+and the first update is lost without a trace — optimistic concurrency control.
 
 ## Examples
 

@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Wherever a **person** can create an **account** in the **app**, they can start its deletion inside the **app**.
+Wherever a **person** can create an **account** in the **app**,
+they can start its deletion inside the **app**.
 
 ## Why
 
-A person who has only the app cannot leave without hunting for a support address, and the app stores refuse an app that offers no way.
+A person who has only the app cannot leave without hunting for a support address,
+and the app stores refuse an app that offers no way.
 
 It builds on `personal-data-erased-on-request`.
 

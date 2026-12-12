@@ -40,8 +40,9 @@ interface Project {
 }
 
 /**
- * What a unit writes: its folder, each file its applying bases and entries write, the clashes of their merge, and
- * those files as they would be written were no rule `off` in any unit.
+ * What a unit writes: its folder, each file its applying bases and entries write,
+ * the clashes of their merge,
+ * and those files as they would be written were no rule `off` in any unit.
  */
 interface WrittenUnit {
   readonly declined: readonly UnitFile[];

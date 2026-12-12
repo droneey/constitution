@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-All **text** others wrote travels in an **MCP tool**'s **answer** only as data, never spliced into the **MCP tool**'s own wording. It sits in a part of the **answer** of its own that names its source, a field of the structured **answer** where the **MCP tool** has one. Such **text** includes a **page**, a **document** and a message.
+All **text** others wrote travels in an **MCP tool**'s **answer** only as data,
+never spliced into the **MCP tool**'s own wording.
+It sits in a part of the **answer** of its own that names its source,
+a field of the structured **answer** where the **MCP tool** has one.
+Such **text** includes a **page**, a **document** and a message.
 
 ## Why
 
-Text others wrote can carry instructions, and spliced into the server's own words it reads to the client and the language model as the server's.
+Text others wrote can carry instructions,
+and spliced into the server's own words it reads to the client and the language model
+as the server's.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **process** is started with its arguments as a list. It is never started with `shell=True` or by any **function** that takes the command as one **string**, such as `os.system`, `os.popen` and `asyncio.create_subprocess_shell`.
+Every **process** is started with its arguments as a list.
+It is never started with `shell=True` or by any **function** that takes the command
+as one **string**, such as `os.system`, `os.popen` and `asyncio.create_subprocess_shell`.
 
 ## Why
 
-Each item of a list reaches the program as one argument, while a shell parses the string and runs whatever a value smuggles into it.
+Each item of a list reaches the program as one argument,
+while a shell parses the string and runs whatever a value smuggles into it.
 
 ## Examples
 

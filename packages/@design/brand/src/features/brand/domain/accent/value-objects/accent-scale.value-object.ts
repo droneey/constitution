@@ -23,7 +23,8 @@ interface ScaleTokens {
 
 type AccentScale = readonly ScaleStep<OklchColour>[];
 
-// Why: the scale takes one hue, `from`, so a step keeps its colour whatever `to` the images' gradient runs to.
+// Why: the scale takes one hue, `from`, so a step keeps its colour
+// whatever `to` the images' gradient runs to.
 const create = (accent: Hues | undefined): AccentScale =>
   SCALE_CURVE.map(({ chroma, lightness, name }) => ({
     colour: {

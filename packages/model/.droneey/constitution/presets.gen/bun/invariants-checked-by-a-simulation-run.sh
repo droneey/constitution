@@ -11,8 +11,10 @@ readonly USAGE='usage: invariants-checked-by-a-simulation-run.sh <traces> <steps
 
 # Why: with no evaluator under QUINT_HOME, quint run fetches one and checks it against nothing.
 require_evaluator() {
-  if [[ -z "${QUINT_HOME:-}" ]] || ! compgen -G "${QUINT_HOME}/rust-evaluator-v*/quint_evaluator" >/dev/null; then
-    printf 'no Rust evaluator under QUINT_HOME (%s): install the one the lockfile checks\n' "${QUINT_HOME:-unset}" >&2
+  if [[ -z "${QUINT_HOME:-}" ]] ||
+    ! compgen -G "${QUINT_HOME}/rust-evaluator-v*/quint_evaluator" >/dev/null; then
+    printf 'no Rust evaluator under QUINT_HOME (%s): install the one the lockfile checks\n' \
+      "${QUINT_HOME:-unset}" >&2
     exit 2
   fi
 }
@@ -34,7 +36,8 @@ main() {
   for file in "$@"; do
     if grep -Eq '^[[:space:]]*val[[:space:]]+invariants[[:space:]]*=' "${file}"; then
       require_evaluator
-      quint run "${file}" --backend=rust --invariant=invariants --max-samples="${traces}" --max-steps="${steps}" --verbosity=1
+      quint run "${file}" --backend=rust --invariant=invariants \
+        --max-samples="${traces}" --max-steps="${steps}" --verbosity=1
     fi
   done
 }

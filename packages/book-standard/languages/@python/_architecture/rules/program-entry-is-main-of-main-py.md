@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **program**'s entry is the **function** `main()` of its **entry file** at the top of its **import package**.
+Every **program**'s entry is the **function** `main()` of its **entry file** at the top of its
+**import package**.
 
 ## Why
 
-A program started its own way by its script, by `python -m` and by its host runs a different start in each, and a fix made to one misses the others.
+A program started its own way by its script,
+by `python -m` and by its host runs a different start in each,
+and a fix made to one misses the others.
 
 ## Examples
 

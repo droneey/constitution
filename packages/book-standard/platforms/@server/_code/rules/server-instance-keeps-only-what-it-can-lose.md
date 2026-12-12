@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **instance** of a **server** keeps in its memory and on its disk only what it can lose. What it keeps there, such as a cache, a buffer or a **temporary file**, it can rebuild or abandon; a session, an upload, a **lock** that keeps its **instances** off the same **work**, a claim and the progress of **work** live in a **store** its **instances** share.
+Every **instance** of a **server** keeps in its memory and on its disk only what it can lose.
+What it keeps there, such as a cache, a buffer or a **temporary file**, it can rebuild or abandon;
+a session, an upload, a **lock** that keeps its **instances** off the same **work**,
+a claim and the progress of **work** live in a **store** its **instances** share.
 
 ## Why
 
-Its host replaces, moves and multiplies instances without warning, so what one instance holds is lost at its restart and unseen by its siblings.
+Its host replaces, moves and multiplies instances without warning,
+so what one instance holds is lost at its restart and unseen by its siblings.
 
 ## Examples
 

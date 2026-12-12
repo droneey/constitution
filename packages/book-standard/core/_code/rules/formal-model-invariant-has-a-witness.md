@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **invariant** of a **formal model** has a **witness**, and the **check** fails unless a **run** of the **formal model** reaches each **witness**.
+Every **invariant** of a **formal model** has a **witness**,
+and the **check** fails unless a **run** of the **formal model** reaches each **witness**.
 
 ## Why
 
-An invariant over states the model never reaches holds by default: a guard drawn too tight, a step that never fires or a bound too small leaves the tool exploring only states where nothing can break, and it reports a pass for a proof it never tried — vacuity, as model checkers report it.
+An invariant over states the model never reaches holds by default: a guard drawn too tight,
+a step that never fires or a bound too small leaves the tool exploring only states
+where nothing can break, and it reports a pass for a proof it never tried — vacuity,
+as model checkers report it.
 
 ## Examples
 

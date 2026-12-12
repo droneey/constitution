@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **hand-back** names the **present need** that earns each abstraction its **change** adds. Such abstractions include a **contract**, an **implementation** of it, a **value** with an **invariant**, a **type**, an **operation**, an **error** code, a level of indirection and a **helper**.
+Every **hand-back** names the **present need** that earns each abstraction its **change** adds.
+Such abstractions include a **contract**, an **implementation** of it,
+a **value** with an **invariant**, a **type**, an **operation**, an **error** code,
+a level of indirection and a **helper**.
 
 ## Why
 
-An agent adds structure more readily than it removes it, so an abstraction handed back without its need is read, kept and built on before anyone sees that nothing earns it.
+An agent adds structure more readily than it removes it,
+so an abstraction handed back without its need is read,
+kept and built on before anyone sees that nothing earns it.
 
 ## Examples
 

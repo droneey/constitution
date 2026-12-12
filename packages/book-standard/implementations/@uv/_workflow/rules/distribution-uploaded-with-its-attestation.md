@@ -9,11 +9,13 @@ with:
 tightens: version-published-with-provenance
 ---
 
-Every distribution of a **version of a distributed package** that uv uploads carries an attestation made under the identity of the **run** that publishes it.
+Every distribution of a **version of a distributed package**
+that uv uploads carries an attestation made under the identity of the **run** that publishes it.
 
 ## Why
 
-`uv publish` uploads the attestations it finds beside the distributions but makes none, so a distribution without one is published with no provenance.
+`uv publish` uploads the attestations it finds beside the distributions but makes none,
+so a distribution without one is published with no provenance.
 
 ## Examples
 

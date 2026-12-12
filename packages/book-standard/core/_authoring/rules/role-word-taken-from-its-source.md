@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **role word** and **collection suffix** a **book** gives comes from its **source**: the **language**, the **framework** or the **tool** that fixes the **unit**'s form, the published work that names the role, or a **word** common across several ecosystems. No **book** coins one, and where no **source** gives a **word**, the **folder** alone marks the role.
+Every **role word** and **collection suffix** a **book** gives comes from its **source**:
+the **language**, the **framework** or the **tool** that fixes the **unit**'s form,
+the published work that names the role, or a **word** common across several ecosystems.
+No **book** coins one, and where no **source** gives a **word**,
+the **folder** alone marks the role.
 
 ## Why
 
-A word a book coins is one no tool, framework or newcomer knows, so it costs every project that holds the chapter a rule to learn and a check to keep.
+A word a book coins is one no tool, framework or newcomer knows,
+so it costs every project that holds the chapter a rule to learn and a check to keep.
 
 ## Examples
 

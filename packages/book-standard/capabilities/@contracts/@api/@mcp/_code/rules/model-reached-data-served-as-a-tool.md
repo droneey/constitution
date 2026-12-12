@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Everything a **tool server** lets a **language model** reach alone is served through an **MCP tool**. The **MCP tool** hands it in its **answer** or in a resource its **answer** links to. A resource or a prompt alone serves only what the host or the **user** chooses.
+Everything a **tool server** lets a **language model** reach alone is served through an
+**MCP tool**.
+The **MCP tool** hands it in its **answer** or in a resource its **answer** links to.
+A resource or a prompt alone serves only what the host or the **user** chooses.
 
 ## Why
 
-The host attaches resources and the user picks prompts, so a language model whose client loads only tools never sees them.
+The host attaches resources and the user picks prompts,
+so a language model whose client loads only tools never sees them.
 
 ## Examples
 

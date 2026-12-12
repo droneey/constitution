@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every run of failed **sign-ins** or refused **accesses** past a bound the project sets raises an alert. The alert reaches whoever answers for the system's security.
+Every run of failed **sign-ins**
+or refused **accesses** past a bound the project sets raises an alert.
+The alert reaches whoever answers for the system's security.
 
 ## Why
 
-An attack guessing passwords or probing rights shows as a run of refusals long before it succeeds, and a record nobody is told about is read only after the harm.
+An attack guessing passwords or probing rights shows as a run of refusals long before it succeeds,
+and a record nobody is told about is read only after the harm.
 
 ## Examples
 

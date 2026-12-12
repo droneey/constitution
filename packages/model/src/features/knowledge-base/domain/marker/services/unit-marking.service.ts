@@ -15,7 +15,10 @@ import type { TreeRun } from '../value-objects';
 import { FixtureOutcome, MarkerRecord, RegexMarker, TreeQuery } from '../value-objects';
 import { listTreeQueries, renderContent } from './fixture-laws.service';
 
-/** A file of a unit, by its `/`-separated path from the unit's folder, and its text, none where it was not read. */
+/**
+ * A file of a unit, by its `/`-separated path from the unit's folder,
+ * and its text, none where it was not read.
+ */
 interface ProjectFile {
   readonly path: string;
   readonly text: string | undefined;
@@ -73,7 +76,8 @@ interface ContentReach {
   readonly markers: readonly MarkerRecord[];
 }
 
-// Why: a file is read by every content marker whose host's place holds it, so each host is decided once a file.
+// Why: a file is read by every content marker whose host's place holds it,
+// so each host is decided once a file.
 const createReadsCheck = (
   reach: ContentReach,
   path: string,
@@ -141,7 +145,8 @@ const readContentRun = (values: BookValues, reach: ContentReach): ContentRun => 
   };
 };
 
-// Why: a marker's texts were asked in the order of its cases, so a case's outcome lies at its index among them.
+// Why: a marker's texts were asked in the order of its cases,
+// so a case's outcome lies at its index among them.
 const listMarkedCases = (
   values: BookValues,
   cases: readonly ContentCase[],

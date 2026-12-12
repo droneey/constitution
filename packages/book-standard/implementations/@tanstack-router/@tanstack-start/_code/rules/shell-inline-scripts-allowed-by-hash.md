@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **document**'s **CSP**, its `Content-Security-Policy`, allows the shell's inline scripts by their hashes.
+Every **document**'s **CSP**, its `Content-Security-Policy`,
+allows the shell's inline scripts by their hashes.
 
 ## Why
 
-The shell is prerendered once for every request, so it carries no nonce, and a hash is the one allowance of an inline script that a fixed document can hold.
+The shell is prerendered once for every request, so it carries no nonce,
+and a hash is the one allowance of an inline script that a fixed document can hold.
 
 It builds on `document-served-with-a-strict-content-security-policy`.
 

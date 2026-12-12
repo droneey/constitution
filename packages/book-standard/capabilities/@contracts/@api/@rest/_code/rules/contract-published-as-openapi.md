@@ -8,11 +8,14 @@ with: []
 tightens: contract-published-machine-readable
 ---
 
-Every **REST API** publishes its **API contract** as an **OpenAPI document** of version 3.1 or later.
+Every **REST API** publishes its **API contract** as an **OpenAPI document** of version 3.1
+or later.
 
 ## Why
 
-A contract in a format no standard tool reads gets no generated client and no check, so each caller writes its client by hand and drifts from the server unseen, and a version before 3.1 holds no full JSON Schema.
+A contract in a format no standard tool reads gets no generated client and no check,
+so each caller writes its client by hand and drifts from the server unseen,
+and a version before 3.1 holds no full JSON Schema.
 
 ## Examples
 

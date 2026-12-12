@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **tool** the **repository** pins, and the **code**'s runtime, is installed for the **repository**, never globally. Exempt: the **build tool a package's manifest requires**, which whoever builds the **package** installs.
+Every **tool** the **repository** pins, and the **code**'s runtime,
+is installed for the **repository**, never globally.
+Exempt: the **build tool a package's manifest requires**,
+which whoever builds the **package** installs.
 
 ## Why
 
-A tool installed globally runs in another version on every machine, and its new version changes what the check reports.
+A tool installed globally runs in another version on every machine,
+and its new version changes what the check reports.
 
 ## Examples
 

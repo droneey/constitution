@@ -8,7 +8,10 @@ with: []
 tightens: null
 ---
 
-Every **failure** is read where it arrives, never dropped unread: no catch is empty and no returned **failure** is discarded. Exempt: a **failure** ignored on purpose, with a **suppression** that says why this **failure** is ignored.
+Every **failure** is read where it arrives, never dropped unread:
+no catch is empty and no returned **failure** is discarded.
+Exempt: a **failure** ignored on purpose,
+with a **suppression** that says why this **failure** is ignored.
 
 ## Why
 

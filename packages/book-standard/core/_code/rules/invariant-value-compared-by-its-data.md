@@ -12,7 +12,8 @@ Every **invariant value** is compared by its data, never by an identity.
 
 ## Why
 
-A value compared by its identity counts two equal values as two, so a lookup, a set or a check of equality misses the value it already holds.
+A value compared by its identity counts two equal values as two, so a lookup,
+a set or a check of equality misses the value it already holds.
 
 ## Examples
 

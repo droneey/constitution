@@ -64,8 +64,8 @@ const CODE_OPTIONS: RehypeCodeOptions = {
 const createMarkdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions => ({
   rehypeCodeOptions: CODE_OPTIONS,
   /**
-   * @throws {SourceError} when the standard book's package names no release version, or an included file or anchor
-   * is missing
+   * @throws {SourceError} when the standard book's package names no release version,
+   * or an included file or anchor is missing
    */
   remarkPlugins: (plugins) => [
     remarkDropTitle,
@@ -81,7 +81,8 @@ const createMarkdownPreset = (remarkPlugins: PluggableList): MDXPresetOptions =>
   ],
 });
 
-// Why: a file of the repository includes others and links them by their paths, which its page turns into addresses.
+// Why: a file of the repository includes others and links them by their paths,
+// which its page turns into addresses.
 const createMarkdownOptions = (remarkPlugins: PluggableList): ReturnType<typeof applyMdxPreset> =>
   applyMdxPreset(
     createMarkdownPreset([
@@ -243,8 +244,9 @@ const documents = defineDocs({
 
 export { documents, glossary, guide, overview, quickStart };
 
-// Why: only the book's pages, which the `createSiteModules` Vite plugin serves from memory, are compiled with no collection;
-// they hold no file to include or link by path, since the model writes the site's addresses into them.
+// Why: only the book's pages, which the `createSiteModules` Vite plugin serves from memory,
+// are compiled with no collection; they hold no file to include or link by path,
+// since the model writes the site's addresses into them.
 export default defineConfig({
   mdxOptions: createMarkdownPreset([
     remarkRuleCards,

@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every **defect** reaches its caller as a **defect**, never replaced by a fallback **value**. Exempt: a **defect** inside an **optional part**, replaced where that part is called by one fallback that shows the part as unavailable.
+Every **defect** reaches its caller as a **defect**, never replaced by a fallback **value**.
+Exempt: a **defect** inside an **optional part**,
+replaced where that part is called by one fallback that shows the part as unavailable.
 
 ## Why
 

@@ -8,11 +8,15 @@ with: []
 tightens: unit-handed-its-dependencies
 ---
 
-Every **binding unit** is a **React hook** that takes its **use case** from the **React context** a **provider** supplies and calls it. Exempt: a **binding unit** for a **caller outside React**.
+Every **binding unit** is a **React hook**
+that takes its **use case** from the **React context** a **provider** supplies and calls it.
+Exempt: a **binding unit** for a **caller outside React**.
 
 ## Why
 
-A binding unit that builds or imports its use case cannot be handed another in a spec, and one that is no hook cannot follow the operation's state as React renders; a hook takes the use case the composition root put in the providers' context.
+A binding unit that builds or imports its use case cannot be handed another in a spec,
+and one that is no hook cannot follow the operation's state as React renders;
+a hook takes the use case the composition root put in the providers' context.
 
 ## Examples
 

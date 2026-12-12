@@ -125,7 +125,8 @@ const runCommand = async (
       return written;
     },
   });
-  // Why: the cases lay their projects uncommitted, so a write is forced; what it holds back is a case of its own.
+  // Why: the cases lay their projects uncommitted, so a write is forced;
+  // what it holds back is a case of its own.
   const exit = await program.run([
     'presets',
     command,

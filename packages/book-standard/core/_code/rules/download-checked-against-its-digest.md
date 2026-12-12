@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **download** is checked against its **digest** before it is used, never trusted on its version alone. Exempt: a **download** of **code** its maker changes by design, such as a tag manager's or a payment provider's script.
+Every **download** is checked against its **digest** before it is used,
+never trusted on its version alone.
+Exempt: a **download** of **code** its maker changes by design,
+such as a tag manager's or a payment provider's script.
 
 ## Why
 
-A download no digest checks runs whatever its address serves, the version it names included, once that address or its server is taken.
+A download no digest checks runs whatever its address serves, the version it names included,
+once that address or its server is taken.
 
 ## Examples
 

@@ -9,11 +9,18 @@ with:
 tightens: null
 ---
 
-Every **device program** updates before its next **call** to a server that no longer supports its release, such as its own or a **remote system**'s. It loads the current release itself where its **platform** lets it, and otherwise stops and asks its **user** to update. Such **device programs**, whose release their **user** holds, include an installed app and a tab left open across releases.
+Every **device program** updates before its next **call** to a server
+that no longer supports its release, such as its own or a **remote system**'s.
+It loads the current release itself where its **platform** lets it,
+and otherwise stops and asks its **user** to update.
+Such **device programs**, whose release their **user** holds,
+include an installed app and a tab left open across releases.
 
 ## Why
 
-The user, not the maker, decides when a held release changes, so a fix for a flaw, or a change of the server's format, reaches every user only through a floor the server sets and the device program obeys.
+The user, not the maker, decides when a held release changes, so a fix for a flaw,
+or a change of the server's format,
+reaches every user only through a floor the server sets and the device program obeys.
 
 ## Examples
 

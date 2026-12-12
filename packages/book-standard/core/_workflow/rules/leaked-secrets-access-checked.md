@@ -12,7 +12,8 @@ Every **access** made with a **leaked secret** while it was exposed is checked.
 
 ## Why
 
-Only the secret's access log says whether it was used, and an access nobody checked is a breach nobody answers.
+Only the secret's access log says whether it was used,
+and an access nobody checked is a breach nobody answers.
 
 ## Examples
 

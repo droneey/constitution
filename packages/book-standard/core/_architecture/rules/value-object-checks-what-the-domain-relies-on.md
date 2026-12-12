@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **value object** checks the **invariants** without which a rule of the **domain model** would compute a wrong answer, and no more: a **stricter check an interface asks for**, as a required field, a **format** hint or a stricter **pattern**, is the **interface**'s own.
+Every **value object** checks the **invariants** without
+which a rule of the **domain model** would compute a wrong answer, and no more:
+a **stricter check an interface asks for**, as a required field,
+a **format** hint or a stricter **pattern**, is the **interface**'s own.
 
 ## Why
 
-A value object that checks what one interface wants refuses, through every other door, a value the domain model would accept, and changes whenever that interface's wishes do.
+A value object that checks what one interface wants refuses, through every other door,
+a value the domain model would accept, and changes whenever that interface's wishes do.
 
 ## Examples
 

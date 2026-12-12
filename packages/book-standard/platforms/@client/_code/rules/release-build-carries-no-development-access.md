@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every release build of a **device program** carries no development **access**: no development menu, no connection to a development server, and no flag or **setting** that lets a debugger attach to the **program**.
+Every release build of a **device program** carries no development **access**: no development menu,
+no connection to a development server,
+and no flag or **setting** that lets a debugger attach to the **program**.
 
 ## Why
 
-Each of these lets whoever holds the device read the program's memory, change its code or read its traffic.
+Each of these lets whoever holds the device read the program's memory,
+change its code or read its traffic.
 
 ## Examples
 

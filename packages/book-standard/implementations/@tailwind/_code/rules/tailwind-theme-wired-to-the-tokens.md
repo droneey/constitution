@@ -8,11 +8,22 @@ with: []
 tightens: null
 ---
 
-Every **theme block** gives each utility of the **design tokens** its token's variable alone, and every one but the reset of the default scales is `inline`. A token whose **name** Tailwind already reads is declared in `@theme inline reference`. Every **custom property** an alias reads is declared on the root. `extendTailwindMerge` is given every namespace the theme defines. `dark:` follows the mode **selector** through `@custom-variant dark`. Every typography token reaches Tailwind as its `--text-<kind>-<step>` composite with its line height, letter spacing and weight, and each kind of **text** has a `--font-<kind>` alias of its family.
+Every **theme block** gives each utility of the **design tokens** its token's variable alone,
+and every one but the reset of the default scales is `inline`.
+A token whose **name** Tailwind already reads is declared in `@theme inline reference`.
+Every **custom property** an alias reads is declared on the root.
+`extendTailwindMerge` is given every namespace the theme defines.
+`dark:` follows the mode **selector** through `@custom-variant dark`.
+Every typography token reaches Tailwind
+as its `--text-<kind>-<step>` composite with its line height, letter spacing and weight,
+and each kind of **text** has a `--font-<kind>` alias of its family.
 
 ## Why
 
-A utility given a value outside the tokens follows no theme or mode, a non-inline alias stops following a mode, and a namespace the merge does not know lets two classes of one property fight by their order in the stylesheet — Tailwind CSS v4 theme variables.
+A utility given a value outside the tokens follows no theme or mode,
+a non-inline alias stops following a mode,
+and a namespace the merge does not know lets two classes of one property fight by their order in the
+stylesheet — Tailwind CSS v4 theme variables.
 
 ## Examples
 

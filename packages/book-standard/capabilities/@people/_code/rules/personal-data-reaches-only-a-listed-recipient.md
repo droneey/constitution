@@ -12,7 +12,8 @@ All **personal data** reaches only a **data recipient** the **inventory** lists.
 
 ## Why
 
-Data handed to a party nobody listed is data no request to export or erase reaches, under terms nobody read.
+Data handed to a party nobody listed is data no request to export or erase reaches,
+under terms nobody read.
 
 ## Examples
 

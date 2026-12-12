@@ -12,7 +12,8 @@ Every **defect** of an **API request** is answered as an internal **error**.
 
 ## Why
 
-A defect answered as the caller's failure tells the caller to change a request that was never wrong, and hides the bug from whoever watches the internal errors.
+A defect answered as the caller's failure tells the caller to change a request that was never wrong,
+and hides the bug from whoever watches the internal errors.
 
 ## Examples
 

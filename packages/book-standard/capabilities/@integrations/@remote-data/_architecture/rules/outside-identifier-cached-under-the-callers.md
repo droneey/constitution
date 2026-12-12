@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Where the **binding units** keep the **remote-data cache**, every outside **identifier** and follow-up a **remote system** minted for a **command** storing no **aggregate**, such as the **address** of a payment **page**, is written by the **binding unit** into the **remote-data cache** entry of the **command**'s **query** under its caller's **identifier**, and that **query** reads it there.
+Where the **binding units** keep the **remote-data cache**,
+every outside **identifier** and follow-up a **remote system** minted
+for a **command** storing no **aggregate**, such as the **address** of a payment **page**,
+is written by the **binding unit** into the **remote-data cache** entry of the **command**'s
+**query** under its caller's **identifier**, and that **query** reads it there.
 
 ## Why
 
-A command that kept what the remote system minted nowhere loses it with the answer to its first attempt, so the caller can neither retry safely nor find what it started — command–query separation.
+A command that kept what the remote system minted nowhere loses it with the answer to its first
+attempt, so the caller can neither retry safely nor find what it started — command–query separation.
 
 ## Examples
 

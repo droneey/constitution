@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **package** of the **repository** is named under the **repository**'s own namespace. The namespace is the one in the **registry** its **package manager** would publish it to, published or not. In a **registry** that has no namespaces, its **name** opens with a prefix the **registry** reserves for the **repository**.
+Every **package** of the **repository** is named under the **repository**'s own namespace.
+The namespace is the one in the **registry** its **package manager** would publish it to,
+published or not.
+In a **registry** that has no namespaces,
+its **name** opens with a prefix the **registry** reserves for the **repository**.
 
 ## Why
 
-A package named outside the repository's namespace or prefix can collide with another owner's package of the same name, and a consumer cannot tell from the name which packages come from the same repository.
+A package named outside the repository's namespace
+or prefix can collide with another owner's package of the same name,
+and a consumer cannot tell from the name which packages come from the same repository.
 
 ## Examples
 

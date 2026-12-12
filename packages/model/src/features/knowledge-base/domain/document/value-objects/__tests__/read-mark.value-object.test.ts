@@ -10,7 +10,8 @@ import {
   writeVariable,
 } from '../read-mark.value-object';
 
-// Why: Biome's noTemplateCurlyInString refuses a `${` in a plain string, so the dollar is written apart.
+// Why: Biome's noTemplateCurlyInString refuses a `${` in a plain string,
+// so the dollar is written apart.
 const DOLLAR = '$';
 
 describe('writeVariable', () => {

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **help** opens with examples of its common use, before the full list of **flags**. Only what its **subcommand**, or the **program**, does comes before the examples.
+Every **help** opens with examples of its common use, before the full list of **flags**.
+Only what its **subcommand**, or the **program**, does comes before the examples.
 
 ## Why
 
-Help that opens with the full list of flags buries the common case most readers came for, and people read examples before reference.
+Help that opens with the full list of flags buries the common case most readers came for,
+and people read examples before reference.
 
 ## Examples
 

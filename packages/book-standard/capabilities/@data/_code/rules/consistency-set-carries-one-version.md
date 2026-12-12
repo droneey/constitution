@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **write** to any of several stored records the **program** keeps consistent as one checks and moves a single **record's version** that stands for all of them together, such as the version of the record at their head.
+Every **write** to any of several stored records the **program** keeps consistent as one checks
+and moves a single **record's version** that stands for all of them together,
+such as the version of the record at their head.
 
 ## Why
 
-A version per record of a set kept consistent as one lets two writers change two of its records, each passing its own check, into a state the set forbids — optimistic concurrency control.
+A version per record of a set kept consistent as one lets two writers change two of its records,
+each passing its own check, into a state the set forbids — optimistic concurrency control.
 
 ## Examples
 

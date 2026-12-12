@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every piece of **remote data** its **remote system** can change lives in the **program** only in its **remote-data cache**, never copied into **state** the **program** keeps elsewhere. Exempt: a replica the **program** declares with its **source** and its refresh.
+Every piece of **remote data** its **remote system** can change lives in the **program** only in its
+**remote-data cache**, never copied into **state** the **program** keeps elsewhere.
+Exempt: a replica the **program** declares with its **source** and its refresh.
 
 ## Why
 
-A copy goes stale the moment the remote system changes the data, and the program then acts on the copy — a single source of truth.
+A copy goes stale the moment the remote system changes the data,
+and the program then acts on the copy — a single source of truth.
 
 It builds on `fact-has-one-source`.
 

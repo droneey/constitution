@@ -9,7 +9,9 @@ with:
 tightens: caller-shaped-result-never-served-from-a-cache-to-another
 ---
 
-Every **MCP result** shaped by its caller's rights sets its `cacheScope` to `private`, never `public`. Such a result is a **list of tools** or a resource read, for one.
+Every **MCP result** shaped by its caller's rights sets its `cacheScope` to `private`,
+never `public`.
+Such a result is a **list of tools** or a resource read, for one.
 
 ## Why
 

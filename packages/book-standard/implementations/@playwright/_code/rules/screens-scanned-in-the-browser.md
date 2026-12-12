@@ -8,11 +8,16 @@ with: []
 tightens: rendered-state-scanned-for-accessibility-once
 ---
 
-Each **interface state** of a **screen** the **end-to-end specs** reach that no narrower **spec** or **story** renders is scanned once in the browser. The **specs** scan it with `@axe-core/playwright` through one shared **fixture**, on the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`, and each scan passes with no violation.
+Each **interface state** of a **screen** the **end-to-end specs** reach that no narrower **spec**
+or **story** renders is scanned once in the browser.
+The **specs** scan it with `@axe-core/playwright` through one shared **fixture**,
+on the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa`,
+and each scan passes with no violation.
 
 ## Why
 
-A state no narrower spec or story renders is scanned nowhere else, so without this scan its violations ship, and without `wcag22aa` the target size is never checked.
+A state no narrower spec or story renders is scanned nowhere else,
+so without this scan its violations ship, and without `wcag22aa` the target size is never checked.
 
 ## Examples
 

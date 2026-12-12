@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **change** at a **trust boundary**, and every **change** that adds a way into the **program**, such as an endpoint, a **subcommand**, an upload or a consumer of messages, names its **threats** and how each is met, in its **description**.
+Every **change** at a **trust boundary**, and every **change** that adds a way into the **program**,
+such as an endpoint, a **subcommand**, an upload or a consumer of messages,
+names its **threats** and how each is met, in its **description**.
 
 ## Why
 
-A threat left unnamed while the design is still open is found in production, where it costs a breach instead of a sentence — threat modelling.
+A threat left unnamed while the design is still open is found in production,
+where it costs a breach instead of a sentence — threat modelling.
 
 ## Examples
 

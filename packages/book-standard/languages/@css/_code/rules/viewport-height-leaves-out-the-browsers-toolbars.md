@@ -9,7 +9,8 @@ with:
 tightens: null
 ---
 
-Every viewport-height **value** leaves out the browser's toolbars. It is in `svh`, or in `dvh` where content follows the toolbars as they slide, never in `vh`.
+Every viewport-height **value** leaves out the browser's toolbars.
+It is in `svh`, or in `dvh` where content follows the toolbars as they slide, never in `vh`.
 
 ## Why
 

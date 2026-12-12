@@ -8,11 +8,22 @@ with: []
 tightens: null
 ---
 
-Each **package** is checked by the **tools** of its own **chapters**, run with that **package**'s **configuration**. No **package**'s checks reach another **package**'s **files**, and the root's `constitution.yaml` lists only the **chapters** that the root's own **files** and the **checks across packages** need, no **chapter** that only a **package** below it needs. Exempt: the root **package**, for its **checks across packages** of what lies between the **packages**, such as their **imports** and their **dependencies**' versions.
+Each **package** is checked by the **tools** of its own **chapters**,
+run with that **package**'s **configuration**.
+No **package**'s checks reach another **package**'s **files**,
+and the root's `constitution.yaml` lists only the **chapters** that the root's own **files**
+and the **checks across packages** need, no **chapter** that only a **package** below it needs.
+Exempt: the root **package**, for its **checks across packages** of what lies between the
+**packages**, such as their **imports** and their **dependencies**' versions.
 
 ## Why
 
-A tool's configuration applied from the root either misses a package's paths, as one that names `src/` does, and passes in silence, or applies one package's configuration to the others and changes their rules. A check that reaches into another package, or a chapter the root lists only for its packages, does the same: it holds that package's files to settings written for another's tree, and fails or passes them by rules their own package never chose.
+A tool's configuration applied from the root either misses a package's paths,
+as one that names `src/` does, and passes in silence,
+or applies one package's configuration to the others and changes their rules.
+A check that reaches into another package, or a chapter the root lists only for its packages,
+does the same: it holds that package's files to settings written for another's tree,
+and fails or passes them by rules their own package never chose.
 
 ## Examples
 

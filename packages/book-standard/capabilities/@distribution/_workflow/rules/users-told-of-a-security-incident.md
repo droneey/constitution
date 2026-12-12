@@ -12,7 +12,8 @@ Every **user** a **security incident** reaches is told of it and of what to do.
 
 ## Why
 
-Users left unaware keep using what is compromised and cannot protect themselves, and the EU's Cyber Resilience Act obliges the maker to inform them.
+Users left unaware keep using what is compromised and cannot protect themselves,
+and the EU's Cyber Resilience Act obliges the maker to inform them.
 
 ## Examples
 

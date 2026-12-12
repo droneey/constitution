@@ -1,6 +1,6 @@
-# S refers-outside-scope: max-lines is core/_foundation's, which rival's `requires` does not bring; passes
-# P4 set-clash on max-lines beside corp's 75: ordered values combine; P4 set-clash on clash-word,
-# a core-level parameter it sees, beside corp's Fault in d-rival
+# S refers-outside-scope: max-lines is core/_foundation's, which rival's `requires` does not bring;
+# passes P4 set-clash on max-lines beside corp's 75: ordered values combine;
+# P4 set-clash on clash-word, a core-level parameter it sees, beside corp's Fault in d-rival
 requires: []
 sets:
   fixture/max-lines:

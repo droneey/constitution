@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every **screen** sets a **document** title of its own, which a navigation inside the **program** changes with the **screen**.
+Every **screen** sets a **document** title of its own,
+which a navigation inside the **program** changes with the **screen**.
 
 ## Why
 
-A tab, a bookmark, the history and a screen reader name the page by its title, so screens that share one, or keep the last screen's, cannot be told apart — WCAG 2.2, Page Titled.
+A tab, a bookmark, the history and a screen reader name the page by its title,
+so screens that share one, or keep the last screen's, cannot be told apart — WCAG 2.2, Page Titled.
 
 ## Examples
 

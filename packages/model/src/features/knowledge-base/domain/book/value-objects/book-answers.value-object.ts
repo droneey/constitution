@@ -1,4 +1,6 @@
-/** A rule no marker brings to an edit, with its subject, and whether an entry of it holds it wholly. */
+/**
+ * A rule no marker brings to an edit, with its subject, and whether an entry of it holds it wholly.
+ */
 interface UnreachedRule {
   readonly about: string;
   readonly isHeldWhole: boolean;
@@ -6,8 +8,8 @@ interface UnreachedRule {
 }
 
 /**
- * What a book answers besides its findings: which rules may overlap, which rules and concepts its markers reach poorly
- * or never, and which MUSTs nothing meters.
+ * What a book answers besides its findings: which rules may overlap,
+ * which rules and concepts its markers reach poorly or never, and which MUSTs nothing meters.
  */
 interface BookAnswers {
   /** Two rules of one fact type whose subjects are kin: one is the other or a kind of it. */
@@ -15,7 +17,10 @@ interface BookAnswers {
     string,
     string,
   ])[];
-  /** The concepts no content marker marks: an edit to them is served with the file as its one location. */
+  /**
+   * The concepts no content marker marks:
+   * an edit to them is served with the file as its one location.
+   */
   readonly conceptsWithoutContent: readonly string[];
   /** The rules reached on an edit only through path or event markers. */
   readonly reachedOnlyByPath: readonly string[];

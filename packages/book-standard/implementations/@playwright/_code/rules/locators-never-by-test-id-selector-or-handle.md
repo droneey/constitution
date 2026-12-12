@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **end-to-end spec** acts as a **user** does. It finds **elements** with `getByRole`, then `getByLabel` and `getByText`, never a test id, selector, handle or `$eval`, and its **test code** never passes `force: true` to an action.
+Every **end-to-end spec** acts as a **user** does.
+It finds **elements** with `getByRole`, then `getByLabel` and `getByText`, never a test id,
+selector, handle or `$eval`, and its **test code** never passes `force: true` to an action.
 
 ## Why
 
-Selectors break with markup and pass when a user could not find the element, and a forced action skips the checks a click meets — Playwright best practices.
+Selectors break with markup and pass when a user could not find the element,
+and a forced action skips the checks a click meets — Playwright best practices.
 
 ## Examples
 

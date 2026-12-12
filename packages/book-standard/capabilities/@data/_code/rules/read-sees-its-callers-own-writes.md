@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-While a **store** may lag behind the **writes**, every **read** of what that **store** keeps sees each **write** its caller made before it: it reads from a **store** that does not lag behind that **write**, or waits until the **store** it reads has caught up with that **write**.
+While a **store** may lag behind the **writes**,
+every **read** of what that **store** keeps sees each **write** its caller made before it:
+it reads from a **store** that does not lag behind that **write**,
+or waits until the **store** it reads has caught up with that **write**.
 
 ## Why
 
-A read of its caller's own write from a store that lags shows the user a change they just made as not made — read-your-writes consistency.
+A read of its caller's own write from a store that lags shows the user a change they just made
+as not made — read-your-writes consistency.
 
 ## Examples
 

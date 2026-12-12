@@ -15,7 +15,8 @@ enum OutputMode {
   Plain = 'plain',
 }
 
-// Why: the values are the contexts of the tokens' `theme` modifier; the mode is a fact about the terminal's background, read from `COLORFGBG`.
+// Why: the values are the contexts of the tokens' `theme` modifier;
+// the mode is a fact about the terminal's background, read from `COLORFGBG`.
 enum ThemeMode {
   Light = 'light',
   Dark = 'dark',

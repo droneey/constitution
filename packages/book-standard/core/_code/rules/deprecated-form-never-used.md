@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-All new **code** uses only forms nothing marks deprecated. It calls nothing a **dependency** or the **program** marks deprecated, and uses no form deprecated in favour of another. Nor does it use a form its maker marks legacy.
+All new **code** uses only forms nothing marks deprecated.
+It calls nothing a **dependency** or the **program** marks deprecated,
+and uses no form deprecated in favour of another.
+Nor does it use a form its maker marks legacy.
 
 ## Why
 
-New code on a deprecated form breaks when a later release removes it, and two spellings of one thing double what a reader has to know.
+New code on a deprecated form breaks when a later release removes it,
+and two spellings of one thing double what a reader has to know.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Where the **binding units** keep the **remote-data cache**, their **query library** never pauses the **use case** that decides what happens offline.
+Where the **binding units** keep the **remote-data cache**,
+their **query library** never pauses the **use case** that decides what happens offline.
 
 ## Why
 
-A pause the library takes before the use case runs silently skips the offline path the use case holds, so the business's answer for a lost connection is never given.
+A pause the library takes before the use case runs silently skips the offline path the use case
+holds, so the business's answer for a lost connection is never given.
 
 ## Examples
 

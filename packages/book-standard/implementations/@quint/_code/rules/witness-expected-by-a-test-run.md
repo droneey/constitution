@@ -8,11 +8,15 @@ with: []
 tightens: formal-model-invariant-has-a-witness
 ---
 
-Every **witness** of a **formal model** is a `val` that a `run` of a `.test.qnt` **file** reaches and `.expect`s.
+Every **witness** of a **formal model** is a `val` that a `run` of a `.test.qnt` **file** reaches
+and `.expect`s.
 
 ## Why
 
-`quint run --witnesses` only counts the traces that reach each witness and passes when one reaches none, so the change that puts a state out of reach leaves every invariant green over states where nothing can break; an `.expect` fails the check the day its state goes out of reach.
+`quint run --witnesses` only counts the traces that reach each witness and passes
+when one reaches none, so the change
+that puts a state out of reach leaves every invariant green over states where nothing can break;
+an `.expect` fails the check the day its state goes out of reach.
 
 ## Examples
 

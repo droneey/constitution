@@ -24,10 +24,12 @@ interface SiteModules extends Plugin {
   readonly resolveId: (id: string) => string | undefined;
 }
 
-// Why: Vite's mark of a module no file holds, which keeps the other plugins from reading it from disk.
+// Why: Vite's mark of a module no file holds,
+// which keeps the other plugins from reading it from disk.
 const VIRTUAL_MARK = '\0';
 
-// Why: the tab asks the dev server for a module by its id in an address, where a `#` would start the fragment.
+// Why: the tab asks the dev server for a module by its id in an address,
+// where a `#` would start the fragment.
 const formatVirtualId = (name: string): string => `${VIRTUAL_MARK}${name.replace('#', '')}`;
 
 const servedModules = new Set([
@@ -41,14 +43,15 @@ const formatBodyModule = (path: string): string => `${SITE_BODY_MODULE}${path}`;
 const formatBodyImport = (path: string): string =>
   `() => import(${JSON.stringify(formatBodyModule(path))})`;
 
-// Why: the book's pages and the sidebar's layout are built in memory from the repository and served as modules no
-// file holds, so the site's program reads no file of the repository; fumadocs-mdx compiles a module whose name ends
-// in `.md` and that no collection claims with the global `mdxOptions`, so each body is compiled by the site's remark
-// plugins as a file would be. It runs before Vite's resolver, which would take the names for the site's package
-// imports.
+// Why: the book's pages and the sidebar's layout are built in memory from the repository
+// and served as modules no file holds, so the site's program reads no file of the repository;
+// fumadocs-mdx compiles a module whose name ends in `.md`
+// and that no collection claims with the global `mdxOptions`,
+// so each body is compiled by the site's remark plugins as a file would be.
+// It runs before Vite's resolver, which would take the names for the site's package imports.
 /**
- * @throws {SourceError} when a module is served and `packages/book-standard` is absent, or reading it finds any
- * breach, or the README has no Documentation section
+ * @throws {SourceError} when a module is served and `packages/book-standard` is absent,
+ * or reading it finds any breach, or the README has no Documentation section
  */
 const createSiteModules = ({
   readLayout = () => buildSiteLayout(DOCS_ROUTE),

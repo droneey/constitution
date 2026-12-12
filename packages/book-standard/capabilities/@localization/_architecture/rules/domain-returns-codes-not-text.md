@@ -8,11 +8,16 @@ with: []
 tightens: code-placed-by-its-reason-to-change
 ---
 
-The domain and the **application layer** hand on codes and **values**, never **copy**, whether returned or passed to a **port**. The **presentation**, or an **adapter** whose **port** takes codes and **values**, turns them into **copy**. Exempt: **code** that hands on no **copy** other than an **error**'s **debug text**.
+The domain and the **application layer** hand on codes and **values**, never **copy**,
+whether returned or passed to a **port**.
+The **presentation**, or an **adapter** whose **port** takes codes and **values**,
+turns them into **copy**.
+Exempt: **code** that hands on no **copy** other than an **error**'s **debug text**.
 
 ## Why
 
-A domain that hands on copy is tied to one language and one wording, so a new locale, or a screen that words a code its own way, changes the business rules.
+A domain that hands on copy is tied to one language and one wording, so a new locale,
+or a screen that words a code its own way, changes the business rules.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **rule** is about a **concept** its **statement** uses before its **exemption**, itself or through a kind of it.
+Every **rule** is about a **concept** its **statement** uses before its **exemption**,
+itself or through a kind of it.
 
 ## Why
 
-A rule reaches the files where its subject occurs through its `about` concept's markers, so an `about` the statement never speaks of serves the rule where its subject is absent and hides it where its subject is present.
+A rule reaches the files where its subject occurs through its `about` concept's markers,
+so an `about` the statement never speaks of serves the rule where its subject is absent and hides it
+where its subject is present.
 
 ## Examples
 

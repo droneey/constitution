@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **behaviour** of the business lives in a **feature** or a **composition module**, with its **layers**.
+Every **behaviour** of the business lives in a **feature** or a **composition module**,
+with its **layers**.
 
 ## Why
 
-Behaviour kept outside a feature sits apart from the domain model, the adapters and the binding units it belongs with, so the reader who changes it misses them.
+Behaviour kept outside a feature sits apart from the domain model,
+the adapters and the binding units it belongs with, so the reader who changes it misses them.
 
 ## Examples
 

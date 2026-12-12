@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every **plugin** a **preset** ships that holds a **rule** lies under `presets/plugins/<language>/` in the **chapter** of the **tool** whose **work** it does. A **plugin** that serves any **tool** it is handed and holds no **rule** lies under `presets/plugins/` in the **chapter** of the **language** it is written in, never in a **chapter** of a **tool** it serves.
+Every **plugin** a **preset** ships
+that holds a **rule** lies under `presets/plugins/<language>/` in the **chapter** of the **tool**
+whose **work** it does.
+A **plugin** that serves any **tool** it is handed
+and holds no **rule** lies under `presets/plugins/` in the **chapter** of the **language** it is
+written in, never in a **chapter** of a **tool** it serves.
 
 ## Why
 
-A plugin filed under another tool's chapter is missed by whoever changes the tool whose work it does, and leaves with the wrong chapter; a shared plugin filed under one of the tools it serves looks like that tool's own and leaves with it while the others still run it, and filed in core it puts a language's file in the chapter that names no language.
+A plugin filed under another tool's chapter is missed by whoever changes the tool whose work it
+does, and leaves with the wrong chapter; a shared plugin filed under one of the tools it serves
+looks like that tool's own and leaves with it while the others still run it, and filed in core it
+puts a language's file in the chapter that names no language.
 
 ## Examples
 

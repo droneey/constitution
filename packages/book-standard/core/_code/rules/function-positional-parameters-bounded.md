@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **function** takes at most ${parameter.max-positional-parameters} **positional parameters**. Exempt: a **function with a framework's signature**.
+Every **function** takes at most ${parameter.max-positional-parameters} **positional parameters**.
+Exempt: a **function with a framework's signature**.
 
 ## Why
 
-A caller must remember the order of every position and swaps two of them unseen, and each new position changes every call.
+A caller must remember the order of every position and swaps two of them unseen,
+and each new position changes every call.
 
 ## Examples
 

@@ -10,7 +10,8 @@ fi
 
 readonly IMAGE='audit-image:base'
 readonly SETTINGS='osv-scanner.toml'
-readonly USAGE='usage: image-scanned-for-its-system-packages.base-stage.sh [--context <folder>] <pattern>|@<file>... [-- <flag>...]'
+readonly SYNOPSIS='[--context <folder>] <pattern>|@<file>... [-- <flag>...]'
+readonly USAGE="usage: image-scanned-for-its-system-packages.base-stage.sh ${SYNOPSIS}"
 
 main() {
   local -a pathspecs=()

@@ -3,7 +3,9 @@ module values_test {
   import values.* from "../../quint/values"
 
   pure val SHELF: Shelf = {
-    books: Map("std" -> { requires: Set() }, "acme" -> { requires: Set({ book: "std", slice: "_code" }) }),
+    books: Map(
+      "std" -> { requires: Set() },
+      "acme" -> { requires: Set({ book: "std", slice: "_code" }) }),
     chapters: Map(
       "typescript" -> { parent: Set(), requires: Set(), rank: 3 },
       "python" -> { parent: Set(), requires: Set(), rank: 3 },
@@ -26,28 +28,70 @@ module values_test {
   run orderedValueIsTheStrictestTest = all {
     assert(combine(Lower, Set(Num(4), Num(2), Num(3))) == Set(Num(2))),
     assert(combine(Higher, Set(Num(4), Num(2))) == Set(Num(4))),
-    assert(combine(Subset, Set(Items(Set("is", "has", "can")), Items(Set("is", "has")))) == Set(Items(Set("is", "has")))),
+    assert(
+      combine(Subset, Set(Items(Set("is", "has", "can")), Items(Set("is", "has"))))
+        == Set(Items(Set("is", "has")))),
     assert(combine(Superset, Set(Items(Set("a")), Items(Set("b")))) == Set(Items(Set("a", "b")))),
     assert(combine(Lower, Set(Text("x"))) == Set()),
   }
 
   run orderedSetterTightensTheDefaultWhereItReachesTest =
-    assert(inForce(SHELF, CS, MAXP, Set(s("std", "typescript", Num(2), Set())), Set("typescript"), Set("typescript"), Set())
-           == Set(Num(2)))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        MAXP,
+        Set(s("std", "typescript", Num(2), Set())),
+        Set("typescript"),
+        Set("typescript"),
+        Set())
+        == Set(Num(2)))
 
   run looserValueNeverLoosensTheDefaultTest =
-    assert(inForce(SHELF, CS, MAXP, Set(s("std", "typescript", Num(9), Set())), Set("typescript"), Set("typescript"), Set())
-           == Set(Num(4)))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        MAXP,
+        Set(s("std", "typescript", Num(9), Set())),
+        Set("typescript"),
+        Set("typescript"),
+        Set())
+        == Set(Num(4)))
 
   run setterTheUnitDoesNotDeclareReachesNobodyTest =
-    assert(inForce(SHELF, CS, MAXP, Set(s("std", "python", Num(2), Set())), Set("typescript"), Set("typescript"), Set())
-           == Set(Num(4)))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        MAXP,
+        Set(s("std", "python", Num(2), Set())),
+        Set("typescript"),
+        Set("typescript"),
+        Set())
+        == Set(Num(4)))
 
   run declaredValueWithAPlaceReachesOnlyItsFilesTest = all {
-    assert(inForce(SHELF, CS, MAXP, Set(s("std", "python", Num(2), Set("py-file"))), Set("typescript"),
-                   Set("typescript", "python"), Set("c.py")) == Set(Num(2))),
-    assert(inForce(SHELF, CS, MAXP, Set(s("std", "python", Num(2), Set("py-file"))), Set("typescript"),
-                   Set("typescript", "python"), Set("a.test.ts")) == Set(Num(4))),
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        MAXP,
+        Set(s("std", "python", Num(2), Set("py-file"))),
+        Set("typescript"),
+        Set("typescript", "python"),
+        Set("c.py"))
+        == Set(Num(2))),
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        MAXP,
+        Set(s("std", "python", Num(2), Set("py-file"))),
+        Set("typescript"),
+        Set("typescript", "python"),
+        Set("a.test.ts"))
+        == Set(Num(4))),
   }
 
   run valueReadForNoFileReachesByItsChapterTest =
@@ -55,25 +99,67 @@ module values_test {
                    Set("python", "web"), Set()) == Set(Num(3)))
 
   run laterLayerHoldsOverAnEarlierOneTest =
-    assert(inForce(SHELF, CS, WORD, Set(s("std", "web", Text("make"), Set()), s("std", "typescript", Text("build"), Set())),
-                   Set("typescript", "web"), Set("typescript", "web"), Set()) == Set(Text("build")))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        WORD,
+        Set(s("std", "web", Text("make"), Set()), s("std", "typescript", Text("build"), Set())),
+        Set("typescript", "web"),
+        Set("typescript", "web"),
+        Set())
+        == Set(Text("build")))
 
   run deeperFolderHoldsOverItsParentTest =
-    assert(inForce(SHELF, CS, WORD, Set(s("std", "web", Text("make"), Set()), s("std", "web-http", Text("new"), Set())),
-                   Set("web-http"), Set("web-http"), Set()) == Set(Text("new")))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        WORD,
+        Set(s("std", "web", Text("make"), Set()), s("std", "web-http", Text("new"), Set())),
+        Set("web-http"),
+        Set("web-http"),
+        Set())
+        == Set(Text("new")))
 
   run bookHoldsOverTheBookItRequiresTest =
-    assert(inForce(SHELF, CS, WORD, Set(s("acme", "web", Text("make"), Set()), s("std", "typescript", Text("build"), Set())),
-                   Set("typescript", "web"), Set("typescript", "web"), Set()) == Set(Text("make")))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        WORD,
+        Set(s("acme", "web", Text("make"), Set()), s("std", "typescript", Text("build"), Set())),
+        Set("typescript", "web"),
+        Set("typescript", "web"),
+        Set())
+        == Set(Text("make")))
 
   run unrankedSettersBothHoldTest =
-    assert(inForce(SHELF, CS, WORD, Set(s("std", "typescript", Text("a"), Set()), s("std", "python", Text("b"), Set())),
-                   Set("typescript", "python"), Set("typescript", "python"), Set()) == Set(Text("a"), Text("b")))
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        WORD,
+        Set(s("std", "typescript", Text("a"), Set()), s("std", "python", Text("b"), Set())),
+        Set("typescript", "python"),
+        Set("typescript", "python"),
+        Set())
+        == Set(Text("a"), Text("b")))
 
   run noSetterLeavesTheDefaultTest =
-    assert(inForce(SHELF, CS, WORD, Set(), Set("typescript"), Set("typescript"), Set()) == Set(Text("create")))
+    assert(
+      inForce(SHELF, CS, WORD, Set(), Set("typescript"), Set("typescript"), Set())
+        == Set(Text("create")))
 
   run nullDefaultLeavesNoValueUntilSetTest =
-    assert(inForce(SHELF, CS, { tighten: Unordered, default: Set() }, Set(), Set("typescript"), Set("typescript"), Set())
-           == Set())
+    assert(
+      inForce(
+        SHELF,
+        CS,
+        { tighten: Unordered, default: Set() },
+        Set(),
+        Set("typescript"),
+        Set("typescript"),
+        Set())
+        == Set())
 }

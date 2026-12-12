@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Where a **shared format** has a **schema**, everything the **program** writes in it is checked by a **spec** against that **schema**.
+Where a **shared format** has a **schema**,
+everything the **program** writes in it is checked by a **spec** against that **schema**.
 
 ## Why
 

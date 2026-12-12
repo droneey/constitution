@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **dependency** whose **registry** publishes provenance or signatures is installed only once they verify.
+Every **dependency** whose **registry** publishes provenance or signatures is installed only
+once they verify.
 
 ## Why
 
-A hijacked release is published from somewhere else than its project's own build, and its provenance does not verify.
+A hijacked release is published from somewhere else than its project's own build,
+and its provenance does not verify.
 
 ## Examples
 

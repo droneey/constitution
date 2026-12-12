@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **value** that moves through **stages** is tested through every move, to each of its final **stages**. Each **case** that checks it through its **stages** walks one path from its first **stage** to a final **stage**, asserting each step.
+Every **value** that moves through **stages** is tested through every move,
+to each of its final **stages**.
+Each **case** that checks it through its **stages** walks one path from its first **stage** to a
+final **stage**, asserting each step.
 
 ## Why
 
-Each transition may pass alone while their sequence breaks, and a case that starts midway or checks only its end misses the step that broke it.
+Each transition may pass alone while their sequence breaks,
+and a case that starts midway or checks only its end misses the step that broke it.
 
 ## Examples
 

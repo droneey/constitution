@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-All **code** that reaches its **users** is free of **debug output**, a breakpoint included, other than a **diagnostic** written through the **diagnostic handles** at a level the **program**'s **settings** can turn off.
+All **code** that reaches its **users** is free of **debug output**, a breakpoint included,
+other than a **diagnostic** written through the **diagnostic handles** at a level the **program**'s
+**settings** can turn off.
 
 ## Why
 
-A debug print left in code that reaches its users leaks what it prints to whoever reads the output, and a breakpoint halts the program for a user who has no debugger.
+A debug print left in code that reaches its users leaks what it prints to whoever reads the output,
+and a breakpoint halts the program for a user who has no debugger.
 
 ## Examples
 

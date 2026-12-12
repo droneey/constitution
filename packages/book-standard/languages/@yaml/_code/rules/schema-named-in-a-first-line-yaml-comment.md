@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Where its reader publishes a **schema**, every **configuration** written in YAML names it in a **comment** on its first line. The **comment** takes the form its editors read.
+Where its reader publishes a **schema**,
+every **configuration** written in YAML names it in a **comment** on its first line.
+The **comment** takes the form its editors read.
 
 ## Why
 
-A schema key in the mapping is refused by a reader that knows no such key, so a schema named anywhere else reaches an editor only through that editor's own configuration or a catalog entry that matches the file's name, and in every other editor a misspelt or misplaced key goes unmarked while its tool ignores it in silence.
+A schema key in the mapping is refused by a reader that knows no such key,
+so a schema named anywhere else reaches an editor only through that editor's own configuration
+or a catalog entry that matches the file's name,
+and in every other editor a misspelt or misplaced key goes unmarked
+while its tool ignores it in silence.
 
 ## Examples
 

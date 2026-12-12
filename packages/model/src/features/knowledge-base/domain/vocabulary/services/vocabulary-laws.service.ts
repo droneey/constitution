@@ -78,7 +78,8 @@ const listWordFindings = (words: BookWords, rules: readonly RuleRecord[]): reado
     createPlaceSight(words.shelf, Placed.create(words.book, rule)),
   );
 
-  // Why: two required books' concepts that share a word are those books' concern, judged by their own checks.
+  // Why: two required books' concepts that share a word are those books' concern,
+  // judged by their own checks.
   return listSharedWords(words)
     .filter(
       ({ first, second }) =>

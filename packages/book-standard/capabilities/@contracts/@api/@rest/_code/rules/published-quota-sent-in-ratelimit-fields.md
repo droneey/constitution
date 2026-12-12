@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every quota a **REST API** publishes is stated in `RateLimit-Policy` and `RateLimit`, the fields of the IETF's RateLimit header draft.
+Every quota a **REST API** publishes is stated in `RateLimit-Policy` and `RateLimit`,
+the fields of the IETF's RateLimit header draft.
 
 ## Why
 
-Quotas stated in headers of the API's own are read by no standard client, so each caller learns its limit only by hitting it — the IETF's RateLimit header draft.
+Quotas stated in headers of the API's own are read by no standard client,
+so each caller learns its limit only by hitting it — the IETF's RateLimit header draft.
 
 ## Examples
 

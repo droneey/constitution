@@ -12,7 +12,8 @@ Every **personal data breach** is recorded with its effects and its remedy.
 
 ## Why
 
-A breach left unrecorded cannot be shown to the authority the law names, which asks to see every breach, and its remedy cannot be checked.
+A breach left unrecorded cannot be shown to the authority the law names,
+which asks to see every breach, and its remedy cannot be checked.
 
 ## Examples
 

@@ -9,11 +9,16 @@ with:
 tightens: null
 ---
 
-Every **served configuration** that a **server** sends a **device program** holds only the keys the **server** picks for it one by one. Each is copied by **name** from the **server**'s **configuration**, never the **configuration** whole, and a **type** alone, erased before the **run**, picks none.
+Every **served configuration**
+that a **server** sends a **device program** holds only the keys the **server** picks
+for it one by one.
+Each is copied by **name** from the **server**'s **configuration**,
+never the **configuration** whole, and a **type** alone, erased before the **run**, picks none.
 
 ## Why
 
-A key the server's configuration gains later, a secret among them, would otherwise reach every device program without anyone choosing to send it.
+A key the server's configuration gains later, a secret among them,
+would otherwise reach every device program without anyone choosing to send it.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: invariant-checked-at-construction
 ---
 
-Every **schema** builds a **value** that keeps an **invariant** only through that **value**'s own check. It never restates the check nor defines the **value** a second time.
+Every **schema** builds a **value** that keeps an **invariant** only through
+that **value**'s own check.
+It never restates the check nor defines the **value** a second time.
 
 ## Why
 
-A check copied into a schema drifts from the value's own, and a second definition of the value skips it, so the schema accepts values the program refuses — a single source of truth.
+A check copied into a schema drifts from the value's own,
+and a second definition of the value skips it, so the schema accepts values the program refuses —
+a single source of truth.
 
 ## Examples
 

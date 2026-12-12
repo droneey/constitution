@@ -55,8 +55,9 @@ const readLayout = (text: string): Layout => ({
   unit: INDENT.exec(text)?.[1] ?? ' '.repeat(INDENT_SPACES),
 });
 
-// Why: the walk writes what `JSON.stringify(tree, null, 2)` writes, keeping the tree's key order whatever the keys,
-// from an indent, so a value set inside a file takes the file's own layout.
+// Why: the walk writes what `JSON.stringify(tree, null, 2)` writes,
+// keeping the tree's key order whatever the keys, from an indent,
+// so a value set inside a file takes the file's own layout.
 const write = (
   node: YamlValue,
   at: {
@@ -77,9 +78,9 @@ const write = (
       return;
     }
 
-    return items.length === 0
-      ? '[]'
-      : `[${lineEnd}${items.map((each) => `${inner.indent}${each}`).join(`,${lineEnd}`)}${lineEnd}${at.indent}]`;
+    const listed = items.map((each) => `${inner.indent}${each}`).join(`,${lineEnd}`);
+
+    return items.length === 0 ? '[]' : `[${lineEnd}${listed}${lineEnd}${at.indent}]`;
   }
 
   if (node instanceof Map) {
@@ -94,9 +95,11 @@ const write = (
       return;
     }
 
-    return entries.length === 0
-      ? '{}'
-      : `{${lineEnd}${entries.map(([key, each]) => `${inner.indent}${JSON.stringify(key)}: ${each}`).join(`,${lineEnd}`)}${lineEnd}${at.indent}}`;
+    const listed = entries
+      .map(([key, each]) => `${inner.indent}${JSON.stringify(key)}: ${each}`)
+      .join(`,${lineEnd}`);
+
+    return entries.length === 0 ? '{}' : `{${lineEnd}${listed}${lineEnd}${at.indent}}`;
   }
 
   if (typeof node === 'object' && 'tag' in node) {
@@ -115,8 +118,9 @@ const defaultLayout = {
   unit: ' '.repeat(INDENT_SPACES),
 } satisfies Layout;
 
-// Why: a comment is told by the parser's own tokens, so `/*` inside a string, a glob such as `**/*.ts`, is none; the
-// scanner reports every comment whatever the commas around it.
+// Why: a comment is told by the parser's own tokens, so `/*` inside a string,
+// a glob such as `**/*.ts`, is none;
+// the scanner reports every comment whatever the commas around it.
 const checkHoldsComment = (text: string, span: Span): boolean => {
   let isHeld = false;
 

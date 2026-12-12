@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **natural language**, such as one a **control** offers or one offered as the **active locale**, is offered in its own name and script, such as "Українська" or "Deutsch", never by a flag.
+Every **natural language**, such as one a **control** offers or one offered
+as the **active locale**, is offered in its own name and script, such as "Українська" or "Deutsch",
+never by a flag.
 
 ## Why
 
-A reader finds their language by its name, and a flag names a country, which many languages share and many countries split.
+A reader finds their language by its name, and a flag names a country,
+which many languages share and many countries split.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **remote system** has one configured instance of its **remote transport**, handed to every **adapter** that reaches that system. The instance holds the system's base **address**, headers and **credentials**.
+Every **remote system** has one configured instance of its **remote transport**,
+handed to every **adapter** that reaches that system.
+The instance holds the system's base **address**, headers and **credentials**.
 
 ## Why
 
-An adapter that builds its own instance speaks to the system its own way, with its own address and credentials, and a spec must replace each instance apart.
+An adapter that builds its own instance speaks to the system its own way,
+with its own address and credentials, and a spec must replace each instance apart.
 
 It builds on `composition-root-assembles-the-program`.
 

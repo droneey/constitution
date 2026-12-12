@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **lib** stands apart from the **program**: its **production code** imports no **production code** outside ${parameter.libs}/.
+Every **lib** stands apart from the **program**:
+its **production code** imports no **production code** outside ${parameter.libs}/.
 
 ## Why
 

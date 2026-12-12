@@ -32,9 +32,18 @@ module mbt_laws {
       .map(x => { book: x._1, chapter: x._2, value: x._3, holdsIn: x._4 })
   pure val RULE_FACTS: Set[Rule] =
     tuples(Set(Must, Should), CONCEPTS, Set("f", "g"), Set(Set(), Set("r1"), Set("r2"), Set("r3")),
-           Set(Set(), Set("pa"), Set("pb")), Set((None, None), (Some("a"), Some(0)), (Some("b"), Some(0)), (Some("b"), Some(1))))
-      .map(x => { level: x._1, about: x._2, role: x._6._1, rolePos: x._6._2, factType: x._3, tightens: x._4,
-                  params: x._5 })
+           Set(Set(), Set("pa"), Set("pb")),
+           Set((None, None), (Some("a"), Some(0)), (Some("b"), Some(0)), (Some("b"), Some(1))))
+      .map(x =>
+        {
+          level: x._1,
+          about: x._2,
+          role: x._6._1,
+          rolePos: x._6._2,
+          factType: x._3,
+          tightens: x._4,
+          params: x._5,
+        })
   pure val PARAMETER_POOL: Set[Parameter] =
     tuples(Set(Lower, Higher, Unordered), Set(Set(), Set(Num(3)), Set(Text("x"))))
       .map(x => { tighten: x._1, default: x._2 })
@@ -53,7 +62,10 @@ module mbt_laws {
       .union(lawWithImplied(m))
       .union(lawsP3(m))
       .union(tightensOutsideScope(m))
-      .union(PARAMETERS.fold(Set(), (acc, p) => acc.union(setWithoutEffect(m, p)).union(setClash(m, "app", d, p, rs))))
+      .union(
+        PARAMETERS.fold(
+          Set(),
+          (acc, p) => acc.union(setWithoutEffect(m, p)).union(setClash(m, "app", d, p, rs))))
       .union(valueUnset(m, "app", d))
       .union(overrideBindsNothing(m, "app", d))
       .union(overrideInOffChapter(m, "app", d))
@@ -62,7 +74,8 @@ module mbt_laws {
     nondet requires = CHAPTERS.setOfMaps(CHAPTERS.powerset()).oneOf()
     nondet parents = CHAPTERS.setOfMaps(Set(Set()).union(CHAPTERS.map(c => Set(c)))).oneOf()
     nondet ranks = CHAPTERS.setOfMaps(0.to(4)).oneOf()
-    nondet acme = Set(Set(), Set({ book: "std", slice: "" }), Set({ book: "std", slice: "_code" })).oneOf()
+    nondet acme = Set(Set(), Set({ book: "std", slice: "" }), Set({ book: "std", slice: "_code" }))
+      .oneOf()
     nondet records = KEYS.setOfMaps(RECORDS).oneOf()
     nondet refs = CANDIDATE_REFS.powerset().oneOf()
     nondet genus = CONCEPTS.setOfMaps(Set(Set()).union(CONCEPTS.map(c => Set(c)))).oneOf()
@@ -75,15 +88,26 @@ module mbt_laws {
     nondet split = 0.to(3).oneOf()
     nondet homes = CONCEPTS.setOfMaps(ANY_CHAPTER).oneOf()
     nondet places = CONCEPTS.setOfMaps(PATHS.powerset()).oneOf()
-    nondet dBooks = Set({ book: "std", slice: "_code" }, { book: "std", slice: "_arch" }, { book: "acme", slice: "_code" }).powerset().oneOf()
+    nondet dBooks = Set(
+      { book: "std", slice: "_code" },
+      { book: "std", slice: "_arch" },
+      { book: "acme", slice: "_code" })
+      .powerset()
+      .oneOf()
     nondet dChapters = CHAPTERS.powerset().oneOf()
     nondet dOffs = Set(Set(), Set(("std", "r1")), Set(("acme", "r2"))).oneOf()
     nondet dLowers = Set(Set(), Set(("std", "r3"))).oneOf()
-    nondet dOffChapters = Set(Set(), Set(("std", "a")), Set(("acme", "b")), Set(("std", "a"), ("std", "b"))).oneOf()
+    nondet dOffChapters = Set(
+      Set(),
+      Set(("std", "a")),
+      Set(("acme", "b")),
+      Set(("std", "a"), ("std", "b")))
+      .oneOf()
     nondet rs = Set(Set(), Set("a"), Set("a", "b"), Set("c")).powerset().oneOf()
     val shelf = {
       books: Map("std" -> { requires: Set() }, "acme" -> { requires: acme }),
-      chapters: CHAPTERS.mapBy(c => { parent: parents.get(c), requires: requires.get(c), rank: ranks.get(c) }),
+      chapters: CHAPTERS.mapBy(c =>
+        { parent: parents.get(c), requires: requires.get(c), rank: ranks.get(c) }),
     }
     val m = {
       shelf: shelf,
@@ -97,7 +121,13 @@ module mbt_laws {
                 "pb" -> [sc, sa].slice(0, split % 3).foldl(Set(), (acc, s) => acc.union(Set(s)))),
       concepts: { home: homes, place: places },
     }
-    val d = { books: dBooks, chapters: dChapters, offs: dOffs, lowers: dLowers, offChapters: dOffChapters }
+    val d = {
+      books: dBooks,
+      chapters: dChapters,
+      offs: dOffs,
+      lowers: dLowers,
+      offChapters: dOffChapters,
+    }
     all {
       model' = m,
       declaration' = d,

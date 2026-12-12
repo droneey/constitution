@@ -33,7 +33,8 @@ const log = (message: string): void => {
 /** @throws {Error} when GitHub does not answer */
 const readApi = async (address: string): Promise<unknown> => {
   const token = Bun.file(tokenFile);
-  // Why: the token travels in the request's header, read from the mounted secret, never in a process's arguments.
+  // Why: the token travels in the request's header, read from the mounted secret,
+  // never in a process's arguments.
   const response = await fetch(`${apiUrl}/repos/${repository}/${address}`, {
     headers: {
       Accept: 'application/vnd.github+json',

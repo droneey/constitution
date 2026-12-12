@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **question of design** whose ways differ in the **modules** or **contracts** they add is settled with the **agent's person** before **code** is written for it. It comes to the **person** with its cost, the **code** and **specs** it adds. A **design** whose cost grows past what was settled is settled again before more is built. Exempt: a **question of design** over a **consequential change** that the **task** its **person** set does not name.
+Every **question of design** whose ways differ in the **modules**
+or **contracts** they add is settled with the **agent's person** before **code** is written for it.
+It comes to the **person** with its cost, the **code** and **specs** it adds.
+A **design** whose cost grows past what was settled is settled again before more is built.
+Exempt: a **question of design** over a **consequential change**
+that the **task** its **person** set does not name.
 
 ## Why
 
-Code written on an unsettled design is rewritten when it is settled, and a person who decides without the cost chooses a design other than the one that gets built — design before code, with its trade-off stated.
+Code written on an unsettled design is rewritten when it is settled,
+and a person who decides without the cost chooses a design other than the one that gets built —
+design before code, with its trade-off stated.
 
 ## Examples
 

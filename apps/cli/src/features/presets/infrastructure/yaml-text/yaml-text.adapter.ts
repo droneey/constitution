@@ -71,7 +71,8 @@ const parse = ({ yamlReader }: YamlTextPorts, text: string): Parsed => {
   return FileText.createParsed(parseDocument(text).contents === null ? new Map() : read.value);
 };
 
-// Why: the tree goes to the package as maps, never a plain object, so its key order is its own whatever the keys.
+// Why: the tree goes to the package as maps, never a plain object,
+// so its key order is its own whatever the keys.
 const convertToNative = (node: YamlValue): unknown => {
   if (Array.isArray(node)) {
     return node.map(convertToNative);
@@ -94,7 +95,8 @@ const write = (setting: YamlValue): string =>
 
 const render = (tree: YamlValue): Rendered => FileText.createRendered(write(tree));
 
-// Why: an alias, an anchor or a flow collection on an edit's path cannot be spliced without writing it again.
+// Why: an alias, an anchor or a flow collection on an edit's path cannot be spliced
+// without writing it again.
 const checkIsBlocked = (node: unknown): boolean =>
   isAlias(node) ||
   (isCollection(node) && node.flow === true) ||
@@ -192,12 +194,16 @@ const writePair = (key: string, setting: YamlValue, at: LinePlace): string => {
     (setting instanceof Map && setting.size > 0) || (Array.isArray(setting) && setting.length > 0);
   const deeper = `${at.indent}${' '.repeat(INDENT_SPACES)}`;
 
-  return isBlock
-    ? `${opening}${at.lineEnd}${indentLines(write(setting), {
-        indent: deeper,
-        lineEnd: at.lineEnd,
-      })}`
-    : `${opening} ${write(setting).trimEnd().replaceAll('\n', `${at.lineEnd}${deeper}`)}${at.lineEnd}`;
+  if (isBlock) {
+    return `${opening}${at.lineEnd}${indentLines(write(setting), {
+      indent: deeper,
+      lineEnd: at.lineEnd,
+    })}`;
+  }
+
+  const inline = write(setting).trimEnd().replaceAll('\n', `${at.lineEnd}${deeper}`);
+
+  return `${opening} ${inline}${at.lineEnd}`;
 };
 
 const readPairSpan = (pair: Pair): Span => {
@@ -213,7 +219,8 @@ const readPairSpan = (pair: Pair): Span => {
   };
 };
 
-// Why: a block collection's span ends at the start of the line after it, which is already past its last line.
+// Why: a block collection's span ends at the start of the line after it,
+// which is already past its last line.
 const findSpanEnd = (text: string, end: number): number =>
   text[end - 1] === '\n' ? end : TextLines.findLineEnd(text, end);
 
@@ -228,13 +235,17 @@ const insertAt = (
     offset: number;
     lines: string;
   },
-): Replacements => [
-  {
-    end: at.offset,
-    start: at.offset,
-    text: `${at.offset === text.length && text !== '' && !text.endsWith('\n') ? TextLines.readLineEnd(text) : ''}${at.lines}`,
-  },
-];
+): Replacements => {
+  const isLastLineOpen = at.offset === text.length && text !== '' && !text.endsWith('\n');
+
+  return [
+    {
+      end: at.offset,
+      start: at.offset,
+      text: `${isLastLineOpen ? TextLines.readLineEnd(text) : ''}${at.lines}`,
+    },
+  ];
+};
 
 const insertPair = (
   { text }: Splicing,
@@ -438,7 +449,8 @@ const spliceIn = (splicing: Splicing, edit: Edit): Replacements => {
   }
 };
 
-// Why: the package counts a second document as an error, so a file of several documents is refused, never written again.
+// Why: the package counts a second document as an error, so a file of several documents is refused,
+// never written again.
 const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   const document = parseDocument(text);
   const replacements =
@@ -455,7 +467,8 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   return replacements === undefined
     ? FileText.notSpliced
     : FileText.editSpliced(
-        // Why: an edit's replacements come in the text's order, so the last is made first and the others keep their spans.
+        // Why: an edit's replacements come in the text's order,
+        // so the last is made first and the others keep their spans.
         replacements.reduceRight(
           (spliced, replacement) => TextLines.replace(spliced, replacement),
           text,

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No recorded **refusal of processing consent** is asked about again within the period the project sets. Exempt: a change of the purposes, which asks again sooner.
+No recorded **refusal of processing consent** is asked about again within the period the project
+sets.
+Exempt: a change of the purposes, which asks again sooner.
 
 ## Why
 
-Asking again after a refusal wears the person down into a processing consent that is not free, and France's CNIL recommends six months.
+Asking again after a refusal wears the person down into a processing consent that is not free,
+and France's CNIL recommends six months.
 
 ## Examples
 

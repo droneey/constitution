@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **write** that changes several things lands whole or not at all, or completes when rerun. It goes through one **transaction** or a **temporary file** renamed into place once whole, or, while it can go through neither, such as a **write** to systems outside, it is idempotent, so a rerun completes what a stop left half done.
+Every **write** that changes several things lands whole or not at all, or completes when rerun.
+It goes through one **transaction** or a **temporary file** renamed into place once whole, or,
+while it can go through neither, such as a **write** to systems outside, it is idempotent,
+so a rerun completes what a stop left half done.
 
 ## Why
 
-A write that stops halfway leaves data no rule of the program expects, and nothing later can tell which half took effect.
+A write that stops halfway leaves data no rule of the program expects,
+and nothing later can tell which half took effect.
 
 ## Examples
 

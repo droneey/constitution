@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Wherever the **registry** records provenance, every **version of a distributed package** that a **run** publishes carries it. The provenance names the **repository**, the commit and the **run** the version was built from. Every **distributed package**'s **manifest** names the **repository** it is built from.
+Wherever the **registry** records provenance,
+every **version of a distributed package** that a **run** publishes carries it.
+The provenance names the **repository**, the commit and the **run** the version was built from.
+Every **distributed package**'s **manifest** names the **repository** it is built from.
 
 ## Why
 
-Without it a consumer cannot check that a version was built from the source it claims, and one published from elsewhere passes for the real one.
+Without it a consumer cannot check that a version was built from the source it claims,
+and one published from elsewhere passes for the real one.
 
 ## Examples
 

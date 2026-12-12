@@ -12,7 +12,8 @@ Every set of **locks** held at once is taken in one fixed order.
 
 ## Why
 
-Two holders that take the same locks in two orders each wait for the lock the other holds, and under load every piece of work that needs either lock stops for good — deadlock avoidance.
+Two holders that take the same locks in two orders each wait for the lock the other holds,
+and under load every piece of work that needs either lock stops for good — deadlock avoidance.
 
 ## Examples
 

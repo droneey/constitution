@@ -12,7 +12,8 @@ Every **aggregate** the **program** stores has one **aggregate repository**.
 
 ## Why
 
-Two repositories of one aggregate load and save it two ways, so a change made through one is not checked or versioned as the other expects.
+Two repositories of one aggregate load and save it two ways,
+so a change made through one is not checked or versioned as the other expects.
 
 ## Examples
 

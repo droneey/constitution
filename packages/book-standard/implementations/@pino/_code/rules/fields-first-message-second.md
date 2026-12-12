@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every record's fields come first and its fixed message second. The fields object is the first argument and the message the second, never a message first with **values** after it.
+Every record's fields come first and its fixed message second.
+The fields object is the first argument and the message the second,
+never a message first with **values** after it.
 
 ## Why
 
-Pino puts a value after a message into the message only through a placeholder, and drops every value no placeholder takes, so a record written message first carries its values in its text, where no filter of fields finds them, or loses them without a warning.
+Pino puts a value after a message into the message only through a placeholder,
+and drops every value no placeholder takes,
+so a record written message first carries its values in its text,
+where no filter of fields finds them, or loses them without a warning.
 
 It builds on `diagnostics-written-through-a-logger`.
 

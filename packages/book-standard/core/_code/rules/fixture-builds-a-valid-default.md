@@ -12,7 +12,8 @@ Every **fixture** builds a **valid value** by default.
 
 ## Why
 
-A fixture that builds an invalid value makes every case build its own value whole — a test data builder.
+A fixture that builds an invalid value makes every case build its own value whole —
+a test data builder.
 
 ## Examples
 

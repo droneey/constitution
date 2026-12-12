@@ -7,8 +7,9 @@ import { joinSubValueName, readVariableName } from '../utils/index.ts';
 
 const PLUGIN_NAME = '@droneey/design-browser:theme-css';
 
-// Why: plugin-css writes a colour outside sRGB as its own OKLCH under `.`, beside a clamped copy for
-// each gamut; a browser draws OKLCH in whatever gamut its screen has, so the copies are left out.
+// Why: plugin-css writes a colour outside sRGB as its own OKLCH under `.`,
+// beside a clamped copy for each gamut; a browser draws OKLCH in whatever gamut its screen has,
+// so the copies are left out.
 const OWN_COLOUR_PART = '.';
 
 interface Declaration {
@@ -62,8 +63,8 @@ const listTokenDeclarations = (token: TokenTransformed): Declaration[] => {
       token,
       value: subValue,
     })),
-    // Why: every multi-value type the tokens hold besides a colour, a style of text or a transition,
-    // has a shorthand.
+    // Why: every multi-value type the tokens hold besides a colour,
+    // a style of text or a transition, has a shorthand.
     {
       name,
       token,

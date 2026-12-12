@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **message consumer** parses each **message** by the **schema** that the **message**'s own **message type** and version declare.
+Every **message consumer** parses each **message** by the **schema**
+that the **message**'s own **message type** and version declare.
 
 ## Why
 
-A message is outside input written by another release of another program, so one parsed by the schema of another version reads its fields wrong and fails halfway through its work — parse, don't validate.
+A message is outside input written by another release of another program,
+so one parsed by the schema of another version reads its fields wrong
+and fails halfway through its work — parse, don't validate.
 
 ## Examples
 

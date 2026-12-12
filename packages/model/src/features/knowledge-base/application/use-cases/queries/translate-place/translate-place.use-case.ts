@@ -8,7 +8,9 @@ import type { BookAndLibrary } from '../../shared/read-joined-book';
 import { createReadJoinedBook } from '../../shared/read-joined-book';
 import type { ReadingDependencies } from '../read-book';
 
-/** A book, the books it may require, and a reading of a `!regex` place one of its presets writes. */
+/**
+ * A book, the books it may require, and a reading of a `!regex` place one of its presets writes.
+ */
 interface PlaceQuestion {
   readonly book: BookAndLibrary;
   readonly reading: PlaceReading;
@@ -49,9 +51,10 @@ const parsePlaceQuestion = (unvalidated: UnvalidatedPlaceQuestion): ParsedInput<
 };
 
 /**
- * Translates a preset's `!regex` place into the regex a tool reads, for a unit of the declared chapters. It answers
- * `no-place` where the value is no place, and `unwritable`, with the concept, where that concept's markers combine more
- * negated globs than a regex is written for.
+ * Translates a preset's `!regex` place into the regex a tool reads,
+ * for a unit of the declared chapters.
+ * It answers `no-place` where the value is no place, and `unwritable`, with the concept,
+ * where that concept's markers combine more negated globs than a regex is written for.
  */
 const createTranslatePlace =
   (ports: ReadingDependencies) =>

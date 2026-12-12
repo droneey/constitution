@@ -161,7 +161,8 @@ markers:
       - '${marker.package}'
       - '${marker.feature}'
       - '!**/*.spec.ts'
-  # joins no lead ranks (T5 join-unwritable, instance clause): tails two folders apart; an unled glob
+  # joins no lead ranks (T5 join-unwritable, instance clause): tails two folders apart;
+  # an unled glob
   deep.a:
     concept: deep
     glob:
@@ -374,8 +375,9 @@ checks:
     - src/features/a/domain/index.ts
     - false
     - null
-  # a part within an instance (`<whole>/<part>`) reads any instance, so the nearest of a path right in
-  # it, and names no end: a nested instance's own surface is one, its folder the group
+  # a part within an instance (`<whole>/<part>`) reads any instance,
+  # so the nearest of a path right in it, and names no end: a nested instance's own surface is one,
+  # its folder the group
   - - '${marker.folder-module}/${marker.surface}'
     - src/features/a/features/b/index.ts
     - true
@@ -399,8 +401,8 @@ checks:
     - c/x
     - false
     - null
-# joins whose group is not their chain's outermost end: T5 join-unwritable's instance clause reports an
-# entry that writes `$1` over them
+# joins whose group is not their chain's outermost end:
+# T5 join-unwritable's instance clause reports an entry that writes `$1` over them
 unranked:
   - '${marker.deep}'
   - '${marker.tent}'

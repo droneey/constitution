@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every **probe** a **server** serves over HTTP answers with its **status** code. Its **answer**'s **message body** names no version, no **dependency** and no **error**.
+Every **probe** a **server** serves over HTTP answers with its **status** code.
+Its **answer**'s **message body** names no version, no **dependency** and no **error**.
 
 ## Why
 
-A probe is reached by whoever reaches its address, and a version, a dependency's name or an error tells an attacker what to aim at.
+A probe is reached by whoever reaches its address, and a version,
+a dependency's name or an error tells an attacker what to aim at.
 
 ## Examples
 

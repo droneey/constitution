@@ -1,5 +1,7 @@
-// Why: the tokens that can start a construct: an escape, a class, a group's opening and a possessive quantifier; any
-// other character is stepped over, and `matchAll` steps past every match, so the read always ends.
+// Why: the tokens that can start a construct:
+// an escape, a class, a group's opening and a possessive quantifier;
+// any other character is stepped over, and `matchAll` steps past every match,
+// so the read always ends.
 const TOKEN =
   /\\(?<anchor>[AZz])|\\.|\[\^?\]?(?:\\.|[^\\\]])*\]?|\(\?(?:i?:|=|!|<=|<!)?|(?<possessive>(?:[*+?]|\{\d+(?:,\d*)?\})\+)/gs;
 
@@ -31,7 +33,8 @@ const readOutside = (token: RegExpExecArray): readonly string[] => {
     : [];
 };
 
-// Why: the regex core is what ECMAScript, Python, PCRE, Java and .NET all read alike, so a marker's regex means one thing in every engine.
+// Why: the regex core is what ECMAScript, Python, PCRE, Java and .NET all read alike,
+// so a marker's regex means one thing in every engine.
 const listOutsideCore = (pattern: string): readonly string[] => [
   ...new Set(pattern.matchAll(TOKEN).flatMap(readOutside)),
 ];

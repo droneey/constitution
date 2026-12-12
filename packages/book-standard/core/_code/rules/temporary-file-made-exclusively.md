@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-When a **temporary file** or **folder** is made where other **users** or **runs** can write, it is made exclusively, in one step that fails on a taken **name**.
+When a **temporary file** or **folder** is made where other **users** or **runs** can write,
+it is made exclusively, in one step that fails on a taken **name**.
 
 ## Why
 
-A file opened at a name found free, not made there in one step, is one another user or run makes in the moment between, as a link to a file the program then overwrites — SEI CERT FIO21-C.
+A file opened at a name found free, not made there in one step,
+is one another user or run makes in the moment between,
+as a link to a file the program then overwrites — SEI CERT FIO21-C.
 
 ## Examples
 

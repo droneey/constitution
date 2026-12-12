@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **adapter through another feature** lives in the **composition module** that joins the **feature** whose **port** it answers and the **feature** it answers through.
+Every **adapter through another feature** lives in the **composition module**
+that joins the **feature** whose **port** it answers and the **feature** it answers through.
 
 ## Why
 
-An adapter through another feature speaks both features' languages, so kept in either feature it makes that feature import the other, and kept in an outside system's adapter module it hides a translation between two features where no reader of their combination looks — an anti-corruption layer.
+An adapter through another feature speaks both features' languages,
+so kept in either feature it makes that feature import the other,
+and kept in an outside system's adapter module it hides a translation between two features
+where no reader of their combination looks — an anti-corruption layer.
 
 ## Examples
 

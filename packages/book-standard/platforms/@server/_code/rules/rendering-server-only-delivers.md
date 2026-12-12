@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every **rendering server** only delivers the **program** it renders. It serves **documents**, files and the **tab**'s **configuration**, and proxies its **user**'s session to the API where the API needs it; it reaches no **store** but the one its sessions live in, and runs no **rule of the business**.
+Every **rendering server** only delivers the **program** it renders.
+It serves **documents**, files and the **tab**'s **configuration**,
+and proxies its **user**'s session to the API where the API needs it;
+it reaches no **store** but the one its sessions live in, and runs no **rule of the business**.
 
 ## Why
 
-A web tier with logic of its own is a second backend nobody designed, with its own secrets, failures and copies of the rules.
+A web tier with logic of its own is a second backend nobody designed, with its own secrets,
+failures and copies of the rules.
 
 ## Examples
 

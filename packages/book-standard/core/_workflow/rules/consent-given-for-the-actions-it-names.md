@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **agent's consent** covers only the actions it names. It is never read into silence, taken from a go-ahead given elsewhere, or carried over to another action.
+Every **agent's consent** covers only the actions it names.
+It is never read into silence, taken from a go-ahead given elsewhere,
+or carried over to another action.
 
 ## Why
 
-A go-ahead carried over lets an agent act where its person never saw the act asked, and the person answers for what they did not choose.
+A go-ahead carried over lets an agent act where its person never saw the act asked,
+and the person answers for what they did not choose.
 
 ## Examples
 

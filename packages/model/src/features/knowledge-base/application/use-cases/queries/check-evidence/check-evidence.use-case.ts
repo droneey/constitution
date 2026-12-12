@@ -8,17 +8,23 @@ import { runTreeQueries } from '../../shared/run-tree-queries';
 import type { CheckingDependencies } from '../check-book';
 import type { DeclarationAndLibrary } from '../check-declaration';
 
-/** A unit's declaration, the books it may list, and the unit's files, each with its text where the caller read it. */
+/**
+ * A unit's declaration, the books it may list, and the unit's files,
+ * each with its text where the caller read it.
+ */
 interface EvidenceQuestion extends DeclarationAndLibrary {
   readonly files: readonly ProjectFile[];
 }
 
 /**
- * Checks a unit's files against its declaration: the chapters it does not hold whose markers mark its files, none of
- * a book's chapter it turns off; the chapters it declares or turns off that no evidence covers; and the paths no glob
- * marker that applies in it marks. It answers
- * `texts-needed`, with their paths, where a content marker of a chapter still open needs texts it was not given; called
- * again with them, it decides. It refuses a declaration it cannot read.
+ * Checks a unit's files against its declaration:
+ * the chapters it does not hold whose markers mark its files,
+ * none of a book's chapter it turns off;
+ * the chapters it declares or turns off that no evidence covers;
+ * and the paths no glob marker that applies in it marks.
+ * It answers `texts-needed`, with their paths,
+ * where a content marker of a chapter still open needs texts it was not given;
+ * called again with them, it decides. It refuses a declaration it cannot read.
  */
 const createCheckEvidence =
   (ports: CheckingDependencies) =>

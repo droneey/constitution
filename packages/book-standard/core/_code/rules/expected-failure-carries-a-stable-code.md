@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **expected failure** carries a stable code a caller branches on. It carries details that say what to do.
+Every **expected failure** carries a stable code a caller branches on.
+It carries details that say what to do.
 
 ## Why
 
-A caller with no stable code to branch on reads the failure's shape or its message and breaks when either changes, and one with no details is left to guess what to do.
+A caller with no stable code to branch on reads the failure's shape or its message and breaks
+when either changes, and one with no details is left to guess what to do.
 
 ## Examples
 

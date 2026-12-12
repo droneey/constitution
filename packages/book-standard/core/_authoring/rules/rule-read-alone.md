@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **rule** that tightens no other is read alone: its scope, its **exemptions** and the meaning of its **terms** stand in its own **text** or in the **records** its **terms** name.
+Every **rule** that tightens no other is read alone: its scope,
+its **exemptions** and the meaning of its **terms** stand in its own **text**
+or in the **records** its **terms** name.
 
 ## Why
 
-A rule is delivered, overridden and checked by its slug alone, so a scope or an exception left in the rule it was split from never reaches its reader, who applies it wider or narrower than it is — a complete requirement (ISO/IEC/IEEE 29148).
+A rule is delivered, overridden and checked by its slug alone,
+so a scope or an exception left in the rule it was split from never reaches its reader,
+who applies it wider or narrower than it is — a complete requirement (ISO/IEC/IEEE 29148).
 
 ## Examples
 

@@ -13,7 +13,8 @@ const COLOUR_PREFIX = 'color.';
 const TEXT_PREFIX = 'color.text.';
 const DURATION_PREFIX = 'motion.duration.';
 const SPACE_PREFIX = 'space.';
-// Why: a terminal lays out boxes by their inset and their gaps; the other distances draw nothing there.
+// Why: a terminal lays out boxes by their inset and their gaps;
+// the other distances draw nothing there.
 const SPACE_ROLE_PREFIXES: readonly string[] = [
   'space.inset.',
   'space.gap.',

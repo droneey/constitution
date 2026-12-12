@@ -179,8 +179,9 @@ const checkRepeats = (write: SettingWrite): boolean => {
   return new Set(canonicals).size < canonicals.length;
 };
 
-// Why: a repeat is kept only in a list one write gives alone, so beside another writer it clashes whatever the
-// conditions of either; a clash a base takes part in is the bases' own.
+// Why: a repeat is kept only in a list one write gives alone,
+// so beside another writer it clashes whatever the conditions of either;
+// a clash a base takes part in is the bases' own.
 const listRepeatClashes = (
   path: readonly string[],
   writes: readonly SettingWrite[],
@@ -195,10 +196,12 @@ const listRepeatClashes = (
     : listBaseWriteClashes(leaves);
 };
 
-// Why: a list one write gives alone is written as it stands, repeats included (biome's `:BLANK_LINE:` groups); the
-// items of several writes form a union in the writers' order, each item once at its first place, and a repeat among
-// them clashes; an item a key `<list>[<field>=<value>]` names, written by the key or as a plain item, is one item every
-// writer fills, kept tagged with its key's field so the item can be told by it.
+// Why: a list one write gives alone is written as it stands,
+// repeats included (biome's `:BLANK_LINE:` groups);
+// the items of several writes form a union in the writers' order,
+// each item once at its first place, and a repeat among them clashes;
+// an item a key `<list>[<field>=<value>]` names, written by the key or as a plain item,
+// is one item every writer fills, kept tagged with its key's field so the item can be told by it.
 const mergeLists = (path: readonly string[], writes: readonly SettingWrite[]): Merged => {
   const isAlone = writes.length === 1;
 

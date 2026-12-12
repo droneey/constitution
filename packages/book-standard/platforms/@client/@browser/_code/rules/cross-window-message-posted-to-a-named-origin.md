@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every message the **program** posts to another window or frame names its target **origin**, never `*`.
+Every message the **program** posts to another window or frame names its target **origin**,
+never `*`.
 
 ## Why
 

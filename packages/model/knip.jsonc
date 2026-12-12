@@ -21,7 +21,8 @@
 
     // the grammars the proofs read as `.wasm` files, never imported
     "tree-sitter-.*",
-    // Why: a book is installed only for its path, which the unit's constitution.yaml names, and no code imports it.
+    // Why: a book is installed only for its path, which the unit's constitution.yaml names,
+    // and no code imports it.
     "@droneey/constitution-book-standard",
     "@droneey/constitution-book-stryker-bun",
   ],

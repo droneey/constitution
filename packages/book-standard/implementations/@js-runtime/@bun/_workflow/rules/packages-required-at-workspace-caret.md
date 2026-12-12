@@ -9,7 +9,9 @@ with:
 tightens: null
 ---
 
-Every **package** and the root require each workspace **package** at `workspace:^`. The root installs as a **dependency**, never by **path**, each **package** whose **configuration** it extends.
+Every **package** and the root require each workspace **package** at `workspace:^`.
+The root installs as a **dependency**, never by **path**,
+each **package** whose **configuration** it extends.
 
 ## Why
 

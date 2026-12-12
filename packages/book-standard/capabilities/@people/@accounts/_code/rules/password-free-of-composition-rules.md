@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **sign-in password** is held to a rule of composition, such as a digit or a symbol it has to contain.
+No **sign-in password** is held to a rule of composition,
+such as a digit or a symbol it has to contain.
 
 ## Why
 
-Composition rules push people to predictable passwords, such as a capital first and a digit last — NIST SP 800-63B-4.
+Composition rules push people to predictable passwords, such as a capital first and a digit last —
+NIST SP 800-63B-4.
 
 ## Examples
 

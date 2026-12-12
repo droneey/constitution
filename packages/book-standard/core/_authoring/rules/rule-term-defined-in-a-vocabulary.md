@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **term** that two or more **rules**, a definition or another **chapter** use is a **concept** of a `vocabulary.yaml`, never defined inside a **rule**.
+Every **term** that two or more **rules**,
+a definition or another **chapter** use is a **concept** of a `vocabulary.yaml`,
+never defined inside a **rule**.
 
 ## Why
 
-A term defined inside one rule is missed by the reader of every other rule that uses it, and is soon defined again, differently.
+A term defined inside one rule is missed by the reader of every other rule that uses it,
+and is soon defined again, differently.
 
 ## Examples
 

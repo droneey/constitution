@@ -12,7 +12,8 @@ No **toast** is the only place that shows an **error** or the only path to an ac
 
 ## Why
 
-A toast vanishes, steals no focus and is missed by many, so an error or an action that lives only in it is lost to them.
+A toast vanishes, steals no focus and is missed by many,
+so an error or an action that lives only in it is lost to them.
 
 ## Examples
 

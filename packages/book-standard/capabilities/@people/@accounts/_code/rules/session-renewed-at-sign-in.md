@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **session** gets a new **identifier** at **sign-in** and when its rights rise, and its old **identifier** is invalidated.
+Every **session** gets a new **identifier** at **sign-in** and when its rights rise,
+and its old **identifier** is invalidated.
 
 ## Why
 
-An identifier planted before sign-in otherwise becomes, at sign-in, a session the attacker already holds.
+An identifier planted before sign-in otherwise becomes, at sign-in,
+a session the attacker already holds.
 
 ## Examples
 

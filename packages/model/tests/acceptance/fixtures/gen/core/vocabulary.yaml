@@ -1,6 +1,7 @@
 concepts: []
 fact-types: []
-# set by typescript's and python's chapter.yaml, so at core's chapter level, where the setters see them
+# set by typescript's and python's chapter.yaml, so at core's chapter level,
+# where the setters see them
 parameters:
 - id: banned-words
   type: list

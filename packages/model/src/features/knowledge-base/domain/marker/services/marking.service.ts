@@ -15,8 +15,8 @@ enum SubjectKind {
 }
 
 /**
- * A file, with its text, none where the caller has not read it; or an event, by the name the tool that raises it
- * gives it, in that tool's chapter.
+ * A file, with its text, none where the caller has not read it;
+ * or an event, by the name the tool that raises it gives it, in that tool's chapter.
  */
 type MarkingSubject =
   | {
@@ -37,13 +37,19 @@ enum MarkingStatus {
   TextNeeded = 'text-needed',
 }
 
-/** A concept a subject is an instance of or holds one of, and the markers that mark it there, its kinds' included. */
+/**
+ * A concept a subject is an instance of or holds one of, and the markers that mark it there,
+ * its kinds' included.
+ */
 interface MarkedConcept {
   readonly concept: string;
   readonly markers: readonly string[];
 }
 
-/** A rule the unit binds that a marked concept brings, by its `about` concept, at its level in force. */
+/**
+ * A rule the unit binds that a marked concept brings, by its `about` concept,
+ * at its level in force.
+ */
 interface BroughtRule {
   readonly about: string;
   readonly level: Level;
@@ -51,8 +57,9 @@ interface BroughtRule {
 }
 
 /**
- * What marks a subject in a unit: nothing, since the declaration's `exclude` leaves it out; nothing yet, since a
- * content marker that applies there needs its text; or the concepts marked and the rules they bring.
+ * What marks a subject in a unit: nothing, since the declaration's `exclude` leaves it out;
+ * nothing yet, since a content marker that applies there needs its text;
+ * or the concepts marked and the rules they bring.
  */
 type Marking =
   | {

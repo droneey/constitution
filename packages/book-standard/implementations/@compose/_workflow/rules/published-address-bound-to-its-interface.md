@@ -12,7 +12,8 @@ Every **mapping** under `ports` names the **host**'s network interface it listen
 
 ## Why
 
-A mapping without a network interface listens on every network interface of the host, reachable from its network.
+A mapping without a network interface listens on every network interface of the host,
+reachable from its network.
 
 ## Examples
 

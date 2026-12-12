@@ -1,7 +1,10 @@
-# a project naming books by the path they were installed at, from its folder: `./installed/plain` is the book
-# `plain`; `./installed/base` gives `base`, the library's base found again, B book-found-twice, and holds no
-# `foundation`, A2 names-nothing; `./installed/ghost` holds no book, A2 names-nothing, written as the unit wrote it.
-# Its hooks: an event the program has none of, R0 extra-field; a command that is no text, R0 wrong-type.
+# a project naming books by the path they were installed at, from its folder:
+# `./installed/plain` is the book `plain`;
+# `./installed/base` gives `base`, the library's base found again, B book-found-twice,
+# and holds no `foundation`, A2 names-nothing;
+# `./installed/ghost` holds no book, A2 names-nothing, written as the unit wrote it.
+# Its hooks: an event the program has none of, R0 extra-field;
+# a command that is no text, R0 wrong-type.
 books:
   - ./installed/plain
   - ./installed/base:foundation

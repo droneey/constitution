@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **package** served only by a **registry** that is not open to all, such as a company's own, is installed only from the **registry** the project names for it.
+Every **package** served only by a **registry** that is not open to all, such as a company's own,
+is installed only from the **registry** the project names for it.
 
 ## Why
 

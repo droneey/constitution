@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **failure** **answer** carries an **identifier** of its **occurrence**, by which the **program**'s **operators** find what the **program** recorded of it.
+Every **failure** **answer** carries an **identifier** of its **occurrence**,
+by which the **program**'s **operators** find what the **program** recorded of it.
 
 ## Why
 
-A masked answer otherwise leaves a caller nothing to quote to support, and support nothing to search for.
+A masked answer otherwise leaves a caller nothing to quote to support,
+and support nothing to search for.
 
 ## Examples
 

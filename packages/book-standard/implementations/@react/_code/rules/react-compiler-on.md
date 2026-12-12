@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **component** and **React hook** that an artefact runs is compiled by the React Compiler, by the build of that artefact or, for a published package, before it is published. Exempt: one the Compiler cannot compile, opted out with `'use no memo'` and a comment that says why.
+Every **component** and **React hook** that an artefact runs is compiled by the React Compiler,
+by the build of that artefact or, for a published package, before it is published.
+Exempt: one the Compiler cannot compile, opted out with `'use no memo'` and a comment that says why.
 
 ## Why
 
-A component the Compiler skips is memoised by nobody, so it renders again with every parent and hands its children new values each time; a build that does not fail on a skipped one skips it without a word — React Compiler.
+A component the Compiler skips is memoised by nobody,
+so it renders again with every parent and hands its children new values each time;
+a build that does not fail on a skipped one skips it without a word — React Compiler.
 
 ## Examples
 

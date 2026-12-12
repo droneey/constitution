@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every text and non-text **design token**'s contrast is tested over each background **design token** it is meant to sit on. It is tested in every **theme mode**. A non-text **design token** draws a **control** or a graphic, such as a border, a focus ring or an icon. Each such pair is declared beside the **design tokens**.
+Every text and non-text **design token**'s contrast is tested over each background **design token**
+it is meant to sit on.
+It is tested in every **theme mode**.
+A non-text **design token** draws a **control** or a graphic, such as a border,
+a focus ring or an icon.
+Each such pair is declared beside the **design tokens**.
 
 ## Why
 
-Contrast checked screen by screen misses the pair the next screen uses, and a change of token that breaks a pair, or fades a border or a focus ring, ships until someone looks at that screen in that theme mode — WCAG 2.2, Contrast (Minimum) and Non-text Contrast.
+Contrast checked screen by screen misses the pair the next screen uses,
+and a change of token that breaks a pair, or fades a border or a focus ring,
+ships until someone looks at that screen in that theme mode — WCAG 2.2,
+Contrast (Minimum) and Non-text Contrast.
 
 ## Examples
 

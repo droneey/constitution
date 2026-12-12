@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-In a **typed file**, every **closed set** of named **values** the **program** owns is a **string** `enum`. It is never a union of **string** **literals**, nor an `as const` **array** or object whose **type** names the **set**. Exempt: an **enum subset**.
+In a **typed file**, every **closed set** of named **values** the **program** owns is a **string**
+`enum`.
+It is never a union of **string** **literals**,
+nor an `as const` **array** or object whose **type** names the **set**.
+Exempt: an **enum subset**.
 
 ## Why
 
-A union of literals names no member, so each use repeats the literal and a rename misses some, and an `as const` object needs a second declaration for its type; a string `enum` is TypeScript's one declaration that names each member and holds its value at run time.
+A union of literals names no member, so each use repeats the literal and a rename misses some,
+and an `as const` object needs a second declaration for its type;
+a string `enum` is TypeScript's one declaration that names each member
+and holds its value at run time.
 
 ## Examples
 

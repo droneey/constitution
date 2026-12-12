@@ -1,4 +1,7 @@
 agent-file-points-to-the-rules-and-the-product:
+  # Why: each item of a Markdown file is a block of its own,
+  # so a formatter that re-wraps a paragraph never joins `@PROJECT.md`,
+  # which Claude Code reads as an import, to the sentence after it.
   - ${unit.top}/AGENTS.md:
       - '@PROJECT.md'
       - 'The rules: the Constitution, as `constitution.yaml` names it.'

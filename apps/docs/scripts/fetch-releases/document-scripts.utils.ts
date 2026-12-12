@@ -12,8 +12,8 @@ const SOURCE = /\ssrc="([^"]+)"/;
 const computeIntegrity = (content: Uint8Array): string =>
   `sha384-${new Bun.CryptoHasher('sha384').update(content).digest('base64')}`;
 
-// Why: a browser matches a CSP hash to a script it loads by address only where the element names the
-// file's integrity, so each such script is given it.
+// Why: a browser matches a CSP hash to a script it loads
+// by address only where the element names the file's integrity, so each such script is given it.
 const allowDocumentScripts = (
   html: string,
   computeSourceIntegrity: (source: string) => string,

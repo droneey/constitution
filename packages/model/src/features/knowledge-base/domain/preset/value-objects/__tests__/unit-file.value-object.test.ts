@@ -76,6 +76,14 @@ describe('readFileFormat', () => {
       ],
     },
     {
+      condition: 'when a list lies under the markdown extension',
+      format: FileFormat.Markdown,
+      path: 'AGENTS.md',
+      raw: [
+        '@PROJECT.md',
+      ],
+    },
+    {
       condition: 'when a map lies under a name with no extension and no tag',
       format: undefined,
       path: 'Makefile',
@@ -102,7 +110,7 @@ describe('readFileFormat', () => {
     {
       condition: 'when a text lies under another tag',
       format: undefined,
-      path: 'AGENTS.md',
+      path: 'NOTICE',
       raw: buildTagged(PresetTag.Regex, 'x'),
     },
   ])('should read the format $format $condition', ({ format, path, raw }) => {

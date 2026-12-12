@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **declaration** a **package** publishes carries **documentation**. Exempt: a **declaration** of a **generated file**.
+Every **declaration** a **package** publishes carries **documentation**.
+Exempt: a **declaration** of a **generated file**.
 
 ## Why
 
-A package's caller reads its documentation in place of its code, so a published declaration with none sends every caller into the code behind it, and the caller comes to rely on what it finds there rather than on what the package promises — information hiding.
+A package's caller reads its documentation in place of its code,
+so a published declaration with none sends every caller into the code behind it,
+and the caller comes to rely on what it finds there rather than on what the package promises —
+information hiding.
 
 ## Examples
 

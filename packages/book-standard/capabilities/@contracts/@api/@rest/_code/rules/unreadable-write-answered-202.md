@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every REST **API write** whose **effect** its caller cannot yet read answers `202`. It never answers a success that says it is done, such as `200`, `201` or `204`.
+Every REST **API write** whose **effect** its caller cannot yet read answers `202`.
+It never answers a success that says it is done, such as `200`, `201` or `204`.
 
 ## Why
 
-A success that says the write is done tells its caller that what it wrote is there to read, so a caller that reads a write the program's reads have not caught up with gets a `404` and retries a write that took effect.
+A success that says the write is done tells its caller that what it wrote is there to read,
+so a caller that reads a write the program's reads have not caught up with gets a `404`
+and retries a write that took effect.
 
 ## Examples
 

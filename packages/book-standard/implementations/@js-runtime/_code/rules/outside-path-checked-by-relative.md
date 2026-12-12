@@ -8,11 +8,18 @@ with: []
 tightens: outside-path-confined-to-its-root
 ---
 
-Every **path** built from **outside input** is confined by `path.relative` between real **paths**. It is resolved with `path.resolve(root, input)`, taken to its real **path** by `fs.realpath` — of its **folder**, for a file not yet made — and refused when `path.relative` from the root's real **path** is `..`, starts with `..` and a separator, or is absolute; where another writer can change the tree, the file is opened and its handle's `stat()` device and inode are compared with those of the checked real **path**.
+Every **path** built from **outside input** is confined by `path.relative` between real **paths**.
+It is resolved with `path.resolve(root, input)`, taken to its real **path** by `fs.realpath` —
+of its **folder**, for a file not yet made —
+and refused when `path.relative` from the root's real **path** is `..`,
+starts with `..` and a separator, or is absolute; where another writer can change the tree,
+the file is opened and its handle's `stat()` device
+and inode are compared with those of the checked real **path**.
 
 ## Why
 
-`path.join` follows every `..` it is given, out of the root, and a check on the string before it is resolved misses an encoded or nested one.
+`path.join` follows every `..` it is given, out of the root,
+and a check on the string before it is resolved misses an encoded or nested one.
 
 ## Examples
 

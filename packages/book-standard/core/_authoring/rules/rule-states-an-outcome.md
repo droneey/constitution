@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **rule** states the **checkable outcome** it asks for and asks for no means that reaches it, other than a means other **code** relies on and the named forms its **checkable outcome** can take.
+Every **rule** states the **checkable outcome** it asks for and asks for no means that reaches it,
+other than a means other **code** relies on and the named forms its **checkable outcome** can take.
 
 ## Why
 
-A means written into a rule binds every project to one technique and outlives the reason it was chosen, while the outcome it served goes unchecked — specify the what, not the how.
+A means written into a rule binds every project to one technique
+and outlives the reason it was chosen, while the outcome it served goes unchecked —
+specify the what, not the how.
 
 ## Examples
 

@@ -54,7 +54,8 @@ const ChapterId = {
 const coreChapter: ChapterId = ChapterId.create('core');
 
 const SLICE_MARK = '_';
-// Why: a person names a slice bare after a colon (`book-standard:code`); only its folder holds the `_` mark.
+// Why: a person names a slice bare after a colon (`book-standard:code`);
+// only its folder holds the `_` mark.
 const SLICE_SEPARATOR = ':';
 
 const SliceName = {
@@ -90,14 +91,17 @@ const Requirement = {
   write: writeRequirement,
 };
 
-/** A book a book requires, and the slice of it, none where it requires the book's chapter levels. */
+/**
+ * A book a book requires, and the slice of it, none where it requires the book's chapter levels.
+ */
 interface Requirement {
   readonly book: BookId;
   readonly slice: SliceName | undefined;
 }
 
-// Why: a declaration names a book by the folder its project's package manager installed it in, from the unit's folder
-// (`./node_modules/acme-book`, `.` for the unit's own folder), so the Constitution knows the path and no manager.
+// Why: a declaration names a book by the folder its project's package manager installed it in,
+// from the unit's folder (`./node_modules/acme-book`, `.` for the unit's own folder),
+// so the Constitution knows the path and no manager.
 interface BookPath {
   readonly path: string;
   readonly slice: SliceName | undefined;
@@ -109,8 +113,8 @@ const PATH_START = '.';
 
 const sliceForm = new RegExp(`^${ID_PART}$`);
 
-// Why: a path stays inside its unit, so it starts at the unit's folder and never climbs out of it; it ends at a
-// book's folder, never a slice's, since a slice is named after the colon.
+// Why: a path stays inside its unit, so it starts at the unit's folder and never climbs out of it;
+// it ends at a book's folder, never a slice's, since a slice is named after the colon.
 const readBookPath = (text: string): BookPath | undefined => {
   const cut = text.lastIndexOf(SLICE_SEPARATOR);
   const path = cut === -1 ? text : text.slice(0, cut);

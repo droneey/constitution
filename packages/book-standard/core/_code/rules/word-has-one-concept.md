@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **word** names one **concept**, never two. Exempt: a **word** the **glossary** gives one meaning in each part of the **program** it names.
+Every **word** names one **concept**, never two.
+Exempt: a **word** the **glossary** gives one meaning in each part of the **program** it names.
 
 ## Why
 

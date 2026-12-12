@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **absence** is tested by `is None` or `is not None`, never by truthiness, while the **value** is not a `bool`. While `None` is itself a **value** a caller passes, “**not given**” is one sentinel declared once. The sentinel is the built-in `sentinel` while the `requires-python` floor is 3.15 or later, and the one **member** of an `enum.Enum` of its own while it is lower, never of a `StrEnum` or an `IntEnum`.
+Every **absence** is tested by `is None` or `is not None`, never by truthiness,
+while the **value** is not a `bool`.
+While `None` is itself a **value** a caller passes, “**not given**” is one sentinel declared once.
+The sentinel is the built-in `sentinel` while the `requires-python` floor is 3.15 or later,
+and the one **member** of an `enum.Enum` of its own while it is lower,
+never of a `StrEnum` or an `IntEnum`.
 
 ## Why
 
-Truthiness also treats `0`, `''` and `[]` as absent, and one `None` for “not given” and “cleared” makes a patch clear a field nobody named — PEP 8 and PEP 661.
+Truthiness also treats `0`, `''` and `[]` as absent,
+and one `None` for “not given” and “cleared” makes a patch clear a field nobody named —
+PEP 8 and PEP 661.
 
 ## Examples
 

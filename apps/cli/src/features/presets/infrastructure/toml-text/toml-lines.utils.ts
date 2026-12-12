@@ -7,7 +7,8 @@ import { TextLines } from '../../domain/splice/value-objects';
 const readKeyName = (key: AST.TOMLBare | AST.TOMLQuoted): string =>
   key.type === 'TOMLBare' ? key.name : key.value;
 
-// Why: an item of an array of tables is keyed by its index, a number, so it never meets a table's key of the same digits.
+// Why: an item of an array of tables is keyed by its index, a number,
+// so it never meets a table's key of the same digits.
 type TomlKey = number | string;
 
 interface KeyValue {
@@ -54,13 +55,17 @@ const insertAt = (
     offset: number;
     lines: string;
   },
-): readonly Replacement[] => [
-  {
-    end: at.offset,
-    start: at.offset,
-    text: `${at.offset === text.length && text !== '' && !text.endsWith('\n') ? TextLines.readLineEnd(text) : ''}${at.lines}`,
-  },
-];
+): readonly Replacement[] => {
+  const isLastLineOpen = at.offset === text.length && text !== '' && !text.endsWith('\n');
+
+  return [
+    {
+      end: at.offset,
+      start: at.offset,
+      text: `${isLastLineOpen ? TextLines.readLineEnd(text) : ''}${at.lines}`,
+    },
+  ];
+};
 
 const checkIsAloneOnLine = (text: string, start: number): boolean =>
   text.slice(TextLines.findLineStart(text, start), start).trim() === '';
@@ -94,8 +99,9 @@ const spreadArray = (text: string, array: AST.TOMLArray, indent: string): string
     : `[\n${items.map((written) => `${indent}${ITEM_INDENT}${written},\n`).join('')}${indent}]`;
 };
 
-// Why: every list the CLI writes holds one item a line, so a change to one item is one line of a diff; an inline
-// table holds its lists on its own line, as TOML 1.0 asks.
+// Why: every list the CLI writes holds one item a line,
+// so a change to one item is one line of a diff; an inline table holds its lists on its own line,
+// as TOML 1.0 asks.
 const spreadArrays = (text: string): string => {
   const arrays = listKeyValues(parseTOML(text)).flatMap(({ node }) =>
     node.value.type === 'TOMLArray'

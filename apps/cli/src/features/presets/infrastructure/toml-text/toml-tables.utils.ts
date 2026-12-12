@@ -19,8 +19,8 @@ const readValue = (tree: YamlValue, path: LeafPath): YamlValue => {
   return found.status === FindStatus.Found ? found.value : undefined;
 };
 
-// Why: an item is keyed by its index, as the parser keys an item of an array of tables; an item no list holds is keyed
-// by NaN, which equals no key, so its edit is refused.
+// Why: an item is keyed by its index, as the parser keys an item of an array of tables;
+// an item no list holds is keyed by NaN, which equals no key, so its edit is refused.
 const readKeys = (program: AST.TOMLProgram, path: LeafPath): readonly TomlKey[] => {
   const tree = Tree.convertFromPlain(getStaticTOMLValue(program));
 
@@ -78,7 +78,8 @@ const findLeadStart = (text: string, offset: number): number => {
     : start;
 };
 
-// Why: an item is added after a blank line, so it goes with that line and gives back the text it was added to.
+// Why: an item is added after a blank line,
+// so it goes with that line and gives back the text it was added to.
 const removeTables = (
   {
     program,

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **instruction file** for **agents** points to where the **rules** and the **product**'s **facts** are: the Constitution and `PROJECT.md`. It restates a **rule** only where a **preset** writes it.
+Every **instruction file** for **agents** points to where the **rules**
+and the **product**'s **facts** are: the Constitution and `PROJECT.md`.
+It restates a **rule** only where a **preset** writes it.
 
 ## Why
 
-An agent finds the rules and the product's facts only where its instruction file points, and a rule restated there by hand drifts from its source until the agent follows two versions of it — a single source of truth. A line a preset writes is written from its rule and checked against it, so it cannot drift.
+An agent finds the rules and the product's facts only where its instruction file points,
+and a rule restated there by hand drifts from its source
+until the agent follows two versions of it — a single source of truth.
+A line a preset writes is written from its rule and checked against it, so it cannot drift.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every vendor's **client** in ${parameter.libs}/ is a **folder module** of its own, one per **outside system**.
+Every vendor's **client** in ${parameter.libs}/ is a **folder module** of its own,
+one per **outside system**.
 
 ## Why
 
-Two systems' clients in one folder module change together whenever either system changes, and the adapters of one system import the other's with it.
+Two systems' clients in one folder module change together whenever either system changes,
+and the adapters of one system import the other's with it.
 
 ## Examples
 

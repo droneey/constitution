@@ -12,7 +12,8 @@ No list that can grow is mapped by **code** inside a `ScrollView`.
 
 ## Why
 
-A `ScrollView` mounts every child at once, so a mapped list in it renders every row however long it grows.
+A `ScrollView` mounts every child at once,
+so a mapped list in it renders every row however long it grows.
 
 ## Examples
 

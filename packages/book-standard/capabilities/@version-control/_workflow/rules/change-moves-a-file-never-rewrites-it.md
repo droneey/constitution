@@ -12,7 +12,9 @@ Every **change** that moves a **file** moves it, never deletes it and writes it 
 
 ## Why
 
-A file deleted and written anew can lose or alter its content unseen, and the repository history no longer follows it across the move, so its past stops at the change that moved it.
+A file deleted and written anew can lose or alter its content unseen,
+and the repository history no longer follows it across the move,
+so its past stops at the change that moved it.
 
 ## Examples
 

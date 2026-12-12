@@ -12,7 +12,8 @@ Every **plugin** that holds a **rule** is named after that **rule**'s **slug**.
 
 ## Why
 
-A plugin named otherwise cannot be traced to the rule it holds, so whoever changes the rule never finds it.
+A plugin named otherwise cannot be traced to the rule it holds,
+so whoever changes the rule never finds it.
 
 ## Examples
 

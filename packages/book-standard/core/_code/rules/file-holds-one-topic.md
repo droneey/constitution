@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **file** holds one **topic**. An unrelated export goes to its own **file**. Every **file** is named after its **topic**.
+Every **file** holds one **topic**.
+An unrelated export goes to its own **file**.
+Every **file** is named after its **topic**.
 
 ## Why
 
-A file of two topics hides one behind the other, so a reader looks for it elsewhere, and a change to either touches the file of both.
+A file of two topics hides one behind the other, so a reader looks for it elsewhere,
+and a change to either touches the file of both.
 
 ## Examples
 

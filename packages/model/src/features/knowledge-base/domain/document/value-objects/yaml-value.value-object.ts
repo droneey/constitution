@@ -1,4 +1,6 @@
-/** A YAML node with a tag outside YAML's core tags: its tag without the leading `!`, and its value. */
+/**
+ * A YAML node with a tag outside YAML's core tags: its tag without the leading `!`, and its value.
+ */
 interface YamlTagged {
   readonly tag: string;
   readonly value: YamlValue;
@@ -8,9 +10,10 @@ interface YamlTagged {
 type YamlMap = ReadonlyMap<string, YamlValue>;
 
 /**
- * A YAML node as the model reads it. `undefined` stands for a null, a missing node and any scalar that is no text,
- * number or boolean; a map's keys are texts; a node with a tag outside YAML's core tags is `{ tag, value }`, its tag
- * without the leading `!`.
+ * A YAML node as the model reads it.
+ * `undefined` stands for a null, a missing node and any scalar that is no text, number or boolean;
+ * a map's keys are texts;
+ * a node with a tag outside YAML's core tags is `{ tag, value }`, its tag without the leading `!`.
  */
 type YamlValue =
   | string
@@ -21,7 +24,10 @@ type YamlValue =
   | YamlMap
   | YamlTagged;
 
-/** Why `YamlReader` refuses a text, each member's value the code a refusal and an `unreadable` finding carry. */
+/**
+ * Why `YamlReader` refuses a text,
+ * each member's value the code a refusal and an `unreadable` finding carry.
+ */
 enum YamlRefusal {
   AliasCycle = 'alias-cycle',
   KeyNotScalar = 'key-not-scalar',
@@ -31,7 +37,9 @@ enum YamlRefusal {
   Unparsable = 'unparsable',
 }
 
-/** Where in a text the YAML library places a problem: its line and its column, both counted from 1. */
+/**
+ * Where in a text the YAML library places a problem: its line and its column, both counted from 1.
+ */
 interface YamlPosition {
   readonly column: number;
   readonly line: number;
@@ -50,8 +58,8 @@ interface YamlRefused {
 }
 
 /**
- * What `YamlReader` answers: the text's tree, or why the text cannot be read, with the place the YAML library gives
- * where it gives one.
+ * What `YamlReader` answers: the text's tree, or why the text cannot be read,
+ * with the place the YAML library gives where it gives one.
  */
 type YamlRead =
   | YamlRefused

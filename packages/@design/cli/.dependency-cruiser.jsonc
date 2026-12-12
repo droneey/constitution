@@ -2,7 +2,8 @@
   "extends": "./.droneey/constitution/presets.gen/dependency-cruiser/.dependency-cruiser.jsonc",
   "forbidden": [
     {
-      // Why: only the Ink face holds framework code, so "." and the slices it offers stay framework-free.
+      // Why: only the Ink face holds framework code,
+      // so "." and the slices it offers stay framework-free.
       "name": "framework-held-only-by-its-face",
       "severity": "error",
       "from": {
@@ -18,7 +19,8 @@
       },
     },
     {
-      // Why: the theme is drawn from an output, so the dependency runs from theme to output and never back.
+      // Why: the theme is drawn from an output,
+      // so the dependency runs from theme to output and never back.
       "name": "output-reaches-no-theme",
       "severity": "error",
       "from": {

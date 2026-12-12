@@ -23,7 +23,8 @@ const parse = (text: string): Parsed => {
   return node === undefined ? FileText.unparsed : FileText.createParsed(JsonTree.readNode(node));
 };
 
-// Why: a number JSON cannot hold, such as NaN or an infinity, is refused rather than written as null.
+// Why: a number JSON cannot hold, such as NaN or an infinity,
+// is refused rather than written as null.
 const render = (tree: YamlValue): Rendered => {
   const written = JsonTree.write(tree, {
     indent: '',

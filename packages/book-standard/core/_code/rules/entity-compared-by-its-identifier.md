@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **entity** is told apart from another only by its **identifier**, never by a comparison of its whole data.
+Every **entity** is told apart from another only by its **identifier**,
+never by a comparison of its whole data.
 
 ## Why
 
-An entity's data changes through its life, so a comparison of its data counts one entity as two — the entity pattern.
+An entity's data changes through its life, so a comparison of its data counts one entity as two —
+the entity pattern.
 
 ## Examples
 

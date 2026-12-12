@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **security check** that guards **access** or trust, such as a signature, an allowlist, a **token** or a lookup of rights, fails closed: when it cannot decide, as on a **failure**, a **timeout** or a missing **setting**, it refuses.
+Every **security check** that guards **access** or trust, such as a signature, an allowlist,
+a **token** or a lookup of rights, fails closed: when it cannot decide, as on a **failure**,
+a **timeout** or a missing **setting**, it refuses.
 
 ## Why
 
-An attacker who can make the check fail otherwise passes it, and a missing setting that allows opens the door on the first misconfigured deployment — fail-safe defaults.
+An attacker who can make the check fail otherwise passes it,
+and a missing setting that allows opens the door on the first misconfigured deployment —
+fail-safe defaults.
 
 ## Examples
 

@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every piece of **personal data** that a server of the project holds and can restore is left out of the device's backups.
+Every piece of **personal data** that a server of the project holds
+and can restore is left out of the device's backups.
 
 ## Why
 
-A backup restored to another device carries the person's data to a device and an account they may not hold, though the server could have given it back.
+A backup restored to another device carries the person's data to a device
+and an account they may not hold, though the server could have given it back.
 
 ## Examples
 

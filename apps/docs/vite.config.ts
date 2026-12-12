@@ -16,8 +16,8 @@ const manifestShape = z.object({
 // Why: the site documents the standard book, so it is served under the book's release.
 const { version: constitutionVersion } = manifestShape.parse(bookManifest);
 
-// Why: the model's sources are TypeScript that Node cannot load from the config's bundle, so Vite's runner reads them,
-// as fumadocs-mdx reads source.config.ts.
+// Why: the model's sources are TypeScript that Node cannot load from the config's bundle,
+// so Vite's runner reads them, as fumadocs-mdx reads source.config.ts.
 const {
   module: { createSiteModules },
 } = await runnerImport<typeof import('./scripts/site')>('./scripts/site/index.ts');
@@ -80,7 +80,8 @@ export default defineConfig({
     react(),
     babel({
       presets: [
-        // Why: a component the Compiler cannot compile fails the build, not ships unmemoized without a word.
+        // Why: a component the Compiler cannot compile fails the build,
+        // not ships unmemoized without a word.
         reactCompilerPreset({
           panicThreshold: 'all_errors',
         }),

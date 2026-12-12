@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **change** reaches the **main line** through a reviewed **change request**. Exempt: the **release automation**'s **release commit** and **release tag**.
+Every **change** reaches the **main line** through a reviewed **change request**.
+Exempt: the **release automation**'s **release commit** and **release tag**.
 
 ## Why
 
-Review is the last point where a person sees the change before it ships, and a change that skips it ships unseen.
+Review is the last point where a person sees the change before it ships,
+and a change that skips it ships unseen.
 
 ## Examples
 

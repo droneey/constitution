@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every YAML file and reader keeps to YAML 1.2's core schema. The **program**'s readers resolve by it. A **scalar** meant as **text** that any reader resolves otherwise is quoted. No **mapping** uses `<<`. No **string** holding a backslash is double-quoted. The **program**'s readers build every timestamp, an explicitly tagged `!!timestamp` included, as **text**. Exempt: a key or `<<` the **file**'s own reader defines.
+Every YAML file and reader keeps to YAML 1.2's core schema.
+The **program**'s readers resolve by it.
+A **scalar** meant as **text** that any reader resolves otherwise is quoted.
+No **mapping** uses `<<`.
+No **string** holding a backslash is double-quoted.
+The **program**'s readers build every timestamp, an explicitly tagged `!!timestamp` included,
+as **text**.
+Exempt: a key or `<<` the **file**'s own reader defines.
 
 ## Why
 
-YAML 1.1 readers turn `no`, `0755` and dates into other types, merge keys differ between readers, and a double-quoted `\b` becomes a control character — YAML 1.2.
+YAML 1.1 readers turn `no`, `0755` and dates into other types, merge keys differ between readers,
+and a double-quoted `\b` becomes a control character — YAML 1.2.
 
 ## Examples
 

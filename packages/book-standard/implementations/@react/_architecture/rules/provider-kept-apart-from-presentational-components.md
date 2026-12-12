@@ -12,7 +12,10 @@ Every **provider** lives in ${parameter.provider}/, never among the **presentati
 
 ## Why
 
-A provider filed among the presentational components is read as one of them, so its reader looks for markup it never renders and for data and callbacks it never takes, and it changes beside them though it changes for another reason, when what the components below it use changes — the common closure principle.
+A provider filed among the presentational components is read as one of them,
+so its reader looks for markup it never renders and for data and callbacks it never takes,
+and it changes beside them though it changes for another reason,
+when what the components below it use changes — the common closure principle.
 
 ## Examples
 

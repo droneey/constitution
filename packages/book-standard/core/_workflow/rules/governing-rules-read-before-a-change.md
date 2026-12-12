@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **change** an **agent** or a **person** makes begins only once they have read every **active rule** that governs what it touches. Those of **core** come first, then each **chapter**'s from the most general down.
+Every **change** an **agent** or a **person** makes begins only
+once they have read every **active rule** that governs what it touches.
+Those of **core** come first, then each **chapter**'s from the most general down.
 
 ## Why
 
-A rule first read when the work is done is met as a breach to undo, and the work built on the breach is done twice; and a specific chapter's rule read before the general one it tightens is taken for the whole demand.
+A rule first read when the work is done is met as a breach to undo,
+and the work built on the breach is done twice;
+and a specific chapter's rule read before the general one it tightens is taken for the whole demand.
 
 ## Examples
 

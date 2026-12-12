@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **package** of ${parameter.deployed-unit}/ imports another **package** of ${parameter.deployed-unit}/.
+No **package** of
+${parameter.deployed-unit}/ imports another **package** of ${parameter.deployed-unit}/.
 
 ## Why
 
-A package that knows another cannot be released, changed or removed alone; what two of them need goes to `packages/`.
+A package that knows another cannot be released, changed or removed alone;
+what two of them need goes to `packages/`.
 
 ## Examples
 

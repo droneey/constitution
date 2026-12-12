@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every **aggregate transition** and every **aggregate**'s **rebuild from storage** is a free **function**, never a **function** the **aggregate**'s **companion** holds. An **aggregate transition** is one of its **concept**'s ${parameter.aggregate-transition-folder}/. A **rebuild from storage**, which its aggregate repository's **adapter** calls, is one its root's **file** exports beside the **type**.
+Every **aggregate transition**
+and every **aggregate**'s **rebuild from storage** is a free **function**,
+never a **function** the **aggregate**'s **companion** holds.
+An **aggregate transition** is one of its **concept**'s ${parameter.aggregate-transition-folder}/.
+A **rebuild from storage**, which its aggregate repository's **adapter** calls,
+is one its root's **file** exports beside the **type**.
 
 ## Why
 
-The companion goes onto the feature's surface with the aggregate's predicates and derived values, so a transition or a rebuild it holds goes there too, and a presentation or an adapter that imports the companion can change the aggregate, while a use case that reaches the rebuild builds an aggregate its starting transition never checked.
+The companion goes onto the feature's surface with the aggregate's predicates and derived values,
+so a transition or a rebuild it holds goes there too,
+and a presentation or an adapter that imports the companion can change the aggregate,
+while a use case that reaches the rebuild builds an aggregate its starting transition never checked.
 
 ## Examples
 

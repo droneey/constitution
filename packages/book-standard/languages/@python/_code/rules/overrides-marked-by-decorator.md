@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every overriding **method** is decorated `@typing.override`. Exempt: `__init__`, `__new__` and `__init_subclass__`.
+Every overriding **method** is decorated `@typing.override`.
+Exempt: `__init__`, `__new__` and `__init_subclass__`.
 
 ## Why
 

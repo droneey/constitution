@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every new **dependency**, an **extension of an agent** included, has a **reason** it cannot be a few lines of the project's own.
+Every new **dependency**, an **extension of an agent** included,
+has a **reason** it cannot be a few lines of the project's own.
 
 ## Why
 
-A dependency added for what a few lines would do brings its own updates, vulnerabilities and licence for nothing the project needed.
+A dependency added for what a few lines would do brings its own updates,
+vulnerabilities and licence for nothing the project needed.
 
 ## Examples
 

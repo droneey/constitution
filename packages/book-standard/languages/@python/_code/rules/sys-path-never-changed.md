@@ -10,7 +10,8 @@ No **code** changes `sys.path`.
 
 ## Why
 
-Code that changes `sys.path` makes a module import one way in the program and another in the specs or a tool, or shadows an installed package with a file of the working folder.
+Code that changes `sys.path` makes a module import one way in the program and another in the specs
+or a tool, or shadows an installed package with a file of the working folder.
 
 ## Examples
 

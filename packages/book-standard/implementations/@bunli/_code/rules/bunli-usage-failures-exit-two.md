@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every bunli **program** is configured in **code** through `createCLI`, keeping no `bunli.config.*`. It turns bunli's own usage **exit** `1` into `2`.
+Every bunli **program** is configured in **code** through `createCLI`, keeping no `bunli.config.*`.
+It turns bunli's own usage **exit** `1` into `2`.
 
 ## Why
 

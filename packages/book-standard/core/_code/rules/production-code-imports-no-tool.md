@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **production code** imports only the **dependencies** it runs on, never one whose one job is building, testing or linting the **program**.
+All **production code** imports only the **dependencies** it runs on,
+never one whose one job is building, testing or linting the **program**.
 
 ## Why
 
-A tool imported by the program ships with it, and its next release changes the program without anyone choosing it.
+A tool imported by the program ships with it,
+and its next release changes the program without anyone choosing it.
 
 ## Examples
 

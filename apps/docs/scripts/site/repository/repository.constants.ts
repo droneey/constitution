@@ -21,7 +21,8 @@ const siteDocuments: Readonly<Record<string, string>> = {
   'DECISIONS.md': 'decisions',
 };
 
-// Why: the book's layers are its pages' top folders; written out, so the site's server holds none of the model.
+// Why: the book's layers are its pages' top folders;
+// written out, so the site's server holds none of the model.
 const siteLayers: readonly string[] = [
   'core',
   'capabilities',

@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **tool server** over HTTP meant to run on the **user**'s machine binds only the loopback **address**.
+Every **tool server** over HTTP meant to run on the **user**'s machine binds only the loopback
+**address**.
 
 ## Why
 

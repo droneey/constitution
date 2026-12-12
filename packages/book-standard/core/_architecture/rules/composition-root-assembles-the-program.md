@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Only the **composition root** assembles the **program**. It chooses every concrete **implementation**, builds every **adapter**, **use case** and stateful **resource** — a **client**, a pool of connections, a cache —, wraps each **implementation** of a **contract** in the **behaviour** added around it and connects them, in its own **files** or where the **chapter** of the **program**'s **framework** names.
+Only the **composition root** assembles the **program**.
+It chooses every concrete **implementation**, builds every **adapter**,
+**use case** and stateful **resource** — a **client**, a pool of connections, a cache —,
+wraps each **implementation** of a **contract** in the **behaviour** added around it
+and connects them, in its own **files** or
+where the **chapter** of the **program**'s **framework** names.
 
 ## Why
 
-A concrete choice made outside the root is hidden in the unit that makes it, so the program's shape cannot be read in one place nor the choice replaced — the composition root pattern.
+A concrete choice made outside the root is hidden in the unit that makes it,
+so the program's shape cannot be read in one place nor the choice replaced —
+the composition root pattern.
 
 ## Examples
 

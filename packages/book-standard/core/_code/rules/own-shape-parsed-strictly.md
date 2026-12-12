@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **shape** the **program** owns is parsed strictly, a **configuration file** its **user** writes included. Exempt: a **shape written across versions**, such as a stored record or a message between the **program**'s instances.
+Every **shape** the **program** owns is parsed strictly,
+a **configuration file** its **user** writes included.
+Exempt: a **shape written across versions**,
+such as a stored record or a message between the **program**'s instances.
 
 ## Why
 
-A loose parse of the program's own shape lets in what the program does not know, and the mistake surfaces far from where it entered.
+A loose parse of the program's own shape lets in what the program does not know,
+and the mistake surfaces far from where it entered.
 
 ## Examples
 

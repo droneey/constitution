@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **package** others import is checked as its consumers load it. Its exported generic or conditional **types** are proven by **type** **cases**. While others install it from outside its **repository**, such as from a **registry**, a git URL or a tarball, each export of its **production code** states its **type** where its **declaration** needs one, so declarations emit file by file, and it is type-checked under each supported runtime's resolution, never a bundler's.
+Every **package** others import is checked as its consumers load it.
+Its exported generic or conditional **types** are proven by **type** **cases**.
+While others install it from outside its **repository**, such as from a **registry**,
+a git URL or a tarball, each export of its **production code** states its **type**
+where its **declaration** needs one, so declarations emit file by file,
+and it is type-checked under each supported runtime's resolution, never a bundler's.
 
 ## Why
 
-An inferred export type changes the consumer's declarations unseen, a bundler's resolution passes an import a runtime refuses, and nothing else fails when a computed type changes — TypeScript isolatedDeclarations.
+An inferred export type changes the consumer's declarations unseen,
+a bundler's resolution passes an import a runtime refuses,
+and nothing else fails when a computed type changes — TypeScript isolatedDeclarations.
 
 ## Examples
 

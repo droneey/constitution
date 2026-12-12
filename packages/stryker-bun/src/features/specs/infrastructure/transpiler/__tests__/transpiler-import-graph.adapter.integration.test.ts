@@ -59,8 +59,8 @@ for (const [filePath, text] of Object.entries(unitFiles)) {
 
 const startFolderPath = process.cwd();
 
-// Why: Stryker runs the program in the unit, where the name of a module of the runtime reads as a path
-// inside it.
+// Why: Stryker runs the program in the unit,
+// where the name of a module of the runtime reads as a path inside it.
 beforeAll(() => {
   process.chdir(unitFolderPath);
 });

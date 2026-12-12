@@ -1,7 +1,8 @@
-# nested: the model's projects/nested, root ⊃ apps/a ⊃ apps/a/lib, and apps/b, with:
-# apps/a/jtool.json holding `"extends": "x"` (a shape clash); apps/b/jtool.json a JSONC file with its own
-# extends entries and comments (the import goes first); a root .gitattributes with a project line; the
-# project's own AGENTS.md; and under apps/b's exclude (vendor/**) a declaration that would refuse if read,
+# nested: the model's projects/nested, root ⊃ apps/a ⊃ apps/a/lib, and apps/b,
+# with: apps/a/jtool.json holding `"extends": "x"` (a shape clash);
+# apps/b/jtool.json a JSONC file with its own extends entries and comments (the import goes first);
+# a root .gitattributes with a project line; the project's own AGENTS.md;
+# and under apps/b's exclude (vendor/**) a declaration that would refuse if read,
 # beside a presets.gen nothing may touch. See ../../README.md.
 
 setup:
@@ -102,7 +103,8 @@ cases:
               leaves:
                 - - k: extends
                   - i: ./.droneey/constitution/presets.gen/jtool/jtool.json
-            # nothing under apps/b/vendor/: it is apps/b's exclude (inv18Units, inv19ExcludeBelongsToItsUnit)
+            # nothing under apps/b/vendor/:
+            # it is apps/b's exclude (inv18Units, inv19ExcludeBelongsToItsUnit)
       - write:
           exit: 0
           written:
@@ -179,7 +181,8 @@ cases:
             - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
               kind: extra
               leaves: []
-            # apps/a/lib's .jtoolrc and jtool.json are tails now: kept and never reported (§2, inv15TailsAreTheProjects)
+            # apps/a/lib's .jtoolrc and jtool.json are tails now:
+            # kept and never reported (§2, inv15TailsAreTheProjects)
       - write:
           exit: 0
           written:
@@ -222,7 +225,8 @@ cases:
             - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
               kind: extra
               leaves: []
-            # apps/a/lib's .jtoolrc and jtool.json are tails now: kept and never reported (§2, inv15TailsAreTheProjects)
+            # apps/a/lib's .jtoolrc and jtool.json are tails now:
+            # kept and never reported (§2, inv15TailsAreTheProjects)
       - write:
           exit: 0
           written:
@@ -282,7 +286,8 @@ cases:
             - path: apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js
               kind: extra
               leaves: []
-            # apps/a/lib's .jtoolrc and jtool.json are tails now: kept and never reported (§2, inv15TailsAreTheProjects)
+            # apps/a/lib's .jtoolrc and jtool.json are tails now:
+            # kept and never reported (§2, inv15TailsAreTheProjects)
       - write:
           exit: 0
           written:

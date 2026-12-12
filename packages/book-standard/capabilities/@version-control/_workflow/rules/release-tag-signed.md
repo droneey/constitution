@@ -12,7 +12,8 @@ Every **release tag** is signed by the identity that made the **numbered release
 
 ## Why
 
-An unsigned release tag proves nothing of who released the code, so an attacker who can push a release tag passes off their code as a numbered release.
+An unsigned release tag proves nothing of who released the code,
+so an attacker who can push a release tag passes off their code as a numbered release.
 
 ## Examples
 

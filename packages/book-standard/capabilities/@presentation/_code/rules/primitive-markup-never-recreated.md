@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-No **component** re-creates a **component primitive**'s markup. One that needs it composes the **component primitive**. Nor is a **component** installed as **source** where the **program**'s own **components** already hold an equivalent.
+No **component** re-creates a **component primitive**'s markup.
+One that needs it composes the **component primitive**.
+Nor is a **component** installed as **source**
+where the **program**'s own **components** already hold an equivalent.
 
 ## Why
 
-Each re-created component primitive is a second version that drifts in look and behaviour, and in accessibility first — DRY.
+Each re-created component primitive is a second version that drifts in look and behaviour,
+and in accessibility first — DRY.
 
 ## Examples
 

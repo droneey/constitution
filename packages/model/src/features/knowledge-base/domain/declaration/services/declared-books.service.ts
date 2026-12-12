@@ -85,8 +85,9 @@ interface FoundBook {
   readonly name: string;
 }
 
-// Why: the books join by their `book.yaml` ids, so a path is read as the id of the book found at it; one found at no
-// path stays a path, which names nothing.
+// Why: the books join by their `book.yaml` ids,
+// so a path is read as the id of the book found at it; one found at no path stays a path,
+// which names nothing.
 const resolveBookPaths = (
   record: DeclarationRecord,
   found: readonly FoundBook[],
@@ -106,7 +107,8 @@ const resolveBookPaths = (
   }),
 });
 
-// Why: one id at two folders of a unit leaves which book joins to the library's order, so the unit is refused.
+// Why: one id at two folders of a unit leaves which book joins to the library's order,
+// so the unit is refused.
 const listBooksFoundTwice = (
   record: DeclarationRecord,
   found: readonly FoundBook[],

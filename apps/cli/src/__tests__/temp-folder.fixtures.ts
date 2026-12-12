@@ -33,7 +33,8 @@ interface FolderStart {
 
 const laid: string[] = [];
 
-// Why: a case may shut a folder to its owner to make a read fail, so every folder is opened before it goes.
+// Why: a case may shut a folder to its owner to make a read fail,
+// so every folder is opened before it goes.
 const openFolders = (folder: string): void => {
   chmodSync(folder, 0o700);
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **machine text**, such as a number, a date, a key or an **identifier**, is formatted, parsed, compared and cased independently of the **locale** the **process** runs in.
+All **machine text**, such as a number, a date, a key or an **identifier**, is formatted, parsed,
+compared and cased independently of the **locale** the **process** runs in.
 
 ## Why
 
-The same code writes `1,5` for one user and `1.5` for another, or upper-cases `i` to `İ`, and the reader on the other side refuses or misreads it.
+The same code writes `1,5` for one user and `1.5` for another, or upper-cases `i` to `İ`,
+and the reader on the other side refuses or misreads it.
 
 ## Examples
 

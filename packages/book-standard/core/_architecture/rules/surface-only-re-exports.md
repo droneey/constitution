@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **surface** that is a **file** only re-exports, a **further published entry** included. It holds no **declaration** and no logic.
+Every **surface** that is a **file** only re-exports, a **further published entry** included.
+It holds no **declaration** and no logic.
 
 ## Why
 
-A surface that declares becomes a room of its own, beside the tree that already holds what it offers.
+A surface that declares becomes a room of its own,
+beside the tree that already holds what it offers.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **call handle** ever authenticates its caller by itself. Every **call handle** comes from a cryptographic random source.
+No **call handle** ever authenticates its caller by itself.
+Every **call handle** comes from a cryptographic random source.
 
 ## Why
 
-A handle that stands in for a credential lets whoever holds it, from a log or a shared link, act as the caller who got it.
+A handle that stands in for a credential lets whoever holds it, from a log or a shared link,
+act as the caller who got it.
 
 ## Examples
 

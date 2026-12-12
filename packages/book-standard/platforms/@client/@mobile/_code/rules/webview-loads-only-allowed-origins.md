@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every web view the **app** embeds loads a **page** or a frame only from an **origin** on the **app**'s allowlist.
+Every web view the **app** embeds loads a **page**
+or a frame only from an **origin** on the **app**'s allowlist.
 
 ## Why
 
-A page loaded from elsewhere runs its script inside the app, and its user takes what it shows and asks for as the app's own.
+A page loaded from elsewhere runs its script inside the app,
+and its user takes what it shows and asks for as the app's own.
 
 It builds on `outside-address-followed-only-from-an-allowlist`.
 

@@ -8,11 +8,19 @@ with: []
 tightens: suppression-states-its-reason
 ---
 
-Every **suppression** written in Python **code** gives its **reason** in a second **comment** after its codes, opened by `#` and the **reason marker**, ${parameter.reason-marker}. Exempt: a **suppression** whose **tool**'s **chapter** places its **reason** elsewhere, such as on the line above it.
+Every **suppression** written in Python **code** gives its **reason** in a second **comment**
+after its codes, opened by `#` and the **reason marker**, ${parameter.reason-marker}.
+Exempt: a **suppression** whose **tool**'s **chapter** places its **reason** elsewhere,
+such as on the line above it.
 
 ## Why
 
-A tool that reads its codes to the end of the comment refuses other text after them, as a common type checker refuses `# type: ignore[code] -- reason` as invalid, while the tools that read a Python suppression on its line, its type checkers, its linters and its mutation tools, stop at a second `#`; a reason given in one form after every tool's codes is found by its reader and by the check the same way, where one written in each tool's own form is missed.
+A tool that reads its codes to the end of the comment refuses other text after them,
+as a common type checker refuses `# type: ignore[code] -- reason` as invalid,
+while the tools that read a Python suppression on its line, its type checkers,
+its linters and its mutation tools, stop at a second `#`;
+a reason given in one form after every tool's codes is found by its reader
+and by the check the same way, where one written in each tool's own form is missed.
 
 ## Examples
 

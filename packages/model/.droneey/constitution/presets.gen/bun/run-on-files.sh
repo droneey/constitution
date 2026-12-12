@@ -10,7 +10,8 @@ if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404)); then
   shopt -s inherit_errexit
 fi
 
-readonly USAGE='usage: run-on-files.sh <pattern>|@<file>... -- <command> [<argument>...] [-- <folder>...]'
+readonly SYNOPSIS='<pattern>|@<file>... -- <command> [<argument>...] [-- <folder>...]'
+readonly USAGE="usage: run-on-files.sh ${SYNOPSIS}"
 
 log() {
   printf '%s\n' "$*" >&2

@@ -12,7 +12,8 @@ No **port** knows a vendor, in its **names**, its **parameters** or its results.
 
 ## Why
 
-A port that knows a vendor ties every implementation, and the layer that declares it, to that vendor — the dependency inversion principle.
+A port that knows a vendor ties every implementation, and the layer that declares it,
+to that vendor — the dependency inversion principle.
 
 ## Examples
 

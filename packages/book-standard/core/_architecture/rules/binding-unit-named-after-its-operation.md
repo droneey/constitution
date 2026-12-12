@@ -12,7 +12,8 @@ Every **binding unit** is named after the **operation** it binds.
 
 ## Why
 
-A binding unit named after its screen or its transport hides which operation it binds, and a second binding of the same operation is not found beside it.
+A binding unit named after its screen or its transport hides which operation it binds,
+and a second binding of the same operation is not found beside it.
 
 ## Examples
 

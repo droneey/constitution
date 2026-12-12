@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **adapter**'s **file** reaches nothing outside the **program** as it loads: it builds no **client** and opens no connection.
+Every **adapter**'s **file** reaches nothing outside the **program** as it loads:
+it builds no **client** and opens no connection.
 
 ## Why
 

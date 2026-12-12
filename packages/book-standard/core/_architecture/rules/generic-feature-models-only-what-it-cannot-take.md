@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **generic feature** models only what is its own, what no **library** or **outside system** it can take already does.
+Every **generic feature** models only what is its own,
+what no **library** or **outside system** it can take already does.
 
 ## Why
 
-A generic subdomain built where one could be taken spends the effort the core domain needed — the distillation of the core domain.
+A generic subdomain built where one could be taken spends the effort the core domain needed —
+the distillation of the core domain.
 
 ## Examples
 

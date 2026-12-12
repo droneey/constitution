@@ -9,7 +9,9 @@ with:
 tightens: null
 ---
 
-Every **page view** names its **screen** by its route template, never by its **screen address** with its **identifiers** or query **values**. It names it so even where the tracker would read the **screen address** by itself.
+Every **page view** names its **screen** by its route template,
+never by its **screen address** with its **identifiers** or query **values**.
+It names it so even where the tracker would read the **screen address** by itself.
 
 ## Why
 

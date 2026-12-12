@@ -8,11 +8,40 @@ with: []
 tightens: null
 ---
 
-Every **outcome of a saga's call** but a **late outcome** or a **repeated outcome** is recorded in its **saga** and never raised, only by the **reaction** that made the **call** or, for one the **call**'s **answer** says comes later, by a **command** of the **composition module** once it arrives. It is recorded as its **kind of outcome** with the **phase** it moves its step or **compensation** into, **spent** where it spends it and the **time** of the next **attempt**, and as unknown where the **call** had no **answer**. Only the **saga** retries its **calls**, never the **participant** or **adapter** beneath it: the same **event** handed on again repeats its **attempt** and counts as no other, and a **revival** counts **attempts** afresh. A step of **unknown outcome** is resolved only by retrying it under the **identifiers** the **saga** derived for it, every **identifier** a **reaction** passes on being its **event**'s or derived from it. An **absence** a **reaction** meets in a **read** that may lag is a **transient failure**, recorded by a **saga**'s **reaction** as a **failed attempt**, never a **call refusal**. A **write** a **saga participant** loses to a concurrent one reaches the **saga** as a **failed attempt**. A late or **repeated outcome** leaves the **saga**'s **state** as it is, yields no **event**, raises no **failure** and neither spends its **reaction** nor holds back the **events** behind it. A **late outcome** is reported to the **operator** through the **fault reporter**, and a **repeated outcome** never is. A **defect** of a **saga's call** passes its **reaction** unrecorded. While its **edge worker** holds the **event** of such a **call**, the **saga's step** or **compensation** the **call** makes stays **pending**. Exempt: from all but the sixth to the ninth sentences, a **saga a durable-execution engine runs**.
+Every **outcome of a saga's call** but a **late outcome**
+or a **repeated outcome** is recorded in its **saga** and never raised,
+only by the **reaction** that made the **call** or,
+for one the **call**'s **answer** says comes later,
+by a **command** of the **composition module** once it arrives.
+It is recorded as its **kind of outcome** with the **phase** it moves its step
+or **compensation** into, **spent** where it spends it and the **time** of the next **attempt**,
+and as unknown where the **call** had no **answer**.
+Only the **saga** retries its **calls**, never the **participant** or **adapter** beneath it:
+the same **event** handed on again repeats its **attempt** and counts as no other,
+and a **revival** counts **attempts** afresh.
+A step of **unknown outcome** is resolved only by retrying it under the **identifiers** the **saga**
+derived for it, every **identifier** a **reaction** passes on being its **event**'s or derived from
+it.
+An **absence** a **reaction** meets in a **read** that may lag is a **transient failure**,
+recorded by a **saga**'s **reaction** as a **failed attempt**, never a **call refusal**.
+A **write** a **saga participant** loses to a concurrent one reaches the **saga**
+as a **failed attempt**.
+A late or **repeated outcome** leaves the **saga**'s **state** as it is, yields no **event**,
+raises no **failure** and neither spends its **reaction** nor holds back the **events** behind it.
+A **late outcome** is reported to the **operator** through the **fault reporter**,
+and a **repeated outcome** never is.
+A **defect** of a **saga's call** passes its **reaction** unrecorded.
+While its **edge worker** holds the **event** of such a **call**,
+the **saga's step** or **compensation** the **call** makes stays **pending**.
+Exempt: from all but the sixth to the ninth sentences, a **saga a durable-execution engine runs**.
 
 ## Why
 
-A saga is only as good as its record of what each call did, so an outcome left to a participant, a retry below the saga, a fresh key on a retry, or a late answer taken as news leaves it taking a landed step for one that never happened, charging twice or undoing a decision it already acted on — the saga pattern and the idempotent receiver.
+A saga is only as good as its record of what each call did, so an outcome left to a participant,
+a retry below the saga, a fresh key on a retry,
+or a late answer taken as news leaves it taking a landed step for one that never happened,
+charging twice or undoing a decision it already acted on —
+the saga pattern and the idempotent receiver.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **query** takes a **port** that changes something, as a mailer, the **event port**, the **progress reporter** or a **port** that writes files does, which a clock and the **fault reporter** do not. Nor does it call a **command**.
+No **query** takes a **port** that changes something, as a mailer, the **event port**,
+the **progress reporter** or a **port** that writes files does,
+which a clock and the **fault reporter** do not.
+Nor does it call a **command**.
 
 ## Why
 
-A query that reaches a port that changes something can change what it only meant to read, and is no longer safe to run twice — command–query separation. A port of neither side that changes nothing, as a clock or the fault reporter, either side may take.
+A query that reaches a port that changes something can change what it only meant to read,
+and is no longer safe to run twice — command–query separation.
+A port of neither side that changes nothing, as a clock or the fault reporter, either side may take.
 
 ## Examples
 

@@ -115,7 +115,8 @@ const createBookValues = (read: BookValuesSource): BookValues => ({
         concept.place.chapter,
       ]),
     ),
-    // Why: a book holds no project's files, so no concept's place holds a path when a book is checked.
+    // Why: a book holds no project's files,
+    // so no concept's place holds a path when a book is checked.
     places: new Map(),
   },
   parameters: new Map(
@@ -144,7 +145,8 @@ const getMarkerConditions = (values: BookValues, marker: MarkerRecord): Readonly
     ),
   ]);
 
-// Why: a class of no character matches nothing in every engine, where an empty alternation would match the empty text.
+// Why: a class of no character matches nothing in every engine,
+// where an empty alternation would match the empty text.
 const NO_ITEM = '[^\\s\\S]';
 
 const writePatternValue = (inForce: Value | undefined, isGlob: boolean): string | undefined => {

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **remote data** has a second **domain model** in the **program**: no **aggregate** or **domain event** of the **program** guards the consistency of data another system owns.
+No **remote data** has a second **domain model** in the **program**:
+no **aggregate** or **domain event** of the **program** guards the consistency of data another
+system owns.
 
 ## Why
 
-A second domain model of someone else's data duplicates their rules, and disagrees with them the first time they change.
+A second domain model of someone else's data duplicates their rules,
+and disagrees with them the first time they change.
 
 ## Examples
 

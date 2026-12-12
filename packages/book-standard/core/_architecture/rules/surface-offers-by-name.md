@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **surface**, a **further published entry** included, offers what it offers by **name**, never re-exporting everything.
+Every **surface**, a **further published entry** included, offers what it offers by **name**,
+never re-exporting everything.
 
 ## Why
 
-A surface that offers more than its callers may couple to, or a wildcard, hands out internals nobody chose to offer, and every caller of them breaks when they change — information hiding.
+A surface that offers more than its callers may couple to, or a wildcard,
+hands out internals nobody chose to offer, and every caller of them breaks when they change —
+information hiding.
 
 ## Examples
 

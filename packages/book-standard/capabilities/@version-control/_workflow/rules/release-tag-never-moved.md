@@ -12,7 +12,9 @@ No **release tag** is moved, deleted or reused.
 
 ## Why
 
-A version must always name the same code, and a release tag that can be moved or made again lets whoever controls it swap the code under everyone who uses that version.
+A version must always name the same code,
+and a release tag that can be moved
+or made again lets whoever controls it swap the code under everyone who uses that version.
 
 ## Examples
 

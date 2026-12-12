@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **parse** of a **type** from the **text** of one **value**, and every **derived value** of a **type** that needs nothing but that **type**'s **value**, is spelled on that **type**, in the form its **language** gives a **type**'s own **functions**.
+Every **parse** of a **type** from the **text** of one **value**,
+and every **derived value** of a **type** that needs nothing but that **type**'s **value**,
+is spelled on that **type**, in the form its **language** gives a **type**'s own **functions**.
 
 ## Why
 
-A function that builds a type or answers about it, kept apart from it, is not found where its reader looks, reads as one more helper and is soon written again beside the first, while one reached through its type reads as what it builds.
+A function that builds a type or answers about it, kept apart from it,
+is not found where its reader looks,
+reads as one more helper and is soon written again beside the first,
+while one reached through its type reads as what it builds.
 
 ## Examples
 

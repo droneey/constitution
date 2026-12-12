@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **command**'s **use case** returns nothing but its **expected failure**, in its **language**'s form.
+Every **command**'s **use case** returns nothing but its **expected failure**,
+in its **language**'s form.
 
 ## Why
 
-A command that returns data is half a query, which cannot be run again apart from the change — command–query separation, in its strict form, which leaves no exception for what the command created.
+A command that returns data is half a query, which cannot be run again apart from the change —
+command–query separation, in its strict form,
+which leaves no exception for what the command created.
 
 ## Examples
 

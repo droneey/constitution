@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every caching and security header a browser **rule** asks of a **served file** is read by a test from what is sent.
+Every caching and security header a browser **rule** asks of a **served file** is read by a test
+from what is sent.
 
 ## Why
 
-A header nobody reads goes missing unseen, and a missing security header leaves the browser's defence off.
+A header nobody reads goes missing unseen,
+and a missing security header leaves the browser's defence off.
 
 ## Examples
 

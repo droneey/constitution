@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **dependency** deprecated as a whole is replaced by its successor, another **package** or the project's own **code**. Every version the project pins, of a **dependency** or of an **outside system** the **program** calls, is replaced before the end of support its provider announced.
+Every **dependency** deprecated as a whole is replaced by its successor,
+another **package** or the project's own **code**.
+Every version the project pins,
+of a **dependency** or of an **outside system** the **program** calls,
+is replaced before the end of support its provider announced.
 
 ## Why
 
-A deprecated package gets no more fixes, so its next vulnerability stays open, and a version whose support ends gets none either or stops answering, so a replacement that ships after that date ships into an outage.
+A deprecated package gets no more fixes, so its next vulnerability stays open,
+and a version whose support ends gets none either or stops answering,
+so a replacement that ships after that date ships into an outage.
 
 ## Examples
 

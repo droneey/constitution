@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **delivery unit** does no more than read its input off what its **calling framework** hands it, call the **operations** whose results it presents, and present what they return or what reaches it through the **progress reporter**, and it decides no **rule of the business**.
+Every **delivery unit** does no more than read its input off what its **calling framework** hands
+it, call the **operations** whose results it presents, and present what they return or what reaches
+it through the **progress reporter**, and it decides no **rule of the business**.
 
 ## Why
 
-A rule of the business decided in a delivery unit can be neither reused by another transport nor tested without it — Humble Object.
+A rule of the business decided in a delivery unit can be neither reused by another transport
+nor tested without it — Humble Object.
 
 ## Examples
 

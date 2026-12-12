@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **rule** at MUST is worded as plainly as one at SHOULD, with no **emphasis** but the bold that marks its **terms**.
+Every **rule** at MUST is worded as plainly as one at SHOULD,
+with no **emphasis** but the bold that marks its **terms**.
 
 ## Why
 
-Emphasis makes a language model apply the stressed rule wider than its text says and weigh the plain rules less, so the scope each rule states no longer decides where it binds — the model vendors' prompting guidance.
+Emphasis makes a language model apply the stressed rule wider than its text says
+and weigh the plain rules less, so the scope each rule states no longer decides where it binds —
+the model vendors' prompting guidance.
 
 ## Examples
 

@@ -33,14 +33,17 @@ interface WriteDependencies extends GenerateDependencies {
   readonly stepRunner: StepRunner;
 }
 
-// Why: a hook puts a unit's files in the order and format of its own tools, so it runs once all the files are written,
-// for every unit and on every write, whatever the write changed: a unit stands alone by its own tools, a write that
-// changed only another unit's files may still change what a unit's tools demand of its own, as a root's settings its
-// units' tools read do, and a hook that ran on some writes only would leave the files in an order no one can predict. A
-// repeat still changes nothing (repeated-transition-does-nothing), as a project's fix changes nothing on files it
-// already fixed. A write refused or held back writes nothing and runs none: its presets were never written, and a
-// refused command leaves the project as it found it. One that fails is reported and fails the write while the files
-// stay written.
+// Why: a hook puts a unit's files in the order and format of its own tools,
+// so it runs once all the files are written, for every unit and on every write,
+// whatever the write changed: a unit stands alone by its own tools,
+// a write that changed only another unit's files may still change
+// what a unit's tools demand of its own, as a root's settings its units' tools read do,
+// and a hook that ran on some writes only would leave the files in an order no one can predict.
+// A repeat still changes nothing (repeated-transition-does-nothing),
+// as a project's fix changes nothing on files it already fixed.
+// A write refused or held back writes nothing and runs none: its presets were never written,
+// and a refused command leaves the project as it found it.
+// One that fails is reported and fails the write while the files stay written.
 const runHooks = (
   dependencies: WriteDependencies,
   project: PresetsInput['project'],
@@ -66,9 +69,9 @@ interface WriteInput extends PresetsInput {
   readonly isForced: boolean;
 }
 
-// Why: what the write did is its answer, not reports through a progress reporter (command-returns-nothing,
-// command-reports-through-a-reporter-port): its run is synchronous and takes seconds, so the answer is printed once,
-// whole.
+// Why: what the write did is its answer, not reports through a progress reporter
+// (command-returns-nothing, command-reports-through-a-reporter-port):
+// its run is synchronous and takes seconds, so the answer is printed once, whole.
 const createWritePresets =
   (dependencies: WriteDependencies) =>
   (input: WriteInput): Outcome<PresetsWrite> => {

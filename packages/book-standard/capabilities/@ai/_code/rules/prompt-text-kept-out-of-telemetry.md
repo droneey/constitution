@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **text** of **prompts** and **model outputs** stays out of logs, traces and metrics by default. It reaches them only through a **setting** that is off by default.
+All **text** of **prompts** and **model outputs** stays out of logs, traces and metrics by default.
+It reaches them only through a **setting** that is off by default.
 
 ## Why
 
-Prompts carry what people typed, the documents they hold and the business's own text, and telemetry keeps that text longer and shows it to more people.
+Prompts carry what people typed, the documents they hold and the business's own text,
+and telemetry keeps that text longer and shows it to more people.
 
 ## Examples
 

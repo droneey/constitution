@@ -8,11 +8,19 @@ with: []
 tightens: tool-pinned-exactly-by-the-repository
 ---
 
-Every **tool** outside the **package manager** is pinned exactly in `mise.toml`, or in the `mise.<env>.toml` beside it of a config environment that alone runs the **tool**. Such **tools** include the runtime, the **package manager** itself and other **languages**' **linters**. Every **shared-configuration distribution** is such a **tool** of `mise.toml`, pinned exactly like the **tools** it configures.
+Every **tool** outside the **package manager** is pinned exactly in `mise.toml`,
+or in the `mise.<env>.toml` beside it of a config environment that alone runs the **tool**.
+Such **tools** include the runtime,
+the **package manager** itself and other **languages**' **linters**.
+Every **shared-configuration distribution** is such a **tool** of `mise.toml`,
+pinned exactly like the **tools** it configures.
 
 ## Why
 
-A tool installed another way runs in another version on each machine and in CI, so the check passes on one and fails on another, and configuration fetched another way arrives unpinned and unverified, differs between languages, and is updated by hand while the tools around it are bumped.
+A tool installed another way runs in another version on each machine and in CI,
+so the check passes on one and fails on another,
+and configuration fetched another way arrives unpinned and unverified, differs between languages,
+and is updated by hand while the tools around it are bumped.
 
 ## Examples
 

@@ -12,7 +12,8 @@ Every **public repository** carries at its root a **licence** **file** and a **s
 
 ## Why
 
-Code without a licence cannot be lawfully used, and a finder who finds no policy reports in the open — the OpenSSF Best Practices criteria.
+Code without a licence cannot be lawfully used,
+and a finder who finds no policy reports in the open — the OpenSSF Best Practices criteria.
 
 ## Examples
 

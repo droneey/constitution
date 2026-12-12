@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-No **process** is started through a shell. Its arguments go as an **array**, through `execFile`, `spawn` and the runtime's own forms of them, never through `exec`, `execSync` or the option `shell: true`.
+No **process** is started through a shell.
+Its arguments go as an **array**, through `execFile`, `spawn` and the runtime's own forms of them,
+never through `exec`, `execSync` or the option `shell: true`.
 
 ## Why
 
-A command line handed to a shell is parsed again, and a `;` or a `$(…)` in its input runs as a command of its own.
+A command line handed to a shell is parsed again,
+and a `;` or a `$(…)` in its input runs as a command of its own.
 
 ## Examples
 

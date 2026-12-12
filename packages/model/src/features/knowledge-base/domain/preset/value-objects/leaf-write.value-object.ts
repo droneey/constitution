@@ -5,7 +5,8 @@ interface LeafWrite {
   readonly value: string;
 }
 
-// Why: the more specific record holds a leaf another writes apart, as the most specific unordered value does.
+// Why: the more specific record holds a leaf another writes apart,
+// as the most specific unordered value does.
 const checkHolds = ({
   holder,
   other,

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **rule of the business** that has to hold at the moment of a change is decided by the **command** of the **feature** making the change, never by a composition **command** on the lagging **queries** it read.
+Every **rule of the business**
+that has to hold at the moment of a change is decided by the **command** of the **feature** making
+the change, never by a composition **command** on the lagging **queries** it read.
 
 ## Why
 
-A rule decided on a lagging read across features lets a change through that the feature making it would refuse — command–query responsibility segregation.
+A rule decided on a lagging read across features lets a change through
+that the feature making it would refuse — command–query responsibility segregation.
 
 ## Examples
 

@@ -12,7 +12,8 @@ In a **typed file**, every **invariant value** is a **branded type**.
 
 ## Why
 
-A type without its brand takes any value of its shape for one that kept the invariant, so a value no check saw passes wherever the checked one is expected.
+A type without its brand takes any value of its shape for one that kept the invariant,
+so a value no check saw passes wherever the checked one is expected.
 
 ## Examples
 

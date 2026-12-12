@@ -1,6 +1,9 @@
 import { ChapterId } from '../../../../domain/shelf/value-objects';
 
-/** What is wrong with a field of an operation's input, each member's value the code a problem carries. */
+/**
+ * What is wrong with a field of an operation's input,
+ * each member's value the code a problem carries.
+ */
 enum InputProblemCode {
   DeclarationNotRecord = 'declaration-not-record',
   DeclarationUnreadable = 'declaration-unreadable',

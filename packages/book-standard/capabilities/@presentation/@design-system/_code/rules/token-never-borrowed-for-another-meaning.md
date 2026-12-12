@@ -8,11 +8,13 @@ with: []
 tightens: tokens-single-source-of-appearance
 ---
 
-No **component** takes a **value** from a **design token** whose **name** means something other than the purpose it serves there.
+No **component** takes a **value** from a **design token** whose **name** means something other than
+the purpose it serves there.
 
 ## Why
 
-A value borrowed from a token of another meaning changes when that meaning does, and the component changes with it unasked.
+A value borrowed from a token of another meaning changes when that meaning does,
+and the component changes with it unasked.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **text** in an **outside format** that fixes an **encoding** other than UTF-8 is decoded where it enters and encoded where it leaves.
+Every **text** in an **outside format** that fixes an **encoding** other than UTF-8 is decoded
+where it enters and encoded where it leaves.
 
 ## Why
 
-Text carried inward in another encoding is read as UTF-8 by the first code that forgets it is not, so it is decoded once, where it enters, and encoded back only where it leaves.
+Text carried inward in another encoding is read as UTF-8 by the first code that forgets it is not,
+so it is decoded once, where it enters, and encoded back only where it leaves.
 
 ## Examples
 

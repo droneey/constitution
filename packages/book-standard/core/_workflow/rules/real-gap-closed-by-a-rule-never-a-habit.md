@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **uncovered case** that is a real gap is closed by a **rule**, an amendment or the project's own, never habit. Exempt: an **uncovered case** opened by an **override** that turns a **rule** off.
+Every **uncovered case** that is a real gap is closed by a **rule**,
+an amendment or the project's own, never habit.
+Exempt: an **uncovered case** opened by an **override** that turns a **rule** off.
 
 ## Why
 
-A gap closed by habit is a rule nobody wrote: no check holds it, no agent is served it and every newcomer decides the case again, while a written rule is read, served and checked as the others are.
+A gap closed by habit is a rule nobody wrote: no check holds it,
+no agent is served it and every newcomer decides the case again, while a written rule is read,
+served and checked as the others are.
 
 ## Examples
 

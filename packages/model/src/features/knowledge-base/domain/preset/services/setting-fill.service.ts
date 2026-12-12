@@ -68,8 +68,10 @@ const fillSettingText = (text: string, fill: SettingFill): string | undefined =>
   return filled;
 };
 
-// Why: a text that splices a place or a unit list (its members, its `exclude`) is one text for each glob or member, and
-// none of them is written where the place cannot be written exactly in that form or a parameter it reads is unset.
+// Why: a text that splices a place or a unit list (its members, its `exclude`) is one text
+// for each glob or member,
+// and none of them is written where the place cannot be written exactly in that form
+// or a parameter it reads is unset.
 const fillTexts = (
   text: string,
   form: SpliceForm,
@@ -114,8 +116,9 @@ const fillTexts = (
   return filled.every((each): each is string => each !== undefined) ? filled : undefined;
 };
 
-// Why: a list item fits a list parameter as one item for each of its values, as it fits a place as one for each glob, so
-// an empty list gives no item; any other value is left for the text's filling.
+// Why: a list item fits a list parameter as one item for each of its values,
+// as it fits a place as one for each glob, so an empty list gives no item;
+// any other value is left for the text's filling.
 const spliceListReads = (text: string, fill: SettingFill): readonly string[] => {
   let texts: readonly string[] = [
     text,

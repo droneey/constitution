@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every **message** carries its **message type**, its source and its **time**. Where the **message broker** leaves the choice of **names**, they carry CloudEvents' **names**. The **time** is that of what the **message** records, never that of its send. Exempt: a **message** whose source gives no **time** for what it records, which carries the **time** of its send.
+Every **message** carries its **message type**, its source and its **time**.
+Where the **message broker** leaves the choice of **names**, they carry CloudEvents' **names**.
+The **time** is that of what the **message** records, never that of its send.
+Exempt: a **message** whose source gives no **time** for what it records,
+which carries the **time** of its send.
 
 ## Why
 
-A message without its type, source and time cannot be routed, traced to its sender or placed among the others, and names each program chooses its own way make every message consumer map them again, while a source that never learns when its fact happened has only its send to give, as CloudEvents allows — CloudEvents.
+A message without its type, source and time cannot be routed,
+traced to its sender or placed among the others,
+and names each program chooses its own way make every message consumer map them again,
+while a source that never learns when its fact happened has only its send to give,
+as CloudEvents allows — CloudEvents.
 
 ## Examples
 

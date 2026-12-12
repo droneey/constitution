@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every Python **package**, such as one of a **language workspace**, reads another **package**'s data through that **package**'s **import package**: it imports the **import package** and reads through `importlib.resources.files()` of it, never by a **path** or by the **package**'s **name** in a **string**.
+Every Python **package**, such as one of a **language workspace**,
+reads another **package**'s data through that **package**'s **import package**:
+it imports the **import package** and reads through `importlib.resources.files()` of it,
+never by a **path** or by the **package**'s **name** in a **string**.
 
 ## Why
 
-A path reaches the data only where the working tree lays it out, so the installed package misses it, and a name in a string hides the dependency from the checker of declared dependencies.
+A path reaches the data only where the working tree lays it out, so the installed package misses it,
+and a name in a string hides the dependency from the checker of declared dependencies.
 
 It builds on `fact-has-one-source`.
 

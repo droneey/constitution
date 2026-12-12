@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **rule of the business** is shared by two **programs** that own their data apart: neither a **library** both import nor any other **code** both run holds one for them.
+No **rule of the business** is shared by two **programs** that own their data apart:
+neither a **library** both import nor any other **code** both run holds one for them.
 
 ## Why
 
-A business rule two services share ties their releases together, and a change to it must reach the data each of them owns at once, so they become one program deployed in pieces with its data split between them.
+A business rule two services share ties their releases together,
+and a change to it must reach the data each of them owns at once,
+so they become one program deployed in pieces with its data split between them.
 
 ## Examples
 

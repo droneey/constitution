@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **issued key** can be revoked by its owner. It expires within a bound the project sets.
+Every **issued key** can be revoked by its owner.
+It expires within a bound the project sets.
 
 ## Why
 

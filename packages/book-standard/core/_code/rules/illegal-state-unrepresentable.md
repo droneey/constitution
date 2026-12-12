@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **value** with distinct **stages** is a union keyed by its **stage**, in its **language**'s form for a union, never a bag of optional fields and flags that allows combinations no **stage** has. So is every **value** that takes one of several forms, keyed by a field that names its form.
+Every **value** with distinct **stages** is a union keyed by its **stage**,
+in its **language**'s form for a union,
+never a bag of optional fields and flags that allows combinations no **stage** has.
+So is every **value** that takes one of several forms, keyed by a field that names its form.
 
 ## Why
 
-A bag of optional fields and flags lets code build a combination no stage has, which every reader guards against and some code one day produces — make illegal states unrepresentable.
+A bag of optional fields and flags lets code build a combination no stage has,
+which every reader guards against and some code one day produces —
+make illegal states unrepresentable.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Wherever the law that binds the **product** requires it, every user agent's **opt-out preference signal** is honoured as the **person**'s opt-out. The signal, such as Global Privacy Control, opts the **person** out of the sale and sharing of their data and of targeted advertising.
+Wherever the law that binds the **product** requires it,
+every user agent's **opt-out preference signal** is honoured as the **person**'s opt-out.
+The signal, such as Global Privacy Control,
+opts the **person** out of the sale and sharing of their data and of targeted advertising.
 
 ## Why
 
-The signal is the person's choice made once for every site, and the laws that make it binding, California's CCPA among them, fine whoever ignores it.
+The signal is the person's choice made once for every site, and the laws that make it binding,
+California's CCPA among them, fine whoever ignores it.
 
 ## Examples
 

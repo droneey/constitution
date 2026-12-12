@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **contained failure** reaches the **operator** through the **fault reporter** the **composition root** hands in. Neither the result nor the **failure** of the **use case** that contained it carries it.
+Every **contained failure** reaches the **operator** through the **fault reporter** the
+**composition root** hands in.
+Neither the result nor the **failure** of the **use case** that contained it carries it.
 
 ## Why
 
-A contained failure that only a log would show is either lost or logged by a domain or application layer that should not decide what an operator is told.
+A contained failure that only a log would show is either lost or logged by a domain
+or application layer that should not decide what an operator is told.
 
 ## Examples
 

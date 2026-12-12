@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Where a **spec**'s **remote transport** serves **captured responses**, every **request** none of them matches fails the **spec**, naming its method and **address**. Every **captured response** is verified against the system that gave it: it is captured again and any difference is reported. Exempt: from the second sentence, a system of the same **repository**, which is checked against its own **contract**.
+Where a **spec**'s **remote transport** serves **captured responses**,
+every **request** none of them matches fails the **spec**, naming its method and **address**.
+Every **captured response** is verified against the system that gave it:
+it is captured again and any difference is reported.
+Exempt: from the second sentence, a system of the same **repository**,
+which is checked against its own **contract**.
 
 ## Why
 
-A request nobody captured gets an empty answer, and a remote system changes its answers without telling anyone, so a spec on an old capture passes while the program breaks — contract testing.
+A request nobody captured gets an empty answer,
+and a remote system changes its answers without telling anyone,
+so a spec on an old capture passes while the program breaks — contract testing.
 
 ## Examples
 

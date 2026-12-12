@@ -12,7 +12,9 @@ Every **secret** that reached an **agent's context** is treated as leaked.
 
 ## Why
 
-Whatever enters the context can leave it (in a log, a message, an injected request), so a secret that reached it may already be out, and only handling it as leaked closes that gap.
+Whatever enters the context can leave it
+(in a log, a message, an injected request),
+so a secret that reached it may already be out, and only handling it as leaked closes that gap.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **presentational component** consumes a **binding unit** or imports a **widget**. Within the **interface**, only **screens** and **widgets** consume **binding units**.
+No **presentational component** consumes a **binding unit** or imports a **widget**.
+Within the **interface**, only **screens** and **widgets** consume **binding units**.
 
 ## Why
 
-A component that reaches a binding unit renders only the data that unit gives, never what its caller hands it, and one that holds a widget holds its logic too, so either stops being presentational.
+A component that reaches a binding unit renders only the data that unit gives,
+never what its caller hands it, and one that holds a widget holds its logic too,
+so either stops being presentational.
 
 ## Examples
 

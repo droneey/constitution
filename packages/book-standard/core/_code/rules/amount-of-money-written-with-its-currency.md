@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **amount of money** in **machine text** carries its ISO 4217 currency code beside it. Exempt: an **amount of money** whose form an **outside format** fixes.
+Every **amount of money** in **machine text** carries its ISO 4217 currency code beside it.
+Exempt: an **amount of money** whose form an **outside format** fixes.
 
 ## Why
 

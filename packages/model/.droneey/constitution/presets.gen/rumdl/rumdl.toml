@@ -12,7 +12,6 @@ extend-enable = [
 ]
 extend-disable = [
   "MD041",
-  "MD013",
 ]
 exclude = [
   "tests/acceptance/fixtures/**",
@@ -26,3 +25,13 @@ siblings-only = true
 
 [MD046]
 style = "fenced"
+
+[MD013]
+line-length = 100
+paragraphs = false
+headings = false
+tables = false
+code-blocks = false
+code-spans = false
+reflow = true
+reflow-mode = "semantic-line-breaks"

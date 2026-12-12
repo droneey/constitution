@@ -8,11 +8,13 @@ with: []
 tightens: dependency-points-toward-stability
 ---
 
-No **package** of ${parameter.dependency-unit}/ imports a **package** of ${parameter.deployed-unit}/.
+No **package** of
+${parameter.dependency-unit}/ imports a **package** of ${parameter.deployed-unit}/.
 
 ## Why
 
-The more packages need a piece, the more stable it must be, and an import of an app makes it change whenever that app does — the stable dependencies principle.
+The more packages need a piece, the more stable it must be,
+and an import of an app makes it change whenever that app does — the stable dependencies principle.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: dependency-failure-mapped-where-it-is-wrapped
 ---
 
-Every **failure** of `parse` that its input causes is mapped to one coded **error**. The **code** that wraps it recognises a syntax **error**, a `YAMLParseError`, and the `ReferenceError` it throws for an alias without its anchor or for more aliases than `maxAliasCount` allows.
+Every **failure** of `parse` that its input causes is mapped to one coded **error**.
+The **code** that wraps it recognises a syntax **error**, a `YAMLParseError`,
+and the `ReferenceError` it throws for an alias without its anchor or
+for more aliases than `maxAliasCount` allows.
 
 ## Why
 
-The aliases' failures are no `YAMLParseError`, so a catch for that type alone lets them through as defects, though the input is at fault and its caller could act on it.
+The aliases' failures are no `YAMLParseError`,
+so a catch for that type alone lets them through as defects,
+though the input is at fault and its caller could act on it.
 
 ## Examples
 

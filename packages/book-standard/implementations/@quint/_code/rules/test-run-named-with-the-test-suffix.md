@@ -12,7 +12,9 @@ Every **case** of a `.qnt` **file** is a `run` whose name ends in `Test`.
 
 ## Why
 
-`quint test` runs only the definitions whose names end in `Test` and passes a file whose other runs fail, so a run named otherwise reads as a proof while no check ever runs it.
+`quint test` runs only the definitions whose names end in `Test`
+and passes a file whose other runs fail,
+so a run named otherwise reads as a proof while no check ever runs it.
 
 ## Examples
 

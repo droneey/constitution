@@ -12,7 +12,8 @@ Every **parameter** of an **MCP tool** says what it holds, in what **format** an
 
 ## Why
 
-A language model fills an argument from its parameter's description alone, so a format or a unit the description leaves out becomes a wrong argument.
+A language model fills an argument from its parameter's description alone,
+so a format or a unit the description leaves out becomes a wrong argument.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **marker** names in its `with` each **chapter** it needs beyond its own **chapter**'s **reach**, and no **chapter** it does not need or that another of its **chapters** requires.
+Every **marker** names in its `with` each **chapter** it needs beyond its own **chapter**'s
+**reach**, and no **chapter** it does not need or that another of its **chapters** requires.
 
 ## Why
 
-A marker on a concept of an independent chapter names a concept its own chapter does not see, so without that chapter in its `with` it reads as nonsense and finds files in projects that never hold the concept, while a `with` naming what its chapter already reaches records one need twice; with it, the marker applies only where every chapter it names is declared.
+A marker on a concept of an independent chapter names a concept its own chapter does not see,
+so without that chapter in its `with` it reads as nonsense and finds files in projects
+that never hold the concept, while a `with` naming what its chapter already reaches records one need
+twice; with it, the marker applies only where every chapter it names is declared.
 
 ## Examples
 

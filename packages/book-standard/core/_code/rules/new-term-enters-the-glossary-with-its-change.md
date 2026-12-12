@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **term of the business** a **change** introduces enters the **glossary** of `PROJECT.md` in that same **change**.
+Every **term of the business** a **change** introduces enters the **glossary** of `PROJECT.md` in
+that same **change**.
 
 ## Why
 
-A term missing from the glossary falsifies no document, so no other rule brings it in, and the next name for the same thing is chosen anew and differs.
+A term missing from the glossary falsifies no document, so no other rule brings it in,
+and the next name for the same thing is chosen anew and differs.
 
 ## Examples
 

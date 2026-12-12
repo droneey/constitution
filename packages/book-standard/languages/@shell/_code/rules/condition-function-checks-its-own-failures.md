@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **function** a **script** calls as a condition checks the result of each **shell command** it runs. A **function** is called as a condition where its result is tested, such as by `if`, `elif`, `while`, `until`, `!` or an and-or list.
+Every **function** a **script** calls
+as a condition checks the result of each **shell command** it runs.
+A **function** is called as a condition where its result is tested, such as by `if`, `elif`,
+`while`, `until`, `!` or an and-or list.
 
 ## Why
 
-Errexit does not fire inside a function called as a condition, so a shell command that fails inside it is passed over, and the function answers with the result of its last one.
+Errexit does not fire inside a function called as a condition,
+so a shell command that fails inside it is passed over,
+and the function answers with the result of its last one.
 
 It builds on `failure-never-dropped-unread`.
 

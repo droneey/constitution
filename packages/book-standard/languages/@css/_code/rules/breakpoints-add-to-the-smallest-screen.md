@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every breakpoint adds **styles** from a minimum width to base **styles** that serve the smallest screen. It never undoes for narrow screens a **style** set for wide ones.
+Every breakpoint adds **styles** from a minimum width to base **styles**
+that serve the smallest screen.
+It never undoes for narrow screens a **style** set for wide ones.
 
 ## Why
 
-A style set for wide screens must be undone in full for narrow ones, and what an undo misses breaks the smallest screen, which nobody on a wide one sees — mobile first.
+A style set for wide screens must be undone in full for narrow ones,
+and what an undo misses breaks the smallest screen, which nobody on a wide one sees — mobile first.
 
 ## Examples
 

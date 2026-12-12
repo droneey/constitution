@@ -1,5 +1,6 @@
-// Why: the model's YAML reader holds a text to 1 MiB, and a book's largest file holds a few hundred kilobytes; every
-// file the CLI reads from the project keeps the same bound.
+// Why: the model's YAML reader holds a text to 1 MiB,
+// and a book's largest file holds a few hundred kilobytes;
+// every file the CLI reads from the project keeps the same bound.
 const MAX_TEXT_BYTES = 1_048_576;
 
 class FileTooLargeError extends Error {

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **endpoint** whose key the **program** pins is pinned to at least two keys. One of them is a backup not yet in use.
+Every **endpoint** whose key the **program** pins is pinned to at least two keys.
+One of them is a backup not yet in use.
 
 ## Why
 
-A pinned key that must be replaced otherwise cuts every copy of the program that pinned it off that endpoint until the copy is updated, and an installed app waits for its user to update it.
+A pinned key that must be replaced otherwise cuts every copy of the program that pinned it off
+that endpoint until the copy is updated, and an installed app waits for its user to update it.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **security primitive** comes from the **platform** or a vetted **library**, never from the project's own **code**.
+Every **security primitive** comes from the **platform** or a vetted **library**,
+never from the project's own **code**.
 
 ## Why
 
-A home-made primitive, or one from a library nobody vetted, fails silently, and an attacker finds it first.
+A home-made primitive, or one from a library nobody vetted, fails silently,
+and an attacker finds it first.
 
 ## Examples
 

@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every script of another party is declared by the **code** that uses it, never in a shared document every **screen** loads.
+Every script of another party is declared by the **code** that uses it,
+never in a shared document every **screen** loads.
 
 ## Why
 
-A script declared in a shared document runs on every screen, those that never use it included, so its party reads what each of them shows and learns of each visit, and it stays after the code that needed it is gone.
+A script declared in a shared document runs on every screen, those that never use it included,
+so its party reads what each of them shows and learns of each visit,
+and it stays after the code that needed it is gone.
 
 ## Examples
 

@@ -21,8 +21,9 @@ const readRegex = (raw: YamlValue): YamlTagged | undefined => {
   return tagged?.tag === PresetTag.Regex ? tagged : undefined;
 };
 
-// Why: a `!regex` text that reads a parameter, and no place or unit list, is one regex whose list values are each an
-// alternation, where a list item's text would give one item for each value.
+// Why: a `!regex` text that reads a parameter, and no place or unit list,
+// is one regex whose list values are each an alternation,
+// where a list item's text would give one item for each value.
 const readRegexText = (raw: YamlValue): string | undefined =>
   typeof raw === 'string' &&
   raw.includes(writeMarkOpening(MarkNamespace.Parameter)) &&

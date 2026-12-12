@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every accessibility criterion a **spec**'s environment cannot judge is proven where the **platform** renders or by a test of its deciding **values**. Contrast in a simulated **document** is such a criterion.
+Every accessibility criterion a **spec**'s environment cannot judge is proven
+where the **platform** renders or by a test of its deciding **values**.
+Contrast in a simulated **document** is such a criterion.
 
 ## Why
 
-A scan in an environment that computes no layout or colour passes such a criterion whatever the screen shows, so its violation ships unseen.
+A scan in an environment that computes no layout
+or colour passes such a criterion whatever the screen shows, so its violation ships unseen.
 
 ## Examples
 

@@ -6,7 +6,8 @@ interface VersionControl {
     project: ProjectFolder,
     paths: readonly ProjectPath[],
   ) => readonly ProjectPath[];
-  // Why: what git cannot give back as it stands: a file untracked, ignored, or changed since its last commit.
+  // Why: what git cannot give back as it stands:
+  // a file untracked, ignored, or changed since its last commit.
   readonly listUnrestorable: (
     project: ProjectFolder,
     paths: readonly ProjectPath[],

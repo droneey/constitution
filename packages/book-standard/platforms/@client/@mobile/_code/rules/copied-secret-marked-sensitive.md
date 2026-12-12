@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **secret** the **app** copies carries each **mark** the system offers to keep a copied **value** private. Such **marks** keep it on the device, off the clipboard the **user**'s other devices share, and out of the system's display of what was copied; such **secrets** include a one-time code, a **password** and a key.
+Every **secret** the **app** copies carries each **mark** the system offers to keep a copied
+**value** private.
+Such **marks** keep it on the device, off the clipboard the **user**'s other devices share,
+and out of the system's display of what was copied; such **secrets** include a one-time code,
+a **password** and a key.
 
 ## Why
 
-A synced clipboard carries an unmarked secret to the user's other devices, and the system shows what was copied to whoever looks at the screen.
+A synced clipboard carries an unmarked secret to the user's other devices,
+and the system shows what was copied to whoever looks at the screen.
 
 ## Examples
 

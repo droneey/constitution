@@ -24,8 +24,9 @@ const readLibrary = (folder: string): readonly BookFiles[] =>
     .filter((other) => other !== folder && existsSync(join(other, 'book.yaml')))
     .map(readFiles);
 
-// Why: expected.yaml writes a finding as {law, code, subject}; one that misses a field fails the read, so a misspelled
-// row is never left out of a compare unseen.
+// Why: expected.yaml writes a finding as {law, code, subject};
+// one that misses a field fails the read,
+// so a misspelled row is never left out of a compare unseen.
 const readTriple = (raw: unknown): readonly string[] =>
   [
     'law',

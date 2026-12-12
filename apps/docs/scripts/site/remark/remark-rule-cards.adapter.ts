@@ -101,7 +101,8 @@ const createBox = (properties: Properties, children: RootContent[]): Box => ({
   type: 'box',
 });
 
-// Why: the generate step writes a rule as a heading of its id, then a line of its facts that opens with its level in bold.
+// Why: the generate step writes a rule as a heading of its id,
+// then a line of its facts that opens with its level in bold.
 const parseRuleSection = (
   node: RootContent,
   next: RootContent | undefined,

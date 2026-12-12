@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **error** the **program** raises while serving an **API request** carries a code, never a status or an **answer** of the protocol. Every **expected failure** of an **API request** is answered with the **answer** its code maps to, carrying its code and its details.
+Every **error** the **program** raises while serving an **API request** carries a code,
+never a status or an **answer** of the protocol.
+Every **expected failure** of an **API request** is answered with the **answer** its code maps to,
+carrying its code and its details.
 
 ## Why
 
-A status chosen where the error is raised ties that code to one protocol, and the answer is then decided in two places that drift apart.
+A status chosen where the error is raised ties that code to one protocol,
+and the answer is then decided in two places that drift apart.
 
 ## Examples
 

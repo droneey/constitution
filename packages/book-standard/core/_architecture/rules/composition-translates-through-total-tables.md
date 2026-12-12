@@ -8,7 +8,10 @@ with: []
 tightens: null
 ---
 
-Every **composition module** translates between the **features**' vocabularies, as one **feature**'s status into another's or a **failure** of a **feature** it acts on into one of its own, only through **translation tables**.
+Every **composition module** translates between the **features**' vocabularies,
+as one **feature**'s status into another's
+or a **failure** of a **feature** it acts on into one of its own,
+only through **translation tables**.
 
 ## Why
 

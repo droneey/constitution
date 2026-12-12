@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **irreversible operation** an **agent** runs against a **live system** is covered by an **agent's consent** its **person** gave to that **agent**.
+Every **irreversible operation** an **agent** runs against a **live system** is covered by an
+**agent's consent** its **person** gave to that **agent**.
 
 ## Why
 
-An irreversible operation run on the agent's own judgement cannot be undone when that judgement was wrong, and its cost falls on the person who answers for it.
+An irreversible operation run on the agent's own judgement cannot be undone when
+that judgement was wrong, and its cost falls on the person who answers for it.
 
 ## Examples
 

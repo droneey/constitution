@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **value** shaped by its caller that a **call** returns is ever served from a cache to another caller. That holds for a **value** its caller's rights or tenant decide, which the cache keeps for that caller alone or keys by all that shaped it.
+No **value** shaped by its caller
+that a **call** returns is ever served from a cache to another caller.
+That holds for a **value** its caller's rights or tenant decide,
+which the cache keeps for that caller alone or keys by all that shaped it.
 
 ## Why
 
-A result drawn from one caller's rights and served from a cache to the next hands over what the second could never read, with no check of access ever run.
+A result drawn from one caller's rights
+and served from a cache to the next hands over what the second could never read,
+with no check of access ever run.
 
 ## Examples
 

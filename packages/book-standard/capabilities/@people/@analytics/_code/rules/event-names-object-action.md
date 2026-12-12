@@ -12,7 +12,8 @@ Every **analytics event**'s **name** is built from its object and the action don
 
 ## Why
 
-Names built each their own way make the vocabulary unpredictable, so one action is tracked under two names and a report reads only one of them.
+Names built each their own way make the vocabulary unpredictable,
+so one action is tracked under two names and a report reads only one of them.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-ts-reset is loaded only by a **program**, once. A **program**, which no **package** imports, loads it from `${parameter.source-folder}/reset.d.ts`, so `JSON.parse` and a response body's `json()` return `unknown`, not `any`, and a published **package** never loads it.
+ts-reset is loaded only by a **program**, once.
+A **program**, which no **package** imports, loads it from `${parameter.source-folder}/reset.d.ts`,
+so `JSON.parse` and a response body's `json()` return `unknown`, not `any`,
+and a published **package** never loads it.
 
 ## Why
 
-The standard library types them `any`, which neither the compiler nor the lint reports, so outside data spreads through the program unchecked; a package that loads it changes the types of every program that installs it.
+The standard library types them `any`, which neither the compiler nor the lint reports,
+so outside data spreads through the program unchecked;
+a package that loads it changes the types of every program that installs it.
 
 It builds on `outside-value-unknown-until-parsed`.
 

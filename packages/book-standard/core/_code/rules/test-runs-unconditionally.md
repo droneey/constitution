@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **spec**, every **case** and every **doctest** runs unconditionally. No **spec**, group of **cases**, **case** or **doctest** is skipped, left unfinished, singled out so the others do not run, run only under a condition or expected to fail. Exempt: a **spec**, a **case** or a **doctest** whose compilation is limited to the **platform** its **code** is compiled for.
+Every **spec**, every **case** and every **doctest** runs unconditionally.
+No **spec**, group of **cases**, **case** or **doctest** is skipped, left unfinished,
+singled out so the others do not run, run only under a condition or expected to fail.
+Exempt: a **spec**, a **case**
+or a **doctest** whose compilation is limited to the **platform** its **code** is compiled for.
 
 ## Why
 
-A skipped test looks like coverage and proves nothing, and a singled-out one silently skips all the others.
+A skipped test looks like coverage and proves nothing,
+and a singled-out one silently skips all the others.
 
 ## Examples
 

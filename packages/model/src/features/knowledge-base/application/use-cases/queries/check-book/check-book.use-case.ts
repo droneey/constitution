@@ -9,19 +9,24 @@ import { createReadJoinedBook } from '../../shared/read-joined-book';
 import { runTreeQueries } from '../../shared/run-tree-queries';
 import type { ReadingDependencies } from '../read-book';
 
-/** A book checked: its records, every finding of the model's laws, and the notes, which never fail. */
+/**
+ * A book checked: its records, every finding of the model's laws, and the notes, which never fail.
+ */
 interface BookCheck extends CheckFindings {
   readonly read: ReadBook;
 }
 
-/** What a book's check is handed: the YAML reader, and the syntax trees its tree-sitter markers' fixtures run on. */
+/**
+ * What a book's check is handed:
+ * the YAML reader, and the syntax trees its tree-sitter markers' fixtures run on.
+ */
 interface CheckingDependencies extends ReadingDependencies {
   readonly syntaxTrees: SyntaxTrees;
 }
 
 /**
- * Checks a book by the model's laws, read with every book it requires, its tree-sitter markers' fixtures run through
- * the port.
+ * Checks a book by the model's laws, read with every book it requires,
+ * its tree-sitter markers' fixtures run through the port.
  */
 const createCheckBook =
   (ports: CheckingDependencies) =>

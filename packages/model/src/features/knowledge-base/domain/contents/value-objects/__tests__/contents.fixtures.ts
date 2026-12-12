@@ -43,7 +43,8 @@ const buildRecords = (...records: readonly RecordOf[]): ReadonlyMap<string, Plac
     }),
   );
 
-// Why: the empty model of tests/quint/laws.test.qnt, so a case ported from there reads as it does there.
+// Why: the empty model of tests/quint/laws.test.qnt,
+// so a case ported from there reads as it does there.
 const buildContents = (given: Partial<Contents>): Contents => ({
   concepts: {
     genera: new Map(),

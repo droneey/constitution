@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **transaction** of the **program**'s **store** is open while the **program** calls another system: what the **stored change** needs from outside is asked before the **transaction** opens, and what it sets off outside runs after it commits.
+No **transaction** of the **program**'s **store** is open
+while the **program** calls another system:
+what the **stored change** needs from outside is asked before the **transaction** opens,
+and what it sets off outside runs after it commits.
 
 ## Why
 
-A call made inside a transaction is not rolled back with it, so a rollback leaves its effect orphaned at the other side, and the transaction holds its locks for as long as the other side takes to answer.
+A call made inside a transaction is not rolled back with it,
+so a rollback leaves its effect orphaned at the other side,
+and the transaction holds its locks for as long as the other side takes to answer.
 
 ## Examples
 

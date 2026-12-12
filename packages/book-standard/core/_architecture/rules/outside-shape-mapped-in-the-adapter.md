@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **adapter** maps its **outside system**'s **shapes** to its **port**'s, in both directions, a **wire model** with its spellings of **absence**, and no **wire model** travels **inward**.
+Every **adapter** maps its **outside system**'s **shapes** to its **port**'s, in both directions,
+a **wire model** with its spellings of **absence**, and no **wire model** travels **inward**.
 
 ## Why
 
-A vendor's shape inside the domain model turns every change of the vendor into a change of the business rules — ports and adapters, and an anti-corruption layer.
+A vendor's shape inside the domain model turns every change of the vendor into a change of the
+business rules — ports and adapters, and an anti-corruption layer.
 
 ## Examples
 

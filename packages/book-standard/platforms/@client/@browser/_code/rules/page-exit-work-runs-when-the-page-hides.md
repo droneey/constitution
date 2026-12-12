@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **page**'s exit **work** runs when the **page** hides, never on unload. That **work**, such as saving its **state** or sending a last report, runs when `visibilitychange` reports `hidden` or on `pagehide`, never in an `unload` **handler**.
+Every **page**'s exit **work** runs when the **page** hides, never on unload.
+That **work**, such as saving its **state** or sending a last report,
+runs when `visibilitychange` reports `hidden` or on `pagehide`, never in an `unload` **handler**.
 
 ## Why
 
-Browsers no longer fire `unload` reliably, and a page that listens for it is kept out of the back/forward cache, so its last work is lost and the way back is slow.
+Browsers no longer fire `unload` reliably,
+and a page that listens for it is kept out of the back/forward cache,
+so its last work is lost and the way back is slow.
 
 ## Examples
 

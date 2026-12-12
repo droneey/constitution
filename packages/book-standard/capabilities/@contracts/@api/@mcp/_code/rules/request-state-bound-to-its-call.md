@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **request state**, a `requestState`, that steers **access** or an **MCP tool**'s **behaviour** carries its caller, a short expiry and the **request** it belongs to. Each is checked when the state returns.
+Every **request state**, a `requestState`,
+that steers **access** or an **MCP tool**'s **behaviour** carries its caller,
+a short expiry and the **request** it belongs to.
+Each is checked when the state returns.
 
 ## Why
 
-A sealed state the client cannot change can still be replayed later or handed to another caller, and acts for whoever does.
+A sealed state the client cannot change can still be replayed later or handed to another caller,
+and acts for whoever does.
 
 ## Examples
 

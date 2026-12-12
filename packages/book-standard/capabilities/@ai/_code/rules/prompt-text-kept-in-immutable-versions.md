@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **prompt's fixed text** is an unchanging version, kept in the **repository** or in one **prompt registry**, never built from stored data. A **prompt** taken from a **prompt registry** is read by a label, never as the newest version saved.
+Every **prompt's fixed text** is an unchanging version,
+kept in the **repository** or in one **prompt registry**, never built from stored data.
+A **prompt** taken from a **prompt registry** is read by a label, never as the newest version saved.
 
 ## Why
 
-The language model obeys this text as it would the program's code, so a prompt edited in place, or read as whatever was saved last, runs text no eval measured.
+The language model obeys this text as it would the program's code, so a prompt edited in place,
+or read as whatever was saved last, runs text no eval measured.
 
 ## Examples
 

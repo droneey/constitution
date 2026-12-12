@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **server** serves its **probes** on an **address** its **host** reaches and its public callers do not.
+Every **server** serves its **probes** on an **address** its **host** reaches
+and its public callers do not.
 
 ## Why
 
-A probe on the public address is open to every caller, who learns when instances fail and can spend the server's work on checks.
+A probe on the public address is open to every caller,
+who learns when instances fail and can spend the server's work on checks.
 
 ## Examples
 

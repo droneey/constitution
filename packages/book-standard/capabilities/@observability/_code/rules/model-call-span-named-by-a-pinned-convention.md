@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every **language-model call**'s **span** carries its usage, the model requested and the model that answered, the **model tokens** in, cached and out, and why its **output** stopped, under the field **names** of the version of OpenTelemetry's GenAI conventions the project pins.
+Every **language-model call**'s **span** carries its usage,
+the model requested and the model that answered, the **model tokens** in, cached and out,
+and why its **output** stopped,
+under the field **names** of the version of OpenTelemetry's GenAI conventions the project pins.
 
 ## Why
 
-Without usage, cost and a change of behaviour cannot be traced to a model and a prompt, and names from no pinned version change under every query — OpenTelemetry's GenAI conventions.
+Without usage, cost and a change of behaviour cannot be traced to a model and a prompt,
+and names from no pinned version change under every query — OpenTelemetry's GenAI conventions.
 
 ## Examples
 

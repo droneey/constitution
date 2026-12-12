@@ -8,11 +8,14 @@ with: []
 tightens: instant-written-as-an-rfc-3339-date-time
 ---
 
-In JSON that is **machine text**, every zero-offset **instant** is a `date-time` ending in `Z`, never `+00:00`. Exempt: an **instant** whose form an **outside format** fixes.
+In JSON that is **machine text**, every zero-offset **instant** is a `date-time` ending in `Z`,
+never `+00:00`.
+Exempt: an **instant** whose form an **outside format** fixes.
 
 ## Why
 
-JSON has no type for a time, so a reader that does not parse the string compares it as text, and one instant spelled `+00:00` by one writer and `Z` by another compares unequal — RFC 3339.
+JSON has no type for a time, so a reader that does not parse the string compares it as text,
+and one instant spelled `+00:00` by one writer and `Z` by another compares unequal — RFC 3339.
 
 ## Examples
 

@@ -169,8 +169,8 @@ function checkIsTypeOnlyAlias(node: Node): boolean {
   return false;
 }
 
-// Why: a module is published once for its type-only exports and once for its values, so the order in
-// which concurrent calls reach it decides nothing.
+// Why: a module is published once for its type-only exports and once for its values,
+// so the order in which concurrent calls reach it decides nothing.
 async function listPublished(
   checker: Checker,
   entries: readonly CompilerSymbol[],

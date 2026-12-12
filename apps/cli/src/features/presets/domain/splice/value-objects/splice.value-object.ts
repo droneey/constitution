@@ -55,7 +55,8 @@ const checkKeepsOutside = ({ after, before, owned }: TextChange): boolean => {
   return at <= after.length - last.length;
 };
 
-// Why: a find is compared whole, its status and value as a map, so a leaf found differs from one missing.
+// Why: a find is compared whole, its status and value as a map,
+// so a leaf found differs from one missing.
 const findFailingEdit = (
   format: FormatText,
   question: SpliceQuestion,

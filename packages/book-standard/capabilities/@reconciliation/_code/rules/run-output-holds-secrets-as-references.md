@@ -8,11 +8,17 @@ with: []
 tightens: secret-kept-out-of-output
 ---
 
-Every **secret** in what a **reconciliation run** writes is held only as a reference to it, never as its **value**. That holds wherever the **output** lands, in a rendered file, the **reconciliation plan** and the **reconciliation run**'s **state** alike. The reference is the **config file**'s **secret reference** or, for a **secret** the **reconciliation apply** generated, its **name** in the **secret** **store**.
+Every **secret** in what a **reconciliation run** writes is held only as a reference to it,
+never as its **value**.
+That holds wherever the **output** lands, in a rendered file,
+the **reconciliation plan** and the **reconciliation run**'s **state** alike.
+The reference is the **config file**'s **secret reference** or,
+for a **secret** the **reconciliation apply** generated, its **name** in the **secret** **store**.
 
 ## Why
 
-A rendered file, a reconciliation plan or a state record is read by whoever reads where it lands, and a secret resolved into it leaks with every copy.
+A rendered file, a reconciliation plan or a state record is read by whoever reads where it lands,
+and a secret resolved into it leaks with every copy.
 
 ## Examples
 

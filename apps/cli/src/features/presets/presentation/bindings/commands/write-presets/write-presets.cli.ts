@@ -15,7 +15,8 @@ import {
 } from './write-presets.messages';
 
 interface WriteCommandContext extends PresetsCommandContext {
-  // Why: set only while the standard input is a terminal, so a run in a pipe or in CI is never asked.
+  // Why: set only while the standard input is a terminal,
+  // so a run in a pipe or in CI is never asked.
   readonly ask: ((question: string) => Promise<string>) | undefined;
   readonly writePresets: PresetsUseCase<PresetsWrite, WriteInput>;
 }

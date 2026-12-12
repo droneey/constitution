@@ -63,7 +63,8 @@ const createLinksPlugin = (servedBase: string): LoaderPlugin => ({
   },
 });
 
-// Why: no plugin renders a name, so the loader keeps each as the text the page or the sidebar gives.
+// Why: no plugin renders a name,
+// so the loader keeps each as the text the page or the sidebar gives.
 const convertNameToText = (name: ReactNode): string => String(name);
 
 const readPageMarkdown = async (

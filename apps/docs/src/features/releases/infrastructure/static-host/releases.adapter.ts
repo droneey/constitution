@@ -70,7 +70,9 @@ export const createStaticHostReleases = ({
   timeoutMs,
   transport,
 }: StaticHostReleasesInput): ReleaseReaderPort => ({
-  /** @throws {ReleasesError} when the host serves no list of releases in time, or none it can read */
+  /**
+   * @throws {ReleasesError} when the host serves no list of releases in time, or none it can read
+   */
   list: async (signal): Promise<Releases> => {
     const served = await readServedJson({
       address,

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **answer** reveals whether an **account** exists: **sign-in** and recovery answer alike whether it exists or not, and sign-up tells that an address is taken only in a message sent to it. Exempt: a flow that asks for the **identifier** first, where the **product** records that it accepts this for its **users**' sake.
+No **answer** reveals whether an **account** exists:
+**sign-in** and recovery answer alike whether it exists or not,
+and sign-up tells that an address is taken only in a message sent to it.
+Exempt: a flow that asks for the **identifier** first,
+where the **product** records that it accepts this for its **users**' sake.
 
 ## Why
 
-An answer that differs tells an attacker which addresses to attack, and a flow that asks for the identifier first gives some of it away.
+An answer that differs tells an attacker which addresses to attack,
+and a flow that asks for the identifier first gives some of it away.
 
 ## Examples
 

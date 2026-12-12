@@ -12,7 +12,8 @@ Every **value** that may be absent has a **type** that says so.
 
 ## Why
 
-A value whose type hides that it may be absent is used without a check, and fails where it is absent.
+A value whose type hides that it may be absent is used without a check,
+and fails where it is absent.
 
 ## Examples
 

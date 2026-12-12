@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-In a **typed file**, every **set** of numbers another party defines is a numeric `enum` whose **members** key its **total table**. Such **sets** include **exit** statuses and HTTP statuses.
+In a **typed file**, every **set** of numbers another party defines is a numeric `enum` whose
+**members** key its **total table**.
+Such **sets** include **exit** statuses and HTTP statuses.
 
 ## Why
 
-A bare number does not say which of its party's meanings it carries, and a table keyed by the `enum` is one the compiler proves total.
+A bare number does not say which of its party's meanings it carries,
+and a table keyed by the `enum` is one the compiler proves total.
 
 ## Examples
 

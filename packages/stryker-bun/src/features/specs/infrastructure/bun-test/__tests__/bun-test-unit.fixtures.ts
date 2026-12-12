@@ -117,8 +117,9 @@ const RUN_PID_FILE_NAME = 'run.pid';
 const WAIT_LIMIT_MS = 2000;
 const POLL_MS = 20;
 
-// Why: the worker runs the adapter in a process of its own, as Stryker's worker does, so a spec can
-// kill it the way a crash does; it passes the active mutant on, so a mutant of the adapter is active there.
+// Why: the worker runs the adapter in a process of its own, as Stryker's worker does,
+// so a spec can kill it the way a crash does; it passes the active mutant on,
+// so a mutant of the adapter is active there.
 const WORKER_UNIT: Files = {
   ...UNIT,
   [HELD_SPEC_PATH]: `import { writeFileSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  writeFileSync('${RUN_PID_FILE_NAME}', String(process.pid));\n  await Bun.sleep(60_000);\n}, 120_000);\n`,
@@ -191,7 +192,8 @@ const startWorker = (unitFolderPath: string, specPath: string) =>
     },
   );
 
-// Why: a run the fix fails to end is killed here, so a failing spec leaves no process behind either.
+// Why: a run the fix fails to end is killed here,
+// so a failing spec leaves no process behind either.
 const crashWorkerDuringRun = async (): Promise<{
   readonly isRunLeftBehind: boolean;
 }> => {

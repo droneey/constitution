@@ -50,9 +50,9 @@
   - skip.mod
   - b/skip.mod
   - a.txt
-# a second marker of error holding `!`: a concept's place is the union of its markers, each list read
-# alone, so `!**/keep.log` never drops keep.log, which error.keep marks; but no flat list writes
-# error's join (T5 join-unwritable on r-bold's entry)
+# a second marker of error holding `!`: a concept's place is the union of its markers,
+# each list read alone, so `!**/keep.log` never drops keep.log, which error.keep marks;
+# but no flat list writes error's join (T5 join-unwritable on r-bold's entry)
 - id: error.cut
   concept: error
   glob:
@@ -177,8 +177,8 @@
   neg:
   - shared
   - src/features/shared-cart.ts
-# two instance markers of one place that no lead ranks: an unled one beside a `**/`-led one (r-camp, T5
-# join-unwritable's instance clause)
+# two instance markers of one place that no lead ranks:
+# an unled one beside a `**/`-led one (r-camp, T5 join-unwritable's instance clause)
 - id: tent.pitched
   concept: tent
   glob:
@@ -195,8 +195,8 @@
   - camp/a/x.ts
   neg:
   - camp/x.ts
-# passes L layout-restated: the generated presets marked by reference, its fixtures through the variable,
-# run again with the folder renamed
+# passes L layout-restated: the generated presets marked by reference,
+# its fixtures through the variable, run again with the folder renamed
 - id: file.presets
   concept: file
   glob:
@@ -206,8 +206,8 @@
   neg:
   - src/presets/biome.jsonc
   - presets/biome/biome.jsonc
-# L layout-restated: the folder's name as text; V7: its fixture, written through the variable, is missed once
-# the folder is renamed
+# L layout-restated: the folder's name as text; V7: its fixture, written through the variable,
+# is missed once the folder is renamed
 - id: file.layout
   concept: file
   glob:
@@ -264,7 +264,8 @@
   - a.spr
   neg:
   - a.txt
-# passes S, V5 and V6: a place by reference to a required book's concept, decided in this marker's scope
+# passes S, V5 and V6: a place by reference to a required book's concept,
+# decided in this marker's scope
 - id: cog.path
   concept: cog
   glob:
@@ -338,8 +339,9 @@
   - a.hst
   neg:
   - a.txt
-# a content marker's host is a concept some glob marker marks, itself or a kind (V6 host-marks-no-file):
-# call has no marker of its own or of a kind; shed has its folder's glob; code has its kind shed's
+# a content marker's host is a concept some glob marker marks, itself or a kind
+# (V6 host-marks-no-file): call has no marker of its own or of a kind; shed has its folder's glob;
+# code has its kind shed's
 - id: error.in-call
   concept: error
   host: call

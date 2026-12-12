@@ -12,7 +12,8 @@ Every **credential** serves one **deployment environment**, never two.
 
 ## Why
 
-A credential shared between environments lets a leak from the least guarded one reach the data of every other, production's among them.
+A credential shared between environments lets a leak from the least guarded one reach the data of
+every other, production's among them.
 
 ## Examples
 

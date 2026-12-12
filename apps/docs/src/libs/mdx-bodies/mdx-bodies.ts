@@ -11,7 +11,10 @@ interface MdxCollection {
 }
 
 interface MdxBodies {
-  /** @throws {RangeError} when no collection holds a body at the path, which is a defect of the build */
+  /**
+   * @throws {RangeError} when no collection holds a body at the path,
+   * which is a defect of the build
+   */
   readonly load: (collection: string, path: string) => Promise<MdxBody>;
 }
 

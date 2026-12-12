@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every new kind of an **open set** is added as a new **member** with its **registration**. The **code** that handles its other **members** is left as it is.
+Every new kind of an **open set** is added as a new **member** with its **registration**.
+The **code** that handles its other **members** is left as it is.
 
 ## Why
 
-Code edited for each new member breaks the existing members whenever one is added — the open–closed principle.
+Code edited for each new member breaks the existing members whenever one is added —
+the open–closed principle.
 
 ## Examples
 

@@ -1,6 +1,7 @@
-# polyglot: the model's projects/polyglot, gen-other plugged in beside gen. listUnitFiles gives the root
-# three leaf-clash findings, so every write refuses and changes nothing, svc/pyproject.toml's
-# project value included. See ../../README.md.
+# polyglot: the model's projects/polyglot, gen-other plugged in beside gen.
+# listUnitFiles gives the root three leaf-clash findings,
+# so every write refuses and changes nothing, svc/pyproject.toml's project value included.
+# See ../../README.md.
 
 setup:
   books:

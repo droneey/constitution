@@ -8,7 +8,10 @@ with: []
 tightens: null
 ---
 
-Every **name** says what its thing is, never when or how its **code** was written: it holds no **dating word** other than a version that is part of an API or a **format**, or a **word** of the business, such as a new **password**. Exempt: an **imposed name**.
+Every **name** says what its thing is, never when or how its **code** was written:
+it holds no **dating word** other than a version that is part of an API or a **format**,
+or a **word** of the business, such as a new **password**.
+Exempt: an **imposed name**.
 
 ## Why
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **query** returns an **aggregate**, **entity** or **value object** as it is, and a **read model** only where its caller needs data joined across **aggregates**, a total, or more **aggregates** than one bounded page.
+Every **query** returns an **aggregate**, **entity** or **value object** as it is,
+and a **read model** only where its caller needs data joined across **aggregates**, a total,
+or more **aggregates** than one bounded page.
 
 ## Why
 
-A read model that wraps one aggregate copies its data and leaves its predicates behind, so its caller decides again what the aggregate already answers — you aren't gonna need it.
+A read model that wraps one aggregate copies its data and leaves its predicates behind,
+so its caller decides again what the aggregate already answers — you aren't gonna need it.
 
 ## Examples
 

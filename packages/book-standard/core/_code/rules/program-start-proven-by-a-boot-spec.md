@@ -12,7 +12,8 @@ Every **program** with an **entry file** has a **boot spec** that sees it answer
 
 ## Why
 
-The entry files and the assembly are left out of the logic under coverage, so without a boot spec a program wired wrong passes every check and fails in production.
+The entry files and the assembly are left out of the logic under coverage,
+so without a boot spec a program wired wrong passes every check and fails in production.
 
 ## Examples
 

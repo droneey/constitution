@@ -12,7 +12,8 @@ Every **folder** holds one purpose, said in one phrase without "and".
 
 ## Why
 
-A folder of two purposes gives a new file two places to go, until nobody can say which place a file takes.
+A folder of two purposes gives a new file two places to go,
+until nobody can say which place a file takes.
 
 ## Examples
 

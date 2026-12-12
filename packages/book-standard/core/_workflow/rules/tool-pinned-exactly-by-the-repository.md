@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **tool** no **lockfile** pins, and the **code**'s runtime, is pinned to one exact version in a **file** of the **repository**. Exempt: the **build tool a package's manifest requires**.
+Every **tool** no **lockfile** pins, and the **code**'s runtime,
+is pinned to one exact version in a **file** of the **repository**.
+Exempt: the **build tool a package's manifest requires**.
 
 ## Why
 
-A version no file pins is whatever each machine resolves, so the check reports differently from one machine to the next.
+A version no file pins is whatever each machine resolves,
+so the check reports differently from one machine to the next.
 
 ## Examples
 

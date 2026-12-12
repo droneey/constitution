@@ -68,7 +68,8 @@ afterAll(() => {
   });
 });
 
-// Why: a served module is imported from a file of its own, which is never the module of a body it names.
+// Why: a served module is imported from a file of its own,
+// which is never the module of a body it names.
 const loadExported = async (name: string, code: string | undefined): Promise<unknown> => {
   const file = join(modulesFolder, `${name}.mjs`);
 

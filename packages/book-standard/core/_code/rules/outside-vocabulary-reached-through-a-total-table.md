@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **outside code**, such as a status, is reached through a **total table** to the **program**'s own **values**, which the **type** checker or a check proves complete for every **outside code** the **program** knows.
+Every **outside code**, such as a status,
+is reached through a **total table** to the **program**'s own **values**,
+which the **type** checker or a check proves complete
+for every **outside code** the **program** knows.
 
 ## Why
 
-Without a total table a value added to the program's copy of the vocabulary falls through to a default nobody chose — the tolerant reader.
+Without a total table a value added to the program's copy of the vocabulary falls through to a
+default nobody chose — the tolerant reader.
 
 ## Examples
 

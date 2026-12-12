@@ -14,7 +14,17 @@ link-names-its-destination:
         extend-enable:
           - MD059
 formatters-share-one-width:
+  # Why: prose breaks at its sentences and clauses, and past the width,
+  # so an edit moves one line of a paragraph, not all of it. A line no break can shorten,
+  # such as a heading, a table's row, a code block's or a link's, is the formatter's to leave,
+  # not a finding.
   - ${constitution.presets}/rumdl/rumdl.toml:
-      global:
-        extend-disable:
-          - MD013
+      MD013:
+        line-length: ${parameter.max-line-width}
+        paragraphs: false
+        headings: false
+        tables: false
+        code-blocks: false
+        code-spans: false
+        reflow: true
+        reflow-mode: semantic-line-breaks

@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-All **code** that wraps a **dependency** maps each **failure** of it that it recognises to one of the **program**'s own. Every **expected failure** the **program** raises is an **error** of its own, never one of the **framework** that serves it.
+All **code** that wraps a **dependency** maps each **failure** of it
+that it recognises to one of the **program**'s own.
+Every **expected failure** the **program** raises is an **error** of its own,
+never one of the **framework** that serves it.
 
 ## Why
 
-A dependency's failure that leaves its wrapper unmapped ties every caller to the dependency's errors, so a change of dependency breaks code far from it.
+A dependency's failure that leaves its wrapper unmapped ties every caller to the dependency's
+errors, so a change of dependency breaks code far from it.
 
 ## Examples
 

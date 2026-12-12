@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **write** a **device program** takes while offline, such as one it sends as a **remote-data write**, is queued or refused, never dropped silently. It is queued durably and sent when the **network** returns, or refused at once with its **reason**.
+Every **write** a **device program** takes while offline,
+such as one it sends as a **remote-data write**, is queued or refused, never dropped silently.
+It is queued durably and sent when the **network** returns, or refused at once with its **reason**.
 
 ## Why
 
-A write the user believes made and the program quietly lost is data lost without anyone knowing to make it again.
+A write the user believes made
+and the program quietly lost is data lost without anyone knowing to make it again.
 
 ## Examples
 

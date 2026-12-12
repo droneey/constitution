@@ -12,7 +12,8 @@ Every **structure** appears only when a **present need** demands it, never in an
 
 ## Why
 
-A structure made in advance guesses its axis and is torn out before it fits — you aren't gonna need it.
+A structure made in advance guesses its axis and is torn out before it fits —
+you aren't gonna need it.
 
 ## Examples
 

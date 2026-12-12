@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Each **interface state** the **interface** renders is scanned for accessibility, with no violation, in the narrowest **spec** the **platform** renders it in. A **component**'s **interface states** are scanned in the **component**'s **spec** where the **platform** renders a **component** alone, and the **interface states** a **screen** adds in the **screen**'s. A rule of the scan that judges a whole page, such as one on its landmarks, runs only in a **screen**'s **spec**.
+Each **interface state** the **interface** renders is scanned for accessibility, with no violation,
+in the narrowest **spec** the **platform** renders it in.
+A **component**'s **interface states** are scanned in the **component**'s **spec**
+where the **platform** renders a **component** alone,
+and the **interface states** a **screen** adds in the **screen**'s.
+A rule of the scan that judges a whole page, such as one on its landmarks,
+runs only in a **screen**'s **spec**.
 
 ## Why
 
-A state never scanned ships the violations a tool would have caught on every change, before a person meets them, and one scanned in every spec that renders it costs a run for no problem the first scan missed.
+A state never scanned ships the violations a tool would have caught on every change,
+before a person meets them, and one scanned in every spec that renders it costs a run
+for no problem the first scan missed.
 
 ## Examples
 

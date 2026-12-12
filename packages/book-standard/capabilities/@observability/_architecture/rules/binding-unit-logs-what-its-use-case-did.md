@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every binding or **delivery unit** logs what its **use case** did, including a **failure** the **use case** handled and excepting one it contained and reported through the **fault reporter**, which that report already tells.
+Every binding or **delivery unit** logs what its **use case** did,
+including a **failure** the **use case** handled and excepting one it contained
+and reported through the **fault reporter**, which that report already tells.
 
 ## Why
 
-A use case logs nothing, so what it did is told to no operator unless the unit that called it tells it.
+A use case logs nothing, so what it did is told to no operator unless the unit
+that called it tells it.
 
 ## Examples
 

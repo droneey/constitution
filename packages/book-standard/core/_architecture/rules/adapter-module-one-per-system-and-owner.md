@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **port owner** has one **adapter module** per **outside system**, beside it. That **adapter module** holds an **adapter** for each of its owner's **ports** that its system serves and the **schema**, **mapping** and **failures** they share, and every **edge worker** lives in the **adapter module** of the system it serves.
+Every **port owner** has one **adapter module** per **outside system**, beside it.
+That **adapter module** holds an **adapter** for each of its owner's **ports**
+that its system serves and the **schema**, **mapping** and **failures** they share,
+and every **edge worker** lives in the **adapter module** of the system it serves.
 
 ## Why
 
-An outside system's knowledge, its client, its errors and its wire shapes, spread over several adapter modules is fixed in each when the system changes, and the copies drift.
+An outside system's knowledge, its client, its errors and its wire shapes,
+spread over several adapter modules is fixed in each when the system changes, and the copies drift.
 
 ## Examples
 

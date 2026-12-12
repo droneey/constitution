@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **aggregate repository** checks the **aggregate version** an **aggregate** was loaded at and stores the one its transitions reached, never setting either. A **save** of a new **aggregate** whose **identifier** or unique **value** the **store** already holds fails, never overwriting what is stored.
+Every **aggregate repository** checks the **aggregate version** an **aggregate** was loaded at
+and stores the one its transitions reached, never setting either.
+A **save** of a new **aggregate** whose **identifier**
+or unique **value** the **store** already holds fails, never overwriting what is stored.
 
 ## Why
 
-Two commands that load one aggregate, or each find an identifier or a value free, and save in turn lose the first one's change or wipe out the aggregate it stored without a trace, and a repository that checks the version the transitions reached, or sets one of its own, checks nothing of what the command loaded — optimistic concurrency control.
+Two commands that load one aggregate, or each find an identifier or a value free,
+and save in turn lose the first one's change or wipe out the aggregate it stored without a trace,
+and a repository that checks the version the transitions reached, or sets one of its own,
+checks nothing of what the command loaded — optimistic concurrency control.
 
 ## Examples
 

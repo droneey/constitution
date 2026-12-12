@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **next step** a **failure** names exists, is open to the one the **failure** reaches with the rights they hold, and accepts what the **failure** names.
+Every **next step** a **failure** names exists,
+is open to the one the **failure** reaches with the rights they hold,
+and accepts what the **failure** names.
 
 ## Why
 
-Whoever reads a failure (a person, a script, a language model) follows its advice literally, so a step it cannot take leaves them stuck or retrying the same rejection.
+Whoever reads a failure (a person, a script, a language model) follows its advice literally,
+so a step it cannot take leaves them stuck or retrying the same rejection.
 
 ## Examples
 

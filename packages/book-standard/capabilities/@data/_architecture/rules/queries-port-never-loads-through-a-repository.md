@@ -12,7 +12,8 @@ No **queries port** loads anything through an **aggregate repository**.
 
 ## Why
 
-A queries port that loads through a repository reaches the commands' store and its save, so the reads can no longer move to another store — command–query responsibility segregation.
+A queries port that loads through a repository reaches the commands' store and its save,
+so the reads can no longer move to another store — command–query responsibility segregation.
 
 ## Examples
 

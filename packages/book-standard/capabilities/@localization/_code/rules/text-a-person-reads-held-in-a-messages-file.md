@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-All **copy** sits in a **messages file** beside the **unit** that shows it, the **text** of a screen, a **subcommand**'s help and the wording of a report included. Exempt: an **error**'s **debug text**; a **translation**.
+All **copy** sits in a **messages file** beside the **unit** that shows it,
+the **text** of a screen, a **subcommand**'s help and the wording of a report included.
+Exempt: an **error**'s **debug text**; a **translation**.
 
 ## Why
 
-Text written inside logic is reworded by editing that logic and reviewed as code, while text apart from it changes alone and the checks of logic leave it out by its kind.
+Text written inside logic is reworded by editing that logic and reviewed as code,
+while text apart from it changes alone and the checks of logic leave it out by its kind.
 
 ## Examples
 

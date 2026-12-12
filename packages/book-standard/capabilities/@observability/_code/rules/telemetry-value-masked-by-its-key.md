@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **value** of a **telemetry signal** whose key holds a **secret** word is masked before any **output** or export. That holds for every key at any depth, such as a **log record**'s field, a **span**'s attribute or a **metric**'s exemplar. A key holds a **secret** word when one of its words, found across its case and separators, equals one of the **secret** words, ${parameter.secret-words}, as a whole word.
+Every **value** of a **telemetry signal** whose key holds a **secret** word is masked
+before any **output** or export.
+That holds for every key at any depth, such as a **log record**'s field,
+a **span**'s attribute or a **metric**'s exemplar.
+A key holds a **secret** word when one of its words, found across its case and separators,
+equals one of the **secret** words, ${parameter.secret-words}, as a whole word.
 
 ## Why
 
-A secret passed as a field by mistake is masked whichever code wrote it, while a mask of exact keys misses a key that only holds a secret's name among other words, and one of substrings masks the counts of tokens a span must carry.
+A secret passed as a field by mistake is masked whichever code wrote it,
+while a mask of exact keys misses a key that only holds a secret's name among other words,
+and one of substrings masks the counts of tokens a span must carry.
 
 ## Examples
 

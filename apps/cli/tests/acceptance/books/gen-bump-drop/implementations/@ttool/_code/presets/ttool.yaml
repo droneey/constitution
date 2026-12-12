@@ -1,4 +1,5 @@
-# the bump: ttool's chapter stops mapping production-code-takes-few-parameters, so max-args is a tail
+# the bump: ttool's chapter stops mapping production-code-takes-few-parameters,
+# so max-args is a tail
 lint-covers-production-code:
   - with: []
     .ttoolignore:

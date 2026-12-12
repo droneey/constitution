@@ -53,7 +53,8 @@ const formatLinearGradient = ({ end, start }: Gradient<string>): string =>
 const formatGlow = (hex: string, opacity: number, centre: string): string =>
   `radial-gradient(ellipse 50% 50% at ${centre}, ${formatAlpha(hex, opacity)}, ${formatAlpha(hex, 0)})`;
 
-// Why: the text is drawn as outlines, so the title, the description and the label keep it for a screen reader.
+// Why: the text is drawn as outlines,
+// so the title, the description and the label keep it for a screen reader.
 const labelImage = (svg: string, title: string, description?: string): string =>
   svg.replace(
     SVG_OPENING,

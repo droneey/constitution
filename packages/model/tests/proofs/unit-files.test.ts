@@ -1,5 +1,6 @@
-// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
-// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+// Why: sets aside spec-found-from-its-units-path:
+// a proof drives the published entries over book-standard and the acceptance fixtures,
+// too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
@@ -94,7 +95,8 @@ const runProject = (project: UnvalidatedProjectAndLibrary): UnitFiles => {
   return listUnitFiles(parsed.input);
 };
 
-// Why: the golden writes a tree as plain YAML, a tagged leaf as `{tag, value}`, so the answer is written alike.
+// Why: the golden writes a tree as plain YAML, a tagged leaf as `{tag, value}`,
+// so the answer is written alike.
 const writePlain = (node: YamlValue): unknown => {
   if (Array.isArray(node)) {
     return node.map(writePlain);
@@ -122,7 +124,8 @@ const readField = (node: unknown, field: string): unknown =>
 
 const readList = (node: unknown): readonly unknown[] => (Array.isArray(node) ? node : []);
 
-// Why: the generation fixture reads one place by `!regex`, `${marker.module}`, as the ends of each forbidden item,
+// Why: the generation fixture reads one place by `!regex`, `${marker.module}`,
+// as the ends of each forbidden item,
 // which a key `forbidden[name=…]` writes and so is kept as a keyed item.
 const listRegexLeaves = (settings: unknown): readonly unknown[] =>
   readList(readField(settings, 'forbidden')).flatMap((forbidden) => {
@@ -208,8 +211,9 @@ const readGoldenUnits = (name: string): unknown =>
 
 const [genBook = readFiles(join(FIXTURES, 'gen')), ...otherBooks] = library;
 
-// Why: a start names the file in the outermost or an innermost unit, which in a project of one unit is the unit
-// itself, so with every start erased the one unit writes the same files.
+// Why: a start names the file in the outermost or an innermost unit,
+// which in a project of one unit is the unit itself,
+// so with every start erased the one unit writes the same files.
 const eraseStarts = (book: BookFiles): BookFiles => ({
   files: book.files.map((file) => ({
     ...file,
@@ -220,8 +224,8 @@ const eraseStarts = (book: BookFiles): BookFiles => ({
 
 const readBook = createReadBook(ports);
 
-// Why: a `!regex` leaf is the one translation of its place over the unit's join, as the queries build it, read by the
-// names of the book that writes it.
+// Why: a `!regex` leaf is the one translation of its place over the unit's join,
+// as the queries build it, read by the names of the book that writes it.
 const translateIn = (project: UnvalidatedProjectAndLibrary, folder: string): string => {
   const declared = project.declarations.find((unit) => unit.folder === folder);
   const { record } = readDeclaration(folder, ports.yamlReader.read(declared?.text ?? ''));
@@ -243,7 +247,8 @@ const translateIn = (project: UnvalidatedProjectAndLibrary, folder: string): str
 const listRegexWrites = (name: string): readonly (readonly unknown[])[] => {
   const project = readProject(name);
 
-  // Why: a unit's declined files are written once their override is lifted, so their leaves are translations too.
+  // Why: a unit's declined files are written once their override is lifted,
+  // so their leaves are translations too.
   return runProject(project).units.flatMap((unit) =>
     [
       ...unit.files,

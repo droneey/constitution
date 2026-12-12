@@ -8,11 +8,23 @@ with: []
 tightens: null
 ---
 
-Every **comment** is **documentation** of what a **package** publishes, a **tool's directive**, a **mark** or **documentation** another **rule** asks for, or a **reason** that gives a constraint, a workaround, a decision or a **fact** of an **outside system** the **code** cannot carry. A **comment** of no such kind, a to-do among them, is removed. A **comment** that stands in for a **name**, a **type** or an extracted **function** is replaced by it. A **tool's directive** is written in its **tool**'s own form, and a **reason comment** opens with the **reason marker**, ${parameter.reason-marker}. Exempt: a **comment** in a **generated file**.
+Every **comment** is **documentation** of what a **package** publishes, a **tool's directive**,
+a **mark** or **documentation** another **rule** asks for, or a **reason** that gives a constraint,
+a workaround, a decision or a **fact** of an **outside system** the **code** cannot carry.
+A **comment** of no such kind, a to-do among them, is removed.
+A **comment** that stands in for a **name**,
+a **type** or an extracted **function** is replaced by it.
+A **tool's directive** is written in its **tool**'s own form,
+and a **reason comment** opens with the **reason marker**, ${parameter.reason-marker}.
+Exempt: a **comment** in a **generated file**.
 
 ## Why
 
-A comment of no known kind cannot be judged where it stands, so it stays whether or not it still holds; a directive in a form its tool does not read does nothing while its reader takes it for one that does, and a reason opened by no marker cannot be told from a comment that only repeats the code.
+A comment of no known kind cannot be judged where it stands,
+so it stays whether or not it still holds;
+a directive in a form its tool does not read does nothing while its reader takes it for one
+that does, and a reason opened by no marker cannot be told from a comment
+that only repeats the code.
 
 ## Examples
 

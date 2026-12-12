@@ -23,8 +23,8 @@ const loadersByExtension: ReadonlyMap<string, Bun.JavaScriptLoader> = new Map([
   ],
 ]);
 
-// Why: the largest source of a unit holds tens of kilobytes, so a file twenty times that is no source
-// a person wrote.
+// Why: the largest source of a unit holds tens of kilobytes,
+// so a file twenty times that is no source a person wrote.
 const SOURCE_LIMIT_BYTES = 1_048_576;
 
 const checkIsResolveFailure = (caught: unknown): boolean => caught instanceof ResolveMessage;

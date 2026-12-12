@@ -12,7 +12,8 @@ While a number's **type** does not carry its unit of measure, the number's **nam
 
 ## Why
 
-A number without its unit of measure is read in the wrong one sooner or later, and the bug looks like correct code.
+A number without its unit of measure is read in the wrong one sooner or later,
+and the bug looks like correct code.
 
 ## Examples
 

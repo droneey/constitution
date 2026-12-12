@@ -1,7 +1,8 @@
 const listCodePoints = (text: string): readonly number[] =>
   Array.from(text, (character) => character.codePointAt(0) ?? 0);
 
-// Why: a finding lists its texts in code-point order, which no encoding changes, while `<` compares UTF-16 units.
+// Why: a finding lists its texts in code-point order, which no encoding changes,
+// while `<` compares UTF-16 units.
 const compareCodePoints = (a: string, b: string): number => {
   const left = listCodePoints(a);
   const right = listCodePoints(b);

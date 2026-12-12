@@ -12,7 +12,9 @@ Every **change** is handed back only once whoever made it has read it against ev
 
 ## Why
 
-The check holds only the rules a tool can hold, so a change read against nothing more hands every breach of a rule held in prose to its reviewer, or ships it.
+The check holds only the rules a tool can hold,
+so a change read against nothing more hands every breach of a rule held in prose to its reviewer,
+or ships it.
 
 ## Examples
 

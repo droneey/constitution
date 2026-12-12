@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **deprecated entry** of a **distributed package** names the version that removes it. It also names its replacement, where one exists.
+Every **deprecated entry** of a **distributed package** names the version that removes it.
+It also names its replacement, where one exists.
 
 ## Why
 
-A deprecation without a removal version never ends, so consumers never plan the move — Semantic Versioning's deprecation advice.
+A deprecation without a removal version never ends, so consumers never plan the move —
+Semantic Versioning's deprecation advice.
 
 ## Examples
 

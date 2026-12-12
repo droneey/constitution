@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **effect hook** a **component** needs is called by a **React hook** in a hooks **file**, never in a **file** that holds a **component**. That hooks **file** is the **component**'s own beside it, `<name>.hooks.ts`, or that of a **React hook** it shares with other **components**.
+Every **effect hook** a **component** needs is called by a **React hook** in a hooks **file**,
+never in a **file** that holds a **component**.
+That hooks **file** is the **component**'s own beside it, `<name>.hooks.ts`,
+or that of a **React hook** it shares with other **components**.
 
 ## Why
 
-Effect hooks called in a component file tie its markup to what they synchronise with, so the component cannot be read as its markup or rendered in a spec without them running.
+Effect hooks called in a component file tie its markup to what they synchronise with,
+so the component cannot be read as its markup or rendered in a spec without them running.
 
 ## Examples
 

@@ -25,7 +25,8 @@ import { buildConcept, buildFactType, buildParameter } from '../../vocabulary/se
 import type { BookDraft, BookFileAt, BookRecord, CutRule, ReadBook } from '../value-objects';
 import { BOOK_FILE, FileRole, RULE_EXTENSION } from '../value-objects';
 
-// Why: the reader finds a book's test code by the book's own concept of it, whose markers say where it lies.
+// Why: the reader finds a book's test code by the book's own concept of it,
+// whose markers say where it lies.
 const TEST_CODE = 'test-code';
 
 interface BookTexts extends BookDraft {
@@ -409,7 +410,8 @@ const readDraftedBook = (draft: BookDraft, decoded: ReadonlyMap<string, YamlRead
   const presets = readPresets({
     chapters: new Set(texts.tree.chapters.keys()),
     decoded: texts.decoded,
-    // Why: a book's test code tests its plugins beside them and is no content of the book, so no entry copies it.
+    // Why: a book's test code tests its plugins beside them and is no content of the book,
+    // so no entry copies it.
     files: listFiles(texts, FileRole.Preset).filter(
       (file) =>
         !testCode.decide({

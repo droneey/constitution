@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-All **production code** lives in the **layer** that owns its reason to change, beside its consumer. It lifts to the nearest common level only when a second consumer appears, and a **library** or a **helper** is placed the same way.
+All **production code** lives in the **layer** that owns its reason to change, beside its consumer.
+It lifts to the nearest common level only when a second consumer appears,
+and a **library** or a **helper** is placed the same way.
 
 ## Why
 
-Code kept away from its reason to change changes apart from what it changes with, and code lifted before its second consumer guesses at a sharing that may never come — the common closure principle.
+Code kept away from its reason to change changes apart from what it changes with,
+and code lifted before its second consumer guesses at a sharing that may never come —
+the common closure principle.
 
 ## Examples
 

@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **route** is a **file** **route** under ${parameter.composition-root}/${parameter.route-folder}/. TanStack **Router** generates its tree from them into ${parameter.composition-root}/, and ${parameter.composition-root}/router.ts, or ${parameter.composition-root}/router.tsx where it writes markup, creates the **router**.
+Every **route** is a **file** **route** under
+${parameter.composition-root}/${parameter.route-folder}/.
+TanStack **Router** generates its tree from them into
+${parameter.composition-root}/, and ${parameter.composition-root}/router.ts, or
+${parameter.composition-root}/router.tsx where it writes markup, creates the **router**.
 
 ## Why
 
-A route registered elsewhere is not found by a reader who looks for a URL's screen in the root's file tree, and the root no longer lists everything the program answers.
+A route registered elsewhere is not found by a reader who looks
+for a URL's screen in the root's file tree,
+and the root no longer lists everything the program answers.
 
 ## Examples
 

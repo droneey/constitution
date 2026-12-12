@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **production code** but the **configuration provider** reads the **configuration inputs**, and an **entry file** passes them on unread.
+No **production code** but the **configuration provider** reads the **configuration inputs**,
+and an **entry file** passes them on unread.
 
 ## Why
 
-A unit that reads environment variables or a settings file itself depends on its host through a read no signature shows, so a spec cannot drive it without setting them.
+A unit that reads environment variables
+or a settings file itself depends on its host through a read no signature shows,
+so a spec cannot drive it without setting them.
 
 ## Examples
 

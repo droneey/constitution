@@ -8,7 +8,8 @@ with: []
 tightens: answer-bounded-in-size
 ---
 
-Every **MCP tool**'s **answer** is bounded far below a **language model**'s context window, in tokens or characters, by a maximum the project sets.
+Every **MCP tool**'s **answer** is bounded far below a **language model**'s context window,
+in tokens or characters, by a maximum the project sets.
 
 ## Why
 

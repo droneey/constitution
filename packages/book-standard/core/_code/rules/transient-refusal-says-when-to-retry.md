@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **answer** that refuses a **request** with a **transient failure** its caller may **retry**, such as one over a rate limit or for want of capacity, says when to **retry**.
+Every **answer** that refuses a **request** with a **transient failure** its caller may **retry**,
+such as one over a rate limit or for want of capacity, says when to **retry**.
 
 ## Why
 
-A caller not told when to come back retries at once, or by a guess, into the load that refused it, and every refused caller doing so at the same moment keeps the program refusing.
+A caller not told when to come back retries at once, or by a guess, into the load that refused it,
+and every refused caller doing so at the same moment keeps the program refusing.
 
 ## Examples
 

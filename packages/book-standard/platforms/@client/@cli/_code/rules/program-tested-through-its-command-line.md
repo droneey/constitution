@@ -8,11 +8,16 @@ with: []
 tightens: spec-proves-one-boundary
 ---
 
-Every command-line **program** is tested through its command line. Its **spec** runs the **program** on an argument list, with its terminal, **prompts** and clock replaced, and checks **standard output**, **standard error** and the **exit code**.
+Every command-line **program** is tested through its command line.
+Its **spec** runs the **program** on an argument list, with its terminal,
+**prompts** and clock replaced, and checks **standard output**,
+**standard error** and the **exit code**.
 
 ## Why
 
-The command line is the program's boundary, so a spec that reaches past it proves less than its user sees, and one with a real terminal or a real clock fails with the machine it runs on.
+The command line is the program's boundary,
+so a spec that reaches past it proves less than its user sees,
+and one with a real terminal or a real clock fails with the machine it runs on.
 
 ## Examples
 

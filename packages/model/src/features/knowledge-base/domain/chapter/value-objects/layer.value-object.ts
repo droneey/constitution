@@ -1,6 +1,6 @@
 /**
- * The layer a chapter lies in, from the most general to the most specific: core, capabilities, platforms, languages and
- * implementations.
+ * The layer a chapter lies in, from the most general to the most specific:
+ * core, capabilities, platforms, languages and implementations.
  */
 enum Layer {
   Capabilities = 'capabilities',
@@ -10,7 +10,8 @@ enum Layer {
   Platforms = 'platforms',
 }
 
-// Why: a chapter's rank is its layer's place here, so the layers run from the most general to the most specific.
+// Why: a chapter's rank is its layer's place here,
+// so the layers run from the most general to the most specific.
 const layerOrder: readonly Layer[] = [
   Layer.Core,
   Layer.Capabilities,

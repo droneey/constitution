@@ -12,7 +12,8 @@ The **check** fails on any violation a **tool** it runs reports.
 
 ## Why
 
-A check that passes beside a reported violation tells whoever runs it that the change keeps every rule, so the violation ships unread.
+A check that passes beside a reported violation tells whoever runs it
+that the change keeps every rule, so the violation ships unread.
 
 ## Examples
 

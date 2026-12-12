@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every **request** a **server** renders builds its own **remote-data cache**, never one built once and shared across **requests**.
+Every **request** a **server** renders builds its own **remote-data cache**,
+never one built once and shared across **requests**.
 
 ## Why
 
-A cache shared across requests holds one user's remote data when it renders the next user's page, so it serves them data they may not see.
+A cache shared across requests holds one user's remote data when it renders the next user's page,
+so it serves them data they may not see.
 
 ## Examples
 

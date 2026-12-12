@@ -8,11 +8,24 @@ with: []
 tightens: null
 ---
 
-Every **rule** and every **record** refers only to what lies within its **reach**. A **rule** refers by each **term** it uses, each **rule** it names or tightens and each imposed **name** of a **file** its **statement** writes, one a **tool**, a **language** or a standard reads by that **name**, which lies within its **reach** only where a **marker** within its **reach** marks it; a **record** refers by each bold **word** of its definition and by each field. A **record** that writes a **chapter** in its `with` lies within the **reach** only of a **rule** or a **record** whose own **chapter** or `with` holds that **chapter** too.
+Every **rule** and every **record** refers only to what lies within its **reach**.
+A **rule** refers by each **term** it uses,
+each **rule** it names or tightens and each imposed **name** of a **file** its **statement** writes,
+one a **tool**, a **language** or a standard reads by that **name**,
+which lies within its **reach** only where a **marker** within its **reach** marks it;
+a **record** refers by each bold **word** of its definition and by each field.
+A **record** that writes a **chapter** in its `with` lies within the **reach** only of a **rule**
+or a **record** whose own **chapter** or `with` holds that **chapter** too.
 
 ## Why
 
-A rule or a record that names what its place does not see, such as a term, a rule it tightens or a file another chapter's tool reads, binds the chapter that holds it to a chapter or a slice its projects may lack and reads as nonsense where that one is absent: a tightened rule out of reach points at a rule the project may not follow, and an imposed name no marker in reach marks binds projects that never read such a file, where no marker finds it; a seam word, which exists only where its `with` chapters are declared, means nothing to a reader that holds without them.
+A rule or a record that names what its place does not see, such as a term,
+a rule it tightens or a file another chapter's tool reads,
+binds the chapter that holds it to a chapter or a slice its projects may lack and reads as nonsense
+where that one is absent: a tightened rule out of reach points at a rule the project may not follow,
+and an imposed name no marker in reach marks binds projects that never read such a file,
+where no marker finds it; a seam word, which exists only where its `with` chapters are declared,
+means nothing to a reader that holds without them.
 
 ## Examples
 

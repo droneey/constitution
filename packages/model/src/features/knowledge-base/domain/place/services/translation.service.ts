@@ -84,7 +84,8 @@ const writeLead = (globs: readonly string[]): string => {
   return globs.length === 1 ? `${bodies}/` : `(?:${bodies})/`;
 };
 
-// Why: a glob holds a path or one of its folders; a folder glob `G/` holds only what lies in such a folder.
+// Why: a glob holds a path or one of its folders;
+// a folder glob `G/` holds only what lies in such a folder.
 const writeGlobHold = (glob: string): string =>
   GlobItem.checkIsFolder(glob)
     ? `${writeGlobBody(GlobItem.removeFolderEnd(glob))}/.`
@@ -98,8 +99,8 @@ const writeHold = (writer: Writer, written: string, stack: ReadonlySet<string>):
     : writeGlobHold(globItem.glob);
 };
 
-// Why: a concept a marker names is written again for every glob before it, so its text is kept by the concept and the
-// concepts it is written under.
+// Why: a concept a marker names is written again for every glob before it,
+// so its text is kept by the concept and the concepts it is written under.
 function writeEvery(
   writer: Writer,
   concept: string,

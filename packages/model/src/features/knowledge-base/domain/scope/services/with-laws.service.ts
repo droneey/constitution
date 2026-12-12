@@ -19,7 +19,8 @@ interface WithNeeds {
   };
 }
 
-// Why: a chapter gives itself and the chapters it requires or lies under, and core, which the shelf leaves out, only itself.
+// Why: a chapter gives itself and the chapters it requires or lies under, and core,
+// which the shelf leaves out, only itself.
 const checkGives = (
   words: BookWords,
   {

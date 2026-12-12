@@ -114,7 +114,10 @@ interface BrandFields extends Fields {
 const checkIsBrandFields = (_fields: Fields, problems: readonly string[]): _fields is BrandFields =>
   problems.length === 0;
 
-/** @throws {MalformedBrandError} when the brand holds a field it does not know, or one of the wrong shape */
+/**
+ * @throws {MalformedBrandError} when the brand holds a field it does not know,
+ * or one of the wrong shape
+ */
 const create = (raw: unknown): Brand => {
   const fields = checkIsRecord(raw) ? raw : {};
   const problems = checkIsRecord(raw)

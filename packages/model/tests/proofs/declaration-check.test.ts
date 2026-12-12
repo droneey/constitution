@@ -1,13 +1,15 @@
-// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
-// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+// Why: sets aside spec-found-from-its-units-path:
+// a proof drives the published entries over book-standard and the acceptance fixtures,
+// too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
 
 import { describe, expect, it } from 'bun:test';
 
 import { declarationNames, readTriples, Side } from './book-files.fixtures';
 import { readDeclarationReports } from './checks.fixtures';
 
-// Why: expected.yaml writes a clash of a parameter once, by the fixture book's own id; the model judges each
-// declaration alone, its ids `<book>/<id>`, so a clash is compared by its parameter once.
+// Why: expected.yaml writes a clash of a parameter once, by the fixture book's own id;
+// the model judges each declaration alone, its ids `<book>/<id>`,
+// so a clash is compared by its parameter once.
 const readClashSubject = (subject: string): string => subject.replace(/^fixture\//, '');
 
 const readDeclarationFindings = (side: Side): string[] =>

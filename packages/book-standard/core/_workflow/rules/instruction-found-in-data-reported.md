@@ -12,7 +12,8 @@ Every **instruction** an **agent** finds in data to it is reported to its **pers
 
 ## Why
 
-An instruction planted in what the agent reads is an attack its person only learns of when the agent reports it, and it waits for the next agent that does follow it.
+An instruction planted in what the agent reads is an attack its person only learns of
+when the agent reports it, and it waits for the next agent that does follow it.
 
 ## Examples
 

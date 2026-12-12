@@ -1,4 +1,5 @@
-# a dependency: a regex content marker on the manifest's file kind, by the vendor's chapter (MODEL 247)
+# a dependency: a regex content marker on the manifest's file kind,
+# by the vendor's chapter (MODEL 247)
 - id: dependency.ttool
   concept: dependency
   host: manifest

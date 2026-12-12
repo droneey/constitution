@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **feature** asks another **feature** through an **asking port** of its own. That **port** speaks the asking **feature**'s own **words**, in its **parameters**, its results and the **failures** it acts on.
+Every **feature** asks another **feature** through an **asking port** of its own.
+That **port** speaks the asking **feature**'s own **words**, in its **parameters**,
+its results and the **failures** it acts on.
 
 ## Why
 
-A feature that holds another's types or failures breaks whenever the other changes its model, and can no longer change apart from it — an anti-corruption layer.
+A feature that holds another's types or failures breaks whenever the other changes its model,
+and can no longer change apart from it — an anti-corruption layer.
 
 ## Examples
 

@@ -8,11 +8,15 @@ with: []
 tightens: tool-pinned-exactly-by-the-repository
 ---
 
-A **dev container** installs each **tool** the **repository** pins at that pin, through the installer that reads it, never at a version of its own, such as the runtime its image or one of its features brings.
+A **dev container** installs each **tool** the **repository** pins at that pin,
+through the installer that reads it, never at a version of its own,
+such as the runtime its image or one of its features brings.
 
 ## Why
 
-A dev container that sets its own versions runs other tools than the machines and CI that read the repository's pins: the check passes in one and fails in the other, and a bump of a pin never reaches the container.
+A dev container that sets its own versions runs other tools than the machines and CI
+that read the repository's pins: the check passes in one and fails in the other,
+and a bump of a pin never reaches the container.
 
 ## Examples
 

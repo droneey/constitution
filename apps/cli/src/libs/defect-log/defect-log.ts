@@ -34,7 +34,8 @@ const xdgState: StateFolderConvention = {
   ],
 };
 
-// Why: the XDG specification names no default off Unix, so Windows takes its known folder, LocalAppData.
+// Why: the XDG specification names no default off Unix,
+// so Windows takes its known folder, LocalAppData.
 const knownFolderState: StateFolderConvention = {
   defaultFolder: [
     'AppData',

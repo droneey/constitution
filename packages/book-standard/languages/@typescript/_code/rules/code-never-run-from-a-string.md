@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **code** is run from a **string**. There is no `eval`, no `new Function`, and no `setTimeout` or `setInterval` given a **string**.
+No **code** is run from a **string**.
+There is no `eval`, no `new Function`, and no `setTimeout` or `setInterval` given a **string**.
 
 ## Why
 
-A string run as code runs whatever reaches it, so one piece of outside input inside it becomes the attacker's program, with every right the program has.
+A string run as code runs whatever reaches it,
+so one piece of outside input inside it becomes the attacker's program,
+with every right the program has.
 
 ## Examples
 

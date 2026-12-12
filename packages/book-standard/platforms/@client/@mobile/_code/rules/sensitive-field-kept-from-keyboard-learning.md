@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every field that takes a **secret** or a **value** its **user** would not see offered to whoever types next, such as a card number or a diagnosis, is kept from the keyboard's learning: while it hides what is typed it is declared to the system as a **password** field, and while it shows what is typed it turns off the keyboard's suggestions and learning.
+Every field that takes a **secret**
+or a **value** its **user** would not see offered to whoever types next,
+such as a card number or a diagnosis, is kept from the keyboard's learning:
+while it hides what is typed it is declared to the system as a **password** field,
+and while it shows what is typed it turns off the keyboard's suggestions and learning.
 
 ## Why
 
-A keyboard learns what is typed and offers it again to whoever types next, and a third-party keyboard may send it away.
+A keyboard learns what is typed and offers it again to whoever types next,
+and a third-party keyboard may send it away.
 
 ## Examples
 

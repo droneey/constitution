@@ -1,9 +1,11 @@
 /**
- * Which of several situations a finding's law found, each member's value the code a finding's detail carries for it.
- * A finding of `wrong-type`, `bad-value`, `unknown-file` or `unknown-folder` carries one first in its detail, before
- * the values it names; `value-of-wrong-type`, `set-without-effect`, `record-misplaced`, `layout-restated`,
- * `backreference-without-instance` and `join-unwritable` carry one in the place of a value, where the reference names
- * no record.
+ * Which of several situations a finding's law found,
+ * each member's value the code a finding's detail carries for it.
+ * A finding of `wrong-type`, `bad-value`, `unknown-file` or `unknown-folder` carries one first
+ * in its detail, before the values it names;
+ * `value-of-wrong-type`, `set-without-effect`, `record-misplaced`, `layout-restated`,
+ * `backreference-without-instance` and `join-unwritable` carry one in the place of a value,
+ * where the reference names no record.
  */
 enum FindingReason {
   AboutExpected = 'about-expected',

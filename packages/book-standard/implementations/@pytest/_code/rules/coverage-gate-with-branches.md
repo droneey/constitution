@@ -8,11 +8,19 @@ with: []
 tightens: logic-fully-covered
 ---
 
-Every pytest setup gates branch coverage of the **logic under coverage** at 100 percent of ${parameter.source-folder}/ (`branch = true`, `fail_under = 100`). It leaves ${parameter.integration-spec} and ${parameter.end-to-end-spec-folder} out of unit runs by `norecursedirs`, keeping `.*`, and lifts them by `-o`, never by naming the folder. It runs async specs on AnyIO with `anyio_mode = "auto"`, pytest-asyncio uninstalled. Exempt: the **code** of a **generated file**, of an **entry file** while it decides nothing and of **test code**, and **code** a project leaves out by **name** or by a **mark**, each with its **reason**.
+Every pytest setup gates branch coverage of the **logic under coverage** at 100 percent of
+${parameter.source-folder}/ (`branch = true`, `fail_under = 100`). It leaves ${parameter.integration-spec}
+and ${parameter.end-to-end-spec-folder} out of unit runs by `norecursedirs`, keeping `.*`, and lifts
+them by `-o`, never by naming the folder.
+It runs async specs on AnyIO with `anyio_mode = "auto"`, pytest-asyncio uninstalled.
+Exempt: the **code** of a **generated file**,
+of an **entry file** while it decides nothing and of **test code**,
+and **code** a project leaves out by **name** or by a **mark**, each with its **reason**.
 
 ## Why
 
-A line gate passes untaken branches, unit runs otherwise wait on engines, and two async plugins fight over specs — coverage.py and pytest.
+A line gate passes untaken branches, unit runs otherwise wait on engines,
+and two async plugins fight over specs — coverage.py and pytest.
 
 ## Examples
 

@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-No **text** is run as **code**. No **string** is passed to `eval`, `exec` or `compile`, and a **literal** read from **text** is parsed by `ast.literal_eval` or a parser of its **format**.
+No **text** is run as **code**.
+No **string** is passed to `eval`, `exec` or `compile`,
+and a **literal** read from **text** is parsed by `ast.literal_eval` or a parser of its **format**.
 
 ## Why
 

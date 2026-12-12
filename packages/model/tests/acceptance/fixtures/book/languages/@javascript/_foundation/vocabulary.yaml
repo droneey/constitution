@@ -11,7 +11,8 @@ concepts:
   with:
   - payments
   definition: A **brew row** is an **invoice** that one row of a brew writes.
-# P2 with-not-needed: payments has words in its scope, and neither its genus nor its definition needs one
+# P2 with-not-needed: payments has words in its scope,
+# and neither its genus nor its definition needs one
 - id: idle-row
   preferred: idle row
   admitted: []

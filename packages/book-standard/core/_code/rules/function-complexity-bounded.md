@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **function** has a **cognitive complexity** of at most ${parameter.max-cognitive-complexity}, as the **check** measures it.
+Every **function** has a **cognitive complexity** of at most ${parameter.max-cognitive-complexity},
+as the **check** measures it.
 
 ## Why
 
-Past this complexity a reader can no longer hold every path through a function at once, so a change to one path breaks another unseen, however short the function is.
+Past this complexity a reader can no longer hold every path through a function at once,
+so a change to one path breaks another unseen, however short the function is.
 
 ## Examples
 

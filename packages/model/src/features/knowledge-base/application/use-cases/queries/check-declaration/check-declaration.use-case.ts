@@ -6,7 +6,8 @@ import { createReadUnitBooks } from '../../shared/read-unit-books';
 import type { ReadingDependencies } from '../read-book';
 
 /**
- * A unit's declaration, its `constitution.yaml` named by its unit, and its library: the books its `books` may name,
+ * A unit's declaration, its `constitution.yaml` named by its unit, and its library:
+ * the books its `books` may name,
  * each by the name it was found by, its id or the path the declaration names it by.
  */
 interface DeclarationAndLibrary {
@@ -18,10 +19,13 @@ interface DeclarationAndLibrary {
 }
 
 /**
- * Checks a unit's declaration: the shape of its fields, then, against the books it lists read together, the books
- * its library holds twice under one id, the overrides that do not lower their rule, the chapters, rules, books and
- * paths it names that no book holds, the overrides of a rule in a chapter it turns off, the chapters it leaves out
- * though one it declares requires them, the parameters set for it to clashing values or left with none, and its notes.
+ * Checks a unit's declaration: the shape of its fields,
+ * then, against the books it lists read together, the books its library holds twice under one id,
+ * the overrides that do not lower their rule,
+ * the chapters, rules, books and paths it names that no book holds,
+ * the overrides of a rule in a chapter it turns off,
+ * the chapters it leaves out though one it declares requires them,
+ * the parameters set for it to clashing values or left with none, and its notes.
  */
 const createCheckDeclaration =
   (ports: ReadingDependencies) =>

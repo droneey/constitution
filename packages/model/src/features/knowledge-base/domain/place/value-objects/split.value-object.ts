@@ -99,9 +99,10 @@ const guard = (lists: readonly SplitList[], outer: ReadonlySet<string>): Guardin
 
 const EXTENSION = /\.([^./*?[\]{}]+)$/;
 
-// Why: two globs share no file when both end in a literal extension and the extensions differ, as a file has one.
-// shortcut: a folder named like a file (`x.ts/`) counts as holding no path of another extension; read the globs whole
-// once a place marks such folders.
+// Why: two globs share no file when both end in a literal extension and the extensions differ,
+// as a file has one.
+// shortcut: a folder named like a file (`x.ts/`) counts as holding no path of another extension;
+// read the globs whole once a place marks such folders.
 const checkIsDisjoint = (one: string, other: string): boolean => {
   const first = EXTENSION.exec(one)?.[1];
   const second = EXTENSION.exec(other)?.[1];

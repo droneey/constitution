@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **exact quantity** carries its currency or its unit of measure in its **type**, never in its **name** alone.
+Every **exact quantity** carries its currency or its unit of measure in its **type**,
+never in its **name** alone.
 
 ## Why
 
-An amount whose currency only its name gives is added to one in another currency, and the sum looks like correct code.
+An amount whose currency only its name gives is added to one in another currency,
+and the sum looks like correct code.
 
 ## Examples
 

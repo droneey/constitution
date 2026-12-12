@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **token**, nonce or **identifier** that guards **access** comes from a cryptographic random source.
+Every **token**, nonce or **identifier**
+that guards **access** comes from a cryptographic random source.
 
 ## Why
 

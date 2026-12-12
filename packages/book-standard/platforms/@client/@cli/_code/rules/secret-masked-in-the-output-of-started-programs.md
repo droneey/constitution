@@ -8,11 +8,14 @@ with: []
 tightens: secret-kept-out-of-output
 ---
 
-Every **secret** a **run** knows is masked in the **output** of every **program** it starts, before the **run** prints that **output**.
+Every **secret** a **run** knows is masked in the **output** of every **program** it starts,
+before the **run** prints that **output**.
 
 ## Why
 
-Terminal output lands in automation's logs and on shared screens, and a program the run starts prints what it was given, so a secret it echoes is leaked to everyone who reads them.
+Terminal output lands in automation's logs and on shared screens,
+and a program the run starts prints what it was given,
+so a secret it echoes is leaked to everyone who reads them.
 
 ## Examples
 

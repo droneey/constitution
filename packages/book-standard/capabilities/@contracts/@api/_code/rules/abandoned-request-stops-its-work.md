@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-When its caller cancels or abandons it, by a cancel message or a closed connection, every **API request** stops its **work** and the **calls** it made, and sends nothing more.
+When its caller cancels or abandons it, by a cancel message or a closed connection,
+every **API request** stops its **work** and the **calls** it made, and sends nothing more.
 
 ## Why
 

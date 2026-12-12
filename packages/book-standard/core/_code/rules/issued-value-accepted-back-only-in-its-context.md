@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **value** the **program** issues for a caller to hand back, such as a **token** or a position in a list, is accepted back only in the context it was issued for, such as its caller, its **operation** and the filter and the order it was asked with. One handed back in any other context is refused.
+Every **value** the **program** issues for a caller to hand back,
+such as a **token** or a position in a list, is accepted back only in the context it was issued for,
+such as its caller, its **operation** and the filter and the order it was asked with.
+One handed back in any other context is refused.
 
 ## Why
 
-A value accepted outside the context it was issued for lets one caller replay what was issued to another, or reach an operation it was never given, and a position in a list carried over to another filter or order skips or repeats items without a failure.
+A value accepted outside the context it was issued
+for lets one caller replay what was issued to another, or reach an operation it was never given,
+and a position in a list carried over to another filter or order skips
+or repeats items without a failure.
 
 ## Examples
 

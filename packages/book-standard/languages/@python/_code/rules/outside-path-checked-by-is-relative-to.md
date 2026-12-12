@@ -8,11 +8,14 @@ with: []
 tightens: outside-path-confined-to-its-root
 ---
 
-When the **code** checks that a **path** built from **outside input** lies inside its root, it compares the two as `Path`s by `is_relative_to`, never as **strings**, such as by `str.startswith` or `os.path.commonprefix`.
+When the **code** checks that a **path** built from **outside input** lies inside its root,
+it compares the two as `Path`s by `is_relative_to`, never as **strings**,
+such as by `str.startswith` or `os.path.commonprefix`.
 
 ## Why
 
-A string is compared character by character, so `/srv/data-old` passes as inside `/srv/data`, while `is_relative_to` compares whole parts of the two paths.
+A string is compared character by character, so `/srv/data-old` passes as inside `/srv/data`,
+while `is_relative_to` compares whole parts of the two paths.
 
 ## Examples
 

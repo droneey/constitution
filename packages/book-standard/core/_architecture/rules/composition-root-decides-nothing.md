@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-The **composition root** makes no **decision** but the choice between **implementations**. It takes the **configuration** only to hand it on or to make that choice, and makes that choice by data, a table keyed by a configured **value** or an entry for each **configuration**, never by a **branch**. Every **parse** of the **configuration** lives in the **unit** that reads it.
+The **composition root** makes no **decision** but the choice between **implementations**.
+It takes the **configuration** only to hand it on or to make that choice,
+and makes that choice by data,
+a table keyed by a configured **value** or an entry for each **configuration**,
+never by a **branch**.
+Every **parse** of the **configuration** lives in the **unit** that reads it.
 
 ## Why
 
-The root is left out of coverage and mutation, where only the boot spec sees the program start, so a decision made there, or a parse of the configuration made anywhere apart from the unit that reads it, is one no case proves — Humble Object and Seemann's Pure DI.
+The root is left out of coverage and mutation, where only the boot spec sees the program start,
+so a decision made there, or a parse of the configuration made anywhere apart from the unit
+that reads it, is one no case proves — Humble Object and Seemann's Pure DI.
 
 ## Examples
 

@@ -6,8 +6,8 @@ interface SpecsToRun {
   readonly activeMutantId?: string;
   // Why: the hits of the active mutant past which its run runs away.
   readonly hitLimit?: number;
-  // Why: a run that records it hands Stryker what each spec's cases reached, so each mutant runs only
-  // the specs that reach it.
+  // Why: a run that records it hands Stryker what each spec's cases reached,
+  // so each mutant runs only the specs that reach it.
   readonly isCoverageRecorded: boolean;
   readonly specPaths: readonly UnitRelativePath[];
 }

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **files** and **modules** import one another in one direction, forming no cycle, direct or through a chain.
+All **files** and **modules** import one another in one direction, forming no cycle,
+direct or through a chain.
 
 ## Why
 
-A cycle ties two modules into one unit that can be neither tested nor changed apart — the acyclic dependencies principle.
+A cycle ties two modules into one unit that can be neither tested nor changed apart —
+the acyclic dependencies principle.
 
 ## Examples
 

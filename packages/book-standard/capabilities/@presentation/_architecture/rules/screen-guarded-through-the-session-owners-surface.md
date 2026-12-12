@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Every **decision** that guards a **screen** is made by a **binding unit** of the **feature** that owns **sessions**, reached through its **surface**. What it decides is whether to admit the **person** and where to send them.
+Every **decision** that guards a **screen** is made by a **binding unit** of the **feature**
+that owns **sessions**, reached through its **surface**.
+What it decides is whether to admit the **person** and where to send them.
 
 ## Why
 
-A guard decided anywhere else repeats the decision wherever a screen needs it and reaches into the session's internals.
+A guard decided anywhere else repeats the decision wherever a screen needs it
+and reaches into the session's internals.
 
 It builds on `missing-refused-or-failed-answered-in-the-presentation`.
 

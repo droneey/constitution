@@ -15,7 +15,10 @@ interface RuleFileParts {
 
 const trimSection = (text: string): string => text.replace(/^\n+/, '').trimEnd();
 
-/** A section of a rule file, each member's value the heading it is written under and the code a finding names it by. */
+/**
+ * A section of a rule file,
+ * each member's value the heading it is written under and the code a finding names it by.
+ */
 enum RuleSection {
   Examples = 'Examples',
   Why = 'Why',

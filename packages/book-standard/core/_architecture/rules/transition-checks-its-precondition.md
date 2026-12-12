@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **aggregate transition** checks its **precondition** before it returns a **state**: the **starting transition** the creation's, each **aggregate move** the **stage** it starts from.
+Every **aggregate transition** checks its **precondition** before it returns a **state**:
+the **starting transition** the creation's, each **aggregate move** the **stage** it starts from.
 
 ## Why
 
-A precondition a caller checks is skipped by the next caller, so a move the business forbids from the stage the aggregate stands in goes through — the aggregate pattern.
+A precondition a caller checks is skipped by the next caller,
+so a move the business forbids from the stage the aggregate stands in goes through —
+the aggregate pattern.
 
 ## Examples
 

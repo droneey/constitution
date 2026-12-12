@@ -7,8 +7,9 @@ export default defineConfig({
     'src/index.ts',
     'src/ink/index.ts',
   ],
-  // Why: one file per module, laid out as src is, so the framework-free entry loads no module of Ink's
-  // or React's, and each published path maps back to its source.
+  // Why: one file per module, laid out as src is,
+  // so the framework-free entry loads no module of Ink's or React's,
+  // and each published path maps back to its source.
   unbundle: true,
   format: 'esm',
   platform: 'node',
@@ -21,7 +22,8 @@ export default defineConfig({
   plugins: [
     babel({
       presets: [
-        // Why: a component the Compiler cannot compile fails the build, not ships unmemoized without a word.
+        // Why: a component the Compiler cannot compile fails the build,
+        // not ships unmemoized without a word.
         reactCompilerPreset({
           panicThreshold: 'all_errors',
         }),

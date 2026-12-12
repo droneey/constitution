@@ -30,25 +30,71 @@ module structure_test {
            == Set("core", "web-http", "web", "typescript", "javascript"))
 
   run sliceSeesItsOwnSliceAndChapterLevelsTest = all {
-    assert(seesPlace(SHELF, rec("std", "typescript", "_code", Set()), rec("std", "javascript", "_code", Set()))),
-    assert(seesPlace(SHELF, rec("std", "typescript", "_code", Set()), rec("std", "javascript", "", Set()))),
-    assert(not(seesPlace(SHELF, rec("std", "typescript", "_code", Set()), rec("std", "javascript", "_architecture", Set())))),
-    assert(not(seesPlace(SHELF, rec("std", "javascript", "_code", Set()), rec("std", "typescript", "_code", Set())))),
+    assert(
+      seesPlace(
+        SHELF,
+        rec("std", "typescript", "_code", Set()),
+        rec("std", "javascript", "_code", Set()))),
+    assert(
+      seesPlace(
+        SHELF,
+        rec("std", "typescript", "_code", Set()),
+        rec("std", "javascript", "", Set()))),
+    assert(
+      not(
+        seesPlace(
+          SHELF,
+          rec("std", "typescript", "_code", Set()),
+          rec("std", "javascript", "_architecture", Set())))),
+    assert(
+      not(
+        seesPlace(
+          SHELF,
+          rec("std", "javascript", "_code", Set()),
+          rec("std", "typescript", "_code", Set())))),
   }
 
   run requiredBookShowsItsLevelsAndRequiredSlicesTest = all {
-    assert(seesPlace(SHELF, rec("acme", "react", "_x", Set()), rec("std", "typescript", "_code", Set()))),
-    assert(seesPlace(SHELF, rec("acme", "react", "_x", Set()), rec("std", "typescript", "", Set()))),
-    assert(not(seesPlace(SHELF, rec("acme", "react", "_x", Set()), rec("std", "typescript", "_workflow", Set())))),
-    assert(not(seesPlace(SHELF, rec("lean", "react", "_x", Set()), rec("std", "typescript", "_code", Set())))),
-    assert(seesPlace(SHELF, rec("lean", "react", "_x", Set()), rec("std", "typescript", "", Set()))),
-    assert(not(seesPlace(SHELF, rec("std", "react", "_code", Set()), rec("acme", "react", "", Set())))),
+    assert(
+      seesPlace(
+        SHELF,
+        rec("acme", "react", "_x", Set()),
+        rec("std", "typescript", "_code", Set()))),
+    assert(
+      seesPlace(SHELF, rec("acme", "react", "_x", Set()), rec("std", "typescript", "", Set()))),
+    assert(
+      not(
+        seesPlace(
+          SHELF,
+          rec("acme", "react", "_x", Set()),
+          rec("std", "typescript", "_workflow", Set())))),
+    assert(
+      not(
+        seesPlace(
+          SHELF,
+          rec("lean", "react", "_x", Set()),
+          rec("std", "typescript", "_code", Set())))),
+    assert(
+      seesPlace(SHELF, rec("lean", "react", "_x", Set()), rec("std", "typescript", "", Set()))),
+    assert(
+      not(seesPlace(SHELF, rec("std", "react", "_code", Set()), rec("acme", "react", "", Set())))),
   }
 
   run withOfTheNamedRecordMustBeHeldTest = all {
-    assert(not(inScope(SHELF, rec("std", "web", "_code", Set()), rec("std", "web", "", Set("typescript"))))),
-    assert(inScope(SHELF, rec("std", "web", "_code", Set("typescript")), rec("std", "web", "", Set("typescript")))),
-    assert(inScope(SHELF, rec("std", "react", "_code", Set()), rec("std", "web", "", Set("javascript"))) == false),
+    assert(
+      not(
+        inScope(
+          SHELF,
+          rec("std", "web", "_code", Set()),
+          rec("std", "web", "", Set("typescript"))))),
+    assert(
+      inScope(
+        SHELF,
+        rec("std", "web", "_code", Set("typescript")),
+        rec("std", "web", "", Set("typescript")))),
+    assert(
+      inScope(SHELF, rec("std", "react", "_code", Set()), rec("std", "web", "", Set("javascript")))
+        == false),
   }
 
   pure val DECL: Declaration = {

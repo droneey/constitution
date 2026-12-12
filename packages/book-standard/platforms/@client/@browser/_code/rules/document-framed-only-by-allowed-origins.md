@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **HTML document** is framed only by the **origins** it allows. Its **CSP** sets `frame-ancestors` to `'none'` or to the **origins** the **program** allows to frame it.
+Every **HTML document** is framed only by the **origins** it allows.
+Its **CSP** sets `frame-ancestors` to `'none'`
+or to the **origins** the **program** allows to frame it.
 
 ## Why
 
-A page another site can frame invisibly is clicked through by people who believe they are clicking that other site — CSP Level 3.
+A page another site can frame invisibly is clicked through by people who believe they are clicking
+that other site — CSP Level 3.
 
 ## Examples
 

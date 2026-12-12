@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **operation** that answers data never answers `text/html`, its **failures** and the **framework**'s default **answers** included.
+Every **operation** that answers data never answers `text/html`,
+its **failures** and the **framework**'s default **answers** included.
 
 ## Why
 
-A page an API answers, the framework's own error page among them, runs in the program's origin with whatever text of a caller it holds.
+A page an API answers, the framework's own error page among them,
+runs in the program's origin with whatever text of a caller it holds.
 
 ## Examples
 

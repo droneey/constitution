@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **download** is pinned to its most specific version, which stands beside its **digest** wherever one pins it, never a **digest** alone.
+Every **download** is pinned to its most specific version,
+which stands beside its **digest** wherever one pins it, never a **digest** alone.
 
 ## Why
 
-A download at a moving version runs whatever its address serves that day, and a digest alone hides from its reader and its updater which release it is.
+A download at a moving version runs whatever its address serves that day,
+and a digest alone hides from its reader and its updater which release it is.
 
 ## Examples
 

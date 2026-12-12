@@ -12,7 +12,8 @@ No committed **script** turns on `set -x`.
 
 ## Why
 
-The trace prints every shell command with its expanded arguments, secrets included, into logs that others read.
+The trace prints every shell command with its expanded arguments, secrets included,
+into logs that others read.
 
 ## Examples
 

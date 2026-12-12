@@ -44,8 +44,9 @@ const checkIsOwn = (
   path: ProjectPath,
 ): boolean => question.generated.has(path) || checkIsInTemporaryFolder(question.folders, path);
 
-// Why: the path is read with a `/` before it, so a folder at the root and one deeper are found alike; the first
-// `presets.gen` on a path is its folder, a deeper one that folder's file.
+// Why: the path is read with a `/` before it,
+// so a folder at the root and one deeper are found alike;
+// the first `presets.gen` on a path is its folder, a deeper one that folder's file.
 const findPresetsFolder = (
   path: ProjectPath,
 ):

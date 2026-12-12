@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every **unit**'s **specs** are found from the **unit**'s **path**: they sit beside the **unit** in a **folder of specs beside the code** or, while the **language**'s **test runner** expects one, in a **folder of specs apart from the source** whose tree mirrors the **source**. While the **test runner** expects that mirrored tree, it holds no **spec** that drives the built **package**.
+Every **unit**'s **specs** are found from the **unit**'s **path**:
+they sit beside the **unit** in a **folder of specs beside the code** or,
+while the **language**'s **test runner** expects one,
+in a **folder of specs apart from the source** whose tree mirrors the **source**.
+While the **test runner** expects that mirrored tree,
+it holds no **spec** that drives the built **package**.
 
 ## Why
 
-A spec placed apart from its unit's path is left behind when the unit moves, and outlives it when the unit is deleted, while a spec of the built package inside the tree that mirrors the source is read as a spec of the unit at its path, and is moved or deleted with that unit.
+A spec placed apart from its unit's path is left behind when the unit moves,
+and outlives it when the unit is deleted,
+while a spec of the built package inside the tree that mirrors the source is read
+as a spec of the unit at its path, and is moved or deleted with that unit.
 
 ## Examples
 

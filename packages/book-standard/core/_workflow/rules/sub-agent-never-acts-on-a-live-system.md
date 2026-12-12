@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **sub-agent** only reads a **live system** or a real **outside system**, never running or changing one or sending anything through it.
+Every **sub-agent** only reads a **live system** or a real **outside system**,
+never running or changing one or sending anything through it.
 
 ## Why
 
-The person sees only the agent they talk to, so a sub-agent's act on a live system is one nobody watched and no grant named.
+The person sees only the agent they talk to,
+so a sub-agent's act on a live system is one nobody watched and no grant named.
 
 ## Examples
 

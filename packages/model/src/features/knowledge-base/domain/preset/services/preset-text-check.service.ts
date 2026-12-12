@@ -210,8 +210,9 @@ const readKeyTag = ({
   };
 };
 
-// Why: a part of a place gives one item for each of its globs, so it stands only as a whole list item; a marker's name
-// with a dot names a part, and no other part exists.
+// Why: a part of a place gives one item for each of its globs,
+// so it stands only as a whole list item; a marker's name with a dot names a part,
+// and no other part exists.
 const checkPart = (
   subject: string,
   given: {

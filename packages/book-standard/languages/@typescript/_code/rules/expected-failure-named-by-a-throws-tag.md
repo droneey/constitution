@@ -8,11 +8,17 @@ with: []
 tightens: expected-failure-named-by-its-function
 ---
 
-Every **function** of a **typed file** names each **expected failure** it throws in a `@throws` tag of its JSDoc. The tag gives the **failure**'s **type** in braces and then its condition: `@throws {<Error>} when <condition>`.
+Every **function** of a **typed file** names each **expected failure** it throws in a `@throws` tag
+of its JSDoc.
+The tag gives the **failure**'s **type** in braces and then its condition:
+`@throws {<Error>} when <condition>`.
 
 ## Why
 
-TypeScript has no checked exceptions, so its signatures name no failure, and a failure named nowhere else is one its caller learns of only when it is thrown; the tag is where the editor shows it to a caller, and its braces name the type the caller recognises it by.
+TypeScript has no checked exceptions, so its signatures name no failure,
+and a failure named nowhere else is one its caller learns of only when it is thrown;
+the tag is where the editor shows it to a caller,
+and its braces name the type the caller recognises it by.
 
 ## Examples
 

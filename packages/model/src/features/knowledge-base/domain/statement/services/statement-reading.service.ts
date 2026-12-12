@@ -14,7 +14,10 @@ import { BookWords, RuleTerms } from '../../vocabulary/value-objects';
 import type { InlineSpan, StatementSpan } from '../value-objects';
 import { listStatementSpans, PartKind } from '../value-objects';
 
-/** A part of a statement a code span holds too: its text, or a parameter it reads with the values in force. */
+/**
+ * A part of a statement a code span holds too:
+ * its text, or a parameter it reads with the values in force.
+ */
 type InlinePart =
   | {
       readonly inForce: ValuesInForce;
@@ -26,7 +29,10 @@ type InlinePart =
       readonly text: string;
     };
 
-/** A part of a statement: an inline part, a code span of them, or a bold term with the concepts it names, `[]` none. */
+/**
+ * A part of a statement: an inline part, a code span of them,
+ * or a bold term with the concepts it names, `[]` none.
+ */
 type StatementPart =
   | InlinePart
   | {
@@ -45,7 +51,10 @@ enum StatementStatus {
   Unknown = 'unknown',
 }
 
-/** A rule's statement as a value: its demand, and its exemptions after `Exempt:`, none where it states none. */
+/**
+ * A rule's statement as a value: its demand, and its exemptions after `Exempt:`,
+ * none where it states none.
+ */
 type Statement =
   | {
       readonly demand: readonly StatementPart[];
@@ -73,7 +82,8 @@ interface UnitReading {
 
 type FindValue = (parameter: string) => ValuesInForce;
 
-// Why: joining a book with those it requires, and reading its values and words, is done once for all its rules.
+// Why: joining a book with those it requires, and reading its values and words,
+// is done once for all its rules.
 interface JoinedBook {
   readonly read: ReadBook;
   readonly values: BookValues;

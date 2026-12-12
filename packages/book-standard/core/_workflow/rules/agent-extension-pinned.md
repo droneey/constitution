@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **extension of an agent** is pinned to an exact version or **digest**, never run at a moving reference. An **unpinnable extension of an agent** has its **declaration** of what it offers pinned instead. When that **declaration** changes, the changed **declaration** is withheld until a **person** has reviewed it. Exempt: from the first sentence, an **unpinnable extension of an agent**.
+Every **extension of an agent** is pinned to an exact version or **digest**,
+never run at a moving reference.
+An **unpinnable extension of an agent** has its **declaration** of what it offers pinned instead.
+When that **declaration** changes,
+the changed **declaration** is withheld until a **person** has reviewed it.
+Exempt: from the first sentence, an **unpinnable extension of an agent**.
 
 ## Why
 
-An extension runs with the agent's rights, and its next release can turn malicious with no sign but a changed declaration.
+An extension runs with the agent's rights,
+and its next release can turn malicious with no sign but a changed declaration.
 
 ## Examples
 

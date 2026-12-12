@@ -11,7 +11,8 @@ type MutationScope =
     }
   | {
       readonly kind: MutationScopeKind.Change;
-      // Why: each file the change edited, with the lines of it as it is now that the change touched.
+      // Why: each file the change edited,
+      // with the lines of it as it is now that the change touched.
       readonly lineNumbersByPath: ReadonlyMap<UnitRelativePath, readonly number[]>;
       // Why: the files the change added, and those a changed spec proves, each mutated whole.
       readonly wholePaths: ReadonlySet<UnitRelativePath>;

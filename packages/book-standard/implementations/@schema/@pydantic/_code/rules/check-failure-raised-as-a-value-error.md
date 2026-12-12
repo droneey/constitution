@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **failure** of a **value**'s own check inside a **pydantic model** is raised again as a `ValueError` or a `PydanticCustomError`.
+Every **failure** of a **value**'s own check inside a **pydantic model** is raised again
+as a `ValueError` or a `PydanticCustomError`.
 
 ## Why
 
-Pydantic lists only a `ValueError`, an `AssertionError` or a `PydanticCustomError` in its `ValidationError`, so a value's own error raised as it is escapes the parse unlisted.
+Pydantic lists only a `ValueError`,
+an `AssertionError` or a `PydanticCustomError` in its `ValidationError`,
+so a value's own error raised as it is escapes the parse unlisted.
 
 ## Examples
 

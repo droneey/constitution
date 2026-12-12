@@ -8,11 +8,14 @@ with: []
 tightens: composition-root-assembles-the-program
 ---
 
-The **composition root** assembles each kind of **process** a **server** runs with only the parts that kind uses. Such parts include its **adapters**, its pools and its **listeners**.
+The **composition root** assembles each kind of **process** a **server** runs with only the parts
+that kind uses.
+Such parts include its **adapters**, its pools and its **listeners**.
 
 ## Why
 
-A process assembled with parts it never uses opens connections, takes memory and fails on dependencies its work never touches.
+A process assembled with parts it never uses opens connections,
+takes memory and fails on dependencies its work never touches.
 
 ## Examples
 

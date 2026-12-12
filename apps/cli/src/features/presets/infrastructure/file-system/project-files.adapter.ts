@@ -13,7 +13,8 @@ import type { ProjectFolder } from '../../domain/shared/value-objects';
 import { ProjectPath } from '../../domain/shared/value-objects';
 import { checkIsAbsent, readDiskText } from './disk-text.utils';
 
-// Why: Bun's recursive `readdirSync` descends into a linked folder, so the walk is by hand and stops at each link.
+// Why: Bun's recursive `readdirSync` descends into a linked folder,
+// so the walk is by hand and stops at each link.
 const listFiles = (folder: string): readonly string[] =>
   (existsSync(folder)
     ? readdirSync(folder, {
@@ -38,7 +39,8 @@ interface PathUnder {
 const readProjectPath = ({ folder, path }: PathUnder): ProjectPath | undefined =>
   ProjectPath.read(relative(folder, path).split(sep).join('/'));
 
-// Why: an absent file lies where its nearest present folder really lies, so a link on the way is followed too.
+// Why: an absent file lies where its nearest present folder really lies,
+// so a link on the way is followed too.
 const findRealPath = (path: string): string => {
   if (existsSync(path)) {
     return realpathSync(path);
@@ -74,7 +76,8 @@ const readKind = (stats: Stats | undefined): PathKind => {
   return stats.isFile() ? PathKind.File : PathKind.Other;
 };
 
-// Why: a link is no text of the project's, so it reads as none: one lies in a synced folder only to be removed.
+// Why: a link is no text of the project's, so it reads as none:
+// one lies in a synced folder only to be removed.
 const readText = (project: ProjectFolder, path: ProjectPath): string | undefined =>
   readStats(join(project, path))?.isSymbolicLink() === true
     ? undefined

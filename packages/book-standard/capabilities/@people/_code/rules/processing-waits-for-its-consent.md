@@ -8,7 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **processing** that needs **processing consent** waits until the **person** consents to its purpose. Until then nothing is stored on or read from their device for it, no **identifier** is set, and no **request** reaches its third party, such as an embedded video, a map, a chat box, a social button or an advertising pixel.
+Every **processing** that needs **processing consent** waits
+until the **person** consents to its purpose.
+Until then nothing is stored on or read from their device for it, no **identifier** is set,
+and no **request** reaches its third party, such as an embedded video, a map, a chat box,
+a social button or an advertising pixel.
 
 ## Why
 

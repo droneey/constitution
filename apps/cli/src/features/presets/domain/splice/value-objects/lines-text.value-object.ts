@@ -11,52 +11,20 @@ import type {
 import { FileText } from './file-text.value-object';
 import { TextLines } from './text-lines.value-object';
 
-// Why: a merge git left unresolved is no list of the project's items; reading its markers as items would hide it.
-const CONFLICT_MARKER = /^(?:<{7}|={7}|>{7}|\|{7})(?: |$)/;
-
-interface Line {
-  readonly end: number;
-  readonly start: number;
-  readonly text: string;
-}
-
-const listLines = (text: string): readonly Line[] => {
-  const lines: Line[] = [];
-  let start = 0;
-
-  while (start < text.length) {
-    const end = TextLines.findLineEnd(text, start);
-
-    lines.push({
-      end,
-      start,
-      text: text.slice(start, end).replace(/\r?\n/, ''),
-    });
-    start = end;
-  }
-
-  return lines;
-};
-
 const parse = (text: string): Parsed => {
-  const lines = listLines(text).map((line) => line.text);
+  const lines = TextLines.listLines(text);
 
-  return lines.some((line) => CONFLICT_MARKER.test(line))
+  return TextLines.checkIsConflicted(lines)
     ? FileText.unparsed
-    : FileText.createParsed(lines);
+    : FileText.createParsed(lines.map((line) => line.text));
 };
-
-const writeItem = (listed: YamlValue): string | undefined =>
-  typeof listed === 'string' || typeof listed === 'number' || typeof listed === 'boolean'
-    ? String(listed)
-    : undefined;
 
 const render = (tree: YamlValue): Rendered => {
   if (!Array.isArray(tree)) {
     return FileText.unrendered;
   }
 
-  const lines = tree.map(writeItem);
+  const lines = tree.map(TextLines.writeItem);
 
   return lines.every((line) => line !== undefined)
     ? FileText.createRendered(lines.map((line) => `${line}\n`).join(''))
@@ -70,7 +38,7 @@ const insertLine = (
     line: string;
   },
 ): EditSpliced => {
-  const offset = listLines(text)[at.index]?.start ?? text.length;
+  const offset = TextLines.listLines(text)[at.index]?.start ?? text.length;
 
   return FileText.editSpliced(
     TextLines.insertLines(text, {
@@ -86,9 +54,10 @@ const insertLine = (
   );
 };
 
-// Why: a removed last line with no end of line takes the end of line before it, so no blank line is left.
+// Why: a removed last line with no end of line takes the end of line before it,
+// so no blank line is left.
 const removeLine = (text: string, index: number): EditSpliced => {
-  const lines = listLines(text);
+  const lines = TextLines.listLines(text);
   const line = lines[index];
   const previous = lines[index - 1];
 
@@ -117,7 +86,7 @@ const removeLine = (text: string, index: number): EditSpliced => {
 
 const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   if (edit.kind === EditKind.InsertItem && edit.list.length === 0) {
-    const line = writeItem(edit.value);
+    const line = TextLines.writeItem(edit.value);
 
     return line === undefined
       ? FileText.notSpliced

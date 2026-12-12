@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-While the **program** stores the **aggregate** its **command** starts, every **identifier** an **outside system** mints for it is saved with it. Each is saved beside the caller's **identifier**. Every **value** from that system that the **user** needs at once to follow up the change, such as the **address** of a payment **page** or a booking's **confirmation** code, is saved with the **aggregate** too, for a **query** to read.
+While the **program** stores the **aggregate** its **command** starts,
+every **identifier** an **outside system** mints for it is saved with it.
+Each is saved beside the caller's **identifier**.
+Every **value** from that system that the **user** needs at once to follow up the change,
+such as the **address** of a payment **page** or a booking's **confirmation** code,
+is saved with the **aggregate** too, for a **query** to read.
 
 ## Why
 
-An outside identifier or follow-up the command returned would make it half a query, and one kept nowhere leaves no query able to find what the outside system made — command–query separation.
+An outside identifier or follow-up the command returned would make it half a query,
+and one kept nowhere leaves no query able to find what the outside system made —
+command–query separation.
 
 ## Examples
 

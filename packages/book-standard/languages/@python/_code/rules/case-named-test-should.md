@@ -8,11 +8,14 @@ with: []
 tightens: case-named-by-its-behaviour-and-condition-words
 ---
 
-Every **case** is a **function** whose **case name** is `test_should_<behaviour>`, followed by `_when_<condition>` where the **behaviour** depends on one.
+Every **case** is a **function** whose **case name** is `test_should_<behaviour>`,
+followed by `_when_<condition>` where the **behaviour** depends on one.
 
 ## Why
 
-The runner finds a case only by its `test_` prefix, so a case named by core's words alone never runs, and one named otherwise fails without naming its behaviour or its condition.
+The runner finds a case only by its `test_` prefix,
+so a case named by core's words alone never runs,
+and one named otherwise fails without naming its behaviour or its condition.
 
 ## Examples
 

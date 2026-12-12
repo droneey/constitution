@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every **reconciliation apply** changes and removes only what carries the **program**'s **mark of ownership**. Exempt: what its **user** adopted by an act of its own, such as an import **command**.
+Every **reconciliation apply** changes
+and removes only what carries the **program**'s **mark of ownership**.
+Exempt: what its **user** adopted by an act of its own, such as an import **command**.
 
 ## Why
 

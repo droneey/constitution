@@ -18,8 +18,8 @@ overrides:
 - rule: fixture/r-owed
   level: 'off'
   reason: nothing here retries
-# passes
-# A2 names-nothing and R0 override-in-off-chapter: react is the fixture's, and holds no rule overridden here
+# passes A2 names-nothing and R0 override-in-off-chapter: react is the fixture's,
+# and holds no rule overridden here
 - chapter: fixture/react
   level: 'off'
   reason: the project builds React with its own book

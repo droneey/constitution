@@ -9,7 +9,8 @@ with:
 tightens: null
 ---
 
-Every **sign-out** resets the analytics **library**'s **identifier**, so the next **person** on the device starts as a new visitor.
+Every **sign-out** resets the analytics **library**'s **identifier**,
+so the next **person** on the device starts as a new visitor.
 
 ## Why
 

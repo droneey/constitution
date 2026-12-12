@@ -10,7 +10,8 @@ const PASS = 'sh ./pass';
 
 const FAIL = 'sh ./fail';
 
-// Why: the fake runs no process; it answers by the command alone, as the suite's laid project would.
+// Why: the fake runs no process; it answers by the command alone,
+// as the suite's laid project would.
 const answer = (command: string): HookRun => {
   const words = command.trim().split(/\s+/).join(' ');
 

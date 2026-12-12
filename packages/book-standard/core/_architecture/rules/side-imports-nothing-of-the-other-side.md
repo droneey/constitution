@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-No **side**, read or write, imports the **code** of the other **side** of its own **feature**. Exempt: a **command**'s **import** of a **port** it declares for its **port callbacks** to read through.
+No **side**, read or write, imports the **code** of the other **side** of its own **feature**.
+Exempt: a **command**'s **import** of a **port** it declares
+for its **port callbacks** to read through.
 
 ## Why
 

@@ -4,7 +4,10 @@ import type { BookId } from '../../../../domain/shelf/value-objects';
 import type { ReadingDependencies } from '../read-book';
 import { createReadBook } from '../read-book';
 
-/** Reads the id a book's `book.yaml` gives it, none where the book gives none; no other file of the book is read. */
+/**
+ * Reads the id a book's `book.yaml` gives it, none where the book gives none;
+ * no other file of the book is read.
+ */
 const createReadBookId =
   (ports: ReadingDependencies) =>
   (book: BookFiles): BookId | undefined =>

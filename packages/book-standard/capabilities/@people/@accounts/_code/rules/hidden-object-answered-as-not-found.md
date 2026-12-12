@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every request for an object its caller may not see gets exactly the **answer** it would get if the object did not exist.
+Every request for an object its caller may not see gets exactly the **answer** it would get
+if the object did not exist.
 
 ## Why
 
-A refusal given only to objects that exist confirms that the object exists, and either answer given alike to all hides it.
+A refusal given only to objects that exist confirms that the object exists,
+and either answer given alike to all hides it.
 
 ## Examples
 

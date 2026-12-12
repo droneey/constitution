@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **package** declares in its own **manifest** every **dependency** it imports, never relying on one that another **manifest** or another **dependency** brings. Exempt: the **library** its **language** ships as its own.
+Every **package** declares in its own **manifest** every **dependency** it imports,
+never relying on one that another **manifest** or another **dependency** brings.
+Exempt: the **library** its **language** ships as its own.
 
 ## Why
 
-An undeclared import works only while another declaration happens to bring it, and breaks the package when it is installed alone or that declaration goes.
+An undeclared import works only while another declaration happens to bring it,
+and breaks the package when it is installed alone or that declaration goes.
 
 ## Examples
 

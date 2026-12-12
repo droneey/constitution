@@ -70,8 +70,8 @@ const listShadowing = (scan: Scan, node: YamlValue, path: LeafPath): readonly Le
     ];
   }
 
-  // Why: a tool merges a list the books key by a field item by item, so a project's item shadows only the imported
-  // item of its key, field by field.
+  // Why: a tool merges a list the books key by a field item by item,
+  // so a project's item shadows only the imported item of its key, field by field.
   if (isKeyedList) {
     return node.flatMap((listed) => {
       const matched = segments.find((segment) => LeafPath.checkIsKeyedMatch(listed, segment));

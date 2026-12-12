@@ -8,11 +8,14 @@ with: []
 tightens: dependency-free-of-known-vulnerabilities
 ---
 
-Every OSV-Scanner scan, the **check**'s and any other, runs with `--all-vulns`, the scan of an image included.
+Every OSV-Scanner scan, the **check**'s and any other, runs with `--all-vulns`,
+the scan of an image included.
 
 ## Why
 
-Without `--all-vulns` the scan neither reports nor fails on the vulnerabilities it judges unimportant or never called, so a change that brings only those passes the check unseen.
+Without `--all-vulns` the scan neither reports
+nor fails on the vulnerabilities it judges unimportant or never called,
+so a change that brings only those passes the check unseen.
 
 ## Examples
 

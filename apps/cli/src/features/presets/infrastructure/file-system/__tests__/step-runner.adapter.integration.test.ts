@@ -21,8 +21,8 @@ const summarizeRun = (run: StepsRun): string =>
 
 const PERMISSION_BITS = 0o777;
 
-// Why: the runner reads the staged file's device right after staging it, so the mode of the file and of its `.tmp/`
-// are seen as they are while the step runs.
+// Why: the runner reads the staged file's device right after staging it,
+// so the mode of the file and of its `.tmp/` are seen as they are while the step runs.
 const recordStagedModes =
   (modes: number[]) =>
   (path: string): number => {

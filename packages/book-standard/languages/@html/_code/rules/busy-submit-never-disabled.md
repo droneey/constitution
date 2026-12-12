@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every busy submit **control** stays focusable, never `disabled`. It is marked busy by `aria-disabled`.
+Every busy submit **control** stays focusable, never `disabled`.
+It is marked busy by `aria-disabled`.
 
 ## Why
 
-A `disabled` button drops its focus to the page and leaves the order of the keyboard, while one marked by `aria-disabled` keeps its place in that order and is announced as unavailable.
+A `disabled` button drops its focus to the page and leaves the order of the keyboard,
+while one marked by `aria-disabled` keeps its place in that order and is announced as unavailable.
 
 ## Examples
 

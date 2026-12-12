@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **lock** is released before its holder waits on a system other than the one that holds it. Exempt: a **lock** held across a wait on a system that at no time waits on the **program**, where a **timeout** on that wait, or a lease that ends the **lock** once its holder stops, bounds it.
+Every **lock** is released before its holder waits on a system other than the one that holds it.
+Exempt: a **lock** held across a wait on a system that at no time waits on the **program**,
+where a **timeout** on that wait, or a lease that ends the **lock** once its holder stops,
+bounds it.
 
 ## Why
 
-A lock held while waiting on another system stalls every piece of work that needs it for as long as that system takes, and deadlocks it when that system waits on the program; the exempted case bounds that wait by a timeout or a lease that cannot outlive its holder — deadlock avoidance.
+A lock held while waiting on another system stalls every piece of work that needs it for as long as
+that system takes, and deadlocks it when that system waits on the program;
+the exempted case bounds that wait by a timeout or a lease that cannot outlive its holder —
+deadlock avoidance.
 
 ## Examples
 

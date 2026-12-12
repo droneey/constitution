@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every biometric unlock that guards data or an action opens it with a key, never with a yes alone. The key is one the **protected store** releases only after the unlock, whether by biometrics or by the device's passcode.
+Every biometric unlock that guards data or an action opens it with a key, never with a yes alone.
+The key is one the **protected store** releases only after the unlock,
+whether by biometrics or by the device's passcode.
 
 ## Why
 
-A prompt's yes is a value in the program's memory, which a tampered program returns without any finger, while a key the platform releases only after the unlock cannot be faked that way.
+A prompt's yes is a value in the program's memory,
+which a tampered program returns without any finger,
+while a key the platform releases only after the unlock cannot be faked that way.
 
 ## Examples
 

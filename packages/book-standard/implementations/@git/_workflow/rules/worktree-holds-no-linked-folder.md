@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **worktree** holds, in a **folder**'s place, a link into another checkout, whether a **file** or a junction, such as a shared `node_modules` or `.venv`.
+No **worktree** holds, in a **folder**'s place, a link into another checkout,
+whether a **file** or a junction, such as a shared `node_modules` or `.venv`.
 
 ## Why
 
-A link is a file, not a folder, so an ignore pattern written for the folder (`node_modules/` or `.venv/`) misses it, and one machine's link is committed.
+A link is a file, not a folder, so an ignore pattern written for the folder
+(`node_modules/` or `.venv/`) misses it, and one machine's link is committed.
 
 ## Examples
 

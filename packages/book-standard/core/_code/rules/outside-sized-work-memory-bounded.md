@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-All **outside-sized work** grows no faster than ${parameter.max-memory-growth} in memory. Exempt: **capped work**.
+All **outside-sized work** grows no faster than ${parameter.max-memory-growth} in memory.
+Exempt: **capped work**.
 
 ## Why
 
-A structure that grows faster than its input lets a sender of a modest request exhaust the program's memory, and the program falls for every user.
+A structure that grows faster than its input lets a sender of a modest request exhaust the program's
+memory, and the program falls for every user.
 
 ## Examples
 

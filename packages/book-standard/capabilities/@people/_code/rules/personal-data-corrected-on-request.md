@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **request about a person's data** to have it corrected is carried out within the time the law that binds the **product** sets.
+Every **request about a person's data** to have it corrected is carried out within the time the law
+that binds the **product** sets.
 
 ## Why
 

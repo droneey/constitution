@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **domain service** over the **aggregates** of several **concepts** sits in a **concept folder** of its own. It never sits in one of theirs or in the **domain layer**'s ${parameter.piece}/.
+Every **domain service** over the **aggregates** of several **concepts** sits in a
+**concept folder** of its own.
+It never sits in one of theirs or in the **domain layer**'s ${parameter.piece}/.
 
 ## Why
 
-A service of several concepts kept in one of them makes that concept know the others, and one kept in `shared/` makes the shared part know concepts it must stay below.
+A service of several concepts kept in one of them makes that concept know the others,
+and one kept in `shared/` makes the shared part know concepts it must stay below.
 
 ## Examples
 

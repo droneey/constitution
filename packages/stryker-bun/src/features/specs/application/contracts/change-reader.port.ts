@@ -8,8 +8,8 @@ interface FileChange {
   // Why: to the unit's folder; a file outside the unit starts with `..`.
   readonly filePath: string;
   readonly kind: FileChangeKind;
-  // Why: the lines of a modified file of the unit, as it is now, that the change wrote or that stand
-  // next to lines it removed; none for any other file.
+  // Why: the lines of a modified file of the unit, as it is now,
+  // that the change wrote or that stand next to lines it removed; none for any other file.
   readonly lineNumbers: readonly number[];
 }
 

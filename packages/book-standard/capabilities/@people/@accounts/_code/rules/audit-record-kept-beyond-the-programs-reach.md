@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **audit record** leaves the **program** for a **store** the **program** cannot change or delete. It stays beyond the **program**'s reach until the retention period the project sets for **audit records** ends.
+Every **audit record** leaves the **program** for a **store** the **program** cannot change
+or delete.
+It stays beyond the **program**'s reach until the retention period the project sets
+for **audit records** ends.
 
 ## Why
 
-An intruder who takes the program erases a record it can reach, and with it the attack it recorded, while a store that never lets the record go keeps personal data past its retention.
+An intruder who takes the program erases a record it can reach, and with it the attack it recorded,
+while a store that never lets the record go keeps personal data past its retention.
 
 ## Examples
 

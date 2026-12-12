@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Where its form has a **schema** language, every **shared format** is declared in a **schema** a machine reads. That **schema** is kept in the **repository**, or generated from **code** kept there.
+Where its form has a **schema** language,
+every **shared format** is declared in a **schema** a machine reads.
+That **schema** is kept in the **repository**, or generated from **code** kept there.
 
 ## Why
 

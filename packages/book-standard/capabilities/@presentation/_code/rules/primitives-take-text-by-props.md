@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No **component primitive** holds **text** a **person** reads. Such **text** arrives through its **props**. Exempt: language-neutral glyphs, such as an ellipsis or a slash, and icons.
+No **component primitive** holds **text** a **person** reads.
+Such **text** arrives through its **props**.
+Exempt: language-neutral glyphs, such as an ellipsis or a slash, and icons.
 
 ## Why
 
-A component primitive with its own text cannot be translated or reworded by the program that uses it.
+A component primitive with its own text cannot be translated or reworded by the program
+that uses it.
 
 ## Examples
 

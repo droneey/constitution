@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **secret** that reached a **version-control commit** has leaked. It stays leaked once a later **version-control commit** removes it or the **repository history** is rewritten.
+Every **secret** that reached a **version-control commit** has leaked.
+It stays leaked once a later **version-control commit** removes it
+or the **repository history** is rewritten.
 
 ## Why
 
-Every clone made before the removal or the rewrite still holds the secret, and the rewrite only hides that it leaked.
+Every clone made before the removal or the rewrite still holds the secret,
+and the rewrite only hides that it leaked.
 
 ## Examples
 

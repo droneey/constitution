@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **rebuild from storage** of an **aggregate** that breaks an **invariant** fails with a **defect** of corrupt data, never with a refused move.
+Every **rebuild from storage** of an **aggregate**
+that breaks an **invariant** fails with a **defect** of corrupt data, never with a refused move.
 
 ## Why
 

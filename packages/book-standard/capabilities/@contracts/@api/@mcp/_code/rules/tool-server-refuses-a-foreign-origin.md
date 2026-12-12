@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every **tool server** over HTTP answers `403` to every **request**, reading or not, whose `Origin` is present and not on its allowlist.
+Every **tool server** over HTTP answers `403` to every **request**, reading or not,
+whose `Origin` is present and not on its allowlist.
 
 ## Why
 
-Every call to a tool server may act, so a reading request from a page the user visits is as dangerous as a writing one.
+Every call to a tool server may act,
+so a reading request from a page the user visits is as dangerous as a writing one.
 
 ## Examples
 

@@ -3,7 +3,10 @@ import type { Place } from '../../record/value-objects';
 import { checkIsMember } from '../../shared/utils';
 import { listParameterReads } from '../../statement/value-objects';
 
-/** What a marker matches by its one form: an event's name, globs, a regex, or a tree-sitter query over its grammars. */
+/**
+ * What a marker matches by its one form:
+ * an event's name, globs, a regex, or a tree-sitter query over its grammars.
+ */
 type MarkerPattern =
   | {
       readonly form: MarkerForm.Event;
@@ -39,7 +42,8 @@ interface MarkerRecord {
   readonly with: readonly string[];
 }
 
-// Why: a query's grammars are named by their own names, never rendered, so no parameter is read in them.
+// Why: a query's grammars are named by their own names, never rendered,
+// so no parameter is read in them.
 const listPatternTexts = (pattern: MarkerPattern | undefined): readonly string[] => {
   switch (pattern?.form) {
     case MarkerForm.Event:

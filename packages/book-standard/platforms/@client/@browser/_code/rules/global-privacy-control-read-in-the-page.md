@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-Wherever the **opt-out preference signal** binds the **product**, every **page** that tracks, by **setting** a tracker of its own or by handing data to one, reads the signal in the **page** before it tracks, from `navigator.globalPrivacyControl`.
+Wherever the **opt-out preference signal** binds the **product**, every **page** that tracks,
+by **setting** a tracker of its own or by handing data to one,
+reads the signal in the **page** before it tracks, from `navigator.globalPrivacyControl`.
 
 ## Why
 
-A request's header reaches only the server, so a page that tracks in the tab without reading the signal itself tracks a person who opted out.
+A request's header reaches only the server,
+so a page that tracks in the tab without reading the signal itself tracks a person who opted out.
 
 ## Examples
 

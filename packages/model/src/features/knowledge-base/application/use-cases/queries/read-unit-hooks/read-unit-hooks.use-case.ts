@@ -4,8 +4,9 @@ import type { DeclarationAndLibrary } from '../check-declaration';
 import type { ReadingDependencies } from '../read-book';
 
 /**
- * Reads the commands a unit's declaration runs at the program's events (`hooks`): after `presets write` writes its
- * files, the command `presets-written` names. A declaration that cannot be read, or names no such command, runs none.
+ * Reads the commands a unit's declaration runs at the program's events (`hooks`):
+ * after `presets write` writes its files, the command `presets-written` names.
+ * A declaration that cannot be read, or names no such command, runs none.
  */
 const createReadUnitHooks =
   (ports: ReadingDependencies) =>

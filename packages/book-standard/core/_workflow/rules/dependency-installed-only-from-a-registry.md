@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **package**, a transitive one included, is installed only from a **registry**, never from the place its **code** is developed, an archive's **address** or a **path** outside the **repository**. Exempt: a **package** of an ecosystem with no **registry**, taken as a **download**.
+Every **package**, a transitive one included, is installed only from a **registry**,
+never from the place its **code** is developed,
+an archive's **address** or a **path** outside the **repository**.
+Exempt: a **package** of an ecosystem with no **registry**, taken as a **download**.
 
 ## Why
 
-A dependency from where its code is developed, an address or a path has no release date for the cooldown and no provenance, and runs code as it installs even where install scripts are off.
+A dependency from where its code is developed,
+an address or a path has no release date for the cooldown and no provenance,
+and runs code as it installs even where install scripts are off.
 
 ## Examples
 

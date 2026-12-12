@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-While no standard fixes its form, every **access identifier** in **outside input** is normalised as `value.normalize('NFKC').toLowerCase().normalize('NFKC')`.
+While no standard fixes its form,
+every **access identifier** in **outside input** is normalised
+as `value.normalize('NFKC').toLowerCase().normalize('NFKC')`.
 
 ## Why
 
-Two spellings of one identifier, another Unicode form or another case, otherwise pass a check made on one of them, lower-casing can undo the NFKC form made before it, and JavaScript has no full case fold, so its lower-casing is the fold — the Unicode Standard, section 3.13, and Unicode Standard Annexes #15 and #31.
+Two spellings of one identifier, another Unicode form or another case,
+otherwise pass a check made on one of them, lower-casing can undo the NFKC form made before it,
+and JavaScript has no full case fold, so its lower-casing is the fold — the Unicode Standard,
+section 3.13, and Unicode Standard Annexes #15 and #31.
 
 ## Examples
 

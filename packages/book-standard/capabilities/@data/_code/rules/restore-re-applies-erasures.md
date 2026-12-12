@@ -9,7 +9,8 @@ with:
 tightens: null
 ---
 
-Every **restore** of a **backup** of a **store** the **program** owns re-applies every erasure made since the **backup** was taken, such as one a **request about a person's data** asked for.
+Every **restore** of a **backup** of a **store** the **program** owns re-applies every erasure made
+since the **backup** was taken, such as one a **request about a person's data** asked for.
 
 ## Why
 

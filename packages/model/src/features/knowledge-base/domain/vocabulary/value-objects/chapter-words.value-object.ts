@@ -65,7 +65,8 @@ const OPENERS = '.!?:\n#*-|>';
 const checkOpensSentence = (before: string): boolean =>
   OPENERS.includes(before.trimEnd().at(-1) ?? '');
 
-// Why: a chapter's id written as a word of English ("the rest") is no name, so only a code span or a capital letter names it.
+// Why: a chapter's id written as a word of English ("the rest") is no name,
+// so only a code span or a capital letter names it.
 interface ChapterNaming {
   readonly chapter: string;
   readonly text: string;

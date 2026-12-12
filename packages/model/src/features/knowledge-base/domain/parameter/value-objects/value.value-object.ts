@@ -8,8 +8,9 @@ enum ValueKind {
 }
 
 /**
- * A parameter's value: a list of words, as a record writes it or, once several lists tighten into one, distinct and in
- * code-point order; a number, a decimal allowed; or a text.
+ * A parameter's value: a list of words,
+ * as a record writes it or, once several lists tighten into one, distinct and in code-point order;
+ * a number, a decimal allowed; or a text.
  */
 type Value =
   | {
@@ -25,7 +26,10 @@ type Value =
       readonly text: string;
     };
 
-/** How a parameter's values tighten: a higher or lower number, a subset or superset of a list, or not at all. */
+/**
+ * How a parameter's values tighten: a higher or lower number, a subset or superset of a list,
+ * or not at all.
+ */
 enum Tighten {
   Higher = 'higher',
   Lower = 'lower',

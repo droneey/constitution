@@ -12,7 +12,8 @@ Every **slogan** states its **rule**'s demand with no **exemption** and no **rea
 
 ## Why
 
-The slogan is the rule's catalogue line, read without the rest of its statement, so an exemption or a reason there is taken for part of the demand — the inverted pyramid.
+The slogan is the rule's catalogue line, read without the rest of its statement,
+so an exemption or a reason there is taken for part of the demand — the inverted pyramid.
 
 ## Examples
 

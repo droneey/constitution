@@ -8,11 +8,15 @@ with: []
 tightens: server-stop-waits-out-its-pause-for-routing
 ---
 
-Every Nest **server** enables `app.enableShutdownHooks()` and waits out its **pause for routing** in `beforeApplicationShutdown`. It closes its pools and **clients** in `onApplicationShutdown`, never earlier.
+Every Nest **server** enables `app.enableShutdownHooks()`
+and waits out its **pause for routing** in `beforeApplicationShutdown`.
+It closes its pools and **clients** in `onApplicationShutdown`, never earlier.
 
 ## Why
 
-Nest runs no hook on `SIGTERM` until shutdown hooks are enabled, and it closes its connections after `beforeApplicationShutdown` and before `onApplicationShutdown` — NestJS lifecycle events.
+Nest runs no hook on `SIGTERM` until shutdown hooks are enabled,
+and it closes its connections after `beforeApplicationShutdown` and before `onApplicationShutdown` —
+NestJS lifecycle events.
 
 ## Examples
 

@@ -250,8 +250,8 @@ const yamlCases: readonly YamlCase[] = [
   },
 ];
 
-// Why: the fake answers these scripted rows as it is told, so they prove the adapter; the default rows of its own spec,
-// an untold text refused, prove the fake.
+// Why: the fake answers these scripted rows as it is told, so they prove the adapter;
+// the default rows of its own spec, an untold text refused, prove the fake.
 const knownReads: ReadonlyMap<string, YamlRead> = new Map(
   yamlCases.map((each) => [
     each.text,

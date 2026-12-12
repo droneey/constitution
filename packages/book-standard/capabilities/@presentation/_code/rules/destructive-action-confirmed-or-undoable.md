@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **destructive action** can be undone, or is confirmed by the **person** after they have reviewed what it will do.
+Every **destructive action** can be undone,
+or is confirmed by the **person** after they have reviewed what it will do.
 
 ## Why
 

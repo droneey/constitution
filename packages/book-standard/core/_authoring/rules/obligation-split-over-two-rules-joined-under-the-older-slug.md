@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every two **rules** of one **level** that no case breaks one at a time are joined into one under the older **slug**. The joined part follows the **slogan**.
+Every two **rules** of one **level**
+that no case breaks one at a time are joined into one under the older **slug**.
+The joined part follows the **slogan**.
 
 ## Why
 
-One obligation spread over two rules is lowered in one and kept in the other, so neither rule says what is demanded, while two obligations joined into one are lowered together by one override, and a joined part written into the slogan buries its demand — the singular requirement.
+One obligation spread over two rules is lowered in one and kept in the other,
+so neither rule says what is demanded,
+while two obligations joined into one are lowered together by one override,
+and a joined part written into the slogan buries its demand — the singular requirement.
 
 ## Examples
 

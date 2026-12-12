@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **person**'s **sessions** can be ended by that **person** and by an administrator. The **person** ends any one or all of them.
+Every **person**'s **sessions** can be ended by that **person** and by an administrator.
+The **person** ends any one or all of them.
 
 ## Why
 
-A person who lost a device or sees a sign-in they never made can otherwise only wait for the session to expire, and one who can neither reach nor recover their account has no one else who can shut out the session that holds it.
+A person who lost a device or sees a sign-in they never made can otherwise only wait
+for the session to expire, and one who can neither reach
+nor recover their account has no one else who can shut out the session that holds it.
 
 ## Examples
 

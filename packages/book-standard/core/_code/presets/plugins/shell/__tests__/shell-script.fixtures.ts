@@ -33,7 +33,8 @@ export interface ScriptRun {
 
 const laid: string[] = [];
 
-// Why: the user's own git configuration (excludes, hooks, signing) must not change what a spec sees.
+// Why: the user's own git configuration (excludes, hooks, signing)
+// must not change what a spec sees.
 const isolatedGit = Object.fromEntries([
   [
     'GIT_CONFIG_GLOBAL',

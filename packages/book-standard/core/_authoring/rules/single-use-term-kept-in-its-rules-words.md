@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **term** only one **rule** needs stays in that **rule**'s own plain words and gets no **concept** in a vocabulary. Exempt: a **term** that names the **concept** its **rule** is about.
+Every **term** only one **rule** needs stays in that **rule**'s own plain words
+and gets no **concept** in a vocabulary.
+Exempt: a **term** that names the **concept** its **rule** is about.
 
 ## Why
 
-A vocabulary that also holds what one rule alone needs buries the shared terms among definitions no other rule reads.
+A vocabulary that also holds what one rule alone needs buries the shared terms among definitions no
+other rule reads.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **httpx2 response**'s status is checked by `raise_for_status()` before its **response body** is parsed.
+Every **httpx2 response**'s status is checked by `raise_for_status()`
+before its **response body** is parsed.
 
 ## Why
 
-Httpx2 raises nothing for a `4xx` or `5xx` answer by itself, so a body parsed first reads an error's body by the shape of a success, and the failure the answer carries reaches its caller as a parse problem or as a value.
+Httpx2 raises nothing for a `4xx` or `5xx` answer by itself,
+so a body parsed first reads an error's body by the shape of a success,
+and the failure the answer carries reaches its caller as a parse problem or as a value.
 
 ## Examples
 

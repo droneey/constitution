@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every generated **format** is compared with one **golden file** a reader can read, never with a table of its wording. Every **snapshot** holds only what a reader can check by eye.
+Every generated **format** is compared with one **golden file** a reader can read,
+never with a table of its wording.
+Every **snapshot** holds only what a reader can check by eye.
 
 ## Why
 
-An expected output nobody reads is accepted whatever it holds, and a format pinned by a table of its wording is rewritten line by line while no reader sees it whole — approval testing.
+An expected output nobody reads is accepted whatever it holds,
+and a format pinned by a table of its wording is rewritten line by line
+while no reader sees it whole — approval testing.
 
 ## Examples
 

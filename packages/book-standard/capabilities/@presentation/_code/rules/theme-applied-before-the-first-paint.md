@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **theme mode**, the **user**'s choice or the system's preference, is applied before the **interface**'s first paint.
+Every **theme mode**, the **user**'s choice or the system's preference,
+is applied before the **interface**'s first paint.
 
 ## Why
 

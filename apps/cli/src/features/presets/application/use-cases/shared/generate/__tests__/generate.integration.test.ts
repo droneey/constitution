@@ -503,6 +503,31 @@ describe('generate, on the cases a review reproduced', () => {
       ],
     },
     {
+      condition: 'when a Markdown file holds the markers of an unresolved merge (protocol #6)',
+      start: {
+        ...addFiles([
+          buildFile(
+            'NOTES.md',
+            [
+              'a',
+            ],
+            FileFormat.Markdown,
+          ),
+        ]),
+        files: {
+          ...oneProject.files,
+          'NOTES.md': '<<<<<<< HEAD\na\n=======\nb\n>>>>>>> b\n',
+        },
+      },
+      summary: [
+        'root-file-unreadable',
+        [
+          'NOTES.md',
+        ],
+        [],
+      ],
+    },
+    {
       condition: 'when a root file holds more than the read bound (outside-read-bounded)',
       start: {
         ...oneProject,

@@ -247,8 +247,9 @@ interface ListedItem {
   readonly write: SplitWrite;
 }
 
-// Why: a tool reads its include list and its exclude list under one map, so a split is judged over the lists right
-// under each map, and a file that is one list over that list alone.
+// Why: a tool reads its include list and its exclude list under one map,
+// so a split is judged over the lists right under each map,
+// and a file that is one list over that list alone.
 const listMapItems = (
   raw: YamlValue,
   path: readonly string[],
@@ -282,8 +283,9 @@ const listMapItems = (
 const checkHoldsNegation = (join: Join, concept: string): boolean =>
   readSplitParts(join.listLists(concept)).exclude.length > 0;
 
-// Why: a tool with two lists reads a `!` as a name, so an item written with one beside a split is a dead literal, as is
-// a whole place that holds a `!`.
+// Why: a tool with two lists reads a `!` as a name,
+// so an item written with one beside a split is a dead literal,
+// as is a whole place that holds a `!`.
 const checkIsMixed = ({ member, write }: ListedItem): boolean => {
   if (typeof member !== 'string') {
     return false;
@@ -350,7 +352,8 @@ const listPartialFindings = (forms: readonly SplitForm[]): readonly Finding[] =>
       : [];
   });
 
-// Why: module names are a list of their own, never read beside a tool's include and exclude lists of paths.
+// Why: module names are a list of their own,
+// never read beside a tool's include and exclude lists of paths.
 const judgeSplitMap = (items: readonly ListedItem[]): readonly Finding[] => {
   const forms = items.flatMap((at): readonly SplitForm[] => {
     const split = readSplitItem(at.member);
@@ -416,8 +419,8 @@ const createEntryJoin = (book: PresetBook, entry: PresetEntry): Join => {
   return PresetBook.createReaderJoin(book, placed, getPlacedConditions(book.values.shelf, placed));
 };
 
-// Why: a book has no project, so its check reads each entry's place in the entry's conditions; a unit reads it in its
-// declared chapters, by the same laws.
+// Why: a book has no project, so its check reads each entry's place in the entry's conditions;
+// a unit reads it in its declared chapters, by the same laws.
 const listPlaceFindings = (
   book: PresetBook,
   entries: readonly PresetEntry[],

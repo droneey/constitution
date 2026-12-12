@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every unit or **integration spec** that drives the Nest **server** builds it from the root's **module** with `Test.createTestingModule`. It never assembles **modules** of its own for it. Every Nest **spec** that builds its app with `Test.createTestingModule` runs its `init()` and `close()` inside its **case**.
+Every unit or **integration spec**
+that drives the Nest **server** builds it from the root's **module** with
+`Test.createTestingModule`.
+It never assembles **modules** of its own for it.
+Every Nest **spec** that builds its app with `Test.createTestingModule` runs its `init()`
+and `close()` inside its **case**.
 
 ## Why
 
-An app a case leaves open keeps its connections and timers for the next case, which then passes or fails by what ran before it, and keeps the runner from ending.
+An app a case leaves open keeps its connections and timers for the next case,
+which then passes or fails by what ran before it, and keeps the runner from ending.
 
 ## Examples
 

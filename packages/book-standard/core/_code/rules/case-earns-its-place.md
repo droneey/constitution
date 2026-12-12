@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **case** can fail for a plausible bug no other **case** catches, and one that cannot, such as a check of its own **arrange step**, of a **library** or a duplicate, is deleted. Exempt: a row of the table that pins a **set** of **constants** a reader outside the **code** relies on.
+Every **case** can fail for a plausible bug no other **case** catches, and one that cannot,
+such as a check of its own **arrange step**, of a **library** or a duplicate, is deleted.
+Exempt: a row of the table that pins a **set** of **constants** a reader outside the **code** relies
+on.
 
 ## Why
 
-A case that catches nothing costs reading, running and updating, and makes the specs look stronger than they are.
+A case that catches nothing costs reading, running and updating,
+and makes the specs look stronger than they are.
 
 ## Examples
 

@@ -13,8 +13,9 @@ import type { BookId, ChapterId } from '../../shelf/value-objects';
 import type { BookRecord } from './book-record.value-object';
 
 /**
- * What a book is read with: the records of the books it requires, their chapters only those books hold, their rules
- * under `<book>/<id>`, and each of their chapters with the book that holds it.
+ * What a book is read with: the records of the books it requires,
+ * their chapters only those books hold, their rules under `<book>/<id>`,
+ * and each of their chapters with the book that holds it.
  */
 interface ReadContext {
   readonly books: readonly BookRecord[];
@@ -24,8 +25,9 @@ interface ReadContext {
 }
 
 /**
- * A book's records as its files give them, with every finding the reading meets on a record's fields and on the
- * book's files and folders; read with the books it requires, their records too, as context.
+ * A book's records as its files give them,
+ * with every finding the reading meets on a record's fields and on the book's files and folders;
+ * read with the books it requires, their records too, as context.
  */
 interface ReadBook {
   readonly book: BookRecord | undefined;

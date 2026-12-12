@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **branded type** is an intersection with a property keyed by the **program**'s one `declare const brand: unique symbol`, as in `string & { readonly [brand]: '<Name>' }`.
+Every **branded type** is an intersection with a property keyed by the **program**'s one
+`declare const brand: unique symbol`, as in `string & { readonly [brand]: '<Name>' }`.
 
 ## Why
 
-Brands written in several forms read differently in each file, and a brand keyed by a name an object literal can spell lets that literal pass for a checked value; a unique symbol is spelled by no literal elsewhere, and never exists at run time.
+Brands written in several forms read differently in each file,
+and a brand keyed by a name an object literal can spell lets that literal pass for a checked value;
+a unique symbol is spelled by no literal elsewhere, and never exists at run time.
 
 ## Examples
 

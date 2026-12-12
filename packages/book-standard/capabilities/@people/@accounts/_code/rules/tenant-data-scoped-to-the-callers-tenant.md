@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-While the **program** serves several tenants, every **access** to a tenant's data is scoped to the caller's tenant. The scope is set where the **access** is made, so none reaches another tenant's data.
+While the **program** serves several tenants,
+every **access** to a tenant's data is scoped to the caller's tenant.
+The scope is set where the **access** is made, so none reaches another tenant's data.
 
 ## Why
 

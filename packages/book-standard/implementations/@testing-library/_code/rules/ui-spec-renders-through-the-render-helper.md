@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **spec** that renders the **interface** renders through the **render helper**, never mounting providers by hand. It alone replaces the transport with captured responses, and a **spec** that needs another **answer** hands it to the **render helper**.
+Every **spec** that renders the **interface** renders through the **render helper**,
+never mounting providers by hand.
+It alone replaces the transport with captured responses,
+and a **spec** that needs another **answer** hands it to the **render helper**.
 
 ## Why
 
-Providers mounted by hand in each spec drift from the real composition and from one another, so a spec passes over a tree the program never builds.
+Providers mounted by hand in each spec drift from the real composition and from one another,
+so a spec passes over a tree the program never builds.
 
 ## Examples
 

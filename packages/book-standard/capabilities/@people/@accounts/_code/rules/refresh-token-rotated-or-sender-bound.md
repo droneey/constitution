@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **refresh token** issued to an OAuth public client, one that can keep no **secret**, is rotated or bound to its sender. It is rotated on every use, a reused one revoking every **token** of its family, or bound to its holder by DPoP or mutual TLS.
+Every **refresh token** issued to an OAuth public client, one that can keep no **secret**,
+is rotated or bound to its sender.
+It is rotated on every use, a reused one revoking every **token** of its family,
+or bound to its holder by DPoP or mutual TLS.
 
 ## Why
 
-A refresh token lives long, so one stolen and neither rotated nor bound works for its thief as long as for its owner — RFC 9700.
+A refresh token lives long, so one stolen and neither rotated nor bound works for its thief as long
+as for its owner — RFC 9700.
 
 ## Examples
 

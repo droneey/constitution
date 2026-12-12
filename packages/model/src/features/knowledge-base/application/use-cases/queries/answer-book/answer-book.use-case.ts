@@ -6,8 +6,9 @@ import { createReadJoinedBook } from '../../shared/read-joined-book';
 import type { ReadingDependencies } from '../read-book';
 
 /**
- * Answers of a book's own rules and concepts, read with the books it requires: the kin rule pairs, the concepts no
- * content marker marks, the rules reached only by path, the MUSTs nothing meters and the rules no marker reaches.
+ * Answers of a book's own rules and concepts, read with the books it requires: the kin rule pairs,
+ * the concepts no content marker marks, the rules reached only by path,
+ * the MUSTs nothing meters and the rules no marker reaches.
  */
 const createAnswerBook =
   (ports: ReadingDependencies) =>

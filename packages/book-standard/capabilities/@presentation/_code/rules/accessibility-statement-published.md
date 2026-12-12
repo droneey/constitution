@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-While the law of its region asks for one, every **product** published to the public states its accessibility in a statement that says what the **product** conforms to, its known gaps and how to report a barrier.
+While the law of its region asks for one,
+every **product** published to the public states its accessibility in a statement
+that says what the **product** conforms to, its known gaps and how to report a barrier.
 
 ## Why
 
-Without it a user cannot tell what to expect or where to report a barrier, and a product the EU's Web Accessibility Directive or European Accessibility Act covers breaks the law that asks for it.
+Without it a user cannot tell what to expect or where to report a barrier,
+and a product the EU's Web Accessibility Directive
+or European Accessibility Act covers breaks the law that asks for it.
 
 ## Examples
 

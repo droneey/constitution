@@ -8,7 +8,11 @@ with: []
 tightens: null
 ---
 
-Every **request about a person's data** to have it erased erases all of that data from every **store**, cache and processor that keeps it, within the time the law that binds the **product** sets. Exempt: data a law makes the **program** keep, and data in a backup or an **audit record** while the retention period the project sets for it runs.
+Every **request about a person's data** to have it erased erases all of
+that data from every **store**, cache and processor that keeps it,
+within the time the law that binds the **product** sets.
+Exempt: data a law makes the **program** keep,
+and data in a backup or an **audit record** while the retention period the project sets for it runs.
 
 ## Why
 

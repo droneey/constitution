@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **component** renders the same on the server and the client. Every **identifier** by which one **element** refers to another, through `htmlFor` or an `aria-` attribute, comes from `useId`, and every browser global the **component** renders from is read in a **React effect** or through `useSyncExternalStore` with a `getServerSnapshot`.
+Every **component** renders the same on the server and the client.
+Every **identifier** by which one **element** refers to another,
+through `htmlFor` or an `aria-` attribute, comes from `useId`,
+and every browser global the **component** renders from is read in a **React effect**
+or through `useSyncExternalStore` with a `getServerSnapshot`.
 
 ## Why
 
-A typed id collides, a random one differs between server and client, and a global read during render breaks server rendering — React hydration.
+A typed id collides, a random one differs between server and client,
+and a global read during render breaks server rendering — React hydration.
 
 ## Examples
 

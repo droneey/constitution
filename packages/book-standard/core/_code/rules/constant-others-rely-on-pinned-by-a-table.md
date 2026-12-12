@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **set** of **constants** a reader outside the **code** relies on, such as the codes **users** script against or the **names** another system reads, is proven by one table of its own.
+Every **set** of **constants** a reader outside the **code** relies on,
+such as the codes **users** script against or the **names** another system reads,
+is proven by one table of its own.
 
 ## Why
 
-A constant others rely on changes their behaviour when it changes, and no spec of behaviour notices the change.
+A constant others rely on changes their behaviour when it changes,
+and no spec of behaviour notices the change.
 
 ## Examples
 

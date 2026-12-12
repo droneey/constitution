@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **obligation** is stated in one **rule**. A **rule** of another **chapter** that needs it refers to that **rule** or tightens it by its `tightens`, never states it again. Exempt: a qualifier, such as a scope or an **exemption**.
+Every **obligation** is stated in one **rule**.
+A **rule** of another **chapter** that needs it refers to that **rule**
+or tightens it by its `tightens`, never states it again.
+Exempt: a qualifier, such as a scope or an **exemption**.
 
 ## Why
 
-An obligation stated in two rules drifts apart in their wording and their levels, gives its reader two answers and takes two overrides to lower — a single source of truth.
+An obligation stated in two rules drifts apart in their wording and their levels,
+gives its reader two answers and takes two overrides to lower — a single source of truth.
 
 ## Examples
 

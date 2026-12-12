@@ -12,7 +12,8 @@ Every **version-control commit** of the **main line** passes the **check**.
 
 ## Why
 
-A version-control commit of the main line that fails the check breaks every bisect and every revert that lands on it.
+A version-control commit of the main line that fails the check breaks every bisect and every revert
+that lands on it.
 
 ## Examples
 

@@ -61,8 +61,9 @@ r-l1:                                            # the closed vocabulary of a pr
       b:
         - '${unit.members}'
       c: '${configDir}/x'
-                                                 # an unknown key suffix, an unknown value; ${unit.members} as a whole
-                                                 # list item and the tool's own text pass
+                                                 # an unknown key suffix, an unknown value;
+                                                 # ${unit.members} as a whole list item
+                                                 # and the tool's own text pass
     seed.toml: # R0 bad-value: a `!copy` is a file key's whole value
       a: !copy copied/plain.toml
     extra.toml: !copy copied/reads.toml          # R0 copy-reads-record: the copied file reads a parameter
@@ -153,7 +154,8 @@ r-hw:
         y: 1
 r-house:
   - with: []
-    # the one translation of shed's place: passes T5 join-empty; `$1` reads no instance, shed has none
+    # the one translation of shed's place: passes T5 join-empty;
+    # `$1` reads no instance, shed has none
     ruff.toml: # T5 backreference-without-instance
       src: !regex '${marker.shed}'
       not1: '^$1'
@@ -179,11 +181,13 @@ r-bold:
       bad: !regex shed                           # R0 wrong-type: a place is `${marker.<concept>}`
       e: # T5 join-unwritable: two of error's markers hold `!`, error.self
         - '${marker.error}'
-                                                 # has no flat form (error.module's instance glob is writable)
+                                                 # has no flat form (error.module's instance glob
+                                                 # is writable)
       dep-b: # T5 backreference-without-instance: error marks
         path: !regex '${marker.error}'
         pathNot: '^$1'
-                                                 # *.mod outside any mods/ folder; T5: r-bold names no error
+                                                 # *.mod outside any mods/ folder;
+                                                 # T5: r-bold names no error
 r-yard:
   - with: []
     ruff.toml:

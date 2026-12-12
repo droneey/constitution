@@ -56,9 +56,10 @@ const parseValueQuestion = (unvalidated: UnvalidatedValueQuestion): ParsedInput<
 };
 
 /**
- * Finds the values of a parameter in force for a reader of a book. It answers `unknown` where neither the book nor a book
- * it requires holds the parameter, and `known` with the values in force otherwise, none where neither the parameter's
- * default nor a `sets` reaches the reader.
+ * Finds the values of a parameter in force for a reader of a book.
+ * It answers `unknown` where neither the book nor a book it requires holds the parameter,
+ * and `known` with the values in force otherwise,
+ * none where neither the parameter's default nor a `sets` reaches the reader.
  */
 const createFindValueInForce =
   (ports: ReadingDependencies) =>

@@ -12,7 +12,8 @@ Every **session** ends after a time since **sign-in** that the project sets, wha
 
 ## Why
 
-A session kept alive by its activity alone works for ever for whoever holds a stolen token and keeps using it.
+A session kept alive by its activity alone works for ever for whoever holds a stolen token
+and keeps using it.
 
 ## Examples
 

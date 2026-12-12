@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **marker** carries at least one positive and one negative sample, and finds every positive one and no negative one. Exempt: a **marker** of an **event**, whose name the **tool** that raises it imposes.
+Every **marker** carries at least one positive and one negative sample,
+and finds every positive one and no negative one.
+Exempt: a **marker** of an **event**, whose name the **tool** that raises it imposes.
 
 ## Why
 
-A marker decides where its concept's rules are served and checked, so a pattern that finds nothing, or finds what it should not, hides the rules where the concept occurs or serves them where it does not, and no reader sees it until a breach slips through; samples run on every build catch the day the pattern breaks. An event's name is the tool's own, as an imposed file name is, so a sample of it would only repeat it.
+A marker decides where its concept's rules are served and checked, so a pattern that finds nothing,
+or finds what it should not, hides the rules where the concept occurs or serves them
+where it does not, and no reader sees it until a breach slips through;
+samples run on every build catch the day the pattern breaks.
+An event's name is the tool's own, as an imposed file name is,
+so a sample of it would only repeat it.
 
 ## Examples
 

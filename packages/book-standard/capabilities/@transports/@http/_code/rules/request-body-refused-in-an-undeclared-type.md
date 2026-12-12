@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **request** whose **message body** is in a media type its **operation** does not declare is refused with `415`, before that **message body** is read. An **operation** that takes `application/json`, for one, accepts neither `text/plain` nor a form encoding.
+Every **request** whose **message body** is in a media type its **operation** does not declare is
+refused with `415`, before that **message body** is read.
+An **operation** that takes `application/json`, for one,
+accepts neither `text/plain` nor a form encoding.
 
 ## Why
 
-A page on another origin sends `text/plain` and form bodies without a preflight, so an API that reads them as `application/json` accepts forged writes.
+A page on another origin sends `text/plain` and form bodies without a preflight,
+so an API that reads them as `application/json` accepts forged writes.
 
 ## Examples
 

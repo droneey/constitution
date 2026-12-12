@@ -12,7 +12,8 @@ Every **error** that maps another keeps it as its cause.
 
 ## Why
 
-An error mapped without its cause loses the trace and the message that point at the bug, and whoever reads it starts the search from nothing.
+An error mapped without its cause loses the trace and the message that point at the bug,
+and whoever reads it starts the search from nothing.
 
 ## Examples
 

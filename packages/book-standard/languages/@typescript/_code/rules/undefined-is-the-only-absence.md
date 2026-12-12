@@ -8,11 +8,17 @@ with: []
 tightens: absence-spelled-by-one-value
 ---
 
-Every **absence** is spelled `undefined`, never `null`. An optional field's **absence** is written by leaving the field out of its object, never by setting it to `undefined`. Exempt: an **absence** whose spelling an **outside format**, or an API the **code** calls, imposes.
+Every **absence** is spelled `undefined`, never `null`.
+An optional field's **absence** is written by leaving the field out of its object,
+never by setting it to `undefined`.
+Exempt: an **absence** whose spelling an **outside format**, or an API the **code** calls, imposes.
 
 ## Why
 
-One spelling of absence means one check everywhere, and a second spelling slips past the check written for the first, as `in`, `Object.keys` and a spread all see a field set to `undefined` as present, and a spread of it erases the value it lands on.
+One spelling of absence means one check everywhere,
+and a second spelling slips past the check written for the first, as `in`,
+`Object.keys` and a spread all see a field set to `undefined` as present,
+and a spread of it erases the value it lands on.
 
 ## Examples
 

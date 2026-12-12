@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **argument** an **MCP tool**'s `inputSchema` declares is bounded by its **type**, by its range or its **values**, and by its length. The `inputSchema` refuses an **argument** it does not declare, by `additionalProperties: false`, or by `unevaluatedProperties: false` where it composes other **schemas**.
+Every **argument** an **MCP tool**'s `inputSchema` declares is bounded by its **type**,
+by its range or its **values**, and by its length.
+The `inputSchema` refuses an **argument** it does not declare, by `additionalProperties: false`,
+or by `unevaluatedProperties: false` where it composes other **schemas**.
 
 ## Why
 
-A language model fills an unbounded argument with whatever it imagines, and the server spends what the model chose.
+A language model fills an unbounded argument with whatever it imagines,
+and the server spends what the model chose.
 
 ## Examples
 

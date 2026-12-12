@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **dataclass** of an **entity**, a **value** equal by its data or an **event** is declared `kw_only=True`.
+Every **dataclass** of an **entity**,
+a **value** equal by its data or an **event** is declared `kw_only=True`.
 
 ## Why
 
-A field set by position is swapped unseen with another of its type, and a field added between two others shifts every call that builds the value.
+A field set by position is swapped unseen with another of its type,
+and a field added between two others shifts every call that builds the value.
 
 ## Examples
 

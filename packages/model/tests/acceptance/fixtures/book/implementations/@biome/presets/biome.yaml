@@ -1,5 +1,6 @@
-# biome's base, `'*'` at the chapter level: wiring, an incidental option and the vendor's catalogue by its
-# own selector; passes T4 and B record-misplaced
+# biome's base, `'*'` at the chapter level:
+# wiring, an incidental option and the vendor's catalogue by its own selector;
+# passes T4 and B record-misplaced
 '*':
   - biome.jsonc:
       extends:

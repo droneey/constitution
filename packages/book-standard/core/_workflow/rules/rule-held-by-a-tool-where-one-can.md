@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every **rule** a **tool** can hold is held by one, and prose carries what no **tool** can express. Exempt: a **rule** a **decision records** as one whose check would cost more to keep than the **review** it replaces.
+Every **rule** a **tool** can hold is held by one, and prose carries what no **tool** can express.
+Exempt: a **rule** a **decision records**
+as one whose check would cost more to keep than the **review** it replaces.
 
 ## Why
 

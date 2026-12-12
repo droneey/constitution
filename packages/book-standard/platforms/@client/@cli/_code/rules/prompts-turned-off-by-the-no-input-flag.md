@@ -12,7 +12,8 @@ Every **prompt** is turned off by `--no-input`, even on a terminal.
 
 ## Why
 
-A script run from a terminal otherwise stops at a prompt and waits for an answer nobody gives, where it should fail.
+A script run from a terminal otherwise stops at a prompt and waits for an answer nobody gives,
+where it should fail.
 
 ## Examples
 

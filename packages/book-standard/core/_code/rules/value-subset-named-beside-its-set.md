@@ -12,7 +12,8 @@ Every subset of a declared **set** of **values** is a named **constant** beside 
 
 ## Why
 
-A subset spelled out at each use is updated in only some of them when the set changes, and its meaning is guessed again at each.
+A subset spelled out at each use is updated in only some of them when the set changes,
+and its meaning is guessed again at each.
 
 ## Examples
 

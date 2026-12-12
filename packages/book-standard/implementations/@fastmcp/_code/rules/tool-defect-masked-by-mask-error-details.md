@@ -8,11 +8,17 @@ with: []
 tightens: defect-answered-masked
 ---
 
-Every server, a mounted one included, is built with `mask_error_details=True`. A **defect** of a **call** of an **MCP tool** then reaches the **language model** with none of its message, **class**, stack trace or cause.
+Every server, a mounted one included, is built with `mask_error_details=True`.
+A **defect** of a **call** of an **MCP tool** then reaches the **language model** with none of its
+message, **class**, stack trace or cause.
 
 ## Why
 
-Fastmcp otherwise sends a defect's own message to the language model, which then reads the program's internals. A mounted server built without it hands its defect to the server that mounts it as a `ToolError` that carries the defect's message, and that server passes a `ToolError`'s message on even when it masks its own defects.
+Fastmcp otherwise sends a defect's own message to the language model,
+which then reads the program's internals.
+A mounted server built without it hands its defect to the server that mounts it as a `ToolError`
+that carries the defect's message,
+and that server passes a `ToolError`'s message on even when it masks its own defects.
 
 ## Examples
 

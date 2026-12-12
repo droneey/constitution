@@ -8,7 +8,10 @@ with: []
 tightens: null
 ---
 
-Every **spec** proves **behaviour** or what a reader outside the **code** relies on, never a **type**, a **constant**, a **schema**, an **entry file** or a **generated file** that only the **code** itself reads, nor third-party **code**.
+Every **spec** proves **behaviour** or what a reader outside the **code** relies on,
+never a **type**, a **constant**, a **schema**,
+an **entry file** or a **generated file** that only the **code** itself reads,
+nor third-party **code**.
 
 ## Why
 

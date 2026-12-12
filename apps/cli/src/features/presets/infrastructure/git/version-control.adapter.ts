@@ -3,7 +3,8 @@ import { spawnSync } from 'node:child_process';
 import type { VersionControl } from '../../application/contracts';
 import { ProjectPath } from '../../domain/shared/value-objects';
 
-// Why: git answers in a second in any project; past this bound a hung git is a defect, never a wait.
+// Why: git answers in a second in any project; past this bound a hung git is a defect,
+// never a wait.
 const TIMEOUT_MILLISECONDS = 30_000;
 
 // Why: a repository of many files lists past the 1 MiB spawnSync keeps by default.
@@ -11,11 +12,12 @@ const MAX_BUFFER_BYTES = 268_435_456;
 
 const SEPARATOR = '\0';
 
-// Why: only git's own answer that the folder is in no repository, or is no folder, means so; a killed or failing git
-// is a defect.
+// Why: only git's own answer that the folder is in no repository, or is no folder, means so;
+// a killed or failing git is a defect.
 const NO_REPOSITORY = /not a git repository|cannot change to/i;
 
-// Why: git reads its own configuration from these alone; any other variable of the process is left out of its run.
+// Why: git reads its own configuration from these alone;
+// any other variable of the process is left out of its run.
 const GIT_VARIABLES = [
   'HOME',
   'PATH',
@@ -134,7 +136,8 @@ const createVersionControl = (settings: GitSettings): VersionControl => ({
       ...new Set(listPaths(run.stdout)),
     ];
   },
-  // Why: `check-ignore` exits 1 when it ignores none of the paths, which is an answer, not a failure.
+  // Why: `check-ignore` exits 1 when it ignores none of the paths, which is an answer,
+  // not a failure.
   listIgnored: (project, paths): readonly ProjectPath[] => {
     if (paths.length === 0) {
       return [];
@@ -159,8 +162,10 @@ const createVersionControl = (settings: GitSettings): VersionControl => ({
 
     return listPaths(run.stdout);
   },
-  // Why: git names a file in its short status only when its last commit does not hold it as it stands; each path is
-  // asked alone and literally, so no answer needs mapping back and no name is read as a glob.
+  // Why: git names a file in its short status
+  // only when its last commit does not hold it as it stands;
+  // each path is asked alone and literally,
+  // so no answer needs mapping back and no name is read as a glob.
   listUnrestorable: (project, paths): readonly ProjectPath[] =>
     paths.filter((path) => {
       const run = runGit(

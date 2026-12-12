@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every declined **processing consent** changes nothing in the **product** beyond the **processing** declined.
+Every declined **processing consent** changes nothing in the **product** beyond the **processing**
+declined.
 
 ## Why
 
-Processing consent paid for with a feature is not given freely, and the GDPR does not count it as given.
+Processing consent paid for with a feature is not given freely,
+and the GDPR does not count it as given.
 
 ## Examples
 

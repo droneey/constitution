@@ -5,8 +5,8 @@ import type { ProjectFolder, ProjectPath } from '../../domain/shared/value-objec
 
 interface ProjectFiles {
   /**
-   * Reads the book that lies in a folder of the project, named by the name it was looked for by, or none where the
-   * folder is absent.
+   * Reads the book that lies in a folder of the project, named by the name it was looked for by,
+   * or none where the folder is absent.
    *
    * @throws {FileTooLargeError} when a file of the book holds more than `MAX_TEXT_BYTES`
    */

@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every piece of a **document**'s metadata, such as its description and its links, is declared by the **screen** that owns it.
+Every piece of a **document**'s metadata, such as its description and its links,
+is declared by the **screen** that owns it.
 
 ## Why
 
-Metadata declared in a central file is left stale when its screen changes, and that file must know every screen.
+Metadata declared in a central file is left stale when its screen changes,
+and that file must know every screen.
 
 ## Examples
 

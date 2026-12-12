@@ -37,7 +37,8 @@ const listPaths = (plan: GenerationPlan, folders: readonly ProjectPath[]): reado
   })),
 ];
 
-// Why: a link on a path could change what lies outside the project, so the path refuses before anything is written.
+// Why: a link on a path could change what lies outside the project,
+// so the path refuses before anything is written.
 const check = (inspected: readonly Inspected[]): Refusal | undefined => {
   const outside = inspected.filter(
     ({ inspection, path }) => inspection.kind === PathKind.Link || inspection.realPath !== path,

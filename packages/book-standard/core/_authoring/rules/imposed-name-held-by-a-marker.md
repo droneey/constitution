@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every imposed **name** that a **tool**, a **language** or a standard reads is held by a **marker** of the **chapter**, or of **core**, that owns it, never by a **rule parameter**.
+Every imposed **name** that a **tool**,
+a **language** or a standard reads is held by a **marker** of the **chapter**, or of **core**,
+that owns it, never by a **rule parameter**.
 
 ## Why
 
-A name a tool, a language or a standard reads cannot be set otherwise by a chapter or a project, so a parameter for it offers a choice that breaks the tool, while a marker in the chapter that owns it finds the file wherever that chapter is held.
+A name a tool, a language or a standard reads cannot be set otherwise by a chapter or a project,
+so a parameter for it offers a choice that breaks the tool,
+while a marker in the chapter that owns it finds the file wherever that chapter is held.
 
 ## Examples
 

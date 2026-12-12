@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **critical scenario** of `PROJECT.md` has one **end-to-end spec**, which walks that scenario only. Its **cases** walk the scenario's steps to its last, and none proves a **variant** a unit or an **integration spec** proves.
+Every **critical scenario** of `PROJECT.md` has one **end-to-end spec**,
+which walks that scenario only.
+Its **cases** walk the scenario's steps to its last,
+and none proves a **variant** a unit or an **integration spec** proves.
 
 ## Why
 
-A critical scenario proven only in its parts breaks where the parts meet, and a variant proven end to end costs the slowest run for a bug a faster spec already catches — the test pyramid.
+A critical scenario proven only in its parts breaks where the parts meet,
+and a variant proven end to end costs the slowest run for a bug a faster spec already catches —
+the test pyramid.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **type** is declared beside the **signature** that introduces it, or in the **folder** a layout **rule** gives its kind.
+Every **type** is declared beside the **signature** that introduces it,
+or in the **folder** a layout **rule** gives its kind.
 
 ## Why
 
-A type declared away from the signature that introduces it, or from its kind's folder, is not found where its reader looks, and is soon declared again beside the first.
+A type declared away from the signature that introduces it, or from its kind's folder,
+is not found where its reader looks, and is soon declared again beside the first.
 
 ## Examples
 

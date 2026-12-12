@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-One **theme block** resets every default scale of Tailwind with `--*: initial`, before the blocks that declare the **design tokens**' utilities.
+One **theme block** resets every default scale of Tailwind with `--*: initial`,
+before the blocks that declare the **design tokens**' utilities.
 
 ## Why
 
-A default scale left in place makes utilities such as `text-sm` or `rounded-lg` that read Tailwind's values instead of the tokens, so a class written from habit follows no theme or mode and the check of class lists cannot tell it from a token's — Tailwind CSS v4 theme variables.
+A default scale left in place makes utilities such as `text-sm` or `rounded-lg`
+that read Tailwind's values instead of the tokens,
+so a class written from habit follows no theme or mode
+and the check of class lists cannot tell it from a token's — Tailwind CSS v4 theme variables.
 
 ## Examples
 

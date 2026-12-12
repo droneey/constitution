@@ -1,7 +1,8 @@
 '*':
-  # Why: a plain push of a branch the remote does not have yet creates it there under the same name and
-  # tracks it, where git otherwise stops and asks for --set-upstream. The commands of onCreateCommand run
-  # at once and git refuses a second writer of .git/config, so each writer waits for one lock on .git.
+  # Why: a plain push of a branch the remote does not have yet creates it there under the same name
+  # and tracks it, where git otherwise stops and asks for --set-upstream.
+  # The commands of onCreateCommand run at once and git refuses a second writer of .git/config,
+  # so each writer waits for one lock on .git.
   - with:
       - git
     ${unit.top}/.devcontainer/devcontainer.json:

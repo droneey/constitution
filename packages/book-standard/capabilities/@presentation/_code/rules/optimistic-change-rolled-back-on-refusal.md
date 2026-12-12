@@ -9,11 +9,22 @@ with:
 tightens: null
 ---
 
-Every **optimistic change**, a **change of the program's data** a **screen** shows before the **remote system** confirms it, is rolled back when the system refuses it. No **read** already in flight overwrites such a **change of the program's data** while it is unconfirmed. The rollback of one **optimistic write** leaves shown every **change of the program's data** that another unconfirmed **write** made. A **pending item** whose **identifier** the **remote system** assigns is shown beside the data the system confirmed, never written into it. Exempt: data of a **stream** folded in as it arrives.
+Every **optimistic change**, a **change of the program's data** a **screen** shows
+before the **remote system** confirms it, is rolled back when the system refuses it.
+No **read** already in flight overwrites such a **change of the program's data**
+while it is unconfirmed.
+The rollback of one **optimistic write** leaves shown every **change of the program's data**
+that another unconfirmed **write** made.
+A **pending item** whose **identifier** the **remote system** assigns is shown beside the data the
+system confirmed, never written into it.
+Exempt: data of a **stream** folded in as it arrives.
 
 ## Why
 
-An optimistic change without its rollback shows what the system refused, a read in flight that lands after it erases it, and a rollback that also undoes another unconfirmed write drops a change that still stands — optimistic UI.
+An optimistic change without its rollback shows what the system refused,
+a read in flight that lands after it erases it,
+and a rollback that also undoes another unconfirmed write drops a change that still stands —
+optimistic UI.
 
 ## Examples
 

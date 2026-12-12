@@ -39,8 +39,9 @@ interface ApplyingUnit {
   readonly writers: readonly Writer[];
 }
 
-// Why: units read their books apart, so one book's record is the same in two units by its book and the place in its
-// preset file it is written at, never by the object.
+// Why: units read their books apart,
+// so one book's record is the same in two units by its book
+// and the place in its preset file it is written at, never by the object.
 const writeRecordKey = (writer: Writer): string =>
   JSON.stringify([
     writer.book.id,

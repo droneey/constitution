@@ -53,8 +53,8 @@ const buildContentSecurityPolicy = ({ hashes }: DocumentScripts): string =>
     "require-trusted-types-for 'script'",
   ].join('; ');
 
-// Why: the host matches an index file's headers against its folder's address joined to its name by a
-// second slash, and the file's own address when it is asked for by name.
+// Why: the host matches an index file's headers against its folder's address joined to its name
+// by a second slash, and the file's own address when it is asked for by name.
 const convertPathToAddress = (path: string): string => {
   const address = encodeURI(path).replaceAll(GLOB_SYNTAX, '\\$&');
 
@@ -90,7 +90,8 @@ const buildServerConfig = ({ documents, latest, notFound }: ServerConfigInput): 
     ...latestAddresses.map((address) => buildRedirectBlock(address, `/v${latest}${address}`)),
     buildRedirectBlock('/docs/{**}', `/v${latest}/docs/$1`),
     buildHeadersBlock('**', {
-      // Why: a file of a fixed name is checked again on every use, so a tab never runs a stale release's.
+      // Why: a file of a fixed name is checked again on every use,
+      // so a tab never runs a stale release's.
       'Cache-Control': 'no-cache',
       'Content-Security-Policy': buildContentSecurityPolicy(notFound),
       'Cross-Origin-Opener-Policy': 'same-origin',

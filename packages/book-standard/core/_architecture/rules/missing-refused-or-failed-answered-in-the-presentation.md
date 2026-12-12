@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **answer** the **program** gives when something is missing, refused or failed, such as a not-found **answer**, a redirect, what a refusal shows its **user**, a **failure**'s message with its **exit code** or its response, or the **answer** of the **handler of last resort**, is decided by the **operation**'s **binding unit**, the **delivery unit** that renders it, or an **interface-wide unit**, and by no **unit** of another **layer**.
+Every **answer** the **program** gives when something is missing, refused or failed,
+such as a not-found **answer**, a redirect, what a refusal shows its **user**,
+a **failure**'s message with its **exit code** or its response,
+or the **answer** of the **handler of last resort**,
+is decided by the **operation**'s **binding unit**, the **delivery unit** that renders it,
+or an **interface-wide unit**, and by no **unit** of another **layer**.
 
 ## Why
 
-Such an answer decided elsewhere ties the business to one interface's way of answering, or sits in the root or a registration, where no case proves it — Humble Object.
+Such an answer decided elsewhere ties the business to one interface's way of answering,
+or sits in the root or a registration, where no case proves it — Humble Object.
 
 ## Examples
 

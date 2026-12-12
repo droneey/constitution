@@ -1,6 +1,9 @@
 # Brand generator
 
-`@droneey/design-brand`: the program that turns a unit's `brand.yaml` into its accent scale and its README images. A unit declares its brand once; `brand generate`, run in that unit, writes the rest into its `.droneey/brand/`, which the unit commits.
+`@droneey/design-brand`: the program that turns a unit's `brand.yaml` into its accent scale
+and its README images.
+A unit declares its brand once; `brand generate`, run in that unit,
+writes the rest into its `.droneey/brand/`, which the unit commits.
 
 ```bash
 brand generate
@@ -38,8 +41,22 @@ badges:
 | `badges/<name>.svg` | A badge, 24px high and as wide as its text; a badge the brand no longer declares is removed |
 | `diamond.svg` | The 20px mark before each heading |
 
-A platform reads the scale and nothing else: `@droneey/design-browser`'s `ThemeProvider` and `@droneey/design-cli`'s `createTheme` each take it as `accent`. Badges and the mark carry the light accent, which reads on both of GitHub's themes, so one file serves both. The images are drawn by [Takumi](https://takumi.kane.tw): the text becomes outlines, so an SVG needs no font where it is shown and holds no style, script or outside reference; its title and description keep the text for a screen reader. The text is set in [Geist](https://github.com/vercel/geist-font), whose three weights ship in `assets/fonts/geist/` under the SIL Open Font License beside them.
+A platform reads the scale and nothing else:
+`@droneey/design-browser`'s `ThemeProvider` and `@droneey/design-cli`'s `createTheme` each take it
+as `accent`.
+Badges and the mark carry the light accent, which reads on both of GitHub's themes,
+so one file serves both.
+The images are drawn by [Takumi](https://takumi.kane.tw): the text becomes outlines,
+so an SVG needs no font where it is shown and holds no style, script or outside reference;
+its title and description keep the text for a screen reader.
+The text is set in [Geist](https://github.com/vercel/geist-font),
+whose three weights ship in `assets/fonts/geist/` under the SIL Open Font License beside them.
 
-The program exits 0 when it wrote the brand, 1 when `brand.yaml` is missing, no YAML or no brand, naming each field of the wrong shape, 2 for a usage error and 70 for a defect. It prints nothing on success.
+The program exits 0 when it wrote the brand, 1 when `brand.yaml` is missing, no YAML or no brand,
+naming each field of the wrong shape, 2 for a usage error and 70 for a defect.
+It prints nothing on success.
 
-The specs prove the generated scale against the tokens package: it holds exactly the steps of the default scale, and every pair of `contrast.pairs.json` keeps its contrast in both modes with the generated scale in place of the default.
+The specs prove the generated scale against the tokens package:
+it holds exactly the steps of the default scale,
+and every pair of `contrast.pairs.json` keeps its contrast in both modes with the generated scale in
+place of the default.

@@ -51,9 +51,9 @@ interface StagedFile {
   readonly text: string;
 }
 
-// Why: the staged file is made anew, never one planted at its name, with its target's mode from the start, so a 0600
-// file is never readable by others; its text reaches the disk before its rename, so a power loss cannot leave the
-// target empty.
+// Why: the staged file is made anew, never one planted at its name,
+// with its target's mode from the start, so a 0600 file is never readable by others;
+// its text reaches the disk before its rename, so a power loss cannot leave the target empty.
 const writeDurably = ({ mode, path, text }: StagedFile): void => {
   // Stryker disable next-line LogicalOperator: the mode is set again below before any byte lands, so only another user racing the open could tell
   using file = holdDescriptor(openSync(path, 'wx', mode ?? NEW_FILE_MODE));
@@ -85,7 +85,8 @@ const diskSettings = {
   readDevice: (path) => statSync(path).dev,
 } satisfies StepRunnerSettings;
 
-// Why: a file renamed in from another device is copied, never renamed whole, so the step refuses it.
+// Why: a file renamed in from another device is copied, never renamed whole,
+// so the step refuses it.
 const writeThroughTemporaryFolder = (
   project: ProjectFolder,
   step: Extract<
@@ -137,7 +138,8 @@ const writeThroughTemporaryFolder = (
   return [];
 };
 
-// Why: a link in a synced folder is no text to compare, so it goes as it is; any other file only while unchanged.
+// Why: a link in a synced folder is no text to compare, so it goes as it is;
+// any other file only while unchanged.
 const removeChecked = (project: ProjectFolder, step: Step): readonly RefusalCode[] => {
   const target = join(project, step.path);
   const isLink = lstatSync(target, {

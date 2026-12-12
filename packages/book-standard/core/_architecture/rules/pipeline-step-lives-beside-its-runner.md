@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **pipeline's step** lives in the ${parameter.pipeline-step}/ beside its **runner**, the **use case** or the **domain service** that runs it, and nowhere else. The **runner** and its ${parameter.pipeline-step}/ sit in a **folder** of their own.
+Every **pipeline's step** lives in the
+${parameter.pipeline-step}/ beside its **runner**, the **use case** or the **domain service** that runs it, and nowhere else. The **runner** and its ${parameter.pipeline-step}/
+sit in a **folder** of their own.
 
 ## Why
 
-A step kept apart from its runner is not found where its order is read, and changes apart from the runner it changes with — the common closure principle.
+A step kept apart from its runner is not found where its order is read,
+and changes apart from the runner it changes with — the common closure principle.
 
 ## Examples
 

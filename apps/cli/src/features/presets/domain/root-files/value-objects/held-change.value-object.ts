@@ -30,8 +30,8 @@ interface HoldQuestion extends Changes {
   readonly unrestorable: ReadonlySet<string>;
 }
 
-// Why: a leftover in its unit's `.tmp/` is the write's own, so only another file of a synced folder can be the
-// person's.
+// Why: a leftover in its unit's `.tmp/` is the write's own,
+// so only another file of a synced folder can be the person's.
 const listForeign = (removals: readonly Removal[]): readonly Removal[] =>
   removals.filter(({ path, temporaryFolder }) => !path.startsWith(`${temporaryFolder}/`));
 
@@ -42,7 +42,8 @@ const listCandidates = ({ overwritten, removals }: Changes): readonly ProjectPat
   ]),
 ];
 
-// Why: a change is confirmed only as it was shown, so a file edited while its person was asked is held again.
+// Why: a change is confirmed only as it was shown,
+// so a file edited while its person was asked is held again.
 const writeKey = (change: HeldChange): string =>
   JSON.stringify(
     change.kind === HeldKind.Remove

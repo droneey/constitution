@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-While a **clash of rules** stands, every **change** follows the one of its **active rules** that names the narrower case.
+While a **clash of rules** stands,
+every **change** follows the one of its **active rules** that names the narrower case.
 
 ## Why
 
-The rule naming the narrower case was written knowing that case, while the wider one was written for many and met this one by its words alone.
+The rule naming the narrower case was written knowing that case,
+while the wider one was written for many and met this one by its words alone.
 
 ## Examples
 

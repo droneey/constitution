@@ -1,5 +1,6 @@
-// Why: sets aside spec-found-from-its-units-path: a proof drives the published entries over book-standard and the
-// acceptance fixtures, too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
+// Why: sets aside spec-found-from-its-units-path:
+// a proof drives the published entries over book-standard and the acceptance fixtures,
+// too slow for the unit and mutation runs, so it lives in tests/proofs, which test:proofs runs.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -37,7 +38,8 @@ const library = readLibrary(join(FIXTURES, 'declarations'));
 
 const TARGET_UNBOUND = 'target_unbound';
 
-// Why: expected.yaml writes the fixture book's own ids bare, while the model writes every id `<book>/<id>`.
+// Why: expected.yaml writes the fixture book's own ids bare,
+// while the model writes every id `<book>/<id>`.
 const readBare = (id: string): string => id.replace(/^fixture\//, '');
 
 const writeValue = (held: Value): unknown => {
@@ -127,8 +129,8 @@ const listAnswers = (): ReadonlySet<string> => {
 const readField = (entry: unknown, field: string): unknown =>
   typeof entry === 'object' && entry !== null ? Reflect.get(entry, field) : undefined;
 
-// Why: expected.yaml writes an answer as {question, subject, detail}, a detail's fields in the order the answers above
-// are written, so the two compare as JSON.
+// Why: expected.yaml writes an answer as {question, subject, detail},
+// a detail's fields in the order the answers above are written, so the two compare as JSON.
 const readEntries = (key: string): readonly string[] =>
   readExpectedEntries(key).map((entry) =>
     [
@@ -148,8 +150,8 @@ interface InForceRow {
 
 const readTexts = (raw: unknown): readonly string[] => (Array.isArray(raw) ? raw.map(String) : []);
 
-// Why: expected.yaml writes a row as {parameter, conditions, chapters, file, values}, the unit's chapters being what it
-// declares and the file the path read for.
+// Why: expected.yaml writes a row as {parameter, conditions, chapters, file, values},
+// the unit's chapters being what it declares and the file the path read for.
 const readInForce = (): readonly InForceRow[] =>
   readExpectedEntries('in_force').map((entry) => {
     const path = readField(entry, 'file');
@@ -172,7 +174,8 @@ const writeInForce = (answer: ValuesInForce): readonly string[] =>
         answer.status,
       ];
 
-// Why: a row the model refuses, or whose parameter it does not know, gives what no row's values equal, so it fails.
+// Why: a row the model refuses, or whose parameter it does not know,
+// gives what no row's values equal, so it fails.
 const findInForce = (row: InForceRow): readonly string[] => {
   const question = parseValueQuestion({
     book,

@@ -33,10 +33,12 @@ type SeesConcept = (concept: string) => boolean;
 
 const VERB_NEXT = /^\s+(?:an?|the|each|every|its|their|no|one|any|all|what|which|how)\b/i;
 
-// Why: a word's pattern runs only on a text that holds its first letters, which keeps reading a book fast.
+// Why: a word's pattern runs only on a text that holds its first letters,
+// which keeps reading a book fast.
 const OPENING_UTF16_UNITS = 4;
 
-// Why: a longer word is tried first, its length counted in characters as its order is, never in UTF-16 units.
+// Why: a longer word is tried first, its length counted in characters as its order is,
+// never in UTF-16 units.
 const countCodePoints = (word: string): number =>
   [
     ...word,

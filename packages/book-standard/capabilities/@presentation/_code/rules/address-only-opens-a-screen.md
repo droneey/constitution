@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **screen address** only opens its **screen** with its parameters, in a URL and in a deep **link** alike. It performs no action, such as a payment, a send or a change of **settings**, until the **person** confirms it there.
+Every **screen address** only opens its **screen** with its parameters,
+in a URL and in a deep **link** alike.
+It performs no action, such as a payment, a send or a change of **settings**,
+until the **person** confirms it there.
 
 ## Why
 
-Anyone can craft a link and get it tapped, so a link that acts at once acts for its author, not for the user.
+Anyone can craft a link and get it tapped, so a link that acts at once acts for its author,
+not for the user.
 
 ## Examples
 

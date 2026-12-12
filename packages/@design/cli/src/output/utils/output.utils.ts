@@ -1,8 +1,8 @@
 import { ColourLevel, OutputMode, ThemeMode } from '../constants';
 import type { Output, OutputInput } from '../types';
 
-// Why: Node.js reads FORCE_COLOR's `0` and `false` as a request against colour, and `2` and `3` as a
-// deeper palette; any other non-empty value forces the basic one.
+// Why: Node.js reads FORCE_COLOR's `0` and `false` as a request against colour,
+// and `2` and `3` as a deeper palette; any other non-empty value forces the basic one.
 const REFUSALS: readonly string[] = [
   '0',
   'false',

@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **file** of a kind the vocabulary names carries its kind's **mark**. Every **mark of a kind** marks only **files** of that kind. Exempt: a **generated file** that sits in its kind's marked **folder**, and a **generated file** or **folder** whose **name** the **tool** that writes it fixes, such as a native project a generator writes or a compiler's cache **folder**.
+Every **file** of a kind the vocabulary names carries its kind's **mark**.
+Every **mark of a kind** marks only **files** of that kind.
+Exempt: a **generated file** that sits in its kind's marked **folder**,
+and a **generated file** or **folder** whose **name** the **tool** that writes it fixes,
+such as a native project a generator writes or a compiler's cache **folder**.
 
 ## Why
 
-A file named off its kind, or marked as a kind it is not, makes a reader and a tool take one kind for the other, so a tool misses it, runs it or skips it as what it is not, as a spec that never runs or a generated file left in the checks.
+A file named off its kind, or marked as a kind it is not,
+makes a reader and a tool take one kind for the other, so a tool misses it,
+runs it or skips it as what it is not,
+as a spec that never runs or a generated file left in the checks.
 
 ## Examples
 

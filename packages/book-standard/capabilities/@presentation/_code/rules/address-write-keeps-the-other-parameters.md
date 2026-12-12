@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every update of a **screen address** keeps every parameter it is not about, changing only the parameter it is for and those that change makes stale, such as the page of a list whose filter it changes.
+Every update of a **screen address** keeps every parameter it is not about,
+changing only the parameter it is for and those that change makes stale,
+such as the page of a list whose filter it changes.
 
 ## Why
 
-A screen that changes its page must keep the filter another part of it set, or the link no longer reproduces the view the user built.
+A screen that changes its page must keep the filter another part of it set,
+or the link no longer reproduces the view the user built.
 
 ## Examples
 

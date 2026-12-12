@@ -9,11 +9,16 @@ with:
 tightens: null
 ---
 
-Every **theme**'s colours follow the **theme mode** the browser resolves. The **document**'s root `color-scheme` names each scheme the **theme** supports until its **user** chooses one, then that one alone. A **colour** **design token** that differs only between light and dark is declared once as `light-dark(<light>, <dark>)`.
+Every **theme**'s colours follow the **theme mode** the browser resolves.
+The **document**'s root `color-scheme` names each scheme the **theme** supports
+until its **user** chooses one, then that one alone.
+A **colour** **design token** that differs only between light and dark is declared once
+as `light-dark(<light>, <dark>)`.
 
 ## Why
 
-Without `color-scheme`, native controls stay light under a dark theme, and a token declared per mode is missed in one — CSS Color Adjustment and CSS Color Level 5.
+Without `color-scheme`, native controls stay light under a dark theme,
+and a token declared per mode is missed in one — CSS Color Adjustment and CSS Color Level 5.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **recovery token** is used once. It expires within a short bound the project sets.
+Every **recovery token** is used once.
+It expires within a short bound the project sets.
 
 ## Why
 
-A recovery token is found later in a mailbox, a log or a browser's history, so one that can be used again, or that lives for ever, opens the account to whoever finds it long after it was sent.
+A recovery token is found later in a mailbox, a log or a browser's history,
+so one that can be used again, or that lives for ever,
+opens the account to whoever finds it long after it was sent.
 
 ## Examples
 

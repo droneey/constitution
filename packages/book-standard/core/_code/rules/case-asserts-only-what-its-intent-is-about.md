@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **assertion** of a **case** is about the part of the outcome the **case**'s **intent** is about.
+Every **assertion** of a **case** is about the part of the outcome the **case**'s **intent** is
+about.
 
 ## Why
 
-An assertion on a part of the outcome another case is about fails on every change to that part, though the behaviour this case proves still holds.
+An assertion on a part of the outcome another case is about fails on every change to that part,
+though the behaviour this case proves still holds.
 
 ## Examples
 

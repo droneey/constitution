@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-Every erasure, a **processing**, is passed on to every controller the data reached, within the time the law that binds the **product** sets. Exempt: what a law makes the **program** keep.
+Every erasure, a **processing**, is passed on to every controller the data reached,
+within the time the law that binds the **product** sets.
+Exempt: what a law makes the **program** keep.
 
 ## Why
 

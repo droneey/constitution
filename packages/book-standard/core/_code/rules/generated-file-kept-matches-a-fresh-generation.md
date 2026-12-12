@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **generated file** the **repository** keeps differs in nothing from a fresh generation from its **source**, and a **check** compares the two.
+Every **generated file** the **repository** keeps differs in nothing from a fresh generation from
+its **source**, and a **check** compares the two.
 
 ## Why
 
-A kept copy that has gone stale is what its readers take, an editor or a fresh clone's check among them, and only a comparison notices that its source moved on without it.
+A kept copy that has gone stale is what its readers take,
+an editor or a fresh clone's check among them,
+and only a comparison notices that its source moved on without it.
 
 ## Examples
 

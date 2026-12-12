@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **duration** the **program** measures is read from a monotonic clock, never from the **wall clock**.
+Every **duration** the **program** measures is read from a monotonic clock,
+never from the **wall clock**.
 
 ## Why
 
-A wall clock that jumps (a correction, a change of season) corrupts every duration measured across the jump.
+A wall clock that jumps (a correction, a change of season) corrupts every duration measured across
+the jump.
 
 ## Examples
 

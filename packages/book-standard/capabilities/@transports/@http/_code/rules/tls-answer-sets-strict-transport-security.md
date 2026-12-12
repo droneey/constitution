@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **answer** to a **request** that came over TLS carries `Strict-Transport-Security`. That TLS, and the header, are the **program**'s own or those of a proxy its **host** runs for it.
+Every **answer** to a **request** that came over TLS carries `Strict-Transport-Security`.
+That TLS, and the header, are the **program**'s own or those of a proxy its **host** runs for it.
 
 ## Why
 
-Without the header a browser tries the plain address again on its next visit, where whoever sits on its path answers first — RFC 6797.
+Without the header a browser tries the plain address again on its next visit,
+where whoever sits on its path answers first — RFC 6797.
 
 ## Examples
 

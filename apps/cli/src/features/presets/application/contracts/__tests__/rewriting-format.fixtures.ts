@@ -10,7 +10,8 @@ interface PlainCodec {
   readonly write: (plain: unknown) => string;
 }
 
-// Why: a fake writes the file again whole, owning every byte, so the splice's own checks pass unchanged.
+// Why: a fake writes the file again whole, owning every byte,
+// so the splice's own checks pass unchanged.
 const createRewritingFormat = (codec: PlainCodec): FormatText => {
   const attempt = <TAnswer>(step: () => TAnswer, refused: TAnswer): TAnswer => {
     try {

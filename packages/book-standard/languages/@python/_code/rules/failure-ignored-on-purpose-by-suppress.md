@@ -12,7 +12,8 @@ Every **failure** ignored on purpose is ignored by `contextlib.suppress`.
 
 ## Why
 
-An `except` clause whose body is `pass` reads as a handler left unfinished, while `suppress` names, in one line, the one failure it ignores.
+An `except` clause whose body is `pass` reads as a handler left unfinished, while `suppress` names,
+in one line, the one failure it ignores.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-The **composition root** registers one **error** **handler** on each **server framework** it mounts, which answers every **failure** that **framework** serves. It is the **interface**'s **handler of last resort**, registered with the **framework** itself, so that it also answers a **failure** the **framework** raises before any **operation** runs.
+The **composition root** registers one **error** **handler** on each **server framework** it mounts,
+which answers every **failure** that **framework** serves.
+It is the **interface**'s **handler of last resort**, registered with the **framework** itself,
+so that it also answers a **failure** the **framework** raises before any **operation** runs.
 
 ## Why
 
-A failure the framework raises before any operation runs escapes every handler but one the framework itself calls, and two handlers on one framework answer the same failure in two shapes.
+A failure the framework raises before any operation runs escapes every handler
+but one the framework itself calls,
+and two handlers on one framework answer the same failure in two shapes.
 
 ## Examples
 

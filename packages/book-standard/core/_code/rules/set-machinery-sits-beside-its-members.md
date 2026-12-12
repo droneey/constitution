@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **open set**'s **contract**, the **file** that registers its **members** and the **code** that runs them sit beside its **members**' **folder**.
+Every **open set**'s **contract**,
+the **file** that registers its **members** and the **code**
+that runs them sit beside its **members**' **folder**.
 
 ## Why
 
-Machinery kept away from its members' folder is searched for by whoever adds a member, and a member added without it is never registered or run.
+Machinery kept away from its members' folder is searched for by whoever adds a member,
+and a member added without it is never registered or run.
 
 ## Examples
 

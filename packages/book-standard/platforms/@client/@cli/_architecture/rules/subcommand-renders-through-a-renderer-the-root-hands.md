@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every **subcommand**'s **binding unit** renders its **screen** only through a **renderer** the **composition root** hands it, and never imports the terminal's **renderer**, which that **renderer** loads.
+Every **subcommand**'s **binding unit** renders its **screen** only through a **renderer** the
+**composition root** hands it, and never imports the terminal's **renderer**, which that
+**renderer** loads.
 
 ## Why
 
-A binding unit that imports the terminal's renderer makes the choice between the terminal and the plain path itself, where the renderer the root builds and hands it should, so no pipe or spec can take the plain path without the terminal.
+A binding unit that imports the terminal's renderer makes the choice between the terminal
+and the plain path itself, where the renderer the root builds and hands it should,
+so no pipe or spec can take the plain path without the terminal.
 
 ## Examples
 

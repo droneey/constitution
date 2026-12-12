@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **complex pattern** follows the **platform**'s keyboard and focus conventions. Such conventions include focus that moves into a modal **overlay**, stays in it while it is open and returns to what opened it; an **overlay** that is not modal letting focus leave or closing when it does; and a tooltip and a combobox's list that never take focus.
+Every **complex pattern** follows the **platform**'s keyboard and focus conventions.
+Such conventions include focus that moves into a modal **overlay**,
+stays in it while it is open and returns to what opened it;
+an **overlay** that is not modal letting focus leave or closing when it does;
+and a tooltip and a combobox's list that never take focus.
 
 ## Why
 
-A pattern that breaks these conventions leaves a keyboard or screen-reader user unable to enter, leave or move through a dialog or a menu, however carefully the program composes it.
+A pattern that breaks these conventions leaves a keyboard or screen-reader user unable to enter,
+leave or move through a dialog or a menu, however carefully the program composes it.
 
 ## Examples
 

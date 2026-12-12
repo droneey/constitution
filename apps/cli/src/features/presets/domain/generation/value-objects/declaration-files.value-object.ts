@@ -7,7 +7,8 @@ interface DeclarationFile {
   readonly path: ProjectPath;
 }
 
-// Why: a `constitution.yaml` under a `.droneey/` folder is a book's or a synced folder's file, never a unit's.
+// Why: a `constitution.yaml` under a `.droneey/` folder is a book's or a synced folder's file,
+// never a unit's.
 const list = (files: readonly ProjectPath[]): readonly DeclarationFile[] =>
   files
     .filter(

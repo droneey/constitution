@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **person** whose data the **program** collects is told, where it is collected, what the **inventory** holds about it. That is what is collected, for which purpose and on which basis, who receives it, how long it is kept and how they use their rights. Every declaration of what the **program** collects that it makes to a store that lists it, such as an app store, follows the **inventory** too, what each of its **libraries** collects included.
+Every **person** whose data the **program** collects is told, where it is collected,
+what the **inventory** holds about it.
+That is what is collected, for which purpose and on which basis, who receives it,
+how long it is kept and how they use their rights.
+Every declaration of what the **program** collects that it makes to a store that lists it,
+such as an app store, follows the **inventory** too,
+what each of its **libraries** collects included.
 
 ## Why
 
-A person can use a right only over data they know is kept, and a notice written apart from the inventory drifts from what the program does.
+A person can use a right only over data they know is kept,
+and a notice written apart from the inventory drifts from what the program does.
 
 ## Examples
 

@@ -12,7 +12,10 @@ Every bold **word** of a **statement** names a **concept**, never a **chapter**.
 
 ## Why
 
-A chapter is a rule's condition, given by its path and its `with`, never a word of its statement, so a chapter's name set in bold reads as the rule's subject and sends the rule to that chapter, as a format's name on the wire read as that format's chapter, which governs only its own files, where the subject is the body of an answer, the contract's concept.
+A chapter is a rule's condition, given by its path and its `with`, never a word of its statement,
+so a chapter's name set in bold reads as the rule's subject and sends the rule to that chapter,
+as a format's name on the wire read as that format's chapter, which governs only its own files,
+where the subject is the body of an answer, the contract's concept.
 
 ## Examples
 

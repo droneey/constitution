@@ -9,11 +9,16 @@ with:
 tightens: null
 ---
 
-Every **request** that signs a **person** in with what they typed, as a **sign-in** does, is refused from an **origin** the **program** does not trust. It is refused by the same **security check** as a **credentialed request** that changes **state**. Exempt: the answer of an **outside provider**, which PKCE and, with OpenID Connect, its `nonce` guard.
+Every **request** that signs a **person** in with what they typed, as a **sign-in** does,
+is refused from an **origin** the **program** does not trust.
+It is refused by the same **security check** as a **credentialed request** that changes **state**.
+Exempt: the answer of an **outside provider**, which PKCE and, with OpenID Connect,
+its `nonce` guard.
 
 ## Why
 
-A sign-in posted from another site signs the person into the attacker's account, while the provider's answer comes from another site by design.
+A sign-in posted from another site signs the person into the attacker's account,
+while the provider's answer comes from another site by design.
 
 It builds on `state-changing-request-refused-from-other-origins`.
 

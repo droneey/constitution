@@ -12,7 +12,8 @@ Every **class** or **module** answers to one **stakeholder group**.
 
 ## Why
 
-A unit that serves two stakeholder groups changes for both, and a change for one breaks the other — the single-responsibility principle.
+A unit that serves two stakeholder groups changes for both, and a change for one breaks the other —
+the single-responsibility principle.
 
 ## Examples
 

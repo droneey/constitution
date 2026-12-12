@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every security event is recorded in an **audit record**. Security events include a **sign-in**, a failed **sign-in**, a **sign-out**, a **change to an account** that alters its email, **password**, **factors** or **issued keys**, a grant or revocation of rights and a refused **access**.
+Every security event is recorded in an **audit record**.
+Security events include a **sign-in**, a failed **sign-in**, a **sign-out**,
+a **change to an account** that alters its email, **password**, **factors** or **issued keys**,
+a grant or revocation of rights and a refused **access**.
 
 ## Why
 
-An attack shows itself only in the events it leaves, and an event nobody recorded cannot be investigated.
+An attack shows itself only in the events it leaves,
+and an event nobody recorded cannot be investigated.
 
 ## Examples
 

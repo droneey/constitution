@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **agent**'s **change** is read by a **person** who can explain it. It is read before it is submitted, or, when the **agent** submits it under a **standing grant** with no **person** present, before it is accepted.
+Every **agent**'s **change** is read by a **person** who can explain it.
+It is read before it is submitted, or,
+when the **agent** submits it under a **standing grant** with no **person** present,
+before it is accepted.
 
 ## Why
 
-The person who submits or accepts a change answers for it, and a change nobody read is answered for by nobody.
+The person who submits or accepts a change answers for it,
+and a change nobody read is answered for by nobody.
 
 ## Examples
 

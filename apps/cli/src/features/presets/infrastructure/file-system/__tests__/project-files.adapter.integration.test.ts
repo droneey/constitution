@@ -12,7 +12,8 @@ import { createProjectFiles } from '../project-files.adapter';
 
 afterAll(removeLaidFolders);
 
-// Why: each descriptor the process holds open is an entry of `/dev/fd`, so a file left open shows as one more.
+// Why: each descriptor the process holds open is an entry of `/dev/fd`,
+// so a file left open shows as one more.
 const countOpenFiles = (): number => readdirSync('/dev/fd').length;
 
 runProjectFilesSuite({

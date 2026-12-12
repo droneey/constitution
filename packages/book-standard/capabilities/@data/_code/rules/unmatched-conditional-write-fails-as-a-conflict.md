@@ -8,11 +8,16 @@ with: []
 tightens: write-on-read-data-is-conditional
 ---
 
-Every conditional **write** that the **store** applied to nothing fails as a **write conflict**, never passing as done. The **code** that writes recognises it by the **store**'s own **answer**, such as a count of no record changed or a compare-and-set that found another **value**.
+Every conditional **write** that the **store** applied to nothing fails as a **write conflict**,
+never passing as done.
+The **code** that writes recognises it by the **store**'s own **answer**,
+such as a count of no record changed or a compare-and-set that found another **value**.
 
 ## Why
 
-A conditional update that matched nothing raises no failure in most stores, so code that reads no count reports as saved a change the store refused, and the lost update the check was there to stop goes unseen.
+A conditional update that matched nothing raises no failure in most stores,
+so code that reads no count reports as saved a change the store refused,
+and the lost update the check was there to stop goes unseen.
 
 ## Examples
 

@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-The `pre-commit` **Lefthook hook** runs Betterleaks over the **staged files** of every **version-control commit**.
+The `pre-commit` **Lefthook hook** runs Betterleaks over the **staged files** of every
+**version-control commit**.
 
 ## Why
 
-A secret stopped before the version-control commit never reaches the repository history, where it is compromised for good.
+A secret stopped before the version-control commit never reaches the repository history,
+where it is compromised for good.
 
 ## Examples
 

@@ -9,7 +9,9 @@ with:
 tightens: null
 ---
 
-Every piece of **personal data** that lives only on the device, and that a restore to another device could read, stays in each backup the system encrypts on the device.
+Every piece of **personal data** that lives only on the device,
+and that a restore to another device could read,
+stays in each backup the system encrypts on the device.
 
 ## Why
 

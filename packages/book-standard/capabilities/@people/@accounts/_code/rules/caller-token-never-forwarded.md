@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-No **token** a caller presents is ever sent on to another system. A **call** onward carries the **program**'s own **credential** for that system, or a **token** issued for that system by an exchange that keeps the caller's identity.
+No **token** a caller presents is ever sent on to another system.
+A **call** onward carries the **program**'s own **credential** for that system,
+or a **token** issued for that system by an exchange that keeps the caller's identity.
 
 ## Why
 

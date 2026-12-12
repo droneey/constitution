@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **configuration** a **distributed package** ships is proven by a **spec** that loads it with the real **tool** it configures.
+Every **configuration** a **distributed package** ships is proven by a **spec**
+that loads it with the real **tool** it configures.
 
 ## Why
 
-A configuration has no behaviour to call, so only the real tool's load shows that a renamed key or a missing plugin fails on every consumer's first run.
+A configuration has no behaviour to call,
+so only the real tool's load shows that a renamed key
+or a missing plugin fails on every consumer's first run.
 
 ## Examples
 

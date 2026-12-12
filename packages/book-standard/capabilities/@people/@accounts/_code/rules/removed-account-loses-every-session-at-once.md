@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **account** disabled or deleted loses every **session**, **refresh token** and **issued key** at once. Each is refused on the server from then on.
+Every **account** disabled or deleted loses every **session**,
+**refresh token** and **issued key** at once.
+Each is refused on the server from then on.
 
 ## Why
 
-A removed person who keeps a session or an issued key keeps the access their removal was meant to end.
+A removed person who keeps a session
+or an issued key keeps the access their removal was meant to end.
 
 ## Examples
 

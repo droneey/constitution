@@ -9,7 +9,9 @@ with:
 tightens: null
 ---
 
-All **outside input** the **person** entered, such as through a **control**, survives a **request**, such as one to a **remote system**, that times out or loses its **connection**. It can be sent again without being typed again.
+All **outside input** the **person** entered, such as through a **control**, survives a **request**,
+such as one to a **remote system**, that times out or loses its **connection**.
+It can be sent again without being typed again.
 
 ## Why
 

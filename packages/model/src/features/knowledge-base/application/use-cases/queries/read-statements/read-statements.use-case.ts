@@ -10,8 +10,8 @@ import type { ReadingDependencies } from '../read-book';
 import { createReadBook } from '../read-book';
 
 /**
- * Rules by `<book>/<id>`, the books that may hold them, and the unit they are read in, with the file they are read for
- * or none; no unit, to read them as their books do.
+ * Rules by `<book>/<id>`, the books that may hold them, and the unit they are read in,
+ * with the file they are read for or none; no unit, to read them as their books do.
  */
 interface StatementsQuestion {
   readonly library: readonly BookFiles[];
@@ -25,8 +25,9 @@ interface StatementsQuestion {
 }
 
 /**
- * Reads the statements of many rules at once, as `createReadStatement` reads one, in the order asked: the library and
- * the unit's declaration are read once for all of them. It refuses a unit's declaration it cannot read.
+ * Reads the statements of many rules at once, as `createReadStatement` reads one,
+ * in the order asked: the library and the unit's declaration are read once for all of them.
+ * It refuses a unit's declaration it cannot read.
  */
 const createReadStatements =
   (ports: ReadingDependencies) =>

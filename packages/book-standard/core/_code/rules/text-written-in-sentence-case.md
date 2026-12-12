@@ -12,7 +12,8 @@ All **copy** is written in sentence case, with only the capitals its **natural l
 
 ## Why
 
-Text set in several cases reads as several voices, and a translator carries whatever case the source shows into every language.
+Text set in several cases reads as several voices,
+and a translator carries whatever case the source shows into every language.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every action of an **agent** that reaches beyond its **task**, in the **repository** or outside it, by adding a new **dependency** or **package**, changing a **published entry** or a stored **format**, or bringing back what a recorded decision rejected, is asked of its **person** before it is taken. Exempt: an action the **task** its **person** set names.
+Every action of an **agent** that reaches beyond its **task**, in the **repository** or outside it,
+by adding a new **dependency** or **package**,
+changing a **published entry** or a stored **format**,
+or bringing back what a recorded decision rejected, is asked of its **person** before it is taken.
+Exempt: an action the **task** its **person** set names.
 
 ## Why
 
-These changes are hard to take back once others build on them, so one made unasked binds the person to a decision they never took.
+These changes are hard to take back once others build on them,
+so one made unasked binds the person to a decision they never took.
 
 ## Examples
 

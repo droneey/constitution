@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **command's report** reaches the **interface** through a **state store**. The **progress reporter**'s **adapter** writes each report to it under the **identifier** that addresses the report, and the **screen** or **widget** that started the **command** reads its own reports from it.
+Every **command's report** reaches the **interface** through a **state store**.
+The **progress reporter**'s **adapter** writes each report to it under the **identifier**
+that addresses the report, and the **screen** or **widget**
+that started the **command** reads its own reports from it.
 
 ## Why
 
-Reports handed back by a path of their own, such as a callback threaded into the call, tie the binding unit to one screen, and reports no state store holds are lost to a screen that renders again or opens anew while its command runs.
+Reports handed back by a path of their own, such as a callback threaded into the call,
+tie the binding unit to one screen,
+and reports no state store holds are lost to a screen that renders again or opens anew
+while its command runs.
 
 ## Examples
 

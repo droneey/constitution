@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **REST API** names its major version once, at the head of every **path**, from its first release. No header, parameter or other part of a **request** names it. A new major version comes only with a breaking change.
+Every **REST API** names its major version once, at the head of every **path**,
+from its first release.
+No header, parameter or other part of a **request** names it.
+A new major version comes only with a breaking change.
 
 ## Why
 
-A version named in a header or a parameter is invisible in logs, cache keys, routes and links, so a cache serves one version's answer for another.
+A version named in a header or a parameter is invisible in logs, cache keys, routes and links,
+so a cache serves one version's answer for another.
 
 ## Examples
 

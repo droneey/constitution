@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-When a **behaviour** is described before it is built, every **agent** writes its **cases** and **doctests**, and the setup the **cases** share, ahead of its **code**, from the **description**.
+When a **behaviour** is described before it is built,
+every **agent** writes its **cases** and **doctests**, and the setup the **cases** share,
+ahead of its **code**, from the **description**.
 
 ## Why
 
-Tests an agent writes after its own code prove what was built, its mistakes included, instead of what was asked — test-first development.
+Tests an agent writes after its own code prove what was built, its mistakes included,
+instead of what was asked — test-first development.
 
 ## Examples
 

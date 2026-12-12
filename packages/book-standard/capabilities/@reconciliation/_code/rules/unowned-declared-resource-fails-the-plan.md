@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **reconciliation plan** fails on what the **config file** declares and the **managed world** already holds without the **program**'s **mark of ownership**.
+Every **reconciliation plan** fails on what the **config file** declares
+and the **managed world** already holds without the **program**'s **mark of ownership**.
 
 ## Why
 
-A reconciliation apply may neither change what it does not own nor create a second one beside it, so a reconciliation plan that passes over it reports the declared state reached while another's resource stands in its place, and only a failure that names it tells its user to adopt it or to declare another.
+A reconciliation apply may neither change what it does not own nor create a second one beside it,
+so a reconciliation plan that passes over it reports the declared state reached
+while another's resource stands in its place,
+and only a failure that names it tells its user to adopt it or to declare another.
 
 ## Examples
 

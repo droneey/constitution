@@ -33,8 +33,9 @@
       },
     },
     {
-      // Why: only the React DOM face holds framework code, so "." and the theme stay framework-free; nothing outside
-      // it may reach React, a component library, an icon set or a .tsx file.
+      // Why: only the React DOM face holds framework code,
+      // so "." and the theme stay framework-free;
+      // nothing outside it may reach React, a component library, an icon set or a .tsx file.
       "name": "framework-held-only-by-its-face",
       "severity": "error",
       "from": {

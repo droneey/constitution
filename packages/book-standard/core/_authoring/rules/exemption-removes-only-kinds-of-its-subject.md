@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-Every **exemption** names only a kind of its **rule**'s subject, of a **concept** the subject is a kind of or of the **concept** its role takes, or an occurrence of its fact, and demands nothing of it.
+Every **exemption** names only a kind of its **rule**'s subject,
+of a **concept** the subject is a kind of or of the **concept** its role takes,
+or an occurrence of its fact, and demands nothing of it.
 
 ## Why
 
-An exemption is read as the place a rule stops, so a demand put there is missed by every reader who looks for demands before it and is lowered with a rule it never belonged to, while an exemption of something other than the subject, such as another rule or a technology, is a second rule in hiding.
+An exemption is read as the place a rule stops,
+so a demand put there is missed by every reader who looks for demands before it
+and is lowered with a rule it never belonged to,
+while an exemption of something other than the subject, such as another rule or a technology,
+is a second rule in hiding.
 
 ## Examples
 

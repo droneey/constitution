@@ -8,8 +8,8 @@ interface ReadingDependencies {
 }
 
 /**
- * Reads a book into its records, with every finding of the reading itself: the folders give the tree, each YAML file
- * its records, each rule file its front matter and text.
+ * Reads a book into its records, with every finding of the reading itself:
+ * the folders give the tree, each YAML file its records, each rule file its front matter and text.
  */
 const createReadBook =
   (ports: ReadingDependencies) =>

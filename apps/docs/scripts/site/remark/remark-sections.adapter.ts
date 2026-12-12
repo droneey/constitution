@@ -41,7 +41,8 @@ const splitSections = (children: readonly RootContent[]): Section[] => {
   return sections;
 };
 
-// Why: a section runs to the next heading of its depth or a shallower one, so its own sub-sections stay in it.
+// Why: a section runs to the next heading of its depth or a shallower one,
+// so its own sub-sections stay in it.
 const cutSectionUnder = (
   children: readonly RootContent[],
   checkMatches: (heading: Heading) => boolean,

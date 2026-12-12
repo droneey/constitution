@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **HTML document** is served with a **Permissions** Policy that allows each powerful feature only to the **origins** that use it. Its `Permissions-Policy` header names each such feature, such as the camera, the microphone, geolocation and payment, so a feature no **origin** uses is allowed to none.
+Every **HTML document** is served with a **Permissions** Policy
+that allows each powerful feature only to the **origins** that use it.
+Its `Permissions-Policy` header names each such feature, such as the camera, the microphone,
+geolocation and payment, so a feature no **origin** uses is allowed to none.
 
 ## Why
 
-Without it a script that slips into the page, or a frame it embeds, turns on a sensor or a payment the program never asked for — least privilege.
+Without it a script that slips into the page, or a frame it embeds,
+turns on a sensor or a payment the program never asked for — least privilege.
 
 ## Examples
 

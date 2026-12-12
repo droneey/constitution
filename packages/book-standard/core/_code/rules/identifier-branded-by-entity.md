@@ -12,7 +12,8 @@ Every **entity**'s **identifier** has a **type** of its own, its **entity**'s.
 
 ## Why
 
-Two identifiers of one primitive type are swapped silently, while a distinct type is rejected where another's is expected.
+Two identifiers of one primitive type are swapped silently,
+while a distinct type is rejected where another's is expected.
 
 ## Examples
 

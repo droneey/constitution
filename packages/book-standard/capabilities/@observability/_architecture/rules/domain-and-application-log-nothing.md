@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-The **domain layer** and the **application layer** leave logging to their callers and log nothing. Only the **composition root** decides where the **program**'s log records go.
+The **domain layer** and the **application layer** leave logging to their callers and log nothing.
+Only the **composition root** decides where the **program**'s log records go.
 
 ## Why
 
-A domain layer or a use case that logs decides what an operator is told, which only its caller knows enough to decide.
+A domain layer or a use case that logs decides what an operator is told,
+which only its caller knows enough to decide.
 
 ## Examples
 

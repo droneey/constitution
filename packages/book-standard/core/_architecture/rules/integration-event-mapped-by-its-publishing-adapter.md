@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **integration event** is mapped from its **domain event** by the **adapter** that publishes it. No **domain event** leaves the **program** as it is.
+Every **integration event** is mapped from its **domain event** by the **adapter**
+that publishes it.
+No **domain event** leaves the **program** as it is.
 
 ## Why
 
-A domain event sent as it is makes the domain model a contract other programs read, so every change of the model breaks them — a published language.
+A domain event sent as it is makes the domain model a contract other programs read,
+so every change of the model breaks them — a published language.
 
 ## Examples
 

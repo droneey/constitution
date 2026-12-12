@@ -5,8 +5,9 @@ import type { SpecRunnerPort } from '../../contracts';
 import type { CallContext } from '../../types';
 
 interface Mutant {
-  // Why: the specs whose cases reached the mutant in the dry run; left out, the mutant is reached as
-  // its file loads, or the coverage is unknown, so the specs whose imports reach its file run.
+  // Why: the specs whose cases reached the mutant in the dry run;
+  // left out, the mutant is reached as its file loads, or the coverage is unknown,
+  // so the specs whose imports reach its file run.
   readonly coveringSpecPaths?: readonly UnitRelativePath[];
   readonly filePath: UnitRelativePath;
   readonly hitLimit?: number;

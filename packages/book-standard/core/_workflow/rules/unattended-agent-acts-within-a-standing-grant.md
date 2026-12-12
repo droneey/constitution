@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-While no **person** is present, as when **automation** runs it, every **agent** acts only within a **standing grant**, and what lies outside the grant waits for a **person**.
+While no **person** is present, as when **automation** runs it,
+every **agent** acts only within a **standing grant**,
+and what lies outside the grant waits for a **person**.
 
 ## Why
 
-No one is there to consent to each action, so an agent without a written grant does whatever the text it reads asks, with nothing to bound what it reaches — least privilege.
+No one is there to consent to each action,
+so an agent without a written grant does whatever the text it reads asks,
+with nothing to bound what it reaches — least privilege.
 
 ## Examples
 

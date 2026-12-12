@@ -8,11 +8,19 @@ with: []
 tightens: null
 ---
 
-Every **rule** takes the **level** the cost of its breach sets. It is a MUST when a breach risks a **defect**, an unsafe state or a broken interoperation with another **program**, a **format**, a **contract** or a **tool** that reads the **code**, and a reviewer or a **tool** can tell a breach from compliance. It is a SHOULD when a breach only makes the **code** harder to read or to change, while the **program** still works as intended.
+Every **rule** takes the **level** the cost of its breach sets.
+It is a MUST when a breach risks a **defect**,
+an unsafe state or a broken interoperation with another **program**, a **format**,
+a **contract** or a **tool** that reads the **code**,
+and a reviewer or a **tool** can tell a breach from compliance.
+It is a SHOULD when a breach only makes the **code** harder to read or to change,
+while the **program** still works as intended.
 
 ## Why
 
-Levels chosen by each author's judgement are argued rule by rule, and one block's MUST is another's SHOULD for the same cost of a breach — RFC 2119 and the distinction SEI CERT draws between a rule and a recommendation.
+Levels chosen by each author's judgement are argued rule by rule,
+and one block's MUST is another's SHOULD for the same cost of a breach —
+RFC 2119 and the distinction SEI CERT draws between a rule and a recommendation.
 
 ## Examples
 

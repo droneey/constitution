@@ -12,7 +12,9 @@ Every **override** is written only with a **person**'s consent and its **reason*
 
 ## Why
 
-An override lowers a rule for every change after it, so one written without a person's consent turns a rule off that nobody chose to, and one without its reason cannot be told, later, from a mistake.
+An override lowers a rule for every change after it,
+so one written without a person's consent turns a rule off that nobody chose to,
+and one without its reason cannot be told, later, from a mistake.
 
 ## Examples
 

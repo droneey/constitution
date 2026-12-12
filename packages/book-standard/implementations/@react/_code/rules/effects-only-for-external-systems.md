@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **React effect** only synchronises with a system outside React and never answers an **event**. It aborts each **call** it starts in its cleanup. A **function** it calls that is no reason to re-run it is wrapped in `useEffectEvent`. An **external store** is read through `useSyncExternalStore`, never copied by an effect.
+Every **React effect** only synchronises with a system outside React and never answers an **event**.
+It aborts each **call** it starts in its cleanup.
+A **function** it calls that is no reason to re-run it is wrapped in `useEffectEvent`.
+An **external store** is read through `useSyncExternalStore`, never copied by an effect.
 
 ## Why
 
-An effect that answers an event repeats its response, a late response overwrites a newer one, and a store copied by an effect tears — React's "You Might Not Need an Effect".
+An effect that answers an event repeats its response, a late response overwrites a newer one,
+and a store copied by an effect tears — React's "You Might Not Need an Effect".
 
 ## Examples
 

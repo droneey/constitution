@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every **WebSocket** that acts for a signed-in **person** acts only while that **person**'s **session** is valid. It checks their **credentials** at the upgrade, and closes once that **session** ends.
+Every **WebSocket** that acts for a signed-in **person** acts only while
+that **person**'s **session** is valid.
+It checks their **credentials** at the upgrade, and closes once that **session** ends.
 
 ## Why
 
-A socket outlives the request that opened it, so one checked only at its upgrade keeps acting for a person who signed out in another tab, or whose session was ended because it was stolen.
+A socket outlives the request that opened it,
+so one checked only at its upgrade keeps acting for a person who signed out in another tab,
+or whose session was ended because it was stolen.
 
 ## Examples
 

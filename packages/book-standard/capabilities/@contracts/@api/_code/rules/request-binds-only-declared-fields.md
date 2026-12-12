@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **API request** sets only the fields its **operation**'s declared **shape** lets a caller set, and never a field the **program** decides, such as an owner, a role, a status or an **identifier** the **program** makes.
+Every **API request** sets only the fields its **operation**'s declared **shape** lets a caller set,
+and never a field the **program** decides, such as an owner, a role,
+a status or an **identifier** the **program** makes.
 
 ## Why
 
-A caller who adds a field the program decides to a body otherwise sets it, granting itself a role or taking over another's record.
+A caller who adds a field the program decides to a body otherwise sets it,
+granting itself a role or taking over another's record.
 
 ## Examples
 

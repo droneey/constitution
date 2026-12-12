@@ -12,7 +12,8 @@ All asynchronous **work** is waited for or held by a **concurrency scope**.
 
 ## Why
 
-Forgotten work fails where nobody listens, and work no scope holds leaks resources and reports to nobody — structured concurrency.
+Forgotten work fails where nobody listens,
+and work no scope holds leaks resources and reports to nobody — structured concurrency.
 
 ## Examples
 

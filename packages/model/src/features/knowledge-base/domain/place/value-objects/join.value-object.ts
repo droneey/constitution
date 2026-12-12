@@ -64,7 +64,8 @@ interface MarkerAsked {
   readonly path: string;
 }
 
-// Why: a join holds glob markers alone, so a marker of another form, asked of every path, marks none at once.
+// Why: a join holds glob markers alone, so a marker of another form, asked of every path,
+// marks none at once.
 const decideMarker = (
   state: JoinState,
   asked: MarkerAsked,
@@ -225,8 +226,8 @@ interface Expansion {
   readonly isExact: boolean;
 }
 
-// Why: the one marker that holds a `!` is written first, so the joined list marks exactly the union while at most one
-// marker holds a `!`.
+// Why: the one marker that holds a `!` is written first,
+// so the joined list marks exactly the union while at most one marker holds a `!`.
 const listSpliced = (expansions: readonly Expansion[]): readonly string[] =>
   [
     ...expansions.filter((each) => each.hasNegation),
@@ -319,8 +320,8 @@ const splice = (state: JoinState, concept: string): Splice => {
   };
 };
 
-// Why: a split reads each list of a place alone, in its order, so it is the tree of the place's lists; a cycle gives
-// no list, as it marks nothing.
+// Why: a split reads each list of a place alone, in its order,
+// so it is the tree of the place's lists; a cycle gives no list, as it marks nothing.
 const listLists = (
   state: JoinState,
   concept: string,
@@ -390,8 +391,9 @@ const createJoin = (source: JoinSource): Join => {
   };
 };
 
-// Why: a book names its own records unqualified, and a unit's join holds every declared book's records qualified, so a
-// book reads the unit's join through its own names.
+// Why: a book names its own records unqualified,
+// and a unit's join holds every declared book's records qualified,
+// so a book reads the unit's join through its own names.
 const createJoinView = (join: Join, qualify: (concept: string) => string): Join => ({
   ...join,
   capture: (items) =>

@@ -9,11 +9,16 @@ with:
 tightens: null
 ---
 
-Every **message** carries the **trace context** of the **work** that created it, never that of the step that publishes it. It travels in the **message**'s headers or metadata, and beside the **message** wherever a **store** holds it before it is published.
+Every **message** carries the **trace context** of the **work** that created it,
+never that of the step that publishes it.
+It travels in the **message**'s headers or metadata,
+and beside the **message** wherever a **store** holds it before it is published.
 
 ## Why
 
-A trace that stops at the message broker shows the publish and the handling as two unrelated stories, and a publishing step's own context ties every message to a timer — W3C Trace Context.
+A trace that stops at the message broker shows the publish and the handling
+as two unrelated stories, and a publishing step's own context ties every message to a timer —
+W3C Trace Context.
 
 ## Examples
 

@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **render error**, one an **error boundary** catches included, reaches the **React root**'s **handlers**, `onUncaughtError`, `onCaughtError` and `onRecoverableError`, and only them: an **error boundary** renders the **failure** and reports nothing itself.
+Every **render error**, one an **error boundary** catches included,
+reaches the **React root**'s **handlers**, `onUncaughtError`,
+`onCaughtError` and `onRecoverableError`, and only them:
+an **error boundary** renders the **failure** and reports nothing itself.
 
 ## Why
 
-A boundary that also reports makes one render error look like two, and one it misses goes unreported; the root sees every render error, the ones a boundary catches included.
+A boundary that also reports makes one render error look like two,
+and one it misses goes unreported; the root sees every render error,
+the ones a boundary catches included.
 
 ## Examples
 

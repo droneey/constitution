@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every Stryker exclusion is narrow and states its **reason** after the colon, as `// Stryker disable next-line <mutator>: <reason>`. A **mutant** of text only a **person** reads is left out on its line, a **messages file** by a `!` pattern of `mutate`, and no mutator by `excludedMutations`. No `as const` **literal** in **production code** holds logic.
+Every Stryker exclusion is narrow and states its **reason** after the colon,
+as `// Stryker disable next-line <mutator>: <reason>`.
+A **mutant** of text only a **person** reads is left out on its line,
+a **messages file** by a `!` pattern of `mutate`, and no mutator by `excludedMutations`.
+No `as const` **literal** in **production code** holds logic.
 
 ## Why
 
-A reason elsewhere is no Stryker reason, a run-wide exclusion drops mutants callers rely on, and Stryker skips `as` expressions whole — StrykerJS.
+A reason elsewhere is no Stryker reason, a run-wide exclusion drops mutants callers rely on,
+and Stryker skips `as` expressions whole — StrykerJS.
 
 ## Examples
 

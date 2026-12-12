@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **failure** a **boundary** declares has a **case** that produces it and checks what the caller receives.
+Every **failure** a **boundary** declares has a **case** that produces it
+and checks what the caller receives.
 
 ## Why
 

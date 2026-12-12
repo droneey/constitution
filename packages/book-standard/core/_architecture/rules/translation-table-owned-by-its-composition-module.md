@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **translation table** a **composition module** translates through lies in that **composition module**, never in a **feature**.
+Every **translation table** a **composition module** translates through lies in
+that **composition module**, never in a **feature**.
 
 ## Why
 

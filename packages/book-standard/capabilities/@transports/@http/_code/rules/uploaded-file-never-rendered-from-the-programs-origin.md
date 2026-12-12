@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-No uploaded file is ever opened as a **page** of the **program**'s own **origin**. A file a **person** uploaded is served from a registrable domain other than the **program**'s, or with `Content-Disposition: attachment` or `Content-Security-Policy: sandbox`.
+No uploaded file is ever opened as a **page** of the **program**'s own **origin**.
+A file a **person** uploaded is served from a registrable domain other than the **program**'s,
+or with `Content-Disposition: attachment` or `Content-Security-Policy: sandbox`.
 
 ## Why
 
-An uploaded SVG image or markup page opened from the program's origin, or from a sibling host of its site, runs its script with every visitor's session.
+An uploaded SVG image or markup page opened from the program's origin,
+or from a sibling host of its site, runs its script with every visitor's session.
 
 ## Examples
 

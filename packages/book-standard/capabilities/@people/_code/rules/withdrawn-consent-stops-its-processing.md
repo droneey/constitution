@@ -12,7 +12,8 @@ Every withdrawn **processing consent** stops at once the **processing** it allow
 
 ## Why
 
-A processing that goes on after its processing consent is withdrawn runs with no legal basis, on data the person has taken back.
+A processing that goes on after its processing consent is withdrawn runs with no legal basis,
+on data the person has taken back.
 
 ## Examples
 

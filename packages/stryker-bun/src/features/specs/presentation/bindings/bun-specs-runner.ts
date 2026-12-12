@@ -66,9 +66,9 @@ const findUnitSpecsForStryker = (findUnitSpecs: FindUnitSpecsUseCase): UnitSpecs
   }
 };
 
-// Why: a run that stops at its first failure tells no case apart, and `bun test` names no case to the
-// code it runs, so each spec counts as one test, failed when the run failed, and reaches the mutants
-// its cases reach.
+// Why: a run that stops at its first failure tells no case apart,
+// and `bun test` names no case to the code it runs, so each spec counts as one test,
+// failed when the run failed, and reaches the mutants its cases reach.
 const convertToDryRunResult = (run: SelectedSpecsRun, unitFolderPath: string): DryRunResult => {
   switch (run.status) {
     case SpecRunStatus.TimedOut:

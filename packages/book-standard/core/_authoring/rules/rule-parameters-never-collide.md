@@ -12,7 +12,9 @@ No two **rule parameters** that apply together give the same **word** or form.
 
 ## Why
 
-Two parameters that give one word to two concepts make a name each of their rules reads as its own, so a factory named by a hollow prefix breaks the rule on hollow names, and no project can meet both — a word names one concept.
+Two parameters that give one word to two concepts make a name each of their rules reads as its own,
+so a factory named by a hollow prefix breaks the rule on hollow names,
+and no project can meet both — a word names one concept.
 
 ## Examples
 

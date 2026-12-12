@@ -1,8 +1,10 @@
-# extra: one unit (typescript, jtool) over gen with the overlay gen-extra, which adds a keyed item at a
-# root path (deps.json: forbidden[name=module-never-imports-another-module]) and a YAML root file
-# (jtool-ci.yaml: lint.level). Seeded: deps.json whose book item holds a project field and a project
-# severity beside a project item; jtool-ci.yaml with comments; jtool.json already equal to the books'.
-# See ../../README.md.
+# extra: one unit (typescript, jtool) over gen with the overlay gen-extra,
+# which adds a keyed item at a root path
+# (deps.json: forbidden[name=module-never-imports-another-module])
+# and a YAML root file (jtool-ci.yaml: lint.level).
+# Seeded: deps.json whose book item holds a project field
+# and a project severity beside a project item; jtool-ci.yaml with comments;
+# jtool.json already equal to the books'. See ../../README.md.
 
 setup:
   books:

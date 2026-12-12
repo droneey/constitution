@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **name** of the business is the **glossary**'s **word**, never its vendor's or its **store**'s. An **operation** the business offers is named by the business's verb, never by a **word** of building.
+Every **name** of the business is the **glossary**'s **word**,
+never its vendor's or its **store**'s.
+An **operation** the business offers is named by the business's verb,
+never by a **word** of building.
 
 ## Why
 
-A name that differs from the word the business uses is translated at every request, and the translation is where a request is misread, while a vendor's or a store's word is renamed everywhere when they change.
+A name that differs from the word the business uses is translated at every request,
+and the translation is where a request is misread,
+while a vendor's or a store's word is renamed everywhere when they change.
 
 ## Examples
 

@@ -9,11 +9,15 @@ with:
 tightens: null
 ---
 
-Every **element** that stays in view while its scroll container scrolls reserves its size as that container's `scroll-padding`. Such an **element** is sticky or fixed, such as a header, a footer or a banner.
+Every **element** that stays in view while its scroll container scrolls reserves its size as
+that container's `scroll-padding`.
+Such an **element** is sticky or fixed, such as a header, a footer or a banner.
 
 ## Why
 
-Focus moved under a sticky header is focus the user cannot see, while a reserved padding makes the browser scroll a focused element clear of it — WCAG 2.2, Focus Not Obscured (Minimum).
+Focus moved under a sticky header is focus the user cannot see,
+while a reserved padding makes the browser scroll a focused element clear of it — WCAG 2.2,
+Focus Not Obscured (Minimum).
 
 It builds on `wcag-aa-conformance`.
 

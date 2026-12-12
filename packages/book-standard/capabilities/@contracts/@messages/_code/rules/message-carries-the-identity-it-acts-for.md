@@ -9,11 +9,13 @@ with:
 tightens: null
 ---
 
-Every **message** carries the identity it triggers **work** for: the **person**, such as one with an **account**, or the tenant on whose behalf its **message consumer** acts.
+Every **message** carries the identity it triggers **work** for: the **person**,
+such as one with an **account**, or the tenant on whose behalf its **message consumer** acts.
 
 ## Why
 
-A message consumer handed no identity has only its own service identity to act with, which can reach every tenant, so the rights of the person who caused the work are lost on the way.
+A message consumer handed no identity has only its own service identity to act with,
+which can reach every tenant, so the rights of the person who caused the work are lost on the way.
 
 ## Examples
 

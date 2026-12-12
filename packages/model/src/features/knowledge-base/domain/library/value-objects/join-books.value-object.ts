@@ -21,7 +21,8 @@ interface FoundBook {
   readonly read: ReadBook;
 }
 
-// Why: a found book's record lies at its chapter level, so a requirement of the whole book always finds its place.
+// Why: a found book's record lies at its chapter level,
+// so a requirement of the whole book always finds its place.
 const checkIsMissing = (found: ReadBook | undefined, requirement: Requirement): boolean =>
   found === undefined || !found.places.some((place) => place.slice === requirement.slice);
 
@@ -52,7 +53,8 @@ const findRequiredBooks = (
   const required = new Map<string, FoundBook>();
   const missing: Requirement[] = [];
   const seen = new Set<string>();
-  // Why: the books join in the order their requirements reach them, breadth first, so the first to hold a chapter gives it.
+  // Why: the books join in the order their requirements reach them, breadth first,
+  // so the first to hold a chapter gives it.
   const todo = (own.book?.requires ?? []).map((requirement) => ({
     by: ownId,
     requirement,

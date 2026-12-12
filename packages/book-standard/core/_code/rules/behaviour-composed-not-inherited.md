@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **unit** shares **behaviour** by composing other **units**, never by inheriting an **implementation**. Exempt: a **class** the **language** or a **framework** requires to extend another, such as an **error** **type** or a **framework**'s base.
+Every **unit** shares **behaviour** by composing other **units**,
+never by inheriting an **implementation**.
+Exempt: a **class** the **language** or a **framework** requires to extend another,
+such as an **error** **type** or a **framework**'s base.
 
 ## Why
 
-A child that inherits an implementation breaks when its parent's internals change, and the hierarchy resists every change it did not foresee — composition over inheritance.
+A child that inherits an implementation breaks when its parent's internals change,
+and the hierarchy resists every change it did not foresee — composition over inheritance.
 
 ## Examples
 

@@ -12,7 +12,8 @@ Every **copy of a fact** kept for speed is marked as derived from its **source**
 
 ## Why
 
-An unmarked copy is taken for the fact's home and changed there, and the next rebuild from the source undoes the change.
+An unmarked copy is taken for the fact's home and changed there,
+and the next rebuild from the source undoes the change.
 
 ## Examples
 

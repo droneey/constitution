@@ -13,7 +13,8 @@ Every **live region** is in the **document**, empty, before a message is put int
 
 ## Why
 
-A region rendered together with its text is often not announced at all, so the status message assistive technology must be told of is lost — WCAG 2.2, Status Messages.
+A region rendered together with its text is often not announced at all,
+so the status message assistive technology must be told of is lost — WCAG 2.2, Status Messages.
 
 ## Examples
 

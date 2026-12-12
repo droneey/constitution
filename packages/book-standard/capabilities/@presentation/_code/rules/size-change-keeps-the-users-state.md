@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every change of size or orientation keeps the **user**'s **state**. It restyles what is shown and never swaps a tree that holds **state**, so a part it hides keeps its data and the **user**'s input.
+Every change of size or orientation keeps the **user**'s **state**.
+It restyles what is shown and never swaps a tree that holds **state**,
+so a part it hides keeps its data and the **user**'s input.
 
 ## Why
 
-A tree swapped on a change of size erases what the user typed when they turn a device or resize a window.
+A tree swapped on a change of size erases what the user typed when they turn a device
+or resize a window.
 
 ## Examples
 

@@ -12,7 +12,8 @@ Every group's **shared package** holds only data the group's **languages** share
 
 ## Why
 
-Code in the shared package belongs to no language's package, so no language builds or checks it, and data no language owns, copied into each instead, drifts apart.
+Code in the shared package belongs to no language's package, so no language builds or checks it,
+and data no language owns, copied into each instead, drifts apart.
 
 ## Examples
 

@@ -8,26 +8,39 @@ reason = "deps.dev reports no licence for is-core-module; its package.json decla
 name = "caniuse-lite"
 ecosystem = "npm"
 license.override = ["CC-BY-4.0"]
-reason = "deps.dev indexes caniuse-lite's frequent releases days late and reports no licence until then; its package.json declares CC-BY-4.0"
+reason = """\
+  deps.dev indexes caniuse-lite's frequent releases days late and reports no licence until then; \
+  its package.json declares CC-BY-4.0\
+  """
 
 [[PackageOverrides]]
 name = "@tanstack/react-query"
 version = "5.108.4"
 ecosystem = "npm"
 license.override = ["MIT"]
-reason = "deps.dev has not indexed @tanstack/react-query 5.108.4 and reports no licence for it; its package.json declares MIT, as does every indexed release"
+reason = """\
+  deps.dev has not indexed @tanstack/react-query 5.108.4 and reports no licence for it; \
+  its package.json declares MIT, as does every indexed release\
+  """
 
 [[PackageOverrides]]
 name = "jsonpack"
 ecosystem = "npm"
 license.override = ["MIT"]
-reason = "deps.dev reports no licence for jsonpack, which bundlewatch uses; its package.json uses the old licenses array, and its LICENSE.md is MIT"
+reason = """\
+  deps.dev reports no licence for jsonpack, which bundlewatch uses; \
+  its package.json uses the old licenses array, and its LICENSE.md is MIT\
+  """
 
 [[PackageOverrides]]
 name = "elkjs"
 ecosystem = "npm"
 license.ignore = true
-reason = "EPL-2.0; beautiful-mermaid lays out the site's diagrams with it while the site builds, and only the SVG it draws ships"
+reason = """\
+  EPL-2.0; \
+  beautiful-mermaid lays out the site's diagrams with it while the site builds, \
+  and only the SVG it draws ships\
+  """
 
 [[PackageOverrides]]
 name = "colorama"
@@ -39,7 +52,10 @@ reason = "deps.dev reports a non-standard licence for colorama; its LICENSE.txt 
 name = "libcst"
 ecosystem = "PyPI"
 license.override = ["MIT", "PSF-2.0", "Apache-2.0"]
-reason = "deps.dev reports a non-standard licence for libcst; its LICENSE is MIT, with files from CPython under PSF-2.0 and from typeshed under Apache-2.0"
+reason = """\
+  deps.dev reports a non-standard licence for libcst; \
+  its LICENSE is MIT, with files from CPython under PSF-2.0 and from typeshed under Apache-2.0\
+  """
 
 [[PackageOverrides]]
 name = "vulture"
@@ -52,4 +68,7 @@ name = "@droneey/.*"
 nameIsRegex = true
 ecosystem = "npm"
 license.ignore = true
-reason = "the repository's own packages, the members of its Bun workspace, under the repository's LICENSE.md"
+reason = """\
+  the repository's own packages, the members of its Bun workspace, \
+  under the repository's LICENSE.md\
+  """

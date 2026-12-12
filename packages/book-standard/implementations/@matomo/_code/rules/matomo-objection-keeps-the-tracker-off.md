@@ -8,11 +8,17 @@ with: []
 tightens: objection-honoured
 ---
 
-Every **person**'s objection keeps Matomo's **measurement** off in that browser, from the next **event** until the **person** takes it back. Where tracking runs without consent, `optUserOut` records the objection and `forgetUserOptOut` takes it back; their `mtm_consent_removed` **cookie**, which holds no record a **measurement** makes, is the one **cookie** the tracker still sets under `disableCookies`.
+Every **person**'s objection keeps Matomo's **measurement** off in that browser,
+from the next **event** until the **person** takes it back.
+Where tracking runs without consent,
+`optUserOut` records the objection and `forgetUserOptOut` takes it back;
+their `mtm_consent_removed` **cookie**, which holds no record a **measurement** makes,
+is the one **cookie** the tracker still sets under `disableCookies`.
 
 ## Why
 
-Anonymous measurement rests on the program's legitimate interest, which a person may object to, and an objection the next page forgets is not honoured.
+Anonymous measurement rests on the program's legitimate interest, which a person may object to,
+and an objection the next page forgets is not honoured.
 
 ## Examples
 

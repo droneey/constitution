@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **aggregate** holds another only by its **identifier**, never as a copy of its **state** or a reference to it.
+Every **aggregate** holds another only by its **identifier**,
+never as a copy of its **state** or a reference to it.
 
 ## Why
 
-A copy of another aggregate goes stale at the other's next change and tempts a change of both at once where no invariant asks it, while an identifier keeps each its own boundary of consistency — reference other aggregates by identity. A rule that needs both is decided by a transition handed the values it needs of the other, or by a domain service.
+A copy of another aggregate goes stale at the other's next change and tempts a change of both at
+once where no invariant asks it, while an identifier keeps each its own boundary of consistency —
+reference other aggregates by identity.
+A rule that needs both is decided by a transition handed the values it needs of the other,
+or by a domain service.
 
 ## Examples
 

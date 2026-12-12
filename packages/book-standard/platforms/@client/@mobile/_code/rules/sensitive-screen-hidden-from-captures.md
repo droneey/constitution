@@ -9,11 +9,16 @@ with:
 tightens: null
 ---
 
-Every screen that shows a **secret** or **personal data** its **user** would not show to whoever looks at the device, such as a balance or a health record, is hidden from captures: the **app** blocks screenshots and screen recordings of it where the system allows it, and covers it in the snapshot the app switcher keeps.
+Every screen that shows a **secret**
+or **personal data** its **user** would not show to whoever looks at the device,
+such as a balance or a health record, is hidden from captures:
+the **app** blocks screenshots and screen recordings of it where the system allows it,
+and covers it in the snapshot the app switcher keeps.
 
 ## Why
 
-Screenshots sync to the cloud and the app switcher shows the last screen to whoever holds the phone, so what was on it outlives the moment it was read.
+Screenshots sync to the cloud and the app switcher shows the last screen to whoever holds the phone,
+so what was on it outlives the moment it was read.
 
 ## Examples
 

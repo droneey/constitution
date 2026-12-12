@@ -12,7 +12,8 @@ Every **group folder** holds only **packages** and is no **package** itself.
 
 ## Why
 
-A group folder that holds a manifest or files of its own is a package nobody declared, which every package inside it may import by accident and no tool checks as one.
+A group folder that holds a manifest or files of its own is a package nobody declared,
+which every package inside it may import by accident and no tool checks as one.
 
 ## Examples
 

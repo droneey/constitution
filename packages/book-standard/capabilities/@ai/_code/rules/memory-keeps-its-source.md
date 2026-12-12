@@ -12,7 +12,8 @@ Every **model memory** written from **outside input** keeps the **source** it ca
 
 ## Why
 
-Model memory written from a poisoned page steers every later model run that reads it, and one with no source can be neither traced to the page nor removed with it.
+Model memory written from a poisoned page steers every later model run that reads it,
+and one with no source can be neither traced to the page nor removed with it.
 
 ## Examples
 

@@ -9,11 +9,14 @@ with:
 tightens: null
 ---
 
-No **module** that holds a **secret**, reads the **server**'s **environment variables** or reaches its **stores** is reached by the **tab**'s **bundle**.
+No **module** that holds a **secret**,
+reads the **server**'s **environment variables**
+or reaches its **stores** is reached by the **tab**'s **bundle**.
 
 ## Why
 
-Shared code runs on both sides by default, and a server module the tab's graph reaches ships its secrets and its queries to every visitor.
+Shared code runs on both sides by default,
+and a server module the tab's graph reaches ships its secrets and its queries to every visitor.
 
 ## Examples
 

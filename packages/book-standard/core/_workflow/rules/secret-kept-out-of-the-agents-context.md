@@ -12,7 +12,8 @@ Every **agent's context** is kept free of every **secret**.
 
 ## Why
 
-Whatever enters the context can leave it (in a log, a message, an injected request) so a secret the agent never saw is one it cannot leak.
+Whatever enters the context can leave it
+(in a log, a message, an injected request) so a secret the agent never saw is one it cannot leak.
 
 ## Examples
 

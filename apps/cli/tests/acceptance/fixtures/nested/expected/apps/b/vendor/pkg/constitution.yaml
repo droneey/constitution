@@ -1,4 +1,5 @@
-# under apps/b's exclude: dropped before anything reads it (Q#7); read, it would refuse book-not-found
+# under apps/b's exclude: dropped before anything reads it (Q#7);
+# read, it would refuse book-not-found
 books:
   - nope:code
 chapters:

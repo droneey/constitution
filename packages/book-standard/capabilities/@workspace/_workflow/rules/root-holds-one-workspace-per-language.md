@@ -8,11 +8,22 @@ with: []
 tightens: null
 ---
 
-Each **language**'s **packages** form one **language workspace** declared at the **repository**'s root. That root holds no **code** but those declarations and its **tools**' **configuration**. Every **dependency** has one version, or one shared range, across the **manifests**, which the **lockfile** resolves once. Every **package** nobody outside installs, the root's **manifest** included, carries its **registry**'s **mark** that refuses publication. Exempt: from the one version, the range a **package** others install declares for a **dependency** its consumer chooses.
+Each **language**'s **packages** form one **language workspace** declared at the **repository**'s
+root.
+That root holds no **code** but those declarations and its **tools**' **configuration**.
+Every **dependency** has one version, or one shared range, across the **manifests**,
+which the **lockfile** resolves once.
+Every **package** nobody outside installs, the root's **manifest** included,
+carries its **registry**'s **mark** that refuses publication.
+Exempt: from the one version, the range a **package** others install declares
+for a **dependency** its consumer chooses.
 
 ## Why
 
-A nested workspace is ignored or refused, two versions of one dependency behave differently in two packages, and an unmarked package is published by mistake — the monorepo workspace conventions of each package manager.
+A nested workspace is ignored or refused,
+two versions of one dependency behave differently in two packages,
+and an unmarked package is published by mistake —
+the monorepo workspace conventions of each package manager.
 
 ## Examples
 

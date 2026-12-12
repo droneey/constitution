@@ -88,7 +88,8 @@ const drawSeed = (): string =>
 const readQuintHome = (): string => {
   const home = process.env.QUINT_HOME;
 
-  // Why: without it Quint downloads its Rust evaluator unchecked; mise.toml sets it to the one mise.lock checks.
+  // Why: without it Quint downloads its Rust evaluator unchecked;
+  // mise.toml sets it to the one mise.lock checks.
   if (home === undefined) {
     throw new Error('QUINT_HOME is not set: run the proofs in the environment mise.toml sets');
   }
@@ -115,7 +116,8 @@ const drawTraces = (spec: string, seed: string): readonly unknown[] => {
         `--out-itf=${join(folder, 'trace{seq}.itf.json')}`,
       ],
       {
-        // Why: Quint needs only its own binary on PATH, its cache under HOME and the evaluator QUINT_HOME holds.
+        // Why: Quint needs only its own binary on PATH,
+        // its cache under HOME and the evaluator QUINT_HOME holds.
         env: Object.fromEntries([
           [
             'HOME',

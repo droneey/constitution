@@ -12,7 +12,8 @@ No **command**'s **use case** itself calls a **port of the read side** of its **
 
 ## Why
 
-A command that reads through a port of the read side decides on data that may lag — command–query responsibility segregation.
+A command that reads through a port of the read side decides on data that may lag —
+command–query responsibility segregation.
 
 ## Examples
 

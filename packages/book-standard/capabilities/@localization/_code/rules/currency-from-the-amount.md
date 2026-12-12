@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **amount of money** is shown in its own currency, the **locale** changing only how it is written.
+Every **amount of money** is shown in its own currency,
+the **locale** changing only how it is written.
 
 ## Why
 

@@ -15,7 +15,8 @@ import type { SliceName } from '../../shelf/value-objects';
 import { coreChapter } from '../../shelf/value-objects';
 import { Place } from '../value-objects';
 
-// Why: a marker's own concept is used through the marker, so its reference is walked back, from the concept.
+// Why: a marker's own concept is used through the marker, so its reference is walked back,
+// from the concept.
 const listUseEdges = (
   references: readonly Reference[],
 ): ReadonlyMap<string, readonly Reference[]> =>

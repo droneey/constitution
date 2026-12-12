@@ -74,8 +74,9 @@ const tellDefect = (
   tell(`${DEFECT_MESSAGE} and its log at ${defectLog.path}`);
 };
 
-// Why: no handler of an interrupt (exit-code-map-keeps-the-conventional-codes): a run is synchronous and takes
-// seconds, and an interrupt ends it between two renames that each leave a file old or new.
+// Why: no handler of an interrupt (exit-code-map-keeps-the-conventional-codes):
+// a run is synchronous and takes seconds,
+// and an interrupt ends it between two renames that each leave a file old or new.
 const runLastResort = async ({ argv, build, ...writers }: LastResortRun): Promise<ExitCode> => {
   let code = ExitCode.Success;
   const program = build((exitCode) => {

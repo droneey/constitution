@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **rule**'s **file** holds its front matter, one blank line, its **statement**, its `## Why` and its `## Examples`, in that order, and nothing else.
+Every **rule**'s **file** holds its front matter, one blank line, its **statement**,
+its `## Why` and its `## Examples`, in that order, and nothing else.
 
 ## Why
 
-A file laid out its own way must be learned before it is read, and a tool that reads a rule's statement, Why and examples by their place misses a part put elsewhere, or reads a section of another kind, such as a check, as part of the rule.
+A file laid out its own way must be learned before it is read,
+and a tool that reads a rule's statement,
+Why and examples by their place misses a part put elsewhere, or reads a section of another kind,
+such as a check, as part of the rule.
 
 ## Examples
 

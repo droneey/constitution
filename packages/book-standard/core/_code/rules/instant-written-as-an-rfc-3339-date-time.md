@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-Every **instant** in **machine text** is an RFC 3339 date-time with its offset. Exempt: an **instant** whose form an **outside format** fixes.
+Every **instant** in **machine text** is an RFC 3339 date-time with its offset.
+Exempt: an **instant** whose form an **outside format** fixes.
 
 ## Why
 

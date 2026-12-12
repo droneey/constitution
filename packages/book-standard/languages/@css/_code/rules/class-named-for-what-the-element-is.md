@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **CSS class** the project declares names what its element is, never how it looks. Exempt: a **utility class**, whose name is the decision it applies.
+Every **CSS class** the project declares names what its element is, never how it looks.
+Exempt: a **utility class**, whose name is the decision it applies.
 
 ## Why
 
-A name that says what an element is stays true when its look changes; one that says how it looks lies after the first redesign.
+A name that says what an element is stays true when its look changes;
+one that says how it looks lies after the first redesign.
 
 ## Examples
 

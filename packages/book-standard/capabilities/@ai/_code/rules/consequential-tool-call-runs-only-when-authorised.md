@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **consequential tool call** runs only on its **person**'s approval or, in an **unattended run**, within its **run grant**. The approval is given for that **call** alone and shows it with the arguments it will run with.
+Every **consequential tool call** runs only on its **person**'s approval or,
+in an **unattended run**, within its **run grant**.
+The approval is given for that **call** alone and shows it with the arguments it will run with.
 
 ## Why
 
-A call run on the language model's word alone acts on whatever steered the model: the person answers for the action of a run they stand behind, an approval shown without the actual arguments approves a call other than the one that runs, and no person approves a call of an unattended run, so only its run grant bounds it.
+A call run on the language model's word alone acts on whatever steered the model:
+the person answers for the action of a run they stand behind,
+an approval shown without the actual arguments approves a call other than the one that runs,
+and no person approves a call of an unattended run, so only its run grant bounds it.
 
 ## Examples
 

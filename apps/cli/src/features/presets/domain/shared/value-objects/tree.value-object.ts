@@ -61,7 +61,8 @@ const checkAreListsEqual = (
   left.length === right.length &&
   left.every((listed, index) => checkIsItemEqual(listed, right[index]));
 
-// Why: a map's keys are a set, so two maps holding the same keys in another order are equal; a list keeps its order.
+// Why: a map's keys are a set, so two maps holding the same keys in another order are equal;
+// a list keeps its order.
 const checkIsEqual = (left: YamlValue, right: YamlValue): boolean => {
   if (Array.isArray(left)) {
     return Array.isArray(right) && checkAreListsEqual(left, right, checkIsEqual);
@@ -92,7 +93,8 @@ const checkIsEqual = (left: YamlValue, right: YamlValue): boolean => {
   return left === right;
 };
 
-// Why: a plain object built with no prototype keeps every key, `__proto__` and `constructor` included.
+// Why: a plain object built with no prototype keeps every key,
+// `__proto__` and `constructor` included.
 const convertToPlain = (node: YamlValue): unknown => {
   if (Array.isArray(node)) {
     return node.map(convertToPlain);

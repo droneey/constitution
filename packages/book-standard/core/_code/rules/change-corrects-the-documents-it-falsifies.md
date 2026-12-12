@@ -8,7 +8,9 @@ with: []
 tightens: null
 ---
 
-When a **change** makes a **document** false, such as a **readme**, `PROJECT.md`, an **example** of the **environment variables**, a **comment** or a guide, it corrects that **document** in the same **change**.
+When a **change** makes a **document** false, such as a **readme**, `PROJECT.md`,
+an **example** of the **environment variables**, a **comment** or a guide,
+it corrects that **document** in the same **change**.
 
 ## Why
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **leaked secret** is rotated at once, wherever it leaked, such as into the **repository**, a log or a message.
+Every **leaked secret** is rotated at once, wherever it leaked, such as into the **repository**,
+a log or a message.
 
 ## Why
 
-A leaked secret is compromised whether or not the leak is undone, and stays usable until it is rotated.
+A leaked secret is compromised whether or not the leak is undone,
+and stays usable until it is rotated.
 
 ## Examples
 

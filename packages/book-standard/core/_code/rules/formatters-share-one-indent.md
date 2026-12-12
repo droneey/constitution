@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-While neither its **language** nor the **formatter** fixes the **indent**, every **formatter** indents by ${parameter.indent-width} spaces.
+While neither its **language** nor the **formatter** fixes the **indent**,
+every **formatter** indents by ${parameter.indent-width} spaces.
 
 ## Why
 
-Formatters that disagree on the indent make files of one repository read differently in every editor, terminal and side-by-side diff.
+Formatters that disagree on the indent make files of one repository read differently in every
+editor, terminal and side-by-side diff.
 
 ## Examples
 

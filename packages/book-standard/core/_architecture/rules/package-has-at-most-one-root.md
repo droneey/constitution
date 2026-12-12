@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **package** holds at most one **composition root**. A **library** holds none. A **program** assembled by a root of its own, as one on another **framework** or runtime is, is a **package** of its own, and all the **entry files** that start one root, however each starts it, belong to that root's **package**.
+Every **package** holds at most one **composition root**.
+A **library** holds none.
+A **program** assembled by a root of its own, as one on another **framework** or runtime is,
+is a **package** of its own, and all the **entry files** that start one root,
+however each starts it, belong to that root's **package**.
 
 ## Why
 
-A root is one place only while a package has one; a second root splits every layer between two programs that assemble it differently.
+A root is one place only while a package has one;
+a second root splits every layer between two programs that assemble it differently.
 
 ## Examples
 

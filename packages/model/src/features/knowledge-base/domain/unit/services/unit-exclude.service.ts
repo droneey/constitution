@@ -15,9 +15,9 @@ const checkIsExcluded = (units: readonly UnitExclude[], path: string): boolean =
       decideGlobList(unit.exclude, UnitFolder.writeFrom(unit.folder, path)).isMarked,
   );
 
-// Why: a declaration under an enclosing unit's `exclude` is no unit, so its own `exclude` leaves nothing out; a
-// holder's folder is shorter than the folders it holds, so each holder is decided before them, the root first and
-// alone.
+// Why: a declaration under an enclosing unit's `exclude` is no unit,
+// so its own `exclude` leaves nothing out; a holder's folder is shorter than the folders it holds,
+// so each holder is decided before them, the root first and alone.
 const listUnits = (declarations: readonly UnitExclude[]): readonly UnitExclude[] => {
   const units = new Set<UnitExclude>();
 

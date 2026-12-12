@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **retired part** of a published **API contract** is announced, with its removal date, before it is removed. It is removed no earlier than that date. The check of a published **API contract** against its last release passes a removal only of what was retired and is past its announced date, however few callers still seem to call it.
+Every **retired part** of a published **API contract** is announced, with its removal date,
+before it is removed.
+It is removed no earlier than that date.
+The check of a published **API contract** against its last release passes a removal only of what was
+retired and is past its announced date, however few callers still seem to call it.
 
 ## Why
 
-A caller learns of a removal from the answers it already reads, in time to move, rather than from the failure on the day it happens.
+A caller learns of a removal from the answers it already reads, in time to move,
+rather than from the failure on the day it happens.
 
 ## Examples
 

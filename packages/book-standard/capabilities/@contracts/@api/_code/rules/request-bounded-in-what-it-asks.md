@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **API request** is bounded in what it asks, and one past a bound is refused before it runs. The bounds cover the items of a batch and the cost of a nested **query**.
+Every **API request** is bounded in what it asks, and one past a bound is refused before it runs.
+The bounds cover the items of a batch and the cost of a nested **query**.
 
 ## Why
 
-A request with no bound on what it asks lets one caller exhaust the memory, the disk or the time every caller shares, though its size passed every check.
+A request with no bound on what it asks lets one caller exhaust the memory,
+the disk or the time every caller shares, though its size passed every check.
 
 ## Examples
 

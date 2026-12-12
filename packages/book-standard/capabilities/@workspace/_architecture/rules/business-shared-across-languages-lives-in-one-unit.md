@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **rule of the business** that **programs** in several **languages** need has its one home in one **package**: the service they call or, for a **rule of the business** declared as data, the group's **shared package**, from which each **language**'s check is generated, the service's among them where there is one.
+Every **rule of the business**
+that **programs** in several **languages** need has its one home in one **package**:
+the service they call or, for a **rule of the business** declared as data,
+the group's **shared package**, from which each **language**'s check is generated,
+the service's among them where there is one.
 
 ## Why
 
-Business written in each language drifts between them, and the drift is found only when two programs disagree in front of a user, while a check generated from one declaration derives from it and cannot drift — a single source of truth.
+Business written in each language drifts between them,
+and the drift is found only when two programs disagree in front of a user,
+while a check generated from one declaration derives from it and cannot drift —
+a single source of truth.
 
 ## Examples
 

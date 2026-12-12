@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **literal** with a meaning in **production code**, such as a limit, a threshold or a **name** something is looked up by, a **setting**'s, a **secret**'s or a cache entry's, is a named **constant**. Exempt: zero, one and an empty **value**.
+Every **literal** with a meaning in **production code**, such as a limit,
+a threshold or a **name** something is looked up by, a **setting**'s,
+a **secret**'s or a cache entry's, is a named **constant**.
+Exempt: zero, one and an empty **value**.
 
 ## Why
 
-A bare literal does not say what it means, and a repeated one is changed in one place and missed in another.
+A bare literal does not say what it means,
+and a repeated one is changed in one place and missed in another.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **release** of a **dependency** that lacks the provenance or signatures its earlier **releases** carried is rejected.
+Every **release** of a **dependency** that lacks the provenance
+or signatures its earlier **releases** carried is rejected.
 
 ## Why
 
-A hijacked release is published outside its project's own build, so it lacks what that build attached, and the missing provenance is the one sign a release with nothing to verify gives.
+A hijacked release is published outside its project's own build,
+so it lacks what that build attached,
+and the missing provenance is the one sign a release with nothing to verify gives.
 
 ## Examples
 

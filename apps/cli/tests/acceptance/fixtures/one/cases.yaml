@@ -1,8 +1,10 @@
-# one: the model's projects/one (a root unit alone, every chapter of gen) with project-owned root files.
+# one: the model's projects/one (a root unit alone, every chapter of gen)
+# with project-owned root files.
 # Seeded: pyproject.toml with a comment, CRLF, a 4-space indent, project keys and `max-args = 5`;
-# .ttoolignore (the gen book's lines file, as .gitignore is book-standard's) with project lines and a
-# doubled owned item; a stale generated jtool.json, an equal-tree resolve.json in other bytes, an
-# old.json no unit generates; an ignored .DS_Store inside presets.gen/. See ../../README.md.
+# .ttoolignore (the gen book's lines file, as .gitignore is book-standard's)
+# with project lines and a doubled owned item; a stale generated jtool.json,
+# an equal-tree resolve.json in other bytes, an old.json no unit generates;
+# an ignored .DS_Store inside presets.gen/. See ../../README.md.
 
 setup:
   books:

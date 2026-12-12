@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Where its ecosystem has a **lockfile**, every **language**'s **dependencies** are pinned by one. That **lockfile** is kept in the **repository** and always matches its **manifests**.
+Where its ecosystem has a **lockfile**, every **language**'s **dependencies** are pinned by one.
+That **lockfile** is kept in the **repository** and always matches its **manifests**.
 
 ## Why
 
-Dependencies no lockfile pins install whatever versions each install resolves, so two machines run different code from the same manifests.
+Dependencies no lockfile pins install whatever versions each install resolves,
+so two machines run different code from the same manifests.
 
 ## Examples
 

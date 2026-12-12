@@ -33,7 +33,8 @@ import {
 const MEDIA_TYPE =
   /^(?:application|text|image|audio|video|font|model|multipart|message)\/[\w.+-]+(?:;.*)?$/;
 
-// Why: a sight reads only the place of what it sees, and a reader placed so states no conditions of its own.
+// Why: a sight reads only the place of what it sees,
+// and a reader placed so states no conditions of its own.
 const placeAlone = (
   book: BookId | undefined,
   record: {

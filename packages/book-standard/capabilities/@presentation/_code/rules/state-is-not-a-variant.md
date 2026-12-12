@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-No **element**'s **interface state** is a **component variant**: its **interface state**, such as hovered, focused, selected, open, disabled, invalid or busy, is styled from the **interface state** the **element** itself carries, never from a **component variant**.
+No **element**'s **interface state** is a **component variant**: its **interface state**,
+such as hovered, focused, selected, open, disabled, invalid or busy,
+is styled from the **interface state** the **element** itself carries,
+never from a **component variant**.
 
 ## Why
 
-A look driven by a prop drifts from the state assistive technology announces, so a person sees one thing and hears another.
+A look driven by a prop drifts from the state assistive technology announces,
+so a person sees one thing and hears another.
 
 ## Examples
 

@@ -8,7 +8,8 @@ import { SymbolFlags } from 'typescript/async';
 import type { Published, UnitFile } from './published-declarations.ts';
 import { nameHost, readPublishedUnit } from './published-declarations.ts';
 
-// Why: a declaration of these kinds with no annotation gets the type of its initializer or its context.
+// Why: a declaration of these kinds with no annotation gets the type
+// of its initializer or its context.
 const inferredValueKinds = new Set<SyntaxKind>([
   SyntaxKind.Parameter,
   SyntaxKind.PropertyAssignment,

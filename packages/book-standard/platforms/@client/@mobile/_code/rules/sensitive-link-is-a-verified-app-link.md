@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **link** the **app** answers that carries a **credential** or completes a flow that grants **access** or confirms a payment, such as a **password** reset or a payment's return, is a web **address** the system opens in the **app** only once the **address**'s domain names the **app** as its own, never a custom scheme. Exempt: a **link** of a custom scheme an identity provider requires for the answer to a sign-in, where PKCE protects the sign-in and a browser session the system keeps apart from the **app** runs it.
+Every **link** the **app** answers that carries a **credential** or completes a flow
+that grants **access** or confirms a payment, such as a **password** reset or a payment's return,
+is a web **address** the system opens in the **app** only
+once the **address**'s domain names the **app** as its own, never a custom scheme.
+Exempt: a **link** of a custom scheme an identity provider requires for the answer to a sign-in,
+where PKCE protects the sign-in
+and a browser session the system keeps apart from the **app** runs it.
 
 ## Why
 
-Any app can claim a custom scheme, and the one that claims it first receives the code or the token meant for this app.
+Any app can claim a custom scheme,
+and the one that claims it first receives the code or the token meant for this app.
 
 ## Examples
 

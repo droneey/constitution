@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **save** of an **aggregate** that loses a race fails as a **lost race**: the **adapter** that makes it maps the **store**'s **failure** to one, a **failure** of uniqueness included, never to a **defect**.
+Every **save** of an **aggregate** that loses a race fails as a **lost race**:
+the **adapter** that makes it maps the **store**'s **failure** to one,
+a **failure** of uniqueness included, never to a **defect**.
 
 ## Why
 
-A lost race met as a defect ends work that a run from a fresh load would complete, or find already done, and one met as a lasting refusal turns a moment's race into a failure its caller shows — optimistic concurrency control.
+A lost race met as a defect ends work that a run from a fresh load would complete,
+or find already done, and one met
+as a lasting refusal turns a moment's race into a failure its caller shows —
+optimistic concurrency control.
 
 ## Examples
 

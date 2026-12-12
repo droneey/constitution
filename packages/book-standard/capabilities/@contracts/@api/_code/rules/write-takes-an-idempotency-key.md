@@ -8,11 +8,23 @@ with: []
 tightens: null
 ---
 
-Every **API write** a repeat would perform twice takes an **idempotency key**. An **idempotency key** the server keeps is bound to the caller that sent it, so a repeat from another caller never gets its stored **answer**. It lives for a time the **API contract** declares. An **API request** whose **idempotency key** was already seen with other input is refused as a reused key, never run and never given the first **answer**. Exempt: from the fourth sentence, an **API request** whose **idempotency key** is a creation's own **identifier**, sent to an **operation** that also replaces what it names, which the other input replaces.
+Every **API write** a repeat would perform twice takes an **idempotency key**.
+An **idempotency key** the server keeps is bound to the caller that sent it,
+so a repeat from another caller never gets its stored **answer**.
+It lives for a time the **API contract** declares.
+An **API request** whose **idempotency key** was already seen with other input is refused
+as a reused key, never run and never given the first **answer**.
+Exempt: from the fourth sentence,
+an **API request** whose **idempotency key** is a creation's own **identifier**,
+sent to an **operation** that also replaces what it names, which the other input replaces.
 
 ## Why
 
-A caller retries a write whose answer it lost, and without the key the retry creates a second order or a second charge; a key shared across callers hands one caller's stored answer to another, and a caller that does not know how long a key is kept cannot tell how long a retry stays safe — the IETF's Idempotency-Key header draft.
+A caller retries a write whose answer it lost,
+and without the key the retry creates a second order or a second charge;
+a key shared across callers hands one caller's stored answer to another,
+and a caller that does not know how long a key is kept cannot tell how long a retry stays safe —
+the IETF's Idempotency-Key header draft.
 
 ## Examples
 

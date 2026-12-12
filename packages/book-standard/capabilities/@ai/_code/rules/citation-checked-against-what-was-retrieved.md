@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **answer** drawn from what a **search that finds documents for a language model** returned shows its **person** what it drew on. Every citation it shows is checked by the **program** against what that search returned for that **answer**.
+Every **answer** drawn from what a **search that finds documents for a language model** returned
+shows its **person** what it drew on.
+Every citation it shows is checked by the **program** against what that search returned for
+that **answer**.
 
 ## Why
 
-An answer without its sources cannot be checked by the person who acts on it, and a citation the model invented sends them nowhere, or to a document that never said what the answer claims.
+An answer without its sources cannot be checked by the person who acts on it,
+and a citation the model invented sends them nowhere,
+or to a document that never said what the answer claims.
 
 ## Examples
 

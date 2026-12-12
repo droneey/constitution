@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **binding unit** an outside caller reaches declares where it is defined whether its **operation** needs a verified identity. Such a **unit** is a route, an endpoint, a **subcommand** or a **tool**.
+Every **binding unit** an outside caller reaches declares where it is defined
+whether its **operation** needs a verified identity.
+Such a **unit** is a route, an endpoint, a **subcommand** or a **tool**.
 
 ## Why
 
-Access declared away from its binding unit is not read when that unit is reviewed, so one that lost its access, or never had any, passes review unseen.
+Access declared away from its binding unit is not read when that unit is reviewed,
+so one that lost its access, or never had any, passes review unseen.
 
 ## Examples
 

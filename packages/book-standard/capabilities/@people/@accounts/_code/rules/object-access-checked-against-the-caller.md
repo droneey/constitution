@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **access** to an object a **request** names by its **identifier** is checked against the caller on every **request**. Such an object is an order or a patient's record, for one, and being signed in grants no object.
+Every **access** to an object a **request** names by its **identifier** is checked against the
+caller on every **request**.
+Such an object is an order or a patient's record, for one, and being signed in grants no object.
 
 ## Why
 
-A caller who changes the identifier in a request otherwise reads or changes someone else's object — the OWASP API Security Top 10.
+A caller who changes the identifier in a request otherwise reads or changes someone else's object —
+the OWASP API Security Top 10.
 
 ## Examples
 

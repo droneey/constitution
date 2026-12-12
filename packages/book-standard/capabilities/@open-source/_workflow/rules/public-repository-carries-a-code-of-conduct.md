@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **public repository** that **accepts contributions** carries a code of conduct that names a contact for reports.
+Every **public repository** that **accepts contributions** carries a code of conduct
+that names a contact for reports.
 
 ## Why
 
-A contributor who is harassed and finds no stated rules or contact has nowhere to turn, and leaves — the OpenSSF Best Practices criteria.
+A contributor who is harassed and finds no stated rules or contact has nowhere to turn, and leaves —
+the OpenSSF Best Practices criteria.
 
 ## Examples
 

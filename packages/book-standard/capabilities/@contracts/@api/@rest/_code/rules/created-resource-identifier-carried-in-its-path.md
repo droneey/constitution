@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every REST creation whose caller sends the **identifier** of what it creates carries that **identifier** in its **path**.
+Every REST creation whose caller sends the **identifier** of what it creates carries
+that **identifier** in its **path**.
 
 ## Why
 
-An identifier carried in the body leaves the path naming a collection, so the request reads to every client and proxy as a creation that is not repeatable, and is not retried.
+An identifier carried in the body leaves the path naming a collection,
+so the request reads to every client and proxy as a creation that is not repeatable,
+and is not retried.
 
 ## Examples
 

@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **exact quantity** is rounded only where the business says. Each **rounding** of it takes the mode the business names.
+Every **exact quantity** is rounded only where the business says.
+Each **rounding** of it takes the mode the business names.
 
 ## Why
 
-A rounding at a step nobody chose, or by a mode nobody chose such as a language's default, moves each amount in a direction the business never agreed to, and the differences add up.
+A rounding at a step nobody chose, or by a mode nobody chose such as a language's default,
+moves each amount in a direction the business never agreed to, and the differences add up.
 
 ## Examples
 

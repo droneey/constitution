@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **limit the project sets on its agents**, what they are denied included, lives in the project's **files**, the same for every **person**. Exempt: each **person**'s **own settings**, which stay on that **person**'s machine.
+Every **limit the project sets on its agents**, what they are denied included,
+lives in the project's **files**, the same for every **person**.
+Exempt: each **person**'s **own settings**, which stay on that **person**'s machine.
 
 ## Why
 
-Limits kept on each machine differ, so one person's agent runs without a limit another's holds, and nobody sees the gap.
+Limits kept on each machine differ, so one person's agent runs without a limit another's holds,
+and nobody sees the gap.
 
 ## Examples
 

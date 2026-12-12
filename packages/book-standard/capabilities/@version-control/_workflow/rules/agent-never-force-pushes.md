@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **agent** force-pushes to any **version-control branch**, which replaces its shared **repository history**.
+No **agent** force-pushes to any **version-control branch**,
+which replaces its shared **repository history**.
 
 ## Why
 
-Repository history others have fetched is theirs as much as the agent's, and a rewrite of it is lost work nobody asked for.
+Repository history others have fetched is theirs as much as the agent's,
+and a rewrite of it is lost work nobody asked for.
 
 ## Examples
 

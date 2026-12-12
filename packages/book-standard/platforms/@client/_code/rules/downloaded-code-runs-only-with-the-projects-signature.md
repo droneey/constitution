@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every piece of **code** the project sends an installed **device program** runs only once the device checks the project's signature on it. The signature is made over the **code**'s **digest** with a key the project holds, and such **code** includes an update of its scripts sent over the air and a **plugin** or an extension the project publishes.
+Every piece of **code** the project sends an installed **device program** runs only
+once the device checks the project's signature on it.
+The signature is made over the **code**'s **digest** with a key the project holds,
+and such **code** includes an update of its scripts sent over the air and a **plugin**
+or an extension the project publishes.
 
 ## Why
 
-An update channel that serves unsigned code lets whoever reaches it run their code in every installed copy, and a digest fetched beside the code is replaced with it.
+An update channel that serves unsigned code lets whoever reaches it run their code in every
+installed copy, and a digest fetched beside the code is replaced with it.
 
 ## Examples
 

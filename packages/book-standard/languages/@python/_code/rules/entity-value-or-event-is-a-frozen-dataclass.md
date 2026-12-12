@@ -8,11 +8,19 @@ with: []
 tightens: value-immutable-by-default
 ---
 
-Every **type** of an **entity**, a **value** equal by its data or an **event** is a **dataclass** declared with `frozen=True, slots=True`. It holds each map as a `frozendict` while the `requires-python` floor is 3.15 or later, and typed `Mapping` while it is lower. It holds each sequence as a tuple. Exempt: an **invariant value**.
+Every **type** of an **entity**,
+a **value** equal by its data or an **event** is a **dataclass** declared with
+`frozen=True, slots=True`.
+It holds each map as a `frozendict` while the `requires-python` floor is 3.15 or later,
+and typed `Mapping` while it is lower.
+It holds each sequence as a tuple.
+Exempt: an **invariant value**.
 
 ## Why
 
-A mutable dataclass lets any holder change the value under every other holder, one without slots can still be changed through its `__dict__`, and a `dict` behind `Mapping` makes the value unhashable where a `frozendict` keeps it hashable.
+A mutable dataclass lets any holder change the value under every other holder,
+one without slots can still be changed through its `__dict__`,
+and a `dict` behind `Mapping` makes the value unhashable where a `frozendict` keeps it hashable.
 
 ## Examples
 

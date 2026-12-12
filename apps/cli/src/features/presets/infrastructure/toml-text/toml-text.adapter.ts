@@ -40,7 +40,6 @@ import {
 const BARE_KEY = /^[\w-]+$/;
 
 const INLINE_KEY = 'v';
-
 const INLINE_START = 'v = ';
 
 const readPrograms = (text: string): readonly AST.TOMLProgram[] => {
@@ -63,8 +62,8 @@ const writeTexts = (plain: unknown): readonly string[] => {
       stringify(plain),
     ];
   } catch (error) {
-    // Why: smol-toml refuses a value TOML cannot hold, a tree that is no map or a none in a list among them, by a
-    // TypeError from its writer.
+    // Why: smol-toml refuses a value TOML cannot hold,
+    // a tree that is no map or a none in a list among them, by a TypeError from its writer.
     if (error instanceof TypeError) {
       return [];
     }
@@ -175,7 +174,8 @@ const insertKey = (
   });
 };
 
-// Why: a header names an item of an array of tables only as the last one, so no table under an item is written.
+// Why: a header names an item of an array of tables only as the last one,
+// so no table under an item is written.
 const writeTable = (
   text: string,
   place: {
@@ -200,8 +200,9 @@ const writeTable = (
     : spreadArrays(written).trimEnd().replaceAll('\n', TextLines.readLineEnd(text));
 };
 
-// Why: a table no header names yet, the parent only of sub-tables or of an array of tables, gets its own header at
-// the end, which TOML allows after its sub-tables (`[tool.pytest]` after `[tool.pytest.ini_options]`).
+// Why: a table no header names yet, the parent only of sub-tables or of an array of tables,
+// gets its own header at the end,
+// which TOML allows after its sub-tables (`[tool.pytest]` after `[tool.pytest.ini_options]`).
 const appendTable = (
   { text }: Splicing,
   keys: readonly TomlKey[],
@@ -236,7 +237,8 @@ const setKey = (splicing: Splicing, keys: readonly TomlKey[], setting: YamlValue
     return;
   }
 
-  // Why: smol-toml writes a map, and a list of maps, as tables of their own, which go at the end under their headers.
+  // Why: smol-toml writes a map, and a list of maps, as tables of their own,
+  // which go at the end under their headers.
   if (written === undefined) {
     return setting instanceof Map || Array.isArray(setting)
       ? appendTable(splicing, keys, setting)
@@ -383,7 +385,8 @@ const removeItem = ({ text }: Splicing, array: AST.TOMLArray, index: number): Re
       ];
 };
 
-// Why: a header put between an item and its sub-tables would take them, so a new last item goes after them.
+// Why: a header put between an item and its sub-tables would take them,
+// so a new last item goes after them.
 const insertTable = (
   { program, text }: Splicing,
   keys: readonly TomlKey[],
@@ -478,7 +481,8 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   return replacements === undefined
     ? FileText.notSpliced
     : FileText.editSpliced(
-        // Why: an edit's replacements come in the text's order, so the last is made first and the others keep their spans.
+        // Why: an edit's replacements come in the text's order,
+        // so the last is made first and the others keep their spans.
         replacements.reduceRight(
           (spliced, replacement) => TextLines.replace(spliced, replacement),
           text,

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-While no explicit **confirmation** names its **run**, at the **run** or in advance, every **irreversible operation** against a **live system** shows only what it would do, changing nothing.
+While no explicit **confirmation** names its **run**, at the **run** or in advance,
+every **irreversible operation** against a **live system** shows only what it would do,
+changing nothing.
 
 ## Why
 
-An irreversible operation started by a slip reaches data others rely on, and no better test or later fix undoes it.
+An irreversible operation started by a slip reaches data others rely on,
+and no better test or later fix undoes it.
 
 ## Examples
 

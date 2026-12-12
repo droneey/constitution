@@ -8,7 +8,11 @@ with: []
 tightens: null
 ---
 
-No **code** on the **path** of a **request** or an **event** the **program** serves blocks the event loop with synchronous **work**. It makes no synchronous input or output **call**, such as `readFileSync` or `execFileSync`, and runs heavy **work**, such as a key derivation by `pbkdf2Sync` or `scryptSync`, off the event loop, such as in a worker.
+No **code** on the **path** of a **request**
+or an **event** the **program** serves blocks the event loop with synchronous **work**.
+It makes no synchronous input or output **call**, such as `readFileSync` or `execFileSync`,
+and runs heavy **work**, such as a key derivation by `pbkdf2Sync` or `scryptSync`,
+off the event loop, such as in a worker.
 
 ## Why
 

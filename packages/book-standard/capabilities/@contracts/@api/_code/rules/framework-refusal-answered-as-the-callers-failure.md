@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every refusal the **framework** raises before an **operation** runs is answered as the caller's **failure** of its kind. Such refusals include a refused input and an unknown **operation**.
+Every refusal the **framework** raises before an **operation** runs is answered
+as the caller's **failure** of its kind.
+Such refusals include a refused input and an unknown **operation**.
 
 ## Why
 
-A refusal answered as an internal error tells its caller to retry, unchanged, a request it has to fix.
+A refusal answered as an internal error tells its caller to retry, unchanged,
+a request it has to fix.
 
 ## Examples
 

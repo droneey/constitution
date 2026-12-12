@@ -63,7 +63,8 @@ const createGenerateBrand =
       tagline: brand.tagline,
       wordmark: brand.wordmark,
     };
-    // Why: a badge and the mark are one file for both of GitHub's themes, so they take the light accent, which reads on either.
+    // Why: a badge and the mark are one file for both of GitHub's themes,
+    // so they take the light accent, which reads on either.
     const lightGradient = createHexGradient(brand.accent, Theme.Light, colourGamut);
     const images = await Promise.all([
       ...Object.values(Theme).map(async (theme) => ({

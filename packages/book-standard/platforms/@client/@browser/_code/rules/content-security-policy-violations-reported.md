@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **HTML document**'s **CSP** reports its violations to the **program**'s **diagnostics**. The policy names an endpoint by `report-to` with a `Reporting-Endpoints` header, and by `report-uri` beside it while a browser the **program** supports lacks `report-to`.
+Every **HTML document**'s **CSP** reports its violations to the **program**'s **diagnostics**.
+The policy names an endpoint by `report-to` with a `Reporting-Endpoints` header,
+and by `report-uri` beside it while a browser the **program** supports lacks `report-to`.
 
 ## Why
 
-A policy that only blocks hides both the attack it stopped and the page it broke, while a report shows each of them — CSP Level 3.
+A policy that only blocks hides both the attack it stopped and the page it broke,
+while a report shows each of them — CSP Level 3.
 
 ## Examples
 

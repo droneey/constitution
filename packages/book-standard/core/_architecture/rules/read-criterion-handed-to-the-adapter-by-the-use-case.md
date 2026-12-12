@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **port call** of a **read** carries the **read**'s criterion, as whose records or which statuses, from the **use case** as **parameters**, as the **domain model**'s own **value** where the **domain model** also decides on it.
+Every **port call** of a **read** carries the **read**'s criterion,
+as whose records or which statuses, from the **use case** as **parameters**,
+as the **domain model**'s own **value** where the **domain model** also decides on it.
 
 ## Why
 
-A criterion of the business written in an adapter is proven by no spec of the domain model and forgotten by the next adapter of the same port — ports and adapters.
+A criterion of the business written in an adapter is proven by no spec of the domain model
+and forgotten by the next adapter of the same port — ports and adapters.
 
 ## Examples
 

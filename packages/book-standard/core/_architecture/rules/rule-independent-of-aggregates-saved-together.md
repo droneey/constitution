@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-No **rule of the business** relies on several **aggregates** being saved together: an **invariant** across them at once makes them one **aggregate**, one that may lag is kept by a **reaction** to the **event** of the change, and being created together binds nothing.
+No **rule of the business** relies on several **aggregates** being saved together:
+an **invariant** across them at once makes them one **aggregate**,
+one that may lag is kept by a **reaction** to the **event** of the change,
+and being created together binds nothing.
 
 ## Why
 
-An invariant left to a transaction that happens to save both aggregates breaks the first time one of them is saved alone — model true invariants in consistency boundaries.
+An invariant left to a transaction
+that happens to save both aggregates breaks the first time one of them is saved alone —
+model true invariants in consistency boundaries.
 
 ## Examples
 

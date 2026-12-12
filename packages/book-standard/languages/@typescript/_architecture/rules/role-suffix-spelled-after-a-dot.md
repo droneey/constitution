@@ -8,11 +8,13 @@ with: []
 tightens: file-carries-its-role-suffix
 ---
 
-Every **role file** is named `<name>.<role>.ts`, or `<name>.<role>.tsx` where it writes markup. Its role is spelled after a dot.
+Every **role file** is named `<name>.<role>.ts`, or `<name>.<role>.tsx` where it writes markup.
+Its role is spelled after a dot.
 
 ## Why
 
-A role joined to a kebab-case name by a hyphen reads as one more word of that name, so neither a reader nor a tool can tell the role apart from it.
+A role joined to a kebab-case name by a hyphen reads as one more word of that name,
+so neither a reader nor a tool can tell the role apart from it.
 
 ## Examples
 

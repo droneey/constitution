@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-The **check** of the docs app builds its image, for the scan, with the repository's root as its context, and lints its compose file under `docker/compose/` with the others.
+The **check** of the docs app builds its image, for the scan,
+with the repository's root as its context,
+and lints its compose file under `docker/compose/` with the others.
 
 ## Why
 
-The image copies the packages the site reads from beside `apps/docs`, so a build whose context is the app's own folder fails before the scan. The compose file sits where the book's compose marker does not look.
+The image copies the packages the site reads from beside `apps/docs`,
+so a build whose context is the app's own folder fails before the scan.
+The compose file sits where the book's compose marker does not look.
 
 ## Examples
 

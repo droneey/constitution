@@ -8,11 +8,20 @@ with: []
 tightens: null
 ---
 
-Every **critical scenario** that changes **state** the **product** keeps is specified in a **formal model**. The **formal model** holds that **state**, each step of the scenario that changes it and whatever can happen between two steps, such as a crash, a **retry** or another writer, and its **invariants** state what `PROJECT.md` promises of the scenario.
+Every **critical scenario** that changes **state** the **product** keeps is specified in a
+**formal model**.
+The **formal model** holds that **state**,
+each step of the scenario that changes it and whatever can happen between two steps,
+such as a crash, a **retry** or another writer,
+and its **invariants** state what `PROJECT.md` promises of the scenario.
 
 ## Why
 
-A case walks only the order of steps its author wrote, while crashes, retries and concurrent writers combine into more interleavings than any author lists, so the defect that breaks what users rely on most hides in a state no case reaches; a model of the states and the steps lets a tool reach them all within its bounds — model checking, after Clarke, Emerson and Sifakis.
+A case walks only the order of steps its author wrote, while crashes,
+retries and concurrent writers combine into more interleavings than any author lists,
+so the defect that breaks what users rely on most hides in a state no case reaches;
+a model of the states and the steps lets a tool reach them all within its bounds — model checking,
+after Clarke, Emerson and Sifakis.
 
 ## Examples
 

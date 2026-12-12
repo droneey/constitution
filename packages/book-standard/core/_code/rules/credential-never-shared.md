@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **credential** is used by one identity only, such as a **person**, a service or an **agent**, never shared between two. Every **person** and every service granted **access** is granted it through a **credential**.
+Every **credential** is used by one identity only, such as a **person**, a service or an **agent**,
+never shared between two.
+Every **person** and every service granted **access** is granted it through a **credential**.
 
 ## Why
 
-A credential shared between identities leaves no trace of who acted, and revoking it from one takes it from all.
+A credential shared between identities leaves no trace of who acted,
+and revoking it from one takes it from all.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **aggregate repository** reads a **store** that never lags behind the **commands**. A **store** that lags, such as a replica or an index, is read only through a **queries port**.
+Every **aggregate repository** reads a **store** that never lags behind the **commands**.
+A **store** that lags, such as a replica or an index, is read only through a **queries port**.
 
 ## Why
 
-A repository that read a store that lags would decide a command on a state already changed, and answer a fact its command needs, such as whether a name is taken, from before the change that took it — command–query responsibility segregation.
+A repository that read a store that lags would decide a command on a state already changed,
+and answer a fact its command needs, such as whether a name is taken,
+from before the change that took it — command–query responsibility segregation.
 
 ## Examples
 

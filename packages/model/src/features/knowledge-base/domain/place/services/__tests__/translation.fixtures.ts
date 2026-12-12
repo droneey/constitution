@@ -260,7 +260,8 @@ const decideItem = (join: Join, placeItem: PlaceItem, path: string): PlaceDecisi
     : UNPLACED;
 };
 
-// Why: the oracle the translation is held to reads a place as the model does, through the join's own decisions.
+// Why: the oracle the translation is held to reads a place as the model does,
+// through the join's own decisions.
 const decidePlace = (join: Join, items: readonly PlaceItem[], path: string): PlaceDecision => {
   const decided = items.map((placeItem) => decideItem(join, placeItem, path));
   const isMarked = decided.every((each) => each.isMarked);

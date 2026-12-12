@@ -22,16 +22,20 @@ interface MarkerEvidence {
   readonly paths: readonly string[];
 }
 
-/** A chapter the unit does not hold, and each of its markers that marks some of the unit's files. */
+/**
+ * A chapter the unit does not hold, and each of its markers that marks some of the unit's files.
+ */
 interface ChapterEvidence {
   readonly chapter: ChapterId;
   readonly evidence: readonly MarkerEvidence[];
 }
 
 /**
- * What a unit's files show of its declaration: the paths whose texts a content marker still needs; or the chapters it
- * does not hold whose markers mark its files, none of a book's chapter it turns off, the chapters it declares or turns
- * off that no evidence covers, and the paths no glob marker that applies in it marks.
+ * What a unit's files show of its declaration: the paths whose texts a content marker still needs;
+ * or the chapters it does not hold whose markers mark its files,
+ * none of a book's chapter it turns off,
+ * the chapters it declares or turns off that no evidence covers,
+ * and the paths no glob marker that applies in it marks.
  */
 type Evidence =
   | {
@@ -45,9 +49,9 @@ type Evidence =
       readonly status: EvidenceStatus.TextsNeeded;
     };
 
-// Why: evidence asks what a chapter's markers would mark were it declared, so every marker of the declared books is
-// read, in any chapter or slice, as its fixtures are; a file `exclude` leaves out, or one the generator
-// writes, is no evidence of the project.
+// Why: evidence asks what a chapter's markers would mark were it declared,
+// so every marker of the declared books is read, in any chapter or slice, as its fixtures are;
+// a file `exclude` leaves out, or one the generator writes, is no evidence of the project.
 const readEvidenceRun = (marking: UnitMarking, files: readonly ProjectFile[]): ContentRun =>
   UnitMarking.readContentRun(marking.contents, {
     files: files.filter(
@@ -158,7 +162,8 @@ const checkEvidence = (
   ];
   const evidenced = listHomes(marks);
   const closed = closeHeld(evidenced);
-  // Why: a book's chapter turned off is no chapter of the unit, so its markers show no undeclared chapter.
+  // Why: a book's chapter turned off is no chapter of the unit,
+  // so its markers show no undeclared chapter.
   const shown = marks.filter(
     ({ marker }) =>
       !Declaration.checkIsAmong(declaration.offChapters, {

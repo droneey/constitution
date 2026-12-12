@@ -12,7 +12,8 @@ interface SyntaxTreesCase {
 }
 
 interface SyntaxTreesSuiteInput {
-  // Why: the cases read `typescript` and find `cobol` missing, so the trees hold the one grammar alone.
+  // Why: the cases read `typescript` and find `cobol` missing,
+  // so the trees hold the one grammar alone.
   readonly buildTrees: (known: readonly KnownGrammar[]) => SyntaxTrees;
   readonly name: string;
 }

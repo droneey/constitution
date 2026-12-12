@@ -12,9 +12,10 @@ import {
   SpliceStatus,
 } from '../../../domain/splice/value-objects';
 
-// Why: no property cases (property-tested-where-it-pays): each format is pinned by the cases of its own edge
-// forms, and drawing texts a format reads would need a generator of every TOML, JSON and YAML form these cases
-// already name one by one.
+// Why: no property cases (property-tested-where-it-pays):
+// each format is pinned by the cases of its own edge forms,
+// and drawing texts a format reads would need a generator
+// of every TOML, JSON and YAML form these cases already name one by one.
 interface ReadCase {
   readonly condition: string;
   readonly read: Parsed;

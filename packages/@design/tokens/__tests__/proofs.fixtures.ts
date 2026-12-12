@@ -14,7 +14,8 @@ interface ContrastPairDeclaration {
   readonly minimum: number;
 }
 
-// Why: a token's tier is the folder its file lies in, the mode files of the theme modifier beside them.
+// Why: a token's tier is the folder its file lies in,
+// the mode files of the theme modifier beside them.
 enum TierFolder {
   Primitive = 'primitive',
   Semantic = 'semantic',
@@ -297,7 +298,8 @@ const readPixels = (tokenPath: string): number => {
 const computeGridRemainder = (tokenPath: string): number =>
   readPixels(tokenPath) % GRID_STEP_PIXELS;
 
-// Why: a leading's step names the size it serves before any suffix: `sm-relaxed` is a line for `sm`.
+// Why: a leading's step names the size it serves before any suffix:
+// `sm-relaxed` is a line for `sm`.
 const findSizeStepOfLeading = (leadingPath: string): string | undefined =>
   leadingPath.slice(LEADING_PREFIX.length).split('-')[0];
 
@@ -390,7 +392,8 @@ const listPartsBeyondPrimitives = (fileToken: FileToken): readonly unknown[] =>
 const listFilesOutsideTiers = (): readonly string[] =>
   tokenFileNames.filter((fileName) => !checkIsTierFolder(findTierFolder(fileName)));
 
-// Why: the mode files of the theme modifier each declare the same roles, so together they are one place.
+// Why: the mode files of the theme modifier each declare the same roles,
+// so together they are one place.
 const listDefiningPlaces = (tokenPath: string): readonly string[] => [
   ...new Set(
     fileTokens

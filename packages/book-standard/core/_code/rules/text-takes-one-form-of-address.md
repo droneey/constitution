@@ -8,7 +8,8 @@ with: []
 tightens: null
 ---
 
-While its **natural language** has a formal and an informal “you”, all **copy** takes the one form the **product** chose.
+While its **natural language** has a formal and an informal “you”,
+all **copy** takes the one form the **product** chose.
 
 ## Why
 

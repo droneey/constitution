@@ -12,7 +12,8 @@ Every **served file** that is a hashed asset is served `immutable` with a year's
 
 ## Why
 
-A browser that asks again for an asset whose name already changes with its content spends a request on what it holds.
+A browser that asks again for an asset whose name already changes with its content spends a request
+on what it holds.
 
 ## Examples
 

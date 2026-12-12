@@ -8,11 +8,14 @@ with: []
 tightens: closed-set-declared-as-one-enumeration
 ---
 
-Every **closed set** of named **values** the **program** owns is an `enum.StrEnum` marked `@unique`, never a union of `Literal` **strings**. Exempt: the one-member **enumeration** of a sentinel.
+Every **closed set** of named **values** the **program** owns is an `enum.StrEnum` marked `@unique`,
+never a union of `Literal` **strings**.
+Exempt: the one-member **enumeration** of a sentinel.
 
 ## Why
 
-A second name for one value is an alias, not a member, so the set holds fewer members than it writes, and `@unique` refuses that second name.
+A second name for one value is an alias, not a member,
+so the set holds fewer members than it writes, and `@unique` refuses that second name.
 
 ## Examples
 

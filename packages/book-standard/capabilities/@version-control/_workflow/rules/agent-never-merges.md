@@ -12,7 +12,8 @@ No **agent** merges a **change request**.
 
 ## Why
 
-Merging ships the change, so an agent that merges ships under its person's name what that person never decided to ship.
+Merging ships the change, so an agent that merges ships under its person's name what
+that person never decided to ship.
 
 ## Examples
 

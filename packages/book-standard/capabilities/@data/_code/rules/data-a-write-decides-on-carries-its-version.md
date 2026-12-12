@@ -8,11 +8,18 @@ with: []
 tightens: write-on-read-data-is-conditional
 ---
 
-Every **write** decided on a **stored record** that was read in serving an earlier **request** checks the **record's version** within that **write**: it is an update or a compare-and-set conditional on the version read or, for a create, one the **store**'s uniqueness of its **identifier** refuses, and never a **read** of the version followed by a later **write**.
+Every **write** decided on a **stored record**
+that was read in serving an earlier **request** checks the **record's version** within
+that **write**: it is an update or a compare-and-set conditional on the version read or,
+for a create, one the **store**'s uniqueness of its **identifier** refuses,
+and never a **read** of the version followed by a later **write**.
 
 ## Why
 
-No lock outlives a request, so only a version the data carries shows that what one request read changed before the next request writes, and a version read before the write leaves a gap in which another writer moves it unseen — optimistic concurrency control.
+No lock outlives a request, so only a version the data carries shows
+that what one request read changed before the next request writes,
+and a version read before the write leaves a gap in which another writer moves it unseen —
+optimistic concurrency control.
 
 ## Examples
 

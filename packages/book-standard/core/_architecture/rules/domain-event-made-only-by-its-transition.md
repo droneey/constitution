@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **domain event** is made only by the transition that decided it, never by other **code**, a **use case** among them. Every **aggregate transition** whose move the business announces returns the **domain event** it decided beside the **state** it reaches.
+Every **domain event** is made only by the transition that decided it, never by other **code**,
+a **use case** among them.
+Every **aggregate transition** whose move the business announces returns the **domain event** it
+decided beside the **state** it reaches.
 
 ## Why
 
-An event made apart from the transition that decided it can announce what the transition never decided, or miss what it did — the domain event pattern.
+An event made apart from the transition
+that decided it can announce what the transition never decided, or miss what it did —
+the domain event pattern.
 
 ## Examples
 

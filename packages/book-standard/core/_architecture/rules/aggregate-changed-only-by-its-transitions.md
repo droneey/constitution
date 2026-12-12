@@ -8,11 +8,20 @@ with: []
 tightens: null
 ---
 
-Every **aggregate** is built and changed only through its transitions and its **rebuild from storage**. It is built only by its **starting transition** or that rebuild and changed only by its **aggregate moves**, each returning the new **state** as a new **value**. Every **state** its **starting transition**, its **rebuild from storage** or one of its **aggregate moves** returns is checked to keep every **invariant** of the **aggregate**. No **code** but its transitions and its rebuild builds the **aggregate**, a changed copy of it or one of its **inner entities**, and no **code** changes one in place.
+Every **aggregate** is built and changed only through its transitions
+and its **rebuild from storage**.
+It is built only by its **starting transition** or that rebuild
+and changed only by its **aggregate moves**, each returning the new **state** as a new **value**.
+Every **state** its **starting transition**,
+its **rebuild from storage** or one of its **aggregate moves** returns is checked to keep every
+**invariant** of the **aggregate**.
+No **code** but its transitions and its rebuild builds the **aggregate**,
+a changed copy of it or one of its **inner entities**, and no **code** changes one in place.
 
 ## Why
 
-A value checked only when first built is valid only until the first change made elsewhere — the aggregate pattern.
+A value checked only when first built is valid only until the first change made elsewhere —
+the aggregate pattern.
 
 ## Examples
 

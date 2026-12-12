@@ -8,11 +8,13 @@ with: []
 tightens: one-error-handler-registered-by-the-root
 ---
 
-The one **error** **handler** is a middleware that the **composition root** adds to the server. Its `on_call_tool` answers every **failure** of a **call**.
+The one **error** **handler** is a middleware that the **composition root** adds to the server.
+Its `on_call_tool` answers every **failure** of a **call**.
 
 ## Why
 
-A handler inside each tool misses what fastmcp raises before the tool runs, a refused argument or an unknown tool, while the middleware wraps every call and receives those too.
+A handler inside each tool misses what fastmcp raises before the tool runs,
+a refused argument or an unknown tool, while the middleware wraps every call and receives those too.
 
 ## Examples
 

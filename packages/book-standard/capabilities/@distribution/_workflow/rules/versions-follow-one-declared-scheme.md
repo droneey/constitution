@@ -8,11 +8,32 @@ with: []
 tightens: null
 ---
 
-Every **version of a distributed package** follows its project's one declared versioning scheme: semantic versioning, or calendar versioning under a deprecation period. Under semantic versioning major is for a breaking change of an entry, minor for an addition and patch for a fix. Under calendar versioning the version opens with the date it is released, at least its year, and no entry is removed or changed in meaning before the period the project states has passed since the **release of a distributed package** that deprecated it. Every **release of a distributed package** compares its **published entries**, its commands and their options with those of the last one, failing on every removal or change of meaning but that of an entry an earlier release deprecated, naming this version or an earlier one as its removal version. A **change** that raises its **runtime floor** is released as a breaking one: as a major version under semantic versioning, and under calendar versioning only once the deprecation period has passed since a **release of a distributed package** that announced it. No **version of a distributed package** is replaced once published; its number is never reused, even after it is withdrawn, and a fix ships as a new version. Exempt: from the fifth sentence, a raise released otherwise where the **registry**'s resolver skips a **release** whose floor the **consumer**'s runtime misses.
+Every **version of a distributed package** follows its project's one declared versioning scheme:
+semantic versioning, or calendar versioning under a deprecation period.
+Under semantic versioning major is for a breaking change of an entry,
+minor for an addition and patch for a fix.
+Under calendar versioning the version opens with the date it is released, at least its year,
+and no entry is removed or changed in meaning before the period the project states has passed
+since the **release of a distributed package** that deprecated it.
+Every **release of a distributed package** compares its **published entries**,
+its commands and their options with those of the last one,
+failing on every removal or change of meaning but that of an entry an earlier release deprecated,
+naming this version or an earlier one as its removal version.
+A **change** that raises its **runtime floor** is released as a breaking one:
+as a major version under semantic versioning,
+and under calendar versioning only once the deprecation period has passed
+since a **release of a distributed package** that announced it.
+No **version of a distributed package** is replaced once published; its number is never reused,
+even after it is withdrawn, and a fix ships as a new version.
+Exempt: from the fifth sentence,
+a raise released otherwise where the **registry**'s resolver skips a **release** whose floor the
+**consumer**'s runtime misses.
 
 ## Why
 
-A consumer reads the version and its scheme to decide whether an update is safe, so a break nobody noticed, or a floor raised in a release taken without reading, breaks the promise the scheme made — Semantic Versioning, and Calendar Versioning.
+A consumer reads the version and its scheme to decide whether an update is safe,
+so a break nobody noticed, or a floor raised in a release taken without reading,
+breaks the promise the scheme made — Semantic Versioning, and Calendar Versioning.
 
 ## Examples
 

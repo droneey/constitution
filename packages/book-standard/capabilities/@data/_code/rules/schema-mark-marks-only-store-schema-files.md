@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-No **program file** but a **store schema file** carries the **store schema file**'s **mark**, `.schema`.
+No **program file** but a **store schema file** carries the **store schema file**'s **mark**,
+`.schema`.
 
 ## Why
 
-Code of another kind under the mark is read by the tool that finds the store's schema by its name, so the schema migration that tool generates adds to the store what it was never meant to hold.
+Code of another kind under the mark is read by the tool that finds the store's schema by its name,
+so the schema migration that tool generates adds to the store what it was never meant to hold.
 
 ## Examples
 

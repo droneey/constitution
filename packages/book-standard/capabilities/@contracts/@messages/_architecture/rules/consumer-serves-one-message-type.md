@@ -12,7 +12,9 @@ Every **message consumer** serves one **message type**.
 
 ## Why
 
-A message consumer of several types settles them all one way and is changed whenever any of them changes, and a reader looking for how one type is handled finds it among the others.
+A message consumer of several types settles them all one way
+and is changed whenever any of them changes,
+and a reader looking for how one type is handled finds it among the others.
 
 ## Examples
 

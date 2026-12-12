@@ -20,8 +20,8 @@ const IDLE = {
   query: '',
 } as const satisfies SearchStep;
 
-// Why: the React Compiler compiles neither an `import()` nor a caught error that a closure reads, so the work
-// outside React stays out of the hook.
+// Why: the React Compiler compiles neither an `import()` nor a caught error that a closure reads,
+// so the work outside React stays out of the hook.
 async function findItems(run: SearchRun, query: string): Promise<SearchFound> {
   try {
     const [hits, { parseSearchItems }] = await Promise.all([

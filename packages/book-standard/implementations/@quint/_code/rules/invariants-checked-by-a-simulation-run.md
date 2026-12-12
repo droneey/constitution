@@ -8,11 +8,18 @@ with: []
 tightens: formal-model-explored-over-its-reachable-states
 ---
 
-Every **invariant** of a **formal model** is a conjunct of one `val invariants` in the module that defines its `step`, and `quint run --invariant=invariants` explores that module over ${parameter.quint-run-traces} traces of up to ${parameter.quint-run-steps} steps. Neither `quint typecheck` nor `quint test` explores it.
+Every **invariant** of a **formal model** is a conjunct of one `val invariants` in the module
+that defines its `step`, and `quint run --invariant=invariants` explores
+that module over ${parameter.quint-run-traces} traces of up to ${parameter.quint-run-steps} steps.
+Neither `quint typecheck` nor `quint test` explores it.
 
 ## Why
 
-`quint test` walks only the steps each `run` spells out, so a model whose invariants are only `.expect`ed there passes while a random walk of its `step` breaks one in the first trace; an invariant kept out of `invariants` is checked by no run, and `quint run` left at its defaults draws 10,000 traces, too many for every check.
+`quint test` walks only the steps each `run` spells out,
+so a model whose invariants are only `.expect`ed there passes
+while a random walk of its `step` breaks one in the first trace;
+an invariant kept out of `invariants` is checked by no run,
+and `quint run` left at its defaults draws 10,000 traces, too many for every check.
 
 ## Examples
 

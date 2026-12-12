@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **feature**'s **Nest module** takes each **adapter**, its own **feature**'s included, from the root's **module**. It is a dynamic **module** whose static **method** takes the **modules** to import. It is where the root assembles its **feature**: each provider it lists binds a token to what the root's **module** hands in, or to a **use case** built over it, by `useClass` or `useFactory`, and decides nothing.
+Every **feature**'s **Nest module** takes each **adapter**, its own **feature**'s included,
+from the root's **module**.
+It is a dynamic **module** whose static **method** takes the **modules** to import.
+It is where the root assembles its **feature**:
+each provider it lists binds a token to what the root's **module** hands in,
+or to a **use case** built over it, by `useClass` or `useFactory`, and decides nothing.
 
 ## Why
 
-A feature's module that imports its adapters itself fixes them for good, so the root's module no longer names every concrete adapter and a spec cannot pass a fake in their place.
+A feature's module that imports its adapters itself fixes them for good,
+so the root's module no longer names every concrete adapter
+and a spec cannot pass a fake in their place.
 
 It builds on `composition-root-assembles-the-program`.
 

@@ -4,7 +4,8 @@
 # "MODEL n" is a line of .local/tasks/50/ontology/v9/MODEL.md, "QD" QUERIES-DESIGN.md.
 #
 # Inputs:
-# - A unit is {project, folder}: the declaration fixtures/projects/<project>/<folder>/constitution.yaml.
+# - A unit is {project, folder}: the declaration
+#   fixtures/projects/<project>/<folder>/constitution.yaml.
 # - Evidence files come from fixtures/projects/<project>/files.yaml (paths from the project's root):
 #   the unit is handed each path under its folder, relative to it, leaving out the paths under a
 #   unit it holds (QD §1, MODEL 365), with `text` where files.yaml writes one and undefined
@@ -48,8 +49,9 @@
 #   Chosen: `in: [python-file]`, a concept at python's chapter level with a glob marker, and the
 #   parameter moved to core's chapter level. The leaf is the same: baz for src/a.py, not for no
 #   file (MODEL 138).
-# Ambiguity 2, `exclude` and texts. QD §2 step 1 drops excluded paths "from every list below"; chosen: that
-#   includes TextsNeeded, so an excluded path is never asked for, never evidence and never unmarked.
+# Ambiguity 2, `exclude` and texts. QD §2 step 1 drops excluded paths "from every list below";
+#   chosen: that includes TextsNeeded, so an excluded path is never asked for,
+#   never evidence and never unmarked.
 # Ambiguity 3, a chapter whose only marker is an event (jtool here) counts as a chapter with no
 #   marker for `unevidenced` (QD §2 step 7 reads "a glob or content marker of its own"), and is
 #   never "still open" for texts, since it has no content marker. A project's file list holds no
@@ -148,7 +150,8 @@ evidence:
   - unit:
       project: nested
       folder: apps/b
-    # files: README.md, vendor/x.ts; `exclude` leaves vendor/ out (MODEL 369), so no .ts file is left
+    # files: README.md, vendor/x.ts; `exclude` leaves vendor/ out (MODEL 369),
+    # so no .ts file is left
     answer:
       status: decided
       undeclared: []
@@ -242,7 +245,8 @@ evidence:
     answer:
       status: decided
       undeclared: []                               # python's markers mark tests/test_a.py, but gen's python is
-                                                   # turned off: no undeclared chapter (MODEL, Declaration)
+                                                   # turned off: no undeclared chapter
+                                                   # (MODEL, Declaration)
       unevidenced:  # turned off, with markers of its own and no file they mark;
         # python, turned off too, has its evidence
         - typescript

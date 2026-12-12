@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **change of the managed world** that destroys something is named in its **reconciliation plan** and applied only on explicit approval. A **reconciliation plan** names each such **planned** change, and a **reconciliation apply** carries one out only when it is explicitly approved.
+Every **change of the managed world**
+that destroys something is named in its **reconciliation plan**
+and applied only on explicit approval.
+A **reconciliation plan** names each such **planned** change,
+and a **reconciliation apply** carries one out only when it is explicitly approved.
 
 ## Why
 
-A destroyed resource cannot be restored, so one destroyed unseen or unasked is lost for good — fail-safe defaults.
+A destroyed resource cannot be restored, so one destroyed unseen or unasked is lost for good —
+fail-safe defaults.
 
 ## Examples
 

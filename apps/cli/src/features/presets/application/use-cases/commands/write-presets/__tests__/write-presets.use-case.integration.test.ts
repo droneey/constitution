@@ -153,7 +153,8 @@ const HOOKED_ROOT =
 const HOOKED_UNIT =
   'books:\n  - ./node_modules/gen:code\nchapters:\n  - jtool\nexclude: []\nhooks:\n  presets-written: sh ./pass\noverrides: []\n';
 
-// Why: the root's hook fails and apps/a's passes, apps/a naming gen by the path it lies at in its own folder.
+// Why: the root's hook fails and apps/a's passes,
+// apps/a naming gen by the path it lies at in its own folder.
 const hookedProject = (): HarnessStart => ({
   committed: {},
   files: {

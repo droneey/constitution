@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every **rule** whose `with` names a **chapter** loses its meaning without any one of its **chapters**, its own and each its `with` names. One that keeps its meaning without one of them lies where that **chapter** is left out.
+Every **rule** whose `with` names a **chapter** loses its meaning without any one of its
+**chapters**, its own and each its `with` names.
+One that keeps its meaning without one of them lies where that **chapter** is left out.
 
 ## Why
 
-A rule one chapter alone gives meaning to is missed by every project that holds that chapter without the others, while a rule filed with a chapter it does not need binds only projects that hold that chapter too — derivative modules of feature-oriented software (Kästner, Apel and others, SPLC 2009).
+A rule one chapter alone gives meaning to is missed by every project that holds
+that chapter without the others,
+while a rule filed with a chapter it does not need binds only projects that hold that chapter too —
+derivative modules of feature-oriented software (Kästner, Apel and others, SPLC 2009).
 
 ## Examples
 

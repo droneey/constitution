@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every MUST **active rule** that a **dependency** with no **chapter** of its own cannot meet is reported.
+Every MUST **active rule** that a **dependency** with no **chapter** of its own cannot meet is
+reported.
 
 ## Why
 
-A rule the dependency cannot meet is broken by every change that uses it, and unreported the breach looks chosen, so nobody weighs the dependency, a wrapper or an override against it.
+A rule the dependency cannot meet is broken by every change that uses it,
+and unreported the breach looks chosen, so nobody weighs the dependency,
+a wrapper or an override against it.
 
 ## Examples
 

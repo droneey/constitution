@@ -11,7 +11,8 @@ const plainTheme = createTheme({
   }),
 });
 
-// Why: a painted span reads as its tone's name around it, so a test sees which tone each word was given.
+// Why: a painted span reads as its tone's name around it,
+// so a test sees which tone each word was given.
 const markedTheme: Theme = {
   ...plainTheme,
   paint: (tone, text) => `<${tone}>${text}</${tone}>`,

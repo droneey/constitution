@@ -8,11 +8,17 @@ with: []
 tightens: composition-root-assembles-the-program
 ---
 
-Only the **composition root** assembles the FastAPI app. It builds the app from its `lifespan`, middleware and **error** **handlers**, each taken from the **unit** that owns it, and builds the dependencies its **handlers** take through `Depends`. Every client, pool and connection the app keeps open is opened and closed by that `lifespan`, never as a **module** loads.
+Only the **composition root** assembles the FastAPI app.
+It builds the app from its `lifespan`, middleware and **error** **handlers**,
+each taken from the **unit** that owns it,
+and builds the dependencies its **handlers** take through `Depends`.
+Every client, pool and connection the app keeps open is opened and closed by that `lifespan`,
+never as a **module** loads.
 
 ## Why
 
-An app assembled in several places hides its concrete choices among them, so a spec cannot build the same app with fakes.
+An app assembled in several places hides its concrete choices among them,
+so a spec cannot build the same app with fakes.
 
 ## Examples
 

@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-While the **person** asks for reduced **motion**, every change carried by a stopped **motion** that moves, scales or turns what the **screen** shows is still shown, by a cut or a fade.
+While the **person** asks for reduced **motion**,
+every change carried by a stopped **motion** that moves,
+scales or turns what the **screen** shows is still shown, by a cut or a fade.
 
 ## Why
 
-Motion removed with the feedback it carried leaves the person unsure what changed or whether their action took.
+Motion removed with the feedback it carried leaves the person unsure what changed or
+whether their action took.
 
 ## Examples
 

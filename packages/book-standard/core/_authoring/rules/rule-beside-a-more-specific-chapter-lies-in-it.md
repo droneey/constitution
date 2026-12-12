@@ -8,11 +8,18 @@ with: []
 tightens: null
 ---
 
-Every **rule** that holds only beside a **chapter** outside its own **chapter**'s **reach** names it in its `with` or lies in it. Such a **chapter** may be a general **chapter** it is about or the **chapter** of a **rule** it tightens, and the **rule** lies in the **more specific chapter** of its **chapters**.
+Every **rule** that holds only beside a **chapter** outside its own **chapter**'s **reach** names it
+in its `with` or lies in it.
+Such a **chapter** may be a general **chapter** it is about
+or the **chapter** of a **rule** it tightens,
+and the **rule** lies in the **more specific chapter** of its **chapters**.
 
 ## Why
 
-A rule filed with core or a general chapter binds every project that holds it, though it holds only where the specific chapter joins it, and a rule that lacks in its `with` the chapter whose rule it tightens applies where that chapter is absent and tightens nothing there.
+A rule filed with core or a general chapter binds every project that holds it,
+though it holds only where the specific chapter joins it,
+and a rule that lacks in its `with` the chapter whose rule it tightens applies where
+that chapter is absent and tightens nothing there.
 
 ## Examples
 

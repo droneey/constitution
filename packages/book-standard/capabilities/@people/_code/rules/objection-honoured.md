@@ -8,11 +8,16 @@ with: []
 tightens: null
 ---
 
-Every objection to a **processing** on the **program**'s legitimate interest, or to direct marketing, stops that **processing**. It stops within the time the law that binds the **product** sets. Exempt: a **processing** other than direct marketing for which the **inventory** records grounds that override the **person**'s.
+Every objection to a **processing** on the **program**'s legitimate interest,
+or to direct marketing, stops that **processing**.
+It stops within the time the law that binds the **product** sets.
+Exempt: a **processing** other than direct marketing for which the **inventory** records grounds
+that override the **person**'s.
 
 ## Why
 
-The GDPR gives a person the right to object to what the program does on its own interest, and an absolute one against marketing, so a processing that goes on after either is unlawful.
+The GDPR gives a person the right to object to what the program does on its own interest,
+and an absolute one against marketing, so a processing that goes on after either is unlawful.
 
 ## Examples
 

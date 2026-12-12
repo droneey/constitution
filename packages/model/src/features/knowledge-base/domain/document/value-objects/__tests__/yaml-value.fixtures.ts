@@ -46,8 +46,9 @@ const { yamlValue: yamlValues } = fc.letrec<{
   ),
 }));
 
-// Why: a record's reading looks its fields up by name, so a map keyed by its shape's fields reaches past the shape
-// check where a map of drawn keys never would.
+// Why: a record's reading looks its fields up by name,
+// so a map keyed by its shape's fields reaches past the shape check
+// where a map of drawn keys never would.
 const buildRecords = (fields: readonly string[]): fc.Arbitrary<YamlValue> =>
   fc.tuple(...fields.map(() => yamlValues)).map(
     (values) =>

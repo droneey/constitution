@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **setting that shares or exposes a person's data** starts at its most protective, until the **person** changes it.
+Every **setting that shares or exposes a person's data** starts at its most protective,
+until the **person** changes it.
 
 ## Why
 
-A person who never opens the settings is otherwise exposed by a default nobody chose for them — privacy by default.
+A person who never opens the settings is otherwise exposed by a default nobody chose for them —
+privacy by default.
 
 ## Examples
 

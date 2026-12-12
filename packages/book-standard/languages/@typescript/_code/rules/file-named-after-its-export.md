@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **file** of **production code** is named after what it exports. A **file** of several exports is named after the **unit** they form. Exempt: a **surface**, an **entry file**, and a **name** a **framework** or a **tool** reads by its spelling, which its **chapter** names.
+Every **file** of **production code** is named after what it exports.
+A **file** of several exports is named after the **unit** they form.
+Exempt: a **surface**, an **entry file**,
+and a **name** a **framework** or a **tool** reads by its spelling, which its **chapter** names.
 
 ## Why
 
-A file named otherwise is not found by the name of what it holds, so a reader who knows the thing searches the folder for its file.
+A file named otherwise is not found by the name of what it holds,
+so a reader who knows the thing searches the folder for its file.
 
 ## Examples
 

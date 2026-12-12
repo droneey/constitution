@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **cross-language purpose** has a **package** per **language**, `<group>/<language>/`, in its **group folder**.
+Every **cross-language purpose** has a **package** per **language**, `<group>/<language>/`,
+in its **group folder**.
 
 ## Why
 
-A package that holds a second language's code cannot ship as one language's package, as a published package carries no file outside its folder, and packages of one purpose scattered through the tree hide that they serve it.
+A package that holds a second language's code cannot ship as one language's package,
+as a published package carries no file outside its folder,
+and packages of one purpose scattered through the tree hide that they serve it.
 
 ## Examples
 

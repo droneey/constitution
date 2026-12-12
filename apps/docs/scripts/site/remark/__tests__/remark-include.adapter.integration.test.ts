@@ -61,7 +61,8 @@ afterEach(() => {
   repository.leave();
 });
 
-// Why: the site's processor parses with its own syntax extensions; this one, as plainly as the fixtures' trees.
+// Why: the site's processor parses with its own syntax extensions;
+// this one, as plainly as the fixtures' trees.
 const parser = unified().use(function parseMarkdown(this: Processor) {
   this.parser = (document): Root => fromMarkdown(document);
 });

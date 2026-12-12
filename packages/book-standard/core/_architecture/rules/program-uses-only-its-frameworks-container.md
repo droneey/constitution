@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **program** uses its **framework**'s **container** or none. Where the **framework** brings none, the root connects the **program** by hand, with no **container library**.
+Every **program** uses its **framework**'s **container** or none.
+Where the **framework** brings none, the root connects the **program** by hand,
+with no **container library**.
 
 ## Why
 
-A container the framework does not impose adds only indirection between the root and what it connects.
+A container the framework does not impose adds only indirection between the root
+and what it connects.
 
 ## Examples
 

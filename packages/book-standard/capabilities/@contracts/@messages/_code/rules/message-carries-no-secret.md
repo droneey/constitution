@@ -12,7 +12,9 @@ No **message** carries a **secret**, one handed to its owner included.
 
 ## Why
 
-A message broker keeps a message, its copies in dead letters and its replays where no rotation or erasure reaches them, and every message consumer reads them, so a secret a message carried leaks to all of them.
+A message broker keeps a message,
+its copies in dead letters and its replays where no rotation or erasure reaches them,
+and every message consumer reads them, so a secret a message carried leaks to all of them.
 
 ## Examples
 

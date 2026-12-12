@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **port** over a **remote system** declares that system's **access errors** among its **failures**.
+Every **port** over a **remote system** declares
+that system's **access errors** among its **failures**.
 
 ## Why
 
-A port that leaves them out hides from its use case a failure any call through it may meet, so the use case meets an ended session or a refused right as a defect.
+A port that leaves them out hides from its use case a failure any call through it may meet,
+so the use case meets an ended session or a refused right as a defect.
 
 ## Examples
 

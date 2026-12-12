@@ -8,11 +8,17 @@ with: []
 tightens: null
 ---
 
-All **outside input** in YAML is loaded with its alias expansion bounded. Its loader caps the nodes its aliases stand for, counted whether it copies or shares the **value** each names, or refuses every alias.
+All **outside input** in YAML is loaded with its alias expansion bounded.
+Its loader caps the nodes its aliases stand for,
+counted whether it copies or shares the **value** each names, or refuses every alias.
 
 ## Why
 
-A few lines of nested aliases expand into billions of nodes, so the memory a small file takes grows exponentially with its size and exhausts the reader though the file passed every size check, while a loader that shares what an alias names loads it small, and the work grows exponentially only when code walks or writes the value.
+A few lines of nested aliases expand into billions of nodes,
+so the memory a small file takes grows exponentially with its size and exhausts the reader
+though the file passed every size check,
+while a loader that shares what an alias names loads it small,
+and the work grows exponentially only when code walks or writes the value.
 
 It builds on `outside-sized-work-memory-bounded`.
 

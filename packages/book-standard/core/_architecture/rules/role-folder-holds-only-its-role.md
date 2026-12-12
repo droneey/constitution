@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **role folder** holds only members of the role the vocabulary gives it: ${parameter.helper-folder}/ only pure **helpers** with no meaning of the **product**, and ${parameter.constant-folder}/ and ${parameter.type-folder}/ only **vocabulary with no behaviour**.
+Every **role folder** holds only members of the role the vocabulary gives it:
+${parameter.helper-folder}/ only pure **helpers** with no meaning of the **product**, and ${parameter.constant-folder}/
+and ${parameter.type-folder}/ only **vocabulary with no behaviour**.
 
 ## Why
 
-A member kept in another role's folder is not found where its role is looked for, and a helper with an effect or a meaning of the product hides behaviour where no layer's rules reach it.
+A member kept in another role's folder is not found where its role is looked for,
+and a helper with an effect or a meaning of the product hides behaviour
+where no layer's rules reach it.
 
 ## Examples
 

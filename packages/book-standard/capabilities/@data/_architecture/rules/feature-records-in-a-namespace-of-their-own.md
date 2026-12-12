@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-Every **feature**'s **stored records** live in a **namespace** of their own. In a **store** that has no **namespaces**, they live under a **name** prefix of their own.
+Every **feature**'s **stored records** live in a **namespace** of their own.
+In a **store** that has no **namespaces**, they live under a **name** prefix of their own.
 
 ## Why
 
-Records that share a namespace with another feature's cannot be told apart by name, so a reader cannot say which feature owns a record, and no grant of the store can keep one feature's code from the other's records.
+Records that share a namespace with another feature's cannot be told apart by name,
+so a reader cannot say which feature owns a record,
+and no grant of the store can keep one feature's code from the other's records.
 
 ## Examples
 

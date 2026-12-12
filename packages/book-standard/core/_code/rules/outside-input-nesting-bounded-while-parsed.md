@@ -8,11 +8,14 @@ with: []
 tightens: null
 ---
 
-All **outside input** is rejected past a number of levels of nesting the code states for it, while it is parsed.
+All **outside input** is rejected past a number of levels of nesting the code states for it,
+while it is parsed.
 
 ## Why
 
-A parser handed nesting of any depth exhausts its stack or its memory on input small enough to pass every bound of size. The bound differs from one input to another, so the code that parses each input states its own.
+A parser handed nesting of any depth exhausts its stack
+or its memory on input small enough to pass every bound of size.
+The bound differs from one input to another, so the code that parses each input states its own.
 
 ## Examples
 

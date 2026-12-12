@@ -8,11 +8,20 @@ with: []
 tightens: null
 ---
 
-Every built-in a **program** relies on that a runtime it supports lacks, such as `Temporal`, `Symbol.dispose` or `DisposableStack`, is polyfilled once, by its **entry file**, before any **code** uses it. A **package** others install never installs a polyfill globally; it imports the polyfill's **module** **value** where it uses the built-in.
+Every built-in a **program** relies on that a runtime it supports lacks, such as `Temporal`,
+`Symbol.dispose` or `DisposableStack`, is polyfilled once, by its **entry file**,
+before any **code** uses it.
+A **package** others install never installs a polyfill globally;
+it imports the polyfill's **module** **value** where it uses the built-in.
 
 ## Why
 
-A polyfill imported where it is first used leaves the modules that load before it without the built-in, one imported in two places gives two copies whose values do not mix, as the dates of two `Temporal`s do not, and one a package installs globally replaces the one its consumer chose, so the consumer's values and the package's stop mixing and the consumer's code runs on a built-in it never picked.
+A polyfill imported where it is first used leaves the modules that load
+before it without the built-in, one imported in two places gives two copies whose values do not mix,
+as the dates of two `Temporal`s do not,
+and one a package installs globally replaces the one its consumer chose,
+so the consumer's values and the package's stop mixing
+and the consumer's code runs on a built-in it never picked.
 
 ## Examples
 

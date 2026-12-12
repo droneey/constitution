@@ -1,6 +1,7 @@
 import { escapeRegex } from '../../shared/utils';
 
-// Why: a phrasal verb is a verb of letters and one particle; its `e` is cut before `-es`, `-en`, `-ed` and `-ing`.
+// Why: a phrasal verb is a verb of letters and one particle;
+// its `e` is cut before `-es`, `-en`, `-ed` and `-ing`.
 const PHRASAL_VERB = /^(?<stem>[a-z]+?)(?<e>e?) (?<particle>up|out|off|down|back|over|away)$/;
 
 const normalizeWord = (word: string): string => word.trim().toLowerCase().replaceAll(/\s+/g, ' ');
@@ -41,7 +42,8 @@ const listSingularForms = (text: string): readonly string[] => {
 const joinParts = (parts: readonly string[]): string =>
   parts.map(escapeRegex).join(String.raw`\s+`);
 
-// Why: a word with no -y or that is no phrasal verb gives the word itself for that form, which the first form holds.
+// Why: a word with no -y or that is no phrasal verb gives the word itself for that form,
+// which the first form holds.
 const createWordPattern = (word: string): RegExp => {
   const joined = joinParts(word.split(' '));
   const forms = [

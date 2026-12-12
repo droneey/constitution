@@ -12,7 +12,8 @@ Every **surface** lists every **name** it offers in `__all__`.
 
 ## Why
 
-A surface without `__all__` leaves its readers and the type checker to guess which of its names it offers.
+A surface without `__all__` leaves its readers and the type checker to guess
+which of its names it offers.
 
 ## Examples
 

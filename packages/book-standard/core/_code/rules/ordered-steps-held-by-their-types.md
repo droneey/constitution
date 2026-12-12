@@ -8,11 +8,13 @@ with: []
 tightens: null
 ---
 
-Every **function** that runs as a step in a required order returns what the **next step** takes, so the **types** hold the order and no caller has to know it.
+Every **function** that runs as a step in a required order returns what the **next step** takes,
+so the **types** hold the order and no caller has to know it.
 
 ## Why
 
-An order of calls only the documentation states fails for the first caller who does not know it, at run time and far from the step it missed.
+An order of calls only the documentation states fails for the first caller who does not know it,
+at run time and far from the step it missed.
 
 ## Examples
 

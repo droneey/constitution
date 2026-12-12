@@ -8,11 +8,15 @@ with: []
 tightens: null
 ---
 
-Every **dependency** the **program** ships or loads at **run** time has a **licence** on the project's allowlist. Exempt: the system the **program** runs on, such as an operating system, an image's base and its system **packages**.
+Every **dependency** the **program** ships
+or loads at **run** time has a **licence** on the project's allowlist.
+Exempt: the system the **program** runs on, such as an operating system,
+an image's base and its system **packages**.
 
 ## Why
 
-A licence the project cannot honour is an obligation it took on without knowing, while the system it runs on comes under that system's own licences.
+A licence the project cannot honour is an obligation it took on without knowing,
+while the system it runs on comes under that system's own licences.
 
 ## Examples
 
