@@ -6,16 +6,56 @@
       "target": "${containerWorkspaceFolder}/node_modules",
       "type": "volume"
     },
-    "source=${devcontainerId}-node-modules-apps-cli,target=${containerWorkspaceFolder}/apps/cli/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-apps-docs,target=${containerWorkspaceFolder}/apps/docs/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-design-brand,target=${containerWorkspaceFolder}/packages/@design/brand/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-design-browser,target=${containerWorkspaceFolder}/packages/@design/browser/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-design-cli,target=${containerWorkspaceFolder}/packages/@design/cli/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-design-tokens,target=${containerWorkspaceFolder}/packages/@design/tokens/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-book-standard,target=${containerWorkspaceFolder}/packages/book-standard/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-brand,target=${containerWorkspaceFolder}/packages/brand/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-model,target=${containerWorkspaceFolder}/packages/model/node_modules,type=volume",
-    "source=${devcontainerId}-node-modules-packages-stryker-bun,target=${containerWorkspaceFolder}/packages/stryker-bun/node_modules,type=volume",
+    {
+      "source": "${devcontainerId}-node-modules-apps-cli",
+      "target": "${containerWorkspaceFolder}/apps/cli/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-apps-docs",
+      "target": "${containerWorkspaceFolder}/apps/docs/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-design-brand",
+      "target": "${containerWorkspaceFolder}/packages/@design/brand/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-design-browser",
+      "target": "${containerWorkspaceFolder}/packages/@design/browser/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-design-cli",
+      "target": "${containerWorkspaceFolder}/packages/@design/cli/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-design-tokens",
+      "target": "${containerWorkspaceFolder}/packages/@design/tokens/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-book-standard",
+      "target": "${containerWorkspaceFolder}/packages/book-standard/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-brand",
+      "target": "${containerWorkspaceFolder}/packages/brand/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-model",
+      "target": "${containerWorkspaceFolder}/packages/model/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-stryker-bun",
+      "target": "${containerWorkspaceFolder}/packages/stryker-bun/node_modules",
+      "type": "volume"
+    },
     {
       "source": "${devcontainerId}-git",
       "target": "/home/dev/.config/git",
