@@ -1,0 +1,14 @@
+{
+  "lsp": {
+    "vtsls": {
+      "binary": {
+        "path": "bun",
+        "arguments": [
+          "apps/cli/node_modules/.bin/tsc",
+          "--lsp",
+          "--stdio"
+        ]
+      }
+    }
+  }
+}

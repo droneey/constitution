@@ -16,6 +16,10 @@ id_rsa
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+.zed/*
+!.zed/settings.json
+!.zed/tasks.json
+!.zed/debug.json
 .idea/
 *.log
 **/logs/
