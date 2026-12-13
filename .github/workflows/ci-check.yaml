@@ -12,14 +12,16 @@ concurrency:
   group: check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# Why: the repository makes every run of an outside contributor's change wait for a maintainer's
+# approval, so a run may write the tools' cache, as an approved run of such a change may.
 permissions:
   contents: read
 
 jobs:
-  units:
-    name: units
+  root:
+    name: root
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -43,20 +45,72 @@ jobs:
       - name: Check the root
         run: bun run check
 
+  units:
+    name: units
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      units: ${{ steps.list.outputs.units }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Why: a unit is a folder with a declaration, and the repository keeps each at the top of
+      # apps/ or packages/, or of a scope folder in packages/.
+      - name: List the units
+        id: list
+        run: |
+          shopt -s nullglob
+          units=$(for declaration in apps/*/constitution.yaml packages/*/constitution.yaml \
+            packages/@*/*/constitution.yaml; do
+            dirname "$declaration"
+          done | jq --raw-input --null-input --compact-output '[inputs]')
+          echo "units=$units" >> "$GITHUB_OUTPUT"
+
+  # Why: each unit's check holds a full mutation run, so the units run side by side, one job each,
+  # and the check takes as long as the slowest unit, not as all of them.
+  unit:
+    name: unit (${{ matrix.unit }})
+    needs:
+      - units
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        unit: ${{ fromJSON(needs.units.outputs.units) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Why: the action installs every unit's tools, as the root's job does, and the unit's check
+      # takes its own from them.
+      - name: Setup the toolchain
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.10.19
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       # Why: each unit runs its own check in its folder, with the tools and the environment its
       # own mise.toml gives, which the root's environment the action exported lacks.
-      - name: Check the units
-        run: |
-          for declaration in apps/*/constitution.yaml packages/*/constitution.yaml \
-            packages/@design/*/constitution.yaml; do
-            mise --cd "${declaration%/constitution.yaml}" exec -- bun run check
-          done
+      - name: Check the unit
+        env:
+          UNIT: ${{ matrix.unit }}
+        run: mise --cd "$UNIT" exec -- bun run check
 
   # Why: the ruleset requires this one name, whatever jobs it waits for.
   check:
     name: check
     needs:
+      - root
       - units
+      - unit
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
