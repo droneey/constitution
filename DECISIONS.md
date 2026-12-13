@@ -902,40 +902,36 @@ a project
   A spec written against what a caller or a user sees survives refactoring and fails
   when the behaviour changes.
 
-## ADR-0040 — The gates: all logic covered, and every mutant of a change killed
+## ADR-0040 — The gates: all logic covered, and every mutant killed on every run
 
-**Date:** 2026-12-08 · **Status:** Accepted
+**Date:** 2026-12-13 · **Status:** Accepted
 
 - **Decision.**
   All logic is held at 100 percent of lines, functions and branches,
   reached only through the specs of its boundaries;
   the composition root and the entries are left out.
-  A change is measured against its merge base with the main line,
-  and on the main line against the first parent of its last commit, up to the working tree:
-  every mutant on a line one of its hunks touches is run and killed, a new file runs whole,
-  and a changed spec runs whole the files it proves;
-  only a failure of git or no base to measure from runs every mutant.
-  The effect a change has on code it leaves alone is not measured, whether it edits code,
-  a spec's removal, the dependencies, the toolchain or a tool's settings.
-  A mutant runs only against the specs that load its file, and no stored result is reused.
+  Every mutant of that logic runs and is killed on every run,
+  only against the specs that load its file, and no stored result is reused.
   Text a person reads lives in files whose mutants are left out,
   and a format is pinned by one golden file per renderer.
 - **Rejected.**
   A coverage floor that only rises, or a percentage per layer; a mutation score below 100 percent;
-  coverage as the measure of test quality; Stryker's incremental cache, which hid survivors;
-  a list of files whose change runs every mutant, kept in the runner or fed by the presets,
-  which ties the runner to the tools of one project
-  and still misses the effects of a change to code;
-  a cache of results keyed by every file the killing specs load,
-  sound but only 1.1 to 2 times faster,
-  as barrels make one change re-run 50 to 95 percent of the mutants,
-  where the run scoped to the change is about 10 times faster;
+  coverage as the measure of test quality; Stryker's incremental cache, which hid survivors,
+  as it sees changes only in mutated files and test files, never in a module a test imports,
+  the dependencies or the environment; a run scoped to the lines a change touches,
+  measured from its merge base with the main line,
+  which left the change's effect on the code it leaves alone unmeasured,
+  such as a spec's helper that no longer kills a mutant in another file,
+  and tied the runner to git and to a branch named `main`;
+  a cache of results keyed by every input a kill depends on,
+  while the slowest unit's full run takes under three minutes on twelve cores
+  and continuous integration checks the units side by side;
   a scheduled full run or an advisory score; test-first as a mandate for every change.
 - **Why.**
   Specs at the boundaries reach every line a caller can reach,
   so the coverage gate costs nothing extra and catches dead code;
   a suite that lets mutants live is weaker than its coverage says,
-  and tying mutants to the change keeps the gate's cost with the change,
+  and a full run proves the code a change leaves alone as it proves the code the change touches,
   while a result that is never stored cannot hide a survivor.
 
 ## ADR-0041 — One formatter per language, two spaces and 100 columns

@@ -4,5 +4,3 @@ mutants-run-by-the-bun-specs-runner:
     stryker.config.json:
       testRunner: bun-specs
       coverageAnalysis: perTest
-      ignorers:
-        - changed-lines

@@ -61,8 +61,5 @@
   "incremental": false,
   "commandRunner": {
     "command": "bun --config=./bunfig.mutation.toml test --bail"
-  },
-  "ignorers": [
-    "changed-lines"
-  ]
+  }
 }

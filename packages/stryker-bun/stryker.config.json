@@ -57,8 +57,5 @@
   "coverageAnalysis": "perTest",
   "plugins": [
     "./src/integrations/stryker/main.ts"
-  ],
-  "ignorers": [
-    "changed-lines"
   ]
 }
