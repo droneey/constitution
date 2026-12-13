@@ -10,7 +10,7 @@ tightens: unit-compiled-by-its-own-options
 
 Every TypeScript workspace is checked by `tsc -b` project references.
 Each **package** is `composite`, emits only declarations into its **declaration cache**,
-`tsc-cache.${parameter.generated-file-folder}/`, which every other **tool** leaves out,
+`.tsc-cache.${parameter.generated-file-folder}/`, which every other **tool** leaves out,
 and references what it imports.
 The **compiler** checks `${parameter.source-folder}/`,
 `${parameter.build-code-folder}/` and `${parameter.separate-spec-folder}/`.
@@ -44,8 +44,8 @@ and editors and Bun read only `tsconfig.json` — TypeScript project references.
   "compilerOptions": {
     "composite": true,
     "emitDeclarationOnly": true,
-    "outDir": "tsc-cache.gen",
-    "tsBuildInfoFile": "tsc-cache.gen/tsconfig.tsbuildinfo"
+    "outDir": ".tsc-cache.gen",
+    "tsBuildInfoFile": ".tsc-cache.gen/tsconfig.tsbuildinfo"
   },
   "include": [
     "src"

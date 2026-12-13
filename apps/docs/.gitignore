@@ -11,7 +11,7 @@ credentials.json
 id_rsa
 *.secrets
 .npmrc
-**/tsc-cache.gen/**
+**/.tsc-cache.gen/**
 **/coverage/
 *.tgz
 .rumdl_cache/
@@ -69,6 +69,5 @@ mise.local.toml
 # tanstack-start
 
 # tsc
-tsc-cache.gen/
 
 # vite

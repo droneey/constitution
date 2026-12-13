@@ -33,7 +33,8 @@
     "/.droneey/constitution/vendor/program",
     "*/worktrees",
     ".tanstack",
-    ".output"
+    ".output",
+    "**/.tsc-cache.gen/**"
   ],
   "plugins": [
     "./node_modules/@droneey/stryker-bun/src/integrations/stryker/main.ts"

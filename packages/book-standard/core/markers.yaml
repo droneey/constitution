@@ -343,7 +343,7 @@
     - scripts/build.mjs
     - vite.config.ts
     - tests/test_order.py
-    - tsc-cache.gen/src/a.ts
+    - .tsc-cache.gen/src/a.ts
     - README.md
 - id: rule.path
   concept: rule
@@ -951,7 +951,7 @@
     - lib/a.ts
     - source/a.ts
     - a/src.ts
-    - tsc-cache.gen/src/a.ts
+    - .tsc-cache.gen/src/a.ts
 - id: type-folder.path
   concept: type
   glob:

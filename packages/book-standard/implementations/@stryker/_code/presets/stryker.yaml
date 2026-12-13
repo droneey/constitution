@@ -28,3 +28,9 @@ text-for-a-person-left-out-on-its-line:
   - with:
       - localization
       - typescript
+unit-built-as-a-composite-project:
+  - with:
+      - workspace
+    stryker.config.json:
+      ignorePatterns:
+        - ${marker.declaration-cache}

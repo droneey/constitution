@@ -36,7 +36,8 @@
   },
   "ignorePatterns": [
     "/.droneey/constitution/vendor/program",
-    "*/worktrees"
+    "*/worktrees",
+    "**/.tsc-cache.gen/**"
   ],
   "incremental": false,
   "reporters": [

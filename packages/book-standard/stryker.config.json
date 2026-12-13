@@ -43,7 +43,8 @@
   "ignorePatterns": [
     "/.droneey/constitution/vendor/program",
     "*/worktrees",
-    "/.venv"
+    "/.venv",
+    "**/.tsc-cache.gen/**"
   ],
   "incremental": false,
   "thresholds": {

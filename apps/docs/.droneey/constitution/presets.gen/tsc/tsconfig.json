@@ -35,7 +35,7 @@
     "skipLibCheck": true,
     "composite": true,
     "emitDeclarationOnly": true,
-    "outDir": "${configDir}/tsc-cache.gen"
+    "outDir": "${configDir}/.tsc-cache.gen"
   },
   "include": [
     "${configDir}/src/**/*.ts",

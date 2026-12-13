@@ -11,7 +11,7 @@ credentials.json
 id_rsa
 *.secrets
 .npmrc
-**/tsc-cache.gen/**
+**/.tsc-cache.gen/**
 **/coverage/
 *.tgz
 .rumdl_cache/
@@ -59,4 +59,3 @@ mise.local.toml
 # stryker
 
 # tsc
-tsc-cache.gen/

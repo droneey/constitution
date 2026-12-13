@@ -35,7 +35,8 @@
   },
   "ignorePatterns": [
     "/.droneey/constitution/vendor/program",
-    "*/worktrees"
+    "*/worktrees",
+    "**/.tsc-cache.gen/**"
   ],
   "plugins": [
     "./node_modules/@droneey/stryker-bun/src/integrations/stryker/main.ts"

@@ -31,7 +31,7 @@ export default defineConfig({
       // restarts the server under the page being served.
       ignored: [
         '**/.stryker-tmp/**',
-        '**/.tsc-cache/**',
+        '**/.tsc-cache.gen/**',
         '**/coverage/**',
       ],
     },

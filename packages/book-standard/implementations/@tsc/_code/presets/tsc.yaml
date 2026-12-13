@@ -105,7 +105,7 @@ unit-built-as-a-composite-project:
         composite: true
         noEmit: false
         emitDeclarationOnly: true
-        outDir: ${configDir}/tsc-cache.${parameter.generated-file-folder}
+        outDir: ${configDir}/.tsc-cache.${parameter.generated-file-folder}
 nestjs-keeps-decorator-metadata:
   - with: []
     ${constitution.presets}/tsc/tsconfig.json:
