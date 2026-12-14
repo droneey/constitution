@@ -26,7 +26,6 @@ exclude = [
   "packages/@design/tokens/**",
   "packages/@docs/releases/**",
   "packages/@docs/site-build/**",
-  "packages/@docs/site-modules/**",
   "packages/book-standard/**",
   "packages/brand/**",
   "packages/model/**",

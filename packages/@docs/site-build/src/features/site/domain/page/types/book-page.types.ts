@@ -1,3 +1,4 @@
+/** a page of the book, built in memory from the model */
 interface BookPage {
   readonly description: string;
   readonly markdown: string;

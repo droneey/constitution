@@ -17,6 +17,7 @@
   "type": "module",
   "exports": {
     "./fumadocs": "./src/integrations/fumadocs/main.ts",
+    "./modules/*": "./src/exports/*/index.ts",
     "./vite": "./src/integrations/vite/main.ts"
   },
   "imports": {
@@ -58,7 +59,6 @@
     "@droneey/constitution-brand": "workspace:^",
     "@droneey/constitution-model": "workspace:^",
     "@droneey/design-browser": "workspace:^",
-    "@droneey/docs-site-modules": "workspace:^",
     "beautiful-mermaid": "1.1.3",
     "hast-util-from-html": "2.0.3",
     "mdast-util-from-markdown": "^2.1.0",

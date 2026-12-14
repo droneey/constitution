@@ -15,9 +15,6 @@
     },
     {
       "path": "../../@design/browser"
-    },
-    {
-      "path": "../site-modules"
     }
   ]
 }

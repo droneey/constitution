@@ -22,6 +22,7 @@ ignores:
   - "**/main.ts"
   - "**/entrypoints/**"
   - "**/integrations/**"
+  - src/exports/**
 utils:
   effect-module:
     kind: string

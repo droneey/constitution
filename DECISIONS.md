@@ -1372,7 +1372,7 @@ on a rule's own file
 
 ## ADR-0063 — The site's server is program code, and the code that builds its pages is a package of its own
 
-**Date:** 2026-12-13 · **Status:** Accepted
+**Date:** 2026-12-14 · **Status:** Accepted
 
 - **Decision.**
   In `apps/docs`, the Start server and everything an entry file reaches stay in `src/`: the router,
@@ -1380,29 +1380,40 @@ on a rule's own file
   and the Fumadocs adapters that answer them.
   The code that builds the pages lives in `@droneey/docs-site-build`:
   the Vite plugin that serves the book's pages,
-  their bodies and the sidebar's layout as `#site/*` modules, the remark plugins,
+  their bodies and the sidebar's layout as modules no file holds, the remark plugins,
   the MDX schema and every reader of the repository;
   `vite.config.ts` and `source.config.ts` only hand it their settings.
-  `src/` never imports it: the declarations in `src/root/site/` type the `#site/*` modules with the
-  types of `@droneey/docs-site-modules`, which holds their ids and types and no code.
+  `src/` never imports its implementation:
+  the builder publishes the declarations of the modules it supplies under `./modules/*` from its
+  `exports/` (ADR-0071), which hold no implementation, and the site imports them by the builder's
+  name.
 - **Rejected.**
   - The server in the builder too, since the published site is prerendered:
     `run:dev:vite` serves the site from the same server, so it is a program the package runs,
     under the rules of shipped code.
+  - A package of the modules' ids and types between the two:
+    the types were written twice, apart from the plugin that makes the modules.
+  - Declarations of the modules kept in the site: they restate what the builder serves.
+  - An import map such as `#site/*` onto the builder's declarations: the checks take it for a file
+    of the site, so the rule on reaching another unit rejects it,
+    and the rules on what a layer may import stop seeing it as a package.
 - **Why.**
   The split by what an entry file reaches is the one a tool can check,
-  and the contract both sides read is the only edge between the site and its builder.
+  and the declarations of what the builder supplies are the only edge between the site's program
+  and it, as a build tool publishes the types of the modules it serves.
 
 ## ADR-0064 — A rule holds only a fork that matters, and only its harm
 
-**Date:** 2026-12-05 · **Status:** Accepted
+**Date:** 2026-12-14 · **Status:** Accepted
 
 - **Decision.**
   A rule is in the book only where a strong coding model, in ordinary work,
   would take the wrong path at a fork that matters: architecture, module borders, contracts,
   data or security.
   It states the demand once, at its most general level, and bans only the harm:
-  a case it catches but does not mean is cut by narrowing the statement, not by an exemption.
+  an ordinary case it catches but does not mean is cut by narrowing the statement,
+  and an exemption names only a distinct kind of its subject, or an occurrence of its fact,
+  whose cases do not cause the harm its Why names.
   Its level follows the cost of a breach,
   so a demand raised to MUST only by a merge goes back to SHOULD.
   Every rule of the standard book was judged by this test, each batch by three independent auditors,
@@ -1705,7 +1716,7 @@ on a rule's own file
 
 ## ADR-0070 — Build code lives in a package of its own, and a tool's configuration only hands it settings
 
-**Date:** 2026-12-13 · **Status:** Accepted
+**Date:** 2026-12-14 · **Status:** Accepted
 
 - **Decision.**
   All code that only builds or generates a package lives in the source of a package of its own,
@@ -1720,11 +1731,75 @@ on a rule's own file
     the build would still ship with it or loosen the rules on what ships.
   - "Production code" widened to `scripts/`: every rule would have to say which folder it means,
     and the code would still sit in the package it builds.
-  - The docs site importing its builder's types: the site would depend on the tool that builds it;
-    the two share only the contract of the modules the builder serves (ADR-0063).
+  - The docs site's program importing its builder's implementation or the types for using it:
+    the site would depend on the tool that builds it;
+    it imports only the declarations of the modules the builder supplies and the types they use
+    (ADR-0063).
 - **Why.**
   Build code is code that runs on every build, so it earns the rules that make code trustworthy,
   and a package of its own is the one place they already reach.
+
+## ADR-0071 — A package laid out by the tree keeps its further published entries in `exports/`
+
+**Date:** 2026-12-14 · **Status:** Accepted
+
+- **Decision.**
+  A package laid out by the tree, a program among them,
+  keeps every published entry that is neither its surface nor an integration in `exports/`,
+  one folder module for each, offered as a further published entry.
+  The folder lies on the outer ring beside the integrations, as part of the edge,
+  and none of the package's own production code outside it imports it
+  (`package-laid-out-by-the-tree`, `import-points-inward`).
+  It holds whatever the package offers other packages besides its surface and its integrations,
+  such as the declarations of the modules its build supplies in memory,
+  the helpers its consumers test with or a narrow slice for a client.
+  Declare-only code the package uses itself, such as a module augmentation or a global,
+  stays beside the code it belongs to.
+  A library that knows no product is unchanged:
+  an entry it publishes besides its surface is one of its folder modules (ADR-0067).
+  `packages/@docs/site-build` keeps the declarations of `pages`,
+  `layout` and `bodies` in `src/exports/`, offered as `./modules/*`,
+  and `packages/model` offers `./book-folder` from `src/exports/book-folder/`,
+  which re-exports its lib.
+- **Rejected.**
+  - The declarations in `integrations/`: an integration is an entry a framework loads,
+    no framework opens them, and a check that keeps programs off other packages' integrations
+    would bar them too.
+  - A top-level `types/` for them: it cannot be told from the layers' `types/`,
+    so no check sees what is published,
+    and the helpers consumers test with would need another folder.
+  - A companion package of the declarations: they would be written apart from the plugin that
+    makes the modules (ADR-0063).
+  - A folder for the declarations of in-memory modules alone: it serves one case of a whole class.
+- **Why.**
+  An entry published for other packages has no layer that owns it in a package laid out by the tree,
+  so without a place of its own it lands where it is taken for something else;
+  one folder on the outer ring gives the whole class a place the import checks see.
+
+## ADR-0072 — No production code imports an integration, of its own package or another
+
+**Date:** 2026-12-14 · **Status:** Accepted
+
+- **Decision.**
+  No production code outside an integration imports an integration of any package,
+  its own or another; the framework's configuration plugs it in,
+  and an import that hands it to its framework from a file holding
+  that configuration is exempt (`import-points-inward`).
+  The docs site's stylesheet is such a file: Tailwind reads its settings there,
+  so its import of the design system's Tailwind integration stays.
+  The TypeScript check reaches every package of the workspace and leaves installed ones out,
+  whose folder names their authors choose; the Python check scans one unit's files,
+  so it holds the ban for that unit's own integrations.
+- **Rejected.**
+  - The ban kept to a package's own integrations:
+    once the docs site depends on its builder at run time for the declarations of its modules,
+    the check skipped the builder's integrations, so a line importing its Vite plugin passed.
+  - An exemption for the file a framework reads as its entry:
+    a program's own entry files are such files, so the import it bars would pass again.
+- **Why.**
+  An integration exists for its framework, so code that imports it loads that framework,
+  or the build tool behind it, into everyone who runs that code,
+  and code that imports only its types changes with that framework's API.
 
 ## Old numbers
 

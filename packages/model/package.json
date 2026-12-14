@@ -17,7 +17,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./book-folder": "./src/libs/book-folder/index.ts"
+    "./book-folder": "./src/exports/book-folder/index.ts"
   },
   "imports": {
     "#/*": "./src/*"

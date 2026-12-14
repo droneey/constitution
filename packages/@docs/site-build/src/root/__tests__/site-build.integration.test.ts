@@ -27,7 +27,7 @@ describe('createSiteModulesPlugin', () => {
     });
 
     // Act
-    const markdown = plugin.load('\0site/body/core/_code.md');
+    const markdown = plugin.load('\0@droneey/docs-site-build/modules/body/core/_code.md');
 
     // Assert
     expect(markdown?.split('\n', 1)).toStrictEqual([

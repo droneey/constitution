@@ -10,6 +10,11 @@
       ]
     }
   },
+  "references": [
+    {
+      "path": "../../packages/model"
+    }
+  ],
   "exclude": [
     "tests/acceptance/fixtures"
   ]

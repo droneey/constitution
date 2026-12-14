@@ -29,7 +29,8 @@ const { config, documents, glossary, guide, overview, quickStart } = siteSource(
 
 | Export | Gives |
 |---|---|
-| `./vite` | `siteModules`, the Vite plugin that serves the book's pages, their bodies and the sidebar's layout as the `#site/*` modules of `@droneey/docs-site-modules`, built in memory from `packages/book-standard` and the README, and serves the site under the standard book's release |
+| `./vite` | `siteModules`, the Vite plugin that serves the book's pages, their bodies and the sidebar's layout as the modules `./modules/*` declares, built in memory from `packages/book-standard` and the README, and serves the site under the standard book's release |
+| `./modules/*` | the declarations of the modules the Vite plugin serves, which the site imports by these names: `pages`, `layout` and `bodies`, with the types `BookPage` and `SiteLayout` of what they hold |
 | `./fumadocs` | `siteSource`, the fumadocs-mdx collections of the guides, the README's overview and quick start, the glossary and the documents, with the remark plugins that include files, lead links to the site, drop what GitHub alone shows and set the book's terms, and the global config that compiles the book's pages with their rule cards |
 
 Vite, fumadocs-mdx, fumadocs-core and Zod are peers: the plugins run on the site's own copies.

@@ -1,7 +1,0 @@
-**/*.gen/**
-**/*.gen.*
-.droneey/constitution/presets.gen/**
-.mise/locks/
-# ast-grep
-ast-grep.gen/
-ast-grep-utils.gen/

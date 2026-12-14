@@ -1,3 +1,6 @@
+import { layout } from '@droneey/docs-site-build/modules/layout';
+import { pages } from '@droneey/docs-site-build/modules/pages';
+
 import type {
   FindPage,
   FindPageMarkdown,
@@ -18,8 +21,6 @@ import {
 } from '#/features/content';
 import { createFumadocsSite } from '#/features/content/infrastructure/fumadocs';
 import * as collections from '#collections/server';
-import layout from '#site/layout';
-import book from '#site/pages';
 
 interface ServerContent {
   readonly findPage: FindPage;
@@ -41,7 +42,7 @@ declare module '@tanstack/react-router' {
 
 const createServerContent = (servedBase: string): ServerContent => {
   const site = createFumadocsSite({
-    book,
+    book: pages,
     collections,
     layout,
     servedBase,

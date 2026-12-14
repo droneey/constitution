@@ -1,4 +1,5 @@
-import type { BookPage as SiteBookPage, SiteLayout } from '@droneey/docs-site-modules';
+import type { SiteLayout } from '@droneey/docs-site-build/modules/layout';
+import type { BookPage as SiteBookPage } from '@droneey/docs-site-build/modules/pages';
 import type { StructuredData } from 'fumadocs-core/mdx-plugins/remark-structure';
 import { createFromSource } from 'fumadocs-core/search/server';
 import type { LLMsWithPages, MetaData, PageData, Source } from 'fumadocs-core/source';

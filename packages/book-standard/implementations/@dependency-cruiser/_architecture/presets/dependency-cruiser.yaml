@@ -48,7 +48,14 @@ import-points-inward:
           pathNot: !regex '${marker.integration}'
         to:
           path: !regex '${marker.integration}'
-          pathNot: ^\.\./
+          pathNot: node_modules/
+      forbidden[name=further-published-entry-reached-by-nothing]:
+        severity: error
+        from:
+          path: !regex '${marker.production-code}'
+          pathNot: !regex '${marker.further-published-entry}'
+        to:
+          path: !regex '${marker.further-published-entry}'
   - with:
       - typescript
     ${constitution.presets}/dependency-cruiser/.dependency-cruiser.jsonc:

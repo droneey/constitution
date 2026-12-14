@@ -24,6 +24,7 @@ ignores:
   - src/server.ts
   - "**/entrypoints/**"
   - "**/integrations/**"
+  - src/exports/**
 utils:
   effect-module:
     kind: string

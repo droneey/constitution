@@ -5,10 +5,11 @@ import { pathToFileURL } from 'node:url';
 
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import type { BookPage, SiteLayout } from '@droneey/docs-site-modules';
 import { z } from 'zod';
 
 import type { ListBookPagesUseCase } from '../../../application/use-cases/queries';
+import type { SiteLayout } from '../../../domain/layout/types';
+import type { BookPage } from '../../../domain/page/types';
 import { createSiteModules } from '../site-modules';
 
 const pagesFixture: readonly BookPage[] = [
@@ -75,7 +76,7 @@ const loadExported = async (name: string, code: string | undefined): Promise<unk
 
   writeFileSync(file, code ?? '');
 
-  return (await import(pathToFileURL(file).href)).default;
+  return (await import(pathToFileURL(file).href))[name];
 };
 
 const readImportedModule = (loader: unknown): string =>
@@ -100,28 +101,28 @@ describe('createSiteModules', () => {
   it.each([
     {
       condition: "the book's pages",
-      expected: '\0site/pages',
-      id: '#site/pages',
+      expected: '\0@droneey/docs-site-build/modules/pages',
+      id: '@droneey/docs-site-build/modules/pages',
     },
     {
       condition: "the book's bodies",
-      expected: '\0site/bodies',
-      id: '#site/bodies',
+      expected: '\0@droneey/docs-site-build/modules/bodies',
+      id: '@droneey/docs-site-build/modules/bodies',
     },
     {
       condition: "a page's body",
-      expected: '\0site/body/core/_code.md',
-      id: '#site/body/core/_code.md',
+      expected: '\0@droneey/docs-site-build/modules/body/core/_code.md',
+      id: '@droneey/docs-site-build/modules/body/core/_code.md',
     },
     {
       condition: "the sidebar's layout",
-      expected: '\0site/layout',
-      id: '#site/layout',
+      expected: '\0@droneey/docs-site-build/modules/layout',
+      id: '@droneey/docs-site-build/modules/layout',
     },
     {
       condition: 'another import of the site',
       expected: undefined,
-      id: '#site/names',
+      id: '@droneey/docs-site-build/modules/names',
     },
     {
       condition: 'a file of the site',
@@ -147,13 +148,15 @@ describe('createSiteModules', () => {
     const plugin = createPlugin();
 
     // Act
-    const pages = pagesModel.parse(await loadExported('pages', plugin.load('\0site/pages')));
+    const pages = pagesModel.parse(
+      await loadExported('pages', plugin.load('\0@droneey/docs-site-build/modules/pages')),
+    );
 
     // Assert
     expect(pages).toStrictEqual(
       pagesFixture.map((page) => ({
         ...page,
-        body: `#site/body/${page.path}`,
+        body: `@droneey/docs-site-build/modules/body/${page.path}`,
       })),
     );
   });
@@ -163,12 +166,14 @@ describe('createSiteModules', () => {
     const plugin = createPlugin();
 
     // Act
-    const bodies = bodiesModel.parse(await loadExported('bodies', plugin.load('\0site/bodies')));
+    const bodies = bodiesModel.parse(
+      await loadExported('bodies', plugin.load('\0@droneey/docs-site-build/modules/bodies')),
+    );
 
     // Assert
     expect(bodies).toStrictEqual({
-      './core/_code.md': '#site/body/core/_code.md',
-      './core/index.md': '#site/body/core/index.md',
+      './core/_code.md': '@droneey/docs-site-build/modules/body/core/_code.md',
+      './core/index.md': '@droneey/docs-site-build/modules/body/core/index.md',
     });
   });
 
@@ -177,7 +182,10 @@ describe('createSiteModules', () => {
     const plugin = createPlugin();
 
     // Act
-    const layout = await loadExported('layout', plugin.load('\0site/layout'));
+    const layout = await loadExported(
+      'layout',
+      plugin.load('\0@droneey/docs-site-build/modules/layout'),
+    );
 
     // Assert
     expect(layout).toStrictEqual(layoutFixture);
@@ -196,7 +204,7 @@ describe('createSiteModules', () => {
     });
   });
 
-  it('should run before the resolver of the package imports, which would take its modules', () => {
+  it('should run before the resolver, which would take its modules for the files of their declarations', () => {
     // Act
     const { enforce } = createPlugin();
 
@@ -208,12 +216,12 @@ describe('createSiteModules', () => {
     {
       condition: "a page's body",
       expected: pagesFixture[1]?.markdown,
-      id: '\0site/body/core/_code.md',
+      id: '\0@droneey/docs-site-build/modules/body/core/_code.md',
     },
     {
       condition: 'no page of the book',
       expected: undefined,
-      id: '\0site/body/core/_names.md',
+      id: '\0@droneey/docs-site-build/modules/body/core/_names.md',
     },
   ])('should serve the Markdown of the page when the module is $condition', ({ expected, id }) => {
     // Arrange
@@ -236,9 +244,9 @@ describe('createSiteModules', () => {
     });
 
     // Act
-    plugin.load('\0site/pages');
-    plugin.load('\0site/bodies');
-    plugin.load('\0site/body/core/_code.md');
+    plugin.load('\0@droneey/docs-site-build/modules/pages');
+    plugin.load('\0@droneey/docs-site-build/modules/bodies');
+    plugin.load('\0@droneey/docs-site-build/modules/body/core/_code.md');
 
     // Assert
     expect(builds).toBe(1);

@@ -1,6 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { createIsomorphicFn, getGlobalStartContext } from '@tanstack/react-start';
 
+import { bodies } from '@droneey/docs-site-build/modules/bodies';
+
 import type { FindPage, ReadNavigation, SearchPages } from '#/features/content';
 import { createFindPage, createReadNavigation, createSearchPages } from '#/features/content';
 import {
@@ -16,7 +18,6 @@ import { createMdxBodies } from '#/libs/mdx-bodies';
 import { createQueryClient } from '#/libs/query-client';
 import { requireStartContext } from '#/libs/start-context';
 import browserCollections from '#collections/browser';
-import siteBodies from '#site/bodies';
 
 interface RouterContext {
   readonly findPage: FindPage;
@@ -72,7 +73,7 @@ const createRouterContext = (): RouterContext => ({
   mdxBodies: createMdxBodies({
     ...browserCollections,
     book: {
-      raw: siteBodies,
+      raw: bodies,
     },
   }),
   queryClient: createQueryClient({

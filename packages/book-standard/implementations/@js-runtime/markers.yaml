@@ -9,6 +9,15 @@
     - package-lock.json
     - svc/package.json.bak
     - notpackage.json
+- id: further-published-entry.holds.js-runtime
+  concept: further-published-entry
+  host: manifest
+  regex: '\"exports\"\s*:'
+  pos:
+    - '{"exports": {".": "./src/index.ts", "./testing": "./src/testing.ts"}}'
+  neg:
+    - '{"name": "app", "version": "1.0.0"}'
+    - '{"name": "app", "bin": {"app": "./src/main.ts"}}'
 - id: distributed-package.holds.js-runtime
   concept: distributed-package
   host: manifest

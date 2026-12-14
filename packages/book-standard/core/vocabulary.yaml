@@ -2533,3 +2533,7 @@ parameters:
     type: text
     default: libs
     tighten: null
+  - id: further-published-entry
+    type: text
+    default: exports
+    tighten: null

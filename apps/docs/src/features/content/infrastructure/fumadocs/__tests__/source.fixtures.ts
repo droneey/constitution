@@ -1,4 +1,4 @@
-import type { SiteLayout } from '@droneey/docs-site-modules';
+import type { SiteLayout } from '@droneey/docs-site-build/modules/layout';
 
 import type { BookPage, SiteCollections } from '../source.adapter';
 

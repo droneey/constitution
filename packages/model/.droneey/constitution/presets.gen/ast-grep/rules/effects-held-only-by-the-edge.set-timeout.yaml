@@ -23,6 +23,7 @@ ignores:
   - "**/main.ts"
   - "**/entrypoints/**"
   - "**/integrations/**"
+  - src/exports/**
   - "**/bindings/**"
 rule:
   kind: call_expression

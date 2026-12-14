@@ -10,6 +10,7 @@ interface MetaFile {
   type: 'meta';
 }
 
+/** the sidebar's layout, built from the repository's README */
 interface SiteLayout {
   readonly documents: Readonly<Record<string, string>>;
   readonly folders: readonly MetaFile[];

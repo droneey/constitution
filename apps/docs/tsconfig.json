@@ -6,9 +6,6 @@
     "paths": {
       "#/*": [
         "./src/*"
-      ],
-      "#site/*": [
-        "./src/root/site/*.d.ts"
       ]
     }
   },
@@ -18,9 +15,6 @@
     },
     {
       "path": "../../packages/@docs/site-build"
-    },
-    {
-      "path": "../../packages/@docs/site-modules"
     }
   ]
 }

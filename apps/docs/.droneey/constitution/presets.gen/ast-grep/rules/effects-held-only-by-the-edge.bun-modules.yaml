@@ -24,6 +24,7 @@ ignores:
   - src/server.ts
   - "**/entrypoints/**"
   - "**/integrations/**"
+  - src/exports/**
 utils:
   effect-member:
     regex: ^(?:\$|argv|build|connect|dns|env|file|gc|listen|mmap|nanoseconds|openInEditor|randomUUIDv7|redis|RedisClient|resolve|resolveSync|s3|S3Client|serve|sleep|sleepSync|spawn|spawnSync|sql|SQL|stderr|stdin|stdout|udpSocket|which|write)$

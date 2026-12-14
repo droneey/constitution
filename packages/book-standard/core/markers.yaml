@@ -171,20 +171,16 @@
   neg:
     - const total = 3;
     - 'import { total } from "./total";'
-- id: further-published-entry.holds
+- id: further-published-entry.path
   concept: further-published-entry
-  host: manifest
-  regex: (\"exports\"\s*:|^\[project\.scripts\]|entry-points|\"bin\"\s*:)
+  glob:
+    - ${parameter.source-folder}/${parameter.further-published-entry}/**
   pos:
-    - '{"exports": {".": "./src/index.ts", "./testing": "./src/testing.ts"}}'
-    - '[project.scripts]
-
-      mycli = "app.cli:main"'
+    - src/exports/pages/index.ts
   neg:
-    - '{"name": "app", "version": "1.0.0"}'
-    - '[project]
-
-      name = "app"'
+    - src/exports.ts
+    - src/features/exports/a.ts
+    - lib/exports/a.ts
 - id: implementation.holds
   concept: implementation
   host: program-file

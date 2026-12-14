@@ -1,7 +1,0 @@
-{
-  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
-  "root": true,
-  "extends": [
-    "./.droneey/constitution/presets.gen/biome/biome.jsonc",
-  ],
-}

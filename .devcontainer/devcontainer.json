@@ -57,11 +57,6 @@
       "type": "volume"
     },
     {
-      "source": "${devcontainerId}-node-modules-packages-docs-site-modules",
-      "target": "${containerWorkspaceFolder}/packages/@docs/site-modules/node_modules",
-      "type": "volume"
-    },
-    {
       "source": "${devcontainerId}-node-modules-packages-book-standard",
       "target": "${containerWorkspaceFolder}/packages/book-standard/node_modules",
       "type": "volume"

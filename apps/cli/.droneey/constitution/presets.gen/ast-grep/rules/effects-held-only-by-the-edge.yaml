@@ -23,6 +23,7 @@ ignores:
   - "**/main.ts"
   - "**/entrypoints/**"
   - "**/integrations/**"
+  - src/exports/**
 rule:
   any:
     - pattern: Date.now()

@@ -476,9 +476,10 @@ concepts:
     part-of: []
     with: []
     definition: "**Inward** is the quality of a direction across layers toward the kernel,
-      the most stable code, in this order: the entry files, the composition root and
-      integrations; the program's presentation; composition; a feature's presentation,
-      application layer and domain layer; the kernel."
+      the most stable code, in this order: the entry files, the composition root,
+      integrations and further published entries; the program's presentation;
+      composition; a feature's presentation, application layer and domain layer; the
+      kernel."
   - id: kernel
     preferred: kernel
     admitted: []
@@ -951,7 +952,8 @@ concepts:
     part-of: []
     with: []
     definition: The **edge** is the artefact made of the infrastructure with everything it
-      holds, libs, the composition root, the entry files and integrations.
+      holds, libs, the composition root, the entry files, integrations and the folder that
+      holds a package's further published entries.
   - id: feature
     preferred: feature
     admitted: []

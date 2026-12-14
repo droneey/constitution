@@ -70,7 +70,7 @@ and reads them from what it sends.
 | Folder | Holds |
 |---|---|
 | `src/client.tsx`, `src/server.ts` | the entry files: the tab's hydration, and the server's, which builds the content once and hands it to every request as its context |
-| `src/root` | the wiring of every adapter and use case per router, the server's content, the routes, the router and the document, which hand each screen its data, and the declarations of the `#site/*` modules the build serves, typed by `@droneey/docs-site-modules` |
+| `src/root` | the wiring of every adapter and use case per router, the server's content, the routes, the router and the document, which hand each screen its data |
 | `src/presentation` | the documentation's screens and widgets, the styles of rendered rules, and the translations |
 | `src/features/content` | the pages, their navigation and their search, read through TanStack Query behind ports: `infrastructure/fumadocs` serves them on the server and exports them as files, and `infrastructure/static-site` reads those files and searches their index in the tab |
 | `src/features/releases` | the releases the version menu lists, read in the tab from the host's `versions.json` through TanStack Query |
