@@ -184,11 +184,12 @@
 - id: test-entry.path
   concept: test-entry
   glob:
-    - ${parameter.source-folder}/${parameter.test-entry}/**
-    - ${parameter.source-folder}/${parameter.further-published-entry}/${parameter.test-entry}/**
+    - '**/${parameter.source-folder}/${parameter.test-entry}/**'
+    - '**/${parameter.source-folder}/${parameter.further-published-entry}/${parameter.test-entry}/**'
   pos:
     - src/testing/index.ts
     - src/exports/testing/index.ts
+    - ../model/src/exports/testing/index.ts
   neg:
     - src/testing.ts
     - src/exports/testing.ts

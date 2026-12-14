@@ -20,9 +20,9 @@ and its **role folders** lie only inside these.
 Every other **source folder** holds only the **folders** of the tree and **role folders**,
 and its `${parameter.further-published-entry}/` holds every **further published entry** of its
 **package** but an **integration**, each the **surface** of a **folder module** of its own, named
-`${parameter.test-entry}/` for a **test entry**, and nothing else; every **feature**, a
-**composition module** included, only its **layers**, **specs** and **surface**; every
-**domain layer** only **concept folders** and its `${parameter.piece}/`, each holding
+`${parameter.test-entry}/` for a **test entry** and only for one, and nothing else; every
+**feature**, a **composition module** included, only its **layers**, **specs** and **surface**;
+every **domain layer** only **concept folders** and its `${parameter.piece}/`, each holding
 **role folders**; every **application layer** and every **presentation** only **role folders**; and
 every **role folder** of a **domain layer** or of the **kernel** holds its **files** flat.
 Each of them may also hold, at any depth,

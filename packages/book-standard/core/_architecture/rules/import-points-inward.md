@@ -25,8 +25,8 @@ the **standard library** and the installed **dependencies** its role admits.
 No **production code** but an **entry file** imports the **composition root**.
 No **production code** of a **presentation** imports an **adapter**.
 No **production code** outside an **integration** imports an **integration** of any **package**.
-No **production code** of a **package** imports its `${parameter.further-published-entry}/` from
-outside it.
+No **production code** of a **package** imports its
+`${parameter.source-folder}/${parameter.further-published-entry}/` from outside it.
 Exempt: an **import** that hands an **integration** to the **framework** it plugs into,
 from a **file** that holds that **framework**'s **configuration**.
 
