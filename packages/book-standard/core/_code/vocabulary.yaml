@@ -931,14 +931,6 @@ concepts:
     definition: A **temporary file** is a resource, a file or a folder that a program makes
       on a file system for a passing use, such as one in the system's temporary folder,
       whether or not it is removed afterwards.
-  - id: test-entry
-    preferred: test entry
-    admitted: []
-    kind-of: further-published-entry
-    part-of: []
-    with: []
-    definition: A **test entry** is a further published entry through which a package offers
-      its consumers the fakes and fixtures they test with.
   - id: timeout
     preferred: timeout
     admitted: []

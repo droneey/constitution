@@ -1499,6 +1499,14 @@ concepts:
     definition: "**Test code** is code that only tests the program: a spec, a fake, a
       contract suite, fixtures, a golden file, a snapshot, or an example that renders a
       unit in isolation for review, such as a component's story."
+  - id: test-entry
+    preferred: test entry
+    admitted: []
+    kind-of: further-published-entry
+    part-of: []
+    with: []
+    definition: A **test entry** is a further published entry through which a package offers
+      its consumers the fakes and fixtures they test with.
   - id: text
     preferred: text
     admitted: []
@@ -2536,4 +2544,8 @@ parameters:
   - id: further-published-entry
     type: text
     default: exports
+    tighten: null
+  - id: test-entry
+    type: text
+    default: testing
     tighten: null

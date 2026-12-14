@@ -15,6 +15,7 @@ test-code-never-reached-from-production:
         severity: error
         from:
           path: !regex '${marker.production-code}'
+          pathNot: !regex '${marker.test-entry}'
         to:
           path: !regex '${marker.test-code}'
 deprecated-form-never-used:

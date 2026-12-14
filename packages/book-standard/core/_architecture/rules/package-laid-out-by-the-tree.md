@@ -13,17 +13,18 @@ Every **integration** lies in its **source folder**'s `${parameter.integration}/
 which holds only **integrations**, the **code** only they use and their **specs**.
 A **library** whose **code** knows nothing of a **product** holds no `${parameter.libs}/`:
 its **source folder** holds only its **surface**,
-its `${parameter.integration}/` and **folder modules**,
-its `${parameter.piece}/` among them and none named `${parameter.further-published-entry}/`,
+its `${parameter.integration}/` and **folder modules**, its `${parameter.piece}/` among them,
+one named `${parameter.test-entry}/` only for a **test entry**
+and none named `${parameter.further-published-entry}/`,
 and its **role folders** lie only inside these.
 Every other **source folder** holds only the **folders** of the tree and **role folders**,
 and its `${parameter.further-published-entry}/` holds every **further published entry** of its
-**package** but an **integration**, each the **surface** of a **folder module** of its own, and
-nothing else; every **feature**, a **composition module** included, only its **layers**, **specs**
-and **surface**; every **domain layer** only **concept folders** and its `${parameter.piece}/`, each
-holding **role folders**; every **application layer** and every **presentation** only
-**role folders**; and every **role folder** of a **domain layer** or of the **kernel** holds its
-**files** flat.
+**package** but an **integration**, each the **surface** of a **folder module** of its own, named
+`${parameter.test-entry}/` for a **test entry**, and nothing else; every **feature**, a
+**composition module** included, only its **layers**, **specs** and **surface**; every
+**domain layer** only **concept folders** and its `${parameter.piece}/`, each holding
+**role folders**; every **application layer** and every **presentation** only **role folders**; and
+every **role folder** of a **domain layer** or of the **kernel** holds its **files** flat.
 Each of them may also hold, at any depth,
 the **folders** its **open sets**' own layouts give their **members**,
 **folders** of their own that hold a **pipeline**'s **runner** with its

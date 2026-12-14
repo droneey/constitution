@@ -23,6 +23,8 @@ ignores:
   - "**/entrypoints/**"
   - "**/integrations/**"
   - src/exports/**
+  - src/testing/**
+  - src/exports/testing/**
 utils:
   effect-module:
     kind: string

@@ -952,8 +952,8 @@ concepts:
     part-of: []
     with: []
     definition: The **edge** is the artefact made of the infrastructure with everything it
-      holds, libs, the composition root, the entry files, integrations and the folder that
-      holds a package's further published entries.
+      holds, libs, the composition root, the entry files, integrations, the folder that
+      holds a package's further published entries and a library's test entry.
   - id: feature
     preferred: feature
     admitted: []

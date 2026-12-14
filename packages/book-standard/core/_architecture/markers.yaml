@@ -491,6 +491,7 @@
   pos:
     - src/infrastructure/stripe/stripe-payments.adapter.ts
     - src/exports/book-folder/index.ts
+    - src/testing/index.ts
     - src/features/orders/infrastructure/db/orders.adapter.ts
     - src/libs/http/client.ts
     - src/root/container.ts

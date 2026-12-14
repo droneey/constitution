@@ -181,6 +181,20 @@
     - src/exports.ts
     - src/features/exports/a.ts
     - lib/exports/a.ts
+- id: test-entry.path
+  concept: test-entry
+  glob:
+    - ${parameter.source-folder}/${parameter.test-entry}/**
+    - ${parameter.source-folder}/${parameter.further-published-entry}/${parameter.test-entry}/**
+  pos:
+    - src/testing/index.ts
+    - src/exports/testing/index.ts
+  neg:
+    - src/testing.ts
+    - src/exports/testing.ts
+    - src/features/testing/a.ts
+    - src/exports/pages/index.ts
+    - lib/testing/a.ts
 - id: implementation.holds
   concept: implementation
   host: program-file
