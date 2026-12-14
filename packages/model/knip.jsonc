@@ -8,7 +8,6 @@
     "src/entrypoints/*/main.{ts,tsx}!",
     "src/index.{ts,tsx}!",
     "src/main.{ts,tsx}!",
-    "scripts/*/main.ts",
   ],
 
   // stryker
@@ -50,7 +49,6 @@
     "src/**/*.{ts,tsx}!",
     "!src/**/__tests__/**!",
     "tests/**/*.{ts,tsx}",
-    "scripts/**/*.ts",
   ],
   "ignore": [
     "**/*.gen/**",

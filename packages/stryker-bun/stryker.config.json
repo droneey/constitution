@@ -22,9 +22,6 @@
     "!src/main.{ts,tsx}",
     "!src/**/*.gen.*",
     "!src/**/*.d.ts",
-    "scripts/**/*.ts",
-    "!scripts/**/__tests__/**",
-    "!scripts/*/main.ts",
     "!src/entrypoints/*/main.{ts,tsx}",
     "!src/integrations/*/main.{ts,tsx}",
     "!src/root/**"

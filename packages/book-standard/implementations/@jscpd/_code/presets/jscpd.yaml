@@ -1,6 +1,6 @@
 clone-in-source-joined-or-suppressed:
   - .jscpd.json:
-      pattern: '{${parameter.source-folder},${parameter.build-code-folder}}/**'
+      pattern: ${parameter.source-folder}/**
       ignore:
         - ${marker.test-code}
         - ${marker.generated-file}

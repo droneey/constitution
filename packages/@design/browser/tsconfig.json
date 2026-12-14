@@ -15,7 +15,7 @@
   },
   "references": [
     {
-      "path": "../tokens"
+      "path": "../terrazzo-browser"
     }
   ]
 }

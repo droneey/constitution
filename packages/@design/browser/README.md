@@ -43,7 +43,7 @@ so every role of the accent follows it.
 
 `bun run generate`, `terrazzo build`, which `bun run build` runs first, builds the tokens' resolver,
 `@droneey/design-tokens/tokens/design.resolver.json`,
-with this package's own Terrazzo plugins in `scripts/terrazzo/`, and writes three files.
+with `@droneey/design-terrazzo-browser`'s plugins, and writes three files.
 `src/theme/theme.gen.css` declares every token once on `:root`, under `color-scheme: light dark`:
 a colour that differs by mode as `light-dark(<light>, <dark>)`,
 so the mode follows the class `light` or `dark` on `<html>` and, with neither, the reader's system;

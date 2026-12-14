@@ -32,8 +32,33 @@
       "type": "volume"
     },
     {
+      "source": "${devcontainerId}-node-modules-packages-design-terrazzo-browser",
+      "target": "${containerWorkspaceFolder}/packages/@design/terrazzo-browser/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-design-terrazzo-cli",
+      "target": "${containerWorkspaceFolder}/packages/@design/terrazzo-cli/node_modules",
+      "type": "volume"
+    },
+    {
       "source": "${devcontainerId}-node-modules-packages-design-tokens",
       "target": "${containerWorkspaceFolder}/packages/@design/tokens/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-docs-releases",
+      "target": "${containerWorkspaceFolder}/packages/@docs/releases/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-docs-site-build",
+      "target": "${containerWorkspaceFolder}/packages/@docs/site-build/node_modules",
+      "type": "volume"
+    },
+    {
+      "source": "${devcontainerId}-node-modules-packages-docs-site-modules",
+      "target": "${containerWorkspaceFolder}/packages/@docs/site-modules/node_modules",
       "type": "volume"
     },
     {

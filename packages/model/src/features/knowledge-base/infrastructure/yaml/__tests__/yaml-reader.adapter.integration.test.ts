@@ -37,6 +37,18 @@ const writeAliasedList = (members: number, aliases: number): string =>
   ].join('\n');
 
 describe('createYamlReader', () => {
+  it('should read a text it has read before as the same answer', () => {
+    // Arrange
+    const reader = createYamlReader();
+    const first = reader.read('a: 1\n');
+
+    // Act
+    const again = reader.read('a: 1\n');
+
+    // Assert
+    expect(again).toBe(first);
+  });
+
   it.each<{
     readonly condition: string;
     readonly read: YamlRead;

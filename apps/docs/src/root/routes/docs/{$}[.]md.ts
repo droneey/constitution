@@ -11,8 +11,7 @@ export const Route = createFileRoute('/docs/{$}.md')({
       GET: async ({ context, params, request }) =>
         new Response(
           await openPageMarkdown({
-            // Stryker disable next-line StringLiteral: the router always fills the splat
-            address: params._splat ?? '',
+            address: params._splat,
             findPageMarkdown: context.findPageMarkdown,
             notFound,
             signal: request.signal,

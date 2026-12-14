@@ -19,9 +19,6 @@
     "!**/integrations/**",
     "!**/*.messages.*",
     "!src/**/*.d.ts",
-    "scripts/**/*.ts",
-    "!scripts/**/__tests__/**",
-    "!scripts/*/main.ts",
     "!src/root/**"
   ],
   "thresholds": {

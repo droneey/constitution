@@ -71,7 +71,7 @@
     "@biomejs/biome": "2.6.3",
     "@droneey/constitution-book-standard": "workspace:^",
     "@droneey/constitution-book-stryker-bun": "workspace:^",
-    "@droneey/design-tokens": "workspace:^",
+    "@droneey/design-terrazzo-cli": "workspace:^",
     "@droneey/stryker-bun": "workspace:^",
     "@rolldown/plugin-babel": "0.2.4",
     "@stryker-mutator/core": "10.1.1",

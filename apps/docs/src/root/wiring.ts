@@ -13,10 +13,10 @@ import { createStaticHostReleases } from '#/features/releases/infrastructure/sta
 import { faultReporter } from '#/infrastructure/runtime';
 import type { MdxBodies } from '#/libs/mdx-bodies';
 import { createMdxBodies } from '#/libs/mdx-bodies';
+import { createQueryClient } from '#/libs/query-client';
+import { requireStartContext } from '#/libs/start-context';
 import browserCollections from '#collections/browser';
 import siteBodies from '#site/bodies';
-
-import { createQueryClient } from './query-client';
 
 interface RouterContext {
   readonly findPage: FindPage;
@@ -39,11 +39,7 @@ const READ_TIMEOUT_MS = 10_000;
 const createPageReads = createIsomorphicFn()
   .server((): Pick<RouterContext, 'findPage' | 'readNavigation'> => {
     // Why: the server entry hands Start the content it built once, as every request's context.
-    const content = getGlobalStartContext();
-
-    if (content === undefined) {
-      throw new RangeError('the server entry hands no content to the request');
-    }
+    const content = requireStartContext(getGlobalStartContext());
 
     return {
       findPage: content.findPage,
@@ -79,7 +75,10 @@ const createRouterContext = (): RouterContext => ({
       raw: siteBodies,
     },
   }),
-  queryClient: createQueryClient(faultReporter),
+  queryClient: createQueryClient({
+    random: Math.random,
+    report: faultReporter.report,
+  }),
   searchPages: createSearchPages(
     createStaticPageSearch({
       indexAddress: `${servedBase}api/search`,

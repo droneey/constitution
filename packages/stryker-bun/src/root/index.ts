@@ -1,9 +1,4 @@
-export {
-  COVERAGE_FILE_NAME,
-  endWithWorker,
-  HIT_LIMIT_VARIABLE,
-  limitHits,
-  recordCoverage,
-} from '#/features/specs/infrastructure/bun-test';
+export { endWithWorker, limitHits } from '#/features/specs/infrastructure/bun-test';
 
+export { recordCoverage } from './preloads.ts';
 export { createStrykerPlugins } from './stryker-plugins.ts';

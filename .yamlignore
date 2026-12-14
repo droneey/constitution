@@ -8,7 +8,12 @@
 /packages/@design/brand/**
 /packages/@design/browser/**
 /packages/@design/cli/**
+/packages/@design/terrazzo-browser/**
+/packages/@design/terrazzo-cli/**
 /packages/@design/tokens/**
+/packages/@docs/releases/**
+/packages/@docs/site-build/**
+/packages/@docs/site-modules/**
 /packages/book-standard/**
 /packages/brand/**
 /packages/model/**

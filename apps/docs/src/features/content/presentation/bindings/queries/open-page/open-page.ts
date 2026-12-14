@@ -12,7 +12,8 @@ import {
 } from '../../shared';
 
 interface OpenPageInput {
-  readonly address: string;
+  // Why: the router types its splat as optional, and no splat is the overview's address.
+  readonly address: string | undefined;
   readonly findPage: FindPage;
   readonly mdxBodies: MdxBodies;
   // Why: the router's answer, handed by the route, so this unit decides when it is given without
@@ -35,7 +36,7 @@ export const openPage = async ({
   queryClient,
   readNavigation,
 }: OpenPageInput): Promise<Page> => {
-  const pageAddress = PageAddress.parse(address);
+  const pageAddress = PageAddress.parse(address ?? '');
 
   if (pageAddress === undefined) {
     throw notFound();

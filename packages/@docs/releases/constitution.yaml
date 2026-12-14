@@ -1,0 +1,43 @@
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:architecture
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-stryker-bun:code
+chapters:
+  - version-control
+  - workspace
+  - typescript
+  - json
+  - yaml
+  - markdown
+  - js-runtime
+  - bun
+  - task-runner
+  - git
+  - client
+  - cli
+  - integrations
+  - transports
+  - schema
+  - zod
+  - toml
+  - tsc
+  - ast-grep
+  - biome
+  - syncpack
+  - dependency-cruiser
+  - knip
+  - jscpd
+  - rumdl
+  - yamllint
+  - tombi
+  - bun-test
+  - fast-check
+  - stryker
+  - stryker-bun
+  - stryker-bun-installed
+  - mise
+exclude: []
+hooks:
+  presets-written: mise exec -- bun run fix
+overrides: []

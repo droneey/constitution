@@ -25,7 +25,8 @@ FROM base AS packages-source
 # the globs are the workspaces of the root package.json, so a new package needs no line here.
 COPY --chown=1000:1000 --parents \
   package.json bun.lock patches/ \
-  apps/*/package.json packages/*/package.json packages/@design/*/package.json \
+  apps/*/package.json packages/*/package.json \
+  packages/@design/*/package.json packages/@docs/*/package.json \
   ./
 
 FROM packages-source AS install-dependencies
@@ -47,11 +48,10 @@ FROM builder AS releases
 ARG KEPT_RELEASES=10
 
 RUN --mount=type=secret,id=github_token,uid=1000 \
-  KEPT_RELEASES="$KEPT_RELEASES" bun apps/docs/scripts/fetch-releases/main.ts \
+  KEPT_RELEASES="$KEPT_RELEASES" bun packages/@docs/releases/src/main.ts \
     apps/docs/.output/public \
     packages/book-standard/package.json \
-    /usr/src/app/releases/site \
-    /usr/src/app/releases/server.toml
+    /usr/src/app/releases
 
 FROM base AS production
 

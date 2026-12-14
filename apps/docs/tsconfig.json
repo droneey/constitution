@@ -15,6 +15,12 @@
   "references": [
     {
       "path": "../../packages/@design/browser"
+    },
+    {
+      "path": "../../packages/@docs/site-build"
+    },
+    {
+      "path": "../../packages/@docs/site-modules"
     }
   ]
 }

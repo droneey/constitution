@@ -408,16 +408,6 @@
   neg:
     - const total = 3;
     - const typed = 1;
-- id: build-code-folder.path
-  concept: build-code-folder
-  glob:
-    - '**/${parameter.build-code-folder}/**'
-  pos:
-    - src/scripts/a.ts
-  neg:
-    - src/script/a.ts
-    - src/scripts.ts
-    - src/build-scripts/a.ts
 - id: colocated-spec-folder.path
   concept: colocated-spec-folder
   glob:

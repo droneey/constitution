@@ -15,7 +15,6 @@
     "src/entrypoints/*/main.{ts,tsx}!",
     "src/index.{ts,tsx}!",
     "src/main.{ts,tsx}!",
-    "scripts/*/main.ts",
 
     // tanstack-start
     "src/router.{ts,tsx}!",
@@ -68,7 +67,6 @@
     "src/**/*.{ts,tsx}!",
     "!src/**/__tests__/**!",
     "tests/**/*.{ts,tsx}",
-    "scripts/**/*.ts",
   ],
   "ignoreBinaries": [
     "shfmt",

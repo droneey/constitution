@@ -32,7 +32,8 @@ and held by the project's own tools through the settings the books give.
   which writes each unit's generated folder and the books' leaves in the project's own files,
   and `presets check`, which proves they hold what a write would write.
   [Presets](docs/reference/presets.md) describes both.
-- **Site** (supporting; `apps/docs`) — the documentation and the book, rendered from the repository.
+- **Site** (supporting; `apps/docs`, its builder and its releases in `packages/@docs/`) —
+  the documentation and the book, rendered from the repository.
 - **Delivery** (supporting; being redesigned) — bringing the rules to an agent.
   Release `v0.95.0` did it with a distribution each project pins through mise
   and a Claude Code plugin of hooks, skills and a reviewer, read from that tag;

@@ -1,7 +1,3 @@
 export { createProgram } from './program';
-export {
-  createPresetsDependencies,
-  createProcessDefectLog,
-  createProcessThemes,
-  runProgram,
-} from './wiring';
+export type { ProgramProcess } from './wiring';
+export { createPresetsDependencies, runProgram } from './wiring';

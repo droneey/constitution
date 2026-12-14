@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'bun:test';
 
 import { recordCoverage } from '../coverage-record.utils.ts';
-import type { StrykerNamespace } from '../stryker-namespace.types.ts';
+import type { StrykerScope } from '../stryker-namespace.types.ts';
+
+type StrykerNamespace = NonNullable<StrykerScope['__stryker__']>;
+
+const UNIT_FOLDER_PATH = '/work/unit';
 
 const SPEC_PATH = 'src/__tests__/order.test.ts';
 
+interface WrittenFile {
+  readonly path: string;
+  readonly text: string;
+}
+
 type Hook = () => void;
 
-const startRecording = (namespace: StrykerNamespace) => {
+const startRecording = (globalScope: StrykerScope) => {
   const afterAllHooks: Hook[] = [];
   const afterEachHooks: Hook[] = [];
   const beforeEachHooks: Hook[] = [];
-  const writtenTexts: string[] = [];
+  const writtenFiles: WrittenFile[] = [];
 
   recordCoverage({
     afterAll: (run) => {
@@ -23,10 +32,14 @@ const startRecording = (namespace: StrykerNamespace) => {
     beforeEach: (run) => {
       beforeEachHooks.push(run);
     },
-    namespace,
-    readSpecPath: () => SPEC_PATH,
-    writeCoverage: (text) => {
-      writtenTexts.push(text);
+    globalScope,
+    readMainPath: () => `${UNIT_FOLDER_PATH}/${SPEC_PATH}`,
+    unitFolderPath: UNIT_FOLDER_PATH,
+    writeFile: (path, text) => {
+      writtenFiles.push({
+        path,
+        text,
+      });
     },
   });
 
@@ -46,27 +59,29 @@ const startRecording = (namespace: StrykerNamespace) => {
     startCase: () => {
       runHooks(beforeEachHooks);
     },
-    writtenTexts,
+    writtenFiles,
   };
 };
 
 describe('recordCoverage', () => {
-  it('should name the running case’s spec as the current test while the case runs', () => {
+  it('should name the running case’s spec, from the unit’s folder, while the case runs', () => {
     // Arrange
-    const namespace: StrykerNamespace = {};
-    const recording = startRecording(namespace);
+    const globalScope: StrykerScope = {};
+    const recording = startRecording(globalScope);
 
     // Act
     recording.startCase();
 
     // Assert
-    expect(namespace.currentTestId).toBe(SPEC_PATH);
+    expect(globalScope.__stryker__?.currentTestId).toBe(SPEC_PATH);
   });
 
   it('should name no current test once the case ends', () => {
     // Arrange
     const namespace: StrykerNamespace = {};
-    const recording = startRecording(namespace);
+    const recording = startRecording({
+      __stryker__: namespace,
+    });
 
     recording.startCase();
 
@@ -74,7 +89,9 @@ describe('recordCoverage', () => {
     recording.endCase();
 
     // Assert
-    expect(namespace.currentTestId).toBeUndefined();
+    expect(namespace).toStrictEqual({
+      currentTestId: undefined,
+    });
   });
 
   it.each([
@@ -111,16 +128,31 @@ describe('recordCoverage', () => {
         static: {},
       },
     },
-  ])('should write the coverage once the run ends when $condition', ({ coverage, namespace }) => {
-    // Arrange
-    const recording = startRecording(namespace);
+  ])(
+    'should write the coverage in the unit’s folder once the run ends when $condition',
+    ({ coverage, namespace }) => {
+      // Arrange
+      const recording = startRecording({
+        __stryker__: namespace,
+      });
 
-    // Act
-    recording.endRun();
+      // Act
+      recording.endRun();
 
-    // Assert
-    expect(recording.writtenTexts.map((text): unknown => JSON.parse(text))).toStrictEqual([
-      coverage,
-    ]);
-  });
+      // Assert
+      expect(
+        recording.writtenFiles.map(
+          ({ path, text }): Readonly<Record<string, unknown>> => ({
+            coverage: JSON.parse(text),
+            path,
+          }),
+        ),
+      ).toStrictEqual([
+        {
+          coverage,
+          path: `${UNIT_FOLDER_PATH}/.stryker-bun-coverage.json`,
+        },
+      ]);
+    },
+  );
 });

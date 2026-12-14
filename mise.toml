@@ -4,7 +4,7 @@
 monorepo_root = true
 
 [monorepo]
-config_roots = ["apps/*", "packages/*", "packages/@design/*"]
+config_roots = ["apps/*", "packages/*", "packages/@design/*", "packages/@docs/*"]
 lockfile = false
 
 [tools]

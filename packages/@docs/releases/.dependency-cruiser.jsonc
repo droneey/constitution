@@ -1,0 +1,3 @@
+{
+  "extends": "./.droneey/constitution/presets.gen/dependency-cruiser/.dependency-cruiser.jsonc",
+}

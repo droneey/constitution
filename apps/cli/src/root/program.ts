@@ -15,7 +15,7 @@ import type { DefectLog } from '#/presentation/bindings';
 import { createProgramCommand, runLastResort } from '#/presentation/bindings';
 
 interface ProgramDependencies {
-  readonly ask?: NonNullable<WriteCommandContext['ask']>;
+  readonly ask?: WriteCommandContext['ask'];
   readonly checkPresets: CheckCommandContext['checkPresets'];
   readonly cwd: string;
   readonly defectLog: DefectLog | undefined;

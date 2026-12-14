@@ -1,4 +1,3 @@
-import brand from '@droneey/constitution-brand' with { type: 'json' };
 import {
   createCheckDeclaration,
   createCheckIsExcluded,
@@ -9,7 +8,6 @@ import {
   createReadUnitHooks,
   createYamlReader,
 } from '@droneey/constitution-model';
-import { AccentScale, chooseOutput, createTheme } from '@droneey/design-cli';
 
 import type { ExitCode, ReportThemes } from '#/features/presets';
 import { createCheckPresets, createWritePresets } from '#/features/presets';
@@ -22,16 +20,16 @@ import { createVersionControl } from '#/features/presets/infrastructure/git';
 import { createJsoncText } from '#/features/presets/infrastructure/jsonc-text';
 import { createTomlText } from '#/features/presets/infrastructure/toml-text';
 import { createYamlText } from '#/features/presets/infrastructure/yaml-text';
-import { createDefectLog } from '#/libs/defect-log';
-import { NO_DEFECT_LOG_VARIABLE } from '#/presentation/constants';
+import { createTerminalAsk } from '#/libs/terminal-ask';
+import { endOnOutputFailure } from '#/presentation/bindings';
 
+import type { Environment } from './process-output';
+import { createProcessDefectLog, createProcessThemes } from './process-output';
 import type { ProgramDependencies } from './program';
 import { createProgram } from './program';
 
-type Environment = Readonly<Record<string, string | undefined>>;
-
 interface ProcessContext {
-  readonly ask?: NonNullable<ProgramDependencies['ask']>;
+  readonly ask: ProgramDependencies['ask'];
   readonly cwd: string;
   readonly defectLog: ProgramDependencies['defectLog'];
   readonly env: Environment;
@@ -40,57 +38,19 @@ interface ProcessContext {
   readonly writeError: (text: string) => void;
 }
 
-interface ProcessRun extends ProcessContext {
-  readonly argv: readonly string[];
-}
+type OutputStream = NodeJS.WritableStream & Pick<NodeJS.WriteStream, 'isTTY'>;
 
-interface ProcessHost {
+interface ProgramProcess {
+  readonly argv: readonly string[];
+  readonly cwd: string;
   readonly env: Environment;
+  readonly exit: (code: ExitCode) => void;
   readonly home: string;
   readonly platform: NodeJS.Platform;
+  readonly stderr: OutputStream;
+  readonly stdin: NodeJS.ReadableStream & Pick<NodeJS.ReadStream, 'isTTY'>;
+  readonly stdout: OutputStream;
 }
-
-interface ProcessStreams {
-  readonly env: Environment;
-  readonly isErrorTerminal: boolean;
-  readonly isOutputTerminal: boolean;
-}
-
-const DEFECT_LOG_FOLDER = 'droneey-constitution';
-
-const accent = AccentScale.create(brand);
-
-const createProcessDefectLog = ({
-  env,
-  home,
-  platform,
-}: ProcessHost): ProcessContext['defectLog'] =>
-  createDefectLog({
-    env,
-    folderName: DEFECT_LOG_FOLDER,
-    home,
-    offVariable: NO_DEFECT_LOG_VARIABLE,
-    platform,
-  });
-
-const createStreamTheme = (env: Environment, isTerminal: boolean): ReportThemes['output'] =>
-  createTheme({
-    accent,
-    output: chooseOutput({
-      env,
-      flags: {},
-      isTerminal,
-    }),
-  });
-
-const createProcessThemes = ({
-  env,
-  isErrorTerminal,
-  isOutputTerminal,
-}: ProcessStreams): ReportThemes => ({
-  error: createStreamTheme(env, isErrorTerminal),
-  output: createStreamTheme(env, isOutputTerminal),
-});
 
 const createPresetsDependencies = (env: Environment) => {
   const yamlReader = createYamlReader();
@@ -132,7 +92,62 @@ const createWiring = ({ env, ...places }: ProcessContext): ProgramDependencies =
   };
 };
 
-const runProgram = ({ argv, ...places }: ProcessRun): Promise<ExitCode> =>
-  createProgram(createWiring(places)).run(argv);
+const runProgram = ({
+  argv,
+  cwd,
+  env,
+  exit,
+  home,
+  platform,
+  stderr,
+  stdin,
+  stdout,
+}: ProgramProcess): Promise<ExitCode> => {
+  const writeError = (text: string): void => {
+    stderr.write(text);
+  };
+  const defectLog = createProcessDefectLog({
+    env,
+    home,
+    platform,
+  });
+  const themes = createProcessThemes({
+    env,
+    isErrorTerminal: stderr.isTTY,
+    isOutputTerminal: stdout.isTTY,
+  });
 
-export { createPresetsDependencies, createProcessDefectLog, createProcessThemes, runProgram };
+  // Why: Bun throws a closed pipe's EPIPE with its stack and exits 1,
+  // so the program ends the run by its exit map.
+  stdout.on('error', (error) => {
+    exit(
+      endOnOutputFailure(error, {
+        defectLog,
+        errorTheme: themes.error,
+        writeError,
+      }),
+    );
+  });
+
+  return createProgram(
+    createWiring({
+      // Why: a prompt is asked on the standard error,
+      // which a pipe of the result leaves to the person at the terminal.
+      ask: createTerminalAsk({
+        input: stdin,
+        output: stderr,
+      }),
+      cwd,
+      defectLog,
+      env,
+      themes,
+      write: (text) => {
+        stdout.write(text);
+      },
+      writeError,
+    }),
+  ).run(argv);
+};
+
+export type { ProgramProcess };
+export { createPresetsDependencies, runProgram };

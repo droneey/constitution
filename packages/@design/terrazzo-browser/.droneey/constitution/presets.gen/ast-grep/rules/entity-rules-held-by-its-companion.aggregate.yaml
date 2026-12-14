@@ -1,0 +1,21 @@
+id: entity-rules-held-by-its-companion@typescript-aggregate
+language: Tsx
+severity: error
+message: "A rule of an aggregate written as a method: make it a function of the type's companion, which survives a crossing that carries plain data"
+files:
+  - "**/*.aggregate.*"
+rule:
+  any:
+    - kind: method_definition
+      not:
+        has:
+          field: name
+          regex: ^constructor$
+    - kind: public_field_definition
+      has:
+        field: value
+        any:
+          - kind: arrow_function
+          - kind: function_expression
+  inside:
+    kind: class_body

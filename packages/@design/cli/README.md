@@ -50,10 +50,10 @@ and `AccentScale.create` throws a `MalformedAccentError` whose `paths` name ever
 that holds no scale or no colour.
 
 `bun run generate`, `terrazzo build`, which `bun run build` runs first,
-has Terrazzo read `@droneey/design-tokens`'s resolver with this package's `terrazzo.config.ts`
+has Terrazzo read `@droneey/design-tokens`'s resolver with `@droneey/design-terrazzo-cli`'s config
 and writes both modes' default themes into one module, `src/theme/constants/theme.gen.ts`:
 the accent roles as steps of the accent's scale, the scale and the opaque roles in hex,
 the durations in milliseconds and the spacings in pixels.
 It is ignored by git, not committed, and a package that imports this one generates nothing:
 it imports the build, which carries it.
-The plugin that writes the terminal's module, which Terrazzo lacks, lives in `scripts/terrazzo/`.
+The plugin that writes the terminal's module, which Terrazzo lacks, lives there too.

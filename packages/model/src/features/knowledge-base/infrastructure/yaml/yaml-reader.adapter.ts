@@ -149,6 +149,17 @@ const readUnparsable = (error: YAMLError): YamlRead => ({
   status: YamlReadStatus.Refused,
 });
 
+const readText = (text: string): YamlRead => {
+  const document = parseDocument(text, {
+    // Stryker disable next-line StringLiteral: the library reads an empty schema name as its core schema
+    schema: 'core',
+    uniqueKeys: false,
+  });
+  const [error] = document.errors;
+
+  return error === undefined ? readDocument(document) : readUnparsable(error);
+};
+
 /**
  * The model's YAML reader over the `yaml` package.
  * It refuses a text longer than 1,048,576 UTF-16 code units before it parses it,
@@ -156,25 +167,22 @@ const readUnparsable = (error: YAMLError): YamlRead => ({
  * or that holds an alias of itself or a key that is no text, number or boolean;
  * a text the library cannot parse is refused as unparsable,
  * at the line and column of its first error where the library gives them.
+ * A reader keeps each text it reads and its answer while it lives, so make one for each operation.
  */
-const createYamlReader = (): YamlReader => ({
-  read: (text): YamlRead => {
-    if (text.length > MAX_TEXT_UTF16_UNITS) {
-      return {
-        cause: YamlRefusal.TooLong,
-        status: YamlReadStatus.Refused,
-      };
-    }
+const createYamlReader = (): YamlReader => {
+  // Why: each unit of a project hands its own copy of a book, the same texts in most,
+  // so a text is parsed once while its reader lives.
+  const readsByText = new Map<string, YamlRead>();
 
-    const document = parseDocument(text, {
-      // Stryker disable next-line StringLiteral: the library reads an empty schema name as its core schema
-      schema: 'core',
-      uniqueKeys: false,
-    });
-    const [error] = document.errors;
-
-    return error === undefined ? readDocument(document) : readUnparsable(error);
-  },
-});
+  return {
+    read: (text): YamlRead =>
+      text.length > MAX_TEXT_UTF16_UNITS
+        ? {
+            cause: YamlRefusal.TooLong,
+            status: YamlReadStatus.Refused,
+          }
+        : readsByText.getOrInsertComputed(text, () => readText(text)),
+  };
+};
 
 export { createYamlReader };

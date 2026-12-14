@@ -1,11 +1,9 @@
-import { HIT_LIMIT_VARIABLE, limitHits } from '#/root';
-
-globalThis.__stryker__ ??= {};
+import { limitHits } from '#/root';
 
 limitHits({
+  env: process.env,
   exit: (code) => {
     process.exit(code);
   },
-  hitLimit: Number(process.env[HIT_LIMIT_VARIABLE]),
-  namespace: globalThis.__stryker__,
+  globalScope: globalThis,
 });

@@ -284,18 +284,20 @@ module mbt_presets {
     }
   }
 
-  action addUnit = {
-    nondet l = LOCS.oneOf()
-    nondet roll = 1.to(10).oneOf()
-    nondet good = GOOD.oneOf()
-    nondet bad = BAD.oneOf()
-    nondet excluded = Set("a", "a/b", "fx").powerset().oneOf()
-    nondet books = BOOK_SETS.oneOf()
-    nondet paths = RELS.powerset().oneOf()
-    nondet offs = RULES.powerset().oneOf()
-    nondet hook = HOOKS.oneOf()
-    all {
-      not(project.decls.keys().contains(l)),
+  // Why: the folder is drawn among those that hold no unit, as a draw the guard refuses has the
+  // simulator retry every other choice of the action before it gives up.
+  action addUnit = all {
+    LOCS.exclude(project.decls.keys()) != Set(),
+    {
+      nondet l = LOCS.exclude(project.decls.keys()).oneOf()
+      nondet roll = 1.to(10).oneOf()
+      nondet good = GOOD.oneOf()
+      nondet bad = BAD.oneOf()
+      nondet excluded = Set("a", "a/b", "fx").powerset().oneOf()
+      nondet books = BOOK_SETS.oneOf()
+      nondet paths = RELS.powerset().oneOf()
+      nondet offs = RULES.powerset().oneOf()
+      nondet hook = HOOKS.oneOf()
       become(
         project.with(
           "decls",
@@ -303,8 +305,8 @@ module mbt_presets {
         AddUnit(l),
         Set(),
         answer,
-        report),
-    }
+        report)
+    },
   }
 
   action removeUnit = {

@@ -1,0 +1,23 @@
+{
+  "extends": [
+    "./.droneey/constitution/presets.gen/tsc/tsconfig.json"
+  ],
+  "compilerOptions": {
+    "paths": {
+      "#/*": [
+        "./src/*"
+      ]
+    }
+  },
+  "references": [
+    {
+      "path": "../../model"
+    },
+    {
+      "path": "../../@design/browser"
+    },
+    {
+      "path": "../site-modules"
+    }
+  ]
+}

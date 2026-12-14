@@ -4,7 +4,12 @@ import { createFileRoute, notFound, useLocation, useRouter } from '@tanstack/rea
 
 import type { Page } from '#/features/content';
 import { openPage } from '#/features/content';
-import { DocsErrorScreen, DocsPageScreen, formatDocsPageTitle } from '#/presentation';
+import {
+  DocsErrorScreen,
+  DocsPageScreen,
+  formatDocsPageTitle,
+  retryFailedReads,
+} from '#/presentation';
 
 import type { RouterContext } from '../../wiring';
 
@@ -26,12 +31,15 @@ function DocsError(): ReactElement {
 
   return (
     <DocsErrorScreen
-      onRetry={async () => {
-        await queryClient.resetQueries({
-          predicate: (query) => query.state.status === 'error',
-        });
-        await router.invalidate();
-      }}
+      onRetry={() =>
+        retryFailedReads({
+          queryClient,
+          reload: () => {
+            window.location.reload();
+          },
+          router,
+        })
+      }
     />
   );
 }
@@ -51,8 +59,7 @@ const loadDocsPage = ({
   };
 }): Promise<Page> =>
   openPage({
-    // Stryker disable next-line StringLiteral: the router always fills the splat, with the empty string for /docs itself
-    address: params._splat ?? '',
+    address: params._splat,
     findPage: context.findPage,
     mdxBodies: context.mdxBodies,
     notFound,

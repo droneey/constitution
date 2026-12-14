@@ -1,0 +1,56 @@
+[advanced]
+
+[[advanced.redirects]]
+source = "/"
+destination = "/v0.97.0/"
+kind = 302
+
+[[advanced.redirects]]
+source = "/docs"
+destination = "/v0.97.0/docs"
+kind = 302
+
+[[advanced.redirects]]
+source = "/llms.txt"
+destination = "/v0.97.0/llms.txt"
+kind = 302
+
+[[advanced.redirects]]
+source = "/llms-full.txt"
+destination = "/v0.97.0/llms-full.txt"
+kind = 302
+
+[[advanced.redirects]]
+source = "/docs/{**}"
+destination = "/v0.97.0/docs/$1"
+kind = 302
+
+[[advanced.headers]]
+source = "**"
+
+[advanced.headers.headers]
+Cache-Control = "no-cache"
+Content-Security-Policy = "script-src 'strict-dynamic' 'sha256-BVIJB8ij9CJohYf4/cuEFak42ounUZhFH1QgYIIjHxc='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
+Cross-Origin-Opener-Policy = "same-origin"
+Permissions-Policy = "accelerometer=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), serial=(), usb=()"
+Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+X-Content-Type-Options = "nosniff"
+X-Frame-Options = "DENY"
+
+[[advanced.headers]]
+source = "/v*/assets/**"
+
+[advanced.headers.headers]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[advanced.headers]]
+source = "/v0.97.0/_shell.html"
+
+[advanced.headers.headers]
+Content-Security-Policy = "script-src 'strict-dynamic' 'sha256-BVIJB8ij9CJohYf4/cuEFak42ounUZhFH1QgYIIjHxc='; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"
+
+[[advanced.headers]]
+source = "/v0.97.0/docs{/index.html,//index.html}"
+
+[advanced.headers.headers]
+Content-Security-Policy = "script-src 'strict-dynamic' 'sha384-JawyHuhqEMFMvdtX+VHylbI0hfJp2F7nvwFVRqqfuOoK5oW7TG/7V11Zs7zeFWIE'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'"

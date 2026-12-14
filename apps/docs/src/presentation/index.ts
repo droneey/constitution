@@ -5,4 +5,4 @@ export {
   DocsPageScreen,
   formatDocsPageTitle,
 } from './screens';
-export { checkIsThemeHotKey } from './utils';
+export { checkIsThemeHotKey, retryFailedReads } from './utils';

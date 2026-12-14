@@ -1,0 +1,9 @@
+# Why: mise installs yamllint from PyPI with this uv, on this python.
+[tools]
+ast-grep = "0.51.1"
+bun = "1.4.4"
+python = "3.14.8"
+rumdl = "0.2.79"
+tombi = "1.11.3"
+uv = "0.13.5"
+yamllint = "1.38.0"

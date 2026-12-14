@@ -37,7 +37,6 @@
   "include": [
     "${configDir}/src/**/*.ts",
     "${configDir}/src/**/*.tsx",
-    "${configDir}/scripts/**/*.ts",
     "${configDir}/tests/**/*.ts",
     "${configDir}/tests/**/*.tsx"
   ]

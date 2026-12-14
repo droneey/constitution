@@ -1,3 +1,4 @@
+import type { BookPage as SiteBookPage, SiteLayout } from '@droneey/docs-site-modules';
 import type { StructuredData } from 'fumadocs-core/mdx-plugins/remark-structure';
 import { createFromSource } from 'fumadocs-core/search/server';
 import type { LLMsWithPages, MetaData, PageData, Source } from 'fumadocs-core/source';
@@ -5,7 +6,6 @@ import { llms, loader } from 'fumadocs-core/source';
 
 import { memoizeUntilSucceeded } from '#/libs/once-succeeded';
 import { DOCS_ROUTE } from '#/shared/constants';
-import type { SiteLayout } from '#/shared/types';
 
 import type { Navigation, PageReaderPort, SiteExportPort } from '../../application/contracts';
 import type { Page } from '../../domain/page/entities';
@@ -42,15 +42,10 @@ interface SiteCollections {
   readonly quickStart: SiteCollection;
 }
 
-interface BookPage {
+interface BookPage extends SiteBookPage {
   readonly body: () => Promise<{
     readonly structuredData: StructuredData;
   }>;
-  readonly description: string;
-  readonly markdown: string;
-  readonly path: string;
-  readonly slugs: readonly string[];
-  readonly title: string;
 }
 
 interface FumadocsContentInput {

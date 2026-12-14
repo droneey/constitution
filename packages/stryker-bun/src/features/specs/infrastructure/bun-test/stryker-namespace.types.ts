@@ -7,8 +7,12 @@ interface StrykerNamespace {
   mutantCoverage?: MutantCoverage;
 }
 
+interface StrykerScope {
+  __stryker__?: StrykerNamespace | undefined;
+}
+
 declare global {
   var __stryker__: StrykerNamespace | undefined;
 }
 
-export type { StrykerNamespace };
+export type { StrykerScope };

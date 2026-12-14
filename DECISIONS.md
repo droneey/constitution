@@ -1370,29 +1370,28 @@ on a rule's own file
 - **Why.**
   One copy cannot drift, and a link reads well on GitHub and in an editor, where no plugin runs.
 
-## ADR-0063 — The site's server is program code, and the code that builds its pages is build code
+## ADR-0063 — The site's server is program code, and the code that builds its pages is a package of its own
 
-**Date:** 2026-12-04 · **Status:** Accepted
+**Date:** 2026-12-13 · **Status:** Accepted
 
 - **Decision.**
   In `apps/docs`, the Start server and everything an entry file reaches stay in `src/`: the router,
   the wiring, the routes with `/api/*`, `llms.txt` and the `.md` pages,
   and the Fumadocs adapters that answer them.
-  The code reached only from `vite.config.ts` or `source.config.ts` lives in `scripts/site/`:
+  The code that builds the pages lives in `@droneey/docs-site-build`:
   the Vite plugin that serves the book's pages,
   their bodies and the sidebar's layout as `#site/*` modules, the remark plugins,
-  the MDX schema and every reader of the repository.
-  `src/` never imports `scripts/`, and declarations in `src/root/site/` type the `#site/*` modules.
+  the MDX schema and every reader of the repository;
+  `vite.config.ts` and `source.config.ts` only hand it their settings.
+  `src/` never imports it: the declarations in `src/root/site/` type the `#site/*` modules with the
+  types of `@droneey/docs-site-modules`, which holds their ids and types and no code.
 - **Rejected.**
-  - The server in `scripts/` too, since the published site is prerendered:
+  - The server in the builder too, since the published site is prerendered:
     `run:dev:vite` serves the site from the same server, so it is a program the package runs,
     under the rules of shipped code.
-  - The build code left in `src/`: it would need exceptions from the rules on shipped code,
-    above all the dependencies it may import,
-    and each exception loosens them for the code that ships.
 - **Why.**
-  The build-code rule exempts code an entry file reaches even where only its output ships,
-  and the split by what an entry file reaches is the one a tool can check.
+  The split by what an entry file reaches is the one a tool can check,
+  and the contract both sides read is the only edge between the site and its builder.
 
 ## ADR-0064 — A rule holds only a fork that matters, and only its harm
 
@@ -1703,6 +1702,29 @@ on a rule's own file
 - **Why.**
   A contributor or an agent gets the repository's own toolchain in one step,
   isolated from the machine, with the speed of the machine, without a script of ours to keep.
+
+## ADR-0070 — Build code lives in a package of its own, and a tool's configuration only hands it settings
+
+**Date:** 2026-12-13 · **Status:** Accepted
+
+- **Decision.**
+  All code that only builds or generates a package lives in the source of a package of its own,
+  under every rule of the code that ships, with its own specs, coverage and mutation;
+  a file a tool loads to configure that build only hands the package its settings,
+  such as a folder named from the file's own place.
+  The docs site's builder, its releases and each design kit's Terrazzo build are such packages,
+  and the book holds no build-code folder.
+- **Rejected.**
+  - A `scripts/` folder beside the source: no rule or check of shipped code reaches it.
+  - The one-root rule narrowed so build code keeps a root of its own inside the package it builds:
+    the build would still ship with it or loosen the rules on what ships.
+  - "Production code" widened to `scripts/`: every rule would have to say which folder it means,
+    and the code would still sit in the package it builds.
+  - The docs site importing its builder's types: the site would depend on the tool that builds it;
+    the two share only the contract of the modules the builder serves (ADR-0063).
+- **Why.**
+  Build code is code that runs on every build, so it earns the rules that make code trustworthy,
+  and a package of its own is the one place they already reach.
 
 ## Old numbers
 

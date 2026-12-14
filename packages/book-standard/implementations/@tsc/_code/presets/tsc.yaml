@@ -95,7 +95,6 @@ unit-built-as-a-composite-project:
       include:
         - ${configDir}/${parameter.source-folder}/**/*.ts
         - ${configDir}/${parameter.source-folder}/**/*.tsx
-        - ${configDir}/${parameter.build-code-folder}/**/*.ts
         - ${configDir}/${parameter.separate-spec-folder}/**/*.ts
         - ${configDir}/${parameter.separate-spec-folder}/**/*.tsx
   - with:

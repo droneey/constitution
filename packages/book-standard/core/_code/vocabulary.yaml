@@ -110,15 +110,6 @@ concepts:
     part-of: []
     with: []
     definition: A **bug fix** is a change to the repository that corrects a defect.
-  - id: build-code-folder
-    preferred: build-code folder
-    admitted: []
-    kind-of: folder
-    part-of:
-      - package
-    with: []
-    definition: A package's **build-code folder** is the folder of the code that builds or
-      maintains the package and ships in none of its artefacts.
   - id: business-term
     preferred: term of the business
     admitted: []
@@ -1616,10 +1607,6 @@ parameters:
   - id: name-case
     type: text
     default: kebab-case
-    tighten: null
-  - id: build-code-folder
-    type: text
-    default: scripts
     tighten: null
   - id: colocated-spec-folder
     type: text

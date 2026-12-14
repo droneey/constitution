@@ -1,0 +1,9 @@
+id: surface-only-re-exports@typescript
+language: Tsx
+severity: error
+message: "A surface only re-exports by name: move this into a file of its own"
+files:
+  - "**/index.ts"
+ignores: []
+rule:
+  matches: surface-only-re-exports@typescript

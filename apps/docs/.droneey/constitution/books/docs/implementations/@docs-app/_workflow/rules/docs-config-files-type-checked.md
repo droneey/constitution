@@ -16,8 +16,7 @@ and follows none of its imports of sibling packages through `../`.
 
 Those files sit at the app's root, outside the source folder the book's `include` names,
 and Vite's `import.meta.env` and asset imports have no type without `vite/client`.
-The app reaches `packages/model` and `packages/@design/browser` through their sources,
-which are their own units' to check.
+The packages those files import are checked by their own units, which the app's project references.
 
 ## Examples
 

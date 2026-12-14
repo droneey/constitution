@@ -1,0 +1,18 @@
+languageGlobs:
+  # ast-grep
+  tsx:
+    - '*.ts'
+    - '*.mts'
+    - '*.cts'
+
+  # json
+  json:
+    - '*.jsonc'
+
+# ast-grep
+ruleDirs:
+  - .droneey/constitution/presets.gen/ast-grep/rules
+
+# typescript
+utilDirs:
+  - .droneey/constitution/presets.gen/ast-grep/utils

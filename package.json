@@ -47,7 +47,8 @@
   "workspaces": [
     "apps/*",
     "packages/*",
-    "packages/@design/*"
+    "packages/@design/*",
+    "packages/@docs/*"
   ],
   "devDependencies": {
     "@biomejs/biome": "2.6.3",

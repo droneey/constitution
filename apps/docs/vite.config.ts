@@ -1,29 +1,19 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 
-import bookManifest from '@droneey/constitution-book-standard/package.json' with { type: 'json' };
+import { siteModules } from '@droneey/docs-site-build/vite';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import { fumadocsMdx } from 'fumadocs-mdx/vite';
 import { nitro } from 'nitro/vite';
-import { defineConfig, runnerImport } from 'vite';
-import { z } from 'zod';
+import { defineConfig } from 'vite';
 
-const manifestShape = z.object({
-  version: z.string().regex(/^\d+\.\d+\.\d+$/),
-});
-
-// Why: the site documents the standard book, so it is served under the book's release.
-const { version: constitutionVersion } = manifestShape.parse(bookManifest);
-
-// Why: the model's sources are TypeScript that Node cannot load from the config's bundle,
-// so Vite's runner reads them, as fumadocs-mdx reads source.config.ts.
-const {
-  module: { createSiteModules },
-} = await runnerImport<typeof import('./scripts/site')>('./scripts/site/index.ts');
+import { DOCS_ROUTE, REPOSITORY_URL } from '#/shared/constants';
 
 export default defineConfig({
-  base: `/v${constitutionVersion}/`,
   server: {
     port: 3000,
     watch: {
@@ -37,7 +27,11 @@ export default defineConfig({
     },
   },
   plugins: [
-    createSiteModules(),
+    siteModules({
+      docsRoute: DOCS_ROUTE,
+      repositoryRoot: resolve(dirname(fileURLToPath(import.meta.url)), '../..'),
+      repositoryUrl: REPOSITORY_URL,
+    }),
     fumadocsMdx(),
     tailwindcss(),
     tanstackStart({

@@ -91,6 +91,18 @@ const readTextMap = <T>(
 const drawSeed = (): string =>
   process.env.QUINT_SEED ?? `0x${crypto.getRandomValues(new Uint32Array(1))[0]?.toString(16)}`;
 
+const readQuintHome = (): string => {
+  const home = process.env.QUINT_HOME;
+
+  // Why: without it Quint downloads its Rust evaluator unchecked;
+  // mise.toml sets it to the one mise.lock checks.
+  if (home === undefined) {
+    throw new Error('QUINT_HOME is not set: run the proofs in the environment mise.toml sets');
+  }
+
+  return home;
+};
+
 const drawTraces = (spec: string, seed: string): readonly unknown[] => {
   const folder = mkdtempSync(join(tmpdir(), 'model-traces-'));
 
@@ -101,9 +113,7 @@ const drawTraces = (spec: string, seed: string): readonly unknown[] => {
         'run',
         spec,
         '--mbt',
-        // Why: the TypeScript backend draws these traces from the npm package alone,
-        // with no evaluator to download.
-        '--backend=typescript',
+        '--backend=rust',
         `--seed=${seed}`,
         `--max-samples=${TRACES}`,
         `--n-traces=${TRACES}`,
@@ -111,16 +121,22 @@ const drawTraces = (spec: string, seed: string): readonly unknown[] => {
         `--out-itf=${join(folder, 'trace{seq}.itf.json')}`,
       ],
       {
-        // Why: Quint needs only its own binary on PATH and its cache under HOME.
-        env: Object.fromEntries(
+        // Why: Quint needs only its own binary on PATH,
+        // its cache under HOME and the evaluator QUINT_HOME holds.
+        env: Object.fromEntries([
           [
             'HOME',
+            process.env.HOME ?? '',
+          ],
+          [
             'PATH',
-          ].map((name) => [
-            name,
-            process.env[name] ?? '',
-          ]),
-        ),
+            process.env.PATH ?? '',
+          ],
+          [
+            'QUINT_HOME',
+            readQuintHome(),
+          ],
+        ]),
       },
     );
 

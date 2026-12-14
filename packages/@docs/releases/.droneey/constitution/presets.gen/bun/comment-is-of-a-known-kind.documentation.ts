@@ -1,0 +1,73 @@
+import type { Node } from 'typescript/ast';
+import { SyntaxKind } from 'typescript/ast';
+
+import type { Published } from './published-declarations.ts';
+import { nameHost, readPublishedUnit } from './published-declarations.ts';
+
+// Why: a JSDoc inside a body documents a local of the published declaration,
+// not one of its members.
+const bodyKinds = new Set<SyntaxKind>([
+  SyntaxKind.Block,
+  SyntaxKind.ArrowFunction,
+  SyntaxKind.FunctionExpression,
+]);
+
+function checkIsWithinSpan(host: Node, span: Node): boolean {
+  for (let current = host.parent; current !== undefined; current = current.parent) {
+    if (current.pos === span.pos && current.end === span.end) {
+      return true;
+    }
+
+    if (bodyKinds.has(current.kind)) {
+      return false;
+    }
+  }
+
+  return false;
+}
+
+function checkIsPublished(host: Node, published: readonly Published[]): boolean {
+  return published.some(
+    ({ node }) => (node.pos >= host.pos && node.end <= host.end) || checkIsWithinSpan(host, node),
+  );
+}
+
+// Stryker disable next-line MethodExpression: the runtime and the script, first in argv, name no file of the unit
+const unit = await readPublishedUnit(process.argv.slice(2));
+const findings: string[] = [];
+
+for (const { name, source } of unit.files) {
+  const published = unit.published.filter(({ file }) => file === source.path);
+
+  function visit(node: Node): void {
+    for (const jsDoc of node.jsDoc ?? []) {
+      const start = source.text.indexOf('/**', jsDoc.pos);
+      const text = source.text.slice(start, jsDoc.end);
+
+      if (!(/@(?:throws|deprecated)\b/u.test(text) || checkIsPublished(node, published))) {
+        const { line } = source.getLineAndCharacterOfPosition(start);
+
+        findings.push(
+          `${name}:${line + 1}: JSDoc on ${nameHost(node)}, which the package does not publish`,
+        );
+      }
+    }
+
+    node.forEachChild(visit);
+  }
+
+  visit(source);
+}
+
+await unit.close();
+
+for (const finding of findings) {
+  console.log(finding);
+}
+
+if (findings.length > 0) {
+  console.log(
+    `${findings.length} JSDoc on declarations the package does not publish: delete them, or keep only what a comment of a known kind says`,
+  );
+  process.exitCode = 1;
+}

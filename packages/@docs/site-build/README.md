@@ -1,0 +1,35 @@
+# Docs site builder
+
+`@droneey/docs-site-build`: the plugins that build the docs site from the repository.
+The site's configs only hand it their settings.
+
+```ts
+// vite.config.ts
+siteModules({
+  docsRoute: '/docs',
+  repositoryRoot: resolve(dirname(fileURLToPath(import.meta.url)), '../..'),
+  repositoryUrl: 'https://github.com/droneey/constitution',
+});
+```
+
+```ts
+// source.config.ts
+const { config, documents, glossary, guide, overview, quickStart } = siteSource({
+  docsRoute: '/docs',
+  repositoryRoot: resolve(dirname(fileURLToPath(import.meta.url)), '../..'),
+  repositoryUrl: 'https://github.com/droneey/constitution',
+});
+```
+
+| Setting | Meaning |
+|---|---|
+| `docsRoute` | the route the site serves its documentation under |
+| `repositoryRoot` | the repository's root, an absolute path, taken from the config file's own place |
+| `repositoryUrl` | the repository's address on GitHub, where a link to a file the site does not render leads |
+
+| Export | Gives |
+|---|---|
+| `./vite` | `siteModules`, the Vite plugin that serves the book's pages, their bodies and the sidebar's layout as the `#site/*` modules of `@droneey/docs-site-modules`, built in memory from `packages/book-standard` and the README, and serves the site under the standard book's release |
+| `./fumadocs` | `siteSource`, the fumadocs-mdx collections of the guides, the README's overview and quick start, the glossary and the documents, with the remark plugins that include files, lead links to the site, drop what GitHub alone shows and set the book's terms, and the global config that compiles the book's pages with their rule cards |
+
+Vite, fumadocs-mdx, fumadocs-core and Zod are peers: the plugins run on the site's own copies.

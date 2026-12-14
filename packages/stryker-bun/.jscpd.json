@@ -1,5 +1,5 @@
 {
-  "pattern": "{src,scripts}/**",
+  "pattern": "src/**",
   "format": [
     "typescript",
     "tsx"

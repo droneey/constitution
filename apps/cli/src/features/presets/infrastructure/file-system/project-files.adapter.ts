@@ -101,24 +101,41 @@ const findBook = (
   }
 };
 
-const createProjectFiles = (): ProjectFiles => ({
-  findBook,
-  inspect: (project, path): Inspection => {
-    const full = join(project, path);
+const createProjectFiles = (): ProjectFiles => {
+  // Why: each unit finds a book through its own link to one installed copy,
+  // so a copy is read from the disk once a run, by the folder its links lead to.
+  const booksByFolder = new Map<string, BookFiles | undefined>();
 
-    return {
-      kind: readKind(readStats(full)),
-      realPath: readProjectPath({
-        folder: findRealPath(project),
-        path: findRealPath(full),
-      }),
-    };
-  },
-  listFolder: (project, folder): readonly ProjectPath[] =>
-    listFiles(join(project, folder))
-      .map((path) => ProjectPath.require(toProjectPath(project, path)))
-      .toSorted(ProjectPath.compare),
-  readText: (project, path): string | undefined => readText(project, path),
-});
+  return {
+    findBook: (project, folder, name): BookFiles | undefined => {
+      const book = booksByFolder.getOrInsertComputed(findRealPath(join(project, folder)), () =>
+        findBook(project, folder, name),
+      );
+
+      return book === undefined
+        ? undefined
+        : {
+            ...book,
+            name,
+          };
+    },
+    inspect: (project, path): Inspection => {
+      const full = join(project, path);
+
+      return {
+        kind: readKind(readStats(full)),
+        realPath: readProjectPath({
+          folder: findRealPath(project),
+          path: findRealPath(full),
+        }),
+      };
+    },
+    listFolder: (project, folder): readonly ProjectPath[] =>
+      listFiles(join(project, folder))
+        .map((path) => ProjectPath.require(toProjectPath(project, path)))
+        .toSorted(ProjectPath.compare),
+    readText: (project, path): string | undefined => readText(project, path),
+  };
+};
 
 export { createProjectFiles };

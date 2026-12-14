@@ -1,0 +1,40 @@
+{
+  // knip
+  "entry": [
+    "**/entrypoints/**!",
+    "**/index.ts!",
+    "src/main.ts!",
+  ],
+  "project": [
+    "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
+    "!**/*.suite.*!",
+    "!**/*.e2e.test.*!",
+    "!**/*.fake.*!",
+    "!**/*.fixtures.*!",
+    "!**/*.golden.*!",
+    "!**/*.integration.test.*!",
+    "!**/__snapshots__/*.snap!",
+    "!**/*.test.*!",
+    "src/**/*.ts!",
+    "!src/**/__tests__/**!",
+  ],
+
+  "ignoreDependencies": [
+    // Why: a book is installed only for its path, which the unit's constitution.yaml names,
+    // and no code imports it.
+    "@droneey/constitution-book-standard",
+  ],
+  "ignoreBinaries": [
+    // yamllint
+    "ast-grep",
+    "rumdl",
+    "tombi",
+    "yamllint",
+    "mise",
+  ],
+  "ignore": [
+    "**/*.gen/**",
+    "**/*.gen.*",
+    ".droneey/constitution/presets.gen/**",
+  ],
+}

@@ -1,0 +1,25 @@
+{
+  "pattern": "src/**",
+  "format": [
+    "typescript",
+    "tsx"
+  ],
+  "ignore": [
+    "**/__tests__/**",
+    "**/e2e/**",
+    "**/*.suite.*",
+    "**/*.e2e.test.*",
+    "**/*.fake.*",
+    "**/*.fixtures.*",
+    "**/*.golden.*",
+    "**/*.integration.test.*",
+    "**/__snapshots__/*.snap",
+    "**/*.test.*",
+    "**/*.gen/**",
+    "**/*.gen.*",
+    ".droneey/constitution/presets.gen/**"
+  ],
+  "minLines": 5,
+  "minTokens": 50,
+  "exitCode": 1
+}

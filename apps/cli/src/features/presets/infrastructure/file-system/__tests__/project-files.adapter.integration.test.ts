@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readdirSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
@@ -181,6 +181,41 @@ describe('the project files adapter over the disk, reading', () => {
         },
       ],
       name: './node_modules/b',
+    });
+  });
+});
+
+describe('the project files adapter over the disk, finding one book from several units', () => {
+  it("should read a book's installed copy once, whatever unit's link leads to it", () => {
+    // Arrange
+    const project = layFolder({
+      files: {
+        'apps/a/node_modules/.keep': '',
+        'apps/c/node_modules/.keep': '',
+        'packages/b/book.yaml': 'id: b\n',
+      },
+      links: {
+        'apps/a/node_modules/b': '../../../packages/b',
+        'apps/c/node_modules/b': '../../../packages/b',
+      },
+    });
+    const projectFiles = createProjectFiles();
+
+    projectFiles.findBook(project, buildPath('apps/a/node_modules/b'), './node_modules/b');
+    writeFileSync(join(project, 'packages/b/book.yaml'), 'id: changed\n');
+
+    // Act
+    const book = projectFiles.findBook(project, buildPath('apps/c/node_modules/b'), 'b');
+
+    // Assert
+    expect(book).toStrictEqual({
+      files: [
+        {
+          path: 'book.yaml',
+          text: 'id: b\n',
+        },
+      ],
+      name: 'b',
     });
   });
 });

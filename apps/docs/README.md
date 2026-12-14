@@ -47,7 +47,7 @@ each unpacked under its version, and the working tree's build where no release c
 the sites of v0.95.0 and earlier write markup from strings,
 which the Trusted Types policy below blocks, so they are not served,
 and while no later release exists the image serves the working tree's build alone;
-`scripts/fetch-releases/main.ts` lays them out at the image's build.
+`@droneey/docs-releases` (`packages/@docs/releases`) lays them out at the image's build.
 It writes `versions.json`, which the version menu of every release's site reads at the host's root,
 listing every release but the pre-releases, redirects `/`,
 `/docs/…` and `llms*.txt` to the release GitHub calls the latest,
@@ -58,7 +58,7 @@ which shows the not-found page.
 A build with `--secret id=github_token,env=GITHUB_TOKEN` lifts the API's limit of 60 requests an
 hour, and `--no-cache-filter releases` reads the releases again after one is promoted.
 
-The script also writes the host's headers to `server.toml`:
+It also writes the host's headers to `server.toml`:
 every document gets a content security policy that allows only its own scripts,
 each inline one by its hash and each one it loads by the integrity it binds it to,
 and requires Trusted Types; every answer gets the other security headers and its caching.
@@ -70,14 +70,13 @@ and reads them from what it sends.
 | Folder | Holds |
 |---|---|
 | `src/client.tsx`, `src/server.ts` | the entry files: the tab's hydration, and the server's, which builds the content once and hands it to every request as its context |
-| `src/root` | the wiring of every adapter and use case per router, the server's content, the query client, the routes, the router and the document, which hand each screen its data, and the declarations of the `#site/*` modules the build serves |
+| `src/root` | the wiring of every adapter and use case per router, the server's content, the routes, the router and the document, which hand each screen its data, and the declarations of the `#site/*` modules the build serves, typed by `@droneey/docs-site-modules` |
 | `src/presentation` | the documentation's screens and widgets, the styles of rendered rules, and the translations |
 | `src/features/content` | the pages, their navigation and their search, read through TanStack Query behind ports: `infrastructure/fumadocs` serves them on the server and exports them as files, and `infrastructure/static-site` reads those files and searches their index in the tab |
 | `src/features/releases` | the releases the version menu lists, read in the tab from the host's `versions.json` through TanStack Query |
-| `src/libs` | the Fumadocs components the site composes and their skin, with `keepOneLayout` and the sidebar's hooks; the compiled bodies of the pages; the read of a served JSON file within a timeout |
-| `scripts/fetch-releases` | the image's releases, the not-found page and the host's `server.toml`, laid out from GitHub's releases |
-| `scripts/site` | the build: `siteModules`, the Vite plugin that serves the book's pages, their bodies and the sidebar's layout from memory, the remark plugins, the schema and the readers of the repository |
-| `docker`, `compose.yaml`, `scripts/*.sh` | the image, its Compose services, the script that runs them and the one that lays out the releases' sites |
+| `src/libs` | the Fumadocs components the site composes and their skin, with `keepOneLayout` and the sidebar's hooks; the compiled bodies of the pages; the read of a served JSON file within a timeout; the query client; the context Start hands a request |
+| `vite.config.ts`, `source.config.ts` | the build's settings, handed to `@droneey/docs-site-build` (`packages/@docs/site-build`), which builds the book's pages, their bodies, the sidebar's layout and the collections from the repository |
+| `docker`, `compose.yaml` | the image and its Compose services |
 
 The site's look is `@droneey/design-browser`'s: its stylesheet,
 its Tailwind theme and its components,

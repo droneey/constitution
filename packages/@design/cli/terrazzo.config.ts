@@ -1,5 +1,9 @@
-import { createTerrazzoConfig } from './scripts/terrazzo/index.ts';
+import { createTerrazzoConfig } from '@droneey/design-terrazzo-cli';
+import type { ConfigInit } from '@terrazzo/parser';
 
-export default createTerrazzoConfig({
+const config: ConfigInit = createTerrazzoConfig({
   constantsDir: 'src/theme/constants/',
+  outDir: new URL('./', import.meta.url),
 });
+
+export default config;
