@@ -1,4 +1,3 @@
-# git
 *.pem
 *.key
 *.p12
@@ -41,25 +40,15 @@ id_rsa
 .env*
 !.env.example
 
-# js-runtime/bun
-
-# js-runtime
 **/node_modules/
 lefthook-local.yaml
 
-# mise
 mise.local.toml
 **/.local/**
 
-# python
 __pycache__/
 *.py[cod]
 *.egg-info/
 
-# rumdl
-
-# uv
 .venv/
 **/dist/
-
-# lefthook

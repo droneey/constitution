@@ -1,4 +1,3 @@
-# syncpack
 formatBugs: false
 formatRepository: false
 sortAz:
@@ -37,7 +36,6 @@ sortFirst:
   - peerDependencies
   - peerDependenciesMeta
 versionGroups:
-  # syncpack
   - label: A dependency comes only from a registry
     dependencyTypes:
       - dev
@@ -48,8 +46,6 @@ versionGroups:
       - url
     isBanned: true
 
-  # js-runtime/bun
-  # bun
   - label: The repository's own units use the workspace protocol
     dependencies:
       - $LOCAL

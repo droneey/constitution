@@ -22,7 +22,6 @@ coveragePathIgnorePatterns = [
   "../**",
 ]
 
-# bun-test
 # Why: the coverage run takes every unit spec too, so it refuses the network as the unit run does.
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",

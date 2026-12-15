@@ -1,7 +1,6 @@
 # fumadocs-mdx's generated content
 .source/
 
-# git
 *.pem
 *.key
 *.p12
@@ -53,25 +52,7 @@ reports/mutation/
 .env*
 !.env.example
 
-# js-runtime/bun
-
-# bun-test
-
-# js-runtime
 **/node_modules/
 
-# mise
 mise.local.toml
 **/.local/**
-
-# rumdl
-
-# stryker
-
-# tanstack-router
-
-# tanstack-start
-
-# tsc
-
-# vite

@@ -1,4 +1,3 @@
-# bun-test
 [test]
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
@@ -9,6 +8,5 @@ randomize = true
 pathIgnorePatterns = ["tests/**", "**/tests/**", "**/*.integration.test.*"]
 coverage = false
 
-# js-runtime/bun
 [run]
 bun = true

@@ -22,7 +22,6 @@ coveragePathIgnorePatterns = [
   "../**"
 ]
 
-# bun-test
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",
   "./src/__tests__/property-seed.fixtures.ts",

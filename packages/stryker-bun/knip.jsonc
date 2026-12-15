@@ -1,5 +1,4 @@
 {
-  // knip
   "entry": [
     "**/entrypoints/**!",
     "**/index.ts!",
@@ -8,14 +7,12 @@
     "src/main.{ts,tsx}!",
   ],
   "ignoreBinaries": [
-    // yamllint
     "ast-grep",
     "tombi",
     "yamllint",
     "mise",
   ],
 
-  // knip
   "project": [
     "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
     "!**/*.suite.*!",
@@ -32,7 +29,6 @@
     "tests/**/*.{ts,tsx}",
   ],
 
-  // stryker
   "ignoreDependencies": [
     "@stryker-mutator/command-runner",
     "@informalsystems/quint",

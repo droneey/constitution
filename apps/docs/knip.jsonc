@@ -1,6 +1,5 @@
 {
   "entry": [
-    // knip
     "**/entrypoints/**!",
     "**/index.ts!",
     "!**/routes/**/*.ts!",
@@ -16,14 +15,11 @@
     "src/index.{ts,tsx}!",
     "src/main.{ts,tsx}!",
 
-    // tanstack-start
     "src/router.{ts,tsx}!",
     "src/client.{ts,tsx}!",
 
-    // tanstack-router
     "src/root/routes/**/*.{ts,tsx}!",
 
-    // tanstack-start
     "src/root/router.{ts,tsx}!",
     "source.config.ts",
   ],
@@ -35,7 +31,6 @@
     "src/root/routeTree.gen.ts",
   ],
 
-  // stryker
   "ignoreDependencies": [
     "@stryker-mutator/command-runner",
     "@stryker-mutator/bun-specs-runner",
@@ -53,7 +48,6 @@
     "fumadocs-mdx",
   ],
 
-  // knip
   "project": [
     "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
     "!**/*.suite.*!",
@@ -78,19 +72,9 @@
     "tombi",
     "yamllint",
 
-    // hadolint
     "dclint",
     "hadolint",
 
-    // mise
     "mise",
-
-    // osv-scanner
-
-    // shellcheck
-
-    // shfmt
-
-    // yamllint
   ],
 }

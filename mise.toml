@@ -40,7 +40,6 @@ postinstall = [
   "lefthook install"
 ]
 
-# mise
 [settings]
 lockfile = true
 minimum_release_age = "3d"

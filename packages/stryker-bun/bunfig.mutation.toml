@@ -1,4 +1,3 @@
-# stryker
 [test]
 preload = [
   "./.droneey/constitution/presets.gen/bun-test/test-runs-in-a-sandbox.ts",

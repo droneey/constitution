@@ -5,7 +5,6 @@
     "@droneey/constitution-book-standard",
   ],
 
-  // knip
   "entry": [
     "**/entrypoints/**!",
     "**/index.ts!",

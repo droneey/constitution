@@ -1,5 +1,4 @@
 [test]
 root = "tests/e2e"
 
-# bun-test
 randomize = true

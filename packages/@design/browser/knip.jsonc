@@ -1,5 +1,4 @@
 {
-  // knip
   "entry": [
     "**/entrypoints/**!",
     "**/index.css!",
@@ -24,7 +23,6 @@
     "tests/**/*.{ts,tsx}",
   ],
 
-  // stryker
   "ignoreDependencies": [
     "@stryker-mutator/command-runner",
     "@stryker-mutator/bun-specs-runner",
@@ -39,7 +37,6 @@
     "@droneey/constitution-book-stryker-bun",
   ],
   "ignoreBinaries": [
-    // yamllint
     "ast-grep",
     "rumdl",
     "tombi",

@@ -6,6 +6,5 @@ tests/acceptance/fixtures/**
 # the acceptance books: records written wrong on purpose, read as data
 tests/acceptance/fixtures/
 
-# ast-grep
 ast-grep.gen/
 ast-grep-utils.gen/

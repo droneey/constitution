@@ -1,4 +1,3 @@
-# git
 *.pem
 *.key
 *.p12
@@ -26,9 +25,7 @@ id_rsa
 .env*
 !.env.example
 
-# js-runtime/bun
 .npmrc
 
-# js-runtime
 **/node_modules/
 *.tgz

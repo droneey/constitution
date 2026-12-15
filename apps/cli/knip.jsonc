@@ -1,7 +1,6 @@
 {
   "$schema": "./node_modules/knip/schema-jsonc.json",
 
-  // knip
   "entry": [
     "**/entrypoints/**!",
     "**/index.ts!",
@@ -10,7 +9,6 @@
     "src/main.{ts,tsx}!",
   ],
 
-  // stryker
   "ignoreDependencies": [
     "@stryker-mutator/command-runner",
     "@informalsystems/quint",
@@ -23,7 +21,6 @@
     "@droneey/constitution-book-stryker-bun",
   ],
   "ignoreBinaries": [
-    // yamllint
     "ast-grep",
     "rumdl",
     "tombi",
@@ -39,7 +36,6 @@
     "tests/acceptance/fixtures/**",
   ],
 
-  // knip
   "project": [
     "**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}!",
     "!**/*.suite.*!",

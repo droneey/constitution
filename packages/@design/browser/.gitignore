@@ -3,7 +3,6 @@
 /src/integrations/tailwind/*.gen.*
 /src/theme/constants/*.gen.*
 
-# git
 *.pem
 *.key
 *.p12
@@ -51,17 +50,6 @@ reports/mutation/
 .env*
 !.env.example
 
-# js-runtime/bun
-
-# bun-test
-
-# js-runtime
 **/node_modules/
 mise.local.toml
 **/.local/**
-
-# rumdl
-
-# stryker
-
-# tsc

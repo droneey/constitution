@@ -8,11 +8,9 @@ preload = [
   "./src/__tests__/sandbox.fixtures.ts"
 ]
 
-# bun-test
 randomize = true
 coverage = false
 pathIgnorePatterns = ["tests/**", "**/tests/**", "**/*.integration.test.*"]
 
-# js-runtime/bun
 [run]
 bun = true
