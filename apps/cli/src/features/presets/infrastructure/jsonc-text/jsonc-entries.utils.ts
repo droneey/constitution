@@ -89,7 +89,6 @@ const setValue = (splicing: Splicing, entry: Node, setting: YamlValue): EditSpli
 interface NewEntry {
   readonly container: Node;
   readonly entry: (indent: string) => string | undefined;
-  readonly index: number;
 }
 
 const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
@@ -110,15 +109,12 @@ const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
     return FileText.notSpliced;
   }
 
-  if (container.type === 'array' || !interior.includes('\n')) {
+  if (!interior.includes('\n')) {
     return createSpliced(splicing, [
       {
         end: closing,
         start: container.offset + 1,
-        text:
-          container.type === 'array'
-            ? entry
-            : `${lineEnd}${outer}${unit}${entry}${lineEnd}${outer}`,
+        text: `${lineEnd}${outer}${unit}${entry}${lineEnd}${outer}`,
       },
     ]);
   }
@@ -175,32 +171,19 @@ const insertAfterComma = (
 
 const insertEntry = (splicing: Splicing, added: NewEntry): EditSpliced => {
   const { text } = splicing;
-  const siblings = readChildren(added.container);
-  const next = siblings[added.index];
-  const last = siblings.at(-1);
+  const last = readChildren(added.container).at(-1);
 
   if (last === undefined) {
     return insertIntoEmpty(splicing, added);
   }
 
-  const anchor = next ?? last;
-  const isOwnLine = checkIsAloneBefore(text, anchor.offset);
-  const indent = readIndent(text, anchor.offset);
+  const isOwnLine = checkIsAloneBefore(text, last.offset);
+  const indent = readIndent(text, last.offset);
   const entry = added.entry(indent);
   const gap = isOwnLine ? `${splicing.layout.lineEnd}${indent}` : ' ';
 
   if (entry === undefined) {
     return FileText.notSpliced;
-  }
-
-  if (next !== undefined) {
-    return createSpliced(splicing, [
-      {
-        end: next.offset,
-        start: next.offset,
-        text: `${entry},${gap}`,
-      },
-    ]);
   }
 
   const afterLast = findNext(text, findNodeEnd(last));
@@ -296,15 +279,6 @@ const removeEntry = (splicing: Splicing, { container, entry }: HeldEntry): EditS
     start: entry.offset,
   });
 
-  if (siblings.length === 1 && container.type === 'array') {
-    return removeSpan(splicing, [
-      {
-        end: findNodeEnd(container) - 1,
-        start: container.offset + 1,
-      },
-    ]);
-  }
-
   if (index < siblings.length - 1 || previous === undefined) {
     return removeSpan(splicing, [
       own,
@@ -368,7 +342,6 @@ const setEdit = (
     ? insertEntry(splicing, {
         container: parent,
         entry: writeProperty(last.k, edit.value, splicing.layout),
-        index: readChildren(parent).length,
       })
     : FileText.notSpliced;
 };
@@ -378,6 +351,44 @@ const findList = (splicing: Splicing, list: LeafPath): Node | undefined => {
   const node = entry === undefined ? undefined : readValueNode(entry);
 
   return node?.type === 'array' ? node : undefined;
+};
+
+// Why: keeping each comment beside its item would take a comment parser for each format,
+// so a list the books edit is written again whole, one item a line, without the comments
+// among its items; a comment after `[` speaks of the whole list and stays.
+const replaceItems = (
+  splicing: Splicing,
+  list: Node,
+  change: (items: readonly string[], indent: string) => readonly string[] | undefined,
+): EditSpliced => {
+  const { text } = splicing;
+  const { lineEnd, unit } = splicing.layout;
+  const indent = readIndent(text, list.offset);
+  const items = change(
+    readChildren(list).map((child) => text.slice(child.offset, findNodeEnd(child))),
+    `${indent}${unit}`,
+  );
+  const rest = text
+    .slice(list.offset + 1, TextLines.findLineEnd(text, list.offset))
+    .replace(/\r?\n/, '');
+  const comment = rest.trim();
+  const isComment =
+    comment.startsWith('//') ||
+    (comment.startsWith('/*') && comment.indexOf('*/', 2) === comment.length - 2);
+  const opening = isComment ? rest : '';
+
+  return items === undefined
+    ? FileText.notSpliced
+    : createSpliced(splicing, [
+        {
+          end: findNodeEnd(list),
+          start: list.offset,
+          text:
+            items.length === 0 && opening === ''
+              ? '[]'
+              : `[${opening}${items.map((each) => `${lineEnd}${indent}${unit}${each}`).join(',')}${lineEnd}${indent}]`,
+        },
+      ]);
 };
 
 const spliceItem = (
@@ -390,30 +401,23 @@ const spliceItem = (
   >,
 ): EditSpliced => {
   const list = findList(splicing, edit.list);
-  const listed = list === undefined ? undefined : readChildren(list)[edit.index];
 
   if (list === undefined) {
     return FileText.notSpliced;
   }
 
-  if (edit.kind === EditKind.RemoveItem) {
-    return listed === undefined
-      ? FileText.notSpliced
-      : removeEntry(splicing, {
-          container: list,
-          entry: listed,
+  return edit.kind === EditKind.RemoveItem
+    ? replaceItems(splicing, list, (items) =>
+        edit.index < items.length ? items.toSpliced(edit.index, 1) : undefined,
+      )
+    : replaceItems(splicing, list, (items, indent) => {
+        const written = JsonTree.write(edit.value, {
+          indent,
+          layout: splicing.layout,
         });
-  }
 
-  return insertEntry(splicing, {
-    container: list,
-    entry: (indent) =>
-      JsonTree.write(edit.value, {
-        indent,
-        layout: splicing.layout,
-      }),
-    index: edit.index,
-  });
+        return written === undefined ? undefined : items.toSpliced(edit.index, 0, written);
+      });
 };
 
 const removeKey = (splicing: Splicing, path: LeafPath): EditSpliced => {

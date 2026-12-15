@@ -109,13 +109,27 @@ Which way each tool goes is its book's choice.
 ### In a project's own files
 
 In a root file, the program owns exactly the leaves the books set, the import line among them.
-Every other key, comment and line is the project's, and stays as it is.
+Every other key, comment and line is the project's, and stays as it is,
+save the comments inside a list `write` writes again.
 
 - **Owned leaves.**
   `write` sets each, and a value the project put there is overwritten and reported.
-  It edits only those leaves' spans, appends what it adds,
+  It edits only those leaves' spans, appends a key it adds,
   keeps the file's own style and never sorts; order and format are the project's tools'.
   `check` compares the owned leaves by value.
+- **Lists.**
+  A TOML inline array, a JSON array or a YAML block list that `write` adds an item to
+  or takes one from is written again whole, one item a line, as the program writes every list.
+  Each item keeps its text, a comment inside it included;
+  the comments between the items and after them on their lines go.
+  What lies outside the list stays: a comment above its key or on the key's line,
+  after the `[` that opens it on that line, after the `]` that closes it,
+  and in YAML the lines above its first item's dash and below its last item.
+  A YAML list that becomes empty, or gets its first item,
+  is written again with its key as `l: []` or `l:` with the item under it,
+  and the comments beside the key go with it; a YAML file that is a list is never left empty.
+  An array of TOML tables, `[[t]]`, is edited table by table, the others kept as they are.
+  `write` writes no comment of its own, so a comment about such a list goes above its key.
 - **Lines and blocks.**
   A list written to a lines file, such as `.gitignore`, is one item per line,
   and an owned line is known by its exact text.

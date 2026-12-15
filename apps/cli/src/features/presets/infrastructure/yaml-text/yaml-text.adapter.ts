@@ -1,16 +1,7 @@
 import type { YamlReader, YamlValue } from '@droneey/constitution-model';
 import { YamlReadStatus } from '@droneey/constitution-model';
-import type { Pair, YAMLMap, YAMLSeq } from 'yaml';
-import {
-  Document,
-  isAlias,
-  isCollection,
-  isMap,
-  isNode,
-  isScalar,
-  isSeq,
-  parseDocument,
-} from 'yaml';
+import type { Document, Pair, YAMLMap, YAMLSeq } from 'yaml';
+import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
 
 import type { YamlText } from '../../application/contracts';
 import type { Edit, LeafPath, Segment } from '../../domain/shared/value-objects';
@@ -24,14 +15,9 @@ import type {
   Span,
 } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
+import { INDENT_SPACES, YamlTree } from './yaml-tree.utils';
 
-const INDENT_SPACES = 2;
-
-// Why: a line is never folded, so a long text stays one scalar on one line.
-const WRITE_OPTIONS = {
-  indent: INDENT_SPACES,
-  lineWidth: 0,
-} as const;
+const { checkIsBlocked, findLastEnd, readSpan, write } = YamlTree;
 
 enum LocatedKind {
   Found = 'found',
@@ -71,48 +57,7 @@ const parse = ({ yamlReader }: YamlTextPorts, text: string): Parsed => {
   return FileText.createParsed(parseDocument(text).contents === null ? new Map() : read.value);
 };
 
-// Why: the tree goes to the package as maps, never a plain object,
-// so its key order is its own whatever the keys.
-const convertToNative = (node: YamlValue): unknown => {
-  if (Array.isArray(node)) {
-    return node.map(convertToNative);
-  }
-
-  if (node instanceof Map) {
-    return new Map(
-      node.entries().map(([key, child]) => [
-        key,
-        convertToNative(child),
-      ]),
-    );
-  }
-
-  return typeof node === 'object' && 'tag' in node ? convertToNative(node.value) : node;
-};
-
-const write = (setting: YamlValue): string =>
-  new Document(convertToNative(setting)).toString(WRITE_OPTIONS);
-
 const render = (tree: YamlValue): Rendered => FileText.createRendered(write(tree));
-
-// Why: an alias, an anchor or a flow collection on an edit's path cannot be spliced
-// without writing it again.
-const checkIsBlocked = (node: unknown): boolean =>
-  isAlias(node) ||
-  (isCollection(node) && node.flow === true) ||
-  (isNode(node) && typeof node.anchor === 'string');
-
-// Why: the package leaves a node's range out as `null` or `undefined`, so both read as no span.
-const readSpan = (node: unknown): Span | undefined => {
-  const range = (isNode(node) ? node.range : undefined) ?? undefined;
-
-  return range === undefined
-    ? undefined
-    : {
-        end: range[1],
-        start: range[0],
-      };
-};
 
 const createFoundPair = (held: HeldPair): Located => ({
   held,
@@ -214,12 +159,12 @@ const readPairSpan = (pair: Pair): Span => {
   const keyEnd = key?.end ?? start;
 
   return {
-    end: readSpan(pair.value)?.end ?? keyEnd,
+    end: findLastEnd(pair.value) ?? keyEnd,
     start,
   };
 };
 
-// Why: a block collection's span ends at the start of the line after it,
+// Why: a block collection's or a block text's span ends at the start of the line after it,
 // which is already past its last line.
 const findSpanEnd = (text: string, end: number): number =>
   text[end - 1] === '\n' ? end : TextLines.findLineEnd(text, end);
@@ -271,7 +216,8 @@ const insertPair = (
           indent: readIndent(text, readPairSpan(last).start),
           lineEnd,
         }),
-        offset: findSpanEnd(text, readPairSpan(last).end),
+        // Why: a block value's range runs past the comments below it, so a new key goes under them.
+        offset: findSpanEnd(text, readSpan(last.value)?.end ?? readPairSpan(last).end),
       });
 };
 
@@ -355,7 +301,11 @@ interface FoundSequence {
 const findSequence = (splicing: Splicing, list: LeafPath): FoundSequence | undefined => {
   const located = locate(splicing.document, list);
 
-  return located?.kind === LocatedKind.Found && isSeq(located.node) && !checkIsBlocked(located.node)
+  // Why: a flow list holds its items in its own brackets, which only an empty one gives up.
+  return located?.kind === LocatedKind.Found &&
+    isSeq(located.node) &&
+    !(located.node.flow === true && located.node.items.length > 0) &&
+    located.node.anchor === undefined
     ? {
         held: located.held,
         node: located.node,
@@ -363,10 +313,54 @@ const findSequence = (splicing: Splicing, list: LeafPath): FoundSequence | undef
     : undefined;
 };
 
-const writeItem = (setting: YamlValue, at: LinePlace): string =>
-  `${at.indent}- ${write(setting)
-    .trimEnd()
-    .replaceAll('\n', `${at.lineEnd}${at.indent}${' '.repeat(INDENT_SPACES)}`)}${at.lineEnd}`;
+// Why: an item's dash opens a line at the list's column, its value's line or one above it;
+// the first item's dash is where the list starts, which may follow an explicit key's `:`.
+const findDash = (text: string, list: number, offset: number): number => {
+  const start = TextLines.findLineStart(text, offset);
+  const column = list - TextLines.findLineStart(text, list);
+
+  // Stryker disable next-line EqualityOperator: a list at a line's start has its first dash there, which the line check finds too
+  if (start <= list) {
+    return list;
+  }
+
+  return text.slice(start, start + column + 1).trimStart() === '-'
+    ? start + column
+    : findDash(text, list, start - 1);
+};
+
+// Why: keeping each comment beside its item would take a comment parser for each format,
+// so a list the books edit is written again whole, one item a line, without the comments
+// among its items; what comes before its first dash speaks of the whole list and stays.
+const replaceItems = (
+  { text }: Splicing,
+  node: YAMLSeq,
+  change: (items: readonly string[], at: LinePlace) => readonly string[],
+): readonly Replacement[] => {
+  // Stryker disable next-line OptionalChaining: a parsed block list holds its range
+  const start = readSpan(node)?.start ?? 0;
+  const at = {
+    indent: readIndent(text, start),
+    lineEnd: TextLines.readLineEnd(text),
+  };
+  const items = change(
+    node.items.map((each) => {
+      // Stryker disable next-line OptionalChaining: every item of a parsed block list holds its range
+      const dash = findDash(text, start, readSpan(each)?.start ?? start);
+
+      return text.slice(dash + 1, findLastEnd(each));
+    }),
+    at,
+  );
+
+  return [
+    {
+      end: findSpanEnd(text, findLastEnd(node) ?? start),
+      start,
+      text: items.map((each) => `-${each}${each.endsWith('\n') ? '' : at.lineEnd}`).join(at.indent),
+    },
+  ];
+};
 
 const insertItem = (
   splicing: Splicing,
@@ -376,32 +370,29 @@ const insertItem = (
     value: YamlValue;
   },
 ): Replacements => {
-  const { text } = splicing;
   const found = findSequence(splicing, edit.list);
-  // Stryker disable next-line ArrayDeclaration: an absent list holds no span either, so it is refused below as well
-  const items = found?.node.items ?? [];
-  const start = readSpan(found?.node)?.start;
-  const next = readSpan(items[edit.index]);
-  const last = readSpan(items.at(-1));
 
-  if (
-    items.some(checkIsBlocked) ||
-    // Stryker disable next-line ConditionalExpression: a parsed block list and its items hold their ranges, so its span is found with its last item's
-    start === undefined ||
-    // Stryker disable next-line ConditionalExpression: a parsed block list and its items hold their ranges, so its last item's span is found with its own
-    last === undefined
-  ) {
+  if (found === undefined) {
     return;
   }
 
-  return insertAt(text, {
-    lines: writeItem(edit.value, {
-      indent: readIndent(text, start),
-      lineEnd: TextLines.readLineEnd(text),
-    }),
-    offset:
-      next === undefined ? findSpanEnd(text, last.end) : TextLines.findLineStart(text, next.start),
-  });
+  if (found.node.items.length === 0) {
+    return found.held === undefined
+      ? undefined
+      : replacePair(splicing.text, found.held, [
+          edit.value,
+        ]);
+  }
+
+  return replaceItems(splicing, found.node, (items, at) =>
+    items.toSpliced(
+      edit.index,
+      0,
+      ` ${write(edit.value)
+        .trimEnd()
+        .replaceAll('\n', `${at.lineEnd}${at.indent}${' '.repeat(INDENT_SPACES)}`)}`,
+    ),
+  );
 };
 
 const removeItem = (
@@ -413,14 +404,7 @@ const removeItem = (
 ): Replacements => {
   const found = findSequence(splicing, edit.list);
 
-  if (found === undefined) {
-    return;
-  }
-
-  const listed = found.node.items[edit.index];
-  const span = checkIsBlocked(listed) ? undefined : readSpan(listed);
-
-  if (span === undefined) {
+  if (found === undefined || edit.index >= found.node.items.length) {
     return;
   }
 
@@ -428,12 +412,7 @@ const removeItem = (
     return found.held === undefined ? undefined : replacePair(splicing.text, found.held, []);
   }
 
-  return [
-    {
-      ...readLines(splicing.text, span),
-      text: '',
-    },
-  ];
+  return replaceItems(splicing, found.node, (items) => items.toSpliced(edit.index, 1));
 };
 
 const spliceIn = (splicing: Splicing, edit: Edit): Replacements => {

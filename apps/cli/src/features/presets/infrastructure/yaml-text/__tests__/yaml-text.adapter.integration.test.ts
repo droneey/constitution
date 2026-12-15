@@ -185,6 +185,14 @@ describe('the YAML text adapter, splicing', () => {
       text: 'l: {level: loose}\n',
     },
     {
+      condition: 'when a key goes after a key written without a value',
+      edits: [
+        setAt(readAt('n'), 1),
+      ],
+      spliced: undefined,
+      text: '? a\n',
+    },
+    {
       condition: 'when a key goes into a flow map',
       edits: [
         setAt(readAt('l', 'b'), 1),
@@ -199,6 +207,22 @@ describe('the YAML text adapter, splicing', () => {
       ],
       spliced: undefined,
       text: 'l: [a]\n',
+    },
+    {
+      condition: 'when the only item of a flow list goes',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: undefined,
+      text: 'l: [a]\n',
+    },
+    {
+      condition: 'when an item goes into an empty list that is the whole document',
+      edits: [
+        insertAt([], 0, 'x'),
+      ],
+      spliced: undefined,
+      text: '[]\n',
     },
     {
       condition: 'when the keyed item is absent',
@@ -276,6 +300,22 @@ describe('the YAML text adapter, splicing', () => {
       text: 'a:\n  c: 1\n',
     },
     {
+      condition: 'when a key goes after a list whose last item a comment follows',
+      edits: [
+        setAt(readAt('n'), 1),
+      ],
+      spliced: 'l:\n  - a: 1\n    # about a\nn: 1\n',
+      text: 'l:\n  - a: 1\n    # about a\n',
+    },
+    {
+      condition: 'when an item goes before a block text that blanks end the file with',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: 'l:\n  - |-\n    a   \n',
+      text: 'l:\n  - b\n  - |-\n    a   ',
+    },
+    {
       condition: 'when the removed pair is absent',
       edits: [
         {
@@ -287,9 +327,9 @@ describe('the YAML text adapter, splicing', () => {
       text: 'a: 1\n',
     },
     {
-      condition: 'when the removed item is absent',
+      condition: 'when the removed item lies one past the last',
       edits: [
-        removeAt(readAt('l'), 3),
+        removeAt(readAt('l'), 1),
       ],
       spliced: undefined,
       text: 'l:\n  - a\n',
@@ -338,11 +378,159 @@ describe("the YAML text adapter on the review's root files", () => {
       text: 'l:\n  - a\nb: 1\n',
     },
     {
-      condition: 'when an item goes and the comments of the others stay',
+      condition: 'when an item goes and the comments above and after the list stay',
+      edits: [
+        insertAt(readAt('l'), 2, 'c'),
+      ],
+      spliced: '# above\nl: # on l\n  # first\n  - a\n  - b\n  - c\n# after\nm: 1\n',
+      text: '# above\nl: # on l\n  # first\n  - a # on a\n  # between\n  - b\n# after\nm: 1\n',
+    },
+    {
+      condition: 'when an item goes after a map item whose last key holds no value',
+      edits: [
+        insertAt(
+          readAt('l'),
+          1,
+          new Map([
+            [
+              'z',
+              0,
+            ],
+          ]),
+        ),
+      ],
+      spliced: 'l:\n  - a: 1\n    b:\n  - z: 0\n  - c: 2\n',
+      text: 'l:\n  - a: 1\n    b:\n  # about c\n  - c: 2\n',
+    },
+    {
+      condition: 'when an item goes and an item whose value lies under its dash keeps its lines',
+      edits: [
+        insertAt(readAt('l'), 0, 'z'),
+      ],
+      spliced: 'l:\n  - z\n  -\n    a\n',
+      text: 'l:\n  -\n    a\n',
+    },
+    {
+      condition: 'when an item goes into an empty list',
+      edits: [
+        insertAt(readAt('l'), 0, 'z'),
+      ],
+      spliced: 'l:\n  - z\nm: 1\n',
+      text: 'l: [] # none yet\nm: 1\n',
+    },
+    {
+      condition: 'when an item goes into an indented list of a CRLF file whose item is a map',
+      edits: [
+        insertAt(readAt('a', 'l'), 1, 'z'),
+      ],
+      spliced: 'a:\r\n  l:\r\n    - x: 1\r\n      y: 2\r\n    - z\r\n',
+      text: 'a:\r\n  l:\r\n    - x: 1\r\n      y: 2\r\n',
+    },
+    {
+      condition: 'when an item after a block list item whose last key holds no value is removed',
       edits: [
         removeAt(readAt('l'), 1),
       ],
-      spliced: 'l:\n  - a # ours\n  # note\n',
+      spliced: 'l:\n  - - k:\n',
+      text: 'l:\n  - - k:\n  # about b\n  - b\n',
+    },
+    {
+      condition: 'when an item after a map item whose last value is a flow list is removed',
+      edits: [
+        removeAt(readAt('l'), 1),
+      ],
+      spliced: 'l:\n  - a: [1, 2]\n',
+      text: 'l:\n  - a: [1, 2] # c\n  - b\n',
+    },
+    {
+      condition: 'when an item after an item that is a block text is removed',
+      edits: [
+        removeAt(readAt('l'), 1),
+      ],
+      spliced: 'l:\n  - |\n    t\n',
+      text: 'l:\n  - |\n    t\n  - b\n',
+    },
+    {
+      condition: 'when a key goes into a map that a last line without an end of line follows',
+      edits: [
+        setAt(readAt('a', 'y'), 2),
+      ],
+      spliced: 'a:\n  x: 1\n  y: 2\nb: 1',
+      text: 'a:\n  x: 1\nb: 1',
+    },
+    {
+      condition: 'when an item is removed and a map item keeps its tag',
+      edits: [
+        removeAt(readAt('l'), 1),
+      ],
+      spliced: 'l:\n  - !!map\n    a: 1\n',
+      text: 'l:\n  - !!map\n    a: 1\n  - b\n',
+    },
+    {
+      condition: 'when an item goes after a map item set two blanks past its dash',
+      edits: [
+        insertAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: 'l:\n  -  a: 1\n     b: 2\n  - z\n  - b\n',
+      text: 'l:\n  -  a: 1\n     b: 2\n  - b\n',
+    },
+    {
+      condition: 'when an item goes into the list of an explicit key',
+      edits: [
+        insertAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: '? l\n: - a\n  - z\n  - b\n',
+      text: '? l\n: - a\n  - b\n',
+    },
+    {
+      condition: 'when an item beside a flow map item and an alias item is removed',
+      edits: [
+        removeAt(readAt('l'), 2),
+      ],
+      spliced: 'a: &a 1\nl:\n  - {b: 1}\n  - *a\n',
+      text: 'a: &a 1\nl:\n  - {b: 1}\n  - *a\n  - c\n',
+    },
+    {
+      condition:
+        'when the only item, whose last key holds no value, is removed and the comment below stays',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: 'l: []\n# about m\nm: 1\n',
+      text: 'l:\n  - a: 1\n    b:\n# about m\nm: 1\n',
+    },
+    {
+      condition: 'when the only item of a list that holds an anchor is removed',
+      edits: [
+        removeAt(readAt('l'), 0),
+      ],
+      spliced: undefined,
+      text: 'l: &ref\n  - a\n',
+    },
+    {
+      condition:
+        'when an item goes after an item whose dash a comment line holding a dash parts from its value',
+      edits: [
+        insertAt(readAt('l'), 2, 'z'),
+      ],
+      spliced: 'l:\n  - # first\n# - note\n    a\n  - b\n  - z\n',
+      text: 'l:\n  - # first\n# - note\n    a\n  - b\n',
+    },
+    {
+      condition:
+        "when an item goes after items whose comments leave their blanks at their lines' ends",
+      edits: [
+        insertAt(readAt('l'), 2, 'z'),
+      ],
+      spliced: 'l:\n  -   \n  - a: 1\n    b: \n  - z\n',
+      text: 'l:\n  -   # empty\n  - a: 1\n    b: # on b\n',
+    },
+    {
+      condition: 'when an item is removed and the comments among the items go',
+      edits: [
+        removeAt(readAt('l'), 1),
+      ],
+      spliced: 'l:\n  - a\n',
       text: 'l:\n  - a # ours\n  # note\n  - b\n',
     },
     {
@@ -456,8 +644,8 @@ describe('yamlText.spliceEdit', () => {
       spliced: buildSpliced('l:\n  - a\n  - c\nb: 1', [
         {
           end: 9,
-          start: 9,
-          text: '  - c\n',
+          start: 5,
+          text: '- a\n  - c\n',
         },
       ]),
       text: 'l:\n  - a\nb: 1',
@@ -522,8 +710,8 @@ describe('yamlText.spliceEdit', () => {
       spliced: buildSpliced('l:\n  - a\n  - b\n', [
         {
           end: 9,
-          start: 9,
-          text: '  - b\n',
+          start: 5,
+          text: '- a\n  - b\n',
         },
       ]),
       text: 'l:\n  - a\n',
@@ -551,8 +739,8 @@ describe('yamlText.spliceEdit', () => {
       spliced: buildSpliced('l:\n  - x\n  - a: 1\n    b: 2\n    c: 3\n', [
         {
           end: 9,
-          start: 9,
-          text: '  - a: 1\n    b: 2\n    c: 3\n',
+          start: 5,
+          text: '- x\n  - a: 1\n    b: 2\n    c: 3\n',
         },
       ]),
       text: 'l:\n  - x\n',
@@ -627,7 +815,13 @@ describe('yamlText.spliceEdit', () => {
     {
       condition: 'when an item goes into a list one of whose items holds an anchor',
       edit: insertAt(readAt('l'), 0, 'x'),
-      spliced: FileText.notSpliced,
+      spliced: buildSpliced('l:\n  - x\n  - &x a\n  - b\n', [
+        {
+          end: 18,
+          start: 5,
+          text: '- x\n  - &x a\n  - b\n',
+        },
+      ]),
       text: 'l:\n  - &x a\n  - b\n',
     },
     {

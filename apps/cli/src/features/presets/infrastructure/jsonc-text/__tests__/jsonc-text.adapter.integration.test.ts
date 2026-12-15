@@ -210,7 +210,7 @@ describe('jsonText.splice', () => {
           list: readAt('l'),
         },
       ],
-      spliced: '{"l": [2]}',
+      spliced: '{"l": [\n  2\n]}',
       text: '{"l": [1, 2]}',
     },
     {
@@ -453,7 +453,7 @@ describe("the JSON editor on the review's root files", () => {
       edits: [
         insertItemAt(readAt('l'), 0, 'x'),
       ],
-      spliced: '{"l": ["x"]}',
+      spliced: '{"l": [\n  "x"\n]}',
       text: '{"l": []}',
     },
     {
@@ -465,11 +465,12 @@ describe("the JSON editor on the review's root files", () => {
       text: '{"l": [\n  "y"\n]}',
     },
     {
-      condition: 'when an item goes before the item readAt its index on one line',
+      condition:
+        'when an item goes before the item at its index on one line, the list then one item a line',
       edits: [
         insertItemAt(readAt('l'), 0, 'x'),
       ],
-      spliced: '{"l": ["x", "y"]}',
+      spliced: '{"l": [\n  "x",\n  "y"\n]}',
       text: '{"l": ["y"]}',
     },
     {
@@ -498,11 +499,119 @@ describe("the JSON editor on the review's root files", () => {
       text: '',
     },
     {
-      condition: 'when the last item goes and a comment before it stays',
+      condition: 'when an item goes and the line comment after the opening bracket stays as it is',
+      edits: [
+        insertItemAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: '{\r\n  "l": [\t  // c  \r\n    "a",\r\n    "z"\r\n  ]\r\n}\r\n',
+      text: '{\r\n  "l": [\t  // c  \r\n    "a", // on a\r\n  ]\r\n}\r\n',
+    },
+    {
+      condition: 'when the only item goes and the block comment after the opening bracket stays',
+      edits: [
+        removeItemAt(readAt('l'), 0),
+      ],
+      spliced: '{\n  "l": [ /* c */\n  ]\n}\n',
+      text: '{\n  "l": [ /* c */\n    "a"\n  ]\n}\n',
+    },
+    {
+      condition: 'when an item goes and a block comment sharing its line with an item goes',
+      edits: [
+        insertItemAt(readAt('l'), 0, 'z'),
+      ],
+      spliced: '{"l": [\n  "z",\n  "a",\n  "b"\n]}',
+      text: '{"l": [ /* a */ "a",\n  "b"\n]}',
+    },
+    {
+      condition: 'when an item goes and the comments around the list stay',
+      edits: [
+        insertItemAt(readAt('l'), 1, 'b'),
+      ],
+      spliced: '{\n  // above\n  "l": [\n    "a",\n    "b"\n  ] // after\n}\n',
+      text: '{\n  // above\n  "l": ["a"] // after\n}\n',
+    },
+    {
+      condition:
+        'when an item goes into an indented list of a CRLF file that holds a map and a list',
+      edits: [
+        insertItemAt(readAt('a', 'l'), 2, 'z'),
+      ],
+      spliced:
+        '{\r\n  "a": {\r\n    "l": [\r\n      {"k": 1},\r\n      [2],\r\n      "z"\r\n    ]\r\n  }\r\n}\r\n',
+      text: '{\r\n  "a": {\r\n    "l": [{"k": 1}, [2]]\r\n  }\r\n}\r\n',
+    },
+    {
+      condition:
+        'when an item goes and a block comment that opens with a slash stays after the opening bracket',
+      edits: [
+        insertItemAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: '{"l": [ /*/ x */\n  "a",\n  "z"\n]}',
+      text: '{"l": [ /*/ x */\n  "a"\n]}',
+    },
+    {
+      condition: 'when a map goes in as an item',
+      edits: [
+        insertItemAt(
+          readAt('l'),
+          1,
+          new Map([
+            [
+              'k',
+              1,
+            ],
+          ]),
+        ),
+      ],
+      spliced: '{"l": [\n  "a",\n  {\n    "k": 1\n  }\n]}',
+      text: '{"l": ["a"]}',
+    },
+    {
+      condition: 'when an item goes and a comment after the first item on the opening line goes',
+      edits: [
+        insertItemAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: '{"l": [\n  "a",\n  "z"\n]}',
+      text: '{"l": [ "a" /* c */\n]}',
+    },
+    {
+      condition: 'when the removed item lies one past the last',
       edits: [
         removeItemAt(readAt('l'), 1),
       ],
-      spliced: '{"l": [1 /* x */ ]}',
+      spliced: undefined,
+      text: '{"l": ["a"]}',
+    },
+    {
+      condition: 'when the last key on its own line goes',
+      edits: [
+        removeAt(readAt('b')),
+      ],
+      spliced: '{"a": 1\n }',
+      text: '{"a": 1,\n "b": 2}',
+    },
+    {
+      condition: 'when the last key goes after a comment on its line',
+      edits: [
+        removeAt(readAt('b')),
+      ],
+      spliced: '{"a": 1 /* c */ }',
+      text: '{"a": 1, /* c */ "b": 2}',
+    },
+    {
+      condition: 'when a key goes that starts where a comment ends',
+      edits: [
+        removeAt(readAt('a')),
+      ],
+      spliced: '{/* c */"b": 2}',
+      text: '{/* c */"a": 1, "b": 2}',
+    },
+    {
+      condition: 'when the last item goes and the comment among the items goes',
+      edits: [
+        removeItemAt(readAt('l'), 1),
+      ],
+      spliced: '{"l": [\n  1\n]}',
       text: '{"l": [1, /* x */ 2]}',
     },
     {
@@ -564,7 +673,7 @@ describe("the JSON editor on the review's root files", () => {
         removeItemAt(readAt('ignore'), 1),
         insertItemAt(readAt('ignore'), 0, '**/*.gen/**'),
       ],
-      spliced: '{\n  "ignore": ["**/*.gen/**", "**/*.gen.*"]\n}\n',
+      spliced: '{\n  "ignore": [\n    "**/*.gen/**",\n    "**/*.gen.*"\n  ]\n}\n',
       text: '{\n  "ignore": ["**/*.gen.*", "**/*.gen/**"]\n}\n',
     },
     {
@@ -685,18 +794,6 @@ describe('jsonText.spliceEdit', () => {
       text: '{ "x": 0, "a": 1}',
     },
     {
-      condition: 'when an item goes whose comma follows a blank',
-      edit: removeItemAt(readAt('l'), 0),
-      spliced: buildSpliced('{"l": [2]}', [
-        {
-          end: 10,
-          start: 7,
-          text: '',
-        },
-      ]),
-      text: '{"l": [1 ,2]}',
-    },
-    {
       condition: 'when a keyed field changes after a plain item',
       edit: setAt(
         [
@@ -786,11 +883,11 @@ describe('jsonText.spliceEdit', () => {
     {
       condition: 'when an item goes into an empty list over two lines',
       edit: insertItemAt(readAt('l'), 0, 'x'),
-      spliced: buildSpliced('{"l": ["x"]}', [
+      spliced: buildSpliced('{"l": [\n  "x"\n]}', [
         {
-          end: 8,
-          start: 7,
-          text: '"x"',
+          end: 9,
+          start: 6,
+          text: '[\n  "x"\n]',
         },
       ]),
       text: '{"l": [\n]}',
@@ -861,9 +958,9 @@ describe('jsonText.spliceEdit', () => {
       edit: removeItemAt(readAt('l'), 0),
       spliced: buildSpliced('{"l": []}', [
         {
-          end: 10,
-          start: 7,
-          text: '',
+          end: 11,
+          start: 6,
+          text: '[]',
         },
       ]),
       text: '{"l": [ 1 ]}',
@@ -934,13 +1031,13 @@ describe('jsonText.spliceEdit', () => {
       text: '{\n    "a": 0\n}',
     },
     {
-      condition: 'when an item goes after a comment that ends where it starts',
+      condition: 'when an item goes and the comment among the items goes',
       edit: removeItemAt([], 0),
-      spliced: buildSpliced('[/* c */2]', [
+      spliced: buildSpliced('[\n  2\n]', [
         {
-          end: 11,
-          start: 8,
-          text: '',
+          end: 13,
+          start: 0,
+          text: '[\n  2\n]',
         },
       ]),
       text: '[/* c */1, 2]',
@@ -1050,12 +1147,6 @@ describe('jsonText.spliceEdit', () => {
       edit: insertItemAt(readAt('l'), 0, 'x'),
       spliced: FileText.notSpliced,
       text: '{"l": 1}',
-    },
-    {
-      condition: 'when the removed item is absent',
-      edit: removeItemAt(readAt('l'), 3),
-      spliced: FileText.notSpliced,
-      text: '{"l": [1]}',
     },
     {
       condition: 'when the whole file is removed',

@@ -14,17 +14,16 @@ import type {
   Replacement,
 } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
-import type { KeyValue, TomlKey } from './toml-lines.utils';
+import type { KeyValue, LinePlace, TomlKey } from './toml-lines.utils';
 import {
-  checkIsAloneOnLine,
   ITEM_INDENT,
   insertAt,
   listTables,
   placeLines,
   readIndent,
-  readLeading,
   readLineIndent,
   spreadArrays,
+  writeArray,
 } from './toml-lines.utils';
 import {
   checkIsUnder,
@@ -276,114 +275,68 @@ const removeKey = ({ program, text }: Splicing, keys: readonly TomlKey[]): Repla
       ];
 };
 
-const insertItem = (
+// Why: keeping each comment beside its item would take a comment parser for each format,
+// so a list the books edit is written again whole, one item a line, without the comments
+// among its items; a comment after `[` speaks of the whole list and stays.
+const replaceItems = (
   { text }: Splicing,
+  array: AST.TOMLArray,
+  change: (items: readonly string[], place: LinePlace) => readonly string[] | undefined,
+): Replacements => {
+  const place = {
+    indent: readLineIndent(text, array.range[0]),
+    lineEnd: TextLines.readLineEnd(text),
+  };
+  const items = change(
+    array.elements.map((element) => text.slice(element.range[0], element.range[1])),
+    place,
+  );
+  const rest = text
+    .slice(array.range[0] + 1, TextLines.findLineEnd(text, array.range[0]))
+    .replace(/\r?\n/, '');
+
+  return items === undefined
+    ? undefined
+    : [
+        {
+          end: array.range[1],
+          start: array.range[0],
+          text: writeArray(items, {
+            ...place,
+            opening: rest.trimStart().startsWith('#') ? rest : '',
+          }),
+        },
+      ];
+};
+
+const insertItem = (
+  splicing: Splicing,
   array: AST.TOMLArray,
   added: {
     index: number;
     value: YamlValue;
   },
 ): Replacements => {
-  const lineEnd = TextLines.readLineEnd(text);
-  const indent = readLineIndent(text, array.range[0]);
   const inline = writeInline(added.value);
-  const written =
-    inline === undefined
-      ? undefined
-      : placeLines(inline, {
-          indent: `${indent}${ITEM_INDENT}`,
-          lineEnd,
-        });
-  const next = array.elements[added.index];
-  const last = array.elements.at(-1);
 
-  if (written === undefined) {
-    return;
-  }
-
-  if (next !== undefined) {
-    const gap = checkIsAloneOnLine(text, next.range[0])
-      ? `${lineEnd}${readLeading(text, next.range[0])}`
-      : ' ';
-
-    return [
-      {
-        end: next.range[0],
-        start: next.range[0],
-        text: `${written},${gap}`,
-      },
-    ];
-  }
-
-  if (last === undefined) {
-    return [
-      {
-        end: array.range[1] - 1,
-        start: array.range[0] + 1,
-        text: `${lineEnd}${indent}${ITEM_INDENT}${written},${lineEnd}${indent}`,
-      },
-    ];
-  }
-
-  return checkIsAloneOnLine(text, last.range[0])
-    ? [
-        {
-          end: last.range[1],
-          start: last.range[1],
-          text: `,${lineEnd}${readLeading(text, last.range[0])}${written}`,
-        },
-      ]
-    : [
-        {
-          end: last.range[1],
-          start: last.range[1],
-          text: `, ${written}`,
-        },
-      ];
+  return inline === undefined
+    ? undefined
+    : replaceItems(splicing, array, (items, place) =>
+        items.toSpliced(
+          added.index,
+          0,
+          placeLines(inline, {
+            ...place,
+            indent: `${place.indent}${ITEM_INDENT}`,
+          }),
+        ),
+      );
 };
 
-const removeItem = ({ text }: Splicing, array: AST.TOMLArray, index: number): Replacements => {
-  const listed = array.elements[index];
-
-  if (listed === undefined) {
-    return;
-  }
-
-  const after = text.slice(listed.range[1]);
-  const comma = /^\s*,/.exec(after)?.[0].length ?? 0;
-  const blanks = /^[ \t]+/.exec(text.slice(listed.range[1] + comma))?.[0].length ?? 0;
-  const end = listed.range[1] + comma + blanks;
-  const lineEnd = TextLines.findLineEnd(text, end);
-  const isOwnLine =
-    checkIsAloneOnLine(text, listed.range[0]) && text.slice(end, lineEnd).trim() === '';
-  const previous = array.elements[index - 1];
-
-  if (isOwnLine) {
-    return [
-      {
-        end: lineEnd,
-        start: TextLines.findLineStart(text, listed.range[0]),
-        text: '',
-      },
-    ];
-  }
-
-  return comma === 0 && previous !== undefined
-    ? [
-        {
-          end: listed.range[1],
-          start: previous.range[1],
-          text: '',
-        },
-      ]
-    : [
-        {
-          end,
-          start: listed.range[0],
-          text: '',
-        },
-      ];
-};
+const removeItem = (splicing: Splicing, array: AST.TOMLArray, index: number): Replacements =>
+  replaceItems(splicing, array, (items) =>
+    index < items.length ? items.toSpliced(index, 1) : undefined,
+  );
 
 // Why: a header put between an item and its sub-tables would take them,
 // so a new last item goes after them.

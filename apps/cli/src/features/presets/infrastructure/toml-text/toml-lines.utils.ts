@@ -67,12 +67,6 @@ const insertAt = (
   ];
 };
 
-const checkIsAloneOnLine = (text: string, start: number): boolean =>
-  text.slice(TextLines.findLineStart(text, start), start).trim() === '';
-
-const readLeading = (text: string, start: number): string =>
-  text.slice(TextLines.findLineStart(text, start), start);
-
 const readLineIndent = (text: string, offset: number): string => {
   const line = text.slice(TextLines.findLineStart(text, offset), offset);
 
@@ -87,17 +81,31 @@ interface LinePlace {
   readonly lineEnd: string;
 }
 
-const spreadArray = (text: string, array: AST.TOMLArray, indent: string): string => {
-  const items = array.elements.map((element) =>
-    element.type === 'TOMLArray'
-      ? spreadArray(text, element, `${indent}${ITEM_INDENT}`)
-      : text.slice(element.range[0], element.range[1]),
-  );
-
-  return items.length === 0
+const writeArray = (
+  items: readonly string[],
+  place: LinePlace & {
+    opening: string;
+  },
+): string =>
+  items.length === 0 && place.opening === ''
     ? '[]'
-    : `[\n${items.map((written) => `${indent}${ITEM_INDENT}${written},\n`).join('')}${indent}]`;
-};
+    : `[${place.opening}${place.lineEnd}${items.map((written) => `${place.indent}${ITEM_INDENT}${written},${place.lineEnd}`).join('')}${place.indent}]`;
+
+const spreadArray = (text: string, array: AST.TOMLArray, place: LinePlace): string =>
+  writeArray(
+    array.elements.map((element) =>
+      element.type === 'TOMLArray'
+        ? spreadArray(text, element, {
+            ...place,
+            indent: `${place.indent}${ITEM_INDENT}`,
+          })
+        : text.slice(element.range[0], element.range[1]),
+    ),
+    {
+      ...place,
+      opening: '',
+    },
+  );
 
 // Why: every list the CLI writes holds one item a line,
 // so a change to one item is one line of a diff; an inline table holds its lists on its own line,
@@ -113,14 +121,16 @@ const spreadArrays = (text: string): string => {
 
   return arrays.reduceRight(
     (spread, array) =>
-      `${spread.slice(0, array.range[0])}${spreadArray(text, array, readLineIndent(text, array.range[0]))}${spread.slice(array.range[1])}`,
+      `${spread.slice(0, array.range[0])}${spreadArray(text, array, {
+        indent: readLineIndent(text, array.range[0]),
+        lineEnd: '\n',
+      })}${spread.slice(array.range[1])}`,
     text,
   );
 };
 
-export type { KeyValue, TomlKey };
+export type { KeyValue, LinePlace, TomlKey };
 export {
-  checkIsAloneOnLine,
   ITEM_INDENT,
   insertAt,
   listKeyValues,
@@ -128,7 +138,7 @@ export {
   listTables,
   placeLines,
   readIndent,
-  readLeading,
   readLineIndent,
   spreadArrays,
+  writeArray,
 };

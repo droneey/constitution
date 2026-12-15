@@ -253,7 +253,7 @@ describe('tomlText.splice', () => {
       edits: [
         insertAt(readAt('l'), 0, 'z'),
       ],
-      spliced: 'l = ["z", "a"]\n',
+      spliced: 'l = [\n  "z",\n  "a",\n]\n',
       text: 'l = ["a"]\n',
     },
     {
@@ -261,7 +261,7 @@ describe('tomlText.splice', () => {
       edits: [
         insertAt(readAt('l'), 1, 'z'),
       ],
-      spliced: 'l = ["a", "z"]\n',
+      spliced: 'l = [\n  "a",\n  "z",\n]\n',
       text: 'l = ["a"]\n',
     },
     {
@@ -308,7 +308,7 @@ describe('tomlText.splice', () => {
       edits: [
         removeAt(readAt('l'), 0),
       ],
-      spliced: 'l = [2]\n',
+      spliced: 'l = [\n  2,\n]\n',
       text: 'l = [1, 2]\n',
     },
     {
@@ -316,7 +316,7 @@ describe('tomlText.splice', () => {
       edits: [
         removeAt(readAt('l'), 1),
       ],
-      spliced: 'l = [1]\n',
+      spliced: 'l = [\n  1,\n]\n',
       text: 'l = [1, 2]\n',
     },
     {
@@ -328,9 +328,9 @@ describe('tomlText.splice', () => {
       text: 'l = [1]\n',
     },
     {
-      condition: 'when the removed item is absent',
+      condition: 'when the removed item lies one past the last',
       edits: [
-        removeAt(readAt('l'), 3),
+        removeAt(readAt('l'), 1),
       ],
       spliced: undefined,
       text: 'l = [1]\n',
@@ -556,56 +556,49 @@ describe('tomlText.splice', () => {
       edits: [
         removeAt(readAt('l'), 1),
       ],
-      spliced: 'l = [1]\nm = [3, 4]\n',
+      spliced: 'l = [\n  1,\n]\nm = [3, 4]\n',
       text: 'l = [1, 2]\nm = [3, 4]\n',
     },
     {
-      condition: 'when an item is removed with the blank before its comma',
+      condition: 'when an item goes and the comment after the opening bracket stays as it is',
+      edits: [
+        insertAt(readAt('l'), 1, 'z'),
+      ],
+      spliced: 'l = [\t  # c  \r\n  "a",\r\n  "z",\r\n]\r\n',
+      text: 'l = [\t  # c  \r\n  "a",\r\n]\r\n',
+    },
+    {
+      condition: 'when the only item goes and the comment after the opening bracket stays',
       edits: [
         removeAt(readAt('l'), 0),
       ],
-      spliced: 'l = [2]\n',
-      text: 'l = [1 , 2]\n',
+      spliced: 'l = [ # c\n]\n',
+      text: 'l = [ # c\n  "a",\n]\n',
     },
     {
-      condition: 'when an item is removed with the blanks after its comma',
+      condition: 'when an item goes and the comments around the list stay',
       edits: [
-        removeAt(readAt('l'), 0),
+        insertAt(readAt('l'), 1, 'b'),
       ],
-      spliced: 'l = [2]\n',
-      text: 'l = [1,  2]\n',
+      spliced: '# above\nl = [\n  "a",\n  "b",\n] # after\n',
+      text: '# above\nl = ["a"] # after\n',
     },
     {
-      condition: 'when an item is removed with no blank after its comma',
+      condition:
+        'when an item goes into an indented list of a CRLF file that holds a list and a table',
       edits: [
-        removeAt(readAt('l'), 0),
+        insertAt(readAt('t', 'l'), 2, 'z'),
       ],
-      spliced: 'l = [2, 3]\n',
-      text: 'l = [1,2, 3]\n',
+      spliced: '[t]\r\n  l = [\r\n    [1, 2],\r\n    { a = 1 },\r\n    "z",\r\n  ]\r\n',
+      text: '[t]\r\n  l = [[1, 2], { a = 1 }]\r\n',
     },
     {
-      condition: 'when a middle item is removed with the blank after its comma',
-      edits: [
-        removeAt(readAt('l'), 1),
-      ],
-      spliced: 'l = [1,  3]\n',
-      text: 'l = [1,  2, 3]\n',
-    },
-    {
-      condition: 'when an item first on its line is removed and its comment stays',
+      condition: 'when an item is removed and the comments among the items go',
       edits: [
         removeAt(readAt('x'), 0),
       ],
-      spliced: 'x = [\n  # c\n  "b",\n]\n',
+      spliced: 'x = [\n  "b",\n]\n',
       text: 'x = [\n  "a",  # c\n  "b",\n]\n',
-    },
-    {
-      condition: 'when an item that ends its line after the bracket is removed',
-      edits: [
-        removeAt(readAt('l'), 0),
-      ],
-      spliced: 'l = [\n  2]\n',
-      text: 'l = [1,\n  2]\n',
     },
     {
       condition: 'when the text is no TOML',
@@ -718,19 +711,19 @@ describe("the TOML editor on the review's root files", () => {
       text: '[[tool.uv.index]]\nname = "a"\n',
     },
     {
-      condition: 'when an item goes and a project item keeps its comment (#5)',
+      condition: "when an item goes and a project item's comment goes with the list (#5)",
       edits: [
         removeItemAt(readAt('x'), 1),
       ],
-      spliced: 'x = [\n  "build",  # ours\n]\n',
+      spliced: 'x = [\n  "build",\n]\n',
       text: 'x = [\n  "build",  # ours\n  "dist",\n]\n',
     },
     {
-      condition: 'when an item goes and the comment line after it stays (#5)',
+      condition: 'when an item goes and the comment line after it goes with the list (#5)',
       edits: [
         removeItemAt(readAt('x'), 0),
       ],
-      spliced: 'x = [\n  # the project\'s own:\n  "build",\n]\n',
+      spliced: 'x = [\n  "build",\n]\n',
       text: 'x = [\n  "dist",\n  # the project\'s own:\n  "build",\n]\n',
     },
     {
@@ -742,11 +735,12 @@ describe("the TOML editor on the review's root files", () => {
       text: 'x = [\n  "dist",\n]\n',
     },
     {
-      condition: 'when the last item of a one-line list without a comma goes',
+      condition:
+        'when the last item of a one-line list goes and the list is written one item a line',
       edits: [
         removeItemAt(readAt('x'), 1),
       ],
-      spliced: 'x = ["a"]\n',
+      spliced: 'x = [\n  "a",\n]\n',
       text: 'x = ["a", "b"]\n',
     },
   ])('should splice the edits $condition', ({ edits, spliced, text }) => {
@@ -864,7 +858,7 @@ describe('the TOML editor on arrays of tables', () => {
       edits: [
         insertAt(readInItem('a', 'l'), 1, 'y'),
       ],
-      spliced: '[[t]]\nname = "a"\nl = ["x", "y"]\n',
+      spliced: '[[t]]\nname = "a"\nl = [\n  "x",\n  "y",\n]\n',
       text: '[[t]]\nname = "a"\nl = ["x"]\n',
     },
     {
