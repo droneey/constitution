@@ -1,18 +1,16 @@
 # yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
 id: rebuild-from-storage-called-only-by-its-adapters@typescript
 language: Tsx
-utils:
-  # Why: the vocabulary defines a rebuild from storage by this name.
-  rebuild-name:
-    regex: ^restore(?:[A-Z]|$)
 rule:
-  kind: call_expression
-  has:
-    field: function
-    any:
-      - kind: identifier
-        matches: rebuild-name
-      - kind: member_expression
-        has:
-          field: property
-          matches: rebuild-name
+  any:
+    - kind: identifier
+      inside:
+        field: function
+        kind: call_expression
+    - kind: property_identifier
+      inside:
+        field: property
+        kind: member_expression
+        inside:
+          field: function
+          kind: call_expression

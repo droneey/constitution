@@ -10,6 +10,7 @@ tightens: null
 
 No **production code** but its **aggregate repository**'s **adapter**
 and a **queries port**'s **adapter** calls an **aggregate**'s **rebuild from storage**.
+A **rebuild from storage** is known by the `${parameter.rebuild-word}` its **name** opens with.
 
 ## Why
 

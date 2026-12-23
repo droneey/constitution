@@ -1142,7 +1142,7 @@ concepts:
     part-of: []
     with: []
     definition: A **rebuild from storage** is a function that restores a stored value from
-      what the store keeps of it and changes nothing, named `restore`.
+      what the store keeps of it and changes nothing.
   - id: registration
     preferred: registration
     admitted: []
@@ -2548,4 +2548,8 @@ parameters:
   - id: test-entry
     type: text
     default: testing
+    tighten: null
+  - id: rebuild-word
+    type: text
+    default: restore
     tighten: null

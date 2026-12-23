@@ -176,8 +176,19 @@ rebuild-from-storage-called-only-by-its-adapters:
       ignores:
         - '${marker.production-code.exclude}'
         - '${marker.adapter}'
+      utils:
+        rebuild-name:
+          regex: ^${parameter.rebuild-word}(?:[A-Z]|$)
+          matches: rebuild-from-storage-called-only-by-its-adapters@typescript
       rule:
-        matches: rebuild-from-storage-called-only-by-its-adapters@typescript
+        kind: call_expression
+        has:
+          field: function
+          any:
+            - matches: rebuild-name
+            - has:
+                field: property
+                matches: rebuild-name
 app-assembled-by-the-root:
   - with: []
     sgconfig.yaml:
@@ -482,5 +493,16 @@ aggregate-transition-and-rebuild-kept-off-its-companion:
         function beside the type, off the surface the companion goes on
       files:
         - '${marker.aggregate}'
+      utils:
+        rebuild-name:
+          regex: ^${parameter.rebuild-word}(?:[A-Z]|$)
+          matches: aggregate-transition-and-rebuild-kept-off-its-companion.rebuild@typescript
       rule:
-        matches: aggregate-transition-and-rebuild-kept-off-its-companion.rebuild@typescript
+        any:
+          - kind: shorthand_property_identifier
+            matches: rebuild-name
+          - any:
+              - kind: pair
+              - kind: method_definition
+            has:
+              matches: rebuild-name
