@@ -1,3 +1,7 @@
+import { createSocket } from 'node:dgram';
+import { lookup, Resolver } from 'node:dns';
+import { connect } from 'node:net';
+
 import { afterEach, describe, expect, it } from 'bun:test';
 
 import {
@@ -98,6 +102,47 @@ describe('test-runs-in-a-sandbox.unit-spec-connections', () => {
     expect(outcomes).toStrictEqual([
       'refused',
       'refused',
+      'refused',
+    ]);
+  });
+
+  it('should refuse a function of a built-in module when it is imported by its name', async () => {
+    // Arrange
+    await loadPlugin();
+
+    // Act
+    const outcomes = [
+      settle(() => createSocket('udp4')),
+      settle(() => lookup('example.com', () => {})),
+      settle(() => new Resolver()),
+      settle(() => connect(80)),
+    ];
+
+    // Assert
+    expect(outcomes).toStrictEqual([
+      'refused',
+      'refused',
+      'refused',
+      'refused',
+    ]);
+  });
+
+  it('should let a client class be extended and asked for when none is constructed', async () => {
+    // Arrange
+    await loadPlugin();
+    class OrderCache extends Bun.RedisClient {}
+
+    // Act
+    const outcomes = [
+      settle(() => OrderCache.name),
+      settle(() => Object('order') instanceof Bun.SQL),
+      settle(() => new OrderCache()),
+    ];
+
+    // Assert
+    expect(outcomes).toStrictEqual([
+      'OrderCache',
+      false,
       'refused',
     ]);
   });

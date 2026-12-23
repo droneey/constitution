@@ -4,6 +4,7 @@ import dnsPromises from 'node:dns/promises';
 import http from 'node:http';
 import http2 from 'node:http2';
 import https from 'node:https';
+import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import tls from 'node:tls';
 
@@ -186,6 +187,7 @@ async function loadPlugin(): Promise<Mock<(...args: unknown[]) => string>> {
   }
 
   setTarget(globalThis, 'fetch', fetchInPlace);
+  syncBuiltinESMExports();
   runs += 1;
   await import(`../test-runs-in-a-sandbox.unit-spec-connections.ts?run=${runs}`);
 
@@ -198,6 +200,7 @@ function restoreTargets(): void {
   }
 
   setTarget(globalThis, 'fetch', originalFetch);
+  syncBuiltinESMExports();
 }
 
 // Why: a refusal is the plain Error the plugin throws, told apart from the TypeError of a bad call.

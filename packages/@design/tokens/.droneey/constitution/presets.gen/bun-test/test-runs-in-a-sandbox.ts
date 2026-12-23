@@ -4,6 +4,7 @@ import dnsPromises from 'node:dns/promises';
 import http from 'node:http';
 import http2 from 'node:http2';
 import https from 'node:https';
+import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import tls from 'node:tls';
 
@@ -14,9 +15,10 @@ function refuseNetwork(): never {
 }
 
 // Why: Bun hands `redis`, `s3` and `sql` out as ready-made clients, so a spec reaches the network
-// through a member of theirs.
+// through a member of theirs; what every function has, such as the prototype a subclass or
+// `instanceof` reads, reaches nothing.
 const refusedClient = new Proxy(refuseNetwork, {
-  get: refuseNetwork,
+  get: (client, member) => (member in client ? Reflect.get(client, member) : refuseNetwork()),
 });
 
 const fetchInPlace = globalThis.fetch;
@@ -93,3 +95,6 @@ for (const resolver of [
     });
   }
 }
+
+// Why: a named import of a built-in module keeps the function the module was loaded with until this.
+syncBuiltinESMExports();
