@@ -1,0 +1,7 @@
+{
+  "extends": "../tsc/tsconfig.json",
+  "include": [
+    "*.ts",
+    "*.tsx"
+  ]
+}

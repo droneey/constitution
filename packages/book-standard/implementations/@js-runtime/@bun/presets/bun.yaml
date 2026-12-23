@@ -17,6 +17,13 @@
   - with:
       - tsc
     ${constitution.presets}/bun/published-declarations.ts: !copy ../../../@tsc/_code/presets/plugins/typescript/published-declarations.ts
+    # Why: an editor reads a file by the nearest tsconfig.json that holds it, and the unit's own holds
+    # no generated file.
+    ${constitution.presets}/bun/tsconfig.json:
+      extends: ../tsc/tsconfig.json
+      include:
+        - '*.ts'
+        - '*.tsx'
   - with:
       - biome
       - task-runner
