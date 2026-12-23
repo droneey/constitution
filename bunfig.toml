@@ -1,5 +1,5 @@
 [install]
-minimumReleaseAge = 259200 # three days, in seconds
+minimumReleaseAge = "3d"
 
 [run]
 bun = true

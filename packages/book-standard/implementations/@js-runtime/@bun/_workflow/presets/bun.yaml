@@ -3,7 +3,7 @@ new-release-adopted-after-a-cooldown:
       - typescript
     ${unit.top}/bunfig.toml:
       install:
-        minimumReleaseAge: 259200
+        minimumReleaseAge: ${parameter.release-cooldown-days}d
 install-scripts-run-only-for-listed-dependencies:
   - with:
       - typescript
