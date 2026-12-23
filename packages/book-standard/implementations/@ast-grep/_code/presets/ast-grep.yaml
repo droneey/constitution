@@ -89,29 +89,73 @@ function-within-its-limits:
       ignores:
         - '${marker.production-code.exclude}'
       utils:
+        computed-value:
+          any:
+            - kind: await
+            - kind: binary_operator
+            - kind: boolean_operator
+            - kind: call
+            - kind: comparison_operator
+            - kind: conditional_expression
+            - kind: dictionary_comprehension
+            - kind: dictionary_splat
+            - kind: generator_expression
+            - kind: interpolation
+            - kind: lambda
+            - kind: list_comprehension
+            - kind: list_splat
+            - kind: named_expression
+            - kind: not_operator
+            - kind: set_comprehension
+            - kind: subscript
+            - kind: yield
         data-literal:
           any:
+            - kind: concatenated_string
             - kind: dictionary
             - kind: list
             - kind: set
             - kind: string
             - kind: tuple
-        body-that-returns-one-data-literal:
-          kind: block
-          has:
-            kind: return_statement
-            has:
-              matches: data-literal
           not:
             has:
-              not:
-                kind: return_statement
+              stopBy: end
+              matches: computed-value
+        return-of-a-data-literal:
+          kind: return_statement
+          has:
+            any:
+              - matches: data-literal
+              - kind: parenthesized_expression
+                has:
+                  matches: data-literal
+        documentation:
+          kind: expression_statement
+          nthChild: 1
+          has:
+            kind: string
+        body-of-one-returned-data-literal:
+          kind: block
+          has:
+            matches: return-of-a-data-literal
+          not:
+            has:
+              any:
+                - not:
+                    any:
+                      - matches: return-of-a-data-literal
+                      - matches: documentation
+                      - kind: comment
+                - kind: return_statement
+                  follows:
+                    stopBy: end
+                    kind: return_statement
       rule:
         kind: function_definition
         not:
           has:
             field: body
-            matches: body-that-returns-one-data-literal
+            matches: body-of-one-returned-data-literal
         # Why: a function of more than the limit runs from its first line to its last across at
         # least as many line breaks as the limit.
         regex: (?:[^\n]*\n){${parameter.max-function-lines}}

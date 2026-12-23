@@ -10,8 +10,8 @@ tightens: null
 
 Every **function** of **production code** holds at most `${parameter.max-function-lines}` lines,
 as the **check** measures them.
-Exempt: a **function** whose **body** is one data **literal** it returns,
-such as a table or a drawing.
+Exempt: a **function** whose **body**, its **documentation** aside,
+is one data **literal** it returns, such as a table or a drawing.
 
 ## Why
 
