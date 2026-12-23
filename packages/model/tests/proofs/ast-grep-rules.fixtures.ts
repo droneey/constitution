@@ -12,7 +12,9 @@ import {
   writePlain,
 } from './unit-files.fixtures';
 
-const RULES = '.droneey/constitution/presets.gen/ast-grep/rules';
+const GENERATED = '.droneey/constitution/presets.gen/ast-grep';
+
+const PROJECT_CONFIG = 'sgconfig.yaml';
 
 type Files = Readonly<Record<string, string>>;
 
@@ -29,15 +31,22 @@ const listRootFiles = (): ReturnType<typeof runProject>['units'][number]['files'
 // Why: listing the book's files takes a second, and each case reads one of them.
 const rootFiles = listRootFiles();
 
-// Why: YAML reads JSON, so the rule is written as the settings the model gives, nothing added.
-const writeRule = (name: string): string => {
-  const file = rootFiles.find(({ key }) => 'path' in key && key.path === `${RULES}/${name}.yaml`);
+interface RuleRun {
+  readonly files: readonly string[];
+  readonly isPassed: boolean;
+}
+
+// Why: YAML reads JSON, so a file is written as the settings the model gives, nothing added.
+const writeSettings = (path: string): Files => {
+  const file = rootFiles.find(({ key }) => 'path' in key && key.path === path);
 
   if (file === undefined || file.body.kind === FileBodyKind.Copy) {
-    throw new Error(`The standard book writes no settings for the rule ${name}`);
+    throw new Error(`The standard book writes no settings at ${path}`);
   }
 
-  return JSON.stringify(writePlain(file.body.settings));
+  return {
+    [path]: JSON.stringify(writePlain(file.body.settings)),
+  };
 };
 
 const writeFiles = (folder: string, files: Files): void => {
@@ -49,20 +58,24 @@ const writeFiles = (folder: string, files: Files): void => {
   }
 };
 
-const listRefused = (name: string, files: Files): readonly string[] => {
+const runRule = (name: string, files: Files): RuleRun => {
   const folder = mkdtempSync(join(tmpdir(), 'model-ast-grep-'));
 
   try {
     writeFiles(folder, {
       ...files,
-      [`rules/${name}.yaml`]: writeRule(name),
-      'sgconfig.yml': 'ruleDirs: [rules]\nlanguageGlobs: {tsx: ["*.ts"]}\n',
+      ...writeSettings(PROJECT_CONFIG),
+      ...writeSettings(`${GENERATED}/rules/${name}.yaml`),
     });
+    // Why: ast-grep stops at a folder its project names and that is not there,
+    // and none of these rules brings a util to put in this one.
+    mkdirSync(join(folder, GENERATED, 'utils'));
 
     const scan = Bun.spawnSync(
       [
         'ast-grep',
         'scan',
+        `--config=${PROJECT_CONFIG}`,
         '--json=compact',
       ],
       {
@@ -76,11 +89,20 @@ const listRefused = (name: string, files: Files): readonly string[] => {
         ]),
       },
     );
-    const findings: unknown = JSON.parse(scan.stdout.toString());
+    const answer = scan.stdout.toString();
 
-    return [
-      ...new Set(readList(findings).map((finding) => String(readField(finding, 'file')))),
-    ].toSorted();
+    if (answer === '') {
+      throw new Error(scan.stderr.toString());
+    }
+
+    const findings: unknown = JSON.parse(answer);
+
+    return {
+      files: [
+        ...new Set(readList(findings).map((finding) => String(readField(finding, 'file')))),
+      ].toSorted(),
+      isPassed: scan.success,
+    };
   } finally {
     rmSync(folder, {
       force: true,
@@ -89,4 +111,4 @@ const listRefused = (name: string, files: Files): readonly string[] => {
   }
 };
 
-export { listRefused };
+export { runRule };

@@ -4,10 +4,16 @@
 
 import { describe, expect, it } from 'bun:test';
 
-import { listRefused } from './ast-grep-rules.fixtures';
+import { runRule } from './ast-grep-rules.fixtures';
 
 const writeFunction = (lines: number): string =>
   `def count_orders():\n${'    total = 1\n'.repeat(lines - 1)}`;
+
+const writeBody = (body: string): string => `def list_labels():\n    ${body}\n`;
+
+const longTable = `{\n${"        'paid': 'Paid',\n".repeat(101)}    }`;
+
+const longText = `"""\n${'    paid\n'.repeat(101)}    """`;
 
 // Why: `ast-grep test` reads no setting and no path,
 // so the rules made of these alone have no cases beside the book's plugins.
@@ -15,16 +21,22 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
   it.each([
     {
       allowed: {
+        'scripts/orders.py': writeFunction(101),
         'src/hundred_lines.py': writeFunction(100),
+        'src/table.py': writeBody(`return ${longTable}`),
+        'src/text.py': writeBody(`return ${longText}`),
         'src/test_orders.py': writeFunction(101),
       },
       refused: {
+        'src/built_table.py': writeBody(`return build(${longTable})`),
         'src/hundred_and_one_lines.py': writeFunction(101),
+        'src/work_before_table.py': writeBody(`total = 1\n    return ${longTable}`),
       },
       rule: 'function-within-its-limits',
     },
     {
       allowed: {
+        'scripts/orders.py': 'total = 1\n'.repeat(501),
         'src/five_hundred_lines.py': 'total = 1\n'.repeat(500),
         'src/test_orders.py': 'total = 1\n'.repeat(501),
       },
@@ -35,6 +47,7 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
     },
     {
       allowed: {
+        'data/orders.json': '{"imports": {"#/*": "./lib/*"}}',
         'exports/package.json': '{"exports": {"./*": "./src/*"}}',
         'file/package.json': '{"imports": {"#config": "./config.ts"}}',
         'hash/package.json': '{"imports": {"#/*": "./src/*"}}',
@@ -47,12 +60,17 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
     },
     {
       allowed: {
+        'line_above.py':
+          '# Why: the stub is wrong\n# ast-grep-ignore: suppression-reason-in-a-second-comment@python\ntotal = 1  # noqa: E501\n',
         'note.py': 'total = 1  # the orders of a day\n',
         'reason.py': 'total = 1  # noqa: E501  # Why: the address is one word\n',
         'typed.py': 'total = 1  # ty: ignore[call]  # Why: the stub is wrong\n',
       },
       refused: {
         'bare.py': 'total = 1  # noqa: E501\n',
+        'coverage.py': 'total = 1  # pragma: no cover\n',
+        'empty.py': 'total = 1  # noqa: E501  # Why:\n',
+        'linter.py': 'total = 1  # ruff: ignore[E501]\n',
         'unmarked.py': 'total = 1  # type: ignore[call]  # the stub is wrong\n',
       },
       rule: 'suppression-reason-in-a-second-comment',
@@ -95,13 +113,16 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
     'should refuse only the files that break it when $rule is run',
     ({ allowed, refused, rule }) => {
       // Act
-      const found = listRefused(rule, {
+      const run = runRule(rule, {
         ...allowed,
         ...refused,
       });
 
       // Assert
-      expect(found).toStrictEqual(Object.keys(refused).toSorted());
+      expect(run).toStrictEqual({
+        files: Object.keys(refused).toSorted(),
+        isPassed: false,
+      });
     },
   );
 });
