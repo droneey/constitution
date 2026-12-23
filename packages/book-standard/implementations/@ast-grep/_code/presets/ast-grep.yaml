@@ -108,19 +108,33 @@ function-within-its-limits:
             - kind: not_operator
             - kind: set_comprehension
             - kind: subscript
+            - kind: unary_operator
+              not:
+                has:
+                  any:
+                    - kind: float
+                    - kind: integer
             - kind: yield
-        data-literal:
+        written-text:
           any:
             - kind: concatenated_string
-            - kind: dictionary
-            - kind: list
-            - kind: set
             - kind: string
-            - kind: tuple
           not:
             has:
               stopBy: end
               matches: computed-value
+        data-literal:
+          any:
+            - matches: written-text
+            - any:
+                - kind: dictionary
+                - kind: list
+                - kind: set
+                - kind: tuple
+              not:
+                has:
+                  stopBy: end
+                  matches: computed-value
         return-of-a-data-literal:
           kind: return_statement
           has:
@@ -133,9 +147,15 @@ function-within-its-limits:
           kind: expression_statement
           nthChild: 1
           has:
-            kind: string
+            any:
+              - matches: written-text
+              - kind: parenthesized_expression
+                has:
+                  matches: written-text
+          not:
+            has:
+              nthChild: 2
         body-of-one-returned-data-literal:
-          kind: block
           has:
             matches: return-of-a-data-literal
           not:
@@ -154,7 +174,6 @@ function-within-its-limits:
         kind: function_definition
         not:
           has:
-            field: body
             matches: body-of-one-returned-data-literal
         # Why: a function of more than the limit runs from its first line to its last across at
         # least as many line breaks as the limit.
