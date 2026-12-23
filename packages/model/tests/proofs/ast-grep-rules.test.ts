@@ -35,6 +35,7 @@ const computedValues = [
   'total > tax',
   'total if isPaid else tax',
   '{**labels}',
+  '~0x04',
   '~flags',
   '{row for row in rows}',
   '{row: row for row in rows}',
@@ -48,8 +49,8 @@ const listsOfComputedValues = Object.fromEntries(
 );
 
 // Why: `ast-grep test` reads no setting and no path,
-// so the rules made of these alone have no cases beside the book's plugins.
-describe("the standard book's ast-grep rules made of settings and paths alone", () => {
+// so the rules that turn on one have no cases beside the book's plugins.
+describe("the standard book's ast-grep rules that turn on a setting or a path", () => {
   it.each([
     {
       allowed: {

@@ -110,6 +110,7 @@ function-within-its-limits:
             - kind: subscript
             - kind: unary_operator
               not:
+                regex: ^[-+]
                 has:
                   any:
                     - kind: float
