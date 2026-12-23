@@ -19,20 +19,38 @@ describe('test-runs-in-a-sandbox.unit-spec-connections', () => {
 
     // Assert
     expect(outcomes).toStrictEqual({
+      'Bun.FetchSession': 'refused',
+      'Bun.RedisClient': 'refused',
+      'Bun.S3Client': 'refused',
       'Bun.SQL': 'refused',
       'Bun.connect': 'refused',
+      'Bun.dns.getServers': 'reached',
+      'Bun.dns.lookup': 'refused',
+      'Bun.dns.lookupService': 'refused',
+      'Bun.dns.prefetch': 'refused',
+      'Bun.dns.resolve': 'refused',
+      'Bun.dns.resolveMx': 'refused',
+      'Bun.dns.reverse': 'refused',
+      'Bun.postgres': 'refused',
+      'Bun.redis': 'refused',
+      'Bun.s3': 'refused',
+      'Bun.sql': 'refused',
       'Bun.udpSocket': 'refused',
       'dgram.createSocket': 'refused',
+      'dns.Resolver': 'refused',
       'dns.getServers': 'reached',
       'dns.lookup': 'refused',
       'dns.lookupService': 'refused',
       'dns.resolve': 'refused',
-      'dns.resolve4': 'refused',
+      'dns.resolveMx': 'refused',
+      'dns.reverse': 'refused',
+      'dns/promises.Resolver': 'refused',
       'dns/promises.getServers': 'reached',
       'dns/promises.lookup': 'refused',
       'dns/promises.lookupService': 'refused',
       'dns/promises.resolve': 'refused',
-      'dns/promises.resolve4': 'refused',
+      'dns/promises.resolveMx': 'refused',
+      'dns/promises.reverse': 'refused',
       'http.get': 'refused',
       'http.request': 'refused',
       'http2.connect': 'refused',
@@ -46,7 +64,7 @@ describe('test-runs-in-a-sandbox.unit-spec-connections', () => {
     });
   });
 
-  it('should refuse a WebSocket and a Bun.SQL client when one is constructed', async () => {
+  it('should refuse a WebSocket, a Bun.SQL client and a Bun.FetchSession when one is constructed', async () => {
     // Arrange
     await loadPlugin();
 
@@ -54,10 +72,31 @@ describe('test-runs-in-a-sandbox.unit-spec-connections', () => {
     const outcomes = [
       settle(() => new WebSocket('wss://example.com/')),
       settle(() => new Bun.SQL('postgres://example.com/')),
+      settle(() => new Bun.FetchSession()),
     ];
 
     // Assert
     expect(outcomes).toStrictEqual([
+      'refused',
+      'refused',
+      'refused',
+    ]);
+  });
+
+  it('should refuse a member of a ready-made client when one is called', async () => {
+    // Arrange
+    await loadPlugin();
+
+    // Act
+    const outcomes = [
+      settle(() => Bun.redis.get('order')),
+      settle(() => Bun.s3.file('order')),
+      settle(() => Bun.sql.begin(() => [])),
+    ];
+
+    // Assert
+    expect(outcomes).toStrictEqual([
+      'refused',
       'refused',
       'refused',
     ]);

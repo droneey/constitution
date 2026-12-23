@@ -33,6 +33,56 @@ const targets: readonly (readonly [
   ],
   [
     Bun,
+    'FetchSession',
+    'Bun.FetchSession',
+  ],
+  [
+    Bun,
+    'RedisClient',
+    'Bun.RedisClient',
+  ],
+  [
+    Bun,
+    'S3Client',
+    'Bun.S3Client',
+  ],
+  [
+    Bun,
+    'redis',
+    'Bun.redis',
+  ],
+  [
+    Bun,
+    'postgres',
+    'Bun.postgres',
+  ],
+  [
+    Bun.dns,
+    'prefetch',
+    'Bun.dns.prefetch',
+  ],
+  [
+    dns,
+    'Resolver',
+    'dns.Resolver',
+  ],
+  [
+    dnsPromises,
+    'Resolver',
+    'dns/promises.Resolver',
+  ],
+  [
+    Bun,
+    's3',
+    'Bun.s3',
+  ],
+  [
+    Bun,
+    'sql',
+    'Bun.sql',
+  ],
+  [
+    Bun,
     'connect',
     'Bun.connect',
   ],
@@ -95,7 +145,8 @@ const targets: readonly (readonly [
     'lookup',
     'lookupService',
     'resolve',
-    'resolve4',
+    'resolveMx',
+    'reverse',
     'getServers',
   ].flatMap((name) => [
     [
@@ -107,6 +158,11 @@ const targets: readonly (readonly [
       dnsPromises,
       name,
       `dns/promises.${name}`,
+    ] as const,
+    [
+      Bun.dns,
+      name,
+      `Bun.dns.${name}`,
     ] as const,
   ]),
 ];

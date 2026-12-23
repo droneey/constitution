@@ -7,12 +7,17 @@ import https from 'node:https';
 import net from 'node:net';
 import tls from 'node:tls';
 
-// Why: a declaration, not an arrow, so that `new WebSocket()` and `new Bun.SQL()` throw this
-// error too.
+// Why: a declaration, not an arrow, so that a refused class throws this error under `new` too.
 function refuseNetwork(): never {
   // Stryker disable next-line StringLiteral: the text only a person reads
   throw new Error('A spec reached the network: give it the fake of its transport');
 }
+
+// Why: Bun hands `redis`, `s3` and `sql` out as ready-made clients, so a spec reaches the network
+// through a member of theirs.
+const refusedClient = new Proxy(refuseNetwork, {
+  get: refuseNetwork,
+});
 
 const fetchInPlace = globalThis.fetch;
 
@@ -29,18 +34,22 @@ Object.defineProperty(globalThis, 'fetch', {
   value: fetchOnlyInPlace,
 });
 
-for (const [owner, name] of [
-  [
-    globalThis,
-    'WebSocket',
-  ],
-  [
-    Bun,
-    'SQL',
-  ],
+Object.defineProperty(globalThis, 'WebSocket', {
+  value: refuseNetwork,
+});
+
+for (const client of [
+  'FetchSession',
+  'RedisClient',
+  'S3Client',
+  'SQL',
+  'postgres',
+  'redis',
+  's3',
+  'sql',
 ] as const) {
-  Object.defineProperty(owner, name, {
-    value: refuseNetwork,
+  Object.defineProperty(Bun, client, {
+    value: refusedClient,
   });
 }
 
@@ -61,14 +70,24 @@ for (const client of [
   client.get = refuseNetwork;
 }
 
-// Why: a lookup asks a name server, so every lookup and resolve of node:dns is refused too.
+const nameServerCalls = [
+  'Resolver',
+  'lookup',
+  'prefetch',
+  'resolve',
+  'reverse',
+];
+
+function checkAsksNameServer(name: string): boolean {
+  return nameServerCalls.some((call) => name.startsWith(call));
+}
+
 for (const resolver of [
   dns,
   dnsPromises,
+  Bun.dns,
 ]) {
-  for (const name of Object.keys(resolver).filter(
-    (key) => key === 'lookup' || key === 'lookupService' || key.startsWith('resolve'),
-  )) {
+  for (const name of Object.keys(resolver).filter(checkAsksNameServer)) {
     Object.defineProperty(resolver, name, {
       value: refuseNetwork,
     });
