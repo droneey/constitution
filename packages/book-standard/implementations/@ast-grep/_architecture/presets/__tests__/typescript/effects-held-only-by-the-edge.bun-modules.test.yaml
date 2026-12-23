@@ -8,7 +8,10 @@ valid:
   - 'const session = pool.FetchSession;'
   - "import { file } from './file';"
 invalid:
-  - 'const text = Bun.file(path);'
+  - 'const rows = await Bun.postgres`select 1`;'
+  - 'const session = new Bun.FetchSession();'
+  - "const answer = await Bun.fetch('https://example.com/');"
+  - "import { FetchSession } from 'bun';"
   - "import { hash, file as open } from 'bun';"
   - "import { Database } from 'bun:sqlite';"
   - "export { Database } from 'bun:sqlite';"

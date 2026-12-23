@@ -40,6 +40,7 @@ rule:
     - pattern: $CLIENT.json() satisfies $TYPE
     - pattern: ($CLIENT.json()) satisfies $TYPE
     - pattern: $CLIENT.json<$TYPE>()
+    - pattern: await $CLIENT.json<$TYPE>()
     - matches: typed-declarator
       has:
         field: value

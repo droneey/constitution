@@ -6,7 +6,7 @@ utils:
   # randomness, the environment or a stream; one that only computes, such as Bun.hash, is left
   # out.
   effect-member:
-    regex: ^(?:\$|argv|build|connect|dns|env|file|gc|listen|mmap|nanoseconds|openInEditor|randomUUIDv7|redis|RedisClient|resolve|resolveSync|s3|S3Client|serve|sleep|sleepSync|spawn|spawnSync|sql|SQL|stderr|stdin|stdout|udpSocket|which|write)$
+    regex: ^(?:\$|argv|build|connect|dns|env|fetch|FetchSession|file|gc|listen|mmap|nanoseconds|openInEditor|postgres|randomUUIDv7|redis|RedisClient|resolve|resolveSync|s3|S3Client|serve|sleep|sleepSync|spawn|spawnSync|sql|SQL|stderr|stdin|stdout|udpSocket|which|write)$
   effect-module:
     kind: string
     regex: ^["']bun:(?:ffi|sqlite)["']$

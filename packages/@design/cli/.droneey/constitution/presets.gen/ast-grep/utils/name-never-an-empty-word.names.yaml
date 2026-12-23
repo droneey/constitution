@@ -68,8 +68,21 @@ utils:
         - kind: class
         - kind: abstract_class_declaration
       field: name
+  value-of-unknown-shape:
+    inside:
+      any:
+        - kind: required_parameter
+        - kind: optional_parameter
+        - kind: variable_declarator
+      has:
+        field: type
+        has:
+          kind: predefined_type
+          regex: ^unknown$
 rule:
   any:
     - matches: bound-identifier
     - matches: bound-class-name
     - kind: shorthand_property_identifier_pattern
+  not:
+    matches: value-of-unknown-shape

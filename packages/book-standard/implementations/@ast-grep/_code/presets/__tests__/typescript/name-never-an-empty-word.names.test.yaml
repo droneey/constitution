@@ -4,6 +4,9 @@ valid:
   - 'send(order.data);'
   - 'send({ data: 1 });'
   - "export { data } from './orders';"
+  - 'const data: unknown = JSON.parse(text);'
+  - 'run((data: unknown) => {});'
+  - 'run((data?: unknown) => {});'
 invalid:
   - "import { data } from './orders';"
   - 'const data: Order = readOrder();'
