@@ -60,7 +60,7 @@
     "@droneey/constitution-model": "workspace:^",
     "@droneey/design-browser": "workspace:^",
     "beautiful-mermaid": "1.1.3",
-    "hast-util-from-html": "2.0.3",
+    "hast-util-from-html": "2.1.0",
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-to-string": "4.0.0",
     "shiki": "4.5.0",
@@ -79,7 +79,7 @@
     "@types/mdast": "4.0.4",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
-    "dependency-cruiser": "18.7.0",
+    "dependency-cruiser": "18.7.2",
     "fast-check": "4.11.0",
     "fumadocs-core": "^16.17.5",
     "fumadocs-mdx": "^15.4.7",
@@ -91,13 +91,13 @@
     "typescript": "7.1.2",
     "unified": "11.0.5",
     "vfile": "6.0.3",
-    "vite": "^8.3.4",
+    "vite": "^8.3.7",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
     "fumadocs-core": "^16.17.5",
     "fumadocs-mdx": "^15.4.7",
-    "vite": "^8.3.4",
+    "vite": "^8.3.7",
     "zod": "^4.6.7"
   },
   "trustedDependencies": []

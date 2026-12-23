@@ -82,7 +82,7 @@
     "@types/react": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
     "babel-plugin-react-compiler": "1.0.0",
-    "dependency-cruiser": "18.7.0",
+    "dependency-cruiser": "18.7.2",
     "ink": "^8.0.0",
     "ink-testing-library": "4.0.0",
     "jscpd": "5.4.2",

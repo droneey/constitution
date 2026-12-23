@@ -7,13 +7,13 @@ WORKDIR /usr/src/app
 # Why: the base image's own busybox, openssl and zlib carry known CVEs, and BusyBox's env has no -S,
 # which the shebangs of the packages' commands use.
 RUN apk add --no-cache \
-    busybox=1.37.0-r32 \
-    busybox-binsh=1.37.0-r32 \
+    busybox=1.37.0-r35 \
+    busybox-binsh=1.37.0-r35 \
     coreutils-env=9.11-r0 \
     dumb-init=1.2.5-r4 \
     libcrypto3=3.5.10-r0 \
     libssl3=3.5.10-r0 \
-    ssl_client=1.37.0-r32 \
+    ssl_client=1.37.0-r35 \
     zlib=1.4-r0 && \
   chown 1000:1000 /usr/src/app
 

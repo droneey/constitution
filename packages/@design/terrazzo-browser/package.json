@@ -69,7 +69,7 @@
     "@terrazzo/cli": "2.11.0",
     "@terrazzo/parser": "2.11.0",
     "@types/bun": "1.4.4",
-    "dependency-cruiser": "18.7.0",
+    "dependency-cruiser": "18.7.2",
     "jscpd": "5.4.2",
     "knip": "6.43.0",
     "syncpack": "15.3.3",

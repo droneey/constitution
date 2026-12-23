@@ -92,7 +92,7 @@
     "@vitejs/plugin-react": "6.1.2",
     "axe-core": "4.14.0",
     "babel-plugin-react-compiler": "1.0.0",
-    "dependency-cruiser": "18.7.0",
+    "dependency-cruiser": "18.7.2",
     "jscpd": "5.4.2",
     "knip": "6.43.0",
     "react": "^19.3.1",
