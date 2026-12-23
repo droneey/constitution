@@ -10,8 +10,10 @@ TypeScript `using` and `await using`.
 The patch adds that case to `Visitor.visitStatement`.
 
 Drop it, with its `patchedDependencies` entry and the `@swc/core` devDependency of each workspace
-that sets `"parser": "swc"`, once TypeScript 7.1 is stable and `dependency-cruiser` is 18.9
-or later with `"parser": "tsc"`.
+that sets `"parser": "swc"`, once `depcruise` runs under Bun with `"parser": "tsc"`:
+[#450](https://github.com/droneey/constitution/issues/450) says what it waits for.
+Until then keep `dependency-cruiser` below 18.8:
+18.9.1 never exits under Bun beside TypeScript 7.1.2, whichever parser it is set to.
 
 ## `bundlewatch@1.2.0`
 
