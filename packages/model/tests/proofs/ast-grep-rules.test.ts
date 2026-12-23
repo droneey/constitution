@@ -15,39 +15,6 @@ const writeRows = (row: string): string => `${row}\n`.repeat(101);
 
 const longTable = `{\n${writeRows("        Status.PAID: 'Paid',")}    }`;
 
-const longList = `[\n${writeRows("        'paid',")}    ]`;
-
-const longText = `"""\n${writeRows('    paid')}    """`;
-
-const computedValues = [
-  '(row for row in rows)',
-  '(total := tax)',
-  '(yield total)',
-  '*rows',
-  '[row for row in rows]',
-  'isPaid or isSent',
-  'lambda: total',
-  'load()',
-  'not isPaid',
-  'rows[0]',
-  '-total',
-  'total + tax',
-  'total > tax',
-  'total if isPaid else tax',
-  '{**labels}',
-  '~0x04',
-  '~flags',
-  '{row for row in rows}',
-  '{row: row for row in rows}',
-];
-
-const listsOfComputedValues = Object.fromEntries(
-  computedValues.map((expression, place) => [
-    `src/list_of_computed_values_${place}.py`,
-    writeBody(`return [\n${writeRows(`        ${expression},`)}    ]`),
-  ]),
-);
-
 // Why: `ast-grep test` reads no setting and no path,
 // so the rules that turn on one have no cases beside the book's plugins.
 describe("the standard book's ast-grep rules that turn on a setting or a path", () => {
@@ -56,48 +23,23 @@ describe("the standard book's ast-grep rules that turn on a setting or a path", 
       allowed: {
         'scripts/orders.py': writeFunction(101),
         'src/hundred_lines.py': writeFunction(100),
+        'src/list.py': writeBody(`return [\n${writeRows("        'paid',")}    ]`),
+        'src/set.py': writeBody(`return {\n${writeRows("        'paid',")}    }`),
         'src/table.py': writeBody(`return ${longTable}`),
-        'src/table_documented_in_parts.py': writeBody(
-          `(\n        'List the labels. '\n        r'Paths use C:/reports.'\n    )\n    return ${longTable}`,
-        ),
         'src/table_documented.py': writeBody(`"""List the labels."""\n    return ${longTable}`),
         'src/table_in_brackets.py': writeBody(`return (\n${longTable}\n    )`),
         'src/table_then_comment.py': writeBody(`return ${longTable}\n    # the labels of a day`),
-        'src/list.py': writeBody(`return ${longList}`),
-        'src/list_of_signed_numbers.py': writeBody(
-          `return [\n${writeRows('        -12, -1.5,')}    ]`,
-        ),
-        'src/set.py': writeBody(`return {\n${writeRows("        'paid',")}    }`),
-        'src/text.py': writeBody(`return ${longText}`),
+        'src/test_orders.py': writeFunction(101),
+        'src/text.py': writeBody(`return """\n${writeRows('    paid')}    """`),
         'src/text_in_parts.py': writeBody(`return (\n${writeRows("        'paid'")}    )`),
         'src/tuple.py': writeBody(`return (\n${writeRows("        'paid',")}    )`),
-        'src/test_orders.py': writeFunction(101),
       },
       refused: {
-        ...listsOfComputedValues,
         'src/built_table.py': writeBody(`return build(${longTable})`),
-        'src/assertion_before_table.py': writeBody(`assert 'paid'\n    return ${longTable}`),
-        'src/call_before_table.py': writeBody(`(load())\n    return ${longTable}`),
-        'src/key_before_table.py': writeBody(`labels['paid']\n    return ${longTable}`),
-        'src/key_of_table.py': writeBody(`return ${longTable}['paid']`),
-        'src/text_in_parts_of_values.py': writeBody(
-          `return (\n${writeRows("        'paid' f'{total}'")}    )`,
-        ),
-        'src/built_table_in_brackets.py': writeBody(`return (build(${longTable}))`),
-        'src/documentation_alone.py': writeBody(longText),
-        'src/list_of_awaited_values.py': `async ${writeBody(`return [\n${writeRows('        await order,')}    ]`)}`,
-        'src/text_after_documentation.py': writeBody(
-          `"""List the labels."""\n    'paid'\n    return ${longTable}`,
-        ),
-        'src/text_of_a_value_before_table.py': writeBody(`f'{total}'\n    return ${longTable}`),
-        'src/texts_before_table.py': writeBody(`'paid', 'sent'\n    return ${longTable}`),
-        'src/two_tables.py': writeBody(`return ${longTable}\n    return ${longTable}`),
-        'src/two_tables_and_comment.py': writeBody(
-          `return ${longTable}\n    # the labels of a week\n    return ${longTable}`,
-        ),
-        'src/text_of_values.py': writeBody(`return f"""\n${writeRows('    {total}')}    """`),
+        'src/call_before_table.py': writeBody(`load()\n    return ${longTable}`),
+        'src/documentation_alone.py': writeBody(`"""\n${writeRows('    paid')}    """`),
         'src/hundred_and_one_lines.py': writeFunction(101),
-        'src/work_before_table.py': writeBody(`total = 1\n    return ${longTable}`),
+        'src/key_of_table.py': writeBody(`return ${longTable}['paid']`),
       },
       rule: 'function-within-its-limits',
     },

@@ -80,7 +80,6 @@ const runRule = (name: string, files: Files): RuleRun => {
       ],
       {
         cwd: folder,
-        // Why: ast-grep needs only its own binary on PATH.
         env: Object.fromEntries([
           [
             'PATH',
