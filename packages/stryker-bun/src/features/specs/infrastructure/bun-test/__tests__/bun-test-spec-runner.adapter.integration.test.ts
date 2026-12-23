@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'bun:test';
@@ -18,11 +18,14 @@ import type { Files } from './bun-test-unit.fixtures.ts';
 import {
   COVERED_UNIT,
   crashWorkerDuringRun,
+  LITTERING_UNIT,
   layUnit,
+  litteringSpecPath,
   RUNAWAY_UNIT,
   removeLaidUnits,
   runawaySpecPath,
   selectUnitCoverage,
+  stuckLitteringSpecPath,
   UNIT,
 } from './bun-test-unit.fixtures.ts';
 
@@ -34,6 +37,7 @@ const CONTEXT = {
 } as const;
 
 const createRunnerIn = (files: Files) => {
+  const tempFolderPath = layUnit({});
   const unitFolderPath = layUnit(files);
 
   return {
@@ -44,8 +48,10 @@ const createRunnerIn = (files: Files) => {
           process.env.PATH,
         ],
       ]),
+      tempFolderPath,
       unitFolderPath,
     }),
+    tempFolderPath,
     unitFolderPath,
   };
 };
@@ -225,10 +231,57 @@ describe('createBunTestSpecRunnerAdapter', () => {
     expect(run.status).toBe(status);
   });
 
+  it.each([
+    {
+      condition: 'a spec fails before it removes them',
+      specPath: litteringSpecPath,
+      status: SpecRunStatus.Failed,
+      timeoutMs: 30_000,
+    },
+    {
+      condition: 'the run is timed out',
+      specPath: stuckLitteringSpecPath,
+      status: SpecRunStatus.TimedOut,
+      timeoutMs: 1000,
+    },
+  ])(
+    'should leave no temporary folder of the specs, a shut one included, when $condition',
+    async ({ specPath, status, timeoutMs }) => {
+      // Arrange
+      const { runner, tempFolderPath, unitFolderPath } = createRunnerIn(LITTERING_UNIT);
+
+      // Act
+      const run = await runner.runSpecs(
+        {
+          isCoverageRecorded: false,
+          specPaths: [
+            specPath,
+          ],
+        },
+        {
+          ...CONTEXT,
+          timeoutMs,
+        },
+      );
+
+      // Assert
+      expect({
+        areFoldersMade: existsSync(join(unitFolderPath, 'littered')),
+        leftNames: readdirSync(tempFolderPath),
+        status: run.status,
+      }).toStrictEqual({
+        areFoldersMade: true,
+        leftNames: [],
+        status,
+      });
+    },
+  );
+
   it('should fail with a defect of its own when bun cannot start in the unit', async () => {
     // Arrange
     const runner = createBunTestSpecRunnerAdapter({
       environment: {},
+      tempFolderPath: scenario.tempFolderPath,
       unitFolderPath: join(scenario.unitFolderPath, 'gone'),
     });
 

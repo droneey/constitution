@@ -51,6 +51,18 @@ const RUNAWAY_UNIT: Files = {
     "import { test } from 'bun:test';\n\nconst ns = (globalThis.__stryker__ ??= {});\nns.activeMutant ??= process.env.__STRYKER_ACTIVE_MUTANT__;\nconst isActive = (id) => {\n  if (ns.activeMutant !== id) {\n    return false;\n  }\n  if (ns.hitCount !== undefined && ++ns.hitCount > ns.hitLimit) {\n    throw new Error('Stryker: Hit count limit reached');\n  }\n  return true;\n};\n\ntest('should hold', () => {\n  for (let hit = 0; hit < 1000 && isActive('1'); hit += 1) {}\n});\n",
 } as const;
 
+const litteringSpecPath = UnitRelativePath.create('src/__tests__/littering.test.ts');
+const stuckLitteringSpecPath = UnitRelativePath.create('src/__tests__/stuck-littering.test.ts');
+
+const renderLitteringSpec = (end: string): string =>
+  `import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';\nimport { join } from 'node:path';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  mkdirSync(join(process.env.TMPDIR, 'left/shut'), { recursive: true });\n  writeFileSync(join(process.env.TMPDIR, 'left/shut/file'), '');\n  chmodSync(join(process.env.TMPDIR, 'left/shut'), 0);\n  writeFileSync('littered', '');\n  ${end}\n}, 60_000);\n`;
+
+const LITTERING_UNIT: Files = {
+  'bunfig.mutation.toml': '[test]\n',
+  [litteringSpecPath]: renderLitteringSpec("throw new Error('broken');"),
+  [stuckLitteringSpecPath]: renderLitteringSpec('await Bun.sleep(60_000);'),
+} as const;
+
 const coveredUnitMutantIds: ReadonlySet<string> = new Set([
   'discount-call',
   'price-call',
@@ -123,7 +135,7 @@ const POLL_MS = 20;
 const WORKER_UNIT: Files = {
   ...UNIT,
   [HELD_SPEC_PATH]: `import { writeFileSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  writeFileSync('${RUN_PID_FILE_NAME}', String(process.pid));\n  await Bun.sleep(60_000);\n}, 120_000);\n`,
-  'worker.ts': `import { createBunTestSpecRunnerAdapter } from '${adapterPath}';\n\nawait createBunTestSpecRunnerAdapter({ environment: process.env, unitFolderPath: process.cwd() }).runSpecs({ isCoverageRecorded: false, specPaths: [process.argv[2]] }, { signal: new AbortController().signal, timeoutMs: 60_000 });\n`,
+  'worker.ts': `import { createBunTestSpecRunnerAdapter } from '${adapterPath}';\n\nawait createBunTestSpecRunnerAdapter({ environment: process.env, tempFolderPath: process.cwd(), unitFolderPath: process.cwd() }).runSpecs({ isCoverageRecorded: false, specPaths: [process.argv[2]] }, { signal: new AbortController().signal, timeoutMs: 60_000 });\n`,
 } as const;
 
 const passedOnVariables = (): Readonly<Record<string, string>> =>
@@ -221,10 +233,13 @@ export type { Files };
 export {
   COVERED_UNIT,
   crashWorkerDuringRun,
+  LITTERING_UNIT,
   layUnit,
+  litteringSpecPath,
   RUNAWAY_UNIT,
   removeLaidUnits,
   runawaySpecPath,
   selectUnitCoverage,
+  stuckLitteringSpecPath,
   UNIT,
 };

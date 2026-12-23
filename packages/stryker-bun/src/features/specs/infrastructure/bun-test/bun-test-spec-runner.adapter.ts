@@ -12,10 +12,12 @@ import { mutantCoverageSchema } from './dtos/mutant-coverage.dto.ts';
 import { HIT_LIMIT_EXIT_CODE, HIT_LIMIT_VARIABLE } from './hit-limit.constants.ts';
 import { MUTATION_CONFIG_FILE_NAME } from './mutation-config.constants.ts';
 import { selectNamedVariables } from './named-variables.utils.ts';
+import { holdRunFolder } from './run-folder.utils.ts';
 import { readStreamText } from './stream-text.utils.ts';
 
 interface BunTestSpecRunnerOptions {
   readonly environment: Readonly<Record<string, string | undefined>>;
+  readonly tempFolderPath: string;
   readonly unitFolderPath: string;
 }
 
@@ -31,8 +33,9 @@ enum BunTestExitCode {
 const PASSED_ON_VARIABLE_NAMES = [
   'HOME',
   'PATH',
-  'TMPDIR',
 ] as const;
+
+const TEMP_FOLDER_VARIABLE = 'TMPDIR';
 
 // Why: only a runaway run of the specs writes this much error output, and a mutant's verdict needs
 // none of what is cut.
@@ -61,6 +64,7 @@ const COMMAND = [
 
 const createBunTestSpecRunnerAdapter = ({
   environment,
+  tempFolderPath,
   unitFolderPath,
 }: BunTestSpecRunnerOptions): SpecRunnerPort => {
   const passedOnVariables = selectNamedVariables({
@@ -70,6 +74,8 @@ const createBunTestSpecRunnerAdapter = ({
 
   const runBunTest = async (specs: SpecsToRun, signal: AbortSignal): Promise<FinishedRun> => {
     try {
+      // Why: `--bail` and a timeout end the run before the specs remove the folders they made.
+      using runFolder = holdRunFolder(tempFolderPath);
       const running = Bun.spawn(
         [
           ...COMMAND,
@@ -87,6 +93,7 @@ const createBunTestSpecRunnerAdapter = ({
           cwd: unitFolderPath,
           env: {
             ...passedOnVariables,
+            [TEMP_FOLDER_VARIABLE]: runFolder.path,
             // Why: a run with no hit limit runs with one no count passes.
             [HIT_LIMIT_VARIABLE]: String(specs.hitLimit ?? Number.POSITIVE_INFINITY),
             // Stryker disable next-line ConditionalExpression: Bun leaves out a variable set to undefined, so the specs see the same variables either way

@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+
 import type { FactoryPlugin } from '@stryker-mutator/api/plugin';
 import { declareFactoryPlugin, PluginKind } from '@stryker-mutator/api/plugin';
 import type { TestRunner } from '@stryker-mutator/api/test-runner';
@@ -6,6 +8,8 @@ import { createBunSpecsRunner, createFindUnitSpecs, createRunSpecs } from '#/fea
 import {
   createBunTestSpecFinderAdapter,
   createBunTestSpecRunnerAdapter,
+  listAbandonedRunFolders,
+  removeAbandonedRunFolder,
 } from '#/features/specs/infrastructure/bun-test';
 import { createTranspilerImportGraphAdapter } from '#/features/specs/infrastructure/transpiler';
 
@@ -14,7 +18,12 @@ type Host = Pick<NodeJS.Process, 'cwd' | 'env'>;
 const RUNNER_NAME = 'bun-specs';
 
 const createSpecsRunner = (host: Host): TestRunner => {
+  const tempFolderPath = tmpdir();
   const unitFolderPath = host.cwd();
+
+  for (const folderPath of listAbandonedRunFolders(tempFolderPath)) {
+    removeAbandonedRunFolder(folderPath);
+  }
 
   return createBunSpecsRunner({
     findUnitSpecs: createFindUnitSpecs({
@@ -28,6 +37,7 @@ const createSpecsRunner = (host: Host): TestRunner => {
     runSpecs: createRunSpecs({
       specRunner: createBunTestSpecRunnerAdapter({
         environment: host.env,
+        tempFolderPath,
         unitFolderPath,
       }),
     }),
