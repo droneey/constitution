@@ -61,7 +61,7 @@
     "@informalsystems/quint": "0.33.1",
     "@stryker-mutator/core": "10.1.1",
     "@swc/core": "1.16.20",
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.5.0",
     "dependency-cruiser": "18.7.2",
     "fast-check": "4.11.0",
     "jscpd": "5.4.2",

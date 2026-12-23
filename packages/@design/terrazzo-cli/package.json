@@ -65,7 +65,7 @@
     "@swc/core": "1.16.20",
     "@terrazzo/cli": "2.11.0",
     "@terrazzo/parser": "2.11.0",
-    "@types/bun": "1.4.4",
+    "@types/bun": "1.5.0",
     "dependency-cruiser": "18.7.2",
     "jscpd": "5.4.2",
     "knip": "6.43.0",
