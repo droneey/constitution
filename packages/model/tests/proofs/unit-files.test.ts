@@ -13,16 +13,12 @@ import type {
   UnitFile,
   UnitFiles,
   UnvalidatedProjectAndLibrary,
-  YamlValue,
 } from '@droneey/constitution-model';
 import {
-  createListUnitFiles,
-  createParseProjectAndLibrary,
   createReadBook,
   createYamlReader,
   FileBodyKind,
   FindingCode,
-  InputStatus,
   TranslationStatus,
 } from '@droneey/constitution-model';
 
@@ -35,19 +31,21 @@ import { BookId } from '../../src/features/knowledge-base/domain/shelf/value-obj
 import { FIXTURES } from './acceptance.fixtures';
 import { readFiles } from './book-files.fixtures';
 import { readBookReports } from './checks.fixtures';
-import { readStandardUnits, STANDARD } from './standard.fixtures';
+import { STANDARD } from './standard.fixtures';
+import {
+  PROGRAM_PATH,
+  readField,
+  readList,
+  readStandardProject,
+  runProject,
+  writePlain,
+} from './unit-files.fixtures';
 
 const ports = {
   yamlReader: createYamlReader(),
 };
 
-const listUnitFiles = createListUnitFiles(ports);
-
-const parseProjectAndLibrary = createParseProjectAndLibrary(ports);
-
 const DECLARATION = 'constitution.yaml';
-
-const PROGRAM_PATH = '.droneey/constitution/vendor/program';
 
 const library: readonly BookFiles[] = [
   readFiles(join(FIXTURES, 'gen')),
@@ -84,45 +82,6 @@ const readProject = (
     programPath: PROGRAM_PATH,
   };
 };
-
-const runProject = (project: UnvalidatedProjectAndLibrary): UnitFiles => {
-  const parsed = parseProjectAndLibrary(project);
-
-  if (parsed.status === InputStatus.Refused) {
-    throw new Error(JSON.stringify(parsed.problems));
-  }
-
-  return listUnitFiles(parsed.input);
-};
-
-// Why: the golden writes a tree as plain YAML, a tagged leaf as `{tag, value}`,
-// so the answer is written alike.
-const writePlain = (node: YamlValue): unknown => {
-  if (Array.isArray(node)) {
-    return node.map(writePlain);
-  }
-
-  if (node instanceof Map) {
-    return Object.fromEntries(
-      node.entries().map(([key, setting]) => [
-        key,
-        writePlain(setting),
-      ]),
-    );
-  }
-
-  return typeof node === 'object' && 'tag' in node
-    ? {
-        tag: node.tag,
-        value: writePlain(node.value),
-      }
-    : node;
-};
-
-const readField = (node: unknown, field: string): unknown =>
-  typeof node === 'object' && node !== null ? Reflect.get(node, field) : undefined;
-
-const readList = (node: unknown): readonly unknown[] => (Array.isArray(node) ? node : []);
 
 // Why: the generation fixture reads one place by `!regex`, `${marker.module}`,
 // as the ends of each forbidden item,
@@ -267,20 +226,6 @@ const listRegexWrites = (name: string): readonly (readonly unknown[])[] => {
 const listMistranslated = (
   writes: readonly (readonly unknown[])[],
 ): readonly (readonly unknown[])[] => writes.filter(([leaf, translated]) => leaf !== translated);
-
-const readStandardProject = (): UnvalidatedProjectAndLibrary => {
-  const { declarations, standard } = readStandardUnits();
-
-  return {
-    declarations: declarations.map((declaration) => ({
-      ...declaration,
-      library: [
-        standard,
-      ],
-    })),
-    programPath: PROGRAM_PATH,
-  };
-};
 
 const listUncheckedClashes = (answer: UnitFiles): readonly string[] => {
   const checked = new Set(
