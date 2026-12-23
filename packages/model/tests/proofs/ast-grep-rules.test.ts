@@ -11,9 +11,40 @@ const writeFunction = (lines: number): string =>
 
 const writeBody = (body: string): string => `def list_labels():\n    ${body}\n`;
 
-const longTable = `{\n${"        'paid': 'Paid',\n".repeat(101)}    }`;
+const writeRows = (row: string): string => `${row}\n`.repeat(101);
 
-const longText = `"""\n${'    paid\n'.repeat(101)}    """`;
+const longTable = `{\n${writeRows("        Status.PAID: 'Paid',")}    }`;
+
+const longList = `[\n${writeRows("        'paid',")}    ]`;
+
+const longText = `"""\n${writeRows('    paid')}    """`;
+
+const computedValues = [
+  '(row for row in rows)',
+  '(total := tax)',
+  '(yield total)',
+  '*rows',
+  '[row for row in rows]',
+  'await order',
+  'isPaid or isSent',
+  'lambda: total',
+  'load()',
+  'not isPaid',
+  'rows[0]',
+  'total + tax',
+  'total > tax',
+  'total if isPaid else tax',
+  '{**labels}',
+  '{row for row in rows}',
+  '{row: row for row in rows}',
+];
+
+const listsOfComputedValues = Object.fromEntries(
+  computedValues.map((expression, place) => [
+    `src/list_of_computed_values_${place}.py`,
+    writeBody(`return [\n${writeRows(`        ${expression},`)}    ]`),
+  ]),
+);
 
 // Why: `ast-grep test` reads no setting and no path,
 // so the rules made of these alone have no cases beside the book's plugins.
@@ -24,11 +55,21 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
         'scripts/orders.py': writeFunction(101),
         'src/hundred_lines.py': writeFunction(100),
         'src/table.py': writeBody(`return ${longTable}`),
+        'src/table_documented.py': writeBody(`"""List the labels."""\n    return ${longTable}`),
+        'src/table_in_brackets.py': writeBody(`return (\n${longTable}\n    )`),
+        'src/table_then_comment.py': writeBody(`return ${longTable}\n    # the labels of a day`),
+        'src/list.py': writeBody(`return ${longList}`),
+        'src/set.py': writeBody(`return {\n${writeRows("        'paid',")}    }`),
         'src/text.py': writeBody(`return ${longText}`),
+        'src/text_in_parts.py': writeBody(`return (\n${writeRows("        'paid'")}    )`),
+        'src/tuple.py': writeBody(`return (\n${writeRows("        'paid',")}    )`),
         'src/test_orders.py': writeFunction(101),
       },
       refused: {
+        ...listsOfComputedValues,
         'src/built_table.py': writeBody(`return build(${longTable})`),
+        'src/two_tables.py': writeBody(`return ${longTable}\n    return ${longTable}`),
+        'src/text_of_values.py': writeBody(`return f"""\n${writeRows('    {total}')}    """`),
         'src/hundred_and_one_lines.py': writeFunction(101),
         'src/work_before_table.py': writeBody(`total = 1\n    return ${longTable}`),
       },
@@ -51,6 +92,7 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
         'exports/package.json': '{"exports": {"./*": "./src/*"}}',
         'file/package.json': '{"imports": {"#config": "./config.ts"}}',
         'hash/package.json': '{"imports": {"#/*": "./src/*"}}',
+        'nested/package.json': '{"config": {"imports": {"@/*": "./src/*"}}}',
       },
       refused: {
         'other-folder/package.json': '{"imports": {"#/*": "./lib/*"}}',
@@ -71,6 +113,7 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
         'coverage.py': 'total = 1  # pragma: no cover\n',
         'empty.py': 'total = 1  # noqa: E501  # Why:\n',
         'linter.py': 'total = 1  # ruff: ignore[E501]\n',
+        'other_checker.py': 'total = 1  # pyright: ignore[call]\n',
         'unmarked.py': 'total = 1  # type: ignore[call]  # the stub is wrong\n',
       },
       rule: 'suppression-reason-in-a-second-comment',
@@ -81,6 +124,8 @@ describe("the standard book's ast-grep rules made of settings and paths alone", 
         'word.ts': "const look = 'surrounded-lg';\n",
       },
       refused: {
+        'common.cts': "const look = 'flex rounded-lg';\n",
+        'module.mts': "const look = 'flex rounded-lg';\n",
         'side.ts': "const look = 'hover:rounded-t-md';\n",
         'step.ts': "const look = 'flex rounded-lg';\n",
       },
