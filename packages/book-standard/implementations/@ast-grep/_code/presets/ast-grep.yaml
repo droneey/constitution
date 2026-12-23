@@ -88,8 +88,30 @@ function-within-its-limits:
         - '${marker.production-code.include}'
       ignores:
         - '${marker.production-code.exclude}'
+      utils:
+        data-literal:
+          any:
+            - kind: dictionary
+            - kind: list
+            - kind: set
+            - kind: string
+            - kind: tuple
+        body-that-returns-one-data-literal:
+          kind: block
+          has:
+            kind: return_statement
+            has:
+              matches: data-literal
+          not:
+            has:
+              not:
+                kind: return_statement
       rule:
         kind: function_definition
+        not:
+          has:
+            field: body
+            matches: body-that-returns-one-data-literal
         # Why: a function of more than the limit runs from its first line to its last across at
         # least as many line breaks as the limit.
         regex: (?:[^\n]*\n){${parameter.max-function-lines}}

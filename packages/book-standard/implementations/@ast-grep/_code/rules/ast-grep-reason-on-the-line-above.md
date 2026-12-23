@@ -20,12 +20,12 @@ and a change to how it reads them can turn the suppression off or widen it.
 ## Examples
 
 ```py title="Avoid"
-# ast-grep-ignore: function-within-its-limits@python  the body is one table it returns
-def get_status_labels() -> dict[Status, str]:
+# ast-grep-ignore: function-within-its-limits@python  the standard prints it as one listing
+def compute_checksum(block: bytes) -> int:
 ```
 
 ```py title="Prefer"
-# Why: the body is one table the function returns.
+# Why: the standard prints the algorithm as one listing, and it is read beside it.
 # ast-grep-ignore: function-within-its-limits@python
-def get_status_labels() -> dict[Status, str]:
+def compute_checksum(block: bytes) -> int:
 ```
