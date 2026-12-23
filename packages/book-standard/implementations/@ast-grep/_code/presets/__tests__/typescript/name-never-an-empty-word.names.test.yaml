@@ -7,7 +7,11 @@ valid:
   - 'const data: unknown = JSON.parse(text);'
   - 'run((data: unknown) => {});'
   - 'run((data?: unknown) => {});'
+  - 'const data = JSON.parse(text) as unknown;'
+  - 'try { run(); } catch (data: unknown) {}'
 invalid:
+  - 'const data = readOrder() as Order;'
+  - 'const data = readOrder(value as unknown);'
   - "import { data } from './orders';"
   - 'const data: Order = readOrder();'
   - 'const data = readOrders();'
