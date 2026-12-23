@@ -28,10 +28,10 @@ version = "44.155.7"
 trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"]
 
 [hooks]
-# Why: the dev distribution links this tree's program where a release would unpack it, so an
-# edit reaches the next presets check; each unit's books are the workspace packages bun installs
-# in its own node_modules. An old checkout's link to the retired package is removed first, or
-# mkdir would write into that package.
+# Why: the dev distribution links this tree's program where a release would unpack it, so the
+# program run by hand is this tree's; each unit's books are the workspace packages bun installs in
+# its own node_modules. An old checkout's link to the retired package is removed first, or mkdir
+# would write into that package.
 postinstall = [
   "bun install --frozen-lockfile",
   "if [ -L .droneey/constitution ]; then rm .droneey/constitution; fi",

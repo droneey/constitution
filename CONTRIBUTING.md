@@ -36,8 +36,7 @@ and `mise trust --all` trusts the units' files.
 A unit's command runs with its own tools under `mise exec`, as its `presets-written` hook,
 its git hook and CI run it.
 `mise install` sets up the dev distribution: it links the working tree's program, `apps/cli`,
-as `.droneey/constitution/vendor/program`, where a release would unpack it,
-so an edit reaches the next `presets check` with no build.
+as `.droneey/constitution/vendor/program`, where a release would unpack it.
 Each unit's books are the workspace packages bun installs in its own `node_modules`,
 and its `constitution.yaml` names them by that path.
 The program runs from its sources:
@@ -45,6 +44,9 @@ The program runs from its sources:
 ```bash
 bun .droneey/constitution/vendor/program/src/main.ts presets write
 ```
+
+The root's `check:presets` compiles `apps/cli` to machine code, into `apps/cli/dist/constitution`,
+and runs that, so an edit reaches it and its `presets check` is proven compiled.
 
 ## Check
 

@@ -22,6 +22,7 @@
     "#/*": "./src/*"
   },
   "scripts": {
+    "build": "bun build --compile --aot ./src/main.ts --outfile dist/constitution",
     "check": "bun run --sequential 'check:*' test mutate",
     "check:architecture:dependency-cruiser": "depcruise . --config .dependency-cruiser.jsonc",
     "check:docs-published:tsc": "bun .droneey/constitution/presets.gen/bun/published-declaration-documented.ts @.droneey/constitution/presets.gen/bun/generated-file.globs",
