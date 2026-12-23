@@ -1,0 +1,13 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: feature-module-imports-no-other-features-module.nest-global-module@typescript
+language: Tsx
+rule:
+  kind: decorator
+  has:
+    any:
+      - kind: identifier
+        regex: ^Global$
+      - kind: call_expression
+        has:
+          field: function
+          regex: ^Global$

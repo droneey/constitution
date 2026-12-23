@@ -1,0 +1,15 @@
+id: effects-held-only-by-the-edge.bun-modules@typescript
+valid:
+  - "import type { FetchSession } from 'bun';"
+  - "import { type FetchSession, hash } from 'bun';"
+  - "import type { Database } from 'bun:sqlite';"
+  - "export type { Database } from 'bun:sqlite';"
+  - "const key = Bun.hash('a');"
+  - 'const session = pool.FetchSession;'
+  - "import { file } from './file';"
+invalid:
+  - 'const text = Bun.file(path);'
+  - "import { hash, file as open } from 'bun';"
+  - "import { Database } from 'bun:sqlite';"
+  - "export { Database } from 'bun:sqlite';"
+  - "const { Database } = await import('bun:sqlite');"

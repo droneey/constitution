@@ -1,0 +1,10 @@
+id: aggregate-transition-and-rebuild-kept-off-its-companion.rebuild@typescript
+valid:
+  - 'export const restoreOrder = (row: OrderRow): Order => ({ ...row });'
+  - 'send({ restore: readRow });'
+  - 'let Order = { restore };'
+  - 'export const Order = {};'
+invalid:
+  - 'export const Order = { restore: (row: OrderRow) => row };'
+  - 'export const Order = { restoreOrder(row: OrderRow) { return row; } } as const;'
+  - 'const Order = { restore } satisfies OrderCompanion;'

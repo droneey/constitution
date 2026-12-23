@@ -1,0 +1,11 @@
+id: case-named-by-its-behaviour-and-condition-words@typescript
+valid:
+  - "describe('orders', build);"
+  - 'it(title, save);'
+  - "save('the order', it);"
+  - "it('saves the order');"
+invalid:
+  - "it('saves the order', save);"
+  - "test.concurrent('saves the order', save);"
+  - "it.each(orders)('saves $id', save);"
+  - 'it.concurrent.each(orders)(`saves $id`, save);'

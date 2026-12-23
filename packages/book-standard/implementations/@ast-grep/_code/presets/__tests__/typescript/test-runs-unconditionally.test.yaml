@@ -1,0 +1,12 @@
+id: test-runs-unconditionally@typescript
+valid:
+  - "it('should save the order', save);"
+  - "it.each(orders)('should save $id', save);"
+  - "list.todo('should save the order');"
+invalid:
+  - "it.todo('should save the order');"
+  - "it.if(isReady)('should save the order', save);"
+  - "test.skipIf(isSlow)('should save the order', save);"
+  - "test.failing('should save the order', save);"
+  - "it.failing.each(orders)('should save $id', save);"
+  - "describe.concurrent.todoIf(isSlow)('orders', build);"

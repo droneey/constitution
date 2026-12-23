@@ -1,0 +1,16 @@
+id: configuration-inputs-read-only-by-the-configuration-provider.python-os-environ@python
+valid:
+  - |-
+    import os
+    name = os.path.basename(path)
+  - 'from os import path'
+  - 'url = settings.environ'
+invalid:
+  - |-
+    import os
+    url = os.environ["URL"]
+  - |-
+    import os as system
+    url = system.getenv("URL")
+  - 'from os import getenv'
+  - 'from os import environ as variables'

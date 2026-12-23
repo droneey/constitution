@@ -7,22 +7,5 @@ files:
   - "**/*.tsx"
 ignores:
   - "**/presentation/bindings/shared/cache.ts"
-utils:
-  query-fn-member:
-    any:
-      - kind: pair
-        has:
-          field: key
-          kind: property_identifier
-          regex: ^queryFn$
-      - kind: method_definition
-        inside:
-          kind: object
-        has:
-          field: name
-          kind: property_identifier
-          regex: ^queryFn$
-      - kind: shorthand_property_identifier
-        regex: ^queryFn$
 rule:
-  matches: query-fn-member
+  matches: read-declared-once-as-query-options@typescript

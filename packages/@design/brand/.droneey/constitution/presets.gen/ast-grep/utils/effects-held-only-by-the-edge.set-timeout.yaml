@@ -1,0 +1,19 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: effects-held-only-by-the-edge.set-timeout@typescript
+language: Tsx
+rule:
+  kind: call_expression
+  has:
+    field: function
+    any:
+      - regex: ^(?:setTimeout|setInterval|setImmediate)$
+        kind: identifier
+      - kind: member_expression
+        all:
+          - has:
+              field: object
+              kind: identifier
+              regex: ^(?:globalThis|window|self|global)$
+          - has:
+              field: property
+              regex: ^(?:setTimeout|setInterval|setImmediate)$

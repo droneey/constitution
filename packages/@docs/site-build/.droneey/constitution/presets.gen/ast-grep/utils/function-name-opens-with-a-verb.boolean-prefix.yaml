@@ -1,0 +1,17 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: function-name-opens-with-a-verb.boolean-prefix@typescript
+language: Tsx
+rule:
+  kind: identifier
+  any:
+    - inside:
+        kind: function_declaration
+        field: name
+    - inside:
+        kind: variable_declarator
+        field: name
+        has:
+          field: value
+          any:
+            - kind: arrow_function
+            - kind: function_expression

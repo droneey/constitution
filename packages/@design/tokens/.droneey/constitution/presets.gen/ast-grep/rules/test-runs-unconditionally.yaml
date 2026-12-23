@@ -7,8 +7,4 @@ files:
   - "**/*.integration.test.*"
   - "**/*.test.*"
 rule:
-  kind: member_expression
-  regex: ^(?:test|it|describe)(?:\s*\.\s*(?:concurrent|serial|each))*\s*\.\s*(?:todo|if|skipIf|todoIf|failing)(?:\s*\.\s*each)?$
-  inside:
-    kind: call_expression
-    field: function
+  matches: test-runs-unconditionally@typescript

@@ -1,0 +1,23 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: entity-rules-held-by-its-companion@typescript
+language: Tsx
+utils:
+  method:
+    kind: method_definition
+    not:
+      has:
+        field: name
+        regex: ^constructor$
+  method-written-as-a-field:
+    kind: public_field_definition
+    has:
+      field: value
+      any:
+        - kind: arrow_function
+        - kind: function_expression
+rule:
+  any:
+    - matches: method
+    - matches: method-written-as-a-field
+  inside:
+    kind: class_body

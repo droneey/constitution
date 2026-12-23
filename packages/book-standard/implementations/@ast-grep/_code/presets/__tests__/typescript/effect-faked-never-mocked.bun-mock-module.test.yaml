@@ -1,0 +1,17 @@
+id: effect-faked-never-mocked.bun-mock-module@typescript
+valid:
+  - 'const save = mock(() => undefined);'
+  - "spyOn(console, 'error');"
+  - |-
+    import * as orders from './orders';
+    orders.list();
+invalid:
+  - "mock.module('./orders', () => ({ list }));"
+  - "vi.mock('./orders');"
+  - "jest.mock('./orders');"
+  - |-
+    import * as orders from './orders';
+    spyOn(orders, 'list');
+  - |-
+    import * as orders from './orders';
+    vi.spyOn(orders, 'list');

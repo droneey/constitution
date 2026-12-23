@@ -1,0 +1,9 @@
+id: app-assembled-by-the-root@python
+valid:
+  - 'router = APIRouter()'
+  - |-
+    def include(app: FastAPI) -> None:
+        app.include_router(router)
+invalid:
+  - 'app = FastAPI()'
+  - 'app = fastapi.FastAPI(title="Orders")'

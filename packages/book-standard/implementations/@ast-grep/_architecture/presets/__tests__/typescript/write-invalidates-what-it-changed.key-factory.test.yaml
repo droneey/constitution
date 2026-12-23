@@ -1,0 +1,11 @@
+id: write-invalidates-what-it-changed.key-factory@typescript
+valid:
+  - 'useQuery({ queryKey: orderKeys.detail(id), queryFn });'
+  - 'client.setQueryData(orderKeys.detail(id), order);'
+  - "client.setQueryData(orderKeys.names(), ['a']);"
+  - "const names = ['orders'];"
+invalid:
+  - "useQuery({ queryKey: ['orders', id], queryFn });"
+  - "client.invalidateQueries({ queryKey: ['orders'] });"
+  - "client.setQueryData(['orders', id], order);"
+  - "client.getQueryData(['orders', id]);"

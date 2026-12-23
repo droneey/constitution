@@ -1,0 +1,17 @@
+id: effects-held-only-by-the-edge@typescript
+valid:
+  - 'const now = clock.now();'
+  - 'const at = new Date(order.paidAt);'
+  - 'const id = ids.next();'
+  - 'const width = Math.max(left, right);'
+  - 'const at = Temporal.Instant.from(text);'
+invalid:
+  - 'const now = Date.now();'
+  - 'const now = new Date();'
+  - 'const now = Date();'
+  - 'const now = Temporal.Now.instant();'
+  - 'const share = Math.random();'
+  - 'const id = crypto.randomUUID();'
+  - 'const key = randomBytes(16);'
+  - 'crypto.getRandomValues(bytes);'
+  - 'const key = await crypto.subtle.generateKey(algorithm, true, usages);'

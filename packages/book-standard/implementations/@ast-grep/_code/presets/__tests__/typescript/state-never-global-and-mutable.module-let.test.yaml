@@ -1,0 +1,10 @@
+id: state-never-global-and-mutable.module-let@typescript
+valid:
+  - 'const orders = new Map();'
+  - 'function count() { let total = 0; return total; }'
+  - 'for (let index = 0; index < 3; index += 1) {}'
+  - 'class Order { static { let total = 0; } }'
+invalid:
+  - 'let total = 0;'
+  - 'var total = 0;'
+  - 'export let total = 0;'

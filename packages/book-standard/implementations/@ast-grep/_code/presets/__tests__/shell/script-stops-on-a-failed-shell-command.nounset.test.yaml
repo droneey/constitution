@@ -1,0 +1,24 @@
+id: script-stops-on-a-failed-shell-command.nounset@shell
+valid:
+  - |-
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo ready
+  - |-
+    #!/usr/bin/env bash
+    shopt -s inherit_errexit
+    set -o nounset
+    echo ready
+  - 'echo ready'
+invalid:
+  - |-
+    #!/usr/bin/env bash
+    echo ready
+  - |-
+    #!/usr/bin/env bash
+    set -e
+    echo ready
+  - |-
+    #!/usr/bin/env bash
+    echo ready
+    set -u

@@ -34,17 +34,4 @@ ignores:
   - "**/__snapshots__/*.snap"
   - "**/*.test.*"
 rule:
-  any:
-    - kind: method_definition
-      not:
-        has:
-          field: name
-          regex: ^constructor$
-    - kind: public_field_definition
-      has:
-        field: value
-        any:
-          - kind: arrow_function
-          - kind: function_expression
-  inside:
-    kind: class_body
+  matches: entity-rules-held-by-its-companion@typescript

@@ -1,0 +1,24 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: effect-faked-never-mocked.bun-mock-module@typescript
+language: Tsx
+utils:
+  module-replaced:
+    any:
+      - pattern: mock.module($$$)
+      - pattern: vi.mock($$$)
+      - pattern: jest.mock($$$)
+  module-spied-on:
+    all:
+      - any:
+          - pattern: spyOn($MODULE, $$$)
+          - pattern: $SPIES.spyOn($MODULE, $$$)
+      - inside:
+          stopBy: end
+          kind: program
+          has:
+            kind: import_statement
+            pattern: import * as $MODULE from $SOURCE
+rule:
+  any:
+    - matches: module-replaced
+    - matches: module-spied-on

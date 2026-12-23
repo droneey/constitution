@@ -1,0 +1,16 @@
+id: feature-module-imports-no-other-features-module.nest-global-module@typescript
+valid:
+  - |-
+    @Module({ providers: [OrderStore] })
+    export class OrdersModule {}
+  - |-
+    @GlobalScope()
+    export class OrdersModule {}
+invalid:
+  - |-
+    @Global()
+    @Module({ providers: [OrderStore] })
+    export class OrdersModule {}
+  - |-
+    @Global
+    export class OrdersModule {}

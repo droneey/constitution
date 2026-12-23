@@ -1,0 +1,20 @@
+id: name-never-an-empty-word.names@typescript
+valid:
+  - 'send(data);'
+  - 'send(order.data);'
+  - 'send({ data: 1 });'
+  - "export { data } from './orders';"
+invalid:
+  - "import { data } from './orders';"
+  - 'const data: Order = readOrder();'
+  - 'const data = readOrders();'
+  - 'const { data } = answer;'
+  - 'const { orders: data } = answer;'
+  - 'const [data] = answers;'
+  - 'function save(data: Order) {}'
+  - 'orders.map((data) => data.id);'
+  - 'for (const data of orders) {}'
+  - 'try { save(); } catch (data) {}'
+  - 'class data {}'
+  - "import data from './orders';"
+  - "import { orders as data } from './orders';"

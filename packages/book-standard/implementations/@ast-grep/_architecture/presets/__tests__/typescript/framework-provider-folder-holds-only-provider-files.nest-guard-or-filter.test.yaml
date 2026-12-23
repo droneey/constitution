@@ -1,0 +1,11 @@
+id: framework-provider-folder-holds-only-provider-files.nest-guard-or-filter@typescript
+valid:
+  - 'export const provideClock = () => clock;'
+  - 'export class LocalePipe implements PipeTransform {}'
+  - 'export class TimingInterceptor implements NestInterceptor<Order> {}'
+invalid:
+  - |-
+    @Catch(OrderError)
+    export class OrderErrorFilter {}
+  - 'export class SessionGuard implements CanActivate {}'
+  - 'export class OrderErrorFilter implements ExceptionFilter<OrderError> {}'

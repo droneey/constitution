@@ -5,28 +5,4 @@ message: 'A package.json with no "type": "module": the runtime loads its .js fil
 files:
   - "**/package.json"
 rule:
-  kind: object
-  inside:
-    kind: document
-  has:
-    kind: pair
-    has:
-      field: key
-      regex: ^"name"$
-  all:
-    - not:
-        has:
-          kind: pair
-          has:
-            field: key
-            regex: ^"workspaces"$
-    - not:
-        has:
-          kind: pair
-          all:
-            - has:
-                field: key
-                regex: ^"type"$
-            - has:
-                field: value
-                regex: ^"module"$
+  matches: package-is-an-es-module@json

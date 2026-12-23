@@ -5,10 +5,4 @@ message: "Write the adapter as a factory function or a module object, never a cl
 files:
   - "**/*.adapter.*"
 rule:
-  any:
-    - kind: class_declaration
-    - kind: class
-  not:
-    has:
-      kind: class_heritage
-      regex: Error\b
+  matches: adapter-is-a-factory-or-module-object@typescript

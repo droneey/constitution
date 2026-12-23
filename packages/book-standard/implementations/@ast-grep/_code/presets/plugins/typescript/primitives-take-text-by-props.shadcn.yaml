@@ -1,0 +1,35 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: primitives-take-text-by-props.shadcn@typescript
+language: Tsx
+utils:
+  # Why: a glyph that holds no letter, such as an ellipsis or a slash, is language-neutral.
+  words:
+    regex: '\p{L}'
+rule:
+  any:
+    - kind: jsx_text
+      matches: words
+    - kind: jsx_expression
+      has:
+        nthChild: 1
+        any:
+          - kind: string
+          - kind: template_string
+        matches: words
+      not:
+        inside:
+          kind: jsx_attribute
+    - kind: jsx_attribute
+      has:
+        kind: property_identifier
+        regex: '^(?:aria-label|aria-description|aria-roledescription|aria-valuetext|title|alt|placeholder)$'
+      all:
+        - has:
+            any:
+              - kind: string
+              - kind: jsx_expression
+                has:
+                  any:
+                    - kind: string
+                    - kind: template_string
+            matches: words

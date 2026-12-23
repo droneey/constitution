@@ -1,0 +1,37 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: type-name-undecorated.collection-suffix@typescript
+language: Tsx
+utils:
+  # Why: Utils, Types, Constants and Messages are the vocabulary's own words, which no term of the
+  # foundation names; a suffix ends a type's name capitalised, after a lower-case letter or a digit.
+  suffixed:
+    regex: '[a-z0-9](?:Utils|Types|Constants|Messages)$'
+  declared-name:
+    any:
+      - kind: type_identifier
+        any:
+          - inside:
+              field: name
+              kind: class_declaration
+          - inside:
+              field: name
+              kind: abstract_class_declaration
+          - inside:
+              field: name
+              kind: interface_declaration
+          - inside:
+              field: name
+              kind: type_alias_declaration
+      - kind: identifier
+        inside:
+          field: name
+          kind: enum_declaration
+rule:
+  matches: declared-name
+  all:
+    - matches: suffixed
+    # Why: a name declared to augment a module or the global scope is the one its library imposes.
+    - not:
+        inside:
+          stopBy: end
+          kind: ambient_declaration

@@ -1,0 +1,22 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: read-declared-once-as-query-options@typescript
+language: Tsx
+utils:
+  query-fn-member:
+    any:
+      - kind: pair
+        has:
+          field: key
+          kind: property_identifier
+          regex: ^queryFn$
+      - kind: method_definition
+        inside:
+          kind: object
+        has:
+          field: name
+          kind: property_identifier
+          regex: ^queryFn$
+      - kind: shorthand_property_identifier
+        regex: ^queryFn$
+rule:
+  matches: query-fn-member

@@ -1,0 +1,15 @@
+id: file-carries-its-role-suffix.nest-controller@typescript
+valid:
+  - |-
+    @Injectable()
+    export class OrderStore {}
+  - |-
+    @ControllerOptions()
+    export class OrderStore {}
+invalid:
+  - |-
+    @Controller('orders')
+    export class OrdersController {}
+  - |-
+    @Controller
+    export class OrdersController {}

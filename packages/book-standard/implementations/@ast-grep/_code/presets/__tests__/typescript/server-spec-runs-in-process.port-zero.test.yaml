@@ -1,0 +1,19 @@
+id: server-spec-runs-in-process.port-zero@typescript
+valid:
+  - |-
+    import { Test } from '@nestjs/testing';
+    await app.listen(0, '127.0.0.1');
+  - |-
+    import { Test } from '@nestjs/testing';
+    await app.listen(0, host);
+  - 'await app.listen(3000);'
+invalid:
+  - |-
+    import { Test } from '@nestjs/testing';
+    await app.listen(3000);
+  - |-
+    import { Test } from '@nestjs/testing';
+    await app.listen(0);
+  - |-
+    import { Test } from '@nestjs/testing';
+    await app.listen(0, '0.0.0.0');

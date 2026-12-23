@@ -6,25 +6,5 @@ files:
   - "**/*.e2e.test.*"
   - "**/*.integration.test.*"
   - "**/*.test.*"
-utils:
-  retry-option:
-    any:
-      - kind: pair
-        has:
-          field: key
-          regex: ^["'`]?retry["'`]?$
-      - kind: shorthand_property_identifier
-        regex: ^retry$
-  case-options:
-    kind: object
-    inside:
-      kind: arguments
-      inside:
-        kind: call_expression
-        has:
-          field: function
-          regex: ^(?:test|it|describe)\b
 rule:
-  matches: retry-option
-  inside:
-    matches: case-options
+  matches: bunfig-randomizes-the-order.no-retry@typescript

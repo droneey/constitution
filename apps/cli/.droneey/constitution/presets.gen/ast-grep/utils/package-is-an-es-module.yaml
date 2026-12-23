@@ -1,0 +1,31 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: package-is-an-es-module@json
+language: Json
+rule:
+  kind: object
+  inside:
+    kind: document
+  # Why: a manifest that declares a package names it; the workspace root, which lists the
+  # workspaces, declares none.
+  has:
+    kind: pair
+    has:
+      field: key
+      regex: ^"name"$
+  all:
+    - not:
+        has:
+          kind: pair
+          has:
+            field: key
+            regex: ^"workspaces"$
+    - not:
+        has:
+          kind: pair
+          all:
+            - has:
+                field: key
+                regex: ^"type"$
+            - has:
+                field: value
+                regex: ^"module"$

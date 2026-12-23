@@ -1,0 +1,9 @@
+id: bunfig-randomizes-the-order.no-retry@typescript
+valid:
+  - "it('should save the order', save, { timeout: 100 });"
+  - 'client.fetch(address, { retry: 3 });'
+invalid:
+  - "it('should save the order', save, { retry: 2 });"
+  - "it('should save the order', save, { retry });"
+  - "it.each(orders)('should save $id', save, { 'retry': 2 });"
+  - "describe('orders', { retry: 1 }, build);"

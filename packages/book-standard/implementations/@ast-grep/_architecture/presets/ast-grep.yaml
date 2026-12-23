@@ -1,6 +1,10 @@
 effects-held-only-by-the-edge:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effects-held-only-by-the-edge.yaml: !copy plugins/typescript/effects-held-only-by-the-edge.yaml
     ${constitution.presets}/ast-grep/rules/effects-held-only-by-the-edge.yaml:
       id: effects-held-only-by-the-edge@typescript
       language: Tsx
@@ -14,27 +18,13 @@ effects-held-only-by-the-edge:
         - '${marker.production-code.exclude}'
         - '${marker.edge}'
       rule:
-        any:
-          - pattern: Date.now()
-          - pattern: Date()
-          - pattern: new Date()
-          - pattern: randomUUID($$$)
-          - pattern: randomBytes($$$)
-          - pattern: randomInt($$$)
-          - pattern: randomFill($$$)
-          - pattern: randomFillSync($$$)
-          - pattern: generateKey($$$)
-          - pattern: generateKeySync($$$)
-          - pattern: generateKeyPair($$$)
-          - pattern: generateKeyPairSync($$$)
-          - pattern: generatePrime($$$)
-          - pattern: crypto.subtle.generateKey($$$)
-          - pattern: Math.random()
-          - pattern: crypto.randomUUID()
-          - pattern: crypto.getRandomValues($ARRAY)
-          - pattern: Temporal.Now.$METHOD($$$)
+        matches: effects-held-only-by-the-edge@typescript
   - with:
       - python
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effects-held-only-by-the-edge.python.yaml: !copy plugins/python/effects-held-only-by-the-edge.python.yaml
     ${constitution.presets}/ast-grep/rules/effects-held-only-by-the-edge.python.yaml:
       id: effects-held-only-by-the-edge@python
       language: Python
@@ -46,99 +36,15 @@ effects-held-only-by-the-edge:
       ignores:
         - '${marker.production-code.exclude}'
         - '${marker.edge}'
-      # Why: each name below is an effect of a module listed beside it, and no listed module offers
-      # a
-      # listed name that holds none, so one list of modules and one of names pair them all safely.
       rule:
-        any:
-          - kind: import_statement
-            has:
-              field: name
-              any:
-                - regex: ^(?:asyncio\.subprocess|http\.client|http\.server|importlib\.metadata|urllib\.request)$
-                - has:
-                    field: name
-                    regex: ^(?:asyncio\.subprocess|http\.client|http\.server|importlib\.metadata|urllib\.request)$
-          - kind: import_from_statement
-            has:
-              field: module_name
-              regex: ^(?:asyncio\.subprocess|http\.client|http\.server|importlib\.metadata|urllib\.request)$
-          - kind: import_from_statement
-            all:
-              - has:
-                  field: module_name
-                  regex: ^(?:asyncio|bz2|codecs|gzip|http|importlib|io|locale|lzma|sys|tarfile|urllib|uuid|zipfile)$
-              - has:
-                  field: name
-                  any:
-                    - regex: ^(?:ZipFile|argv|client|create_subprocess_exec|create_subprocess_shell|exit|getnode|metadata|open|open_connection|open_unix_connection|request|server|setlocale|start_server|stderr|stdin|stdout|subprocess|uuid1|uuid4|uuid6|uuid7|uuid8)$
-                    - has:
-                        field: name
-                        regex: ^(?:ZipFile|argv|client|create_subprocess_exec|create_subprocess_shell|exit|getnode|metadata|open|open_connection|open_unix_connection|request|server|setlocale|start_server|stderr|stdin|stdout|subprocess|uuid1|uuid4|uuid6|uuid7|uuid8)$
-          - kind: attribute
-            all:
-              - has:
-                  field: attribute
-                  regex: ^(?:ZipFile|argv|client|create_subprocess_exec|create_subprocess_shell|exit|getnode|metadata|open|open_connection|open_unix_connection|request|server|setlocale|start_server|stderr|stdin|stdout|subprocess|uuid1|uuid4|uuid6|uuid7|uuid8)$
-              - has:
-                  field: object
-                  kind: identifier
-                  any:
-                    - regex: ^(?:asyncio|bz2|codecs|gzip|http|importlib|io|locale|lzma|sys|tarfile|urllib|uuid|zipfile)$
-                    - all:
-                        - pattern: $MODULE
-                        - inside:
-                            kind: module
-                            stopBy: end
-                            has:
-                              kind: aliased_import
-                              stopBy: end
-                              all:
-                                - inside:
-                                    kind: import_statement
-                                - has:
-                                    field: name
-                                    regex: ^(?:asyncio|bz2|codecs|gzip|http|importlib|io|locale|lzma|sys|tarfile|urllib|uuid|zipfile)$
-                                - has:
-                                    field: alias
-                                    pattern: $MODULE
-          # Why: a class imported from its module is called bare, as datetime.now for
-          # datetime.datetime.now, so the class is named however its module is reached.
-          - kind: attribute
-            all:
-              - has:
-                  field: attribute
-                  regex: ^(?:cwd|home|now|today|utcnow)$
-              - has:
-                  field: object
-                  any:
-                    - regex: (?:^|\.)(?:Path|date|datetime)$
-                    - all:
-                        - kind: identifier
-                        - pattern: $CLASS
-                        - inside:
-                            kind: module
-                            stopBy: end
-                            has:
-                              kind: aliased_import
-                              stopBy: end
-                              all:
-                                - inside:
-                                    kind: import_from_statement
-                                - has:
-                                    field: name
-                                    regex: ^(?:Path|date|datetime)$
-                                - has:
-                                    field: alias
-                                    pattern: $CLASS
-          - kind: call
-            has:
-              field: function
-              kind: identifier
-              regex: ^(?:input|open)$
+        matches: effects-held-only-by-the-edge@python
   - with:
       - js-runtime
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effects-held-only-by-the-edge.runtime-modules.yaml: !copy plugins/typescript/effects-held-only-by-the-edge.runtime-modules.yaml
     ${constitution.presets}/ast-grep/rules/effects-held-only-by-the-edge.runtime-modules.yaml:
       id: effects-held-only-by-the-edge.runtime-modules@typescript
       language: Tsx
@@ -151,44 +57,15 @@ effects-held-only-by-the-edge:
       ignores:
         - '${marker.production-code.exclude}'
         - '${marker.edge}'
-      utils:
-        # Why: sqlite and quic are the runtime's only under node:, and the bare names are packages
-        # of the
-        # registry.
-        effect-module:
-          kind: string
-          regex: ^["'](?:(?:node:)?(?:child_process|cluster|dgram|dns|fs|http|http2|https|inspector|module|net|os|perf_hooks|process|readline|repl|tls|trace_events|tty|v8|vm|wasi|worker_threads)|node:(?:sqlite|quic))(?:/[^"']*)?["']$
-        # Why: an import of types alone loads nothing, so it holds no effect.
-        type-only:
-          any:
-            - regex: ^import\s+type\b
-            - regex: ^export\s+type\b
       rule:
-        matches: effect-module
-        any:
-          - inside:
-              kind: import_statement
-              field: source
-              not:
-                matches: type-only
-          - inside:
-              kind: export_statement
-              field: source
-              not:
-                matches: type-only
-          - inside:
-              kind: arguments
-              inside:
-                kind: call_expression
-                has:
-                  field: function
-                  any:
-                    - kind: import
-                    - kind: identifier
-                      regex: ^require$
+        matches: effects-held-only-by-the-edge.runtime-modules@typescript
   - with:
       - bun
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effects-held-only-by-the-edge.bun-modules.yaml: !copy plugins/typescript/effects-held-only-by-the-edge.bun-modules.yaml
     ${constitution.presets}/ast-grep/rules/effects-held-only-by-the-edge.bun-modules.yaml:
       id: effects-held-only-by-the-edge.bun-modules@typescript
       language: Tsx
@@ -201,68 +78,14 @@ effects-held-only-by-the-edge:
       ignores:
         - '${marker.production-code.exclude}'
         - '${marker.edge}'
-      utils:
-        # Why: each member reaches the file system, a process, the network, a store, the clock,
-        # randomness, the environment or a stream; one that only computes, such as Bun.hash, is left
-        # out.
-        effect-member:
-          regex: ^(?:\$|argv|build|connect|dns|env|file|gc|listen|mmap|nanoseconds|openInEditor|randomUUIDv7|redis|RedisClient|resolve|resolveSync|s3|S3Client|serve|sleep|sleepSync|spawn|spawnSync|sql|SQL|stderr|stdin|stdout|udpSocket|which|write)$
-        effect-module:
-          kind: string
-          regex: ^["']bun:(?:ffi|sqlite)["']$
-        bun-module:
-          kind: string
-          regex: ^["']bun["']$
-        type-only:
-          any:
-            - regex: ^import\s+type\b
-            - regex: ^export\s+type\b
       rule:
-        any:
-          - matches: effect-module
-            any:
-              - inside:
-                  kind: import_statement
-                  field: source
-                  not:
-                    matches: type-only
-              - inside:
-                  kind: export_statement
-                  field: source
-                  not:
-                    matches: type-only
-              - inside:
-                  kind: arguments
-                  inside:
-                    kind: call_expression
-                    has:
-                      field: function
-                      kind: import
-          - kind: import_specifier
-            not:
-              regex: ^type\s
-            has:
-              field: name
-              matches: effect-member
-            inside:
-              stopBy: end
-              kind: import_statement
-              not:
-                matches: type-only
-              has:
-                field: source
-                matches: bun-module
-          - kind: member_expression
-            all:
-              - has:
-                  field: object
-                  kind: identifier
-                  regex: ^Bun$
-              - has:
-                  field: property
-                  matches: effect-member
+        matches: effects-held-only-by-the-edge.bun-modules@typescript
   - with:
       - python
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effects-held-only-by-the-edge.python-sleep.yaml: !copy plugins/python/effects-held-only-by-the-edge.python-sleep.yaml
     ${constitution.presets}/ast-grep/rules/effects-held-only-by-the-edge.python-sleep.yaml:
       id: effects-held-only-by-the-edge.python-sleep@python
       language: Python
@@ -275,55 +98,13 @@ effects-held-only-by-the-edge:
         - '${marker.edge}'
         - '${marker.binding-unit}'
       rule:
-        any:
-          - kind: import_from_statement
-            all:
-              - has:
-                  field: module_name
-                  regex: ^(?:asyncio|threading)$
-              - has:
-                  field: name
-                  any:
-                    - regex: ^(?:Timer|sleep)$
-                    - has:
-                        field: name
-                        regex: ^(?:Timer|sleep)$
-          - kind: attribute
-            all:
-              - has:
-                  field: attribute
-                  regex: ^(?:Timer|sleep)$
-              - has:
-                  field: object
-                  kind: identifier
-                  any:
-                    - regex: ^(?:asyncio|threading)$
-                    - all:
-                        - pattern: $MODULE
-                        - inside:
-                            kind: module
-                            stopBy: end
-                            has:
-                              kind: aliased_import
-                              stopBy: end
-                              all:
-                                - inside:
-                                    kind: import_statement
-                                - has:
-                                    field: name
-                                    regex: ^(?:asyncio|threading)$
-                                - has:
-                                    field: alias
-                                    pattern: $MODULE
-          # Why: an event loop is reached in many ways, as asyncio.get_running_loop() or a loop
-          # handed in,
-          # so its timers are known by their names alone.
-          - kind: attribute
-            has:
-              field: attribute
-              regex: ^(?:call_at|call_later)$
+        matches: effects-held-only-by-the-edge.python-sleep@python
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effects-held-only-by-the-edge.set-timeout.yaml: !copy plugins/typescript/effects-held-only-by-the-edge.set-timeout.yaml
     ${constitution.presets}/ast-grep/rules/effects-held-only-by-the-edge.set-timeout.yaml:
       id: effects-held-only-by-the-edge.set-timeout@typescript
       language: Tsx
@@ -338,21 +119,7 @@ effects-held-only-by-the-edge:
         - '${marker.edge}'
         - '${marker.binding-unit}'
       rule:
-        kind: call_expression
-        has:
-          field: function
-          any:
-            - regex: ^(?:setTimeout|setInterval|setImmediate)$
-              kind: identifier
-            - kind: member_expression
-              all:
-                - has:
-                    field: object
-                    kind: identifier
-                    regex: ^(?:globalThis|window|self|global)$
-                - has:
-                    field: property
-                    regex: ^(?:setTimeout|setInterval|setImmediate)$
+        matches: effects-held-only-by-the-edge.set-timeout@typescript
 unit-handed-its-dependencies:
   - with:
       - bunli
@@ -373,6 +140,10 @@ registration-declared-by-the-root:
     ${constitution.presets}/ast-grep/rules/registration-declared-by-the-root.fastmcp-tools.yaml: !copy plugins/python/registration-declared-by-the-root.fastmcp-tools.yaml
 feature-module-imports-no-other-features-module:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/feature-module-imports-no-other-features-module.nest-global-module.yaml: !copy plugins/typescript/feature-module-imports-no-other-features-module.nest-global-module.yaml
     ${constitution.presets}/ast-grep/rules/feature-module-imports-no-other-features-module.nest-global-module.yaml:
       id: feature-module-imports-no-other-features-module.nest-global-module@typescript
       language: Tsx
@@ -384,18 +155,14 @@ feature-module-imports-no-other-features-module:
       files:
         - '${marker.feature}'
       rule:
-        kind: decorator
-        has:
-          any:
-            - kind: identifier
-              regex: ^Global$
-            - kind: call_expression
-              has:
-                field: function
-                regex: ^Global$
+        matches: feature-module-imports-no-other-features-module.nest-global-module@typescript
 rebuild-from-storage-called-only-by-its-adapters:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/rebuild-from-storage-called-only-by-its-adapters.yaml: !copy plugins/typescript/rebuild-from-storage-called-only-by-its-adapters.yaml
     ${constitution.presets}/ast-grep/rules/rebuild-from-storage-called-only-by-its-adapters.yaml:
       id: rebuild-from-storage-called-only-by-its-adapters@typescript
       language: Tsx
@@ -404,33 +171,19 @@ rebuild-from-storage-called-only-by-its-adapters:
         A rebuild from storage called by a use case: only the adapters that read the
         aggregate from its store call it, and a use case builds through the starting
         transition
-      # Why: an application layer holds no adapter, so a rebuild called there is called by no
-      # adapter;
-      # its specs and fixtures, which call what they prove or build, are left out.
       files:
         - '${marker.production-code.include}'
       ignores:
         - '${marker.production-code.exclude}'
         - '${marker.adapter}'
-      utils:
-        # Why: the rebuild's word is a term no fact fills in a plugin, which takes only a role or a
-        # list
-        # of words, so it is spelled as core's names chapter spells it.
-        rebuild-name:
-          regex: ^restore(?:[A-Z]|$)
       rule:
-        kind: call_expression
-        has:
-          field: function
-          any:
-            - kind: identifier
-              matches: rebuild-name
-            - kind: member_expression
-              has:
-                field: property
-                matches: rebuild-name
+        matches: rebuild-from-storage-called-only-by-its-adapters@typescript
 app-assembled-by-the-root:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/app-assembled-by-the-root.yaml: !copy plugins/python/app-assembled-by-the-root.yaml
     ${constitution.presets}/ast-grep/rules/app-assembled-by-the-root.yaml:
       id: app-assembled-by-the-root@python
       language: Python
@@ -440,19 +193,17 @@ app-assembled-by-the-root:
       ignores:
         - '${marker.composition-root}'
       rule:
-        kind: call
-        has:
-          field: function
-          any:
-            - regex: ^fastapi\.FastAPI$
-            - kind: identifier
-              regex: ^FastAPI$
+        matches: app-assembled-by-the-root@python
 global-guard-registered-as-app-guard:
   - with: []
     ${constitution.presets}/ast-grep/rules/global-guard-registered-as-app-guard.yaml: !copy plugins/typescript/global-guard-registered-as-app-guard.yaml
 file-carries-its-role-suffix:
   - with:
       - nestjs
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/file-carries-its-role-suffix.nest-controller.yaml: !copy plugins/typescript/file-carries-its-role-suffix.nest-controller.yaml
     ${constitution.presets}/ast-grep/rules/file-carries-its-role-suffix.nest-controller.yaml:
       id: file-carries-its-role-suffix.nest-controller@typescript
       language: Tsx
@@ -463,17 +214,13 @@ file-carries-its-role-suffix:
       ignores:
         - '**/*.controller.ts'
       rule:
-        kind: decorator
-        has:
-          any:
-            - kind: identifier
-              regex: ^Controller$
-            - kind: call_expression
-              has:
-                field: function
-                regex: ^Controller$
+        matches: file-carries-its-role-suffix.nest-controller@typescript
 nest-module-sits-in-the-presentation-it-serves:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/nest-module-sits-in-the-presentation-it-serves.yaml: !copy plugins/typescript/nest-module-sits-in-the-presentation-it-serves.yaml
     ${constitution.presets}/ast-grep/rules/nest-module-sits-in-the-presentation-it-serves.yaml:
       id: nest-module-sits-in-the-presentation-it-serves@typescript
       language: Tsx
@@ -487,15 +234,7 @@ nest-module-sits-in-the-presentation-it-serves:
         - '**/${parameter.framework-module-folder}/**'
         - '**/${parameter.composition-root}/${parameter.composition-root}.module.ts'
       rule:
-        kind: decorator
-        has:
-          any:
-            - kind: identifier
-              regex: ^Module$
-            - kind: call_expression
-              has:
-                field: function
-                regex: ^Module$
+        matches: nest-module-sits-in-the-presentation-it-serves@typescript
 framework-provider-folder-holds-only-provider-files:
   - with: []
     ${constitution.presets}/ast-grep/rules/framework-provider-folder-holds-only-provider-files.yaml:
@@ -515,6 +254,10 @@ framework-provider-folder-holds-only-provider-files:
       rule:
         kind: program
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/framework-provider-folder-holds-only-provider-files.nest-guard-or-filter.yaml: !copy plugins/typescript/framework-provider-folder-holds-only-provider-files.nest-guard-or-filter.yaml
     ${constitution.presets}/ast-grep/rules/framework-provider-folder-holds-only-provider-files.nest-guard-or-filter.yaml:
       id: framework-provider-folder-holds-only-provider-files.nest-guard-or-filter@typescript
       language: Tsx
@@ -524,31 +267,8 @@ framework-provider-folder-holds-only-provider-files:
         provider in ${parameter.framework-provider}/
       files:
         - '**/${parameter.framework-provider}/**'
-      utils:
-        decorated-as-a-filter:
-          kind: decorator
-          has:
-            any:
-              - kind: identifier
-                regex: ^Catch$
-              - kind: call_expression
-                has:
-                  field: function
-                  regex: ^Catch$
-        guard-or-filter-contract:
-          kind: implements_clause
-          has:
-            any:
-              - kind: type_identifier
-                regex: ^(?:CanActivate|ExceptionFilter)$
-              - kind: generic_type
-                has:
-                  field: name
-                  regex: ^(?:CanActivate|ExceptionFilter)$
       rule:
-        any:
-          - matches: decorated-as-a-filter
-          - matches: guard-or-filter-contract
+        matches: framework-provider-folder-holds-only-provider-files.nest-guard-or-filter@typescript
 one-error-handler-registered-by-the-root:
   - with:
       - nestjs
@@ -556,6 +276,10 @@ one-error-handler-registered-by-the-root:
 configuration-inputs-read-only-by-the-configuration-provider:
   - with:
       - python
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/configuration-inputs-read-only-by-the-configuration-provider.python-os-environ.yaml: !copy plugins/python/configuration-inputs-read-only-by-the-configuration-provider.python-os-environ.yaml
     ${constitution.presets}/ast-grep/rules/configuration-inputs-read-only-by-the-configuration-provider.python-os-environ.yaml:
       id: configuration-inputs-read-only-by-the-configuration-provider.python-os-environ@python
       language: Python
@@ -568,48 +292,13 @@ configuration-inputs-read-only-by-the-configuration-provider:
         - '${marker.production-code.exclude}'
         - '${marker.configuration-provider}'
       rule:
-        any:
-          - kind: import_from_statement
-            all:
-              - has:
-                  field: module_name
-                  regex: ^os$
-              - has:
-                  field: name
-                  any:
-                    - regex: ^(?:environ|environb|getenv|getenvb)$
-                    - has:
-                        field: name
-                        regex: ^(?:environ|environb|getenv|getenvb)$
-          - kind: attribute
-            all:
-              - has:
-                  field: attribute
-                  regex: ^(?:environ|environb|getenv|getenvb)$
-              - has:
-                  field: object
-                  kind: identifier
-                  any:
-                    - regex: ^os$
-                    - all:
-                        - pattern: $MODULE
-                        - inside:
-                            kind: module
-                            stopBy: end
-                            has:
-                              kind: aliased_import
-                              stopBy: end
-                              all:
-                                - inside:
-                                    kind: import_statement
-                                - has:
-                                    field: name
-                                    regex: ^os$
-                                - has:
-                                    field: alias
-                                    pattern: $MODULE
+        matches: configuration-inputs-read-only-by-the-configuration-provider.python-os-environ@python
 adapter-is-a-factory-or-module-object:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/adapter-is-a-factory-or-module-object.yaml: !copy plugins/typescript/adapter-is-a-factory-or-module-object.yaml
     ${constitution.presets}/ast-grep/rules/adapter-is-a-factory-or-module-object.yaml:
       id: adapter-is-a-factory-or-module-object@typescript
       language: Tsx
@@ -620,14 +309,7 @@ adapter-is-a-factory-or-module-object:
       files:
         - '${marker.adapter}'
       rule:
-        any:
-          - kind: class_declaration
-          - kind: class
-        # Why: an error the adapter raises is a class the language requires to extend its base.
-        not:
-          has:
-            kind: class_heritage
-            regex: 'Error\b'
+        matches: adapter-is-a-factory-or-module-object@typescript
 third-party-script-declared-where-it-is-used:
   - with:
       - react-dom
@@ -642,8 +324,7 @@ expo-routes-folder-belongs-to-the-root:
         Move the routes and layouts into src/app, the routes folder Expo Router reads: a
         routes folder beside the source is one no layer claims
       # Why: each pattern reads from the package's top folder, so it takes the routes folder beside
-      # the
-      # source and leaves out the one inside it.
+      # the source and leaves out the one inside it.
       files:
         - 'app/**/*.ts'
         - 'app/**/*.tsx'
@@ -652,6 +333,10 @@ expo-routes-folder-belongs-to-the-root:
 composition-root-assembles-the-program:
   - with:
       - structlog
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/composition-root-assembles-the-program.structlog.yaml: !copy plugins/python/composition-root-assembles-the-program.structlog.yaml
     ${constitution.presets}/ast-grep/rules/composition-root-assembles-the-program.structlog.yaml:
       id: composition-root-assembles-the-program.structlog@python
       language: Python
@@ -662,20 +347,14 @@ composition-root-assembles-the-program:
       ignores:
         - '${marker.composition-root}'
       rule:
-        kind: call
-        has:
-          field: function
-          any:
-            - regex: ^structlog\.configure(?:_once)?$
-            - regex: ^logging\.basicConfig$
-            - regex: ^(?:logging\.config\.)?(?:dictConfig|fileConfig)$
-            - kind: attribute
-              has:
-                field: attribute
-                regex: ^addHandler$
+        matches: composition-root-assembles-the-program.structlog@python
 write-invalidates-what-it-changed:
   - with:
       - tanstack-query
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/write-invalidates-what-it-changed.key-factory.yaml: !copy plugins/typescript/write-invalidates-what-it-changed.key-factory.yaml
     ${constitution.presets}/ast-grep/rules/write-invalidates-what-it-changed.key-factory.yaml:
       id: write-invalidates-what-it-changed.key-factory@typescript
       language: Tsx
@@ -688,36 +367,18 @@ write-invalidates-what-it-changed:
         - '**/*.tsx'
       ignores:
         - '${marker.key-factory}'
-      utils:
-        inline-key:
-          kind: array
-          any:
-            - inside:
-                kind: pair
-                field: value
-                has:
-                  field: key
-                  kind: property_identifier
-                  regex: ^queryKey$
-            - nthChild: 1
-              inside:
-                kind: arguments
-                inside:
-                  kind: call_expression
-                  has:
-                    field: function
-                    kind: member_expression
-                    has:
-                      field: property
-                      regex: ^(?:getQueryData|getQueryState|setQueryData)$
       rule:
-        matches: inline-key
+        matches: write-invalidates-what-it-changed.key-factory@typescript
 offline-path-left-to-its-use-case:
   - with:
       - tanstack-query
     ${constitution.presets}/ast-grep/rules/offline-path-left-to-its-use-case.yaml: !copy plugins/typescript/offline-path-left-to-its-use-case.yaml
 read-declared-once-as-query-options:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/read-declared-once-as-query-options.yaml: !copy plugins/typescript/read-declared-once-as-query-options.yaml
     ${constitution.presets}/ast-grep/rules/read-declared-once-as-query-options.yaml:
       id: read-declared-once-as-query-options@typescript
       language: Tsx
@@ -730,29 +391,16 @@ read-declared-once-as-query-options:
         - '**/*.tsx'
       ignores:
         - '${marker.key-factory}'
-      utils:
-        query-fn-member:
-          any:
-            - kind: pair
-              has:
-                field: key
-                kind: property_identifier
-                regex: ^queryFn$
-            - kind: method_definition
-              inside:
-                kind: object
-              has:
-                field: name
-                kind: property_identifier
-                regex: ^queryFn$
-            - kind: shorthand_property_identifier
-              regex: ^queryFn$
       rule:
-        matches: query-fn-member
+        matches: read-declared-once-as-query-options@typescript
   - with: []
     ${constitution.presets}/ast-grep/rules/read-declared-once-as-query-options.on-settled.yaml: !copy plugins/typescript/read-declared-once-as-query-options.on-settled.yaml
 entity-rules-held-by-its-companion:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/entity-rules-held-by-its-companion.yaml: !copy plugins/typescript/entity-rules-held-by-its-companion.yaml
     ${constitution.presets}/ast-grep/rules/entity-rules-held-by-its-companion.yaml:
       id: entity-rules-held-by-its-companion@typescript
       language: Tsx
@@ -767,24 +415,9 @@ entity-rules-held-by-its-companion:
         - '${marker.entity.exclude}'
         - '${marker.value-object.exclude}'
       rule:
-        any:
-          - kind: method_definition
-            not:
-              has:
-                field: name
-                regex: ^constructor$
-          # Why: a field that holds a function is a method by another spelling.
-          - kind: public_field_definition
-            has:
-              field: value
-              any:
-                - kind: arrow_function
-                - kind: function_expression
-        inside:
-          kind: class_body
+        matches: entity-rules-held-by-its-companion@typescript
     # Why: an aggregate's place holds its specs, which entity's and value-object's exclude parts
-    # leave out, so it
-    # is a rule file of its own.
+    # leave out, so it is a rule file of its own.
     ${constitution.presets}/ast-grep/rules/entity-rules-held-by-its-companion.aggregate.yaml:
       id: entity-rules-held-by-its-companion@typescript-aggregate
       language: Tsx
@@ -795,21 +428,7 @@ entity-rules-held-by-its-companion:
       files:
         - '${marker.aggregate}'
       rule:
-        any:
-          - kind: method_definition
-            not:
-              has:
-                field: name
-                regex: ^constructor$
-          # Why: a field that holds a function is a method by another spelling.
-          - kind: public_field_definition
-            has:
-              field: value
-              any:
-                - kind: arrow_function
-                - kind: function_expression
-        inside:
-          kind: class_body
+        matches: entity-rules-held-by-its-companion@typescript
 surface-only-re-exports:
   - with:
       - typescript
@@ -830,6 +449,10 @@ surface-only-re-exports:
         matches: surface-only-re-exports@typescript
   - with:
       - python
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/surface-only-re-exports.python-surface.yaml: !copy plugins/python/surface-only-re-exports.python-surface.yaml
     ${constitution.presets}/ast-grep/rules/surface-only-re-exports.python-surface.yaml:
       id: surface-only-re-exports.python-surface@python
       language: Python
@@ -841,57 +464,15 @@ surface-only-re-exports:
         - '${marker.surface.include}'
       ignores:
         - '${marker.surface.exclude}'
-      utils:
-        re-export:
-          kind: import_from_statement
-          has:
-            field: module_name
-            kind: relative_import
-            all:
-              - has:
-                  kind: import_prefix
-                  regex: ^\.$
-              - has:
-                  kind: dotted_name
-          not:
-            has:
-              kind: wildcard_import
-        all-list:
-          kind: expression_statement
-          has:
-            kind: assignment
-            all:
-              - has:
-                  field: left
-                  regex: ^__all__$
-              - has:
-                  field: right
-                  any:
-                    - kind: list
-                    - kind: tuple
-      # Why: an `__init__.py` that holds only comments, or nothing, belongs to a folder with no
-      # surface,
-      # which module-reached-only-through-its-surface governs.
       rule:
-        kind: module
-        any:
-          - has:
-              all:
-                - pattern: $STATEMENT
-                - not:
-                    any:
-                      - kind: comment
-                      - matches: re-export
-                      - matches: all-list
-          - all:
-              - has:
-                  kind: import_from_statement
-              - not:
-                  has:
-                    matches: all-list
+        matches: surface-only-re-exports.python-surface@python
 aggregate-transition-and-rebuild-kept-off-its-companion:
   - with:
       - data
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/aggregate-transition-and-rebuild-kept-off-its-companion.rebuild.yaml: !copy plugins/typescript/aggregate-transition-and-rebuild-kept-off-its-companion.rebuild.yaml
     ${constitution.presets}/ast-grep/rules/aggregate-transition-and-rebuild-kept-off-its-companion.rebuild.yaml:
       id: aggregate-transition-and-rebuild-kept-off-its-companion.rebuild@typescript
       language: Tsx
@@ -901,34 +482,5 @@ aggregate-transition-and-rebuild-kept-off-its-companion:
         function beside the type, off the surface the companion goes on
       files:
         - '${marker.aggregate}'
-      utils:
-        # Why: the rebuild's word is a term no fact fills in a plugin, which takes only a role or a
-        # list
-        # of words, so it is spelled as core's names chapter spells it.
-        rebuild-name:
-          regex: ^restore(?:[A-Z]|$)
-        # Why: a companion is a const object the file declares, wrapped or not by as const or
-        # satisfies.
-        companion-object:
-          kind: object
-          inside:
-            stopBy:
-              kind: variable_declarator
-            kind: variable_declarator
-            inside:
-              kind: lexical_declaration
-              regex: ^const\s
       rule:
-        any:
-          - kind: pair
-            has:
-              field: key
-              matches: rebuild-name
-          - kind: method_definition
-            has:
-              field: name
-              matches: rebuild-name
-          - kind: shorthand_property_identifier
-            matches: rebuild-name
-        inside:
-          matches: companion-object
+        matches: aggregate-transition-and-rebuild-kept-off-its-companion.rebuild@typescript

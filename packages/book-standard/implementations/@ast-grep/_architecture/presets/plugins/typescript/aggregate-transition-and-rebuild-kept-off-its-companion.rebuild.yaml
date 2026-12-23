@@ -1,0 +1,31 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: aggregate-transition-and-rebuild-kept-off-its-companion.rebuild@typescript
+language: Tsx
+utils:
+  # Why: the vocabulary defines a rebuild from storage by this name.
+  rebuild-name:
+    regex: ^restore(?:[A-Z]|$)
+  # Why: a companion is a const object the file declares, wrapped or not by as const or satisfies.
+  companion-object:
+    kind: object
+    inside:
+      stopBy:
+        kind: variable_declarator
+      kind: variable_declarator
+      inside:
+        kind: lexical_declaration
+        regex: ^const\s
+rule:
+  any:
+    - kind: pair
+      has:
+        field: key
+        matches: rebuild-name
+    - kind: method_definition
+      has:
+        field: name
+        matches: rebuild-name
+    - kind: shorthand_property_identifier
+      matches: rebuild-name
+  inside:
+    matches: companion-object

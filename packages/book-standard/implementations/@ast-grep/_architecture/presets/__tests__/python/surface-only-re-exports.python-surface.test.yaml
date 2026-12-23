@@ -1,0 +1,30 @@
+id: surface-only-re-exports.python-surface@python
+valid:
+  - |-
+    from .order import Order
+
+    __all__ = ["Order"]
+  - |-
+    from .order import Order
+
+    __all__ = ("Order",)
+  - '# The orders of a customer.'
+invalid:
+  - 'from .order import Order'
+  - |-
+    from orders.order import Order
+
+    __all__ = ["Order"]
+  - |-
+    from . import order
+
+    __all__ = ["order"]
+  - |-
+    from .order import *
+
+    __all__ = ["Order"]
+  - |-
+    from .order import Order
+
+    __all__ = ["Order"]
+    LIMIT = 5

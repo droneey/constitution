@@ -1,0 +1,9 @@
+id: function-name-opens-with-a-verb.boolean-prefix@typescript
+valid:
+  - 'const isPaid = order.paidAt !== undefined;'
+  - 'if (isPaid(order)) {}'
+  - 'const order = { isPaid: () => true };'
+invalid:
+  - 'function isPaid(order: Order) { return true; }'
+  - 'const isPaid = (order: Order) => true;'
+  - 'const isPaid = function () { return true; };'

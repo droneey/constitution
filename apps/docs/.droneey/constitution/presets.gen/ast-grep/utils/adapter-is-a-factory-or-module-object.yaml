@@ -1,0 +1,12 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: adapter-is-a-factory-or-module-object@typescript
+language: Tsx
+rule:
+  any:
+    - kind: class_declaration
+    - kind: class
+  # Why: an error the adapter raises is a class the language requires to extend its base.
+  not:
+    has:
+      kind: class_heritage
+      regex: 'Error\b'

@@ -1,0 +1,10 @@
+id: effects-held-only-by-the-edge.set-timeout@typescript
+valid:
+  - 'clock.setTimeout(run, 50);'
+  - 'await clock.wait(50);'
+  - 'const start = setTimeout;'
+invalid:
+  - 'setTimeout(run, 50);'
+  - 'setImmediate(run);'
+  - 'globalThis.setInterval(run, 50);'
+  - 'window.setTimeout(run, 50);'

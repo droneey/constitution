@@ -1,0 +1,15 @@
+id: effects-held-only-by-the-edge.runtime-modules@typescript
+valid:
+  - "import path from 'node:path';"
+  - "import { createHash } from 'node:crypto';"
+  - "import type { Stats } from 'node:fs';"
+  - "export type { Server } from 'node:http';"
+  - "import Database from 'sqlite';"
+  - "const folder = 'fs';"
+invalid:
+  - "import { readFile } from 'node:fs/promises';"
+  - "import http from 'http';"
+  - "import { DatabaseSync } from 'node:sqlite';"
+  - "export { connect } from 'node:net';"
+  - "const fs = await import('node:fs');"
+  - "const os = require('os');"

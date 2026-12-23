@@ -1,0 +1,28 @@
+id: nest-app-closed-inside-its-case@typescript
+valid:
+  - |-
+    it('should list the orders', async () => {
+      const module = await Test.createTestingModule({}).compile();
+      const app = module.createNestApplication();
+      await app.close();
+    });
+  - |-
+    afterEach(() => {
+      store.close();
+    });
+invalid:
+  - |-
+    it('should list the orders', async () => {
+      await Test.createTestingModule({}).compile();
+    });
+  - |-
+    beforeAll(async () => {
+      await Test.createTestingModule({}).compile();
+    });
+  - 'const building = Test.createTestingModule({});'
+  - |-
+    it('should list the orders', async () => {
+      const app = await build(Test.createTestingModule({}));
+      await app.close();
+    });
+    afterAll(() => app.close());

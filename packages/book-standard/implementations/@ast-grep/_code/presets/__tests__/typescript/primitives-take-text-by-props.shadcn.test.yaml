@@ -1,0 +1,10 @@
+id: primitives-take-text-by-props.shadcn@typescript
+valid:
+  - 'const Close = ({ label }: Props) => <button aria-label={label}>×</button>;'
+  - 'const Label = ({ children }: Props) => <span>{children}</span>;'
+  - 'const More = () => <span className="flex">…</span>;'
+invalid:
+  - 'const Close = () => <button>Close</button>;'
+  - "const Close = () => <button>{'Close'}</button>;"
+  - 'const Close = () => <button aria-label="Close" />;'
+  - "const Search = () => <input placeholder={'Search'} />;"

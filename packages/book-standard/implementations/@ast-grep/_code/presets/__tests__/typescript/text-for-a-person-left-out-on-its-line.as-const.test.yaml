@@ -1,0 +1,11 @@
+id: text-for-a-person-left-out-on-its-line.as-const@typescript
+valid:
+  - 'const LIMITS = { most: 5, least: -5 } as const;'
+  - "const NAMES = ['a', limit] as const;"
+  - 'const total = add(1, 2) as Total;'
+invalid:
+  - 'const LIMITS = { most: 5 * 2 } as const;'
+  - 'const LIMITS = { most: readLimit() } as const;'
+  - 'const LABELS = { most: `up to ${limit}` } as const;'
+  - 'const ACTIONS = { save: () => 1 } as const;'
+  - 'const FLAGS = { isOff: !isOn } as const;'

@@ -1,0 +1,12 @@
+id: name-never-an-empty-word.verbs@typescript
+valid:
+  - 'orders.get(id);'
+  - 'const get = 1;'
+  - 'class Order { get total() { return 0; } }'
+  - 'const orders = new Proxy(rows, { get(row, key) { return row[key]; } });'
+  - 'const reading: ProxyHandler<Row> = { get(row, key) { return row[key]; } };'
+invalid:
+  - 'function get() {}'
+  - 'const get = () => rows;'
+  - 'const get = function () { return rows; };'
+  - 'class Orders { get() { return rows; } }'

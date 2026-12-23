@@ -1,0 +1,15 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: composition-root-assembles-the-program.structlog@python
+language: Python
+rule:
+  kind: call
+  has:
+    field: function
+    any:
+      - regex: ^structlog\.configure(?:_once)?$
+      - regex: ^logging\.basicConfig$
+      - regex: ^(?:logging\.config\.)?(?:dictConfig|fileConfig)$
+      - kind: attribute
+        has:
+          field: attribute
+          regex: ^addHandler$

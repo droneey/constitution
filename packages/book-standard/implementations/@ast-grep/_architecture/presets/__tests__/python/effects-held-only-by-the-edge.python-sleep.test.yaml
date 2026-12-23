@@ -1,0 +1,17 @@
+id: effects-held-only-by-the-edge.python-sleep@python
+valid:
+  - 'await clock.sleep(5)'
+  - 'from asyncio import gather'
+  - |-
+    import asyncio
+    await asyncio.gather(*jobs)
+invalid:
+  - |-
+    import asyncio
+    await asyncio.sleep(1)
+  - |-
+    import asyncio as aio
+    await aio.sleep(1)
+  - 'from asyncio import sleep'
+  - 'from threading import Timer as Alarm'
+  - 'loop.call_later(5, run)'

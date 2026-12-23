@@ -28,22 +28,4 @@ ignores:
   - "**/src/testing/**"
   - "**/src/exports/testing/**"
 rule:
-  any:
-    - pattern: Date.now()
-    - pattern: Date()
-    - pattern: new Date()
-    - pattern: randomUUID($$$)
-    - pattern: randomBytes($$$)
-    - pattern: randomInt($$$)
-    - pattern: randomFill($$$)
-    - pattern: randomFillSync($$$)
-    - pattern: generateKey($$$)
-    - pattern: generateKeySync($$$)
-    - pattern: generateKeyPair($$$)
-    - pattern: generateKeyPairSync($$$)
-    - pattern: generatePrime($$$)
-    - pattern: crypto.subtle.generateKey($$$)
-    - pattern: Math.random()
-    - pattern: crypto.randomUUID()
-    - pattern: crypto.getRandomValues($ARRAY)
-    - pattern: Temporal.Now.$METHOD($$$)
+  matches: effects-held-only-by-the-edge@typescript

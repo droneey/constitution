@@ -1,0 +1,17 @@
+id: test-runs-in-a-sandbox.bun-sleep@typescript
+valid:
+  - 'clock.tick(50);'
+  - 'setTimeout(run, 50);'
+  - 'await new Promise((resolve) => queue.onIdle(resolve));'
+  - "import { setInterval } from 'node:timers/promises';"
+invalid:
+  - 'await Bun.sleep(50);'
+  - 'Bun.sleepSync(50);'
+  - 'await new Promise((resolve) => setTimeout(resolve, 50));'
+  - "import { setTimeout } from 'node:timers/promises';"
+  - |-
+    import timers from 'timers/promises';
+    await timers.setTimeout(50);
+  - |-
+    import * as timers from 'node:timers/promises';
+    await timers.setTimeout(50);

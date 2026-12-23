@@ -1,0 +1,39 @@
+id: script-stops-on-a-failed-shell-command.main-function@shell
+valid:
+  - |-
+    #!/usr/bin/env bash
+    set -euo pipefail
+    readonly LIMIT=5
+    main() {
+      echo "$LIMIT"
+    }
+    main "$@"
+  - |-
+    #!/usr/bin/env bash
+    echo ready
+  - |-
+    greet() {
+      echo ready
+    }
+    greet
+invalid:
+  - |-
+    #!/usr/bin/env bash
+    main() {
+      echo ready
+    }
+    main
+  - |-
+    #!/usr/bin/env bash
+    main() {
+      echo ready
+    }
+    echo start
+    main "$@"
+  - |-
+    #!/usr/bin/env bash
+    today=$(date)
+    main() {
+      echo "$today"
+    }
+    main "$@"

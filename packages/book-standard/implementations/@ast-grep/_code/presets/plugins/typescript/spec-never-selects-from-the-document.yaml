@@ -1,0 +1,11 @@
+# yaml-language-server:$schema=https://raw.githubusercontent.com/ast-grep/ast-grep/main/schemas/rule.json
+id: spec-never-selects-from-the-document@typescript
+language: Tsx
+rule:
+  kind: call_expression
+  has:
+    field: function
+    kind: member_expression
+    has:
+      field: property
+      regex: ^(?:querySelector|querySelectorAll)$

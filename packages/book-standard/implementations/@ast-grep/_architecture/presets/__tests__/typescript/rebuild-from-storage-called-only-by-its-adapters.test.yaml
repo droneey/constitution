@@ -1,0 +1,8 @@
+id: rebuild-from-storage-called-only-by-its-adapters@typescript
+valid:
+  - 'const build = restoreOrder;'
+  - 'const build = orders.restore;'
+  - 'export function restoreOrder(row: OrderRow) { return row; }'
+invalid:
+  - 'const order = restoreOrder(row);'
+  - 'const order = orders.restore(row);'

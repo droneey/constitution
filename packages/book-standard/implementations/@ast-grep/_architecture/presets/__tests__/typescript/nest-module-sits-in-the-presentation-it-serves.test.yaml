@@ -1,0 +1,15 @@
+id: nest-module-sits-in-the-presentation-it-serves@typescript
+valid:
+  - |-
+    @Injectable()
+    export class OrderStore {}
+  - |-
+    @ModuleOptions()
+    export class OrderStore {}
+invalid:
+  - |-
+    @Module({ imports: [] })
+    export class OrdersModule {}
+  - |-
+    @Module
+    export class OrdersModule {}

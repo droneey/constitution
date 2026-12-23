@@ -1,0 +1,9 @@
+id: entity-rules-held-by-its-companion@typescript
+valid:
+  - 'export class Order { constructor(readonly id: OrderId) {} }'
+  - 'export class Order { readonly lines = []; }'
+  - 'export const Order = { countLines(order: Order) { return order.lines.length; } };'
+invalid:
+  - 'export class Order { countLines() { return this.lines.length; } }'
+  - 'export class Order { countLines = () => this.lines.length; }'
+  - 'export class Order { countLines = function () { return 0; }; }'

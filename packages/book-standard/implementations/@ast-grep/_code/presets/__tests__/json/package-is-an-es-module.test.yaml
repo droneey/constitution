@@ -1,0 +1,8 @@
+id: package-is-an-es-module@json
+valid:
+  - '{"name": "shop", "type": "module"}'
+  - '{"name": "shop", "workspaces": ["apps/*"]}'
+  - '{"private": true}'
+invalid:
+  - '{"name": "shop"}'
+  - '{"name": "shop", "type": "commonjs"}'

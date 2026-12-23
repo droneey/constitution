@@ -1,0 +1,14 @@
+id: xtrace-never-ships@shell
+valid:
+  - 'set -eu'
+  - 'set +x'
+  - 'set -- -x'
+  - 'shopt -s extglob'
+invalid:
+  - 'set -x'
+  - 'set -eux'
+  - 'set -o xtrace'
+  - 'shopt -so xtrace'
+  - |-
+    #!/bin/bash -x
+    echo ready

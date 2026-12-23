@@ -1,0 +1,10 @@
+id: composition-root-assembles-the-program.structlog@python
+valid:
+  - 'log = structlog.get_logger()'
+  - 'log = logging.getLogger(__name__)'
+invalid:
+  - 'structlog.configure(processors=chain)'
+  - 'structlog.configure_once()'
+  - 'logging.basicConfig(level="INFO")'
+  - 'logging.config.dictConfig(settings)'
+  - 'logging.getLogger().addHandler(handler)'

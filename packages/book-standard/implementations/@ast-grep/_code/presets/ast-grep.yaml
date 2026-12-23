@@ -51,6 +51,10 @@ case-split-by-its-step-comments:
 case-named-by-its-behaviour-and-condition-words:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/case-named-by-its-behaviour-and-condition-words.yaml: !copy plugins/typescript/case-named-by-its-behaviour-and-condition-words.yaml
     ${constitution.presets}/ast-grep/rules/case-named-by-its-behaviour-and-condition-words.yaml:
       id: case-named-by-its-behaviour-and-condition-words@typescript
       language: Tsx
@@ -58,31 +62,8 @@ case-named-by-its-behaviour-and-condition-words:
       message: >-
         A case reads '${parameter.behaviour-word} <behaviour>', with
         '${parameter.condition-word} <condition>' where it has one
-      utils:
-        case-runner:
-          any:
-            - pattern: test
-            - pattern: it
-            - pattern: test.concurrent
-            - pattern: it.concurrent
-            - pattern: test.each($TABLE)
-            - pattern: it.each($TABLE)
-            - pattern: test.concurrent.each($TABLE)
-            - pattern: it.concurrent.each($TABLE)
       rule:
-        any:
-          - kind: string
-          - kind: template_string
-        nthChild: 1
-        inside:
-          kind: arguments
-          has:
-            nthChild: 2
-          inside:
-            kind: call_expression
-            has:
-              field: function
-              matches: case-runner
+        matches: case-named-by-its-behaviour-and-condition-words@typescript
         not:
           regex: ^['"`]${parameter.behaviour-word} ..
 case-pins-meaning-never-wording:
@@ -110,8 +91,7 @@ function-within-its-limits:
       rule:
         kind: function_definition
         # Why: a function of more than the limit runs from its first line to its last across at
-        # least
-        # as many line breaks as the limit.
+        # least as many line breaks as the limit.
         regex: (?:[^\n]*\n){${parameter.max-function-lines}}
 file-length-bounded:
   - with:
@@ -130,13 +110,16 @@ file-length-bounded:
       rule:
         kind: module
         # Why: the module runs to the end of the file, so a file of more than the limit holds a
-        # character
-        # past the limit's line break.
+        # character past the limit's line break.
         regex: (?:[^\n]*\n){${parameter.max-file-lines}}(?s:.)
 effect-faked-never-mocked:
   - with:
       - bun-test
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/effect-faked-never-mocked.bun-mock-module.yaml: !copy plugins/typescript/effect-faked-never-mocked.bun-mock-module.yaml
     ${constitution.presets}/ast-grep/rules/effect-faked-never-mocked.bun-mock-module.yaml:
       id: effect-faked-never-mocked.bun-mock-module@typescript
       language: Tsx
@@ -144,31 +127,16 @@ effect-faked-never-mocked:
       message: Fake an effect through its port, not by replacing a module or spying on one
       files:
         - '${marker.spec}'
-      utils:
-        module-replaced:
-          any:
-            - pattern: mock.module($$$)
-            - pattern: vi.mock($$$)
-            - pattern: jest.mock($$$)
-        module-spied-on:
-          all:
-            - any:
-                - pattern: spyOn($MODULE, $$$)
-                - pattern: $SPIES.spyOn($MODULE, $$$)
-            - inside:
-                stopBy: end
-                kind: program
-                has:
-                  kind: import_statement
-                  pattern: import * as $MODULE from $SOURCE
       rule:
-        any:
-          - matches: module-replaced
-          - matches: module-spied-on
+        matches: effect-faked-never-mocked.bun-mock-module@typescript
 test-runs-in-a-sandbox:
   - with:
       - bun-test
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/test-runs-in-a-sandbox.bun-sleep.yaml: !copy plugins/typescript/test-runs-in-a-sandbox.bun-sleep.yaml
     ${constitution.presets}/ast-grep/rules/test-runs-in-a-sandbox.bun-sleep.yaml:
       id: test-runs-in-a-sandbox.bun-sleep@typescript
       language: Tsx
@@ -176,53 +144,15 @@ test-runs-in-a-sandbox:
       message: Wait for a condition or advance a fake clock, never a fixed delay
       files:
         - '${marker.spec}'
-      utils:
-        timers-module:
-          kind: string
-          regex: ^["'](?:node:)?timers/promises["']$
-        bun-sleep:
-          any:
-            - pattern: Bun.sleep($$$)
-            - pattern: Bun.sleepSync($$$)
-        timer-in-a-promise:
-          kind: new_expression
-          all:
-            - has:
-                field: constructor
-                regex: ^Promise$
-            - has:
-                stopBy: end
-                pattern: setTimeout($$$)
-        timers-set-timeout-imported:
-          kind: import_statement
-          regex: \bsetTimeout\b
-          has:
-            field: source
-            matches: timers-module
-        timers-module-set-timeout-called:
-          all:
-            - pattern: $TIMERS.setTimeout($$$)
-            - inside:
-                stopBy: end
-                kind: program
-                has:
-                  kind: import_statement
-                  all:
-                    - has:
-                        field: source
-                        matches: timers-module
-                    - any:
-                        - pattern: import * as $TIMERS from $SOURCE
-                        - pattern: import $TIMERS from $SOURCE
       rule:
-        any:
-          - matches: bun-sleep
-          - matches: timer-in-a-promise
-          - matches: timers-set-timeout-imported
-          - matches: timers-module-set-timeout-called
+        matches: test-runs-in-a-sandbox.bun-sleep@typescript
 bunfig-randomizes-the-order:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/bunfig-randomizes-the-order.no-retry.yaml: !copy plugins/typescript/bunfig-randomizes-the-order.no-retry.yaml
     ${constitution.presets}/ast-grep/rules/bunfig-randomizes-the-order.no-retry.yaml:
       id: bunfig-randomizes-the-order.no-retry@typescript
       language: Tsx
@@ -230,32 +160,16 @@ bunfig-randomizes-the-order:
       message: Fix or delete a flaky case; never retry it
       files:
         - '${marker.spec}'
-      utils:
-        retry-option:
-          any:
-            - kind: pair
-              has:
-                field: key
-                regex: ^["'`]?retry["'`]?$
-            - kind: shorthand_property_identifier
-              regex: ^retry$
-        case-options:
-          kind: object
-          inside:
-            kind: arguments
-            inside:
-              kind: call_expression
-              has:
-                field: function
-                regex: ^(?:test|it|describe)\b
       rule:
-        matches: retry-option
-        inside:
-          matches: case-options
+        matches: bunfig-randomizes-the-order.no-retry@typescript
 test-runs-unconditionally:
   - with:
       - bun-test
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/test-runs-unconditionally.yaml: !copy plugins/typescript/test-runs-unconditionally.yaml
     ${constitution.presets}/ast-grep/rules/test-runs-unconditionally.yaml:
       id: test-runs-unconditionally@typescript
       language: Tsx
@@ -264,11 +178,7 @@ test-runs-unconditionally:
       files:
         - '${marker.spec}'
       rule:
-        kind: member_expression
-        regex: ^(?:test|it|describe)(?:\s*\.\s*(?:concurrent|serial|each))*\s*\.\s*(?:todo|if|skipIf|todoIf|failing)(?:\s*\.\s*each)?$
-        inside:
-          kind: call_expression
-          field: function
+        matches: test-runs-unconditionally@typescript
 outside-value-untyped-until-parsed:
   - with:
       - bunli
@@ -411,6 +321,10 @@ package-is-an-es-module:
   - with:
       - js-runtime
       - json
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/package-is-an-es-module.yaml: !copy plugins/json/package-is-an-es-module.yaml
     ${constitution.presets}/ast-grep/rules/package-is-an-es-module.yaml:
       id: package-is-an-es-module@json
       language: Json
@@ -420,33 +334,7 @@ package-is-an-es-module:
       files:
         - ${marker.package}
       rule:
-        kind: object
-        inside:
-          kind: document
-        # Why: a manifest that declares a package names it; the workspace root, which lists the
-        # workspaces, declares none.
-        has:
-          kind: pair
-          has:
-            field: key
-            regex: ^"name"$
-        all:
-          - not:
-              has:
-                kind: pair
-                has:
-                  field: key
-                  regex: ^"workspaces"$
-          - not:
-              has:
-                kind: pair
-                all:
-                  - has:
-                      field: key
-                      regex: ^"type"$
-                  - has:
-                      field: value
-                      regex: ^"module"$
+        matches: package-is-an-es-module@json
 hash-alias-for-the-source-root:
   - with:
       - json
@@ -476,7 +364,6 @@ hash-alias-for-the-source-root:
       rule:
         matches: imports-entry
         any:
-          # Why: the source root under another name is a second spelling of the alias.
           - all:
               - has:
                   field: value
@@ -539,6 +426,10 @@ outside-call-has-a-timeout:
 file-named-for-its-kind:
   - with:
       - lingui
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/file-named-for-its-kind.kind-mark.yaml: !copy plugins/typescript/file-named-for-its-kind.kind-mark.yaml
     ${constitution.presets}/ast-grep/rules/file-named-for-its-kind.kind-mark.yaml:
       id: file-named-for-its-kind.kind-mark@typescript
       language: Tsx
@@ -549,19 +440,7 @@ file-named-for-its-kind:
       files:
         - '${marker.message-file}'
       rule:
-        kind: program
-        not:
-          has:
-            stopBy: end
-            any:
-              - kind: call_expression
-                has:
-                  field: function
-                  regex: '^(?:msg|defineMessage|t)$'
-              - kind: jsx_opening_element
-                has:
-                  field: name
-                  regex: '^Trans$'
+        matches: file-named-for-its-kind.kind-mark@typescript
 user-facing-text-from-the-catalogue:
   - with:
       - lingui
@@ -577,6 +456,10 @@ components-take-t-from-use-lingui:
     ${constitution.presets}/ast-grep/rules/components-take-t-from-use-lingui.yaml: !copy plugins/typescript/components-take-t-from-use-lingui.yaml
 nest-app-closed-inside-its-case:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/nest-app-closed-inside-its-case.yaml: !copy plugins/typescript/nest-app-closed-inside-its-case.yaml
     ${constitution.presets}/ast-grep/rules/nest-app-closed-inside-its-case.yaml:
       id: nest-app-closed-inside-its-case@typescript
       language: Tsx
@@ -586,92 +469,18 @@ nest-app-closed-inside-its-case:
         top of the file
       files:
         - '${marker.spec}'
-      utils:
-        testing-module-built:
-          kind: call_expression
-          has:
-            field: function
-            regex: (?:^|\.)createTestingModule$
-        hook-call:
-          kind: call_expression
-          has:
-            field: function
-            regex: ^(?:beforeAll|beforeEach|afterAll|afterEach)$
-        case-call:
-          kind: call_expression
-          has:
-            field: function
-            regex: ^(?:test|it)(?:\s*\.\s*\w+)*$
-        function-scope:
-          any:
-            - kind: arrow_function
-            - kind: function_expression
-            - kind: function_declaration
-            - kind: method_definition
-        app-closed:
-          kind: call_expression
-          has:
-            field: function
-            kind: member_expression
-            has:
-              field: property
-              regex: ^close$
-        built-in-a-hook:
-          matches: testing-module-built
-          inside:
-            stopBy: end
-            matches: hook-call
-        built-at-the-top:
-          matches: testing-module-built
-          not:
-            inside:
-              stopBy: end
-              matches: function-scope
-        closed-in-a-hook:
-          matches: app-closed
-          all:
-            - inside:
-                stopBy: end
-                kind: call_expression
-                has:
-                  field: function
-                  regex: ^(?:afterAll|afterEach)$
-            - inside:
-                stopBy: end
-                kind: program
-                has:
-                  stopBy: end
-                  matches: testing-module-built
-        case-left-open:
-          matches: case-call
-          all:
-            - has:
-                field: arguments
-                has:
-                  matches: function-scope
-                  has:
-                    stopBy: end
-                    matches: testing-module-built
-            - not:
-                has:
-                  field: arguments
-                  has:
-                    matches: function-scope
-                    has:
-                      stopBy: end
-                      matches: app-closed
       rule:
-        any:
-          - matches: built-in-a-hook
-          - matches: built-at-the-top
-          - matches: closed-in-a-hook
-          - matches: case-left-open
+        matches: nest-app-closed-inside-its-case@typescript
 nest-pause-for-routing-awaited-before-shutdown:
   - with: []
     ${constitution.presets}/ast-grep/rules/nest-pause-for-routing-awaited-before-shutdown.shutdown-hooks.yaml: !copy plugins/typescript/nest-pause-for-routing-awaited-before-shutdown.shutdown-hooks.yaml
 server-spec-runs-in-process:
   - with:
       - nestjs
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/server-spec-runs-in-process.port-zero.yaml: !copy plugins/typescript/server-spec-runs-in-process.port-zero.yaml
     ${constitution.presets}/ast-grep/rules/server-spec-runs-in-process.port-zero.yaml:
       id: server-spec-runs-in-process.port-zero@typescript
       language: Tsx
@@ -682,30 +491,7 @@ server-spec-runs-in-process:
       files:
         - '${marker.spec}'
       rule:
-        kind: call_expression
-        all:
-          - has:
-              field: function
-              kind: member_expression
-              has:
-                field: property
-                regex: ^listen$
-          - has:
-              field: arguments
-              not:
-                any:
-                  # Why: the port is the system's and the host a loopback literal.
-                  - regex: ^\(\s*0\s*,\s*(?:'(?:127(?:\.\d{1,3}){3}|localhost|::1)'|"(?:127(?:\.\d{1,3}){3}|localhost|::1)"|`(?:127(?:\.\d{1,3}){3}|localhost|::1)`)\s*,?\s*\)$
-                  # Why: a host that is no literal is left to review.
-                  - regex: ^\(\s*0\s*,\s*[^'"`\s]
-          - inside:
-              stopBy: end
-              kind: program
-              has:
-                kind: import_statement
-                has:
-                  field: source
-                  regex: ^["']@nestjs/testing["']$
+        matches: server-spec-runs-in-process.port-zero@typescript
 nest-logs-through-the-pino-instance:
   - with: []
     ${constitution.presets}/ast-grep/rules/nest-logs-through-the-pino-instance.yaml: !copy plugins/typescript/nest-logs-through-the-pino-instance.yaml
@@ -726,6 +512,10 @@ state-never-global-and-mutable:
     ${constitution.presets}/ast-grep/rules/state-never-global-and-mutable.os-environ.yaml: !copy plugins/python/state-never-global-and-mutable.os-environ.yaml
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/state-never-global-and-mutable.module-let.yaml: !copy plugins/typescript/state-never-global-and-mutable.module-let.yaml
     ${constitution.presets}/ast-grep/rules/state-never-global-and-mutable.module-let.yaml:
       id: state-never-global-and-mutable.module-let@typescript
       language: Tsx
@@ -733,22 +523,8 @@ state-never-global-and-mutable:
       message: Declare a module-level variable as const.
       ignores:
         - '${marker.spec}'
-      utils:
-        reassignable:
-          any:
-            - kind: lexical_declaration
-              regex: ^let\s
-            - kind: variable_declaration
       rule:
-        matches: reassignable
-        not:
-          inside:
-            stopBy: end
-            any:
-              - kind: statement_block
-              - kind: class_static_block
-              - kind: for_statement
-              - kind: for_in_statement
+        matches: state-never-global-and-mutable.module-let@typescript
 suppression-reason-in-a-second-comment:
   - with: []
     ${constitution.presets}/ast-grep/rules/suppression-reason-in-a-second-comment.yaml:
@@ -845,6 +621,10 @@ parsed-value-built-through-its-own-check:
 primitives-take-text-by-props:
   - with:
       - shadcn
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/primitives-take-text-by-props.shadcn.yaml: !copy plugins/typescript/primitives-take-text-by-props.shadcn.yaml
     ${constitution.presets}/ast-grep/rules/primitives-take-text-by-props.shadcn.yaml:
       id: primitives-take-text-by-props.shadcn@typescript
       language: Tsx
@@ -854,40 +634,14 @@ primitives-take-text-by-props:
         primitive speaks one language whatever the locale
       files:
         - '${marker.component-primitive}'
-      utils:
-        # Why: a glyph that holds no letter, such as an ellipsis or a slash, is language-neutral.
-        words:
-          regex: '\p{L}'
       rule:
-        any:
-          - kind: jsx_text
-            matches: words
-          - kind: jsx_expression
-            has:
-              nthChild: 1
-              any:
-                - kind: string
-                - kind: template_string
-              matches: words
-            not:
-              inside:
-                kind: jsx_attribute
-          - kind: jsx_attribute
-            has:
-              kind: property_identifier
-              regex: '^(?:aria-label|aria-description|aria-roledescription|aria-valuetext|title|alt|placeholder)$'
-            all:
-              - has:
-                  any:
-                    - kind: string
-                    - kind: jsx_expression
-                      has:
-                        any:
-                          - kind: string
-                          - kind: template_string
-                  matches: words
+        matches: primitives-take-text-by-props.shadcn@typescript
 script-stops-on-a-failed-shell-command:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/script-stops-on-a-failed-shell-command.exit-trap.yaml: !copy plugins/shell/script-stops-on-a-failed-shell-command.exit-trap.yaml
     ${constitution.presets}/ast-grep/rules/script-stops-on-a-failed-shell-command.exit-trap.yaml:
       id: script-stops-on-a-failed-shell-command.exit-trap@shell
       language: Bash
@@ -897,129 +651,13 @@ script-stops-on-a-failed-shell-command:
         in POSIX sh one on HUP, INT and TERM too
       files:
         - ${marker.shell-script}
-      utils:
-        # Why: a sourced file runs only inside the shell that reads it, and only a script run on its
-        # own
-        # names its shell on its first line.
-        in-a-script:
-          inside:
-            stopBy: end
-            kind: program
-            has:
-              kind: comment
-              nthChild: 1
-              regex: '^#!'
-        in-a-posix-script:
-          inside:
-            stopBy: end
-            kind: program
-            has:
-              kind: comment
-              nthChild: 1
-              regex: '^#!\s*(?:/usr)?/bin/(?:env\s+)?(?:sh|dash|ash)(?:\s|$)'
-        # Why: `-u` only prints a name and makes no file.
-        makes-a-file:
-          kind: command
-          has:
-            field: name
-            regex: '^mktemp$'
-          not:
-            regex: '\s(?:-[a-zA-Z]*u|--dry-run)(?:\s|$)'
-        traps-on:
-          kind: command
-          has:
-            field: name
-            regex: '^trap$'
-        traps-on-exit:
-          matches: traps-on
-          has:
-            kind: word
-            regex: '^(?:EXIT|SIGEXIT|0)$'
-        # Why: a statement is a direct child of what runs statements in order, the file or a body.
-        in-a-body:
-          inside:
-            any:
-              - kind: program
-              - kind: compound_statement
-              - kind: do_group
-              - kind: if_statement
-              - kind: elif_clause
-              - kind: else_clause
-              - kind: case_item
-              - kind: subshell
-        statement-that-makes-a-file:
-          matches: in-a-body
-          has:
-            stopBy: end
-            matches: makes-a-file
-          not:
-            any:
-              - kind: comment
-              - kind: function_definition
-              - kind: if_statement
-              - kind: case_statement
-              - kind: for_statement
-              - kind: c_style_for_statement
-              - kind: while_statement
-              - kind: compound_statement
-              - kind: subshell
-        # Why: the trap stands right after the statement that makes the file, comments between them
-        # aside, or in that statement itself.
-        trapped-at-once:
-          any:
-            - has:
-                stopBy: end
-                matches: traps-on-exit
-            - precedes:
-                stopBy:
-                  not:
-                    kind: comment
-                matches: traps-on-exit
-        trapped-on-the-signals:
-          inside:
-            stopBy: end
-            kind: program
-            all:
-              - has:
-                  stopBy: end
-                  matches: traps-on
-                  has:
-                    kind: word
-                    regex: '^(?:SIG)?HUP$|^1$'
-              - has:
-                  stopBy: end
-                  matches: traps-on
-                  has:
-                    kind: word
-                    regex: '^(?:SIG)?INT$|^2$'
-              - has:
-                  stopBy: end
-                  matches: traps-on
-                  has:
-                    kind: word
-                    regex: '^(?:SIG)?TERM$|^15$'
       rule:
-        any:
-          - kind: command
-          - kind: pipeline
-          - kind: list
-          - kind: variable_assignment
-          - kind: variable_assignments
-          - kind: declaration_command
-          - kind: test_command
-          - kind: negated_command
-          - kind: redirected_statement
-        all:
-          - matches: statement-that-makes-a-file
-          - matches: in-a-script
-          - any:
-              - not:
-                  matches: trapped-at-once
-              - all:
-                  - matches: in-a-posix-script
-                  - not:
-                      matches: trapped-on-the-signals
+        matches: script-stops-on-a-failed-shell-command.exit-trap@shell
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/script-stops-on-a-failed-shell-command.nounset.yaml: !copy plugins/shell/script-stops-on-a-failed-shell-command.nounset.yaml
     ${constitution.presets}/ast-grep/rules/script-stops-on-a-failed-shell-command.nounset.yaml:
       id: script-stops-on-a-failed-shell-command.nounset@shell
       language: Bash
@@ -1027,72 +665,13 @@ script-stops-on-a-failed-shell-command:
       message: 'Turn on set -u before the first command, so an unset variable fails the script'
       files:
         - ${marker.shell-script}
-      utils:
-        # Why: a sourced file runs only inside the shell that reads it, and only a script run on its
-        # own
-        # names its shell on its first line.
-        in-a-script:
-          inside:
-            kind: program
-            has:
-              kind: comment
-              nthChild: 1
-              regex: '^#!'
-        # Why: the lines that set the shell's options come first, some under a check of Bash's
-        # version.
-        sets-options:
-          any:
-            - kind: command
-              has:
-                field: name
-                regex: '^(?:set|shopt)$'
-            - kind: if_statement
-              not:
-                has:
-                  stopBy: end
-                  kind: command
-                  not:
-                    has:
-                      field: name
-                      regex: '^(?:set|shopt)$'
-        # Why: a function's definition runs nothing until it is called.
-        runs-a-command:
-          any:
-            - kind: command
-            - kind: pipeline
-            - kind: list
-            - kind: variable_assignment
-            - kind: variable_assignments
-            - kind: declaration_command
-            - kind: unset_command
-            - kind: test_command
-            - kind: negated_command
-            - kind: redirected_statement
-            - kind: subshell
-            - kind: compound_statement
-            - kind: if_statement
-            - kind: case_statement
-            - kind: for_statement
-            - kind: c_style_for_statement
-            - kind: while_statement
-          not:
-            matches: sets-options
-        sets-nounset:
-          kind: command
-          regex: '^set(?:\s+[-+][a-zA-Z]+|\s+[-+]o\s+[a-z]+)*\s+(?:-[a-zA-Z]*u[a-zA-Z]*|-o\s+nounset)(?:\s|$)'
       rule:
-        matches: runs-a-command
-        all:
-          - matches: in-a-script
-          - not:
-              follows:
-                stopBy: end
-                matches: runs-a-command
-          - not:
-              follows:
-                stopBy: end
-                matches: sets-nounset
+        matches: script-stops-on-a-failed-shell-command.nounset@shell
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/script-stops-on-a-failed-shell-command.main-function.yaml: !copy plugins/shell/script-stops-on-a-failed-shell-command.main-function.yaml
     ${constitution.presets}/ast-grep/rules/script-stops-on-a-failed-shell-command.main-function.yaml:
       id: script-stops-on-a-failed-shell-command.main-function@shell
       language: Bash
@@ -1100,96 +679,14 @@ script-stops-on-a-failed-shell-command:
       message: 'Run the logic in a function main, and call it on the last line as main "$@"'
       files:
         - ${marker.shell-script}
-      utils:
-        # Why: a sourced file runs only inside the shell that reads it, and only a script run on its
-        # own
-        # names its shell on its first line; the rule binds a script that defines functions.
-        in-a-script-with-functions:
-          inside:
-            kind: program
-            all:
-              - has:
-                  kind: comment
-                  nthChild: 1
-                  regex: '^#!'
-              - has:
-                  kind: function_definition
-        calls-main:
-          kind: command
-          regex: '^main\s+"\$@"$'
-        # Why: the lines that set the shell's options, some under a check of Bash's version, read
-        # other
-        # files, set a trap or declare a value prepare the run and decide nothing, so they may stand
-        # outside main.
-        prepares-the-run:
-          any:
-            - kind: command
-              has:
-                field: name
-                regex: '^(?:set|shopt|source|\.|trap)$'
-            - kind: if_statement
-              not:
-                has:
-                  stopBy: end
-                  kind: command
-                  not:
-                    has:
-                      field: name
-                      regex: '^(?:set|shopt)$'
-            - kind: declaration_command
-              not:
-                has:
-                  stopBy: end
-                  kind: command_substitution
-            - kind: variable_assignment
-              not:
-                has:
-                  stopBy: end
-                  kind: command_substitution
-        statement:
-          any:
-            - kind: command
-            - kind: pipeline
-            - kind: list
-            - kind: variable_assignment
-            - kind: variable_assignments
-            - kind: declaration_command
-            - kind: unset_command
-            - kind: test_command
-            - kind: negated_command
-            - kind: redirected_statement
-            - kind: subshell
-            - kind: compound_statement
-            - kind: if_statement
-            - kind: case_statement
-            - kind: for_statement
-            - kind: c_style_for_statement
-            - kind: while_statement
-            - kind: function_definition
       rule:
-        matches: statement
-        all:
-          - matches: in-a-script-with-functions
-          - any:
-              # Why: what runs outside a function runs as the shell reads it, before the rest of the
-              # file.
-              - all:
-                  - not:
-                      kind: function_definition
-                  - not:
-                      matches: prepares-the-run
-                  - not:
-                      matches: calls-main
-              # Why: only main called on the last line runs once the whole file is read.
-              - all:
-                  - not:
-                      matches: calls-main
-                  - not:
-                      precedes:
-                        stopBy: end
-                        matches: statement
+        matches: script-stops-on-a-failed-shell-command.main-function@shell
 xtrace-never-ships:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/xtrace-never-ships.yaml: !copy plugins/shell/xtrace-never-ships.yaml
     ${constitution.presets}/ast-grep/rules/xtrace-never-ships.yaml:
       id: xtrace-never-ships@shell
       language: Bash
@@ -1199,32 +696,17 @@ xtrace-never-ships:
       files:
         - ${marker.shell-script}
       rule:
-        any:
-          # Why: `x` turns the trace on wherever it stands among the flags, and `--` ends them, so
-          # `set -- -x` only sets the arguments.
-          - kind: command
-            has:
-              field: name
-              regex: '^set$'
-            regex: '^set(?:\s+[-+][a-zA-Z]+|\s+[-+]o\s+[a-z]+)*\s+(?:-[a-zA-Z]*x[a-zA-Z]*|-o\s+xtrace)(?:\s|$)'
-          - kind: command
-            has:
-              field: name
-              regex: '^shopt$'
-            all:
-              - regex: '\s-[a-z]*s'
-              - regex: '\s-[a-z]*o'
-              - regex: '\sxtrace(?:\s|$)'
-          # Why: a flag on the interpreter line traces the whole script as `set -x` would.
-          - kind: comment
-            nthChild: 1
-            regex: '^#!\S*(?:\s+\S+)*\s+-[a-zA-Z]*x'
+        matches: xtrace-never-ships@shell
 shellcheck-reason-in-a-comment-of-its-own:
   - with: []
     ${constitution.presets}/ast-grep/rules/shellcheck-reason-in-a-comment-of-its-own.yaml: !copy plugins/shell/shellcheck-reason-in-a-comment-of-its-own.yaml
 text-for-a-person-left-out-on-its-line:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/text-for-a-person-left-out-on-its-line.as-const.yaml: !copy plugins/typescript/text-for-a-person-left-out-on-its-line.as-const.yaml
     ${constitution.presets}/ast-grep/rules/text-for-a-person-left-out-on-its-line.as-const.yaml:
       id: text-for-a-person-left-out-on-its-line.as-const@typescript
       language: Tsx
@@ -1236,41 +718,8 @@ text-for-a-person-left-out-on-its-line:
         - '${marker.production-code.include}'
       ignores:
         - '${marker.production-code.exclude}'
-      utils:
-        signed-number:
-          kind: unary_expression
-          all:
-            - regex: ^[-+]
-            - has:
-                field: argument
-                kind: number
-        logic:
-          any:
-            - kind: call_expression
-            - kind: new_expression
-            - kind: arrow_function
-            - kind: function_expression
-            - kind: generator_function
-            - kind: method_definition
-            - kind: class
-            - kind: ternary_expression
-            - kind: binary_expression
-            - kind: template_substitution
-            - kind: await_expression
-            - kind: yield_expression
-            - kind: update_expression
-            - kind: assignment_expression
-            - kind: augmented_assignment_expression
-            - all:
-                - kind: unary_expression
-                - not:
-                    matches: signed-number
       rule:
-        kind: as_expression
-        regex: \bas\s+const$
-        has:
-          stopBy: end
-          matches: logic
+        matches: text-for-a-person-left-out-on-its-line.as-const@typescript
   - with:
       - typescript
     ${constitution.presets}/ast-grep/rules/text-for-a-person-left-out-on-its-line.stryker-disable.yaml: !copy plugins/typescript/text-for-a-person-left-out-on-its-line.stryker-disable.yaml
@@ -1352,6 +801,10 @@ loader-declares-the-search-it-reads:
     ${constitution.presets}/ast-grep/rules/loader-declares-the-search-it-reads.head.yaml: !copy plugins/typescript/loader-declares-the-search-it-reads.head.yaml
 spec-never-selects-from-the-document:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/spec-never-selects-from-the-document.yaml: !copy plugins/typescript/spec-never-selects-from-the-document.yaml
     ${constitution.presets}/ast-grep/rules/spec-never-selects-from-the-document.yaml:
       id: spec-never-selects-from-the-document@typescript
       language: Tsx
@@ -1362,13 +815,7 @@ spec-never-selects-from-the-document:
       files:
         - '${marker.spec}'
       rule:
-        kind: call_expression
-        has:
-          field: function
-          kind: member_expression
-          has:
-            field: property
-            regex: ^(?:querySelector|querySelectorAll)$
+        matches: spec-never-selects-from-the-document@typescript
 opened-connection-verifies-its-peer:
   - with:
       - typescript
@@ -1434,6 +881,10 @@ name-cased-by-the-typescript-conventions:
     ${constitution.presets}/ast-grep/rules/name-cased-by-the-typescript-conventions.yaml: !copy plugins/typescript/name-cased-by-the-typescript-conventions.yaml
 outside-value-unknown-until-parsed:
   - with: []
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/outside-value-unknown-until-parsed.yaml: !copy plugins/typescript/outside-value-unknown-until-parsed.yaml
     ${constitution.presets}/ast-grep/rules/outside-value-unknown-until-parsed.yaml:
       id: outside-value-unknown-until-parsed@typescript
       language: Tsx
@@ -1443,49 +894,8 @@ outside-value-unknown-until-parsed:
         is a cast
       files:
         - ${marker.typed-file}
-      utils:
-        parsed-value:
-          any:
-            - pattern: JSON.parse($$$ARGUMENTS)
-            - pattern: await $CLIENT.json()
-            - pattern: $CLIENT.json()
-        wide-type:
-          any:
-            - kind: predefined_type
-              regex: ^unknown$
-            - kind: generic_type
-              regex: ^Promise<\s*unknown\s*>$
-        typed-declarator:
-          kind: variable_declarator
-          has:
-            field: type
-            kind: type_annotation
-            not:
-              has:
-                matches: wide-type
-      constraints:
-        TYPE:
-          regex: '[\s\S]'
-          not:
-            matches: wide-type
       rule:
-        any:
-          - pattern: JSON.parse($$$ARGUMENTS) as $TYPE
-          - pattern: JSON.parse($$$ARGUMENTS) as unknown as $TYPE
-          - pattern: (await $CLIENT.json()) as $TYPE
-          - pattern: (await $CLIENT.json()) as unknown as $TYPE
-          - pattern: $CLIENT.json() as $TYPE
-          - pattern: $CLIENT.json() as unknown as $TYPE
-          - pattern: JSON.parse($$$ARGUMENTS) satisfies $TYPE
-          - pattern: (JSON.parse($$$ARGUMENTS)) satisfies $TYPE
-          - pattern: (await $CLIENT.json()) satisfies $TYPE
-          - pattern: $CLIENT.json() satisfies $TYPE
-          - pattern: ($CLIENT.json()) satisfies $TYPE
-          - pattern: $CLIENT.json<$TYPE>()
-          - matches: typed-declarator
-            has:
-              field: value
-              matches: parsed-value
+        matches: outside-value-unknown-until-parsed@typescript
   - with:
       - ky
     ${constitution.presets}/ast-grep/rules/outside-value-unknown-until-parsed.ky-body.yaml: !copy plugins/typescript/outside-value-unknown-until-parsed.ky-body.yaml
@@ -1505,6 +915,10 @@ type-name-undecorated:
     ${constitution.presets}/ast-grep/rules/type-name-undecorated.yaml: !copy plugins/typescript/type-name-undecorated.yaml
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/type-name-undecorated.collection-suffix.yaml: !copy plugins/typescript/type-name-undecorated.collection-suffix.yaml
     ${constitution.presets}/ast-grep/rules/type-name-undecorated.collection-suffix.yaml:
       id: type-name-undecorated.collection-suffix@typescript
       language: Tsx
@@ -1514,49 +928,18 @@ type-name-undecorated:
         suffix to its file's name
       files:
         - ${marker.typed-file}
-      utils:
-        # Why: Utils, Types, Constants and Messages are the vocabulary's own words, which no term of
-        # the
-        # foundation names; a suffix ends a type's name capitalised, after a lower-case letter or a
-        # digit.
-        suffixed:
-          regex: '[a-z0-9](?:Utils|Types|Constants|Messages)$'
-        declared-name:
-          any:
-            - kind: type_identifier
-              any:
-                - inside:
-                    field: name
-                    kind: class_declaration
-                - inside:
-                    field: name
-                    kind: abstract_class_declaration
-                - inside:
-                    field: name
-                    kind: interface_declaration
-                - inside:
-                    field: name
-                    kind: type_alias_declaration
-            - kind: identifier
-              inside:
-                field: name
-                kind: enum_declaration
       rule:
-        matches: declared-name
-        all:
-          - matches: suffixed
-          # Why: a name declared to augment a module or the global scope is the one its library
-          # imposes.
-          - not:
-              inside:
-                stopBy: end
-                kind: ambient_declaration
+        matches: type-name-undecorated.collection-suffix@typescript
   - with:
       - python
     ${constitution.presets}/ast-grep/rules/type-name-undecorated.protocol-or-abc.yaml: !copy plugins/python/type-name-undecorated.protocol-or-abc.yaml
 function-name-opens-with-a-verb:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/function-name-opens-with-a-verb.boolean-prefix.yaml: !copy plugins/typescript/function-name-opens-with-a-verb.boolean-prefix.yaml
     ${constitution.presets}/ast-grep/rules/function-name-opens-with-a-verb.boolean-prefix.yaml:
       id: function-name-opens-with-a-verb.boolean-prefix@typescript
       language: Tsx
@@ -1564,160 +947,37 @@ function-name-opens-with-a-verb:
       message: 'Name the function by a verb, such as `checkIs…`: a boolean prefix reads as the
         boolean it returns'
       rule:
-        kind: identifier
         regex: '^${parameter.boolean-prefixes}[A-Z0-9]'
-        any:
-          - inside:
-              kind: function_declaration
-              field: name
-          - inside:
-              kind: variable_declarator
-              field: name
-              has:
-                field: value
-                any:
-                  - kind: arrow_function
-                  - kind: function_expression
+        matches: function-name-opens-with-a-verb.boolean-prefix@typescript
 name-never-an-empty-word:
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/name-never-an-empty-word.names.yaml: !copy plugins/typescript/name-never-an-empty-word.names.yaml
     ${constitution.presets}/ast-grep/rules/name-never-an-empty-word.names.yaml:
       id: name-never-an-empty-word.names@typescript
       language: Tsx
       severity: error
       message: 'Name what it holds: an empty word says nothing'
-      utils:
-        bound-identifier:
-          kind: identifier
-          any:
-            - inside:
-                kind: variable_declarator
-                field: name
-            - inside:
-                any:
-                  - kind: required_parameter
-                  - kind: optional_parameter
-                field: pattern
-            - inside:
-                kind: arrow_function
-                field: parameter
-            - inside:
-                kind: pair_pattern
-                field: value
-            - inside:
-                any:
-                  - kind: array_pattern
-                  - kind: rest_pattern
-            - inside:
-                kind: assignment_pattern
-                field: left
-            - inside:
-                kind: catch_clause
-                field: parameter
-            - inside:
-                kind: for_in_statement
-                field: left
-                has:
-                  field: kind
-                  regex: ^(?:const|let|var|using)$
-            - inside:
-                any:
-                  - kind: function_declaration
-                  - kind: generator_function_declaration
-                  - kind: function_expression
-                  - kind: generator_function
-                  - kind: function_signature
-                field: name
-            - inside:
-                kind: import_clause
-            - inside:
-                kind: namespace_import
-            - inside:
-                kind: import_specifier
-                field: alias
-            - all:
-                - inside:
-                    kind: import_specifier
-                    field: name
-                - not:
-                    inside:
-                      kind: import_specifier
-                      has:
-                        field: alias
-                        kind: identifier
-        bound-class-name:
-          kind: type_identifier
-          inside:
-            any:
-              - kind: class_declaration
-              - kind: class
-              - kind: abstract_class_declaration
-            field: name
       rule:
         regex: ^(?:${parameter.empty-names})$
-        any:
-          - matches: bound-identifier
-          - matches: bound-class-name
-          - kind: shorthand_property_identifier_pattern
+        matches: name-never-an-empty-word.names@typescript
   - with:
       - typescript
+    sgconfig.yaml:
+      utilDirs:
+        - ${constitution.presets}/ast-grep/utils
+    ${constitution.presets}/ast-grep/utils/name-never-an-empty-word.verbs.yaml: !copy plugins/typescript/name-never-an-empty-word.verbs.yaml
     ${constitution.presets}/ast-grep/rules/name-never-an-empty-word.verbs.yaml:
       id: name-never-an-empty-word.verbs@typescript
       language: Tsx
       severity: error
       message: 'Name what the function does and to what: a verb alone says nothing'
-      utils:
-        function-name:
-          any:
-            - inside:
-                any:
-                  - kind: function_declaration
-                  - kind: generator_function_declaration
-                field: name
-            - inside:
-                kind: variable_declarator
-                field: name
-                has:
-                  field: value
-                  any:
-                    - kind: arrow_function
-                    - kind: function_expression
-                    - kind: generator_function
-            - inside:
-                kind: method_definition
-                field: name
-                # Why: an accessor carries its `get` or `set` keyword as an unnamed child, beside
-                # its
-                # name.
-                not:
-                  has:
-                    regex: ^(?:get|set)$
-                    not:
-                      kind: property_identifier
-        proxy-handler:
-          any:
-            - kind: new_expression
-              has:
-                field: constructor
-                regex: ^Proxy$
-            - kind: variable_declarator
-              has:
-                field: type
-                has:
-                  kind: generic_type
-                  has:
-                    field: name
-                    regex: ^ProxyHandler$
       rule:
-        any:
-          - kind: identifier
-          - kind: property_identifier
         regex: ^(?:${parameter.empty-verbs})$
-        matches: function-name
-        not:
-          inside:
-            stopBy: end
-            matches: proxy-handler
+        matches: name-never-an-empty-word.verbs@typescript
 values-formatted-by-the-active-locale:
   - with:
       - typescript

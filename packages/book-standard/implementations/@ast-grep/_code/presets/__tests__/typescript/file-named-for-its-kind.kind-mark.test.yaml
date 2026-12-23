@@ -1,0 +1,8 @@
+id: file-named-for-its-kind.kind-mark@typescript
+valid:
+  - 'export const title = msg`Orders`;'
+  - "export const title = defineMessage({ message: 'Orders' });"
+  - 'export const Title = () => <Trans>Orders</Trans>;'
+invalid:
+  - "export const title = 'Orders';"
+  - 'export const pageSize = 20;'

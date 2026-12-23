@@ -1,0 +1,7 @@
+id: spec-never-selects-from-the-document@typescript
+valid:
+  - "screen.getByRole('button');"
+  - 'const querySelector = findByRole;'
+invalid:
+  - "document.querySelector('.total');"
+  - "container.querySelectorAll('li');"

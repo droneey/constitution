@@ -1,0 +1,34 @@
+id: script-stops-on-a-failed-shell-command.exit-trap@shell
+valid:
+  - |-
+    #!/usr/bin/env bash
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+  - |-
+    #!/usr/bin/env bash
+    scratch=$(mktemp -d)
+    # Why: the copy is large.
+    trap 'rm -rf "$scratch"' EXIT
+  - |-
+    #!/bin/sh
+    scratch=$(mktemp)
+    trap 'rm -f "$scratch"' EXIT
+    trap 'exit 1' HUP INT TERM
+  - |-
+    #!/usr/bin/env bash
+    name=$(mktemp -u)
+  - 'scratch=$(mktemp)'
+invalid:
+  - |-
+    #!/usr/bin/env bash
+    scratch=$(mktemp -d)
+    cp orders "$scratch"
+  - |-
+    #!/usr/bin/env bash
+    scratch=$(mktemp -d)
+    cp orders "$scratch"
+    trap 'rm -rf "$scratch"' EXIT
+  - |-
+    #!/bin/sh
+    scratch=$(mktemp)
+    trap 'rm -f "$scratch"' EXIT

@@ -1,0 +1,15 @@
+id: type-name-undecorated.collection-suffix@typescript
+valid:
+  - 'export interface Order { id: string }'
+  - 'type Utils = string;'
+  - "import type { OrderTypes } from './order.types';"
+  - |-
+    declare module 'shop' {
+      interface OrderTypes { id: string }
+    }
+invalid:
+  - 'export interface OrderTypes { id: string }'
+  - 'type MoneyUtils = string;'
+  - 'class OrderMessages {}'
+  - 'abstract class OrderConstants {}'
+  - 'enum OrderConstants { Most }'

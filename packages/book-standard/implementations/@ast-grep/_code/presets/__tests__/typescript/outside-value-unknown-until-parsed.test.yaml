@@ -1,0 +1,16 @@
+id: outside-value-unknown-until-parsed@typescript
+valid:
+  - 'const order: unknown = JSON.parse(text);'
+  - 'const body: unknown = await response.json();'
+  - 'const body = (await response.json()) as unknown;'
+  - 'const order = orderSchema.parse(JSON.parse(text));'
+  - 'const order = value as Order;'
+  - 'const body = await response.json<unknown>();'
+invalid:
+  - 'const order = JSON.parse(text) as Order;'
+  - 'const order = JSON.parse(text) as unknown as Order;'
+  - 'const order = JSON.parse(text) satisfies Order;'
+  - 'const order: Order = JSON.parse(text);'
+  - 'const body = (await response.json()) as Order;'
+  - 'const body: Order = await response.json();'
+  - 'const reading = response.json<Order>();'

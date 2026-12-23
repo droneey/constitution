@@ -1,0 +1,9 @@
+id: read-declared-once-as-query-options@typescript
+valid:
+  - 'useQuery(orderOptions(id));'
+  - 'useQuery({ ...orderOptions(id), select });'
+  - 'const queryFn = readOrder;'
+invalid:
+  - 'useQuery({ queryKey, queryFn: () => readOrder(id) });'
+  - 'useQuery({ queryKey, queryFn });'
+  - 'useQuery({ queryKey, async queryFn() { return readOrder(id); } });'

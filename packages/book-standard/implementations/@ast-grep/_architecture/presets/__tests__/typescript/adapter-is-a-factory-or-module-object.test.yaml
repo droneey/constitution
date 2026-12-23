@@ -1,0 +1,10 @@
+id: adapter-is-a-factory-or-module-object@typescript
+valid:
+  - 'export const createOrderStore = (sql: Sql): OrderStore => ({ save: sql.save });'
+  - 'export const orderStore: OrderStore = { save };'
+  - 'class OrderStoreError extends Error {}'
+  - 'class RowMissingError extends OrderStoreError {}'
+invalid:
+  - 'export class SqlOrderStore implements OrderStore {}'
+  - 'class SqlOrderStore extends SqlStore {}'
+  - 'const Store = class {};'
