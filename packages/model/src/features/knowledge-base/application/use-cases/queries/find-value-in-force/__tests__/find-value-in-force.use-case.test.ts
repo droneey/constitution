@@ -2,7 +2,11 @@ import { describe, expect, it } from 'bun:test';
 
 import type { BookFiles } from '../../../../../domain/book/value-objects';
 import type { ValuesInForce } from '../../../../../domain/parameter/value-objects';
-import { ParameterStatus, ValueKind } from '../../../../../domain/parameter/value-objects';
+import { ParameterStatus } from '../../../../../domain/parameter/value-objects';
+import {
+  buildNumber,
+  buildText,
+} from '../../../../../domain/parameter/value-objects/__tests__/parameter.fixtures';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
 import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
 import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
@@ -26,10 +30,7 @@ describe('createFindValueInForce', () => {
       values: {
         status: ParameterStatus.Known,
         values: [
-          {
-            kind: ValueKind.Number,
-            number: 80,
-          },
+          buildNumber(80),
         ],
       },
     },
@@ -42,10 +43,7 @@ describe('createFindValueInForce', () => {
       values: {
         status: ParameterStatus.Known,
         values: [
-          {
-            kind: ValueKind.Text,
-            text: 'Error',
-          },
+          buildText('Error'),
         ],
       },
     },

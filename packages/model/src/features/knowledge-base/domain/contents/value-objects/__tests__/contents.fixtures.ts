@@ -1,7 +1,8 @@
 import type { Placed } from '../../../record/value-objects';
+import { requireDefined } from '../../../shared/utils';
 import { ChapterId } from '../../../shelf/value-objects';
 import { buildBookId, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
-import type { Contents, PlacedRecord } from '../contents.value-object';
+import type { Contents, PlacedRecord, Reference, ReferenceVia } from '../contents.value-object';
 import { RecordKey, RecordKind } from '../contents.value-object';
 
 interface PlacedOf {
@@ -43,6 +44,25 @@ const buildRecords = (...records: readonly RecordOf[]): ReadonlyMap<string, Plac
     }),
   );
 
+const readKey = (text: string): RecordKey => {
+  const [written, id = ''] = text.split(' ');
+
+  return {
+    id,
+    kind: requireDefined(
+      Object.values(RecordKind).find((kind) => kind === written),
+      'the text names no kind of a record',
+    ),
+  };
+};
+
+// Why: a record is written as its kind and its id, such as `rule keep-it`.
+const buildReference = (from: string, via: ReferenceVia, to: string): Reference => ({
+  from: readKey(from),
+  to: readKey(to),
+  via,
+});
+
 // Why: the empty model of tests/quint/laws.test.qnt,
 // so a case ported from there reads as it does there.
 const buildContents = (given: Partial<Contents>): Contents => ({
@@ -63,5 +83,4 @@ const buildContents = (given: Partial<Contents>): Contents => ({
   ...given,
 });
 
-export type { RecordOf };
-export { buildContents, buildPlaced, buildRecords };
+export { buildContents, buildPlaced, buildRecords, buildReference };

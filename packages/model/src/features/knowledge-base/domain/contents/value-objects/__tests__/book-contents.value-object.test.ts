@@ -6,21 +6,11 @@ import { BookValues } from '../book-values.value-object';
 import type { Reference } from '../contents.value-object';
 import { RecordKind, ReferenceVia } from '../contents.value-object';
 import { buildMarker, contentsBook } from './book-contents.fixtures';
-import { buildRecords } from './contents.fixtures';
+import { buildRecords, buildReference } from './contents.fixtures';
 
 const values = BookValues.create(contentsBook);
 
-const askedReference = {
-  from: {
-    id: 'keep-it',
-    kind: RecordKind.Rule,
-  },
-  to: {
-    id: 'module',
-    kind: RecordKind.Concept,
-  },
-  via: ReferenceVia.Uses,
-};
+const askedReference = buildReference('rule keep-it', ReferenceVia.Uses, 'concept module');
 
 const writeReference = ({ from, to, via }: Reference): string =>
   `${from.kind}:${from.id} ${via} ${to.kind}:${to.id}`;

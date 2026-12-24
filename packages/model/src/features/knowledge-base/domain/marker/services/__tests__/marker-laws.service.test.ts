@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  buildConcept,
   buildJoinedBook,
   buildReadBook,
   buildYamlFile,
@@ -213,13 +212,7 @@ describe('listRestatedFindings', () => {
       'book.yaml': buildYamlFile('{ id: zed, requires: [] }'),
       'core/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
       'core/markers.yaml': buildYamlFile('- { id: spoon.a, concept: spoon, glob: ["**/*.spn"] }'),
-      'core/vocabulary.yaml': buildVocabulary({
-        concepts: [
-          buildConcept({
-            id: 'spoon',
-          }),
-        ],
-      }),
+      'core/vocabulary.yaml': buildVocabulary('concepts: [{ id: spoon }]'),
     });
     const own = buildReadBook('std', {
       'book.yaml': buildYamlFile('{ id: std, requires: [zed] }'),
@@ -227,7 +220,7 @@ describe('listRestatedFindings', () => {
       'core/markers.yaml': buildYamlFile(
         '- { id: spoon.b, concept: zed/spoon, glob: ["**/*.spn"] }',
       ),
-      'core/vocabulary.yaml': buildVocabulary({}),
+      'core/vocabulary.yaml': buildVocabulary(),
     });
     const { read } = buildJoinedBook(own, [
       required,

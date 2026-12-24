@@ -9,14 +9,16 @@ const prepareFinding =
       subject,
     });
 
-const readMeanings = (findings: readonly Finding[]): readonly (readonly string[])[] =>
-  findings.map((finding) => [
-    finding.code,
-    finding.subject,
-    ...finding.detail,
-  ]);
+const writeMeanings = (findings: readonly Finding[]): readonly string[] =>
+  findings.map((finding) =>
+    [
+      finding.code,
+      finding.subject,
+      ...finding.detail,
+    ].join(' '),
+  );
 
 const listOfCode = (findings: readonly Finding[], code: FindingCode): readonly Finding[] =>
   findings.filter((finding) => finding.code === code);
 
-export { listOfCode, prepareFinding, readMeanings };
+export { listOfCode, prepareFinding, writeMeanings };

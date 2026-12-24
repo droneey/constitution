@@ -1,185 +1,56 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildChapterRecord,
-  buildConcept,
-  buildMap,
   buildReadBook,
   buildRuleFile,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import type { YamlValue } from '../../../document/value-objects';
-
-const buildParameter = (id: string): YamlValue =>
-  buildMap({
-    default: 'x',
-    id,
-    tighten: undefined,
-    type: 'text',
-  });
-
-const buildVocabulary = (
-  concepts: readonly YamlValue[],
-  parameters: readonly YamlValue[],
-): YamlValue =>
-  buildMap({
-    concepts,
-    'fact-types': [],
-    parameters,
-  });
+import {
+  buildChapter,
+  buildVocabulary,
+  noMarkers,
+} from '../../../book/value-objects/__tests__/std-book.fixtures';
 
 const buildRule = (about: string): FileOf =>
   buildRuleFile({
-    front: {
-      about: buildMap({
-        concept: about,
-        role: 'caller',
-      }),
-      'fact-type': 'calls',
-      level: 'must',
-      tightens: undefined,
-      with: [],
-    },
+    front: `{ about: { concept: ${about}, role: caller }, fact-type: calls, level: must, tightens: ~, with: [] }`,
     statement: `Every **${about}** is kept.`,
   });
 
-const buildChapter = (sets: ReadonlyMap<string, YamlValue>): YamlValue =>
-  buildChapterRecord({
-    sets,
-  });
-
 const useBook: ReadBook = buildReadBook('std', {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [],
-    }),
-  },
-  'core/_code/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'code',
-        id: 'code.tree',
-        'tree-sitter': buildMap({
-          grammars: [
-            'typescript',
-          ],
-          query: '(call)',
-        }),
-      }),
-    ],
-  },
+  'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
+  'core/_code/markers.yaml': buildYamlFile(
+    '- { id: code.tree, concept: code, tree-sitter: { grammars: [typescript], query: (call) } }',
+  ),
   'core/_code/rules/keep-it.md': buildRule('code'),
-  'core/_code/vocabulary.yaml': {
-    yaml: buildVocabulary(
-      [
-        buildConcept({
-          id: 'module',
-          kindOf: 'code',
-        }),
-      ],
-      [],
-    ),
-  },
-  'core/_test/markers.yaml': {
-    yaml: [],
-  },
+  'core/_code/vocabulary.yaml': buildVocabulary('concepts: [{ id: module, kind-of: code }]'),
+  'core/_test/markers.yaml': noMarkers,
   'core/_test/rules/test-it.md': buildRule('code'),
-  'core/_test/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
-  'core/chapter.yaml': {
-    yaml: buildChapter(buildMap({})),
-  },
-  'core/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'code',
-        id: 'code.regex',
-        regex: 'ts$',
-      }),
-      buildMap({
-        concept: 'unused',
-        glob: [
-          'x/',
-        ],
-        id: 'unused.folder',
-      }),
-    ],
-  },
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'code',
-        }),
-        buildConcept({
-          id: 'unused',
-        }),
-      ],
-      'fact-types': [
-        buildMap({
-          id: 'calls',
-          reading: '<caller> calls',
-          roles: [
-            buildMap({
-              concept: 'code',
-              id: 'caller',
-            }),
-          ],
-          with: [],
-        }),
-      ],
-      parameters: [
-        buildParameter('width'),
-        buildParameter('ext'),
-        buildParameter('spare'),
-      ],
-    }),
-  },
-  'implementations/@react/_web/markers.yaml': {
-    yaml: [],
-  },
+  'core/_test/vocabulary.yaml': buildVocabulary(),
+  'core/chapter.yaml': buildChapter(),
+  'core/markers.yaml': buildYamlFile(`
+    - { id: code.regex, concept: code, regex: ts$ }
+    - { id: unused.folder, concept: unused, glob: [x/] }
+  `),
+  'core/vocabulary.yaml': buildVocabulary(`
+    concepts: [{ id: code }, { id: unused }]
+    fact-types:
+      - { id: calls, reading: <caller> calls, roles: [{ id: caller, concept: code }], with: [] }
+    parameters:
+      - { id: width, type: text, default: x, tighten: ~ }
+      - { id: ext, type: text, default: x, tighten: ~ }
+      - { id: spare, type: text, default: x, tighten: ~ }
+  `),
+  'implementations/@react/_web/markers.yaml': noMarkers,
   'implementations/@react/_web/rules/name-it.md': buildRule('hook'),
-  'implementations/@react/_web/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
-  'implementations/@react/chapter.yaml': {
-    yaml: buildChapter(
-      buildMap({
-        ext: buildMap({
-          in: [
-            'hook',
-            'code',
-            'module',
-            'ghost',
-          ],
-          value: 'tsx',
-        }),
-      }),
-    ),
-  },
-  'implementations/@react/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'hook',
-        glob: [
-          'src/hooks/*/',
-        ],
-        id: 'hook.folder',
-      }),
-    ],
-  },
-  'implementations/@react/vocabulary.yaml': {
-    yaml: buildVocabulary(
-      [
-        buildConcept({
-          id: 'hook',
-        }),
-      ],
-      [],
-    ),
-  },
+  'implementations/@react/_web/vocabulary.yaml': buildVocabulary(),
+  'implementations/@react/chapter.yaml': buildChapter(
+    'sets: { ext: { value: tsx, in: [hook, code, module, ghost] } }',
+  ),
+  'implementations/@react/markers.yaml': buildYamlFile(
+    '- { id: hook.folder, concept: hook, glob: [src/hooks/*/] }',
+  ),
+  'implementations/@react/vocabulary.yaml': buildVocabulary('concepts: [{ id: hook }]'),
 });
 
 export { useBook };

@@ -1,99 +1,75 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { BookFiles } from '../../../../../domain/book/value-objects';
-import { writeVariable } from '../../../../../domain/document/value-objects';
-import type { PlaceTranslation } from '../../../../../domain/place/value-objects';
 import { TranslationStatus } from '../../../../../domain/place/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
-import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { buildBook, buildRefusal, fakeLibrary } from '../../../__tests__/books.fixtures';
 import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
 import { createTranslatePlace, parsePlaceQuestion } from '../translate-place.use-case';
 
 const translatePlace = createTranslatePlace(fakeLibrary.ports);
 
-const libMark = writeVariable('marker.std/module');
+const MODULE_PLACE = `\${marker.module}`;
+
+const LIB_MODULE_PLACE = `\${marker.std/module}`;
+
+const NOTHING = '^(?!)';
 
 describe('createTranslatePlace', () => {
   it.each<{
     readonly condition: string;
     readonly declared: readonly string[];
-    readonly library: readonly BookFiles[];
-    readonly place: string | boolean;
-    readonly translation: PlaceTranslation;
+    readonly library: readonly string[];
+    readonly place: string;
+    readonly regex: string;
   }>([
     {
-      condition: "when its marker's glob reads a parameter of the book it requires",
+      condition: "its marker's glob reads a parameter of the book it requires",
       declared: [],
       library: [
-        buildBook('std'),
+        'std',
       ],
-      place: libMark,
-      translation: {
-        regex: String.raw`^(?:Error/(?:|.*?/)[^/]*\.py(?:/|$))`,
-        status: TranslationStatus.Translated,
-      },
+      place: LIB_MODULE_PLACE,
+      regex: String.raw`^(?:Error/(?:|.*?/)[^/]*\.py(?:/|$))`,
     },
     {
-      condition: 'when the book it requires marks the concept in a declared chapter',
+      condition: 'the book it requires marks the concept in a declared chapter',
       declared: [
         'python',
       ],
       library: [
-        buildBook('std'),
+        'std',
       ],
-      place: libMark,
-      translation: {
-        regex: String.raw`^(?:Error/(?:|.*?/)[^/]*\.py(?:/|$)|(?:|.*?/)[^/]*\.py(?:/|$))`,
-        status: TranslationStatus.Translated,
-      },
+      place: LIB_MODULE_PLACE,
+      regex: String.raw`^(?:Error/(?:|.*?/)[^/]*\.py(?:/|$)|(?:|.*?/)[^/]*\.py(?:/|$))`,
     },
     {
-      condition: 'when the library lacks the book that holds that parameter',
+      condition: 'the library lacks the book that holds that parameter',
       declared: [
         'python',
       ],
       library: [],
-      place: libMark,
-      translation: {
-        regex: '^(?!)',
-        status: TranslationStatus.Translated,
-      },
+      place: LIB_MODULE_PLACE,
+      regex: NOTHING,
     },
     {
-      condition: 'when no marker of the book marks the place',
+      condition: 'no marker of the book marks the place',
       declared: [
         'python',
       ],
       library: [
-        buildBook('std'),
+        'std',
       ],
-      place: writeVariable('marker.module'),
-      translation: {
-        regex: '^(?!)',
-        status: TranslationStatus.Translated,
-      },
-    },
-    {
-      condition: 'when the value is no place',
-      declared: [
-        'python',
-      ],
-      library: [
-        buildBook('std'),
-      ],
-      place: true,
-      translation: {
-        status: TranslationStatus.NoPlace,
-      },
+      place: MODULE_PLACE,
+      regex: NOTHING,
     },
   ])(
-    "should translate a preset's place into the regex a tool reads $condition",
-    ({ declared, library, place, translation }) => {
+    "should translate a preset's place into the regex a tool reads when $condition",
+    ({ declared, library, place, regex }) => {
       // Act
       const translated = translatePlace({
         book: {
           book: buildBook('corp'),
-          library,
+          library: library.map((name) => buildBook(name)),
         },
         reading: {
           declared: declared.map(ChapterId.create),
@@ -102,9 +78,31 @@ describe('createTranslatePlace', () => {
       });
 
       // Assert
-      expect(translated).toStrictEqual(translation);
+      expect(translated).toStrictEqual({
+        regex,
+        status: TranslationStatus.Translated,
+      });
     },
   );
+
+  it('should translate no value that is no place', () => {
+    // Act
+    const translated = translatePlace({
+      book: {
+        book: buildBook('corp'),
+        library: [],
+      },
+      reading: {
+        declared: [],
+        place: true,
+      },
+    });
+
+    // Assert
+    expect(translated).toStrictEqual({
+      status: TranslationStatus.NoPlace,
+    });
+  });
 });
 
 describe('parsePlaceQuestion', () => {
@@ -122,7 +120,7 @@ describe('parsePlaceQuestion', () => {
         declared: [
           'python',
         ],
-        place: writeVariable('marker.module'),
+        place: MODULE_PLACE,
       },
     });
 
@@ -134,7 +132,7 @@ describe('parsePlaceQuestion', () => {
           declared: [
             ChapterId.create('python'),
           ],
-          place: writeVariable('marker.module'),
+          place: MODULE_PLACE,
         },
       },
       status: InputStatus.Parsed,
@@ -152,19 +150,13 @@ describe('parsePlaceQuestion', () => {
         declared: [
           '',
         ],
-        place: writeVariable('marker.module'),
+        place: MODULE_PLACE,
       },
     });
 
     // Assert
-    expect(parsed).toStrictEqual({
-      status: InputStatus.Refused,
-      problems: [
-        {
-          path: 'reading.declared[1]',
-          problem: InputProblemCode.EmptyChapterId,
-        },
-      ],
-    });
+    expect(parsed).toStrictEqual(
+      buildRefusal('reading.declared[1]', InputProblemCode.EmptyChapterId),
+    );
   });
 });

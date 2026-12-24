@@ -16,11 +16,7 @@ import {
   buildRequirement,
 } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { BookFilesOf } from '../../value-objects/__tests__/read-book.fixtures';
-import {
-  buildConcept,
-  buildReadBook,
-  buildYamlFile,
-} from '../../value-objects/__tests__/read-book.fixtures';
+import { buildReadBook, buildYamlFile } from '../../value-objects/__tests__/read-book.fixtures';
 import { buildVocabulary } from '../../value-objects/__tests__/std-book.fixtures';
 import { readDraftedBook } from '../book-reading.service';
 import { readBookTree } from '../tree-reading.service';
@@ -36,7 +32,7 @@ const ruleFront = readYamlMap(
 
 const noMarkers = buildYamlFile('[]');
 
-const emptyVocabulary = buildVocabulary({});
+const emptyVocabulary = buildVocabulary();
 
 const baseFiles: BookFilesOf = {
   'book.yaml': buildYamlFile('{ id: std, requires: ["base:code", ghost] }'),
@@ -62,9 +58,8 @@ const wholeBook = buildReadBook('std', {
   'core/markers.yaml': buildYamlFile(
     '- { id: code.regex, concept: code, host: ~, regex: ts$, pos: [a.ts], neg: [a.md] }',
   ),
-  'core/vocabulary.yaml': buildYamlFile(`
-    concepts:
-      - { id: code, preferred: code, admitted: [], kind-of: ~, part-of: [], with: [], definition: A **code** is a text. }
+  'core/vocabulary.yaml': buildVocabulary(`
+    concepts: [{ id: code, definition: A **code** is a text. }]
     fact-types:
       - id: code-calls-code
         reading: <caller> calls <callee>
@@ -219,17 +214,9 @@ describe('readDraftedBook', () => {
       'core/presets/plugins/a.ts': {
         text: 'plugin',
       },
-      'core/vocabulary.yaml': buildVocabulary({
-        concepts: [
-          buildConcept({
-            id: 'test-code',
-          }),
-          buildConcept({
-            id: 'spec',
-            kindOf: 'test-code',
-          }),
-        ],
-      }),
+      'core/vocabulary.yaml': buildVocabulary(
+        'concepts: [{ id: test-code }, { id: spec, kind-of: test-code }]',
+      ),
     });
 
     // Assert
@@ -354,9 +341,7 @@ describe('readDraftedBook', () => {
     {
       condition: 'a vocabulary whose concepts are no list',
       files: {
-        'core/vocabulary.yaml': buildVocabulary({
-          concepts: 'code',
-        }),
+        'core/vocabulary.yaml': buildYamlFile('{ concepts: code, fact-types: [], parameters: [] }'),
       },
       findings: [
         buildFound(
@@ -371,16 +356,7 @@ describe('readDraftedBook', () => {
     {
       condition: 'two concepts of one id',
       files: {
-        'core/vocabulary.yaml': buildVocabulary({
-          concepts: [
-            buildConcept({
-              id: 'code',
-            }),
-            buildConcept({
-              id: 'code',
-            }),
-          ],
-        }),
+        'core/vocabulary.yaml': buildVocabulary('concepts: [{ id: code }, { id: code }]'),
       },
       findings: [
         buildFound(FindingCode.DuplicateId, 'code', 'core/vocabulary.yaml:concepts#2'),

@@ -1,27 +1,28 @@
 import type { BookFiles } from '../../../domain/book/value-objects';
-import type {
-  BookFilesOf,
-  FileOf,
-} from '../../../domain/book/value-objects/__tests__/read-book.fixtures';
+import type { BookFilesOf } from '../../../domain/book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildMap,
+  buildYamlFile,
   listBookReads,
-  listFileReads,
   writeBookFiles,
   writeYamlText,
 } from '../../../domain/book/value-objects/__tests__/read-book.fixtures';
 import {
   buildChapter,
-  buildMarkers,
   buildRule,
-  buildSet,
   buildVocabulary,
+  noMarkers,
   stdFiles,
 } from '../../../domain/book/value-objects/__tests__/std-book.fixtures';
-import { writeVariable, YamlRefusal } from '../../../domain/document/value-objects';
+import { buildDecodedDeclaration } from '../../../domain/declaration/value-objects/__tests__/declaration.fixtures';
+import type { YamlRead } from '../../../domain/document/value-objects';
+import { YamlRefusal } from '../../../domain/document/value-objects';
+import { buildYamlRefused } from '../../../domain/document/value-objects/__tests__/yaml-value.fixtures';
 import { markFiles } from '../../../domain/marker/services/__tests__/unit-marking.fixtures';
+import { requireDefined } from '../../../domain/shared/utils';
 import { createYamlReaderFake } from '../../contracts/__tests__/yaml-reader.fake';
 import type { ReadingDependencies } from '../queries/read-book';
+import type { InputProblemCode, InputRefusal } from '../shared/parse-chapters';
+import { InputStatus } from '../shared/parse-chapters';
 
 interface FakeBooks {
   readonly books: ReadonlyMap<string, BookFiles>;
@@ -32,7 +33,7 @@ const DECLARATIONS = 'declaration';
 
 const createFakeBooks = (
   books: Readonly<Record<string, BookFilesOf>>,
-  declarations: Readonly<Record<string, FileOf>>,
+  declarations: Readonly<Record<string, YamlRead>> = {},
 ): FakeBooks => ({
   books: new Map(
     Object.entries(books).map(([book, files]) => [
@@ -44,8 +45,12 @@ const createFakeBooks = (
     yamlReader: createYamlReaderFake(
       new Map([
         ...Object.entries(books).flatMap(([book, files]) => listBookReads(book, files)),
-        ...Object.entries(declarations).flatMap(([name, file]) =>
-          listFileReads(DECLARATIONS, name, file),
+        ...Object.entries(declarations).map(
+          ([name, read]) =>
+            [
+              writeYamlText(DECLARATIONS, name),
+              read,
+            ] as const,
         ),
       ]),
     ),
@@ -53,36 +58,18 @@ const createFakeBooks = (
 });
 
 const corpFiles: BookFilesOf = {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'corp',
-      requires: [
-        'std',
-        'std:code',
-      ],
-    }),
-  },
-  'core/chapter.yaml': buildChapter({
-    'std/max-lines': buildSet(80),
-  }),
-  'core/markers.yaml': buildMarkers([
-    buildMap({
-      concept: 'std/module',
-      glob: [
-        `${writeVariable('parameter.std/suffix-word')}/**/*.py`,
-      ],
-      id: 'module.lib',
-      neg: [
-        'src/a.py',
-      ],
-      pos: [
-        'Error/a.py',
-      ],
-    }),
-  ]),
-  'core/vocabulary.yaml': buildVocabulary({}),
-  'core/_code/markers.yaml': buildMarkers(),
-  'core/_code/vocabulary.yaml': buildVocabulary({}),
+  'book.yaml': buildYamlFile('{ id: corp, requires: [std, "std:code"] }'),
+  'core/chapter.yaml': buildChapter('sets: { std/max-lines: { value: 80, in: [] } }'),
+  'core/markers.yaml': buildYamlFile(`
+    - id: module.lib
+      concept: std/module
+      glob: ["\${parameter.std/suffix-word}/**/*.py"]
+      pos: [Error/a.py]
+      neg: [src/a.py]
+  `),
+  'core/vocabulary.yaml': buildVocabulary(),
+  'core/_code/markers.yaml': noMarkers,
+  'core/_code/vocabulary.yaml': buildVocabulary(),
   'core/_code/rules/keep-tiny.md': buildRule({
     concept: 'std/function',
     level: 'must',
@@ -106,82 +93,20 @@ const fakeLibrary = createFakeBooks(
     std: stdFiles,
   },
   {
-    bad: {
-      unreadable: YamlRefusal.Unparsable,
-    },
-    bare: {
-      yaml: buildMap({
-        books: [
-          'corp',
-        ],
-        chapters: [],
-        exclude: [],
-        overrides: [],
-      }),
-    },
-    hooked: {
-      yaml: buildMap({
-        books: [],
-        chapters: [],
-        exclude: [],
-        hooks: buildMap({
-          'presets-written': 'bun run fix',
-        }),
-        overrides: [],
-      }),
-    },
-    found: {
-      yaml: buildMap({
-        books: [
-          './vendor/nope:code',
-          './node_modules/corp',
-          './node_modules/std:code',
-          'std',
-        ],
-        chapters: [],
-        exclude: [],
-        overrides: [],
-      }),
-    },
-    listed: {
-      yaml: buildMap({
-        books: [
-          'std',
-          'corp',
-        ],
-        chapters: [],
-        exclude: [],
-        overrides: [],
-      }),
-    },
-    'python-at': {
-      yaml: buildMap({
-        books: [
-          './node_modules/corp',
-          './node_modules/std:code',
-          './node_modules/std:style',
-        ],
-        chapters: [
-          'python',
-        ],
-        exclude: [],
-        overrides: [],
-      }),
-    },
-    python: {
-      yaml: buildMap({
-        books: [
-          'corp',
-          'std:code',
-          'std:style',
-        ],
-        chapters: [
-          'python',
-        ],
-        exclude: [],
-        overrides: [],
-      }),
-    },
+    bad: buildYamlRefused(YamlRefusal.Unparsable),
+    bare: buildDecodedDeclaration('books: [corp]'),
+    found: buildDecodedDeclaration(
+      'books: ["./vendor/nope:code", ./node_modules/corp, "./node_modules/std:code", std]',
+    ),
+    hooked: buildDecodedDeclaration('hooks: { presets-written: bun run fix }'),
+    listed: buildDecodedDeclaration('books: [std, corp]'),
+    python: buildDecodedDeclaration(
+      '{ books: [corp, "std:code", "std:style"], chapters: [python] }',
+    ),
+    'python-at': buildDecodedDeclaration(`
+      books: [./node_modules/corp, "./node_modules/std:code", "./node_modules/std:style"]
+      chapters: [python]
+    `),
   },
 );
 
@@ -190,70 +115,56 @@ const markLibrary = createFakeBooks(
     mark: markFiles,
   },
   {
-    'python-at': {
-      yaml: buildMap({
-        books: [
-          './node_modules/mark:code',
-        ],
-        chapters: [
-          'python',
-        ],
-        exclude: [
-          'vendor/**',
-        ],
-        overrides: [],
-      }),
-    },
-    python: {
-      yaml: buildMap({
-        books: [
-          'mark:code',
-        ],
-        chapters: [
-          'python',
-        ],
-        exclude: [
-          'vendor/**',
-        ],
-        overrides: [],
-      }),
-    },
+    python: buildDecodedDeclaration(
+      '{ books: ["mark:code"], chapters: [python], exclude: [vendor/**] }',
+    ),
+    'python-at': buildDecodedDeclaration(
+      '{ books: ["./node_modules/mark:code"], chapters: [python], exclude: [vendor/**] }',
+    ),
   },
 );
 
-const requireBook = (fake: FakeBooks, name: string): BookFiles => {
-  const book = fake.books.get(name);
+const buildBook = (name: string, fake: FakeBooks = fakeLibrary): BookFiles =>
+  requireDefined(fake.books.get(name), 'the fake books hold no such book');
 
-  if (book === undefined) {
-    throw new RangeError(`The fake books hold no book ${name}`);
-  }
-
-  return book;
-};
-
-const buildBook = (name: string): BookFiles => requireBook(fakeLibrary, name);
-
-const buildBookAt = (name: string, path: string, fake: FakeBooks = fakeLibrary): BookFiles => ({
-  ...requireBook(fake, name),
-  name: path,
+// Why: a unit names a book by the path it was found at, where a package manager installed it.
+const buildBookAt = (name: string, fake?: FakeBooks): BookFiles => ({
+  ...buildBook(name, fake),
+  name: `./node_modules/${name}`,
 });
 
-const buildDeclaration = (
-  name: string,
-): {
+interface DeclarationText {
   readonly name: string;
   readonly text: string;
-} => ({
+}
+
+const buildDeclaration = (name: string): DeclarationText => ({
   name,
   text: writeYamlText(DECLARATIONS, name),
+});
+
+const unreadableDeclaration: DeclarationText = {
+  name: 'constitution.yaml',
+  text: 'books: [mark:code',
+};
+
+const buildRefusal = (path: string, problem: InputProblemCode): InputRefusal => ({
+  problems: [
+    {
+      path,
+      problem,
+    },
+  ],
+  status: InputStatus.Refused,
 });
 
 export {
   buildBook,
   buildBookAt,
   buildDeclaration,
+  buildRefusal,
   createFakeBooks,
   fakeLibrary,
   markLibrary,
-  requireBook,
+  unreadableDeclaration,
 };

@@ -18,6 +18,33 @@ interface SyntaxTreesSuiteInput {
   readonly name: string;
 }
 
+// Why: a refused query answers none, and a query beside it still runs.
+const buildRefusedQuery = (condition: string, query: string): SyntaxTreesCase => ({
+  condition,
+  question: {
+    grammar: 'typescript',
+    queries: [
+      query,
+      '(identifier) @id',
+    ],
+    texts: [
+      'const a = 1;',
+    ],
+  },
+  reading: {
+    queries: [
+      undefined,
+      [
+        true,
+      ],
+    ],
+    status: GrammarStatus.Installed,
+    syntaxErrors: [
+      0,
+    ],
+  },
+});
+
 const syntaxTreesCases: readonly SyntaxTreesCase[] = [
   {
     condition: 'each query runs over every text once parsed, the second text with one error',
@@ -50,81 +77,9 @@ const syntaxTreesCases: readonly SyntaxTreesCase[] = [
       ],
     },
   },
-  {
-    condition: 'the grammar refuses a query',
-    question: {
-      grammar: 'typescript',
-      queries: [
-        '(no_such_node) @node',
-        '(identifier) @id',
-      ],
-      texts: [
-        'const a = 1;',
-      ],
-    },
-    reading: {
-      queries: [
-        undefined,
-        [
-          true,
-        ],
-      ],
-      status: GrammarStatus.Installed,
-      syntaxErrors: [
-        0,
-      ],
-    },
-  },
-  {
-    condition: "a predicate's pattern is no regex",
-    question: {
-      grammar: 'typescript',
-      queries: [
-        '((identifier) @id (#match? @id "["))',
-        '(identifier) @id',
-      ],
-      texts: [
-        'const a = 1;',
-      ],
-    },
-    reading: {
-      queries: [
-        undefined,
-        [
-          true,
-        ],
-      ],
-      status: GrammarStatus.Installed,
-      syntaxErrors: [
-        0,
-      ],
-    },
-  },
-  {
-    condition: 'a predicate takes the wrong arguments',
-    question: {
-      grammar: 'typescript',
-      queries: [
-        '((identifier) @id (#eq? @id))',
-        '(identifier) @id',
-      ],
-      texts: [
-        'const a = 1;',
-      ],
-    },
-    reading: {
-      queries: [
-        undefined,
-        [
-          true,
-        ],
-      ],
-      status: GrammarStatus.Installed,
-      syntaxErrors: [
-        0,
-      ],
-    },
-  },
+  buildRefusedQuery('the grammar refuses a query', '(no_such_node) @node'),
+  buildRefusedQuery("a predicate's pattern is no regex", '((identifier) @id (#match? @id "["))'),
+  buildRefusedQuery('a predicate takes the wrong arguments', '((identifier) @id (#eq? @id))'),
   {
     condition: 'the grammar is not installed',
     question: {

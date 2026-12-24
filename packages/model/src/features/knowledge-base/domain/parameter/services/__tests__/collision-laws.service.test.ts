@@ -3,19 +3,17 @@ import { describe, expect, it } from 'bun:test';
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildConcept,
   buildJoinedBook,
   buildReadBook,
   buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildMarkers,
   buildRule,
   buildVocabulary,
+  noMarkers,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
-import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
@@ -26,15 +24,9 @@ import { listCollisionFindings } from '../collision-laws.service';
 const buildCollision = prepareFinding(LawFamily.Values, FindingCode.ParameterCollision);
 
 const buildCodeFiles = (parameters: string): BookFilesOf => ({
-  'core/_code/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      buildConcept({
-        id: 'function',
-        kindOf: 'code',
-      }),
-    ],
-    parameters: readYaml(parameters),
-  }),
+  'core/_code/vocabulary.yaml': buildVocabulary(
+    `concepts: [{ id: function, kind-of: code }]\nparameters:${parameters}`,
+  ),
 });
 
 const buildReadingRule = (concept: string, parameter: string): ReturnType<typeof buildRule> =>
@@ -159,15 +151,10 @@ describe('listCollisionFindings', () => {
           suffix-word: { value: Exc, in: [module] }
           tag-word: { value: Exc, in: [] }
       `),
-      'languages/@python/vocabulary.yaml': buildVocabulary({
-        concepts: [
-          buildConcept({
-            id: 'module',
-            kindOf: 'code',
-          }),
-        ],
-        parameters: readYaml('- { id: tag-word, type: text, default: Tag, tighten: ~ }'),
-      }),
+      'languages/@python/vocabulary.yaml': buildVocabulary(`
+        concepts: [{ id: module, kind-of: code }]
+        parameters: [{ id: tag-word, type: text, default: Tag, tighten: ~ }]
+      `),
     });
 
     // Act
@@ -184,10 +171,10 @@ describe('listCollisionFindings', () => {
     const own = buildReadBook('corp', {
       'book.yaml': buildYamlFile('{ id: corp, requires: [std] }'),
       'core/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
-      'core/markers.yaml': buildMarkers(),
-      'core/vocabulary.yaml': buildVocabulary({
-        parameters: readYaml('- { id: tag-word, type: text, default: Error, tighten: ~ }'),
-      }),
+      'core/markers.yaml': noMarkers,
+      'core/vocabulary.yaml': buildVocabulary(
+        'parameters: [{ id: tag-word, type: text, default: Error, tighten: ~ }]',
+      ),
     });
     const { read } = buildJoinedBook(own, [
       readStdWith(),

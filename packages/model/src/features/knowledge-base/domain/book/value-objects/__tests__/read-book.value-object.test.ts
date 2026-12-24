@@ -50,7 +50,7 @@ describe('ReadBook.qualify', () => {
     expect(qualified.concepts).toStrictEqual([
       {
         admitted: [],
-        definition: 'A **code** is a text.',
+        definition: 'A **code** is a thing.',
         id: 'base/code',
         kindOf: undefined,
         partOf: [],
@@ -60,7 +60,7 @@ describe('ReadBook.qualify', () => {
       },
       {
         admitted: [],
-        definition: 'A **module** is code.',
+        definition: 'A **module** is a thing.',
         id: 'base/module',
         kindOf: 'base/code',
         partOf: [

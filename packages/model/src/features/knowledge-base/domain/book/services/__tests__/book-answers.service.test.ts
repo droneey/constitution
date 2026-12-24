@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
 import { BookValues } from '../../../contents/value-objects';
-import {
-  readYaml,
-  readYamlMap,
-} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { buildEntry } from '../../../preset/services/__tests__/preset-laws.fixtures';
 import { readConcept } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
 import type { ReadBook } from '../../value-objects';
@@ -19,7 +15,7 @@ import { listBookAnswers } from '../book-answers.service';
 
 const buildRule = (front: string, statement: string): FileOf =>
   buildRuleFile({
-    front: Object.fromEntries(readYamlMap(front)),
+    front,
     statement,
   });
 
@@ -67,7 +63,7 @@ const answersBook = buildReadBook('std', {
     'Every **doc** is whole.',
   ),
   'core/_code/rules/say-it.md': buildRule('{ level: must }', 'Say it.'),
-  'core/_code/vocabulary.yaml': buildVocabulary({}),
+  'core/_code/vocabulary.yaml': buildVocabulary(),
   'core/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
   'core/markers.yaml': buildYamlFile(`
     - { id: code.regex, concept: code, regex: ts$ }
@@ -76,16 +72,15 @@ const answersBook = buildReadBook('std', {
     - { id: layer.event, concept: layer, event: save }
     - { id: doc.none, concept: doc }
   `),
-  'core/vocabulary.yaml': buildVocabulary({
-    concepts: readYaml(`
+  'core/vocabulary.yaml': buildVocabulary(`
+    concepts:
       - { id: artefact }
       - { id: code, kind-of: artefact }
       - { id: feature, kind-of: artefact }
       - { id: module, kind-of: code, part-of: [feature] }
       - { id: layer, kind-of: artefact }
       - { id: doc }
-    `),
-  }),
+  `),
 });
 
 const graph = BookValues.create(answersBook).concepts;

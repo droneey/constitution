@@ -2,12 +2,10 @@ import { describe, expect, it } from 'bun:test';
 
 import { buildReadBook } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildDeclaration,
   buildRule,
   buildVocabulary,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import type { YamlValue } from '../../../document/value-objects';
-import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { buildDeclarationRecord } from '../../../declaration/value-objects/__tests__/declaration.fixtures';
 import {
   markBook,
   markFiles,
@@ -49,11 +47,6 @@ const library = [
   markBook,
 ];
 
-const buildThing = (id: string): YamlValue =>
-  readYaml(
-    `{ id: ${id}, preferred: ${id}, definition: 'A **${id}** is a thing.', admitted: [thing], kind-of: ~, part-of: [], with: [] }`,
-  );
-
 const pythonBook = buildReadBook('mark', {
   ...markFiles,
   'languages/@python/_code/rules/thing-kept.md': buildRule({
@@ -61,12 +54,9 @@ const pythonBook = buildReadBook('mark', {
     level: 'must',
     statement: `Every **thing** is kept by \`\${parameter.width}\`.`,
   }),
-  'languages/@python/_code/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      buildThing('zeta'),
-      buildThing('alpha'),
-    ],
-  }),
+  'languages/@python/_code/vocabulary.yaml': buildVocabulary(
+    'concepts: [{ id: zeta, admitted: [thing] }, { id: alpha, admitted: [thing] }]',
+  ),
 });
 
 const buildWidth = (number: number): ValuesInForce => ({
@@ -160,7 +150,7 @@ describe('readStatements', () => {
         rule: 'mark/code-kept',
         unit: {
           path: undefined,
-          record: buildDeclaration({}),
+          record: buildDeclarationRecord('{}'),
         },
       },
       statement: buildKept({

@@ -2,8 +2,8 @@ import fc from 'fast-check';
 import { isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
 
 import { requireDefined } from '../../../shared/utils';
-import type { YamlMap } from '../yaml-value.value-object';
-import { YamlValue } from '../yaml-value.value-object';
+import type { YamlMap, YamlPosition, YamlRead, YamlRefusal } from '../yaml-value.value-object';
+import { YamlReadStatus, YamlValue } from '../yaml-value.value-object';
 
 const buildNode = (node: unknown): YamlValue => {
   if (isMap(node)) {
@@ -47,6 +47,21 @@ const readYaml = (text: string): YamlValue => {
 
 const readYamlMap = (text: string): YamlMap =>
   requireDefined(YamlValue.readAsMap(readYaml(text)), 'the text of a map holds no map');
+
+const buildYamlRead = (node: YamlValue): YamlRead => ({
+  status: YamlReadStatus.Read,
+  value: node,
+});
+
+const buildYamlRefused = (cause: YamlRefusal, at?: YamlPosition): YamlRead => ({
+  cause,
+  status: YamlReadStatus.Refused,
+  ...(at === undefined
+    ? {}
+    : {
+        at,
+      }),
+});
 
 const WORD_ALPHABET = 'abc-_/.!$@*: 0{}';
 
@@ -106,4 +121,4 @@ const buildRecords = (fields: readonly string[]): fc.Arbitrary<YamlValue> =>
       ),
   );
 
-export { buildRecords, readYaml, readYamlMap, yamlValues };
+export { buildRecords, buildYamlRead, buildYamlRefused, readYaml, readYamlMap, yamlValues };

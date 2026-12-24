@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  buildChapterFile,
   buildJoinedBook,
   buildReadBook,
   buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildMarkers,
+  buildChapter,
   buildVocabulary,
+  noMarkers,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
@@ -77,13 +77,13 @@ describe('translateBookPlace', () => {
       'core/_workflow/markers.yaml': buildYamlFile(
         '- { id: code.pipeline, concept: code, glob: [ci/*.ts] }',
       ),
-      'core/_workflow/vocabulary.yaml': buildVocabulary({}),
+      'core/_workflow/vocabulary.yaml': buildVocabulary(),
     });
     const own = buildReadBook('own', {
       'book.yaml': buildYamlFile('{ id: own, requires: ["std:code"] }'),
-      'core/chapter.yaml': buildChapterFile({}),
-      'core/markers.yaml': buildMarkers(),
-      'core/vocabulary.yaml': buildVocabulary({}),
+      'core/chapter.yaml': buildChapter(),
+      'core/markers.yaml': noMarkers,
+      'core/vocabulary.yaml': buildVocabulary(),
     });
     const { read } = buildJoinedBook(own, [
       std,

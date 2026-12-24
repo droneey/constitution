@@ -2,138 +2,63 @@ import { describe, expect, it } from 'bun:test';
 
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
-import type { Shelf } from '../../value-objects';
-import { buildChapter, buildShelf, shelf } from '../../value-objects/__tests__/shelf.fixtures';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
+import { buildShelf } from '../../value-objects/__tests__/shelf.fixtures';
 import { listRequiresFindings } from '../requires-laws.service';
+
+const buildFound = (code: FindingCode, subject: string, ...detail: readonly string[]): Finding =>
+  prepareFinding(LawFamily.Dependencies, code)(subject, ...detail);
 
 describe('listRequiresFindings', () => {
   it.each<{
+    readonly chapters: string;
     readonly condition: string;
     readonly found: readonly Finding[];
-    readonly given: Shelf;
   }>([
     {
-      condition:
-        'when every chapter requires only chapters of its rank or below, outside its own chain',
+      chapters: '{}',
+      condition: 'every chapter requires only chapters of its rank or below, outside its own chain',
       found: [],
-      given: shelf,
     },
     {
-      condition: 'when a chapter requires one of a higher rank',
+      chapters: 'python: { rank: 3, requires: [react] }',
+      condition: 'a chapter requires one of a higher rank',
       found: [
-        {
-          code: FindingCode.AgainstTheChain,
-          detail: [
-            'react',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'python',
-        },
+        buildFound(FindingCode.AgainstTheChain, 'python', 'react'),
       ],
-      given: buildShelf({
-        python: buildChapter(3, [
-          'react',
-        ]),
-      }),
     },
     {
-      condition: 'when a chapter requires its own folder parent',
+      chapters: 'web-http: { rank: 1, requires: [web], parents: [web] }',
+      condition: 'a chapter requires its own folder parent',
       found: [
-        {
-          code: FindingCode.RequiresParent,
-          detail: [
-            'web',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'web-http',
-        },
+        buildFound(FindingCode.RequiresParent, 'web-http', 'web'),
       ],
-      given: buildShelf({
-        'web-http': buildChapter(
-          1,
-          [
-            'web',
-          ],
-          [
-            'web',
-          ],
-        ),
-      }),
     },
     {
-      condition: 'when two chapters require each other',
+      chapters: 'javascript: { rank: 3, requires: [typescript] }',
+      condition: 'two chapters require each other',
       found: [
-        {
-          code: FindingCode.RequiresCycle,
-          detail: [
-            'typescript',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'javascript',
-        },
-        {
-          code: FindingCode.RequiresCycle,
-          detail: [
-            'javascript',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'typescript',
-        },
+        buildFound(FindingCode.RequiresCycle, 'javascript', 'typescript'),
+        buildFound(FindingCode.RequiresCycle, 'typescript', 'javascript'),
       ],
-      given: buildShelf({
-        javascript: buildChapter(3, [
-          'typescript',
-        ]),
-      }),
     },
     {
-      condition: 'when another requirement already gives a requirement',
+      chapters: 'react: { rank: 4, requires: [typescript, javascript] }',
+      condition: 'another requirement already gives a requirement',
       found: [
-        {
-          code: FindingCode.RequiresRedundant,
-          detail: [
-            'javascript',
-            'typescript',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'react',
-        },
+        buildFound(FindingCode.RequiresRedundant, 'react', 'javascript', 'typescript'),
       ],
-      given: buildShelf({
-        react: buildChapter(4, [
-          'typescript',
-          'javascript',
-        ]),
-      }),
     },
     {
-      condition: 'when the folder parent already gives a requirement',
+      chapters: 'react-dom: { rank: 4, requires: [javascript], parents: [react] }',
+      condition: 'the folder parent already gives a requirement',
       found: [
-        {
-          code: FindingCode.RequiresRedundant,
-          detail: [
-            'javascript',
-            'react',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'react-dom',
-        },
+        buildFound(FindingCode.RequiresRedundant, 'react-dom', 'javascript', 'react'),
       ],
-      given: buildShelf({
-        'react-dom': buildChapter(
-          4,
-          [
-            'javascript',
-          ],
-          [
-            'react',
-          ],
-        ),
-      }),
     },
-  ])('should give the findings of the dependency laws $condition', ({ found, given }) => {
+  ])('should give the findings of the dependency laws when $condition', ({ chapters, found }) => {
     // Act
-    const findings = listRequiresFindings(given);
+    const findings = listRequiresFindings(buildShelf(chapters));
 
     // Assert
     expect(findings).toStrictEqual(found);

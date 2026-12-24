@@ -6,9 +6,11 @@ import { buildMarker } from '../../../contents/value-objects/__tests__/book-cont
 import {
   buildContents,
   buildRecords,
+  buildReference,
 } from '../../../contents/value-objects/__tests__/contents.fixtures';
 import type { Finding } from '../../../finding/value-objects';
-import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
+import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { listConceptlessFindings, listNothingFindings } from '../reference-laws.service';
 
 const records = buildRecords(
@@ -28,6 +30,9 @@ const records = buildRecords(
   },
 );
 
+const buildNothing = (family: LawFamily, subject: string, ...detail: readonly string[]): Finding =>
+  prepareFinding(family, FindingCode.NamesNothing)(subject, ...detail);
+
 describe('listNothingFindings', () => {
   it.each<{
     readonly condition: string;
@@ -37,251 +42,74 @@ describe('listNothingFindings', () => {
     {
       condition: 'the record it names is in the book',
       found: [],
-      reference: {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
+      reference: buildReference('rule keep-it', ReferenceVia.About, 'concept code'),
     },
     {
       condition: 'a rule names no concept of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'rule',
-            'uses',
-            'spoon',
-          ],
-          family: LawFamily.Terms,
-          subject: 'keep-it',
-        },
+        buildNothing(LawFamily.Terms, 'keep-it', 'rule', 'uses', 'spoon'),
       ],
-      reference: {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'spoon',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Uses,
-      },
+      reference: buildReference('rule keep-it', ReferenceVia.Uses, 'concept spoon'),
     },
     {
       condition: 'a rule names no fact type of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'rule',
-            'fact_type',
-            'spoon-holds-soup',
-          ],
-          family: LawFamily.Terms,
-          subject: 'keep-it',
-        },
+        buildNothing(LawFamily.Terms, 'keep-it', 'rule', 'fact_type', 'spoon-holds-soup'),
       ],
-      reference: {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'spoon-holds-soup',
-          kind: RecordKind.FactType,
-        },
-        via: ReferenceVia.FactType,
-      },
+      reference: buildReference(
+        'rule keep-it',
+        ReferenceVia.FactType,
+        'fact-type spoon-holds-soup',
+      ),
     },
     {
       condition: 'a chapter requires no chapter of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'chapter',
-            'requires',
-            'ruby',
-          ],
-          family: LawFamily.Dependencies,
-          subject: 'python',
-        },
+        buildNothing(LawFamily.Dependencies, 'python', 'chapter', 'requires', 'ruby'),
       ],
-      reference: {
-        from: {
-          id: 'python',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'ruby',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.Requires,
-      },
+      reference: buildReference('chapter python', ReferenceVia.Requires, 'chapter ruby'),
     },
     {
       condition: 'a concept is read with no chapter of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'concept',
-            'with',
-            'django',
-          ],
-          family: LawFamily.Parameters,
-          subject: 'code',
-        },
+        buildNothing(LawFamily.Parameters, 'code', 'concept', 'with', 'django'),
       ],
-      reference: {
-        from: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'django',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.With,
-      },
+      reference: buildReference('concept code', ReferenceVia.With, 'chapter django'),
     },
     {
       condition: 'a marker reads no marker of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'marker',
-            'reference',
-            'spoon.path',
-          ],
-          family: LawFamily.Parameters,
-          subject: 'code.glob',
-        },
+        buildNothing(LawFamily.Parameters, 'code.glob', 'marker', 'reference', 'spoon.path'),
       ],
-      reference: {
-        from: {
-          id: 'code.glob',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'spoon.path',
-          kind: RecordKind.Marker,
-        },
-        via: ReferenceVia.Reference,
-      },
+      reference: buildReference('marker code.glob', ReferenceVia.Reference, 'marker spoon.path'),
     },
     {
       condition: 'a chapter names no preset entry of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'chapter',
-            'sets',
-            'ruff#keep-it',
-          ],
-          family: LawFamily.Values,
-          subject: 'python',
-        },
+        buildNothing(LawFamily.Values, 'python', 'chapter', 'sets', 'ruff#keep-it'),
       ],
-      reference: {
-        from: {
-          id: 'python',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'ruff#keep-it',
-          kind: RecordKind.Entry,
-        },
-        via: ReferenceVia.Sets,
-      },
+      reference: buildReference('chapter python', ReferenceVia.Sets, 'entry ruff#keep-it'),
     },
     {
       condition: 'a chapter sets no parameter of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'chapter',
-            'sets',
-            'max-lines',
-          ],
-          family: LawFamily.Values,
-          subject: 'python',
-        },
+        buildNothing(LawFamily.Values, 'python', 'chapter', 'sets', 'max-lines'),
       ],
-      reference: {
-        from: {
-          id: 'python',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'max-lines',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Sets,
-      },
+      reference: buildReference('chapter python', ReferenceVia.Sets, 'parameter max-lines'),
     },
     {
       condition: 'a rule tightens no rule of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'rule',
-            'tightens',
-            'keep-gone',
-          ],
-          family: LawFamily.Names,
-          subject: 'keep-it',
-        },
+        buildNothing(LawFamily.Names, 'keep-it', 'rule', 'tightens', 'keep-gone'),
       ],
-      reference: {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'keep-gone',
-          kind: RecordKind.Rule,
-        },
-        via: ReferenceVia.Tightens,
-      },
+      reference: buildReference('rule keep-it', ReferenceVia.Tightens, 'rule keep-gone'),
     },
     {
       condition: 'a rule reads no parameter of the book',
       found: [
-        {
-          code: FindingCode.NamesNothing,
-          detail: [
-            'rule',
-            'statement',
-            'max-lines',
-          ],
-          family: LawFamily.Parameters,
-          subject: 'keep-it',
-        },
+        buildNothing(LawFamily.Parameters, 'keep-it', 'rule', 'statement', 'max-lines'),
       ],
-      reference: {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'max-lines',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Statement,
-      },
+      reference: buildReference('rule keep-it', ReferenceVia.Statement, 'parameter max-lines'),
     },
   ])('should find a reference that names nothing when $condition', ({ found, reference }) => {
     // Arrange
@@ -316,14 +144,7 @@ describe('listConceptlessFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      createFinding(LawFamily.Terms, FindingCode.NamesNothing, {
-        detail: [
-          RecordKind.Marker,
-          ReferenceVia.Concept,
-          '',
-        ],
-        subject: 'feature.folder',
-      }),
+      buildNothing(LawFamily.Terms, 'feature.folder', 'marker', 'concept', ''),
     ]);
   });
 });

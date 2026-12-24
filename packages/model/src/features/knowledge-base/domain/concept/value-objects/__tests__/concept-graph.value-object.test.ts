@@ -1,26 +1,32 @@
 import { describe, expect, it } from 'bun:test';
 
+import { YamlValue } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { ConceptGraph } from '../concept-graph.value-object';
 
-const graph: ConceptGraph = {
-  genera: new Map([
+const readEdges = (text: string): ConceptGraph['genera'] =>
+  new Map(
     [
-      'function',
-      new Set([
-        'code',
-      ]),
-    ],
-    [
-      'code',
-      new Set([
-        'artefact',
-      ]),
-    ],
-  ]),
-  wholes: new Map(),
-};
+      ...readYamlMap(text),
+    ].map(([node, reached]) => [
+      node,
+      new Set(YamlValue.listTexts(reached)),
+    ]),
+  );
+
+const readGraph = (genera: string, wholes = '{}'): ConceptGraph => ({
+  genera: readEdges(genera),
+  wholes: readEdges(wholes),
+});
+
+const graph = readGraph('{ function: [code], code: [artefact] }');
+
+const buildGenusCycle = prepareFinding(LawFamily.Vocabulary, FindingCode.GenusCycle);
+
+const buildPartCycle = prepareFinding(LawFamily.Vocabulary, FindingCode.PartCycle);
 
 describe('ConceptGraph.listKinds', () => {
   it('should list the concept itself and then every genus above it', () => {
@@ -39,33 +45,28 @@ describe('ConceptGraph.listKinds', () => {
 });
 
 describe('ConceptGraph.checkIsKindOf', () => {
-  it.each<{
-    readonly condition: string;
-    readonly concept: string;
-    readonly genus: string;
-    readonly isKind: boolean;
-  }>([
+  it.each([
     {
-      condition: 'the genus is the concept itself',
       concept: 'function',
+      condition: 'the genus is the concept itself',
       genus: 'function',
       isKind: true,
     },
     {
-      condition: 'the genus lies two levels above',
       concept: 'function',
+      condition: 'the genus lies two levels above',
       genus: 'artefact',
       isKind: true,
     },
     {
-      condition: 'the genus lies below',
       concept: 'artefact',
+      condition: 'the genus lies below',
       genus: 'function',
       isKind: false,
     },
     {
-      condition: 'the concept has no genus',
       concept: 'test',
+      condition: 'the concept has no genus',
       genus: 'code',
       isKind: false,
     },
@@ -85,28 +86,23 @@ describe('ConceptGraph.checkIsKindOf', () => {
 });
 
 describe('ConceptGraph.checkIsKin', () => {
-  it.each<{
-    readonly condition: string;
-    readonly a: string;
-    readonly b: string;
-    readonly isKin: boolean;
-  }>([
+  it.each([
     {
-      condition: 'the first is the genus of the second',
       a: 'code',
       b: 'function',
+      condition: 'the first is the genus of the second',
       isKin: true,
     },
     {
-      condition: 'the first is a kind of the second',
       a: 'function',
       b: 'code',
+      condition: 'the first is a kind of the second',
       isKin: true,
     },
     {
-      condition: 'neither is a kind of the other',
       a: 'test',
       b: 'function',
+      condition: 'neither is a kind of the other',
       isKin: false,
     },
   ])('should hold $a and $b kin: $isKin when $condition', ({ a, b, isKin }) => {
@@ -125,108 +121,32 @@ describe('ConceptGraph.listCycleFindings', () => {
     readonly given: ConceptGraph;
   }>([
     {
-      condition: 'when no concept is its own genus or whole',
+      condition: 'no concept is its own genus or whole',
       found: [],
       given: graph,
     },
     {
-      condition: 'when two concepts are each the genus of the other',
+      condition: 'two concepts are each the genus of the other',
       found: [
-        {
-          code: FindingCode.GenusCycle,
-          detail: [
-            'b',
-          ],
-          family: LawFamily.Vocabulary,
-          subject: 'a',
-        },
-        {
-          code: FindingCode.GenusCycle,
-          detail: [
-            'a',
-          ],
-          family: LawFamily.Vocabulary,
-          subject: 'b',
-        },
+        buildGenusCycle('a', 'b'),
+        buildGenusCycle('b', 'a'),
       ],
-      given: {
-        genera: new Map([
-          [
-            'a',
-            new Set([
-              'b',
-            ]),
-          ],
-          [
-            'b',
-            new Set([
-              'a',
-            ]),
-          ],
-          [
-            'c',
-            new Set([
-              'b',
-            ]),
-          ],
-        ]),
-        wholes: new Map(),
-      },
+      given: readGraph('{ a: [b], b: [a], c: [b] }'),
     },
     {
-      condition: 'when two concepts are each a part of the other',
+      condition: 'two concepts are each a part of the other',
       found: [
-        {
-          code: FindingCode.PartCycle,
-          detail: [
-            'y',
-          ],
-          family: LawFamily.Vocabulary,
-          subject: 'x',
-        },
-        {
-          code: FindingCode.PartCycle,
-          detail: [
-            'x',
-          ],
-          family: LawFamily.Vocabulary,
-          subject: 'y',
-        },
+        buildPartCycle('x', 'y'),
+        buildPartCycle('y', 'x'),
       ],
-      given: {
-        genera: new Map(),
-        wholes: new Map([
-          [
-            'x',
-            new Set([
-              'y',
-            ]),
-          ],
-          [
-            'y',
-            new Set([
-              'x',
-            ]),
-          ],
-        ]),
-      },
+      given: readGraph('{}', '{ x: [y], y: [x] }'),
     },
     {
-      condition: 'when a concept is a part of itself, as a folder module holds folder modules',
+      condition: 'a concept is a part of itself, as a folder module holds folder modules',
       found: [],
-      given: {
-        genera: new Map(),
-        wholes: new Map([
-          [
-            'folder-module',
-            new Set([
-              'folder-module',
-            ]),
-          ],
-        ]),
-      },
+      given: readGraph('{}', 'folder-module: [folder-module]'),
     },
-  ])('should find every cycle of genera or wholes $condition', ({ found, given }) => {
+  ])('should find every cycle of genera or wholes when $condition', ({ found, given }) => {
     // Act
     const findings = ConceptGraph.listCycleFindings(given);
 

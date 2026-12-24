@@ -3,9 +3,18 @@ import { describe, expect, it } from 'bun:test';
 import fc from 'fast-check';
 
 import { FindingCode } from '../../../finding/value-objects';
+import type { RuleFileParts } from '../rule-file.value-object';
 import { cutRuleFile, RuleSection } from '../rule-file.value-object';
 
 const FRONT = '---\nlevel: must\n---\n';
+
+const buildProblem = (
+  code: FindingCode,
+  ...detail: readonly string[]
+): RuleFileParts['problems'][number] => ({
+  code,
+  detail,
+});
 
 describe('cutRuleFile', () => {
   it('should cut a rule file into its front matter, statement, Why and Examples', () => {
@@ -46,116 +55,102 @@ describe('cutRuleFile', () => {
       examples: '',
       frontMatter: undefined,
       problems: [
-        {
-          code: FindingCode.NoFrontMatter,
-          detail: [],
-        },
+        buildProblem(FindingCode.NoFrontMatter),
       ],
       statement: '',
       why: '',
     });
   });
 
-  it('should find no blank line after the front matter, and both sections missing, the body its statement', () => {
+  it.each<{
+    readonly condition: string;
+    readonly parts: Omit<RuleFileParts, 'frontMatter'>;
+    readonly text: string;
+  }>([
+    {
+      condition: 'no blank line after the front matter, and both sections missing',
+      parts: {
+        examples: '',
+        problems: [
+          buildProblem(FindingCode.NoBlankLine),
+          buildProblem(FindingCode.MissingSection, RuleSection.Why),
+          buildProblem(FindingCode.MissingSection, RuleSection.Examples),
+        ],
+        statement: 'Keep it.\n\nAnd more.',
+        why: '',
+      },
+      text: 'Keep it.\n\nAnd more.\n',
+    },
+    {
+      condition: 'a missing Examples, the Why running to the end',
+      parts: {
+        examples: '',
+        problems: [
+          buildProblem(FindingCode.MissingSection, RuleSection.Examples),
+        ],
+        statement: 'Keep it.',
+        why: 'It is kept.',
+      },
+      text: '\nKeep it.\n\n## Why\n\nIt is kept.\n',
+    },
+    {
+      condition:
+        'a missing Why, the statement ending at the Examples, and Examples with no fenced block',
+      parts: {
+        examples: 'kept',
+        problems: [
+          buildProblem(FindingCode.MissingSection, RuleSection.Why),
+          buildProblem(FindingCode.EmptySection, RuleSection.Examples),
+        ],
+        statement: 'Keep it.',
+        why: '',
+      },
+      text: '\nKeep it.\n\n## Examples\n\nkept\n',
+    },
+    {
+      condition: 'a heading only as a line of its own, and a fence only at a line start',
+      parts: {
+        examples: 'kept, not ```',
+        problems: [
+          buildProblem(FindingCode.EmptySection, RuleSection.Examples),
+        ],
+        statement: 'Keep it, as the ## Why\n## Why not',
+        why: 'It is kept, as the ## Examples\n## Examples here',
+      },
+      text: '\nKeep it, as the ## Why\n## Why not\n\n## Why\n\nIt is kept, as the ## Examples\n## Examples here\n\n## Examples\n\nkept, not ```\n',
+    },
+    {
+      condition: 'no Examples in a heading of them above the Why',
+      parts: {
+        examples: '',
+        problems: [
+          buildProblem(FindingCode.MissingSection, RuleSection.Examples),
+        ],
+        statement: 'Keep it.\n\n## Examples',
+        why: 'It is kept.',
+      },
+      text: '\nKeep it.\n\n## Examples\n\n## Why\n\nIt is kept.\n',
+    },
+    {
+      condition: 'an empty Why',
+      parts: {
+        examples: '~~~text\nkept\n~~~',
+        problems: [
+          buildProblem(FindingCode.EmptySection, RuleSection.Why),
+        ],
+        statement: 'Keep it.',
+        why: '',
+      },
+      text: '\nKeep it.\n\n## Why\n\n## Examples\n\n~~~text\nkept\n~~~\n',
+    },
+  ])('should cut what the file holds, and find $condition', ({ parts, text }) => {
     // Act
-    const parts = cutRuleFile(`${FRONT}Keep it.\n\nAnd more.\n`);
+    const cut = cutRuleFile(`${FRONT}${text}`);
 
     // Assert
-    expect(parts).toStrictEqual({
-      examples: '',
+    expect(cut).toStrictEqual({
+      ...parts,
       frontMatter: 'level: must',
-      problems: [
-        {
-          code: FindingCode.NoBlankLine,
-          detail: [],
-        },
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Why,
-          ],
-        },
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Examples,
-          ],
-        },
-      ],
-      statement: 'Keep it.\n\nAnd more.',
-      why: '',
-    });
-  });
-
-  it('should find a missing Examples, the Why running to the end', () => {
-    // Act
-    const parts = cutRuleFile(`${FRONT}\nKeep it.\n\n## Why\n\nIt is kept.\n`);
-
-    // Assert
-    expect(parts).toStrictEqual({
-      examples: '',
-      frontMatter: 'level: must',
-      problems: [
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Examples,
-          ],
-        },
-      ],
-      statement: 'Keep it.',
-      why: 'It is kept.',
-    });
-  });
-
-  it('should find a missing Why, the statement ending at the Examples, and Examples with no fenced block', () => {
-    // Act
-    const parts = cutRuleFile(`${FRONT}\nKeep it.\n\n## Examples\n\nkept\n`);
-
-    // Assert
-    expect(parts).toStrictEqual({
-      examples: 'kept',
-      frontMatter: 'level: must',
-      problems: [
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Why,
-          ],
-        },
-        {
-          code: FindingCode.EmptySection,
-          detail: [
-            RuleSection.Examples,
-          ],
-        },
-      ],
-      statement: 'Keep it.',
-      why: '',
-    });
-  });
-
-  it('should take a heading only as a line of its own, and a fence only at a line start', () => {
-    // Arrange
-    const text = `${FRONT}\nKeep it, as the ## Why\n## Why not\n\n## Why\n\nIt is kept, as the ## Examples\n## Examples here\n\n## Examples\n\nkept, not \`\`\`\n`;
-
-    // Act
-    const parts = cutRuleFile(text);
-
-    // Assert
-    expect(parts).toStrictEqual({
-      examples: 'kept, not ```',
-      frontMatter: 'level: must',
-      problems: [
-        {
-          code: FindingCode.EmptySection,
-          detail: [
-            RuleSection.Examples,
-          ],
-        },
-      ],
-      statement: 'Keep it, as the ## Why\n## Why not',
-      why: 'It is kept, as the ## Examples\n## Examples here',
     });
   });
 
@@ -174,44 +169,6 @@ describe('cutRuleFile', () => {
       statement: 'Keep it.\n\nAnd more.',
       why: 'It is kept.',
     });
-  });
-
-  it('should take no Examples heading above the Why for the Examples', () => {
-    // Act
-    const parts = cutRuleFile(`${FRONT}\nKeep it.\n\n## Examples\n\n## Why\n\nIt is kept.\n`);
-
-    // Assert
-    expect(parts).toStrictEqual({
-      examples: '',
-      frontMatter: 'level: must',
-      problems: [
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Examples,
-          ],
-        },
-      ],
-      statement: 'Keep it.\n\n## Examples',
-      why: 'It is kept.',
-    });
-  });
-
-  it('should find an empty Why', () => {
-    // Act
-    const parts = cutRuleFile(
-      `${FRONT}\nKeep it.\n\n## Why\n\n## Examples\n\n~~~text\nkept\n~~~\n`,
-    );
-
-    // Assert
-    expect(parts.problems).toStrictEqual([
-      {
-        code: FindingCode.EmptySection,
-        detail: [
-          RuleSection.Why,
-        ],
-      },
-    ]);
   });
 });
 

@@ -8,7 +8,7 @@ import {
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { buildChapter, buildShelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildShelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import {
   listMisplacedFindings,
   listScopeFindings,
@@ -287,11 +287,7 @@ describe('listWithImpliedFindings', () => {
         ...record,
         id: 'r',
       }),
-      shelf: buildShelf({
-        loop: buildChapter(1, [
-          'loop',
-        ]),
-      }),
+      shelf: buildShelf('loop: { rank: 1, requires: [loop] }'),
     });
 
     // Act

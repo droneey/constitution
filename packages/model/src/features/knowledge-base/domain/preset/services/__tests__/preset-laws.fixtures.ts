@@ -1,58 +1,38 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf, FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildChapterFile,
-  buildConcept,
   buildJoinedBook,
-  buildMap,
   buildReadBook,
   buildRuleFile,
   buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
+import {
+  buildChapter,
+  buildVocabulary,
+  noMarkers,
+} from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues, PresetBook } from '../../../contents/value-objects';
 import type { YamlMap } from '../../../document/value-objects';
-import {
-  readYaml,
-  readYamlMap,
-} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding, FindingCode } from '../../../finding/value-objects';
 import { createFinding, LawFamily } from '../../../finding/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { PresetBase, PresetEntry } from '../../value-objects';
 
 interface RuleOf {
-  readonly about?: string | undefined;
+  readonly about?: string;
   readonly statement: string;
-  readonly with?: readonly string[];
+  readonly with?: string;
 }
 
-const buildRule = (rule: RuleOf): FileOf =>
+const buildRule = ({ about = 'code', statement, with: chapters = '[]' }: RuleOf): FileOf =>
   buildRuleFile({
-    front: {
-      about: buildMap({
-        concept: 'about' in rule ? rule.about : 'code',
-        role: 'code',
-      }),
-      'fact-type': 'code-does-thing',
-      level: 'must',
-      tightens: undefined,
-      with: [
-        ...(rule.with ?? []),
-      ],
-    },
-    statement: rule.statement,
+    front: `{ about: { concept: ${about}, role: code }, fact-type: code-does-thing, level: must, tightens: ~, with: ${chapters} }`,
+    statement,
     why: 'It holds.',
   });
 
-const buildChapter = (requires: readonly string[]): FileOf =>
-  buildChapterFile({
-    requires,
-  });
-
-const emptyVocabularyFile = buildVocabulary({});
-
-const noMarkers = buildYamlFile('[]');
+const emptyVocabularyFile = buildVocabulary();
 
 const baseFiles: BookFilesOf = {
   'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
@@ -63,37 +43,25 @@ const baseFiles: BookFilesOf = {
     statement: `Keep a function under \`\${parameter.max-lines}\` lines.`,
   }),
   'core/_code/vocabulary.yaml': emptyVocabularyFile,
-  'core/chapter.yaml': buildChapter([]),
+  'core/chapter.yaml': buildChapter(),
   'core/markers.yaml': noMarkers,
-  'core/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      buildConcept({
-        id: 'artefact',
-      }),
-      buildConcept({
-        id: 'code',
-        kindOf: 'artefact',
-      }),
-      buildConcept({
-        id: 'src-file',
-        kindOf: 'code',
-      }),
-    ],
-    parameters: readYaml(`
+  'core/vocabulary.yaml': buildVocabulary(`
+    concepts:
+      - { id: artefact }
+      - { id: code, kind-of: artefact }
+      - { id: src-file, kind-of: code }
+    parameters:
       - { id: max-lines, type: number, default: 100, tighten: lower }
       - { id: keep-list, type: list, default: [ka, kb], tighten: subset }
       - { id: folder-name, type: text, default: shared, tighten: ~ }
-    `),
-  }),
-  'implementations/@ruff/chapter.yaml': buildChapter([
-    'python',
-  ]),
+  `),
+  'implementations/@ruff/chapter.yaml': buildChapter('requires: [python]'),
   'implementations/@ruff/markers.yaml': noMarkers,
   'implementations/@ruff/vocabulary.yaml': emptyVocabularyFile,
-  'languages/@python/chapter.yaml': buildChapter([]),
+  'languages/@python/chapter.yaml': buildChapter(),
   'languages/@python/markers.yaml': noMarkers,
   'languages/@python/vocabulary.yaml': emptyVocabularyFile,
-  'languages/@toml/chapter.yaml': buildChapter([]),
+  'languages/@toml/chapter.yaml': buildChapter(),
   'languages/@toml/markers.yaml': noMarkers,
   'languages/@toml/vocabulary.yaml': emptyVocabularyFile,
 };
@@ -104,7 +72,7 @@ const libFiles: BookFilesOf = {
   'book.yaml': buildYamlFile('{ id: lib, requires: [] }'),
   'core/_code/markers.yaml': noMarkers,
   'core/_code/vocabulary.yaml': emptyVocabularyFile,
-  'core/chapter.yaml': buildChapter([]),
+  'core/chapter.yaml': buildChapter(),
   'core/markers.yaml': noMarkers,
   'core/vocabulary.yaml': emptyVocabularyFile,
 };
@@ -161,7 +129,7 @@ interface EntryOf extends RecordOf {
 const buildEntry = (fields: EntryOf): PresetEntry => {
   const entry = {
     chapter: 'core',
-    files: buildMap({}),
+    files: new Map(),
     rule: 'r-a',
     slice: '_code',
     with: [],
@@ -196,7 +164,7 @@ interface BaseOf extends RecordOf {
 const buildBase = (fields: BaseOf): PresetBase => {
   const base = {
     chapter: 'core',
-    files: buildMap({}),
+    files: new Map(),
     hasWhole: false,
     slice: undefined,
     with: [],

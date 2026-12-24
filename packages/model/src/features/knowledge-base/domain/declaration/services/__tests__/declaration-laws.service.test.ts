@@ -2,8 +2,8 @@ import { describe, expect, it } from 'bun:test';
 
 import {
   buildChapter,
-  buildMarkers,
   buildVocabulary,
+  noMarkers,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import {
@@ -26,11 +26,9 @@ import { readDeclaredBooks } from '../declared-books.service';
 
 const library = [
   readStdWith({
-    'implementations/@django/chapter.yaml': buildChapter({}, [
-      'python',
-    ]),
-    'implementations/@django/markers.yaml': buildMarkers(),
-    'implementations/@django/vocabulary.yaml': buildVocabulary({}),
+    'implementations/@django/chapter.yaml': buildChapter('requires: [python]'),
+    'implementations/@django/markers.yaml': noMarkers,
+    'implementations/@django/vocabulary.yaml': buildVocabulary(),
   }),
 ];
 

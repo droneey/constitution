@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildConcept } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildChapter,
   buildRule,
-  buildSet,
   buildVocabulary,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { buildNumber } from '../../../parameter/value-objects/__tests__/parameter.fixtures';
 import { Level } from '../../../rule/value-objects';
 import type { Binding } from '../../value-objects';
@@ -34,22 +31,15 @@ const covered = readStdWith({
     level: 'must',
     statement: `Every **function** is covered to \${parameter.min-cover}, past \${parameter.allocators} and \${parameter.ghost-word}.`,
   }),
-  'core/_code/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      buildConcept({
-        id: 'function',
-        kindOf: 'code',
-      }),
-    ],
-    parameters: readYaml(`
+  'core/_code/vocabulary.yaml': buildVocabulary(`
+    concepts: [{ id: function, kind-of: code }]
+    parameters:
       - { id: min-cover, type: number, default: 60, tighten: higher }
       - { id: allocators, type: list, default: [malloc], tighten: superset }
-    `),
-  }),
-  'languages/@python/chapter.yaml': buildChapter({
-    'max-lines': buildSet(50),
-    'min-cover': buildSet(80),
-  }),
+  `),
+  'languages/@python/chapter.yaml': buildChapter(
+    'sets: { max-lines: { value: 50, in: [] }, min-cover: { value: 80, in: [] } }',
+  ),
 });
 
 const shortened: Binding['tightens'][number] = [

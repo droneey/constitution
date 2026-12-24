@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { YamlReadStatus } from '../../../../../domain/document/value-objects';
+import { buildYamlRead } from '../../../../../domain/document/value-objects/__tests__/yaml-value.fixtures';
 import { createYamlReaderFake } from '../../../../contracts/__tests__/yaml-reader.fake';
-import { buildDeclaration, fakeLibrary } from '../../../__tests__/books.fixtures';
-import type { InputProblemCode } from '../../parse-chapters';
-import { InputProblemCode as Code, InputStatus } from '../../parse-chapters';
+import { buildDeclaration, buildRefusal, fakeLibrary } from '../../../__tests__/books.fixtures';
+import { InputProblemCode, InputStatus } from '../../parse-chapters';
 import { createReadUnitDeclaration } from '../read-unit-declaration';
 
 const SCALAR = 'a scalar';
@@ -14,10 +13,7 @@ const readUnitDeclaration = createReadUnitDeclaration({
     new Map([
       [
         SCALAR,
-        {
-          status: YamlReadStatus.Read,
-          value: 'text',
-        },
+        buildYamlRead('text'),
       ],
     ]),
   ),
@@ -42,12 +38,12 @@ describe('createReadUnitDeclaration', () => {
   }>([
     {
       condition: 'its text reads as no YAML',
-      problem: Code.DeclarationUnreadable,
+      problem: InputProblemCode.DeclarationUnreadable,
       text: 'chapters: [typescript',
     },
     {
       condition: 'its YAML is no map',
-      problem: Code.DeclarationNotRecord,
+      problem: InputProblemCode.DeclarationNotRecord,
       text: SCALAR,
     },
   ])('should refuse the declaration with $problem when $condition', ({ problem, text }) => {
@@ -58,14 +54,6 @@ describe('createReadUnitDeclaration', () => {
     });
 
     // Assert
-    expect(read).toStrictEqual({
-      status: InputStatus.Refused,
-      problems: [
-        {
-          path: 'unit.declaration',
-          problem,
-        },
-      ],
-    });
+    expect(read).toStrictEqual(buildRefusal('unit.declaration', problem));
   });
 });

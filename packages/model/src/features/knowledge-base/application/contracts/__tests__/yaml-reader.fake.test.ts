@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import { YamlReadStatus, YamlRefusal } from '../../../domain/document/value-objects';
+import { YamlRefusal } from '../../../domain/document/value-objects';
+import { buildYamlRefused } from '../../../domain/document/value-objects/__tests__/yaml-value.fixtures';
 import { createYamlReaderFake } from './yaml-reader.fake';
 import { runYamlReaderSuite } from './yaml-reader.suite';
 
@@ -18,9 +19,6 @@ describe('createYamlReaderFake', () => {
     const read = reader.read('items: [\n');
 
     // Assert
-    expect(read).toStrictEqual({
-      cause: YamlRefusal.Unparsable,
-      status: YamlReadStatus.Refused,
-    });
+    expect(read).toStrictEqual(buildYamlRefused(YamlRefusal.Unparsable));
   });
 });

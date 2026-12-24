@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import type { BookFiles } from '../../../../../domain/book/value-objects';
 import { Binding } from '../../../../../domain/declaration/value-objects';
-import { ValueKind } from '../../../../../domain/parameter/value-objects';
+import { buildNumber } from '../../../../../domain/parameter/value-objects/__tests__/parameter.fixtures';
 import { Level } from '../../../../../domain/rule/value-objects';
 import {
   buildBook,
@@ -14,15 +14,42 @@ import { createListBoundRules } from '../list-bound-rules.use-case';
 
 const listBoundRules = createListBoundRules(fakeLibrary.ports);
 
+const buildMaxLines = (lines: number): Binding['values'] => [
+  {
+    parameter: 'std/max-lines',
+    value: buildNumber(lines),
+  },
+];
+
+const pythonBinding = {
+  rules: [
+    {
+      level: Level.Must,
+      rule: 'std/keep-short',
+    },
+    {
+      level: Level.Should,
+      rule: 'std/keep-named',
+    },
+    {
+      level: Level.Must,
+      rule: 'std/keep-retrying',
+    },
+  ],
+  values: buildMaxLines(50),
+};
+
+const library = [
+  buildBook('corp'),
+  buildBook('std'),
+];
+
 describe('createListBoundRules', () => {
   it('should bind nothing when the declaration gives no record', () => {
     // Act
     const binding = listBoundRules({
       declaration: buildDeclaration('bad'),
-      library: [
-        buildBook('corp'),
-        buildBook('std'),
-      ],
+      library,
     });
 
     // Assert
@@ -30,115 +57,62 @@ describe('createListBoundRules', () => {
   });
 
   it.each<{
-    readonly binding: Binding;
+    readonly bound: Pick<Binding, 'rules' | 'values'>;
     readonly condition: string;
     readonly declaration: string;
-    readonly library: readonly BookFiles[];
+    readonly books: readonly BookFiles[];
   }>([
     {
-      binding: {
-        rules: [
-          {
-            level: Level.Must,
-            rule: 'std/keep-short',
-          },
-          {
-            level: Level.Should,
-            rule: 'std/keep-named',
-          },
-          {
-            level: Level.Must,
-            rule: 'std/keep-retrying',
-          },
-        ],
-        targetsUnbound: [],
-        tightens: [],
-        values: [
-          {
-            parameter: 'std/max-lines',
-            value: {
-              kind: ValueKind.Number,
-              number: 50,
-            },
-          },
-        ],
-      },
+      books: library,
+      bound: pythonBinding,
       condition:
-        'when it lists slices of a book of the library and the chapter that sets the strictest value',
+        'it lists slices of a book of the library and the chapter that sets the strictest value',
       declaration: 'python',
-      library: [
-        buildBook('corp'),
-        buildBook('std'),
-      ],
     },
     {
-      binding: {
+      books: [
+        buildBookAt('corp'),
+        buildBookAt('std'),
+      ],
+      bound: pythonBinding,
+      condition: 'it names its books by the paths they were found at, as one that names them by id',
+      declaration: 'python-at',
+    },
+    {
+      books: library,
+      bound: {
         rules: [],
-        targetsUnbound: [],
-        tightens: [],
-        values: [
-          {
-            parameter: 'std/max-lines',
-            value: {
-              kind: ValueKind.Number,
-              number: 80,
-            },
-          },
-        ],
+        values: buildMaxLines(80),
       },
-      condition: 'when it lists only the book that sets a value',
+      condition: 'it lists only the book that sets a value',
       declaration: 'bare',
-      library: [
-        buildBook('corp'),
-        buildBook('std'),
-      ],
     },
     {
-      binding: {
+      books: [
+        buildBook('corp'),
+      ],
+      bound: {
         rules: [],
-        targetsUnbound: [],
-        tightens: [],
         values: [],
       },
-      condition: 'when the library lacks the books it lists',
+      condition: 'the library lacks the books it lists',
       declaration: 'python',
-      library: [
-        buildBook('corp'),
-      ],
     },
   ])(
-    'should list the rules and values that bind in the unit $condition',
-    ({ binding, declaration, library }) => {
+    'should list the rules and values that bind in the unit when $condition',
+    ({ books, bound, declaration }) => {
       // Act
-      const bound = listBoundRules({
+      const binding = listBoundRules({
         declaration: buildDeclaration(declaration),
-        library,
+        library: books,
       });
 
       // Assert
-      expect(bound).toStrictEqual(binding);
+      expect(binding).toStrictEqual({
+        ...bound,
+        targetsUnbound: [],
+        tightens: [],
+      });
     },
   );
-
-  it('should bind in a unit that names its books by the paths they were found at as in one that names them by id', () => {
-    // Act
-    const bound = listBoundRules({
-      declaration: buildDeclaration('python-at'),
-      library: [
-        buildBookAt('corp', './node_modules/corp'),
-        buildBookAt('std', './node_modules/std'),
-      ],
-    });
-
-    // Assert
-    expect(bound).toStrictEqual(
-      listBoundRules({
-        declaration: buildDeclaration('python'),
-        library: [
-          buildBook('corp'),
-          buildBook('std'),
-        ],
-      }),
-    );
-  });
 });

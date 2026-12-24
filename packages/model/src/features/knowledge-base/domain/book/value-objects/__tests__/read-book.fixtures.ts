@@ -1,6 +1,9 @@
 import type { YamlRead, YamlRefusal, YamlValue } from '../../../document/value-objects';
 import { YamlReadStatus } from '../../../document/value-objects';
-import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import {
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { joinRequiredBooks } from '../../../library/value-objects';
 import { requireDefined } from '../../../shared/utils';
 import { draftBook, readDraftedBook } from '../../services';
@@ -28,41 +31,13 @@ type FileOf =
 
 type BookFilesOf = Readonly<Record<string, FileOf>>;
 
-const buildMap = (entries: Readonly<Record<string, YamlValue>>): ReadonlyMap<string, YamlValue> =>
-  new Map(Object.entries(entries));
-
 const buildYamlFile = (text: string): FileOf => ({
   yaml: readYaml(text),
 });
 
-const emptyVocabulary: YamlValue = buildMap({
-  concepts: [],
-  'fact-types': [],
-  parameters: [],
-});
-
-interface ConceptOf {
-  readonly definition?: YamlValue;
-  readonly id: string;
-  readonly kindOf?: YamlValue;
-  readonly partOf?: readonly YamlValue[];
-  readonly with?: readonly YamlValue[];
-}
-
-const buildConcept = (concept: ConceptOf): ReadonlyMap<string, YamlValue> =>
-  buildMap({
-    admitted: [],
-    definition: concept.definition ?? `A **${concept.id}** is a thing.`,
-    id: concept.id,
-    'kind-of': concept.kindOf,
-    'part-of': concept.partOf ?? [],
-    preferred: concept.id,
-    with: concept.with ?? [],
-  });
-
 interface RuleFileOf {
   readonly examples?: string;
-  readonly front: Readonly<Record<string, YamlValue>>;
+  readonly front: string;
   readonly statement: string;
   readonly why?: string;
 }
@@ -70,25 +45,8 @@ interface RuleFileOf {
 const buildRuleFile = (rule: RuleFileOf): FileOf => ({
   rule: {
     body: `${rule.statement}\n\n## Why\n\n${rule.why ?? 'It is kept.'}\n\n## Examples\n\n\`\`\`text title="Prefer"\n${rule.examples ?? 'kept'}\n\`\`\`\n`,
-    front: buildMap(rule.front),
+    front: readYamlMap(rule.front),
   },
-});
-
-interface ChapterFileOf {
-  readonly requires?: readonly YamlValue[];
-  readonly sets?: ReadonlyMap<string, YamlValue>;
-}
-
-const buildChapterRecord = (chapter: ChapterFileOf): YamlValue =>
-  buildMap({
-    requires: [
-      ...(chapter.requires ?? []),
-    ],
-    sets: chapter.sets ?? buildMap({}),
-  });
-
-const buildChapterFile = (chapter: ChapterFileOf): FileOf => ({
-  yaml: buildChapterRecord(chapter),
 });
 
 const writeYamlText = (book: string, path: string): string => `yaml:${book}/${path}`;
@@ -187,17 +145,11 @@ const buildJoinedBook = (
 
 export type { BookFilesOf, FileOf };
 export {
-  buildChapterFile,
-  buildChapterRecord,
-  buildConcept,
   buildJoinedBook,
-  buildMap,
   buildReadBook,
   buildRuleFile,
   buildYamlFile,
-  emptyVocabulary,
   listBookReads,
-  listFileReads,
   writeBookFiles,
   writeYamlText,
 };

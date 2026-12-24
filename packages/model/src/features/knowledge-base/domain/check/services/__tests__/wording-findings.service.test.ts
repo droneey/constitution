@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { ReadBook } from '../../../book/value-objects';
-import { buildConcept, buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildRuleFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildVocabulary,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import { BookValues, RecordKind, ReferenceVia } from '../../../contents/value-objects';
+import { BookValues, ReferenceVia } from '../../../contents/value-objects';
+import { buildReference } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { BookWords } from '../../../vocabulary/value-objects';
 import { listWordingFindings } from '../wording-findings.service';
 
@@ -26,182 +30,83 @@ describe('listWordingFindings', () => {
       findings: [],
       notes: [],
       references: [
-        {
-          from: {
-            id: 'module',
-            kind: RecordKind.Concept,
-          },
-          to: {
-            id: 'code',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Definition,
-        },
-        {
-          from: {
-            id: 'keep-short',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'function',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Uses,
-        },
-        {
-          from: {
-            id: 'keep-named',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'module',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Uses,
-        },
-        {
-          from: {
-            id: 'keep-retrying',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'code',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Uses,
-        },
+        buildReference('concept module', ReferenceVia.Definition, 'concept code'),
+        buildReference('rule keep-short', ReferenceVia.Uses, 'concept function'),
+        buildReference('rule keep-named', ReferenceVia.Uses, 'concept module'),
+        buildReference('rule keep-retrying', ReferenceVia.Uses, 'concept code'),
       ],
     });
   });
 
-  it('should find a definition whose bold word names no concept', () => {
-    // Act
-    const wording = listWording(
-      readStdWith({
-        'core/_code/vocabulary.yaml': buildVocabulary({
-          concepts: [
-            buildConcept({
-              id: 'function',
-              kindOf: 'code',
-              definition: 'A **function** is code that a **phantom** calls.',
-            }),
-          ],
-        }),
-      }),
-    );
-
-    // Assert
-    expect(wording.findings).toStrictEqual([
-      {
-        code: FindingCode.DefinitionNamesNothing,
-        detail: [
-          'phantom',
-        ],
-        family: LawFamily.Terms,
-        subject: 'function',
+  it.each<{
+    readonly condition: string;
+    readonly files: BookFilesOf;
+    readonly found: readonly Finding[];
+  }>([
+    {
+      condition: 'a definition whose bold word names no concept',
+      files: {
+        'core/_code/vocabulary.yaml': buildVocabulary(
+          'concepts: [{ id: function, kind-of: code, definition: A **function** is code that a **phantom** calls. }]',
+        ),
       },
-    ]);
-  });
-
-  it('should find nothing in a rule about no concept', () => {
-    // Act
-    const wording = listWording(
-      readStdWith({
-        'core/_code/rules/keep-vague.md': {
-          rule: {
-            body: 'Every **function** is kept.\n\n## Why\n\nIt reads better.\n\n## Examples\n\n```text title="Prefer"\na fixture\n```\n',
-            front: buildMap({
-              about: buildMap({
-                role: 'code',
-              }),
-              'fact-type': 'code-does-thing',
-              level: 'should',
-              tightens: undefined,
-              with: [],
-            }),
-          },
-        },
-      }),
-    );
-
-    // Assert
-    expect([
-      wording.findings,
-      wording.notes,
-    ]).toStrictEqual([
-      [],
-      [],
-    ]);
-  });
-
-  it('should find a rule of core whose why names a chapter more specific than its own', () => {
-    // Act
-    const wording = listWording(
-      readStdWith({
-        'core/_code/rules/keep-kept.md': {
-          rule: {
-            body: 'Every **function** is kept.\n\n## Why\n\nPython reads it better.\n\n## Examples\n\n```text title="Prefer"\na fixture\n```\n',
-            front: buildMap({
-              about: buildMap({
-                concept: 'function',
-                role: 'code',
-              }),
-              'fact-type': 'code-does-thing',
-              level: 'should',
-              tightens: undefined,
-              with: [],
-            }),
-          },
-        },
-      }),
-    );
-
-    // Assert
-    expect(wording.findings).toStrictEqual([
-      {
-        code: FindingCode.NamesSpecificChapter,
-        detail: [
+      found: [
+        prepareFinding(LawFamily.Terms, FindingCode.DefinitionNamesNothing)('function', 'phantom'),
+      ],
+    },
+    {
+      condition: 'a rule about no concept',
+      files: {
+        'core/_code/rules/keep-vague.md': buildRuleFile({
+          front:
+            '{ about: { role: code }, fact-type: code-does-thing, level: should, tightens: ~, with: [] }',
+          statement: 'Every **function** is kept.',
+        }),
+      },
+      found: [],
+    },
+    {
+      condition: 'a rule of core whose why names a chapter more specific than its own',
+      files: {
+        'core/_code/rules/keep-kept.md': buildRuleFile({
+          front:
+            '{ about: { concept: function, role: code }, fact-type: code-does-thing, level: should, tightens: ~, with: [] }',
+          statement: 'Every **function** is kept.',
+          why: 'Python reads it better.',
+        }),
+      },
+      found: [
+        prepareFinding(LawFamily.Scope, FindingCode.NamesSpecificChapter)(
+          'keep-kept',
           'python',
           'why',
-        ],
-        family: LawFamily.Scope,
-        subject: 'keep-kept',
+        ),
+      ],
+    },
+    {
+      condition: 'a concept read with core, which its definition naming core never needs',
+      files: {
+        'core/_code/vocabulary.yaml': buildVocabulary(`
+          concepts:
+            - { id: function, kind-of: code }
+            - { id: widget, definition: A **widget** is a thing of the Core., with: [core] }
+        `),
       },
-    ]);
-  });
-
-  it('should find a concept read with core, which its definition naming core never needs', () => {
+      found: [
+        prepareFinding(LawFamily.With, FindingCode.WithNotNeeded)('widget', 'core'),
+      ],
+    },
+  ])('should find what breaks a law when a book holds $condition', ({ files, found }) => {
     // Act
-    const wording = listWording(
-      readStdWith({
-        'core/_code/vocabulary.yaml': buildVocabulary({
-          concepts: [
-            buildConcept({
-              id: 'function',
-              kindOf: 'code',
-            }),
-            buildConcept({
-              id: 'widget',
-              definition: 'A **widget** is a thing of the Core.',
-              with: [
-                'core',
-              ],
-            }),
-          ],
-        }),
-      }),
-    );
+    const { findings, notes } = listWording(readStdWith(files));
 
     // Assert
-    expect(wording.findings).toStrictEqual([
-      {
-        code: FindingCode.WithNotNeeded,
-        detail: [
-          'core',
-        ],
-        family: LawFamily.With,
-        subject: 'widget',
-      },
-    ]);
+    expect({
+      findings,
+      notes,
+    }).toStrictEqual({
+      findings: found,
+      notes: [],
+    });
   });
 });

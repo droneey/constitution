@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  buildConcept,
-  buildYamlFile,
-} from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildYamlFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
@@ -40,29 +37,23 @@ const book = buildPresetBook({
     - { id: outer.path, concept: outer, glob: ["**/*.o"], pos: [packs/a/sub/y.o], neg: [] }
     - { id: stray.path, concept: stray, glob: [nothing/], pos: [packs/b/c/w.l], neg: [] }
   `),
-  'core/_code/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      'pkg',
-      'module',
-      'deep-module',
-      'empty-c',
-      'mixed',
-      'unranked',
-      'negged',
-      'twice',
-      'inexact',
-      'pack',
-      'unit',
-      'lone',
-      'outer',
-      'stray',
-    ].map((id) =>
-      buildConcept({
-        id,
-        kindOf: 'artefact',
-      }),
-    ),
-  }),
+  'core/_code/vocabulary.yaml': buildVocabulary(`
+    concepts:
+      - { id: pkg, kind-of: artefact }
+      - { id: module, kind-of: artefact }
+      - { id: deep-module, kind-of: artefact }
+      - { id: empty-c, kind-of: artefact }
+      - { id: mixed, kind-of: artefact }
+      - { id: unranked, kind-of: artefact }
+      - { id: negged, kind-of: artefact }
+      - { id: twice, kind-of: artefact }
+      - { id: inexact, kind-of: artefact }
+      - { id: pack, kind-of: artefact }
+      - { id: unit, kind-of: artefact }
+      - { id: lone, kind-of: artefact }
+      - { id: outer, kind-of: artefact }
+      - { id: stray, kind-of: artefact }
+  `),
 });
 
 const buildFound = (code: FindingCode, ...detail: readonly string[]): Finding =>

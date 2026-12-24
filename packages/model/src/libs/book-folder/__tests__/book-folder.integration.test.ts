@@ -14,12 +14,10 @@ import { describe, expect, it, onTestFinished } from 'bun:test';
 
 import { BookFileTooLargeError, MAX_BOOK_FILE_BYTES, readBookFolder } from '../book-folder';
 
-interface FolderStart {
-  readonly files: Readonly<Record<string, string>>;
-  readonly links?: Readonly<Record<string, string>>;
-}
-
-const layFolder = ({ files, links = {} }: FolderStart): string => {
+const layFolder = (
+  files: Readonly<Record<string, string>>,
+  links: Readonly<Record<string, string>> = {},
+): string => {
   const folder = mkdtempSync(join(tmpdir(), 'model-book-folder-'));
 
   onTestFinished(() => {
@@ -50,19 +48,19 @@ const countOpenFiles = (): number => readdirSync('/dev/fd').length;
 describe('readBookFolder', () => {
   it('should read every text of the book at any depth, a link to a file or a folder and a binary file left out, named as asked', () => {
     // Arrange
-    const folder = layFolder({
-      files: {
+    const folder = layFolder(
+      {
         'b/book.yaml': 'id: b\n',
         'b/copied/x.png': 'PNG\0',
         'b/core/chapter.yaml': 'requires: []\n',
         'b/node_modules/.keep': '',
         'elsewhere/x.yaml': 'x: 1\n',
       },
-      links: {
+      {
         'b/link.yaml': 'book.yaml',
         'b/node_modules/dependency': '../../elsewhere',
       },
-    });
+    );
 
     // Act
     const book = readBookFolder(join(folder, 'b'), './node_modules/b');
@@ -89,14 +87,14 @@ describe('readBookFolder', () => {
 
   it('should read the book a link to its folder leads to when the folder is one', () => {
     // Arrange
-    const folder = layFolder({
-      files: {
+    const folder = layFolder(
+      {
         'packages/b/book.yaml': 'id: b\n',
       },
-      links: {
+      {
         b: 'packages/b',
       },
-    });
+    );
 
     // Act
     const book = readBookFolder(join(folder, 'b'), 'b');
@@ -115,9 +113,7 @@ describe('readBookFolder', () => {
 
   it('should read no book when the folder is absent', () => {
     // Arrange
-    const folder = layFolder({
-      files: {},
-    });
+    const folder = layFolder({});
 
     // Act
     const book = readBookFolder(join(folder, 'none'), 'none');
@@ -129,9 +125,7 @@ describe('readBookFolder', () => {
   it('should read a file of the bound whole when it holds that many bytes', () => {
     // Arrange
     const folder = layFolder({
-      files: {
-        'b/edge.txt': 'e'.repeat(MAX_BOOK_FILE_BYTES),
-      },
+      'b/edge.txt': 'e'.repeat(MAX_BOOK_FILE_BYTES),
     });
 
     // Act
@@ -146,9 +140,7 @@ describe('readBookFolder', () => {
   it('should throw BookFileTooLargeError naming the path when a file holds more than the bound', () => {
     // Arrange
     const folder = layFolder({
-      files: {
-        'b/big.txt': 'b'.repeat(MAX_BOOK_FILE_BYTES + 1),
-      },
+      'b/big.txt': 'b'.repeat(MAX_BOOK_FILE_BYTES + 1),
     });
 
     // Act
@@ -161,9 +153,7 @@ describe('readBookFolder', () => {
   it('should close each file when it reads the book', () => {
     // Arrange
     const folder = layFolder({
-      files: {
-        'b/book.yaml': 'id: b\n',
-      },
+      'b/book.yaml': 'id: b\n',
     });
     const before = countOpenFiles();
 
@@ -177,9 +167,7 @@ describe('readBookFolder', () => {
   it('should fail when a file of the book cannot be read', () => {
     // Arrange
     const folder = layFolder({
-      files: {
-        'b/book.yaml': 'id: b\n',
-      },
+      'b/book.yaml': 'id: b\n',
     });
 
     chmodSync(join(folder, 'b', 'book.yaml'), 0);

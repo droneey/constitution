@@ -2,6 +2,10 @@ import { describe, expect, it } from 'bun:test';
 
 import type { YamlRead, YamlValue } from '../../../domain/document/value-objects';
 import { YamlReadStatus, YamlRefusal } from '../../../domain/document/value-objects';
+import {
+  buildYamlRead,
+  buildYamlRefused,
+} from '../../../domain/document/value-objects/__tests__/yaml-value.fixtures';
 import type { YamlReader } from '../yaml-reader.port';
 
 interface YamlCase {
@@ -55,197 +59,120 @@ const readAliasList = (count: number): YamlValue =>
       1,
     ],
     ...listAliasNames(count).map(
-      (
-        name,
-      ): [
-        string,
-        YamlValue,
-      ] => [
-        name,
-        1,
-      ],
+      (name) =>
+        [
+          name,
+          1,
+        ] as const,
     ),
   ]);
 
 const writeNesting = (depth: number): string => `${'['.repeat(depth)}${']'.repeat(depth)}`;
 
+const buildReadMap = (entries: Readonly<Record<string, YamlValue>>): YamlRead =>
+  buildYamlRead(new Map(Object.entries(entries)));
+
 const yamlCases: readonly YamlCase[] = [
   {
     condition: 'an alias names an anchor',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'a',
-          1,
-        ],
-        [
-          'b',
-          1,
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      a: 1,
+      b: 1,
+    }),
     text: 'a: &x 1\nb: *x\n',
   },
   {
     condition: 'many aliases name one anchor',
-    read: {
-      status: YamlReadStatus.Read,
-      value: readAliasList(ALIAS_COUNT),
-    },
+    read: buildYamlRead(readAliasList(ALIAS_COUNT)),
     text: writeAliasList(ALIAS_COUNT),
   },
   {
     condition: 'a node carries its own tag',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'pattern',
-          {
-            tag: 'regex',
-            value: 'x+',
-          },
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      pattern: {
+        tag: 'regex',
+        value: 'x+',
+      },
+    }),
     text: 'pattern: !regex x+\n',
   },
   {
     condition: 'a key is a number or a boolean',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          '1',
-          'x',
-        ],
-        [
-          'true',
-          'y',
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      1: 'x',
+      true: 'y',
+    }),
     text: '1: x\ntrue: y\n',
   },
   {
     condition: 'a value is null',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'a',
-          undefined,
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      a: undefined,
+    }),
     text: 'a: null\n',
   },
   {
     condition: 'a node carries a core tag',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'a',
-          '1',
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      a: '1',
+    }),
     text: 'a: !!str 1\n',
   },
   {
     condition: 'a node carries a verbatim tag that holds a mark',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'a',
-          {
-            tag: 'my!tag',
-            value: 'x',
-          },
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      a: {
+        tag: 'my!tag',
+        value: 'x',
+      },
+    }),
     text: 'a: !<my!tag> x\n',
   },
   {
     condition: 'a key is written twice',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'a',
-          2,
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      a: 2,
+    }),
     text: 'a: 1\na: 2\n',
   },
   {
     condition: 'the text declares YAML 1.1',
-    read: {
-      status: YamlReadStatus.Read,
-      value: new Map<string, YamlValue>([
-        [
-          'a',
-          'yes',
-        ],
-      ]),
-    },
+    read: buildReadMap({
+      a: 'yes',
+    }),
     text: '%YAML 1.1\n---\na: yes\n',
   },
   {
     condition: 'a key is a list',
-    read: {
-      cause: YamlRefusal.KeyNotScalar,
-      status: YamlReadStatus.Refused,
-    },
+    read: buildYamlRefused(YamlRefusal.KeyNotScalar),
     text: '? [a]\n: x\n',
   },
   {
     condition: 'collections nest past their bound',
-    read: {
-      cause: YamlRefusal.TooDeep,
-      status: YamlReadStatus.Refused,
-    },
+    read: buildYamlRefused(YamlRefusal.TooDeep),
     text: writeNesting(NESTING_LEVELS),
   },
   {
     condition: 'the text is longer than its bound',
-    read: {
-      cause: YamlRefusal.TooLong,
-      status: YamlReadStatus.Refused,
-    },
+    read: buildYamlRefused(YamlRefusal.TooLong),
     text: `a: ${'x'.repeat(OVERLONG_TEXT_UTF16_UNITS)}`,
   },
   {
     condition: 'the text is no YAML',
-    read: {
-      at: {
-        column: 1,
-        line: 2,
-      },
-      cause: YamlRefusal.Unparsable,
-      status: YamlReadStatus.Refused,
-    },
+    read: buildYamlRefused(YamlRefusal.Unparsable, {
+      column: 1,
+      line: 2,
+    }),
     text: 'items: [\n',
   },
   {
     condition: 'an alias holds itself',
-    read: {
-      cause: YamlRefusal.AliasCycle,
-      status: YamlReadStatus.Refused,
-    },
+    read: buildYamlRefused(YamlRefusal.AliasCycle),
     text: 'a: &x [1, *x]\n',
   },
   {
     condition: 'aliases expand past their bound',
-    read: {
-      cause: YamlRefusal.TooManyNodes,
-      status: YamlReadStatus.Refused,
-    },
+    read: buildYamlRefused(YamlRefusal.TooManyNodes),
     text: writeAliasChain(CHAINED_ALIASES),
   },
 ];

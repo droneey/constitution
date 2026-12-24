@@ -1,231 +1,85 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildChapterRecord,
-  buildConcept,
-  buildMap,
   buildReadBook,
   buildRuleFile,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import type { YamlValue } from '../../../document/value-objects';
-import { writeVariable } from '../../../document/value-objects';
+import {
+  buildChapter,
+  buildVocabulary,
+  noMarkers,
+} from '../../../book/value-objects/__tests__/std-book.fixtures';
 
-const buildChapter = (
-  requires: readonly YamlValue[],
-  sets: ReadonlyMap<string, YamlValue>,
-): YamlValue =>
-  buildChapterRecord({
-    requires,
-    sets,
-  });
-
-const buildLevelFiles = (folder: string, chapter: YamlValue): BookFilesOf => ({
-  [`${folder}/chapter.yaml`]: {
-    yaml: chapter,
-  },
-  [`${folder}/markers.yaml`]: {
-    yaml: [],
-  },
-  [`${folder}/vocabulary.yaml`]: {
-    yaml: emptyVocabulary,
-  },
-});
-
-const buildBookFile = (id: string, requires: readonly YamlValue[]): BookFilesOf => ({
-  'book.yaml': {
-    yaml: buildMap({
-      id,
-      requires,
-    }),
-  },
+const buildLevelFiles = (folder: string, chapter = '{}'): BookFilesOf => ({
+  [`${folder}/chapter.yaml`]: buildChapter(chapter),
+  [`${folder}/markers.yaml`]: noMarkers,
+  [`${folder}/vocabulary.yaml`]: buildVocabulary(),
 });
 
 const baseBook: ReadBook = buildReadBook('base', {
-  ...buildBookFile('base', [
-    'extra',
-    'gone',
-  ]),
-  ...buildLevelFiles(
-    'core',
-    buildChapter(
-      [],
-      buildMap({
-        width: buildMap({
-          in: [
-            'code',
-          ],
-          value: 3,
-        }),
-      }),
-    ),
-  ),
-  ...buildLevelFiles('languages/@python', buildChapter([], buildMap({}))),
-  ...buildLevelFiles(
-    'platforms/@react',
-    buildChapter(
-      [
-        'python',
-      ],
-      buildMap({}),
-    ),
-  ),
-  'core/_code/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'code',
-        glob: [
-          `src/${writeVariable('parameter.width')}/`,
-          writeVariable('marker.module'),
-        ],
-        id: 'code.glob',
-      }),
-      buildMap({
-        concept: 'code',
-        host: 'module',
-        id: 'code.regex',
-        regex: `x{${writeVariable('parameter.width')}}`,
-      }),
-      buildMap({
-        concept: 'code',
-        id: 'code.tree',
-        'tree-sitter': buildMap({
-          grammars: [
-            'typescript',
-          ],
-          query: `(call ${writeVariable('parameter.std/width')})`,
-        }),
-      }),
-      buildMap({
-        concept: 'code',
-        event: `save-${writeVariable('parameter.width')}`,
-        id: 'code.event',
-      }),
-      buildMap({
-        concept: 'code',
-        id: 'code.none',
-      }),
-    ],
-  },
+  'book.yaml': buildYamlFile('{ id: base, requires: [extra, gone] }'),
+  ...buildLevelFiles('core', 'sets: { width: { value: 3, in: [code] } }'),
+  ...buildLevelFiles('languages/@python'),
+  ...buildLevelFiles('platforms/@react', 'requires: [python]'),
+  'core/_code/markers.yaml': buildYamlFile(`
+    - { id: code.glob, concept: code, glob: ["src/\${parameter.width}/", "\${marker.module}"] }
+    - { id: code.regex, concept: code, host: module, regex: "x{\${parameter.width}}" }
+    - id: code.tree
+      concept: code
+      tree-sitter: { grammars: [typescript], query: "(call \${parameter.std/width})" }
+    - { id: code.event, concept: code, event: "save-\${parameter.width}" }
+    - { id: code.none, concept: code }
+  `),
   'core/_code/rules/keep-it.md': buildRuleFile({
-    front: {
-      about: buildMap({
-        concept: 'code',
-        role: 'caller',
-      }),
-      'fact-type': 'code-calls-code',
-      level: 'must',
-      tightens: undefined,
-      with: [],
-    },
-    statement: `Every **code** keeps \`${writeVariable('parameter.width')}\` spaces.`,
+    front:
+      '{ about: { concept: code, role: caller }, fact-type: code-calls-code, level: must, tightens: ~, with: [] }',
+    statement: `Every **code** keeps \`\${parameter.width}\` spaces.`,
   }),
   'core/_code/rules/say-it.md': buildRuleFile({
-    front: {
-      about: undefined,
-      'fact-type': undefined,
-      level: 'should',
-      tightens: 'keep-it',
-      with: [],
-    },
+    front: '{ about: ~, fact-type: ~, level: should, tightens: keep-it, with: [] }',
     statement: 'Say it.',
   }),
-  'core/_code/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'code',
-          definition: 'A **code** is a text.',
-        }),
-        buildConcept({
-          id: 'module',
-          kindOf: 'code',
-          partOf: [
-            'code',
-          ],
-          definition: 'A **module** is code.',
-        }),
-      ],
-      'fact-types': [
-        buildMap({
-          id: 'code-calls-code',
-          reading: '<caller> calls <callee>',
-          roles: [
-            buildMap({
-              concept: 'code',
-              id: 'caller',
-            }),
-            buildMap({
-              concept: 'code',
-              id: 'callee',
-            }),
-          ],
-          with: [],
-        }),
-      ],
-      parameters: [
-        buildMap({
-          default: 2,
-          id: 'width',
-          tighten: undefined,
-          type: 'number',
-        }),
-      ],
-    }),
-  },
+  'core/_code/vocabulary.yaml': buildVocabulary(`
+    concepts: [{ id: code }, { id: module, kind-of: code, part-of: [code] }]
+    fact-types:
+      - id: code-calls-code
+        reading: <caller> calls <callee>
+        roles: [{ id: caller, concept: code }, { id: callee, concept: code }]
+        with: []
+    parameters: [{ id: width, type: number, default: 2, tighten: ~ }]
+  `),
 });
 
 const extraBook: ReadBook = buildReadBook('extra', {
-  ...buildBookFile('extra', []),
-  ...buildLevelFiles('core', buildChapter([], buildMap({}))),
-  ...buildLevelFiles('capabilities/@python', buildChapter([], buildMap({}))),
+  'book.yaml': buildYamlFile('{ id: extra, requires: [] }'),
+  ...buildLevelFiles('core'),
+  ...buildLevelFiles('capabilities/@python'),
 });
 
 const ownBook: ReadBook = buildReadBook('std', {
-  ...buildBookFile('std', [
-    'base',
-    'base:code',
-    'base',
-    'base:nope',
-    'ghost',
-    'std',
-    'ghost',
-  ]),
-  ...buildLevelFiles(
-    'core',
-    buildChapter(
-      [],
-      buildMap({
-        width: buildMap({
-          in: [],
-          value: 4,
-        }),
-      }),
-    ),
+  'book.yaml': buildYamlFile(
+    '{ id: std, requires: [base, "base:code", base, "base:nope", ghost, std, ghost] }',
   ),
-  ...buildLevelFiles('implementations/@react', buildChapter([], buildMap({}))),
+  ...buildLevelFiles('core', 'sets: { width: { value: 4, in: [] } }'),
+  ...buildLevelFiles('implementations/@react'),
 });
 
-const looseBook: ReadBook = buildReadBook(
-  'loose',
-  buildLevelFiles('core', buildChapter([], buildMap({}))),
-);
+const looseBook: ReadBook = buildReadBook('loose', buildLevelFiles('core'));
 
 const kitBook: ReadBook = buildReadBook('kit', {
-  ...buildBookFile('kit', []),
-  ...buildLevelFiles('core', buildChapter([], buildMap({}))),
-  ...buildLevelFiles('capabilities/@web', buildChapter([], buildMap({}))),
-  ...buildLevelFiles('implementations/@react', buildChapter([], buildMap({}))),
-  ...buildLevelFiles('implementations/@react/@next', buildChapter([], buildMap({}))),
-  ...buildLevelFiles('languages/@go', buildChapter([], buildMap({}))),
+  'book.yaml': buildYamlFile('{ id: kit, requires: [] }'),
+  ...buildLevelFiles('core'),
+  ...buildLevelFiles('capabilities/@web'),
+  ...buildLevelFiles('implementations/@react'),
+  ...buildLevelFiles('implementations/@react/@next'),
+  ...buildLevelFiles('languages/@go'),
 });
 
 const appBook: ReadBook = buildReadBook('app', {
-  ...buildBookFile('app', [
-    'kit',
-  ]),
-  ...buildLevelFiles('core', buildChapter([], buildMap({}))),
-  ...buildLevelFiles('implementations/@next', buildChapter([], buildMap({}))),
+  'book.yaml': buildYamlFile('{ id: app, requires: [kit] }'),
+  ...buildLevelFiles('core'),
+  ...buildLevelFiles('implementations/@next'),
 });
 
 export { appBook, baseBook, extraBook, kitBook, looseBook, ownBook };

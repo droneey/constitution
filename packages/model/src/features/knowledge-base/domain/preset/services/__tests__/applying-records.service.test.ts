@@ -28,7 +28,7 @@ const otherLibrary = [
     ...libFiles,
     'book.yaml': buildYamlFile('{ id: aa, requires: [] }'),
     'core/_code/rules/r-z.md': buildRule({
-      about: undefined,
+      about: '~',
       statement: 'Keep it.',
     }),
     [OTHER_BASE_FILE]: buildYamlFile('"*": [{ aa.json: {}, with: [] }]'),

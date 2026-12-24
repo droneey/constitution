@@ -2,94 +2,51 @@ import { describe, expect, it } from 'bun:test';
 
 import { listReachedNodes } from '../graph.utils';
 
-const edges: ReadonlyMap<string, readonly string[]> = new Map([
-  [
-    'a',
-    [
-      'b',
-    ],
-  ],
-  [
-    'b',
-    [
-      'c',
-      'a',
-    ],
-  ],
-  [
-    'c',
-    [],
-  ],
-  [
-    'd',
-    [
-      'd',
-    ],
-  ],
-  [
-    'e',
-    [
-      'ghost',
-    ],
-  ],
-]);
+// Why: each node is one letter, so its edges are a text of them.
+const edges: ReadonlyMap<string, string> = new Map(
+  Object.entries({
+    a: 'b',
+    b: 'ca',
+    c: '',
+    d: 'd',
+    e: 'z',
+  }),
+);
 
 describe('listReachedNodes', () => {
-  it.each<{
-    readonly condition: string;
-    readonly reached: readonly string[];
-    readonly start: readonly string[];
-  }>([
+  it.each([
     {
-      condition: 'when the path from the start runs on past one step',
-      reached: [
-        'b',
-        'c',
-        'a',
-      ],
-      start: [
-        'a',
-      ],
+      condition: 'the path from the start runs on past one step',
+      reached: 'bca',
+      start: 'a',
     },
     {
-      condition: 'when the start leads nowhere',
-      reached: [],
-      start: [
-        'c',
-      ],
+      condition: 'the start leads nowhere',
+      reached: '',
+      start: 'c',
     },
     {
-      condition: 'when a node leads to itself',
-      reached: [
-        'd',
-      ],
-      start: [
-        'd',
-      ],
+      condition: 'a node leads to itself',
+      reached: 'd',
+      start: 'd',
     },
     {
-      condition: 'when the start has no edges',
-      reached: [],
-      start: [
-        'ghost',
-      ],
+      condition: 'the start has no edges',
+      reached: '',
+      start: 'z',
     },
     {
-      condition: 'when the path reaches a node that has no edges',
-      reached: [
-        'ghost',
-      ],
-      start: [
-        'e',
-      ],
+      condition: 'the path reaches a node that has no edges',
+      reached: 'z',
+      start: 'e',
     },
     {
-      condition: 'when there is no start',
-      reached: [],
-      start: [],
+      condition: 'there is no start',
+      reached: '',
+      start: '',
     },
   ])(
-    'should give every node a step or more from the start reaches $condition',
+    'should give every node a step or more from the start reaches when $condition',
     ({ reached, start }) => {
       // Act
       const found = listReachedNodes(start, (node) => edges.get(node));

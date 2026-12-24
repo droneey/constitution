@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  buildDeclaration,
-  readStdWith,
-} from '../../../book/value-objects/__tests__/std-book.fixtures';
+import { readStdWith } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { Contents } from '../../../contents/value-objects';
 import { BookValues } from '../../../contents/value-objects';
 import { readDeclaredBooks } from '../../../declaration/services';
 import { Declaration } from '../../../declaration/value-objects';
+import { buildDeclarationRecord } from '../../../declaration/value-objects/__tests__/declaration.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
-import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { Value } from '../../value-objects';
 import { ParameterStatus } from '../../value-objects';
 import {
@@ -107,14 +104,7 @@ describe('findBookValueInForce', () => {
   });
 });
 
-const unit = buildDeclaration({
-  books: [
-    buildRequirement('std:code'),
-  ],
-  chapters: [
-    'python',
-  ],
-});
+const unit = buildDeclarationRecord('{ books: ["std:code"], chapters: [python] }');
 const { contents, read } = readDeclaredBooks(unit, [
   std,
 ]);

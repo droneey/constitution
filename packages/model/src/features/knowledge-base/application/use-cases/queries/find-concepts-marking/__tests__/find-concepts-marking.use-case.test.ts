@@ -5,10 +5,12 @@ import { Level } from '../../../../../domain/rule/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
 import { createSyntaxTreesFake } from '../../../../contracts/__tests__/syntax-trees.fake';
 import {
+  buildBook,
   buildBookAt,
   buildDeclaration,
+  buildRefusal,
   markLibrary,
-  requireBook,
+  unreadableDeclaration,
 } from '../../../__tests__/books.fixtures';
 import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
 import { createFindConceptsMarking, parseMarkingQuestion } from '../find-concepts-marking.use-case';
@@ -31,10 +33,21 @@ const findConceptsMarking = createFindConceptsMarking({
   ]),
 });
 
+const markers = [
+  'mark/code.header',
+  'mark/code.py',
+];
+
+const PYTHON_FILE = {
+  kind: SubjectKind.Path,
+  path: 'src/a.py',
+  text: '# a',
+} as const;
+
 const question = {
   declaration: buildDeclaration('python'),
   library: [
-    requireBook(markLibrary, 'mark'),
+    buildBook('mark', markLibrary),
   ],
 };
 
@@ -43,27 +56,14 @@ describe('createFindConceptsMarking', () => {
     // Act
     const answer = findConceptsMarking({
       ...question,
-      declaration: {
-        name: 'constitution.yaml',
-        text: 'books: [mark:code',
-      },
-      subject: {
-        kind: SubjectKind.Path,
-        path: 'src/a.py',
-        text: '# a',
-      },
+      declaration: unreadableDeclaration,
+      subject: PYTHON_FILE,
     });
 
     // Assert
-    expect(answer).toStrictEqual({
-      status: InputStatus.Refused,
-      problems: [
-        {
-          path: 'declaration',
-          problem: InputProblemCode.DeclarationUnreadable,
-        },
-      ],
-    });
+    expect(answer).toStrictEqual(
+      buildRefusal('declaration', InputProblemCode.DeclarationUnreadable),
+    );
   });
 
   it.each([
@@ -76,7 +76,7 @@ describe('createFindConceptsMarking', () => {
       named: {
         declaration: buildDeclaration('python-at'),
         library: [
-          buildBookAt('mark', './node_modules/mark', markLibrary),
+          buildBookAt('mark', markLibrary),
         ],
       },
     },
@@ -86,11 +86,7 @@ describe('createFindConceptsMarking', () => {
       // Act
       const marking = findConceptsMarking({
         ...named,
-        subject: {
-          kind: SubjectKind.Path,
-          path: 'src/a.py',
-          text: '# a',
-        },
+        subject: PYTHON_FILE,
       });
 
       // Assert
@@ -98,17 +94,11 @@ describe('createFindConceptsMarking', () => {
         concepts: [
           {
             concept: 'mark/artefact',
-            markers: [
-              'mark/code.header',
-              'mark/code.py',
-            ],
+            markers,
           },
           {
             concept: 'mark/code',
-            markers: [
-              'mark/code.header',
-              'mark/code.py',
-            ],
+            markers,
           },
         ],
         rules: [
@@ -176,14 +166,6 @@ describe('parseMarkingQuestion', () => {
     });
 
     // Assert
-    expect(parsed).toStrictEqual({
-      status: InputStatus.Refused,
-      problems: [
-        {
-          path: 'subject.chapter',
-          problem: InputProblemCode.EmptyChapterId,
-        },
-      ],
-    });
+    expect(parsed).toStrictEqual(buildRefusal('subject.chapter', InputProblemCode.EmptyChapterId));
   });
 });

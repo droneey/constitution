@@ -1,33 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ChapterId } from '../../../shelf/value-objects';
-import {
-  buildChapter,
-  buildChapterIds,
-  buildShelf,
-} from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildChapterIds, buildShelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { ConceptPlaces, Parameter, Setter } from '../parameter.value-object';
 import type { Value } from '../value.value-object';
 import { Tighten } from '../value.value-object';
 import { findValuesInForce } from '../value-in-force.value-object';
 import { buildBookSetter, buildNumber, buildSetter, buildText } from './parameter.fixtures';
 
-const shelf = buildShelf({
-  loop: buildChapter(
-    1,
-    [],
-    [
-      'loop',
-    ],
-  ),
-  'web-low': buildChapter(
-    0,
-    [],
-    [
-      'web',
-    ],
-  ),
-});
+const shelf = buildShelf(
+  '{ loop: { rank: 1, parents: [loop] }, web-low: { rank: 0, parents: [web] } }',
+);
 
 const concepts: ConceptPlaces = {
   homes: new Map(

@@ -26,31 +26,6 @@ const findPlace = (where: PlaceOf): Place => ({
   slice: where.slice,
 });
 
-interface ConceptOf {
-  readonly admitted?: readonly string[];
-  readonly chapter?: string;
-  readonly definition?: string;
-  readonly id: string;
-  readonly kindOf?: string;
-  readonly preferred?: string;
-  readonly slice?: string;
-  readonly with?: readonly string[];
-}
-
-const buildConceptRecord = (of: ConceptOf): ConceptRecord => ({
-  admitted: of.admitted ?? [],
-  definition: of.definition,
-  id: of.id,
-  kindOf: of.kindOf,
-  partOf: [],
-  place: findPlace({
-    chapter: of.chapter ?? 'core',
-    slice: of.slice,
-  }),
-  preferred: of.preferred,
-  with: of.with ?? [],
-});
-
 interface RuleOf {
   readonly about?: RuleRecord['about'];
   readonly chapter?: string;
@@ -155,4 +130,4 @@ const buildRuleTerms = (terms: Partial<RuleTerms> = {}): RuleTerms => ({
   ...terms,
 });
 
-export { buildConceptRecord, buildRule, buildRuleTerms, readBookWords, readConcept };
+export { buildRule, buildRuleTerms, readBookWords, readConcept };

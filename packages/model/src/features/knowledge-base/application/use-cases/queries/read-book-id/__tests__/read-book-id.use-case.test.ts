@@ -9,7 +9,7 @@ const readBookId = createReadBookId(fakeLibrary.ports);
 describe('createReadBookId', () => {
   it.each([
     {
-      book: buildBookAt('corp', './node_modules/corp'),
+      book: buildBookAt('corp'),
       condition: 'when its book.yaml gives one, whatever name it was found by',
       id: buildBookId('corp'),
     },

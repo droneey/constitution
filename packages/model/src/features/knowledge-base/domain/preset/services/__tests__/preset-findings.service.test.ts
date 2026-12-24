@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  buildConcept,
   buildJoinedBook,
   buildReadBook,
   buildYamlFile,
@@ -46,16 +45,10 @@ const own = buildReadBook('std', {
 const lib = buildReadBook('lib', {
   ...libFiles,
   'core/_code/rules/r-lib.md': buildRule({
-    about: undefined,
+    about: '~',
     statement: 'Keep every **thing** short.',
   }),
-  'core/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      buildConcept({
-        id: 'thing',
-      }),
-    ],
-  }),
+  'core/vocabulary.yaml': buildVocabulary('concepts: [{ id: thing }]'),
 });
 
 const about = buildReadBook('std', {
@@ -65,7 +58,7 @@ const about = buildReadBook('std', {
     r-b: [{ b.json: { k: "\${marker.artefact}" } }]
   `),
   'core/_code/rules/r-b.md': buildRule({
-    about: undefined,
+    about: '~',
     statement: 'Keep it short.',
   }),
 });

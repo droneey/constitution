@@ -16,8 +16,6 @@ import type { RuleFacts } from '../../../rule/value-objects';
 import { Level } from '../../../rule/value-objects';
 import type { ChapterId } from '../../../shelf/value-objects';
 import {
-  buildBookShelf,
-  buildChapter,
   buildChapterIds,
   buildRequirement,
   buildShelf,
@@ -253,46 +251,10 @@ describe('listWithoutEffectFindings', () => {
   });
 });
 
-const clashShelf = {
-  ...buildShelf({
-    api: buildChapter(1),
-    'loop-a': buildChapter(
-      1,
-      [],
-      [
-        'loop-a',
-      ],
-    ),
-    'loop-b': buildChapter(
-      1,
-      [],
-      [
-        'loop-b',
-      ],
-    ),
-  }),
-  books: buildBookShelf([
-    [
-      'corp',
-      [
-        'std',
-      ],
-    ],
-    [
-      'rival',
-      [
-        'std',
-      ],
-    ],
-    [
-      'group',
-      [
-        'corp',
-        'rival',
-      ],
-    ],
-  ]).books,
-};
+const clashShelf = buildShelf(
+  '{ api: { rank: 1 }, loop-a: { rank: 1, parents: [loop-a] }, loop-b: { rank: 1, parents: [loop-b] } }',
+  '{ corp: [std], rival: [std], group: [corp, rival] }',
+);
 
 const onePath = new Set([
   'src/a.rbpy',

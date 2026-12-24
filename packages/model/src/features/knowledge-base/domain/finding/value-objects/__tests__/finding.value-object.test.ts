@@ -39,74 +39,55 @@ describe('createFinding', () => {
 });
 
 describe('listDistinctFindings', () => {
+  it('should keep the first of each finding, in order, when a law gives one twice', () => {
+    // Act
+    const listed = listDistinctFindings([
+      unknownFile,
+      {
+        ...unknownFile,
+      },
+    ]);
+
+    // Assert
+    expect(listed).toStrictEqual([
+      unknownFile,
+    ]);
+  });
+
   it.each<{
     readonly condition: string;
-    readonly distinct: readonly Finding[];
-    readonly findings: readonly Finding[];
+    readonly other: Partial<Finding>;
   }>([
     {
-      condition: 'a law gives one finding twice',
-      distinct: [
-        unknownFile,
-      ],
-      findings: [
-        unknownFile,
-        {
-          code: FindingCode.UnknownFile,
-          detail: [],
-          family: LawFamily.Books,
-          subject: 'core/notes.txt',
-        },
-      ],
+      condition: 'their detail',
+      other: {
+        detail: [
+          'a note',
+        ],
+      },
     },
     {
-      condition: 'two findings differ only in their detail',
-      distinct: [
-        unknownFile,
-        {
-          ...unknownFile,
-          detail: [
-            'a note',
-          ],
-        },
-      ],
-      findings: [
-        unknownFile,
-        {
-          ...unknownFile,
-          detail: [
-            'a note',
-          ],
-        },
-      ],
+      condition: 'their family',
+      other: {
+        family: LawFamily.Scope,
+      },
     },
-    {
-      condition: 'two findings differ only in their family',
-      distinct: [
-        unknownFile,
-        {
-          ...unknownFile,
-          family: LawFamily.Scope,
-        },
-      ],
-      findings: [
-        unknownFile,
-        {
-          ...unknownFile,
-          family: LawFamily.Scope,
-        },
-      ],
-    },
-  ])(
-    'should keep the first of each finding, in order, when $condition',
-    ({ distinct, findings }) => {
-      // Act
-      const listed = listDistinctFindings(findings);
+  ])('should keep two findings when they differ only in $condition', ({ other }) => {
+    // Arrange
+    const findings = [
+      unknownFile,
+      {
+        ...unknownFile,
+        ...other,
+      },
+    ];
 
-      // Assert
-      expect(listed).toStrictEqual(distinct);
-    },
-  );
+    // Act
+    const listed = listDistinctFindings(findings);
+
+    // Assert
+    expect(listed).toStrictEqual(findings);
+  });
 });
 
 describe('writeFindingId', () => {

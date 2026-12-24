@@ -1,15 +1,11 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  buildConcept,
-  buildYamlFile,
-} from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildYamlFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildVocabulary,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
-import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { listNoPlaceFindings, listWrongTypeFindings } from '../setting-laws.service';
@@ -32,12 +28,11 @@ describe('listWrongTypeFindings', () => {
   it('should find a default and settings of another type than their parameter, a list among them', () => {
     // Arrange
     const read = readStdWith({
-      'core/_code/vocabulary.yaml': buildVocabulary({
-        parameters: readYaml(`
+      'core/_code/vocabulary.yaml': buildVocabulary(`
+        parameters:
           - { id: max-depth, type: number, default: two spaces, tighten: lower }
           - { id: allocators, type: list, default: [malloc], tighten: superset }
-        `),
-      }),
+      `),
       'languages/@python/chapter.yaml': buildYamlFile(`
         requires: []
         sets:
@@ -71,18 +66,9 @@ describe('listNoPlaceFindings', () => {
           max-lines: { value: 50, in: [code, ghost] }
           suffix-word: { value: Exc, in: [module, script] }
       `),
-      'languages/@python/vocabulary.yaml': buildVocabulary({
-        concepts: [
-          buildConcept({
-            id: 'module',
-            kindOf: 'code',
-          }),
-          buildConcept({
-            id: 'script',
-            kindOf: 'code',
-          }),
-        ],
-      }),
+      'languages/@python/vocabulary.yaml': buildVocabulary(
+        'concepts: [{ id: module, kind-of: code }, { id: script, kind-of: code }]',
+      ),
     });
 
     // Act

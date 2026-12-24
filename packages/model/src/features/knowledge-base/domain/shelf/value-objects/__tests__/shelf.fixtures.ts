@@ -1,159 +1,73 @@
+import { YamlValue } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { requireDefined } from '../../../shared/utils';
 import type { Shelf } from '../shelf.value-object';
 import { BookId, ChapterId, Requirement } from '../shelf.value-object';
 
-const buildBookId = (text: string): BookId => {
-  const id = BookId.read(text);
+const buildBookId = (text: string): BookId =>
+  requireDefined(BookId.read(text), 'a book id is never empty');
 
-  if (id === undefined) {
-    throw new RangeError('A book id is never empty');
-  }
-
-  return id;
-};
-
-const buildRequirement = (text: string): Requirement => {
-  const requirement = Requirement.read(text);
-
-  if (requirement === undefined) {
-    throw new RangeError('A requirement is a book, or a book and a slice');
-  }
-
-  return requirement;
-};
+const buildRequirement = (text: string): Requirement =>
+  requireDefined(Requirement.read(text), 'a requirement is a book, or a book and a slice');
 
 const buildChapterIds = (...ids: readonly string[]): ReadonlySet<ChapterId> =>
   new Set(ids.map(ChapterId.create));
 
-type Book = NonNullable<ReturnType<Shelf['books']['get']>>;
+const readChapters = (text: string): Shelf['chapters'] =>
+  new Map(
+    [
+      ...readYamlMap(text),
+    ].map(([id, written]) => {
+      const fields = requireDefined(YamlValue.readAsMap(written), 'a chapter is written as a map');
 
-type Chapter = NonNullable<ReturnType<Shelf['chapters']['get']>>;
+      return [
+        ChapterId.create(id),
+        {
+          parents: buildChapterIds(...YamlValue.listTexts(fields.get('parents'))),
+          rank: Number(fields.get('rank')),
+          requires: buildChapterIds(...YamlValue.listTexts(fields.get('requires'))),
+        },
+      ];
+    }),
+  );
 
-const buildChapter = (rank: number, requires: string[] = [], parents: string[] = []): Chapter => ({
-  parents: new Set(parents.map(ChapterId.create)),
-  rank,
-  requires: new Set(requires.map(ChapterId.create)),
-});
-
-const buildBook = (
-  ...requires: {
-    readonly book: string;
-    readonly slice: string | undefined;
-  }[]
-): Book => ({
-  requires: new Set(
-    requires.map((requirement) => ({
-      book: buildBookId(requirement.book),
-      slice: requirement.slice,
-    })),
-  ),
-});
+const readBooks = (text: string): Shelf['books'] =>
+  new Map(
+    [
+      ...readYamlMap(text),
+    ].map(([id, requires]) => [
+      BookId.read(id),
+      {
+        requires: new Set(YamlValue.listTexts(requires).map(buildRequirement)),
+      },
+    ]),
+  );
 
 // Why: the shelf of the Quint spec's cases,
 // so a case ported from tests/quint/*.test.qnt reads as it does there.
 const shelf: Shelf = {
-  books: new Map<BookId | undefined, Book>([
-    [
-      buildBookId('std'),
-      buildBook(),
-    ],
-    [
-      buildBookId('acme'),
-      buildBook({
-        book: 'std',
-        slice: '_code',
-      }),
-    ],
-    [
-      buildBookId('lean'),
-      buildBook({
-        book: 'std',
-        slice: undefined,
-      }),
-    ],
-  ]),
-  chapters: new Map<ChapterId, Chapter>([
-    [
-      ChapterId.create('javascript'),
-      buildChapter(3),
-    ],
-    [
-      ChapterId.create('typescript'),
-      buildChapter(3, [
-        'javascript',
-      ]),
-    ],
-    [
-      ChapterId.create('react'),
-      buildChapter(4, [
-        'typescript',
-      ]),
-    ],
-    [
-      ChapterId.create('python'),
-      buildChapter(3),
-    ],
-    [
-      ChapterId.create('web'),
-      buildChapter(1),
-    ],
-    [
-      ChapterId.create('web-http'),
-      buildChapter(
-        1,
-        [],
-        [
-          'web',
-        ],
-      ),
-    ],
-  ]),
+  books: readBooks('{ std: [], acme: ["std:code"], lean: [std] }'),
+  chapters: readChapters(`
+    javascript: { rank: 3 }
+    typescript: { rank: 3, requires: [javascript] }
+    react: { rank: 4, requires: [typescript] }
+    python: { rank: 3 }
+    web: { rank: 1 }
+    web-http: { rank: 1, parents: [web] }
+  `),
 };
 
-const buildShelf = (chapters: Readonly<Record<string, Chapter>>): Shelf => ({
-  books: shelf.books,
-  chapters: new Map([
-    ...shelf.chapters,
-    ...Object.entries(chapters).map(
-      ([id, found]): [
-        ChapterId,
-        Chapter,
-      ] => [
-        ChapterId.create(id),
-        found,
-      ],
-    ),
-  ]),
-});
-
-const buildBookShelf = (
-  books: readonly (readonly [
-    string | undefined,
-    readonly string[],
-  ])[],
-): Shelf => ({
+// Why: each chapter is written by its rank and the chapters it names,
+// and each book by what it requires, an empty key a book with no id.
+const buildShelf = (chapters: string, books = '{}'): Shelf => ({
   books: new Map([
     ...shelf.books,
-    ...books.map(
-      ([id, requires]): [
-        BookId | undefined,
-        Book,
-      ] => [
-        id === undefined ? undefined : buildBookId(id),
-        {
-          requires: new Set(requires.map(buildRequirement)),
-        },
-      ],
-    ),
+    ...readBooks(books),
   ]),
-  chapters: shelf.chapters,
+  chapters: new Map([
+    ...shelf.chapters,
+    ...readChapters(chapters),
+  ]),
 });
 
-export {
-  buildBookId,
-  buildBookShelf,
-  buildChapter,
-  buildChapterIds,
-  buildRequirement,
-  buildShelf,
-  shelf,
-};
+export { buildBookId, buildChapterIds, buildRequirement, buildShelf, readChapters, shelf };

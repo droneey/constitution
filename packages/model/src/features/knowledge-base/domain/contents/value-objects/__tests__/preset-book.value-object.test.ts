@@ -30,9 +30,7 @@ const own = buildReadBook('std', {
   'languages/@python/_code/markers.yaml': noMarkers,
   'languages/@python/_code/rules/r-py.md': buildRule({
     statement: 'Keep it short.',
-    with: [
-      'toml',
-    ],
+    with: '[toml]',
   }),
   'languages/@python/_code/vocabulary.yaml': emptyVocabularyFile,
   'languages/@toml/markers.yaml': buildYamlFile(

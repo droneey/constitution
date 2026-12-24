@@ -7,7 +7,6 @@ import {
 import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
 import { buildPlaced } from '../../../contents/value-objects/__tests__/contents.fixtures';
-import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
 import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookWords } from '../book-words.value-object';
@@ -22,15 +21,12 @@ const read = buildReadBook('std', {
   'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
   'core/chapter.yaml': noChapter,
   'core/markers.yaml': noMarkers,
-  'core/vocabulary.yaml': buildVocabulary({
-    concepts: readYaml(`
-      - { id: code, preferred: code }
-      - { id: function, preferred: function, kind-of: code, with: [python, unknown] }
-    `),
-  }),
+  'core/vocabulary.yaml': buildVocabulary(
+    'concepts: [{ id: code }, { id: function, kind-of: code, with: [python, unknown] }]',
+  ),
   'languages/@python/chapter.yaml': noChapter,
   'languages/@python/markers.yaml': noMarkers,
-  'languages/@python/vocabulary.yaml': buildVocabulary({}),
+  'languages/@python/vocabulary.yaml': buildVocabulary(),
 });
 
 describe('BookWords.create', () => {

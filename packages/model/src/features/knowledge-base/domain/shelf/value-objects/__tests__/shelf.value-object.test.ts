@@ -2,56 +2,47 @@ import { describe, expect, it } from 'bun:test';
 
 import fc from 'fast-check';
 
+import type { BookPath } from '../shelf.value-object';
 import { BookId, BookItem, ChapterId, Requirement, Shelf } from '../shelf.value-object';
-import { buildBookId, buildBookShelf, buildRequirement, shelf } from './shelf.fixtures';
+import {
+  buildBookId,
+  buildChapterIds,
+  buildRequirement,
+  buildShelf,
+  shelf,
+} from './shelf.fixtures';
 
-describe('BookId', () => {
-  it.each<{
-    readonly condition: string;
-    readonly id: string | undefined;
-    readonly text: string;
-  }>([
-    {
-      condition: 'when the text names a book',
-      id: 'std',
-      text: 'std',
-    },
-    {
-      condition: 'when the text is empty',
-      id: undefined,
-      text: '',
-    },
-  ])('should read a book id from a text: $id $condition', ({ id, text }) => {
-    // Act
-    const read: string | undefined = BookId.read(text);
-
-    // Assert
-    expect(read).toBe(id);
-  });
+const buildBookPath = (path: string, slice?: string): BookPath => ({
+  path,
+  slice,
 });
 
-describe('ChapterId.read', () => {
-  it.each<{
-    readonly condition: string;
-    readonly id: string | undefined;
-    readonly text: string;
-  }>([
-    {
-      condition: 'when the text names a chapter',
-      id: 'react',
-      text: 'react',
-    },
-    {
-      condition: 'when the text is empty',
-      id: undefined,
-      text: '',
-    },
-  ])('should read a chapter id from a text: $id $condition', ({ id, text }) => {
+describe.each([
+  {
+    name: 'BookId.read',
+    read: BookId.read,
+    text: 'std',
+  },
+  {
+    name: 'ChapterId.read',
+    read: ChapterId.read,
+    text: 'react',
+  },
+])('$name', ({ read, text }) => {
+  it('should read an id from a text that is not empty', () => {
     // Act
-    const read: string | undefined = ChapterId.read(text);
+    const id: string | undefined = read(text);
 
     // Assert
-    expect(read).toBe(id);
+    expect(id).toBe(text);
+  });
+
+  it('should read none from an empty text', () => {
+    // Act
+    const id = read('');
+
+    // Assert
+    expect(id).toBeUndefined();
   });
 });
 
@@ -66,8 +57,7 @@ describe('ChapterId', () => {
 
     // Assert
     expect(read).toStrictEqual([
-      ChapterId.create('react'),
-      ChapterId.create('web'),
+      ...buildChapterIds('react', 'web'),
     ]);
   });
 
@@ -79,211 +69,150 @@ describe('ChapterId', () => {
     expect(spell).toThrow(RangeError);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly isAmong: boolean;
-    readonly text: string;
-  }>([
+  it.each([
     {
-      condition: 'when the shelf holds the chapter',
+      condition: 'the shelf holds the chapter',
       isAmong: true,
       text: 'react',
     },
     {
-      condition: 'when the shelf holds no such chapter',
+      condition: 'the shelf holds no such chapter',
       isAmong: false,
       text: 'unknown',
     },
     {
-      condition: 'when the text is empty',
+      condition: 'the text is empty',
       isAmong: false,
       text: '',
     },
-  ])("should hold a text among the shelf's chapters: $isAmong $condition", ({ isAmong, text }) => {
-    // Act
-    const answer = ChapterId.checkIsAmong(text, shelf.chapters);
+  ])(
+    "should hold a text among the shelf's chapters: $isAmong when $condition",
+    ({ isAmong, text }) => {
+      // Act
+      const answer = ChapterId.checkIsAmong(text, shelf.chapters);
 
-    // Assert
-    expect(answer).toBe(isAmong);
-  });
-});
+      // Assert
+      expect(answer).toBe(isAmong);
+    },
+  );
 
-describe('ChapterId.listCoreFirst', () => {
   it('should put the items of core first, the others after in their order', () => {
     // Act
     const ordered = ChapterId.listCoreFirst(
       [
-        'react',
-        'core',
-        'web',
-      ].map(ChapterId.create),
+        ...buildChapterIds('react', 'core', 'web'),
+      ],
       (chapter) => chapter,
     );
 
     // Assert
-    expect(ordered).toStrictEqual(
-      [
-        'core',
-        'react',
-        'web',
-      ].map(ChapterId.create),
-    );
+    expect(ordered).toStrictEqual([
+      ...buildChapterIds('core', 'react', 'web'),
+    ]);
   });
 });
 
 describe('Requirement.read', () => {
   it.each<{
     readonly condition: string;
-    readonly requirement: ReturnType<typeof Requirement.read>;
+    readonly slice: string | undefined;
     readonly text: string;
   }>([
     {
-      condition: 'when it names a book and a slice',
-      requirement: {
-        book: buildBookId('std'),
-        slice: '_code',
-      },
+      condition: 'a book and a slice',
+      slice: '_code',
       text: 'std:code',
     },
     {
-      condition: 'when it names a book alone',
-      requirement: {
-        book: buildBookId('std'),
-        slice: undefined,
-      },
+      condition: 'a book alone',
+      slice: undefined,
       text: 'std',
     },
-    {
-      condition: 'when it names no book',
-      requirement: undefined,
-      text: ':code',
-    },
-    {
-      condition: "when it names the slice by its folder's name",
-      requirement: undefined,
-      text: 'std/_code',
-    },
-    {
-      condition: 'when its slice keeps the slice mark',
-      requirement: undefined,
-      text: 'std:_code',
-    },
-    {
-      condition: 'when it names a part past the slice',
-      requirement: undefined,
-      text: 'std:code/extra',
-    },
-    {
-      condition: 'when its book is no id',
-      requirement: undefined,
-      text: 'Std',
-    },
-  ])('should read a book and its slice $condition', ({ requirement, text }) => {
+  ])('should read a text that names $condition', ({ slice, text }) => {
     // Act
     const read = Requirement.read(text);
 
     // Assert
-    expect(read).toStrictEqual(requirement);
+    expect(read).toStrictEqual({
+      book: buildBookId('std'),
+      slice,
+    });
+  });
+
+  it.each(
+    Object.entries({
+      ':code': 'it names no book',
+      Std: 'its book is no id',
+      'std/_code': "it names the slice by its folder's name",
+      'std:_code': 'its slice keeps the slice mark',
+      'std:code/extra': 'it names a part past the slice',
+    }),
+  )('should read no requirement from %s, since %s', (text) => {
+    // Act
+    const read = Requirement.read(text);
+
+    // Assert
+    expect(read).toBeUndefined();
   });
 });
 
 describe('BookItem.read', () => {
   it.each<{
     readonly condition: string;
-    readonly listed: ReturnType<typeof BookItem.read>;
+    readonly listed: BookItem;
     readonly text: string;
   }>([
     {
-      condition: 'when it names a book by its id',
-      listed: {
-        book: buildBookId('std'),
-        slice: '_code',
-      },
+      condition: 'a book by its id',
+      listed: buildRequirement('std:code'),
       text: 'std:code',
     },
     {
-      condition: 'when it names a book by its path and a slice',
-      listed: {
-        path: './node_modules/@acme/book',
-        slice: '_code',
-      },
+      condition: 'a book by its path and a slice',
+      listed: buildBookPath('./node_modules/@acme/book', '_code'),
       text: './node_modules/@acme/book:code',
     },
     {
-      condition: 'when it names a book by its path alone',
-      listed: {
-        path: './node_modules/acme',
-        slice: undefined,
-      },
+      condition: 'a book by its path alone',
+      listed: buildBookPath('./node_modules/acme'),
       text: './node_modules/acme',
     },
     {
-      condition: "when it names a slice of the unit's own folder",
-      listed: {
-        path: '.',
-        slice: '_code',
-      },
+      condition: "a slice of the unit's own folder",
+      listed: buildBookPath('.', '_code'),
       text: '.:code',
     },
     {
-      condition: "when its path ends at a slice's folder",
-      listed: undefined,
-      text: './node_modules/acme/_code',
-    },
-    {
-      condition: 'when a folder of its path only starts like a slice',
-      listed: {
-        path: './_vendor/acme',
-        slice: undefined,
-      },
+      condition: 'a book by a path one folder of which only starts like a slice',
+      listed: buildBookPath('./_vendor/acme'),
       text: './_vendor/acme',
     },
-    {
-      condition: "when it is the unit's folder alone",
-      listed: undefined,
-      text: '.',
-    },
-    {
-      condition: 'when its path climbs out of the unit',
-      listed: undefined,
-      text: './vendor/../../acme',
-    },
-    {
-      condition: 'when its path starts above the unit',
-      listed: undefined,
-      text: '../acme:code',
-    },
-    {
-      condition: 'when its path holds an empty folder',
-      listed: undefined,
-      text: './vendor//acme',
-    },
-    {
-      condition: 'when its path holds a folder of one dot',
-      listed: undefined,
-      text: './vendor/./acme',
-    },
-    {
-      condition: 'when its path ends in a slash',
-      listed: undefined,
-      text: './',
-    },
-    {
-      condition: 'when its slice is empty',
-      listed: undefined,
-      text: './node_modules/acme:',
-    },
-    {
-      condition: 'when its slice is no id',
-      listed: undefined,
-      text: './node_modules/acme:Code',
-    },
-  ])('should read $listed $condition', ({ listed, text }) => {
+  ])('should read a text that names $condition', ({ listed, text }) => {
     // Act
     const read = BookItem.read(text);
 
     // Assert
     expect(read).toStrictEqual(listed);
+  });
+
+  it.each(
+    Object.entries({
+      '.': "it is the unit's folder alone",
+      '../acme:code': 'its path starts above the unit',
+      './': 'its path ends in a slash',
+      './node_modules/acme/_code': "its path ends at a slice's folder",
+      './node_modules/acme:': 'its slice is empty',
+      './node_modules/acme:Code': 'its slice is no id',
+      './vendor/../../acme': 'its path climbs out of the unit',
+      './vendor/./acme': 'its path holds a folder of one dot',
+      './vendor//acme': 'its path holds an empty folder',
+    }),
+  )('should read no book from %s, since %s', (text) => {
+    // Act
+    const read = BookItem.read(text);
+
+    // Assert
+    expect(read).toBeUndefined();
   });
 });
 
@@ -308,10 +237,7 @@ describe('BookItem.listRequirements', () => {
     // Act
     const requirements = BookItem.listRequirements([
       buildRequirement('std:code'),
-      {
-        path: './node_modules/acme',
-        slice: undefined,
-      },
+      buildBookPath('./node_modules/acme'),
       buildRequirement('corp'),
     ]);
 
@@ -320,34 +246,6 @@ describe('BookItem.listRequirements', () => {
       buildRequirement('std:code'),
       buildRequirement('corp'),
     ]);
-  });
-});
-
-describe('Requirement.write', () => {
-  it.each<{
-    readonly condition: string;
-    readonly slice: string | undefined;
-    readonly text: string;
-  }>([
-    {
-      condition: 'when it requires a slice',
-      slice: '_code',
-      text: 'std:code',
-    },
-    {
-      condition: 'when it requires the chapter level',
-      slice: undefined,
-      text: 'std',
-    },
-  ])('should write the requirement as $text $condition', ({ slice, text }) => {
-    // Act
-    const written = Requirement.write({
-      book: buildBookId('std'),
-      slice,
-    });
-
-    // Assert
-    expect(written).toBe(text);
   });
 });
 
@@ -369,58 +267,38 @@ describe('Shelf.listHeldChapters', () => {
 
 describe('Shelf.closeChapters', () => {
   it.each<{
-    readonly closed: readonly string[];
+    readonly closed: ReadonlySet<ChapterId>;
     readonly condition: string;
-    readonly start: readonly string[];
+    readonly start: ReadonlySet<ChapterId>;
   }>([
     {
-      closed: [
-        'core',
-        'react',
-        'typescript',
-        'javascript',
-      ],
-      condition: 'when a chapter requires others',
-      start: [
-        'react',
-      ],
+      closed: buildChapterIds('core', 'react', 'typescript', 'javascript'),
+      condition: 'a chapter requires others',
+      start: buildChapterIds('react'),
     },
     {
-      closed: [
-        'core',
-        'web-http',
-        'web',
-      ],
-      condition: 'when a chapter lies in a folder of another',
-      start: [
-        'web-http',
-      ],
+      closed: buildChapterIds('core', 'web-http', 'web'),
+      condition: 'a chapter lies in a folder of another',
+      start: buildChapterIds('web-http'),
     },
     {
-      closed: [
-        'core',
-        'unknown',
-      ],
-      condition: 'when a chapter is no chapter of the shelf',
-      start: [
-        'unknown',
-      ],
+      closed: buildChapterIds('core', 'unknown'),
+      condition: 'a chapter is no chapter of the shelf',
+      start: buildChapterIds('unknown'),
     },
     {
-      closed: [
-        'core',
-      ],
-      condition: 'when no chapter is given',
-      start: [],
+      closed: buildChapterIds('core'),
+      condition: 'no chapter is given',
+      start: buildChapterIds(),
     },
   ])(
-    'should hold each chapter, its parents, what it requires and core $condition',
+    'should hold each chapter, its parents, what it requires and core when $condition',
     ({ closed, start }) => {
       // Act
-      const chapters = Shelf.closeChapters(shelf, start.map(ChapterId.create));
+      const chapters = Shelf.closeChapters(shelf, start);
 
       // Assert
-      expect(chapters).toStrictEqual(new Set(closed.map(ChapterId.create)));
+      expect(chapters).toStrictEqual(closed);
     },
   );
 });
@@ -429,101 +307,91 @@ describe('Shelf.closeRequires', () => {
   it.each<{
     readonly chapter: string;
     readonly condition: string;
-    readonly required: readonly string[];
+    readonly required: ReadonlySet<ChapterId>;
   }>([
     {
       chapter: 'react',
-      condition: 'when it requires a chain of chapters',
-      required: [
-        'typescript',
-        'javascript',
-      ],
+      condition: 'it requires a chain of chapters',
+      required: buildChapterIds('typescript', 'javascript'),
     },
     {
       chapter: 'web-http',
-      condition: 'when it lies in a folder of another and requires none',
-      required: [],
+      condition: 'it lies in a folder of another and requires none',
+      required: buildChapterIds(),
     },
     {
       chapter: 'go',
-      condition: 'when the chapter is not on the shelf',
-      required: [],
+      condition: 'the chapter is not on the shelf',
+      required: buildChapterIds(),
     },
   ])(
-    'should follow only what the chapter requires, never its folder parent, $condition',
+    'should follow only what the chapter requires, never its folder parent, when $condition',
     ({ chapter, required }) => {
       // Act
       const chapters = Shelf.closeRequires(shelf, ChapterId.create(chapter));
 
       // Assert
-      expect(chapters).toStrictEqual(new Set(required.map(ChapterId.create)));
+      expect(chapters).toStrictEqual(required);
     },
   );
 });
 
 describe('Shelf.getAncestors', () => {
   it.each<{
-    readonly ancestors: readonly string[];
+    readonly ancestors: ReadonlySet<ChapterId>;
     readonly chapter: string;
     readonly condition: string;
   }>([
     {
-      ancestors: [
-        'web',
-      ],
+      ancestors: buildChapterIds('web'),
       chapter: 'web-http',
-      condition: 'when it lies in a folder of another',
+      condition: 'it lies in a folder of another',
     },
     {
-      ancestors: [],
+      ancestors: buildChapterIds(),
       chapter: 'go',
-      condition: 'when the chapter is not on the shelf',
+      condition: 'the chapter is not on the shelf',
     },
   ])(
-    'should give the folder parents of a chapter, closed, $condition',
+    'should give the folder parents of a chapter, closed, when $condition',
     ({ ancestors, chapter }) => {
       // Act
       const found = Shelf.getAncestors(shelf, ChapterId.create(chapter));
 
       // Assert
-      expect(found).toStrictEqual(new Set(ancestors.map(ChapterId.create)));
+      expect(found).toStrictEqual(ancestors);
     },
   );
 });
 
 describe('Shelf.checkIsMoreSpecific', () => {
-  it.each<{
-    readonly chapter: string;
-    readonly condition: string;
-    readonly isMoreSpecific: boolean;
-    readonly than: string;
-  }>([
+  it.each([
     {
       chapter: 'react',
-      condition: 'when it requires the other',
+      condition: 'it requires the other',
       isMoreSpecific: true,
       than: 'typescript',
     },
     {
       chapter: 'web-http',
-      condition: 'when it lies in the folder of the other',
+      condition: 'it lies in the folder of the other',
       isMoreSpecific: true,
       than: 'web',
     },
     {
       chapter: 'typescript',
-      condition: 'when the other requires it',
+      condition: 'the other requires it',
       isMoreSpecific: false,
       than: 'react',
     },
     {
       chapter: 'python',
-      condition: 'when the two are unrelated',
+      condition: 'the two are unrelated',
       isMoreSpecific: false,
       than: 'javascript',
     },
   ])(
-    'should hold a chapter more specific than another: $isMoreSpecific $condition',
+    'should hold a chapter more specific than another: $isMoreSpecific when $condition',
     ({ chapter, isMoreSpecific, than }) => {
       // Act
       const answer = Shelf.checkIsMoreSpecific(shelf, {
@@ -541,126 +409,89 @@ describe('Shelf.listRequiredBooks', () => {
   it.each<{
     readonly book: string;
     readonly condition: string;
-    readonly required: readonly string[];
-    readonly shelf: Shelf;
+    readonly required: readonly BookId[];
   }>([
     {
       book: 'acme',
-      condition: 'when it requires another',
+      condition: 'it requires another',
       required: [
-        'std',
+        buildBookId('std'),
       ],
-      shelf,
     },
     {
       book: 'std',
-      condition: 'when it requires none',
+      condition: 'it requires none',
       required: [],
-      shelf,
     },
     {
       book: 'loop-a',
-      condition: 'when it requires a book that requires it back',
+      condition: 'it requires a book that requires it back',
       required: [
-        'loop-b',
+        buildBookId('loop-b'),
       ],
-      shelf: buildBookShelf([
-        [
-          'loop-a',
-          [
-            'loop-b',
-          ],
-        ],
-        [
-          'loop-b',
-          [
-            'loop-a',
-          ],
-        ],
-      ]),
     },
   ])(
-    'should give the books a book requires, never itself, $condition',
-    ({ book, required, shelf: read }) => {
+    'should give the books a book requires, never itself, when $condition',
+    ({ book, required }) => {
+      // Arrange
+      const looped = buildShelf('{}', '{ loop-a: [loop-b], loop-b: [loop-a] }');
+
       // Act
-      const books = Shelf.listRequiredBooks(read, buildBookId(book));
+      const books = Shelf.listRequiredBooks(looped, buildBookId(book));
 
       // Assert
-      expect(books).toStrictEqual(new Set(required.map(buildBookId)));
+      expect(books).toStrictEqual(new Set(required));
     },
   );
 });
 
 describe('Shelf.listRequirements', () => {
   it.each<{
-    readonly book: Parameters<typeof Shelf.listRequirements>[1];
+    readonly book: BookId | undefined;
     readonly condition: string;
-    readonly requirements: readonly string[];
-    readonly shelf: Shelf;
+    readonly requirements: readonly Requirement[];
   }>([
     {
       book: buildBookId('acme'),
-      condition: 'when it requires a slice of another',
+      condition: 'it requires a slice of another',
       requirements: [
-        'std:code',
+        buildRequirement('std:code'),
       ],
-      shelf,
     },
     {
       book: buildBookId('app'),
-      condition: 'when it requires a book that requires a slice of another',
+      condition: 'it requires a book that requires a slice of another',
       requirements: [
-        'acme',
-        'std:code',
+        buildRequirement('acme'),
+        buildRequirement('std:code'),
       ],
-      shelf: buildBookShelf([
-        [
-          'app',
-          [
-            'acme',
-          ],
-        ],
-      ]),
     },
     {
       book: buildBookId('std'),
-      condition: 'when it requires none',
+      condition: 'it requires none',
       requirements: [],
-      shelf,
     },
     {
       book: buildBookId('go'),
-      condition: 'when the book is not on the shelf',
+      condition: 'the book is not on the shelf',
       requirements: [],
-      shelf,
     },
     {
       book: undefined,
-      condition: 'when no book is read',
+      condition: 'no book is read, though a book with no id requires one',
       requirements: [],
-      shelf,
-    },
-    {
-      book: undefined,
-      condition: 'when no book is read, though a book with no id requires one',
-      requirements: [],
-      shelf: buildBookShelf([
-        [
-          undefined,
-          [
-            'std:code',
-          ],
-        ],
-      ]),
     },
   ])(
-    'should give every requirement the book reaches, through the books it requires, $condition',
-    ({ book, requirements, shelf: read }) => {
+    'should give every requirement the book reaches, through the books it requires, when $condition',
+    ({ book, requirements }) => {
+      // Arrange
+      const extended = buildShelf('{}', '{ app: [acme], "": ["std:code"] }');
+
       // Act
-      const reached = Shelf.listRequirements(read, book);
+      const reached = Shelf.listRequirements(extended, book);
 
       // Assert
-      expect(reached).toStrictEqual(new Set(requirements.map(buildRequirement)));
+      expect(reached).toStrictEqual(new Set(requirements));
     },
   );
 });

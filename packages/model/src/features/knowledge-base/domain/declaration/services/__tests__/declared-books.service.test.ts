@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  buildChapter,
-  buildSet,
-  readStdWith,
-} from '../../../book/value-objects/__tests__/std-book.fixtures';
+import { buildChapter, readStdWith } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import {
@@ -23,9 +19,7 @@ import {
 
 const library = [
   readStdWith({
-    'core/chapter.yaml': buildChapter({
-      'max-lines': buildSet(80),
-    }),
+    'core/chapter.yaml': buildChapter('sets: { max-lines: { value: 80, in: [] } }'),
   }),
 ];
 

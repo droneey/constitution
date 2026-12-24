@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap, buildYamlFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildYamlFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import {
-  readYaml,
-  readYamlMap,
-} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
 import type { PresetBase } from '../../value-objects';
@@ -33,22 +30,21 @@ const book = buildPresetBook({
 
 const literalBook = buildJoinedPresetBook(
   {
-    'core/_code/vocabulary.yaml': buildVocabulary({
-      parameters: readYaml(`
+    'core/_code/vocabulary.yaml': buildVocabulary(`
+      parameters:
         - { id: z-width, type: number, default: 77, tighten: lower }
         - { id: a-width, type: number, default: 77, tighten: lower }
         - { id: flag-word, type: text, default: "true", tighten: ~ }
-      `),
-    }),
+    `),
     'implementations/@ruff/chapter.yaml': ruffChapter,
-    'languages/@toml/vocabulary.yaml': buildVocabulary({
-      parameters: readYaml('- { id: toml-width, type: number, default: 99, tighten: lower }'),
-    }),
+    'languages/@toml/vocabulary.yaml': buildVocabulary(
+      'parameters: [{ id: toml-width, type: number, default: 99, tighten: lower }]',
+    ),
   },
   {
-    'core/vocabulary.yaml': buildVocabulary({
-      parameters: readYaml('- { id: width, type: number, default: 98, tighten: lower }'),
-    }),
+    'core/vocabulary.yaml': buildVocabulary(
+      'parameters: [{ id: width, type: number, default: 98, tighten: lower }]',
+    ),
   },
 );
 
@@ -169,20 +165,23 @@ describe('listBasesFindings', () => {
     const presets = {
       ...noPresets,
       bases: [
-        buildBase({
-          chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              'line-length': {
-                tag: 'default',
-                value: 120,
-              },
-            }),
-          }),
-          with: [
-            'python',
-          ],
-        }),
+        {
+          ...buildRuffBase('{}'),
+          files: new Map([
+            [
+              'ruff.toml',
+              new Map([
+                [
+                  'line-length',
+                  {
+                    tag: 'default',
+                    value: 120,
+                  },
+                ],
+              ]),
+            ],
+          ]),
+        },
       ],
     };
 

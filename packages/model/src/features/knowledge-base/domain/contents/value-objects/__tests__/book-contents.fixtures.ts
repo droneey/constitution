@@ -1,29 +1,24 @@
 import type { ReadBook } from '../../../book/value-objects';
 import type { FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
-  buildConcept,
   buildReadBook,
   buildRuleFile,
   buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import {
-  readYaml,
-  readYamlMap,
-} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { MarkerRecord } from '../../../marker/value-objects';
 import { mapById, requireDefined } from '../../../shared/utils';
 import type { BookLiterals } from '../book-literals.value-object';
 
 const buildRule = (front: string, statement: string): FileOf =>
   buildRuleFile({
-    front: Object.fromEntries(readYamlMap(front)),
+    front,
     statement,
   });
 
 const noMarkers = buildYamlFile('[]');
 
-const emptyVocabulary = buildVocabulary({});
+const emptyVocabulary = buildVocabulary();
 
 const contentsBook: ReadBook = buildReadBook('std', {
   'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
@@ -56,45 +51,25 @@ const contentsBook: ReadBook = buildReadBook('std', {
     - { id: code.event, concept: code, event: "save-\${parameter.ext}" }
     - { id: artefact.none, concept: artefact }
   `),
-  'core/vocabulary.yaml': buildVocabulary({
-    concepts: [
-      buildConcept({
-        id: 'artefact',
-      }),
-      buildConcept({
-        id: 'code',
-        kindOf: 'artefact',
-      }),
-      buildConcept({
-        id: 'feature',
-        kindOf: 'artefact',
-      }),
-      buildConcept({
-        id: 'module',
-        kindOf: 'code',
-        partOf: [
-          'feature',
-        ],
-      }),
-      buildConcept({
-        id: 'layer',
-        kindOf: 'artefact',
-      }),
-    ],
-    'fact-types': readYaml(`
+  'core/vocabulary.yaml': buildVocabulary(`
+    concepts:
+      - { id: artefact }
+      - { id: code, kind-of: artefact }
+      - { id: feature, kind-of: artefact }
+      - { id: module, kind-of: code, part-of: [feature] }
+      - { id: layer, kind-of: artefact }
+    fact-types:
       - id: code-calls-code
         reading: <caller> calls <callee>
         roles: [{ id: caller, concept: code }, { id: callee, concept: code }]
         with: [react]
-    `),
-    parameters: readYaml(`
+    parameters:
       - { id: ext, type: text, default: ts, tighten: ~ }
       - { id: width, type: number, default: 2, tighten: ~ }
       - { id: words, type: list, default: [a, b], tighten: ~ }
       - { id: folder, type: text, default: lib, tighten: ~ }
       - { id: pad, type: list, default: [" tab ", "  ", tab, 3], tighten: ~ }
-    `),
-  }),
+  `),
   'implementations/@react/@next/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
   'implementations/@react/@next/markers.yaml': noMarkers,
   'implementations/@react/@next/vocabulary.yaml': emptyVocabulary,

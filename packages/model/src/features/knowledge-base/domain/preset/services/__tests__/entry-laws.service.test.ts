@@ -2,10 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { buildYamlFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import {
-  readYaml,
-  readYamlMap,
-} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { FindingCode } from '../../../finding/value-objects';
 import {
   listLeafClashFindings,
@@ -325,15 +322,14 @@ describe('listLiteralFindings', () => {
       'core/_code/rules/r-c.md': buildRule({
         statement: `Keep \${parameter.loose-list}, \${parameter.none-list}, \${parameter.blank-name}, \${parameter.folder-path} and \${parameter.port-list}.`,
       }),
-      'core/_code/vocabulary.yaml': buildVocabulary({
-        parameters: readYaml(`
+      'core/_code/vocabulary.yaml': buildVocabulary(`
+        parameters:
           - { id: loose-list, type: list, default: [kb, ka], tighten: ~ }
           - { id: none-list, type: list, default: [], tighten: subset }
           - { id: blank-name, type: text, default: " ", tighten: ~ }
           - { id: folder-path, type: text, default: src/lib, tighten: ~ }
           - { id: port-list, type: list, default: ["80", "443"], tighten: subset }
-        `),
-      }),
+      `),
     });
     const entries = [
       buildRuleEntry(

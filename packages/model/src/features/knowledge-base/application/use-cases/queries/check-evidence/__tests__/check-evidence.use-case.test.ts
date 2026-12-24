@@ -4,12 +4,14 @@ import { EvidenceStatus } from '../../../../../domain/marker/services';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
 import { createSyntaxTreesFake } from '../../../../contracts/__tests__/syntax-trees.fake';
 import {
+  buildBook,
   buildBookAt,
   buildDeclaration,
+  buildRefusal,
   markLibrary,
-  requireBook,
+  unreadableDeclaration,
 } from '../../../__tests__/books.fixtures';
-import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
+import { InputProblemCode } from '../../../shared/parse-chapters';
 import { createCheckEvidence } from '../check-evidence.use-case';
 
 const checkEvidence = createCheckEvidence({
@@ -17,35 +19,35 @@ const checkEvidence = createCheckEvidence({
   syntaxTrees: createSyntaxTreesFake([]),
 });
 
+const files = [
+  {
+    path: 'README.md',
+    text: 'readme',
+  },
+];
+
 describe('createCheckEvidence', () => {
   it.each([
     {
+      book: buildBook('mark', markLibrary),
       condition: 'its books by their ids',
       declaration: 'python',
-      library: [
-        requireBook(markLibrary, 'mark'),
-      ],
     },
     {
+      book: buildBookAt('mark', markLibrary),
       condition: 'its books by their paths',
       declaration: 'python-at',
-      library: [
-        buildBookAt('mark', './node_modules/mark', markLibrary),
-      ],
     },
   ])(
     "should check a unit's files against the declaration it reads from its text, naming $condition",
-    ({ declaration, library }) => {
+    ({ book, declaration }) => {
       // Act
       const evidence = checkEvidence({
         declaration: buildDeclaration(declaration),
-        files: [
-          {
-            path: 'README.md',
-            text: 'readme',
-          },
+        files,
+        library: [
+          book,
         ],
-        library,
       });
 
       // Assert
@@ -65,30 +67,16 @@ describe('createCheckEvidence', () => {
   it('should refuse a declaration whose text it cannot read, never answering it as one that declares nothing', () => {
     // Act
     const answer = checkEvidence({
-      declaration: {
-        name: 'constitution.yaml',
-        text: 'books: [mark:code',
-      },
-      files: [
-        {
-          path: 'README.md',
-          text: 'readme',
-        },
-      ],
+      declaration: unreadableDeclaration,
+      files,
       library: [
-        requireBook(markLibrary, 'mark'),
+        buildBook('mark', markLibrary),
       ],
     });
 
     // Assert
-    expect(answer).toStrictEqual({
-      status: InputStatus.Refused,
-      problems: [
-        {
-          path: 'declaration',
-          problem: InputProblemCode.DeclarationUnreadable,
-        },
-      ],
-    });
+    expect(answer).toStrictEqual(
+      buildRefusal('declaration', InputProblemCode.DeclarationUnreadable),
+    );
   });
 });

@@ -44,64 +44,38 @@ describe('checkIsMember', () => {
 });
 
 describe('checkIsStrictSubset', () => {
-  it.each<{
-    readonly a: readonly string[];
-    readonly b: readonly string[];
-    readonly condition: string;
-    readonly isStrictSubset: boolean;
-  }>([
+  it.each([
     {
-      a: [
-        'react',
-      ],
-      b: [
-        'react',
-        'web',
-      ],
-      condition: 'when the second holds the first and more',
+      condition: 'the second holds the first and more',
       isStrictSubset: true,
+      subset: 'a',
+      superset: 'ab',
     },
     {
-      a: [
-        'react',
-      ],
-      b: [
-        'react',
-      ],
-      condition: 'when the two are equal',
+      condition: 'the two are equal',
       isStrictSubset: false,
+      subset: 'a',
+      superset: 'a',
     },
     {
-      a: [
-        'python',
-      ],
-      b: [
-        'react',
-        'web',
-      ],
-      condition: 'when the first holds a member the second lacks',
+      condition: 'the first holds a member the second lacks',
       isStrictSubset: false,
+      subset: 'c',
+      superset: 'ab',
     },
     {
-      a: [
-        'react',
-        'python',
-      ],
-      b: [
-        'react',
-        'web',
-        'ios',
-      ],
-      condition: 'when the smaller first holds a member the second lacks beside one it holds',
+      condition: 'the smaller first holds a member the second lacks beside one it holds',
       isStrictSubset: false,
+      subset: 'ac',
+      superset: 'abd',
     },
   ])(
-    'should hold the first set strictly within the second: $isStrictSubset $condition',
-    ({ a, b, isStrictSubset }) => {
+    'should hold the first set strictly within the second: $isStrictSubset when $condition',
+    ({ isStrictSubset, subset, superset }) => {
       // Act
       const answer = checkIsStrictSubset({
-        subset: new Set(a),
-        superset: new Set(b),
+        subset: new Set(subset),
+        superset: new Set(superset),
       });
 
       // Assert

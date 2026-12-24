@@ -1,241 +1,66 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { Reference } from '../../../contents/value-objects';
-import { RecordKind, ReferenceVia } from '../../../contents/value-objects';
-import type { Finding } from '../../../finding/value-objects';
+import { ReferenceVia } from '../../../contents/value-objects';
+import { buildReference } from '../../../contents/value-objects/__tests__/contents.fixtures';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
-import { listOfCode } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { ChapterId } from '../../../shelf/value-objects';
+import {
+  listOfCode,
+  prepareFinding,
+} from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { listUseFindings } from '../use-laws.service';
 import { useBook } from './use-laws.fixtures';
 
-const buildReference = (
-  from: readonly [
-    RecordKind,
-    string,
-  ],
-  to: readonly [
-    RecordKind,
-    string,
-  ],
-  via: ReferenceVia,
-): Reference => ({
-  from: {
-    id: from[1],
-    kind: from[0],
-  },
-  to: {
-    id: to[1],
-    kind: to[0],
-  },
-  via,
-});
-
 const references: readonly Reference[] = [
-  buildReference(
-    [
-      RecordKind.Rule,
-      'keep-it',
-    ],
-    [
-      RecordKind.Concept,
-      'code',
-    ],
-    ReferenceVia.About,
-  ),
-  buildReference(
-    [
-      RecordKind.Rule,
-      'keep-it',
-    ],
-    [
-      RecordKind.FactType,
-      'calls',
-    ],
-    ReferenceVia.FactType,
-  ),
-  buildReference(
-    [
-      RecordKind.Rule,
-      'keep-it',
-    ],
-    [
-      RecordKind.Parameter,
-      'width',
-    ],
-    ReferenceVia.Statement,
-  ),
-  buildReference(
-    [
-      RecordKind.Rule,
-      'keep-it',
-    ],
-    [
-      RecordKind.Concept,
-      'module',
-    ],
-    ReferenceVia.Uses,
-  ),
-  buildReference(
-    [
-      RecordKind.Rule,
-      'keep-it',
-    ],
-    [
-      RecordKind.Marker,
-      'unused.folder',
-    ],
-    ReferenceVia.Uses,
-  ),
-  buildReference(
-    [
-      RecordKind.Rule,
-      'test-it',
-    ],
-    [
-      RecordKind.Concept,
-      'code',
-    ],
-    ReferenceVia.About,
-  ),
-  buildReference(
-    [
-      RecordKind.FactType,
-      'calls',
-    ],
-    [
-      RecordKind.Concept,
-      'code',
-    ],
-    ReferenceVia.Role,
-  ),
-  buildReference(
-    [
-      RecordKind.Marker,
-      'code.regex',
-    ],
-    [
-      RecordKind.Concept,
-      'code',
-    ],
-    ReferenceVia.Concept,
-  ),
-  buildReference(
-    [
-      RecordKind.Marker,
-      'code.tree',
-    ],
-    [
-      RecordKind.Concept,
-      'code',
-    ],
-    ReferenceVia.Concept,
-  ),
-  buildReference(
-    [
-      RecordKind.Marker,
-      'unused.folder',
-    ],
-    [
-      RecordKind.Concept,
-      'unused',
-    ],
-    ReferenceVia.Concept,
-  ),
-  buildReference(
-    [
-      RecordKind.Marker,
-      'hook.folder',
-    ],
-    [
-      RecordKind.Concept,
-      'hook',
-    ],
-    ReferenceVia.Concept,
-  ),
-  buildReference(
-    [
-      RecordKind.Marker,
-      'code.regex',
-    ],
-    [
-      RecordKind.Parameter,
-      'ext',
-    ],
-    ReferenceVia.Pattern,
-  ),
-  buildReference(
-    [
-      RecordKind.Chapter,
-      'core',
-    ],
-    [
-      RecordKind.Parameter,
-      'spare',
-    ],
-    ReferenceVia.Sets,
-  ),
-  buildReference(
-    [
-      RecordKind.Rule,
-      'name-it',
-    ],
-    [
-      RecordKind.Concept,
-      'hook',
-    ],
-    ReferenceVia.About,
-  ),
+  buildReference('rule keep-it', ReferenceVia.About, 'concept code'),
+  buildReference('rule keep-it', ReferenceVia.FactType, 'fact-type calls'),
+  buildReference('rule keep-it', ReferenceVia.Statement, 'parameter width'),
+  buildReference('rule keep-it', ReferenceVia.Uses, 'concept module'),
+  buildReference('rule keep-it', ReferenceVia.Uses, 'marker unused.folder'),
+  buildReference('rule test-it', ReferenceVia.About, 'concept code'),
+  buildReference('fact-type calls', ReferenceVia.Role, 'concept code'),
+  buildReference('marker code.regex', ReferenceVia.Concept, 'concept code'),
+  buildReference('marker code.tree', ReferenceVia.Concept, 'concept code'),
+  buildReference('marker unused.folder', ReferenceVia.Concept, 'concept unused'),
+  buildReference('marker hook.folder', ReferenceVia.Concept, 'concept hook'),
+  buildReference('marker code.regex', ReferenceVia.Pattern, 'parameter ext'),
+  buildReference('chapter core', ReferenceVia.Sets, 'parameter spare'),
+  buildReference('rule name-it', ReferenceVia.About, 'concept hook'),
+];
+const buildUnused = prepareFinding(LawFamily.Books, FindingCode.RecordUnused);
+
+const buildMisplaced = prepareFinding(LawFamily.Books, FindingCode.RecordMisplaced);
+
+const unused = [
+  buildUnused('unused', 'concept'),
+  buildUnused('spare', 'parameter'),
+  buildUnused('unused.folder', 'marker'),
 ];
 
-const unusedConcept: Finding = {
-  code: FindingCode.RecordUnused,
-  detail: [
-    RecordKind.Concept,
-  ],
-  family: LawFamily.Books,
-  subject: 'unused',
-};
-
-const unusedParameter: Finding = {
-  code: FindingCode.RecordUnused,
-  detail: [
-    RecordKind.Parameter,
-  ],
-  family: LawFamily.Books,
-  subject: 'spare',
-};
-
-const unusedMarker: Finding = {
-  code: FindingCode.RecordUnused,
-  detail: [
-    RecordKind.Marker,
-  ],
-  family: LawFamily.Books,
-  subject: 'unused.folder',
-};
-
-const misplacedMarker: Finding = {
-  code: FindingCode.RecordMisplaced,
-  detail: [
-    RecordKind.Marker,
-    ChapterId.create('core'),
-  ],
-  family: LawFamily.Books,
-  subject: 'code.tree',
-};
-
 describe('listUseFindings', () => {
-  it('should find each record no rule uses', () => {
+  it.each<{
+    readonly condition: string;
+    readonly more: readonly Reference[];
+  }>([
+    {
+      condition: 'no rule uses',
+      more: [],
+    },
+    {
+      condition: 'only a record that uses none, a parameter, names',
+      more: [
+        buildReference('parameter width', ReferenceVia.Statement, 'concept unused'),
+      ],
+    },
+  ])('should find each record unused that $condition', ({ more }) => {
     // Act
-    const findings = listUseFindings(useBook, references);
+    const findings = listUseFindings(useBook, [
+      ...references,
+      ...more,
+    ]);
 
     // Assert
-    expect(listOfCode(findings, FindingCode.RecordUnused)).toStrictEqual([
-      unusedConcept,
-      unusedParameter,
-      unusedMarker,
-    ]);
+    expect(listOfCode(findings, FindingCode.RecordUnused)).toStrictEqual(unused);
   });
 
   it('should find each record used only from a slice it does not lie in', () => {
@@ -244,50 +69,9 @@ describe('listUseFindings', () => {
 
     // Assert
     expect(listOfCode(findings, FindingCode.RecordMisplaced)).toStrictEqual([
-      {
-        code: FindingCode.RecordMisplaced,
-        detail: [
-          RecordKind.FactType,
-          'core:code',
-        ],
-        family: LawFamily.Books,
-        subject: 'calls',
-      },
-      {
-        code: FindingCode.RecordMisplaced,
-        detail: [
-          RecordKind.Parameter,
-          'core:code',
-        ],
-        family: LawFamily.Books,
-        subject: 'width',
-      },
-      misplacedMarker,
-    ]);
-  });
-
-  it('should find a record unused when only a record that uses none, a parameter, names it', () => {
-    // Act
-    const findings = listUseFindings(useBook, [
-      ...references,
-      buildReference(
-        [
-          RecordKind.Parameter,
-          'width',
-        ],
-        [
-          RecordKind.Concept,
-          'unused',
-        ],
-        ReferenceVia.Statement,
-      ),
-    ]);
-
-    // Assert
-    expect(listOfCode(findings, FindingCode.RecordUnused)).toStrictEqual([
-      unusedConcept,
-      unusedParameter,
-      unusedMarker,
+      buildMisplaced('calls', 'fact-type', 'core:code'),
+      buildMisplaced('width', 'parameter', 'core:code'),
+      buildMisplaced('code.tree', 'marker', 'core'),
     ]);
   });
 });

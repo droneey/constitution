@@ -21,7 +21,7 @@ import {
   buildBookId,
   buildChapterIds,
   buildRequirement,
-  buildChapter as buildShelfChapter,
+  readChapters,
 } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookValues } from '../book-values.value-object';
 import { buildMarker, contentsBook } from './book-contents.fixtures';
@@ -51,24 +51,9 @@ describe('BookValues.create', () => {
           },
         ],
       ]),
-      chapters: new Map([
-        [
-          ChapterId.create('react'),
-          buildShelfChapter(4, [
-            'next',
-          ]),
-        ],
-        [
-          ChapterId.create('next'),
-          buildShelfChapter(
-            4,
-            [],
-            [
-              'react',
-            ],
-          ),
-        ],
-      ]),
+      chapters: readChapters(
+        '{ react: { rank: 4, requires: [next] }, next: { rank: 4, parents: [react] } }',
+      ),
     });
   });
 

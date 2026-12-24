@@ -1,49 +1,39 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { Contents } from '../../../contents/value-objects';
-import type { RecordOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
 import {
   buildContents,
   buildRecords,
 } from '../../../contents/value-objects/__tests__/contents.fixtures';
-import { FindingCode } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
+import { YamlValue } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import type { Finding } from '../../../finding/value-objects';
+import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { RuleFacts } from '../../value-objects';
 import { Level } from '../../value-objects';
 import { listTighteningFindings, listTightensScopeFindings } from '../tightening-laws.service';
 
-interface FactsOf {
-  readonly about?: string | undefined;
-  readonly factType?: string | undefined;
-  readonly level?: Level;
-  readonly role?: string;
-  readonly rolePosition?: number;
-  readonly tightens?: readonly string[];
-}
+const readFacts = (written: YamlValue): RuleFacts => {
+  const fields = new Map([
+    ...readYamlMap('{ about: spoon, fact-type: holds, level: must }'),
+    ...(YamlValue.readAsMap(written) ?? []),
+  ]);
+  const position = fields.get('role-position');
 
-const buildFacts = (facts: FactsOf): RuleFacts => ({
-  // Why: a key written as undefined is a rule that names no such fact,
-  // so only a key left out takes the default.
-  about: 'about' in facts ? facts.about : 'spoon',
-  factType: 'factType' in facts ? facts.factType : 'holds',
-  level: facts.level ?? Level.Must,
-  parameters: new Set(),
-  role: facts.role,
-  rolePosition: facts.rolePosition,
-  tightens: new Set(facts.tightens ?? []),
-});
+  return {
+    about: YamlValue.readAsText(fields.get('about')),
+    factType: YamlValue.readAsText(fields.get('fact-type')),
+    level: YamlValue.findEnum(fields.get('level'), Object.values(Level)) ?? Level.Must,
+    parameters: new Set(),
+    role: YamlValue.readAsText(fields.get('role')),
+    rolePosition: typeof position === 'number' ? position : undefined,
+    tightens: new Set(YamlValue.listTexts(fields.get('tightens'))),
+  };
+};
 
-const buildPlaced = (home: string, chapters: readonly string[] = []): Omit<RecordOf, 'id'> => ({
-  home,
-  with: chapters,
-});
-
-interface RulesOf {
-  readonly placed: Readonly<Record<string, Omit<RecordOf, 'id'>>>;
-  readonly rules: Readonly<Record<string, FactsOf>>;
-}
-
-const buildRulesContents = ({ placed, rules }: RulesOf): Contents =>
+// Why: each rule is written by its facts, and its place as its home and then the chapters of its with.
+const readContents = (rules: string, places = '{ narrow: [core], wide: [core] }'): Contents =>
   buildContents({
     concepts: {
       genera: new Map([
@@ -57,461 +47,218 @@ const buildRulesContents = ({ placed, rules }: RulesOf): Contents =>
       wholes: new Map(),
     },
     records: buildRecords(
-      ...Object.entries(placed).map(([id, at]) => ({
-        ...at,
-        id,
-      })),
+      ...[
+        ...readYamlMap(places),
+      ].map(([id, written]) => {
+        const [home = '', ...chapters] = YamlValue.listTexts(written);
+
+        return {
+          home,
+          id,
+          with: chapters,
+        };
+      }),
     ),
     rules: new Map(
-      Object.entries(rules).map(([id, facts]) => [
+      [
+        ...readYamlMap(rules),
+      ].map(([id, written]) => [
         id,
-        buildFacts(facts),
+        readFacts(written),
       ]),
     ),
   });
 
-const inCore = {
-  narrow: buildPlaced('core'),
-  wide: buildPlaced('core'),
-};
+const buildFound = (code: FindingCode, subject: string, ...detail: readonly string[]): Finding =>
+  prepareFinding(LawFamily.Tightening, code)(subject, ...detail);
 
 describe('listTighteningFindings', () => {
   it.each<{
     readonly condition: string;
-    readonly found: readonly (readonly string[])[];
-    readonly rules: Readonly<Record<string, FactsOf>>;
+    readonly found: readonly Finding[];
+    readonly rules: string;
   }>([
     {
       condition: 'a rule of a kind of its target, of one fact type, role and level',
       found: [],
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          about: 'tool',
-        },
-      },
+      rules: '{ narrow: { tightens: [wide] }, wide: { about: tool } }',
     },
     {
       condition: 'a rule that tightens no rule the book holds',
       found: [],
-      rules: {
-        narrow: {
-          tightens: [
-            'ghost',
-          ],
-        },
-      },
+      rules: 'narrow: { tightens: [ghost] }',
     },
     {
       condition: 'roles of one position, or a role only one rule names',
       found: [],
-      rules: {
-        narrow: {
-          role: 'tool',
-          rolePosition: 0,
-          tightens: [
-            'wide',
-            'other',
-          ],
-        },
-        other: {},
-        wide: {
-          role: 'holder',
-          rolePosition: 0,
-        },
-      },
+      rules: `
+        narrow: { role: tool, role-position: 0, tightens: [wide, other] }
+        other: {}
+        wide: { role: holder, role-position: 0 }
+      `,
     },
     {
       condition: 'a rule that names no role tightens a rule that names one',
       found: [],
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          role: 'holder',
-        },
-      },
+      rules: '{ narrow: { tightens: [wide] }, wide: { role: holder } }',
     },
     {
       condition: 'two rules of one role at no position',
       found: [],
-      rules: {
-        narrow: {
-          role: 'tool',
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          role: 'tool',
-        },
-      },
+      rules: '{ narrow: { role: tool, tightens: [wide] }, wide: { role: tool } }',
     },
     {
       condition: 'two rules of the should level',
       found: [],
-      rules: {
-        narrow: {
-          level: Level.Should,
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          level: Level.Should,
-        },
-      },
+      rules: '{ narrow: { level: should, tightens: [wide] }, wide: { level: should } }',
     },
     {
       condition: 'a rule tightens one that tightens a rule the book lacks',
       found: [],
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          about: 'tool',
-          tightens: [
-            'ghost',
-          ],
-        },
-      },
+      rules: '{ narrow: { tightens: [wide] }, wide: { about: tool, tightens: [ghost] } }',
     },
     {
       condition: 'a rule that names no concept and no fact type tightens a rule of others',
       found: [],
-      rules: {
-        narrow: {
-          about: undefined,
-          factType: undefined,
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          about: 'fork',
-          factType: 'uses',
-        },
-      },
+      rules:
+        '{ narrow: { about: ~, fact-type: ~, tightens: [wide] }, wide: { about: fork, fact-type: uses } }',
     },
     {
       condition: 'a rule tightens a rule that names no concept and no fact type',
       found: [],
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          about: undefined,
-          factType: undefined,
-        },
-      },
+      rules: '{ narrow: { tightens: [wide] }, wide: { about: ~, fact-type: ~ } }',
     },
     {
       condition: 'two rules that tighten each other',
       found: [
-        [
-          FindingCode.Cycle,
-          'narrow',
-          'wide',
-        ],
-        [
-          FindingCode.Cycle,
-          'wide',
-          'narrow',
-        ],
+        buildFound(FindingCode.Cycle, 'narrow', 'wide'),
+        buildFound(FindingCode.Cycle, 'wide', 'narrow'),
       ],
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          tightens: [
-            'narrow',
-          ],
-        },
-      },
+      rules: '{ narrow: { tightens: [wide] }, wide: { tightens: [narrow] } }',
     },
     {
       condition: 'other roles at no position',
       found: [
-        [
-          FindingCode.RoleDiffers,
-          'narrow',
-          'wide',
-          'tool',
-          'holder',
-        ],
+        buildFound(FindingCode.RoleDiffers, 'narrow', 'wide', 'tool', 'holder'),
       ],
-      rules: {
-        narrow: {
-          role: 'tool',
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          role: 'holder',
-        },
-      },
+      rules: '{ narrow: { role: tool, tightens: [wide] }, wide: { role: holder } }',
     },
     {
       condition: 'other roles at other positions',
       found: [
-        [
-          FindingCode.RoleDiffers,
-          'narrow',
-          'wide',
-          'tool',
-          'holder',
-        ],
+        buildFound(FindingCode.RoleDiffers, 'narrow', 'wide', 'tool', 'holder'),
       ],
-      rules: {
-        narrow: {
-          role: 'tool',
-          rolePosition: 0,
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          role: 'holder',
-          rolePosition: 1,
-        },
-      },
+      rules: `
+        narrow: { role: tool, role-position: 0, tightens: [wide] }
+        wide: { role: holder, role-position: 1 }
+      `,
     },
     {
       condition: 'another role, a weaker level, another fact type and a concept of no kind',
       found: [
-        [
-          FindingCode.RoleDiffers,
-          'narrow',
-          'wide',
-          'tool',
-          'holder',
-        ],
-        [
-          FindingCode.LevelWeaker,
-          'narrow',
-          'wide',
-        ],
-        [
-          FindingCode.FactTypeDiffers,
-          'narrow',
-          'wide',
-          'holds',
-          'uses',
-        ],
-        [
-          FindingCode.ConceptNotKind,
-          'narrow',
-          'wide',
-          'spoon',
-          'fork',
-        ],
+        buildFound(FindingCode.RoleDiffers, 'narrow', 'wide', 'tool', 'holder'),
+        buildFound(FindingCode.LevelWeaker, 'narrow', 'wide'),
+        buildFound(FindingCode.FactTypeDiffers, 'narrow', 'wide', 'holds', 'uses'),
+        buildFound(FindingCode.ConceptNotKind, 'narrow', 'wide', 'spoon', 'fork'),
       ],
-      rules: {
-        narrow: {
-          level: Level.Should,
-          role: 'tool',
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {
-          about: 'fork',
-          factType: 'uses',
-          level: Level.Must,
-          role: 'holder',
-          rolePosition: 1,
-        },
-      },
+      rules: `
+        narrow: { level: should, role: tool, tightens: [wide] }
+        wide: { about: fork, fact-type: uses, role: holder, role-position: 1 }
+      `,
     },
-  ])('should find $found when $condition', ({ found, rules }) => {
+  ])('should find what a tightening breaks when $condition', ({ found, rules }) => {
     // Arrange
-    const contents = buildRulesContents({
-      placed: inCore,
-      rules,
-    });
+    const contents = readContents(rules);
 
     // Act
     const findings = listTighteningFindings(contents);
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual(found);
+    expect(findings).toStrictEqual(found);
   });
 
-  it("should find each chapter of its target's place that the rule's conditions lack", () => {
-    // Arrange
-    const contents = buildRulesContents({
-      placed: {
-        narrow: buildPlaced('core'),
-        wide: buildPlaced('python', [
-          'web',
-          'core',
-        ]),
-      },
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {},
-      },
-    });
-
-    // Act
-    const findings = listTighteningFindings(contents);
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WhenWider,
-        'narrow',
-        'wide',
+  it.each<{
+    readonly condition: string;
+    readonly places: string;
+    readonly wider: readonly string[];
+  }>([
+    {
+      condition: "the rule's conditions lack its home and one of its with",
+      places: '{ narrow: [core], wide: [python, web, core] }',
+      wider: [
         'python',
-      ],
-      [
-        FindingCode.WhenWider,
-        'narrow',
-        'wide',
         'web',
       ],
-    ]);
-  });
-
-  it("should find a chapter of its target's place once when the target's with names its home too", () => {
-    // Arrange
-    const contents = buildRulesContents({
-      placed: {
-        narrow: buildPlaced('core'),
-        wide: buildPlaced('python', [
-          'python',
-        ]),
-      },
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {},
-      },
-    });
-
-    // Act
-    const findings = listTighteningFindings(contents);
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WhenWider,
-        'narrow',
-        'wide',
+    },
+    {
+      condition: 'its with names its home too',
+      places: '{ narrow: [core], wide: [python, python] }',
+      wider: [
         'python',
       ],
-    ]);
-  });
+    },
+    {
+      condition: 'the book places the rule nowhere',
+      places: 'wide: [python]',
+      wider: [],
+    },
+  ])(
+    "should find each chapter of its target's place that widens it, once, when $condition",
+    ({ places, wider }) => {
+      // Arrange
+      const contents = readContents('{ narrow: { tightens: [wide] }, wide: {} }', places);
 
-  it('should find no wider chapter of a rule the book places nowhere', () => {
-    // Arrange
-    const contents = buildRulesContents({
-      placed: {
-        wide: buildPlaced('python'),
-      },
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {},
-      },
-    });
+      // Act
+      const findings = listTighteningFindings(contents);
 
-    // Act
-    const findings = listTighteningFindings(contents);
-
-    // Assert
-    expect(findings).toStrictEqual([]);
-  });
+      // Assert
+      expect(findings).toStrictEqual(
+        wider.map((chapter) => buildFound(FindingCode.WhenWider, 'narrow', 'wide', chapter)),
+      );
+    },
+  );
 });
 
 describe('listTightensScopeFindings', () => {
   it.each<{
     readonly condition: string;
-    readonly found: readonly (readonly string[])[];
-    readonly placed: Readonly<Record<string, Omit<RecordOf, 'id'>>>;
+    readonly found: readonly Finding[];
+    readonly places: string;
   }>([
     {
       condition: 'its target lies in its scope',
       found: [],
-      placed: {
-        narrow: buildPlaced('typescript'),
-        wide: buildPlaced('javascript'),
-      },
+      places: '{ narrow: [typescript], wide: [javascript] }',
     },
     {
       condition: 'the rule is placed nowhere',
       found: [],
-      placed: {
-        wide: buildPlaced('python'),
-      },
+      places: 'wide: [python]',
     },
     {
       condition: 'its target is placed nowhere',
       found: [],
-      placed: {
-        narrow: buildPlaced('core'),
-      },
+      places: 'narrow: [core]',
     },
     {
       condition: 'its target lies in a chapter it does not see',
       found: [
-        [
-          FindingCode.TightensOutsideScope,
+        prepareFinding(LawFamily.Names, FindingCode.TightensOutsideScope)(
           'narrow',
           'wide',
           'python',
-        ],
+        ),
       ],
-      placed: {
-        narrow: buildPlaced('javascript'),
-        wide: buildPlaced('python'),
-      },
+      places: '{ narrow: [javascript], wide: [python] }',
     },
-  ])('should find $found when $condition', ({ found, placed }) => {
+  ])('should find a target outside the scope of its rule when $condition', ({ found, places }) => {
     // Arrange
-    const contents = buildRulesContents({
-      placed,
-      rules: {
-        narrow: {
-          tightens: [
-            'wide',
-          ],
-        },
-        wide: {},
-      },
-    });
+    const contents = readContents('{ narrow: { tightens: [wide] }, wide: {} }', places);
 
     // Act
     const findings = listTightensScopeFindings(contents);
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual(found);
+    expect(findings).toStrictEqual(found);
   });
 });

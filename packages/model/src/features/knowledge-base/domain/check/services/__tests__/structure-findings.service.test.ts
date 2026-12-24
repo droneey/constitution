@@ -4,16 +4,18 @@ import type { ReadBook } from '../../../book/value-objects';
 import {
   buildChapter,
   buildRule,
-  buildSet,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
-import { writeVariable } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { BookWords } from '../../../vocabulary/value-objects';
 import { listStructureFindings } from '../structure-findings.service';
 import { listWordingFindings } from '../wording-findings.service';
+
+const prepareNamesNothing = (family: LawFamily): ReturnType<typeof prepareFinding> =>
+  prepareFinding(family, FindingCode.NamesNothing);
 
 const listStructure = (read: ReadBook): readonly Finding[] => {
   const values = BookValues.create(read);
@@ -40,76 +42,26 @@ describe('listStructureFindings', () => {
         'core/_code/rules/keep-ghostly.md': buildRule({
           concept: 'ghost',
           level: 'should',
-          statement: `Every **function** reads ${writeVariable('parameter.ghost-limit')}.`,
+          statement: `Every **function** reads \${parameter.ghost-limit}.`,
           tightens: 'ghost-rule',
         }),
-        'languages/@python/chapter.yaml': buildChapter(
-          {
-            'ghost-word': buildSet('Boo'),
-            'max-lines': buildSet(50),
-            'suffix-word': buildSet('Exc', [
-              'module',
-            ]),
-          },
-          [
-            'ghost',
-          ],
-        ),
+        'languages/@python/chapter.yaml': buildChapter(`
+          requires: [ghost]
+          sets:
+            ghost-word: { value: Boo, in: [] }
+            max-lines: { value: 50, in: [] }
+            suffix-word: { value: Exc, in: [module] }
+        `),
       }),
     );
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'chapter',
-          'requires',
-          'ghost',
-        ],
-        family: LawFamily.Dependencies,
-        subject: 'python',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'chapter',
-          'sets',
-          'ghost-word',
-        ],
-        family: LawFamily.Values,
-        subject: 'python',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'rule',
-          'about',
-          'ghost',
-        ],
-        family: LawFamily.Terms,
-        subject: 'keep-ghostly',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'rule',
-          'tightens',
-          'ghost-rule',
-        ],
-        family: LawFamily.Names,
-        subject: 'keep-ghostly',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'rule',
-          'statement',
-          'ghost-limit',
-        ],
-        family: LawFamily.Parameters,
-        subject: 'keep-ghostly',
-      },
+      prepareNamesNothing(LawFamily.Dependencies)('python', 'chapter', 'requires', 'ghost'),
+      prepareNamesNothing(LawFamily.Values)('python', 'chapter', 'sets', 'ghost-word'),
+      prepareNamesNothing(LawFamily.Terms)('keep-ghostly', 'rule', 'about', 'ghost'),
+      prepareNamesNothing(LawFamily.Names)('keep-ghostly', 'rule', 'tightens', 'ghost-rule'),
+      prepareNamesNothing(LawFamily.Parameters)('keep-ghostly', 'rule', 'statement', 'ghost-limit'),
     ]);
   });
 
@@ -117,26 +69,19 @@ describe('listStructureFindings', () => {
     // Act
     const findings = listStructure(
       readStdWith({
-        'languages/@python/chapter.yaml': buildChapter({
-          'max-lines': buildSet(150),
-          'suffix-word': buildSet('Exc', [
-            'module',
-          ]),
-        }),
+        'languages/@python/chapter.yaml': buildChapter(
+          'sets: { max-lines: { value: 150, in: [] }, suffix-word: { value: Exc, in: [module] } }',
+        ),
       }),
     );
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.SetWithoutEffect,
-        detail: [
-          'max-lines',
-          FindingReason.Default,
-        ],
-        family: LawFamily.Values,
-        subject: 'python',
-      },
+      prepareFinding(LawFamily.Values, FindingCode.SetWithoutEffect)(
+        'python',
+        'max-lines',
+        FindingReason.Default,
+      ),
     ]);
   });
 });
