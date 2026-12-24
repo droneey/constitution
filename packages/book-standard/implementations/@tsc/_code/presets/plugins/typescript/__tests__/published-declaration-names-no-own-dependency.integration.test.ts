@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 
 import {
   layFolder,
@@ -9,7 +9,7 @@ import {
   unitTsconfig,
 } from './published-declarations.fixtures.ts';
 
-afterAll(removeLaidFolders);
+afterEach(removeLaidFolders);
 
 const plugin = 'published-declaration-names-no-own-dependency.ts';
 

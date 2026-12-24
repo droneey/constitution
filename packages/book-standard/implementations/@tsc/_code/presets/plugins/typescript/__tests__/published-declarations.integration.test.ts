@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { afterAll, afterEach, describe, expect, it, spyOn } from 'bun:test';
+import { afterEach, describe, expect, it, spyOn } from 'bun:test';
 
 import { isVariableStatement, SyntaxKind } from 'typescript/ast';
 import { API } from 'typescript/async';
@@ -20,7 +20,7 @@ afterEach(async () => {
   await Promise.all(opened.splice(0).map((unit) => unit.close()));
 });
 
-afterAll(removeLaidFolders);
+afterEach(removeLaidFolders);
 
 const libraryFiles = {
   'shared/outside.ts': 'export const outside = 1;\n',

@@ -1,13 +1,13 @@
 import { readFileSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 
 import { API } from 'typescript/async';
 
 import { layFolder, removeLaidFolders, unitTsconfig } from './published-declarations.fixtures.ts';
 
-afterAll(removeLaidFolders);
+afterEach(removeLaidFolders);
 
 const book = path.join(import.meta.dir, '../../../../../../..');
 
