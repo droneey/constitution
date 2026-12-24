@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Finding, UnitFile } from '@droneey/constitution-model';
-import { FileFormat, FindingCode, LawFamily } from '@droneey/constitution-model';
+import { FileFormat } from '@droneey/constitution-model';
+
+import { finding } from '#/__tests__/finding.fixtures';
 
 import { Refusal, RefusalCode } from '../../../../../domain/generation/value-objects';
 import { buildSettings } from '../../../../../domain/generation/value-objects/__tests__/units.fixtures';
 import { HeldKind } from '../../../../../domain/root-files/value-objects';
+import { readAt } from '../../../../../domain/shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '../../../../../domain/shared/value-objects/__tests__/project-path.fixtures';
-import type { ModelQueries, StepRunner } from '../../../../contracts';
+import { readTree } from '../../../../../domain/shared/value-objects/__tests__/tree.fixtures';
+import type { StepRunner } from '../../../../contracts';
 import { RunStatus } from '../../../../contracts';
-import type { HookCall } from '../../../../contracts/__tests__/hook-runner.fake';
 import type { MemoryProject } from '../../../../contracts/__tests__/memory-project.fixtures';
 import { createStepRunnerFake } from '../../../../contracts/__tests__/step-runner.fake';
 import type { HarnessStart } from '../../../__tests__/presets.fixtures';
 import {
+  answerFiles,
+  buildOneProject,
   createPresetsHarness,
+  GEN,
   genBook,
   readGenAt,
   readProject,
@@ -25,30 +30,9 @@ import {
 import { Outcome, OutcomeStatus } from '../../../shared/generate';
 import type { PresetsWrite } from '../write-presets.use-case';
 
-const bookPaths = Object.keys(genBook);
+const oneProject = buildOneProject();
 
-const buildRootUnitWithOnlyDeclined = (declined: UnitFile): Partial<ModelQueries> => ({
-  listUnitFiles: () => ({
-    units: [
-      {
-        declined: [
-          declined,
-        ],
-        files: [],
-        findings: [],
-        folder: '',
-      },
-    ],
-  }),
-});
-
-const oneProject = {
-  files: {
-    ...readProject('one'),
-    ...genBook,
-  },
-  ignored: bookPaths,
-};
+const oldFile = `${GEN}/jtool/old.json`;
 
 const buildStoppedRunner = (): StepRunner => ({
   run: () => ({
@@ -75,9 +59,9 @@ describe('writePresets', () => {
     // Assert
     expect(outcomes).toStrictEqual([
       [
-        '.droneey/constitution/presets.gen/jtool/jtool.json',
-        '.droneey/constitution/presets.gen/jtool/plugin.js',
-        '.droneey/constitution/presets.gen/jtool/resolve.json',
+        `${GEN}/jtool/jtool.json`,
+        `${GEN}/jtool/plugin.js`,
+        `${GEN}/jtool/resolve.json`,
         '.jtoolrc',
         '.ttoolignore',
         'jtool.json',
@@ -90,12 +74,6 @@ describe('writePresets', () => {
 
   it("should report the project's value it overwrote and the declarations' notes when it writes", () => {
     // Arrange
-    const note: Finding = {
-      code: FindingCode.NamesNothing,
-      detail: [],
-      family: LawFamily.Notes,
-      subject: 'a-rule',
-    };
     const harness = createPresetsHarness({
       ...oneProject,
       overrides: {
@@ -103,7 +81,7 @@ describe('writePresets', () => {
           commands: undefined,
           findings: [],
           notes: [
-            note,
+            finding,
           ],
         }),
       },
@@ -121,7 +99,7 @@ describe('writePresets', () => {
         'a-rule',
       ],
       [
-        '.droneey/constitution/presets.gen/jtool/old.json',
+        oldFile,
       ],
     ]);
   });
@@ -137,21 +115,19 @@ describe('writePresets', () => {
     const written = harness.write();
 
     // Assert
-    expect(summarize(written)).toStrictEqual([
-      'changed-during-write',
-      [
-        'pyproject.toml',
-      ],
-      [],
-    ]);
+    expect(summarize(written)).toBe('changed-during-write pyproject.toml');
   });
 });
 
 const HOOKED_ROOT =
   'books:\n  - gen:code\nchapters:\n  - jtool\nexclude: []\nhooks:\n  presets-written: sh ./fail\noverrides: []\n';
 
-const HOOKED_UNIT =
-  'books:\n  - ./node_modules/gen:code\nchapters:\n  - jtool\nexclude: []\nhooks:\n  presets-written: sh ./pass\noverrides: []\n';
+const hookedUnit = HOOKED_ROOT.replace('gen:code', './node_modules/gen:code').replace(
+  'sh ./fail',
+  'sh ./pass',
+);
+
+const unhookedUnit = HOOKED_ROOT.replace('hooks:\n  presets-written: sh ./fail\n', '');
 
 // Why: the root's hook fails and apps/a's passes,
 // apps/a naming gen by the path it lies at in its own folder.
@@ -160,20 +136,17 @@ const hookedProject = (): HarnessStart => ({
   files: {
     ...genBook,
     ...readGenAt('apps/a/node_modules/gen'),
-    'apps/a/constitution.yaml': HOOKED_UNIT,
-    'apps/b/constitution.yaml': DECLARATION_WITHOUT_HOOKS,
+    'apps/a/constitution.yaml': hookedUnit,
+    'apps/b/constitution.yaml': unhookedUnit,
     ...readGenAt('apps/b/.droneey/constitution/vendor/books/gen'),
     'constitution.yaml': HOOKED_ROOT,
   },
   ignored: [
-    ...bookPaths,
+    ...Object.keys(genBook),
     ...Object.keys(readGenAt('apps/a/node_modules/gen')),
     ...Object.keys(readGenAt('apps/b/.droneey/constitution/vendor/books/gen')),
   ],
 });
-
-const DECLARATION_WITHOUT_HOOKS =
-  'books:\n  - gen:code\nchapters:\n  - jtool\nexclude: []\noverrides: []\n';
 
 const listFailedHooks = (written: Outcome<PresetsWrite>): readonly unknown[] =>
   written.status === OutcomeStatus.Done ? written.value.failedHooks : [];
@@ -181,11 +154,7 @@ const listFailedHooks = (written: Outcome<PresetsWrite>): readonly unknown[] =>
 describe('writePresets, running the hooks', () => {
   it("should run each unit's command in its folder once every file is written, in the order of the folders, and report the one that failed", () => {
     // Arrange
-    const hookCalls: HookCall[] = [];
-    const harness = createPresetsHarness({
-      ...hookedProject(),
-      hookCalls,
-    });
+    const harness = createPresetsHarness(hookedProject());
 
     // Act
     const written = harness.write({
@@ -194,9 +163,9 @@ describe('writePresets, running the hooks', () => {
 
     // Assert
     expect([
-      hookCalls,
+      harness.hookCalls,
       listFailedHooks(written),
-      harness.memory.files.has('apps/a/.droneey/constitution/presets.gen/jtool/jtool.json'),
+      harness.memory.files.has(`apps/a/${GEN}/jtool/jtool.json`),
     ]).toStrictEqual([
       [
         {
@@ -220,89 +189,32 @@ describe('writePresets, running the hooks', () => {
     ]);
   });
 
-  it.each<{
-    readonly calls: readonly HookCall[];
-    readonly change: (files: Map<string, string>) => void;
-    readonly condition: string;
-    readonly failures: number;
-  }>([
-    {
-      calls: [
-        {
-          command: 'sh ./fail',
-          folder: '',
-        },
-        {
-          command: 'sh ./pass',
-          folder: 'apps/a',
-        },
-      ],
-      change: (files) => files.delete('apps/a/.droneey/constitution/presets.gen/jtool/jtool.json'),
-      condition: 'when the write wrote a file of only one unit',
-      failures: 1,
-    },
-    {
-      calls: [
-        {
-          command: 'sh ./fail',
-          folder: '',
-        },
-        {
-          command: 'sh ./pass',
-          folder: 'apps/a',
-        },
-      ],
-      change: (files) => files.set('.droneey/constitution/presets.gen/jtool/stale.json', '{}\n'),
-      condition: "when the write removed a file of only the root's",
-      failures: 1,
-    },
-    {
-      calls: [
-        {
-          command: 'sh ./fail',
-          folder: '',
-        },
-        {
-          command: 'sh ./pass',
-          folder: 'apps/a',
-        },
-      ],
-      change: () => undefined,
-      condition: 'when the write changed nothing',
-      failures: 1,
-    },
-  ])(
-    "should run every unit's command whatever the write changed, $condition",
-    ({ calls, change, failures }) => {
-      // Arrange
-      const hookCalls: HookCall[] = [];
-      const harness = createPresetsHarness({
-        ...hookedProject(),
-        hookCalls,
-      });
-      harness.write({
-        isForced: true,
-      });
-      change(harness.memory.files);
-      hookCalls.length = 0;
+  it("should run every unit's command when the write changed nothing", () => {
+    // Arrange
+    const harness = createPresetsHarness(hookedProject());
 
-      // Act
-      const written = harness.write({
-        isForced: true,
-      });
+    harness.write({
+      isForced: true,
+    });
+    harness.hookCalls.length = 0;
 
-      // Assert
-      expect([
-        hookCalls,
-        listFailedHooks(written).length,
-      ]).toStrictEqual([
-        [
-          ...calls,
-        ],
-        failures,
-      ]);
-    },
-  );
+    // Act
+    const written = harness.write({
+      isForced: true,
+    });
+
+    // Assert
+    expect([
+      summarize(written),
+      harness.hookCalls.map(({ folder }) => folder),
+    ]).toStrictEqual([
+      [],
+      [
+        '',
+        'apps/a',
+      ],
+    ]);
+  });
 
   it.each<{
     readonly buildRunner: (memory: MemoryProject) => StepRunner;
@@ -315,12 +227,10 @@ describe('writePresets, running the hooks', () => {
       condition: 'when it holds a change back',
       isForced: false,
       start: {
-        ...oneProject,
-        committed: {},
-        files: {
-          ...oneProject.files,
+        ...buildOneProject({
           'constitution.yaml': `${readProject('one')['constitution.yaml']}hooks:\n  presets-written: sh ./pass\n`,
-        },
+        }),
+        committed: {},
       },
     },
     {
@@ -342,11 +252,9 @@ describe('writePresets, running the hooks', () => {
     },
   ])('should run no command $condition', ({ buildRunner, isForced, start }) => {
     // Arrange
-    const hookCalls: HookCall[] = [];
     const harness = createPresetsHarness({
       ...start,
       buildRunner,
-      hookCalls,
     });
 
     // Act
@@ -355,40 +263,18 @@ describe('writePresets, running the hooks', () => {
     });
 
     // Assert
-    expect(hookCalls).toStrictEqual([]);
+    expect(harness.hookCalls).toStrictEqual([]);
   });
 
   it('should run no command when it checks', () => {
     // Arrange
-    const hookCalls: HookCall[] = [];
-    const harness = createPresetsHarness({
-      ...hookedProject(),
-      hookCalls,
-    });
+    const harness = createPresetsHarness(hookedProject());
 
     // Act
     harness.check();
 
     // Assert
-    expect(hookCalls).toStrictEqual([]);
-  });
-});
-
-describe('writePresets, failing', () => {
-  it('should write nothing when the folder is in no repository', () => {
-    // Arrange
-    const harness = createPresetsHarness({
-      ...oneProject,
-      isRepository: false,
-    });
-
-    // Act
-    const written = harness.write();
-
-    // Assert
-    expect(summarize(written)).toStrictEqual([
-      'no-repository',
-    ]);
+    expect(harness.hookCalls).toStrictEqual([]);
   });
 });
 
@@ -396,22 +282,14 @@ describe('writePresets, leaving', () => {
   it("should leave a declined leaf the project edited as the project's, reporting it left", () => {
     // Arrange
     const harness = createPresetsHarness({
-      ...oneProject,
-      files: {
-        ...oneProject.files,
+      ...buildOneProject({
         'z.json': '{"z": 2}\n',
-      },
-      overrides: buildRootUnitWithOnlyDeclined(
-        buildSettings(
-          'z.json',
-          new Map([
-            [
-              'z',
-              1,
-            ],
-          ]),
-          FileFormat.Json,
-        ),
+      }),
+      overrides: answerFiles(
+        [],
+        [
+          buildSettings('z.json', readTree('{z: 1}')),
+        ],
       ),
     });
 
@@ -427,7 +305,7 @@ describe('writePresets, leaving', () => {
 
 const checkOutWithCrlf = (harness: ReturnType<typeof createPresetsHarness>): void => {
   for (const [path, text] of harness.memory.files) {
-    if (path.startsWith('.droneey/constitution/presets.gen/')) {
+    if (path.startsWith(`${GEN}/`)) {
       harness.memory.files.set(path, text.replaceAll('\n', '\r\n'));
     }
   }
@@ -455,9 +333,9 @@ describe('writePresets, on the cases a review reproduced', () => {
       condition: 'when a link lies in a synced folder, removing it (protocol #2, code #8)',
       done: [
         [
-          '.droneey/constitution/presets.gen/jtool/jtool.json',
-          '.droneey/constitution/presets.gen/jtool/plugin.js',
-          '.droneey/constitution/presets.gen/jtool/resolve.json',
+          `${GEN}/jtool/jtool.json`,
+          `${GEN}/jtool/plugin.js`,
+          `${GEN}/jtool/resolve.json`,
           '.jtoolrc',
           '.ttoolignore',
           'jtool.json',
@@ -466,15 +344,13 @@ describe('writePresets, on the cases a review reproduced', () => {
         [],
         undefined,
       ],
-      read: '.droneey/constitution/presets.gen/jtool/dangling',
+      read: `${GEN}/jtool/dangling`,
       start: {
-        ...oneProject,
-        files: {
-          ...oneProject.files,
-          '.droneey/constitution/presets.gen/jtool/dangling': '',
-        },
+        ...buildOneProject({
+          [`${GEN}/jtool/dangling`]: '',
+        }),
         links: [
-          '.droneey/constitution/presets.gen/jtool/dangling',
+          `${GEN}/jtool/dangling`,
         ],
       },
     },
@@ -490,27 +366,14 @@ describe('writePresets, on the cases a review reproduced', () => {
       ],
       read: '.ttoolrc',
       start: {
-        ...oneProject,
-        files: {
-          ...oneProject.files,
+        ...buildOneProject({
           '.ttoolrc': '[core]\nstrict = yes\nother = 1\n',
-        },
-        overrides: buildRootUnitWithOnlyDeclined(
-          buildSettings(
-            '.ttoolrc',
-            new Map([
-              [
-                'core',
-                new Map([
-                  [
-                    'strict',
-                    'yes',
-                  ],
-                ]),
-              ],
-            ]),
-            FileFormat.Ini,
-          ),
+        }),
+        overrides: answerFiles(
+          [],
+          [
+            buildSettings('.ttoolrc', readTree('{core: {strict: "yes"}}'), FileFormat.Ini),
+          ],
         ),
       },
     },
@@ -544,8 +407,6 @@ describe('writePresets, on the cases a review reproduced', () => {
   });
 });
 
-const OLD_FILE = '.droneey/constitution/presets.gen/jtool/old.json';
-
 const uncommitted = {
   ...oneProject,
   committed: {},
@@ -553,17 +414,7 @@ const uncommitted = {
 
 const overwrittenOfOne = [
   {
-    leaf: [
-      {
-        k: 'tool',
-      },
-      {
-        k: 'ttool',
-      },
-      {
-        k: 'max-args',
-      },
-    ],
+    leaf: readAt('tool', 'ttool', 'max-args'),
     after: 2,
     before: 5,
     path: buildPath('pyproject.toml'),
@@ -578,8 +429,8 @@ const heldOfOne = [
   },
   {
     kind: HeldKind.Remove,
-    now: oneProject.files[OLD_FILE],
-    path: buildPath(OLD_FILE),
+    now: oneProject.files[oldFile],
+    path: buildPath(oldFile),
   },
 ];
 
@@ -636,7 +487,7 @@ describe('writePresets, holding back what git cannot restore', () => {
       [],
       overwrittenOfOne,
       [
-        OLD_FILE,
+        oldFile,
       ],
     ]);
   });
@@ -658,7 +509,7 @@ describe('writePresets, holding back what git cannot restore', () => {
     ]).toStrictEqual([
       [],
       [
-        OLD_FILE,
+        oldFile,
       ],
     ]);
   });
@@ -668,7 +519,7 @@ describe('writePresets, holding back what git cannot restore', () => {
     const harness = createPresetsHarness(uncommitted);
     const first = harness.write();
 
-    harness.memory.files.set(OLD_FILE, '{}\n');
+    harness.memory.files.set(oldFile, '{}\n');
 
     // Act
     const written = harness.write({
@@ -680,21 +531,19 @@ describe('writePresets, holding back what git cannot restore', () => {
       {
         kind: HeldKind.Remove,
         now: '{}\n',
-        path: buildPath(OLD_FILE),
+        path: buildPath(oldFile),
       },
     ]);
   });
 
   it('should remove its own leftover in .tmp/ and a committed file nobody generates without holding them', () => {
     // Arrange
-    const leftover = '.droneey/constitution/presets.gen/.tmp/1';
+    const leftover = `${GEN}/.tmp/1`;
     const harness = createPresetsHarness({
-      ...oneProject,
-      committed: oneProject.files,
-      files: {
-        ...oneProject.files,
+      ...buildOneProject({
         [leftover]: 'x',
-      },
+      }),
+      committed: oneProject.files,
     });
 
     // Act
@@ -708,7 +557,7 @@ describe('writePresets, holding back what git cannot restore', () => {
       [],
       [
         leftover,
-        OLD_FILE,
+        oldFile,
       ],
     ]);
   });

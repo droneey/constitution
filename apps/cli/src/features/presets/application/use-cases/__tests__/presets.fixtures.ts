@@ -1,9 +1,12 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
+import type { UnitFile } from '@droneey/constitution-model';
+
 import { repositoryRoot } from '#/__tests__/repository.fixtures';
 
 import { FailureKind } from '../../../domain/generation/value-objects';
+import { buildUnit } from '../../../domain/generation/value-objects/__tests__/units.fixtures';
 import { ProjectFolder } from '../../../domain/shared/value-objects';
 import type { ModelQueries, StepRunner, VersionControl } from '../../contracts';
 import type { HookCall } from '../../contracts/__tests__/hook-runner.fake';
@@ -62,10 +65,34 @@ const genExtraBook = readFolder(
 const readProject = (name: string): Readonly<Record<string, string>> =>
   readFolder(join(acceptanceFolder, 'fixtures', name, 'project'), '');
 
+const GEN = '.droneey/constitution/presets.gen';
+
+const buildOneProject = (files: Readonly<Record<string, string>> = {}) => ({
+  files: {
+    ...readProject('one'),
+    ...genBook,
+    ...files,
+  },
+  ignored: Object.keys(genBook),
+});
+
+// Why: the model answers one unit, the root, with these files alone.
+const answerFiles = (
+  files: readonly UnitFile[],
+  declined: readonly UnitFile[] = [],
+): Partial<ModelQueries> => ({
+  listUnitFiles: () => ({
+    units: [
+      buildUnit('', files, declined),
+    ],
+  }),
+});
+
 type WriteAnswer = Partial<Pick<WriteInput, 'confirmed' | 'isForced'>>;
 
 interface PresetsHarness {
   readonly check: () => Outcome<PresetsCheck>;
+  readonly hookCalls: HookCall[];
   readonly memory: MemoryProject;
   readonly write: (answer?: WriteAnswer) => Outcome<PresetsWrite>;
 }
@@ -73,17 +100,16 @@ interface PresetsHarness {
 interface HarnessStart extends MemoryStart {
   readonly buildRunner?: (memory: MemoryProject) => StepRunner;
   readonly buildVersionControl?: (memory: MemoryProject) => VersionControl;
-  readonly hookCalls?: HookCall[];
   readonly overrides?: Partial<ModelQueries>;
 }
 
 const createPresetsHarness = ({
   overrides = {},
   buildRunner = createStepRunnerFake,
-  hookCalls = [],
   buildVersionControl = createVersionControlFake,
   ...start
 }: HarnessStart): PresetsHarness => {
+  const hookCalls: HookCall[] = [];
   const memory = createMemoryProject(start);
   const dependencies: Parameters<typeof createWritePresets>[0] = {
     hookRunner: createHookRunnerFake(hookCalls),
@@ -101,6 +127,7 @@ const createPresetsHarness = ({
 
   return {
     check: () => createCheckPresets(dependencies)(context),
+    hookCalls,
     memory,
     write: ({ confirmed = [], isForced = false } = {}) =>
       createWritePresets(dependencies)({
@@ -116,12 +143,10 @@ const summarize = (outcome: Outcome<PresetsCheck> | Outcome<PresetsWrite>): unkn
     return outcome.failure.kind === FailureKind.Refused
       ? [
           outcome.failure.refusal.code,
-          outcome.failure.refusal.paths,
-          outcome.failure.refusal.leaves,
-        ]
-      : [
-          outcome.failure.kind,
-        ];
+          ...outcome.failure.refusal.paths,
+          ...outcome.failure.refusal.leaves.map((leaf) => JSON.stringify(leaf)),
+        ].join(' ')
+      : outcome.failure.kind;
   }
 
   return 'differences' in outcome.value
@@ -143,7 +168,10 @@ const summarizeLeft = (outcome: Outcome<PresetsWrite>): readonly string[] =>
 
 export type { HarnessStart };
 export {
+  answerFiles,
+  buildOneProject,
   createPresetsHarness,
+  GEN,
   genBook,
   genExtraBook,
   nestedBooks,

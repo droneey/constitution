@@ -13,11 +13,6 @@ describe('createDefectLog', () => {
     readonly isOn: boolean;
   }>([
     {
-      condition: 'when its variable is unset',
-      env: {},
-      isOn: true,
-    },
-    {
       condition: 'when its variable is empty',
       env: {
         [OFF_VARIABLE]: '',

@@ -1,23 +1,28 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Finding } from '@droneey/constitution-model';
 import {
   describeFinding,
   describeInputProblem,
-  FindingCode,
   InputProblemCode,
-  LawFamily,
 } from '@droneey/constitution-model';
 
+import { finding } from '#/__tests__/finding.fixtures';
 import { markedTheme, markedThemes } from '#/__tests__/themes.fixtures';
 
+import { buildWrite } from '../../../application/use-cases/__tests__/presets-write.fixtures';
 import { DifferenceKind } from '../../../domain/drift/value-objects';
 import type { Failure } from '../../../domain/generation/value-objects';
-import { FailureKind, Refusal, RefusalCode } from '../../../domain/generation/value-objects';
+import { FailureKind, RefusalCode } from '../../../domain/generation/value-objects';
 import type { OverwrittenLeaf } from '../../../domain/root-files/value-objects';
 import { HeldKind } from '../../../domain/root-files/value-objects';
 import { ProjectFolder } from '../../../domain/shared/value-objects';
+import {
+  readAt,
+  stepToItem,
+  stepToKeyed,
+} from '../../../domain/shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import { readTree } from '../../../domain/shared/value-objects/__tests__/tree.fixtures';
 import { ExitCode } from '../../constants';
 import {
   DECLINED,
@@ -38,13 +43,6 @@ import {
 } from '../presets-report.messages';
 import { PresetsReport } from '../presets-report.renderer';
 
-const finding: Finding = {
-  code: FindingCode.LeafClash,
-  detail: [],
-  family: LawFamily.PresetEntries,
-  subject: 'a-rule',
-};
-
 const project = ProjectFolder.require('/work');
 
 const missingRoot = {
@@ -53,29 +51,10 @@ const missingRoot = {
 };
 
 const overwritten: OverwrittenLeaf = {
-  leaf: [
-    {
-      k: 'a',
-    },
-  ],
-  after: new Map([
-    [
-      'x',
-      1,
-    ],
-  ]),
+  leaf: readAt('a'),
+  after: readTree('{x: 1}'),
   before: undefined,
   path: buildPath('a.json'),
-};
-
-const noWrite = {
-  failedHooks: [],
-  held: [],
-  left: [],
-  notes: [],
-  overwritten: [],
-  removed: [],
-  written: [],
 };
 
 const writtenFinding = `${finding.family} ${finding.code} ${finding.subject}: ${describeFinding(finding)}`;
@@ -88,16 +67,10 @@ describe('PresetsReport.writeWrite', () => {
   it('should print a record a line for each written, removed, overwritten and left path, and a note for each finding, when a write is done', () => {
     // Act
     const report = PresetsReport.writeWrite(
-      {
-        failedHooks: [],
-        held: [],
+      buildWrite({
         left: [
           {
-            leaf: [
-              {
-                k: 'b',
-              },
-            ],
+            leaf: readAt('b'),
             path: buildPath('b.json'),
           },
         ],
@@ -113,7 +86,7 @@ describe('PresetsReport.writeWrite', () => {
         written: [
           buildPath('a.json'),
         ],
-      },
+      }),
       markedThemes,
     );
 
@@ -125,11 +98,7 @@ describe('PresetsReport.writeWrite', () => {
         held: [],
         left: [
           {
-            leaf: [
-              {
-                k: 'b',
-              },
-            ],
+            leaf: readAt('b'),
             path: 'b.json',
           },
         ],
@@ -138,11 +107,7 @@ describe('PresetsReport.writeWrite', () => {
         ],
         overwritten: [
           {
-            leaf: [
-              {
-                k: 'a',
-              },
-            ],
+            leaf: readAt('a'),
             after: {
               x: 1,
             },
@@ -172,8 +137,7 @@ describe('PresetsReport.writeWrite', () => {
   it('should fail and print each failed hook with its unit, command, exit and output when a hook fails after a write', () => {
     // Act
     const report = PresetsReport.writeWrite(
-      {
-        ...noWrite,
+      buildWrite({
         failedHooks: [
           {
             code: 3,
@@ -188,7 +152,7 @@ describe('PresetsReport.writeWrite', () => {
             unit: buildPath('apps/a'),
           },
         ],
-      },
+      }),
       markedThemes,
     );
 
@@ -208,8 +172,7 @@ describe('PresetsReport.writeWrite', () => {
   it('should fail, list each held change with what it would destroy and name --force, when a write holds changes back', () => {
     // Act
     const report = PresetsReport.writeWrite(
-      {
-        ...noWrite,
+      buildWrite({
         held: [
           {
             kind: HeldKind.Overwrite,
@@ -229,7 +192,7 @@ describe('PresetsReport.writeWrite', () => {
             path: buildPath('p/link'),
           },
         ],
-      },
+      }),
       markedThemes,
     );
 
@@ -237,17 +200,13 @@ describe('PresetsReport.writeWrite', () => {
     expect(report).toStrictEqual({
       code: ExitCode.Failure,
       document: {
-        failedHooks: [],
+        ...buildWrite(),
         held: [
           {
             kind: HeldKind.Overwrite,
             leaves: [
               {
-                leaf: [
-                  {
-                    k: 'a',
-                  },
-                ],
+                leaf: readAt('a'),
                 after: {
                   x: 1,
                 },
@@ -268,11 +227,6 @@ describe('PresetsReport.writeWrite', () => {
             text: undefined,
           },
         ],
-        left: [],
-        notes: [],
-        overwritten: [],
-        removed: [],
-        written: [],
       },
       errors: [
         [
@@ -312,8 +266,7 @@ describe('PresetsReport.writeDeclined', () => {
   it('should fail and say only that nothing was written, besides the notes, when its person declines a held write', () => {
     // Act
     const report = PresetsReport.writeDeclined(
-      {
-        ...noWrite,
+      buildWrite({
         held: [
           {
             kind: HeldKind.Remove,
@@ -324,7 +277,7 @@ describe('PresetsReport.writeDeclined', () => {
         notes: [
           finding,
         ],
-      },
+      }),
       markedThemes,
     );
 
@@ -351,16 +304,8 @@ describe('PresetsReport.writeCheck', () => {
           {
             kind: DifferenceKind.Changed,
             leaves: [
-              [
-                {
-                  k: 'a',
-                },
-              ],
-              [
-                {
-                  k: 'b',
-                },
-              ],
+              readAt('a'),
+              readAt('b'),
             ],
             path: buildPath('a.json'),
           },
@@ -403,16 +348,8 @@ describe('PresetsReport.writeCheck', () => {
           {
             kind: DifferenceKind.Changed,
             leaves: [
-              [
-                {
-                  k: 'a',
-                },
-              ],
-              [
-                {
-                  k: 'b',
-                },
-              ],
+              readAt('a'),
+              readAt('b'),
             ],
             path: 'a.json',
           },
@@ -434,6 +371,7 @@ describe('PresetsReport.writeCheck', () => {
       },
     ]);
   });
+
   it('should print each leaf as a dotted path, quoting each key and key value that is not a plain word, when a check finds a difference', () => {
     // Act
     const report = PresetsReport.writeCheck(
@@ -442,72 +380,14 @@ describe('PresetsReport.writeCheck', () => {
           {
             kind: DifferenceKind.Changed,
             leaves: [
-              [
-                {
-                  k: 'rules',
-                },
-                {
-                  k: 'max-params',
-                },
-              ],
-              [
-                {
-                  k: '$schema',
-                },
-              ],
-              [
-                {
-                  k: '_a9',
-                },
-                {
-                  k: 'b$-_0',
-                },
-              ],
-              [
-                {
-                  k: 'overrides',
-                },
-                {
-                  k: '**/*.ts',
-                },
-              ],
-              [
-                {
-                  k: '1a',
-                },
-                {
-                  k: 'a.b',
-                },
-              ],
-              [
-                {
-                  k: 'pre-commit',
-                },
-                {
-                  k: 'jobs',
-                },
-                {
-                  f: 'name',
-                  v: 'secrets',
-                },
-              ],
-              [
-                {
-                  k: 'l',
-                },
-                {
-                  f: 'n',
-                  v: 'a b',
-                },
-              ],
-              [
-                {
-                  k: 'extends',
-                },
-                {
-                  i: '.droneey/a.jsonc',
-                },
-              ],
+              readAt('rules', 'max-params'),
+              readAt('$schema'),
+              readAt('_a9', 'b$-_0'),
+              readAt('overrides', '**/*.ts'),
+              readAt('1a', 'a.b'),
+              readAt('pre-commit', 'jobs', stepToKeyed('name', 'secrets')),
+              readAt('l', stepToKeyed('n', 'a b')),
+              readAt('extends', stepToItem('.droneey/a.jsonc')),
             ],
             path: buildPath('a.json'),
           },
@@ -526,52 +406,31 @@ describe('PresetsReport.writeCheck', () => {
 
 describe('PresetsReport.writeFailure', () => {
   it.each<{
+    readonly code: ExitCode;
     readonly condition: string;
-    readonly document: unknown;
-    readonly errors: readonly string[];
+    readonly error: string;
     readonly failure: Failure;
   }>([
     {
+      code: ExitCode.Usage,
       condition: 'when the folder is in no repository',
-      document: {
-        failure: {
-          kind: FailureKind.NoRepository,
-        },
-      },
-      errors: [
-        `<error>✗</error> *${NO_REPOSITORY} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
-      ],
+      error: `<error>✗</error> *${NO_REPOSITORY} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
       failure: {
         kind: FailureKind.NoRepository,
       },
     },
     {
+      code: ExitCode.Usage,
       condition: 'when the folder holds no project',
-      document: {
-        failure: {
-          kind: FailureKind.NoProject,
-        },
-      },
-      errors: [
-        `<error>✗</error> *${NO_PROJECT} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
-      ],
+      error: `<error>✗</error> *${NO_PROJECT} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
       failure: {
         kind: FailureKind.NoProject,
       },
     },
     {
+      code: ExitCode.Usage,
       condition: 'when the model refuses the project',
-      document: {
-        failure: {
-          kind: FailureKind.InputRefused,
-          problems: [
-            missingRoot,
-          ],
-        },
-      },
-      errors: [
-        `<error>✗</error> *${INPUT_REFUSED}*\n  ${describeInputProblem(missingRoot)}\n${hint(READ_AGAIN)}`,
-      ],
+      error: `<error>✗</error> *${INPUT_REFUSED}*\n  ${describeInputProblem(missingRoot)}\n${hint(READ_AGAIN)}`,
       failure: {
         kind: FailureKind.InputRefused,
         problems: [
@@ -580,73 +439,42 @@ describe('PresetsReport.writeFailure', () => {
       },
     },
     {
+      code: ExitCode.Failure,
       condition: 'when the write is refused',
-      document: {
-        failure: {
-          kind: FailureKind.Refused,
-          refusal: {
-            code: RefusalCode.RootFileUneditable,
-            findings: [
-              finding,
-            ],
-            leaves: [
-              [
-                {
-                  k: 'a',
-                },
-              ],
-            ],
-            paths: [
-              'a.yaml',
-            ],
-          },
-        },
-      },
-      errors: [
-        [
-          `<error>✗</error> *${REFUSED} ${RefusalCode.RootFileUneditable}*`,
-          '  <accent>a.yaml</accent>',
-          '  a',
-          `  ${writtenFinding}`,
-          hint(READ_AGAIN),
-        ].join('\n'),
-      ],
+      error: `<error>✗</error> *${REFUSED} root-file-uneditable*\n  <accent>a.yaml</accent>\n  a\n  ${writtenFinding}\n${hint(READ_AGAIN)}`,
       failure: {
         kind: FailureKind.Refused,
         refusal: {
-          ...Refusal.create(
-            RefusalCode.RootFileUneditable,
-            [
-              'a.yaml',
-            ],
-            [
-              [
-                {
-                  k: 'a',
-                },
-              ],
-            ],
-          ),
+          code: RefusalCode.RootFileUneditable,
           findings: [
             finding,
+          ],
+          leaves: [
+            readAt('a'),
+          ],
+          paths: [
+            'a.yaml',
           ],
         },
       },
     },
   ])(
     'should name what failed on the standard error and in its JSON $condition',
-    ({ document, errors, failure }) => {
+    ({ code, error, failure }) => {
       // Act
       const report = PresetsReport.writeFailure(failure, project, markedThemes);
 
       // Assert
-      expect([
-        report.errors,
-        report.document,
-      ]).toStrictEqual([
-        errors,
-        document,
-      ]);
+      expect(report).toStrictEqual({
+        code,
+        document: {
+          failure,
+        },
+        errors: [
+          error,
+        ],
+        lines: [],
+      });
     },
   );
 });

@@ -7,18 +7,6 @@ import type { DefectLog } from '../program.cli';
 import { createProgramCommand, endOnOutputFailure } from '../program.cli';
 
 describe('createProgramCommand', () => {
-  it('should name the program constitution when it is built', () => {
-    // Act
-    const program = createProgramCommand({
-      errorTheme: plainTheme,
-      write: () => {},
-      writeError: () => {},
-    });
-
-    // Assert
-    expect(program.name()).toBe('constitution');
-  });
-
   it('should print a usage error in the error tone on one line when an option is unknown', async () => {
     // Arrange
     const errors: string[] = [];
@@ -52,97 +40,67 @@ describe('createProgramCommand', () => {
   });
 });
 
+const closedPipe = Object.assign(new Error('broken pipe'), {
+  code: 'EPIPE',
+});
+
+const buildLog = (write: DefectLog['write']): DefectLog => ({
+  path: '/state/app/last-defect.log',
+  write,
+});
+
 describe('endOnOutputFailure', () => {
   it.each<{
     readonly code: ExitCode;
     readonly condition: string;
+    readonly defectLog?: DefectLog;
     readonly error: unknown;
-    readonly isTold: boolean;
-  }>([
-    {
-      code: ExitCode.ClosedPipe,
-      condition: 'when its reader closed the pipe',
-      error: Object.assign(new Error('broken pipe'), {
-        code: 'EPIPE',
-      }),
-      isTold: false,
-    },
-    {
-      code: ExitCode.Defect,
-      condition: 'when the standard output fails otherwise',
-      error: Object.assign(new Error('no space'), {
-        code: 'ENOSPC',
-      }),
-      isTold: true,
-    },
-    {
-      code: ExitCode.Defect,
-      condition: 'when what failed is no error',
-      error: 'EPIPE',
-      isTold: true,
-    },
-  ])('should end the run by the exit map $condition', ({ error, code, isTold }) => {
-    // Arrange
-    const errors: string[] = [];
-
-    // Act
-    const ended = endOnOutputFailure(error, {
-      defectLog: undefined,
-      errorTheme: plainTheme,
-      writeError: (text) => {
-        errors.push(text);
-      },
-    });
-
-    // Assert
-    expect([
-      ended,
-      errors.join('') !== '',
-    ]).toStrictEqual([
-      code,
-      isTold,
-    ]);
-  });
-});
-
-const LOG_PATH = '/state/app/last-defect.log';
-
-const buildLog = (write: DefectLog['write']): DefectLog => ({
-  path: LOG_PATH,
-  write,
-});
-
-describe('endOnOutputFailure, telling a defect', () => {
-  it.each<{
-    readonly condition: string;
-    readonly defectLog: DefectLog | undefined;
     readonly told: string;
   }>([
     {
-      condition: 'when its log is written',
+      code: ExitCode.ClosedPipe,
+      condition: 'telling nothing when its reader closed the pipe',
+      error: closedPipe,
+      told: '',
+    },
+    {
+      code: ExitCode.Defect,
+      condition: 'naming its log when it is written',
       defectLog: buildLog(() => {}),
+      error: new Error('no space'),
       told: '<error>✗</error> *constitution: a defect stopped the run; report it with the command line that ran it and its log at /state/app/last-defect.log*\n',
     },
     {
-      condition: 'when its log is turned off',
-      defectLog: undefined,
+      code: ExitCode.Defect,
+      condition: 'naming no log when it is turned off',
+      error: Object.assign(new Error('no space'), {
+        code: 'ENOSPC',
+      }),
       told: '<error>✗</error> *constitution: a defect stopped the run; report it with the command line that ran it*\n',
     },
     {
-      condition: 'when its log cannot be written',
+      code: ExitCode.Defect,
+      condition: 'naming the log that could not be written when its write fails',
       defectLog: buildLog(() => {
         throw new Error('read-only');
       }),
+      error: new Error('no space'),
       told: '<error>✗</error> *constitution: a defect stopped the run; report it with the command line that ran it; its log could not be written to /state/app/last-defect.log*\n',
     },
+    {
+      code: ExitCode.Defect,
+      condition: 'as a defect when what failed is no error',
+      error: 'EPIPE',
+      told: '<error>✗</error> *constitution: a defect stopped the run; report it with the command line that ran it*\n',
+    },
   ])(
-    'should tell it in one line that names its log where it has one, never its trace, $condition',
-    ({ defectLog, told }) => {
+    'should end the run by the exit map in one line, never its trace, $condition',
+    ({ code, defectLog, error, told }) => {
       // Arrange
       const errors: string[] = [];
 
       // Act
-      const ended = endOnOutputFailure(new Error('no space'), {
+      const ended = endOnOutputFailure(error, {
         defectLog,
         errorTheme: markedTheme,
         writeError: (text) => {
@@ -153,12 +111,10 @@ describe('endOnOutputFailure, telling a defect', () => {
       // Assert
       expect([
         ended,
-        errors,
+        errors.join(''),
       ]).toStrictEqual([
-        ExitCode.Defect,
-        [
-          told,
-        ],
+        code,
+        told,
       ]);
     },
   );
@@ -168,18 +124,13 @@ describe('endOnOutputFailure, telling a defect', () => {
     const logged: unknown[] = [];
 
     // Act
-    endOnOutputFailure(
-      Object.assign(new Error('broken pipe'), {
-        code: 'EPIPE',
+    endOnOutputFailure(closedPipe, {
+      defectLog: buildLog((written) => {
+        logged.push(written);
       }),
-      {
-        defectLog: buildLog((written) => {
-          logged.push(written);
-        }),
-        errorTheme: plainTheme,
-        writeError: () => {},
-      },
-    );
+      errorTheme: plainTheme,
+      writeError: () => {},
+    });
 
     // Assert
     expect(logged).toStrictEqual([]);

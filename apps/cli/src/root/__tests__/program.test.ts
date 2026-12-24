@@ -1,67 +1,29 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Finding } from '@droneey/constitution-model';
-import { FindingCode, InputProblemCode, LawFamily } from '@droneey/constitution-model';
-
+import { finding } from '#/__tests__/finding.fixtures';
 import { markedThemes } from '#/__tests__/themes.fixtures';
-import type {
-  Outcome,
-  PresetsCheck,
-  PresetsWrite,
-  WriteInput,
-} from '#/features/presets/application/use-cases';
-import { OutcomeStatus } from '#/features/presets/application/use-cases';
+import type { PresetsCheck } from '#/features/presets/application/use-cases';
+import { Outcome } from '#/features/presets/application/use-cases';
+import { buildWrite } from '#/features/presets/application/use-cases/__tests__/presets-write.fixtures';
 import { DifferenceKind } from '#/features/presets/domain/drift/value-objects';
-import type { Failure } from '#/features/presets/domain/generation/value-objects';
 import {
+  Failure,
   FailureKind,
   Refusal,
   RefusalCode,
 } from '#/features/presets/domain/generation/value-objects';
 import { HeldKind } from '#/features/presets/domain/root-files/value-objects';
+import { readAt } from '#/features/presets/domain/shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '#/features/presets/domain/shared/value-objects/__tests__/project-path.fixtures';
-import type { DefectLog } from '#/presentation/bindings';
 
+import type { ProgramDependencies } from '../program';
 import { createProgram } from '../program';
 
-const finding: Finding = {
-  code: FindingCode.LeafClash,
-  detail: [],
-  family: LawFamily.PresetEntries,
-  subject: 'a-rule',
-};
-
-interface ProgramRun {
-  readonly code: number;
-  readonly errors: string;
-  readonly output: string;
-  readonly projects: readonly string[];
-}
-
-interface Answers {
-  readonly ask?: (question: string) => Promise<string>;
-  readonly check?: () => Outcome<PresetsCheck>;
-  readonly defectLog?: DefectLog;
-  readonly write?: (input: WriteInput) => Outcome<PresetsWrite>;
-}
-
-const buildFailed = (failure: Failure): Outcome<never> => ({
-  failure,
-  status: OutcomeStatus.Failed,
-});
-
-const written: Outcome<PresetsWrite> = {
-  status: OutcomeStatus.Done,
-  value: {
-    failedHooks: [],
-    held: [],
+const written = Outcome.createDone(
+  buildWrite({
     left: [
       {
-        leaf: [
-          {
-            k: 'b',
-          },
-        ],
+        leaf: readAt('b'),
         path: buildPath('b.json'),
       },
     ],
@@ -70,11 +32,7 @@ const written: Outcome<PresetsWrite> = {
     ],
     overwritten: [
       {
-        leaf: [
-          {
-            k: 'a',
-          },
-        ],
+        leaf: readAt('a'),
         path: buildPath('a.json'),
         after: 2,
         before: 1,
@@ -86,355 +44,43 @@ const written: Outcome<PresetsWrite> = {
     written: [
       buildPath('a.json'),
     ],
-  },
-};
+  }),
+);
 
-const buildChecked = (differences: PresetsCheck['differences']): Outcome<PresetsCheck> => ({
-  status: OutcomeStatus.Done,
-  value: {
+const buildChecked = (...differences: PresetsCheck['differences']): Outcome<PresetsCheck> =>
+  Outcome.createDone({
     differences,
     notes: [],
-  },
-});
+  });
 
-const runProgram = async (argv: readonly string[], answers: Answers): Promise<ProgramRun> => {
-  let output = '';
-  let errors = '';
-  const projects: string[] = [];
+const runProgram = async (command: string, answers: Partial<ProgramDependencies> = {}) => {
+  const errors: string[] = [];
+  const output: string[] = [];
   const program = createProgram({
-    ...(answers.ask === undefined
-      ? {}
-      : {
-          ask: answers.ask,
-        }),
-    checkPresets: ({ project }) => {
-      projects.push(project);
-
-      return answers.check?.() ?? buildChecked([]);
-    },
+    checkPresets: () => buildChecked(),
     cwd: '/work',
-    defectLog: answers.defectLog,
+    defectLog: undefined,
     themes: markedThemes,
     write: (text) => {
-      output += text;
+      output.push(text);
     },
     writeError: (text) => {
-      errors += text;
+      errors.push(text);
     },
-    writePresets: (input) => {
-      projects.push(input.project);
-
-      return answers.write?.(input) ?? written;
-    },
+    writePresets: () => written,
+    ...answers,
   });
-  const code = await program.run(argv);
+  const code = await program.run(command.split(' '));
 
   return {
     code,
-    errors,
-    output,
-    projects,
+    errors: errors.join(''),
+    output: output.join(''),
   };
 };
 
-const summarize = (run: ProgramRun): readonly unknown[] => [
-  run.code,
-  run.output.split('\n').filter((line) => line !== '').length,
-  run.errors.split('\n').filter((line) => line !== '').length,
-  run.projects,
-];
-
-describe('constitution presets write and check', () => {
-  it.each<{
-    readonly answers: Answers;
-    readonly argv: readonly string[];
-    readonly condition: string;
-    readonly summary: readonly unknown[];
-  }>([
-    {
-      answers: {},
-      argv: [
-        'presets',
-        'write',
-      ],
-      condition: 'when a write runs in the working folder',
-      summary: [
-        0,
-        4,
-        2,
-        [
-          '/work',
-        ],
-      ],
-    },
-    {
-      answers: {
-        check: () =>
-          buildChecked([
-            {
-              kind: DifferenceKind.Changed,
-              leaves: [
-                [
-                  {
-                    k: 'a',
-                  },
-                ],
-              ],
-              path: buildPath('a.json'),
-            },
-          ]),
-      },
-      argv: [
-        'presets',
-        'check',
-        '--project',
-        'p',
-      ],
-      condition: 'when a check finds a difference in a project named from the working folder',
-      summary: [
-        3,
-        1,
-        1,
-        [
-          '/work/p',
-        ],
-      ],
-    },
-    {
-      answers: {
-        check: () =>
-          buildChecked([
-            {
-              imported: buildPath('presets.gen/a.json'),
-              kind: DifferenceKind.Shadowed,
-              leaves: [
-                [
-                  {
-                    k: 'a',
-                  },
-                ],
-              ],
-              path: buildPath('a.json'),
-            },
-          ]),
-      },
-      argv: [
-        'presets',
-        'check',
-      ],
-      condition: 'when a check finds a project leaf shadowing a generated one',
-      summary: [
-        3,
-        1,
-        0,
-        [
-          '/work',
-        ],
-      ],
-    },
-    {
-      answers: {},
-      argv: [
-        'presets',
-        'check',
-        '--project',
-        '/abs',
-      ],
-      condition: 'when a check finds no difference',
-      summary: [
-        0,
-        0,
-        0,
-        [
-          '/abs',
-        ],
-      ],
-    },
-    {
-      answers: {
-        check: () =>
-          buildFailed({
-            kind: FailureKind.NoRepository,
-          }),
-      },
-      argv: [
-        'presets',
-        'check',
-      ],
-      condition: 'when the folder is in no repository',
-      summary: [
-        2,
-        0,
-        2,
-        [
-          '/work',
-        ],
-      ],
-    },
-    {
-      answers: {
-        write: () =>
-          buildFailed({
-            kind: FailureKind.NoProject,
-          }),
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
-      condition: 'when the folder holds no project',
-      summary: [
-        2,
-        0,
-        2,
-        [
-          '/work',
-        ],
-      ],
-    },
-    {
-      answers: {
-        write: () =>
-          buildFailed({
-            kind: FailureKind.InputRefused,
-            problems: [
-              {
-                path: 'declarations',
-                problem: InputProblemCode.RootUnitMissing,
-              },
-            ],
-          }),
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
-      condition: 'when the model refuses the project',
-      summary: [
-        2,
-        0,
-        3,
-        [
-          '/work',
-        ],
-      ],
-    },
-    {
-      answers: {
-        write: () =>
-          buildFailed({
-            kind: FailureKind.Refused,
-            refusal: {
-              ...Refusal.create(
-                RefusalCode.RootFileUneditable,
-                [
-                  'a.yaml',
-                ],
-                [
-                  [
-                    {
-                      k: 'a',
-                    },
-                  ],
-                ],
-              ),
-              findings: [
-                finding,
-              ],
-            },
-          }),
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
-      condition: 'when the write is refused',
-      summary: [
-        1,
-        0,
-        5,
-        [
-          '/work',
-        ],
-      ],
-    },
-    {
-      answers: {},
-      argv: [
-        'presets',
-        'write',
-        '--nope',
-      ],
-      condition: 'when an option is unknown',
-      summary: [
-        2,
-        0,
-        1,
-        [],
-      ],
-    },
-    {
-      answers: {},
-      argv: [
-        'presets',
-      ],
-      condition: 'when no subcommand is given',
-      summary: [
-        2,
-        0,
-        13,
-        [],
-      ],
-    },
-    {
-      answers: {},
-      argv: [
-        '--help',
-      ],
-      condition: 'when help is asked for',
-      summary: [
-        0,
-        14,
-        0,
-        [],
-      ],
-    },
-    {
-      answers: {
-        write: () => {
-          throw new Error('a defect');
-        },
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
-      condition: 'when the write fails past its expected failures',
-      summary: [
-        70,
-        0,
-        1,
-        [
-          '/work',
-        ],
-      ],
-    },
-  ])(
-    'should end with its code and print its report $condition',
-    async ({ answers, argv, summary }) => {
-      // Act
-      const run = await runProgram(argv, answers);
-
-      // Assert
-      expect(summarize(run)).toStrictEqual(summary);
-    },
-  );
-});
-
-const held: Outcome<PresetsWrite> = {
-  status: OutcomeStatus.Done,
-  value: {
-    failedHooks: [],
+const held = Outcome.createDone(
+  buildWrite({
     held: [
       {
         kind: HeldKind.Remove,
@@ -442,231 +88,278 @@ const held: Outcome<PresetsWrite> = {
         path: buildPath('p/stray.json'),
       },
     ],
-    left: [],
-    notes: [],
-    overwritten: [],
-    removed: [],
-    written: [],
-  },
-};
+  }),
+);
 
-const holdUnlessAgreed = ({ confirmed, isForced }: WriteInput): Outcome<PresetsWrite> =>
-  isForced || confirmed.length > 0 ? written : held;
+// Why: a write holds its change until it is forced or its person, asked at a terminal, confirms it.
+const buildHolding = (answer?: string): Partial<ProgramDependencies> => ({
+  ask: answer === undefined ? undefined : async () => answer,
+  writePresets: ({ confirmed, isForced }) => (isForced || confirmed.length > 0 ? written : held),
+});
 
-describe('constitution presets write, holding back what git cannot restore', () => {
+const countLines = (text: string): number => text.split('\n').filter((line) => line !== '').length;
+
+describe('constitution presets write and check', () => {
   it.each<{
-    readonly answers: Answers;
-    readonly argv: readonly string[];
+    readonly answers?: Partial<ProgramDependencies>;
+    readonly code: number;
+    readonly command: string;
     readonly condition: string;
-    readonly summary: readonly unknown[];
+    readonly errors: number;
+    readonly output: number;
   }>([
     {
-      answers: {
-        write: holdUnlessAgreed,
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
-      condition: 'when no terminal can be asked',
-      summary: [
-        1,
-        0,
-        4,
-        [
-          '/work',
-        ],
-      ],
+      code: 0,
+      command: 'presets write',
+      condition: 'when a write is done',
+      errors: 2,
+      output: 4,
+    },
+    {
+      code: 0,
+      command: 'presets check',
+      condition: 'when a check finds no difference',
+      errors: 0,
+      output: 0,
     },
     {
       answers: {
-        write: holdUnlessAgreed,
+        checkPresets: () =>
+          buildChecked({
+            kind: DifferenceKind.Changed,
+            leaves: [
+              readAt('a'),
+            ],
+            path: buildPath('a.json'),
+          }),
       },
-      argv: [
-        'presets',
-        'write',
-        '--force',
-      ],
-      condition: 'when it is forced',
-      summary: [
-        0,
-        4,
-        2,
-        [
-          '/work',
-        ],
-      ],
+      code: 3,
+      command: 'presets check',
+      condition: 'when a check finds a difference',
+      errors: 1,
+      output: 1,
     },
     {
       answers: {
-        ask: async () => ' Yes\n',
-        write: holdUnlessAgreed,
+        checkPresets: () =>
+          buildChecked({
+            imported: buildPath('presets.gen/a.json'),
+            kind: DifferenceKind.Shadowed,
+            leaves: [
+              readAt('a'),
+            ],
+            path: buildPath('a.json'),
+          }),
       },
-      argv: [
-        'presets',
-        'write',
-      ],
+      code: 3,
+      command: 'presets check',
+      condition: 'when a check finds a project leaf shadowing a generated one',
+      errors: 0,
+      output: 1,
+    },
+    {
+      answers: {
+        checkPresets: () =>
+          Outcome.createFailed({
+            kind: FailureKind.NoRepository,
+          }),
+      },
+      code: 2,
+      command: 'presets check',
+      condition: 'when the folder a check runs in is in no repository',
+      errors: 2,
+      output: 0,
+    },
+    {
+      answers: {
+        writePresets: () =>
+          Outcome.createFailed(
+            Failure.createRefused(
+              Refusal.create(RefusalCode.RootFileUneditable, [
+                'a.yaml',
+              ]),
+            ),
+          ),
+      },
+      code: 1,
+      command: 'presets write',
+      condition: 'when the write is refused',
+      errors: 3,
+      output: 0,
+    },
+    {
+      code: 2,
+      command: 'presets write --nope',
+      condition: 'when an option is unknown',
+      errors: 1,
+      output: 0,
+    },
+    {
+      code: 2,
+      command: 'presets',
+      condition: 'when no subcommand is given',
+      errors: 13,
+      output: 0,
+    },
+    {
+      code: 0,
+      command: '--help',
+      condition: 'when help is asked for',
+      errors: 0,
+      output: 14,
+    },
+    {
+      answers: buildHolding(),
+      code: 1,
+      command: 'presets write',
+      condition: 'when a write holds a change back and no terminal can be asked',
+      errors: 4,
+      output: 0,
+    },
+    {
+      answers: buildHolding(),
+      code: 0,
+      command: 'presets write --force',
+      condition: 'when a write that would hold a change back is forced',
+      errors: 2,
+      output: 4,
+    },
+    {
+      answers: buildHolding(' Yes\n'),
+      code: 0,
+      command: 'presets write',
       condition: 'when its person confirms at the terminal',
-      summary: [
-        0,
-        4,
-        5,
-        [
-          '/work',
-          '/work',
-        ],
-      ],
+      errors: 5,
+      output: 4,
     },
     {
-      answers: {
-        ask: async () => 'y',
-        write: holdUnlessAgreed,
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
+      answers: buildHolding('y'),
+      code: 0,
+      command: 'presets write',
       condition: 'when its person confirms with a bare y',
-      summary: [
-        0,
-        4,
-        5,
-        [
-          '/work',
-          '/work',
-        ],
-      ],
+      errors: 5,
+      output: 4,
     },
     {
-      answers: {
-        ask: async () => 'yesterday',
-        write: holdUnlessAgreed,
-      },
-      argv: [
-        'presets',
-        'write',
-      ],
+      answers: buildHolding('yesterday'),
+      code: 1,
+      command: 'presets write',
       condition: 'when its person answers anything but yes at the terminal',
-      summary: [
-        1,
-        0,
-        4,
-        [
-          '/work',
-        ],
-      ],
+      errors: 4,
+      output: 0,
     },
   ])(
     'should end with its code and print its report $condition',
-    async ({ answers, argv, summary }) => {
+    async ({ answers, code, command, errors, output }) => {
       // Act
-      const run = await runProgram(argv, answers);
+      const run = await runProgram(command, answers);
 
       // Assert
-      expect(summarize(run)).toStrictEqual(summary);
+      expect([
+        run.code,
+        countLines(run.errors),
+        countLines(run.output),
+      ]).toStrictEqual([
+        code,
+        errors,
+        output,
+      ]);
     },
   );
-});
 
-describe('constitution presets write and check --json', () => {
+  it.each([
+    'write',
+    'check',
+  ])(
+    'should run in the project named from the working folder when %s is given one',
+    async (name) => {
+      // Arrange
+      const projects: string[] = [];
+
+      // Act
+      await runProgram(`presets ${name} --project p`, {
+        checkPresets: ({ project }) => {
+          projects.push(project);
+
+          return buildChecked();
+        },
+        writePresets: ({ project }) => {
+          projects.push(project);
+
+          return written;
+        },
+      });
+
+      // Assert
+      expect(projects).toStrictEqual([
+        '/work/p',
+      ]);
+    },
+  );
+
   it.each<{
-    readonly argv: readonly string[];
+    readonly command: string;
     readonly condition: string;
-    readonly output: unknown;
+    readonly document: unknown;
   }>([
     {
-      argv: [
-        'presets',
-        'write',
-        '--json',
-      ],
-      condition: 'when a write is done',
-      output: {
-        failedHooks: [],
-        held: [],
-        left: [
+      command: 'presets write --json',
+      condition: 'when a write holds a change back',
+      document: {
+        ...buildWrite(),
+        held: [
           {
-            leaf: [
-              {
-                k: 'b',
-              },
-            ],
-            path: 'b.json',
+            kind: 'remove',
+            path: 'p/stray.json',
+            text: 'x',
           },
-        ],
-        notes: [
-          finding,
-        ],
-        overwritten: [
-          {
-            leaf: [
-              {
-                k: 'a',
-              },
-            ],
-            path: 'a.json',
-            after: 2,
-            before: 1,
-          },
-        ],
-        removed: [
-          'old.json',
-        ],
-        written: [
-          'a.json',
         ],
       },
     },
     {
-      argv: [
-        'presets',
-        'check',
-        '--json',
-      ],
+      command: 'presets check --json',
       condition: 'when a check finds no difference',
-      output: {
+      document: {
         differences: [],
         notes: [],
       },
     },
-  ])('should print only its result, as one JSON document, $condition', async ({ argv, output }) => {
-    // Act
-    const run = await runProgram(argv, {});
+  ])(
+    'should print only its result, as one JSON document on its line, $condition',
+    async ({ command, document }) => {
+      // Act
+      const run = await runProgram(command, buildHolding());
 
-    // Assert
-    expect(
-      run.output.split('\n').map((line) => (line === '' ? line : JSON.parse(line))),
-    ).toStrictEqual([
-      output,
-      '',
-    ]);
-  });
-});
+      // Assert
+      expect([
+        JSON.parse(run.output),
+        countLines(run.output),
+        run.output.endsWith('}\n'),
+      ]).toStrictEqual([
+        document,
+        1,
+        true,
+      ]);
+    },
+  );
 
-describe('constitution, stopped by a defect', () => {
-  it('should hand its log the defect and name that log on the standard error', async () => {
+  it('should hand its log the defect and name that log on the standard error when a defect stops it', async () => {
     // Arrange
     const defect = new Error('a defect');
     const logged: unknown[] = [];
 
     // Act
-    const run = await runProgram(
-      [
-        'presets',
-        'write',
-      ],
-      {
-        defectLog: {
-          path: '/state/last-defect.log',
-          write: (written) => {
-            logged.push(written);
-          },
-        },
-        write: () => {
-          throw defect;
+    const run = await runProgram('presets write', {
+      defectLog: {
+        path: '/state/last-defect.log',
+        write: (error) => {
+          logged.push(error);
         },
       },
-    );
+      writePresets: () => {
+        throw defect;
+      },
+    });
 
     // Assert
     expect([

@@ -1,7 +1,9 @@
 import type { Edit } from '../../../shared/value-objects';
 import { ParseStatus, SpliceStatus } from '..';
-import type { FormatText } from '../file-text.value-object';
+import type { EditSpliced, FormatText, Span } from '../file-text.value-object';
+import { FileText } from '../file-text.value-object';
 import { Splice } from '../splice.value-object';
+import type { Replacement } from '../text-lines.value-object';
 
 interface SpliceCase {
   readonly edits: readonly Edit[];
@@ -34,4 +36,13 @@ const spliceAll = (format: FormatText, { edits, text }: SpliceCase): string | un
     : undefined;
 };
 
-export { spliceAll };
+const replaceAt = (start: number, end: number, text: string): Replacement => ({
+  end,
+  start,
+  text,
+});
+
+const buildSpliced = (text: string, ...owned: readonly Span[]): EditSpliced =>
+  FileText.editSpliced(text, owned);
+
+export { buildSpliced, replaceAt, spliceAll };

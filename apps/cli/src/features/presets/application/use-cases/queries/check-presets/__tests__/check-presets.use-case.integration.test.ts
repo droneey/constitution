@@ -1,80 +1,66 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { UnitFile } from '@droneey/constitution-model';
-import { FileBodyKind, FileFormat, FileKeyKind } from '@droneey/constitution-model';
-
+import { buildSettings } from '../../../../../domain/generation/value-objects/__tests__/units.fixtures';
+import { readTree } from '../../../../../domain/shared/value-objects/__tests__/tree.fixtures';
 import type { HarnessStart } from '../../../__tests__/presets.fixtures';
 import {
+  answerFiles,
+  buildOneProject,
   createPresetsHarness,
-  genBook,
+  GEN,
   nestedBooks,
   readGenAt,
   readProject,
   summarize,
 } from '../../../__tests__/presets.fixtures';
 
-const bookPaths = Object.keys(genBook);
-
-const buildFileWithDeclinedB = (path: string, declinedB?: number): UnitFile => ({
-  body: {
-    kind: FileBodyKind.Settings,
-    settings: new Map([
-      [
-        'a',
-        1,
-      ],
-      ...(declinedB === undefined
-        ? []
-        : [
-            [
-              'b',
-              declinedB,
-            ] as const,
-          ]),
-    ]),
-  },
-  format: FileFormat.Json,
-  key: {
-    kind: FileKeyKind.Path,
-    path,
-  },
+const oneProject = buildOneProject({
+  [`${GEN}/.DS_Store`]: 'Bud1',
 });
 
-const runCheck = (start: HarnessStart): unknown => summarize(createPresetsHarness(start).check());
+const { 'constitution.yaml': declaration, ...undeclared } = readProject('one');
 
-const writeThenCheck = (start: HarnessStart, removed: readonly string[]): unknown => {
-  const harness = createPresetsHarness(start);
-
-  harness.write();
-
-  for (const path of removed) {
-    harness.memory.files.delete(path);
-  }
-
-  return summarize(harness.check());
-};
+const genAtPath = readGenAt('node_modules/gen');
 
 describe('checkPresets', () => {
-  it('should name every difference a write would make when the project was never written', () => {
-    // Act
-    const differences = runCheck({
-      files: {
-        ...readProject('one'),
-        ...genBook,
-        '.droneey/constitution/presets.gen/.DS_Store': 'Bud1',
+  it.each<{
+    readonly condition: string;
+    readonly start: HarnessStart;
+  }>([
+    {
+      condition: 'when the project was never written',
+      start: {
+        ...oneProject,
+        ignored: [
+          ...oneProject.ignored,
+          `${GEN}/.DS_Store`,
+        ],
       },
-      ignored: [
-        ...bookPaths,
-        '.droneey/constitution/presets.gen/.DS_Store',
-      ],
-    });
+    },
+    {
+      condition: 'when the root names its book by the path it lies at',
+      start: {
+        files: {
+          ...undeclared,
+          ...genAtPath,
+          'constitution.yaml': String(declaration).replace(
+            '  - gen:code',
+            '  - ./node_modules/gen:code',
+          ),
+        },
+        ignored: Object.keys(genAtPath),
+      },
+    },
+  ])('should name every difference a write would make $condition', ({ start }) => {
+    // Act
+    const checked = createPresetsHarness(start).check();
 
     // Assert
-    expect(differences).toStrictEqual([
-      'changed .droneey/constitution/presets.gen/jtool/jtool.json',
-      'missing .droneey/constitution/presets.gen/jtool/plugin.js',
-      'changed .droneey/constitution/presets.gen/jtool/resolve.json',
-      'extra .droneey/constitution/presets.gen/jtool/old.json',
+    expect(summarize(checked)).toStrictEqual([
+      `changed ${GEN}/jtool/jtool.json`,
+      `missing ${GEN}/jtool/plugin.js`,
+      `changed ${GEN}/jtool/resolve.json`,
+      `extra ${GEN}/jtool/old.json`,
       'missing .jtoolrc',
       'order .ttoolignore',
       'missing .ttoolignore',
@@ -83,94 +69,56 @@ describe('checkPresets', () => {
     ]);
   });
 
-  it('should name the same differences when the root names its book by the path it lies at', () => {
-    // Arrange
-    const project = readProject('one');
-    const atPath = readGenAt('node_modules/gen');
-
-    // Act
-    const differences = [
-      runCheck({
-        files: {
-          ...project,
-          ...atPath,
-          'constitution.yaml': String(project['constitution.yaml']).replace(
-            '  - gen:code',
-            '  - ./node_modules/gen:code',
-          ),
-        },
-        ignored: Object.keys(atPath),
-      }),
-      runCheck({
-        files: {
-          ...project,
-          ...genBook,
-        },
-        ignored: bookPaths,
-      }),
-    ];
-
-    // Assert
-    expect(differences[0]).toStrictEqual(differences[1]);
-  });
-
   it("should name a former unit's files and leave its root files as tails when a unit's declaration goes after a write", () => {
-    // Act
-    const differences = writeThenCheck(
-      {
-        files: {
-          ...readProject('nested'),
-          ...nestedBooks,
-        },
-        ignored: Object.keys(nestedBooks),
+    // Arrange
+    const harness = createPresetsHarness({
+      files: {
+        ...readProject('nested'),
+        ...nestedBooks,
       },
-      [
-        'apps/a/lib/constitution.yaml',
-      ],
-    );
+      ignored: Object.keys(nestedBooks),
+    });
+
+    harness.write();
+    harness.memory.files.delete('apps/a/lib/constitution.yaml');
+
+    // Act
+    const checked = harness.check();
 
     // Assert
-    expect(differences).toStrictEqual([
-      'changed .droneey/constitution/presets.gen/jtool/jtool.json',
-      'changed apps/a/.droneey/constitution/presets.gen/jtool/jtool.json',
-      'extra apps/a/lib/.droneey/constitution/presets.gen/jtool/jtool.json',
-      'extra apps/a/lib/.droneey/constitution/presets.gen/jtool/plugin.js',
+    expect(summarize(checked)).toStrictEqual([
+      `changed ${GEN}/jtool/jtool.json`,
+      `changed apps/a/${GEN}/jtool/jtool.json`,
+      `extra apps/a/lib/${GEN}/jtool/jtool.json`,
+      `extra apps/a/lib/${GEN}/jtool/plugin.js`,
       'missing apps/a/.jtoolrc',
     ]);
   });
 
   it('should report a declined leaf at its declined value and keep a tail unreported', () => {
-    // Act
-    const differences = runCheck({
-      files: {
-        ...readProject('one'),
-        ...genBook,
+    // Arrange
+    const harness = createPresetsHarness({
+      ...buildOneProject({
         'x/a.json': '{"a": 1, "b": 2, "c": 3}\n',
-      },
-      ignored: bookPaths,
-      overrides: {
-        listUnitFiles: () => ({
-          units: [
-            {
-              declined: [
-                buildFileWithDeclinedB('x/a.json', 2),
-              ],
-              files: [
-                buildFileWithDeclinedB('x/a.json'),
-              ],
-              findings: [],
-              folder: '',
-            },
-          ],
-        }),
-      },
+      }),
+      overrides: answerFiles(
+        [
+          buildSettings('x/a.json', readTree('{a: 1}')),
+        ],
+        [
+          buildSettings('x/a.json', readTree('{a: 1, b: 2}')),
+        ],
+      ),
     });
 
+    // Act
+    const checked = harness.check();
+
     // Assert
-    expect(differences).toStrictEqual([
-      'extra .droneey/constitution/presets.gen/jtool/jtool.json',
-      'extra .droneey/constitution/presets.gen/jtool/old.json',
-      'extra .droneey/constitution/presets.gen/jtool/resolve.json',
+    expect(summarize(checked)).toStrictEqual([
+      `extra ${GEN}/jtool/jtool.json`,
+      `extra ${GEN}/jtool/old.json`,
+      `extra ${GEN}/jtool/resolve.json`,
       'declined x/a.json',
     ]);
   });

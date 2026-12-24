@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { Step } from '../../../domain/protocol/value-objects';
-import { StepKind } from '../../../domain/protocol/value-objects';
 import type { ProjectFolder } from '../../../domain/shared/value-objects';
-import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { RunStatus } from '..';
 import type { StepRunner } from '../step-runner.port';
+import { removeStep, writeStep } from './steps.fixtures';
 
 interface LaidRunner {
   readonly project: ProjectFolder;
@@ -17,23 +16,6 @@ interface StepRunnerSuiteInput {
   readonly lay: (files: Readonly<Record<string, string>>) => LaidRunner;
   readonly name: string;
 }
-
-const temporaryFolder = buildPath('.droneey/constitution/presets.gen/.tmp');
-
-const writeStep = (path: string, expected: string | undefined, text: string): Step => ({
-  expected,
-  kind: StepKind.WriteFile,
-  path: buildPath(path),
-  temporaryFolder,
-  text,
-});
-
-const removeStep = (path: string, expected: string): Step => ({
-  expected,
-  kind: StepKind.RemoveFile,
-  path: buildPath(path),
-  temporaryFolder,
-});
 
 const runAndRead = (laid: LaidRunner, steps: readonly Step[]): readonly unknown[] => {
   const run = laid.runner.run(laid.project, steps);

@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, statSync } from 'node:fs';
+import { chmodSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
@@ -8,9 +8,13 @@ import { layFolder, readFolderText } from '#/__tests__/temp-folder.fixtures';
 import type { StepsRun } from '../../../application/contracts';
 import { RunStatus } from '../../../application/contracts';
 import { runStepRunnerSuite } from '../../../application/contracts/__tests__/step-runner.suite';
+import {
+  removeStep,
+  TEMPORARY_FOLDER,
+  writeStep,
+} from '../../../application/contracts/__tests__/steps.fixtures';
 import { MAX_TEXT_BYTES } from '../../../domain/generation/errors';
 import { Refusal, RefusalCode } from '../../../domain/generation/value-objects';
-import { StepKind } from '../../../domain/protocol/value-objects';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createStepRunner } from '../step-runner.adapter';
 
@@ -49,38 +53,12 @@ runStepRunnerSuite({
   name: 'the step runner adapter over the disk',
 });
 
-describe('the step runner adapter over the disk, staging', () => {
-  it("should stage a file at its target's mode in a `.tmp/` only its owner opens when the target is 0600", () => {
-    // Arrange
-    const project = layFolder({
-      files: {
-        'a.txt': 'a',
-      },
-    });
-    const modes: number[] = [];
-
-    chmodSync(join(project, 'a.txt'), 0o600);
-
-    // Act
-    createStepRunner({
-      readDevice: recordStagedModes(modes),
-    }).run(project, [
-      {
-        expected: 'a',
-        kind: StepKind.WriteFile,
-        path: buildPath('a.txt'),
-        temporaryFolder: buildPath('.tmp'),
-        text: 'b',
-      },
-    ]);
-
-    // Assert
-    expect(modes).toStrictEqual([
-      0o600,
-      0o700,
-    ]);
+const layText = (text: string): ReturnType<typeof layFolder> =>
+  layFolder({
+    files: {
+      'a.txt': text,
+    },
   });
-});
 
 describe('the step runner adapter over the disk, refusing', () => {
   it('should refuse a step whose temp folder lies on another device than its file', () => {
@@ -93,23 +71,15 @@ describe('the step runner adapter over the disk, refusing', () => {
     });
 
     // Act
-    const stopped = summarizeRun(
-      runner.run(project, [
-        {
-          expected: undefined,
-          kind: StepKind.WriteFile,
-          path: buildPath('a.txt'),
-          temporaryFolder: buildPath('.tmp'),
-          text: 'a',
-        },
-      ]),
-    );
+    const run = runner.run(project, [
+      writeStep('a.txt', undefined, 'a'),
+    ]);
 
     // Assert
     expect([
-      stopped,
+      summarizeRun(run),
       readFolderText(project, 'a.txt'),
-      existsSync(join(project, '.tmp')),
+      existsSync(join(project, TEMPORARY_FOLDER)),
     ]).toStrictEqual([
       'path-outside',
       undefined,
@@ -119,28 +89,18 @@ describe('the step runner adapter over the disk, refusing', () => {
 
   it('should refuse a write and drop its staged file when its file changed since it was read', () => {
     // Arrange
-    const project = layFolder({
-      files: {
-        'a.txt': 'x',
-      },
-    });
+    const project = layText('x');
 
     // Act
     const run = createStepRunner().run(project, [
-      {
-        expected: 'a',
-        kind: StepKind.WriteFile,
-        path: buildPath('a.txt'),
-        temporaryFolder: buildPath('.tmp'),
-        text: 'b',
-      },
+      writeStep('a.txt', 'a', 'b'),
     ]);
 
     // Assert
     expect([
       run,
       readFolderText(project, 'a.txt'),
-      existsSync(join(project, '.tmp')),
+      existsSync(join(project, TEMPORARY_FOLDER)),
     ]).toStrictEqual([
       {
         refusal: Refusal.create(RefusalCode.ChangedDuringWrite, [
@@ -154,72 +114,42 @@ describe('the step runner adapter over the disk, refusing', () => {
     ]);
   });
 
-  it('should refuse a removal as changed when its file is gone', () => {
-    // Arrange
-    const project = layFolder({
+  it.each([
+    {
+      condition: 'when its file is gone',
       files: {},
-    });
-
-    // Act
-    const stopped = summarizeRun(
-      createStepRunner().run(project, [
-        {
-          expected: 'a',
-          kind: StepKind.RemoveFile,
-          path: buildPath('a.txt'),
-          temporaryFolder: buildPath('.tmp'),
-        },
-      ]),
-    );
-
-    // Assert
-    expect(stopped).toBe('changed-during-write');
-  });
-
-  it('should refuse a step as changed when its file grew past the read bound since it was read', () => {
-    // Arrange
-    const project = layFolder({
+    },
+    {
+      condition: 'when its file grew past the read bound since it was read',
       files: {
         'a.txt': 'a'.repeat(MAX_TEXT_BYTES + 1),
       },
+    },
+  ])('should refuse a removal as changed $condition', ({ files }) => {
+    // Arrange
+    const project = layFolder({
+      files,
     });
 
     // Act
-    const stopped = summarizeRun(
-      createStepRunner().run(project, [
-        {
-          expected: 'a',
-          kind: StepKind.RemoveFile,
-          path: buildPath('a.txt'),
-          temporaryFolder: buildPath('.tmp'),
-        },
-      ]),
-    );
+    const run = createStepRunner().run(project, [
+      removeStep('a.txt', 'a'),
+    ]);
 
     // Assert
-    expect(stopped).toBe('changed-during-write');
+    expect(summarizeRun(run)).toBe('changed-during-write');
   });
 
   it('should fail when the file cannot be read again before its rename', () => {
     // Arrange
-    const project = layFolder({
-      files: {
-        'a.txt': 'a',
-      },
-    });
+    const project = layText('a');
 
     chmodSync(join(project, 'a.txt'), 0);
 
     // Act
     const runSteps = (): unknown =>
       createStepRunner().run(project, [
-        {
-          expected: 'a',
-          kind: StepKind.WriteFile,
-          path: buildPath('a.txt'),
-          temporaryFolder: buildPath('.tmp'),
-          text: 'b',
-        },
+        writeStep('a.txt', 'a', 'b'),
       ]);
 
     // Assert
@@ -228,132 +158,113 @@ describe('the step runner adapter over the disk, refusing', () => {
 });
 
 describe('the step runner adapter over the disk, keeping', () => {
-  it("should keep a file's mode and remove a link as it is when a write changes them (protocol #2, #5)", () => {
+  it("should stage a file at its target's mode in a `.tmp/` only its owner opens when the target is 0600", () => {
     // Arrange
-    const project = layFolder({
-      files: {
-        'a.txt': 'a',
-      },
-      links: {
-        link: 'nowhere',
-      },
-    });
+    const project = layText('a');
+    const modes: number[] = [];
 
     chmodSync(join(project, 'a.txt'), 0o600);
 
     // Act
-    const run = createStepRunner().run(project, [
-      {
-        expected: 'a',
-        kind: StepKind.WriteFile,
-        path: buildPath('a.txt'),
-        temporaryFolder: buildPath('.tmp'),
-        text: 'b',
-      },
-      {
-        expected: undefined,
-        kind: StepKind.RemoveFile,
-        path: buildPath('link'),
-        temporaryFolder: buildPath('.tmp'),
-      },
+    createStepRunner({
+      readDevice: recordStagedModes(modes),
+    }).run(project, [
+      writeStep('a.txt', 'a', 'b'),
+    ]);
+
+    // Assert
+    expect(modes).toStrictEqual([
+      0o600,
+      0o700,
+    ]);
+  });
+
+  it.each([
+    {
+      condition: 'when only its owner reads it (protocol #5)',
+      mode: 0o600,
+    },
+    {
+      condition: 'when the umask would narrow it',
+      mode: 0o666,
+    },
+  ])("should keep a file's mode and leave no temp folder $condition", ({ mode }) => {
+    // Arrange
+    const project = layText('a');
+
+    chmodSync(join(project, 'a.txt'), mode);
+
+    // Act
+    createStepRunner().run(project, [
+      writeStep('a.txt', 'a', 'b'),
     ]);
 
     // Assert
     expect([
-      summarizeRun(run),
-      statSync(join(project, 'a.txt')).mode % 0o1000,
-      existsSync(join(project, 'link')),
+      statSync(join(project, 'a.txt')).mode & PERMISSION_BITS,
       readFolderText(project, 'a.txt'),
-      existsSync(join(project, '.tmp')),
+      existsSync(join(project, TEMPORARY_FOLDER)),
     ]).toStrictEqual([
-      'run',
-      0o600,
-      false,
+      mode,
       'b',
       false,
     ]);
   });
 
-  it('should keep a mode the umask would narrow when a write changes its file', () => {
-    // Arrange
-    const project = layFolder({
-      files: {
-        'a.txt': 'a',
-      },
-    });
-
-    chmodSync(join(project, 'a.txt'), 0o666);
-
-    // Act
-    createStepRunner().run(project, [
-      {
-        expected: 'a',
-        kind: StepKind.WriteFile,
-        path: buildPath('a.txt'),
-        temporaryFolder: buildPath('.tmp'),
-        text: 'b',
-      },
-    ]);
-
-    // Assert
-    expect(statSync(join(project, 'a.txt')).mode & PERMISSION_BITS).toBe(0o666);
-  });
-
-  it('should remove a link to a file as it is when the step expects no text', () => {
+  it.each([
+    {
+      condition: 'when it leads nowhere (protocol #2)',
+      target: 'nowhere',
+    },
+    {
+      condition: 'when it leads to a file, which stays',
+      target: 'a.txt',
+    },
+  ])('should remove a link as it is $condition', ({ target }) => {
     // Arrange
     const project = layFolder({
       files: {
         'a.txt': 'a',
       },
       links: {
-        link: 'a.txt',
+        link: target,
       },
     });
 
     // Act
-    const run = summarizeRun(
-      createStepRunner().run(project, [
-        {
-          expected: undefined,
-          kind: StepKind.RemoveFile,
-          path: buildPath('link'),
-          temporaryFolder: buildPath('.tmp'),
-        },
-      ]),
-    );
+    const run = createStepRunner().run(project, [
+      removeStep('link', undefined),
+    ]);
 
     // Assert
     expect([
-      run,
-      existsSync(join(project, 'link')),
+      summarizeRun(run),
+      readdirSync(project),
       readFolderText(project, 'a.txt'),
     ]).toStrictEqual([
       'run',
-      false,
+      [
+        'a.txt',
+      ],
       'a',
     ]);
   });
 
   it('should keep a temp folder that still holds a file when a run ends', () => {
     // Arrange
+    const left = `${TEMPORARY_FOLDER}/left`;
     const project = layFolder({
       files: {
-        '.tmp/left': 'l',
+        [left]: 'l',
       },
     });
 
     // Act
     createStepRunner().run(project, [
-      {
-        expected: undefined,
-        kind: StepKind.WriteFile,
-        path: buildPath('a.txt'),
-        temporaryFolder: buildPath('.tmp'),
-        text: 'a',
-      },
+      writeStep('a.txt', undefined, 'a'),
     ]);
 
     // Assert
-    expect(readFolderText(project, '.tmp/left')).toBe('l');
+    expect(readFolderText(project, left)).toBe('l');
   });
 });
