@@ -4,8 +4,11 @@ staged-secret-scan-in-pre-commit:
         jobs[name=secrets]:
           # Why: betterleaks reads the history itself and follows renames, so a secret whose file leaves a
           # path its settings skip goes unseen; git's patches with renames off show every line anew.
-          run: bash -o pipefail -c 'git diff --cached --no-renames --no-ext-diff | betterleaks
-            stdin --git-diff --config .betterleaks.toml --redact --no-banner'
+          # The rest keeps a person's own git settings from changing what the patch shows.
+          run: bash -o pipefail -c 'git diff --cached --no-renames --no-ext-diff
+            --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+            betterleaks stdin --git-diff --config .betterleaks.toml
+            --ignore-file .betterleaksignore --redact --no-banner'
 commit-header-follows-conventional-commits:
   - ${constitution.presets}/lefthook/lefthook.yaml:
       commit-msg:

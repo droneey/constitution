@@ -33,5 +33,5 @@ pre-commit:
   parallel: true
   jobs:
     - name: secrets
-      run: git diff --cached --no-renames | betterleaks stdin --git-diff --redact
+      run: git diff --cached --no-renames --no-textconv | betterleaks stdin --git-diff --redact
 ```

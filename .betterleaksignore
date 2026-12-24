@@ -1,0 +1,1 @@
+# A fingerprint a line, each under a comment of its reason: printf %s "$SECRET" | betterleaks fingerprint

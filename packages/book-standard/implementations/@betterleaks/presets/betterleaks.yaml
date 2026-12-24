@@ -1,4 +1,7 @@
 '*':
+  # Why: betterleaks fails when the ignore file its command names is missing, so each project has one.
+  - .betterleaksignore:
+      - '# A fingerprint a line, each under a comment of its reason: printf %s "$SECRET" | betterleaks fingerprint'
   - .betterleaks.toml:
       extend:
         path: ${constitution.presets}/betterleaks/.betterleaks.toml
