@@ -2,6 +2,8 @@ import { describe, expect, it } from 'bun:test';
 
 import type { YamlValue } from '@droneey/constitution-model';
 
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import type { DeclinedLeaf } from '../declined-leaves.value-object';
 import { DeclinedLeaves } from '../declined-leaves.value-object';
 
@@ -10,68 +12,39 @@ describe('DeclinedLeaves.create', () => {
     readonly answer: YamlValue | undefined;
     readonly condition: string;
     readonly declined: YamlValue | undefined;
-    readonly leaves: ReadonlyMap<string, readonly DeclinedLeaf[]>;
+    readonly leaves: Readonly<Record<string, readonly DeclinedLeaf[]>>;
   }>([
     {
-      answer: new Map([
-        [
-          'a',
-          1,
-        ],
-      ]),
+      answer: readTree('{a: 1}'),
       condition: 'when the books own one of the declined leaves',
-      declined: new Map([
-        [
-          'a',
-          1,
+      declined: readTree('{a: 1, b: 2}'),
+      leaves: {
+        '[{"k":"b"}]': [
+          {
+            leaf: readAt('b'),
+            value: 2,
+          },
         ],
-        [
-          'b',
-          2,
-        ],
-      ]),
-      leaves: new Map([
-        [
-          '[{"k":"b"}]',
-          [
-            {
-              leaf: [
-                {
-                  k: 'b',
-                },
-              ],
-              value: 2,
-            },
-          ],
-        ],
-      ]),
+      },
     },
     {
       answer: undefined,
       condition: 'when no answer names the file and its whole text is declined',
       declined: 'old\n',
-      leaves: new Map([
-        [
-          '[]',
-          [
-            {
-              leaf: [],
-              value: 'old\n',
-            },
-          ],
+      leaves: {
+        '[]': [
+          {
+            leaf: [],
+            value: 'old\n',
+          },
         ],
-      ]),
+      },
     },
     {
-      answer: new Map([
-        [
-          'a',
-          1,
-        ],
-      ]),
+      answer: readTree('{a: 1}'),
       condition: 'when nothing is declined',
       declined: undefined,
-      leaves: new Map(),
+      leaves: {},
     },
   ])(
     'should list the declined leaves the books do not own $condition',
@@ -83,7 +56,7 @@ describe('DeclinedLeaves.create', () => {
       });
 
       // Assert
-      expect(created).toStrictEqual(leaves);
+      expect(created).toStrictEqual(new Map(Object.entries(leaves)));
     },
   );
 });

@@ -1,28 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-
 import type { Edit } from '../../../shared/value-objects';
-import { EditKind } from '../../../shared/value-objects';
-import { ParseStatus, RenderStatus } from '..';
-import type { Rendered } from '../file-text.value-object';
+import {
+  insertItemAt,
+  removeItemAt,
+  setAt,
+} from '../../../shared/value-objects/__tests__/edit.fixtures';
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
+import { ParseStatus, RenderStatus, SpliceStatus } from '..';
 import { MarkdownText } from '../markdown-text.value-object';
 import { spliceAll } from './splice.fixtures';
-
-const insertAt = (index: number, block: YamlValue): Edit => ({
-  index,
-  kind: EditKind.InsertItem,
-  leaf: [],
-  list: [],
-  value: block,
-});
-
-const removeAt = (index: number): Edit => ({
-  index,
-  kind: EditKind.RemoveItem,
-  leaf: [],
-  list: [],
-});
 
 describe('MarkdownText.parse', () => {
   it.each<{
@@ -134,248 +122,186 @@ describe('MarkdownText.parse', () => {
 });
 
 describe('MarkdownText.render', () => {
-  it.each<{
-    readonly condition: string;
-    readonly rendered: Rendered;
-    readonly tree: YamlValue;
-  }>([
-    {
-      condition: 'when every item is a scalar',
-      rendered: {
-        status: RenderStatus.Rendered,
-        text: '@PROJECT.md\n\n```\na\n```\n\n1\n\ntrue\n',
-      },
-      tree: [
-        '@PROJECT.md',
-        '```\na\n```',
-        1,
-        true,
-      ],
-    },
+  it('should write one block per item when every item is a scalar', () => {
+    // Act
+    const rendered = MarkdownText.render([
+      '@PROJECT.md',
+      '```\na\n```',
+      1,
+      true,
+    ]);
+
+    // Assert
+    expect(rendered).toStrictEqual({
+      status: RenderStatus.Rendered,
+      text: '@PROJECT.md\n\n```\na\n```\n\n1\n\ntrue\n',
+    });
+  });
+
+  it.each([
     {
       condition: 'when an item is a map',
-      rendered: {
-        status: RenderStatus.Unrendered,
-      },
-      tree: [
-        'a',
-        new Map(),
-      ],
+      tree: '[a, {}]',
     },
     {
       condition: 'when the tree is a map',
-      rendered: {
-        status: RenderStatus.Unrendered,
-      },
-      tree: new Map(),
+      tree: '{}',
     },
-  ])('should write one block per item $condition', ({ rendered, tree }) => {
+  ])('should write no file $condition', ({ tree }) => {
     // Act
-    const written = MarkdownText.render(tree);
+    const rendered = MarkdownText.render(readTree(tree));
 
     // Assert
-    expect(written).toStrictEqual(rendered);
+    expect(rendered).toStrictEqual({
+      status: RenderStatus.Unrendered,
+    });
   });
 });
 
-describe('MarkdownText.splice', () => {
+describe('MarkdownText.spliceEdit', () => {
   it.each<{
     readonly condition: string;
-    readonly edits: readonly Edit[];
-    readonly spliced: string | undefined;
+    readonly edit: Edit;
+    readonly spliced: string;
     readonly text: string;
   }>([
     {
       condition: 'when a block goes first',
-      edits: [
-        insertAt(0, 'z'),
-      ],
+      edit: insertItemAt([], 0, 'z'),
       spliced: 'z\n\na\n',
       text: 'a\n',
     },
     {
       condition: 'when a block goes between two',
-      edits: [
-        insertAt(1, 'z'),
-      ],
+      edit: insertItemAt([], 1, 'z'),
       spliced: 'a\n\nz\n\nb\n',
       text: 'a\n\nb\n',
     },
     {
       condition: 'when a block goes after a last line that has an end of line',
-      edits: [
-        insertAt(1, 'z'),
-      ],
+      edit: insertItemAt([], 1, 'z'),
       spliced: 'a\n\nz\n',
       text: 'a\n',
     },
     {
       condition: 'when a block goes after a last line that has no end of line',
-      edits: [
-        insertAt(1, 'z'),
-      ],
+      edit: insertItemAt([], 1, 'z'),
       spliced: 'a\n\nz\n',
       text: 'a',
     },
     {
       condition: 'when a block goes last after a blank line further up',
-      edits: [
-        insertAt(2, 'z'),
-      ],
+      edit: insertItemAt([], 2, 'z'),
       spliced: 'a\n\nb\n\nz\n',
       text: 'a\n\nb\n',
     },
     {
       condition: 'when a block goes after a blank line that holds spaces',
-      edits: [
-        insertAt(1, 'z'),
-      ],
+      edit: insertItemAt([], 1, 'z'),
       spliced: 'a\n \t\nz\n',
       text: 'a\n \t\n',
     },
     {
       condition: 'when a fence goes into a file of CRLF',
-      edits: [
-        insertAt(1, '```\nx\n```'),
-      ],
+      edit: insertItemAt([], 1, '```\nx\n```'),
       spliced: 'a\r\n\r\n```\r\nx\r\n```\r\n\r\nb\r\n',
       text: 'a\r\n\r\nb\r\n',
     },
     {
       condition: 'when a block goes into an empty file',
-      edits: [
-        insertAt(0, 'z'),
-      ],
+      edit: insertItemAt([], 0, 'z'),
       spliced: 'z\n',
       text: '',
     },
     {
       condition: 'when a block goes first after a blank line',
-      edits: [
-        insertAt(0, 'z'),
-      ],
+      edit: insertItemAt([], 0, 'z'),
       spliced: '\nz\n\nb\n',
       text: '\nb\n',
     },
     {
       condition: 'when a block goes after a fence that a paragraph follows',
-      edits: [
-        insertAt(1, 'z'),
-      ],
+      edit: insertItemAt([], 1, 'z'),
       spliced: '```\nx\n```\n\nz\n\nb\n',
       text: '```\nx\n```\nb\n',
     },
     {
       condition: 'when a middle block goes',
-      edits: [
-        removeAt(1),
-      ],
+      edit: removeItemAt([], 1),
       spliced: 'a\n\nc\n',
       text: 'a\n\nb\n\nc\n',
     },
     {
       condition: 'when the first block goes',
-      edits: [
-        removeAt(0),
-      ],
+      edit: removeItemAt([], 0),
       spliced: 'b\n',
       text: 'a\n\nb\n',
     },
     {
       condition: 'when the last block goes',
-      edits: [
-        removeAt(1),
-      ],
+      edit: removeItemAt([], 1),
       spliced: 'a\n',
       text: 'a\n\nb',
     },
     {
       condition: 'when the last block goes after a wrapped one',
-      edits: [
-        removeAt(1),
-      ],
+      edit: removeItemAt([], 1),
       spliced: 'a\nb\n',
       text: 'a\nb\n\nThe rules:\nthe Constitution.\n',
     },
     {
       condition: 'when the only block goes after a blank line',
-      edits: [
-        removeAt(0),
-      ],
+      edit: removeItemAt([], 0),
       spliced: '\n',
       text: '\na\n\n',
     },
-    {
-      condition: 'when the block that goes is absent',
-      edits: [
-        removeAt(1),
-      ],
-      spliced: undefined,
-      text: 'a\n',
-    },
-    {
-      condition: 'when a block goes into a list under a key',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [
-            {
-              k: 'a',
-            },
-          ],
-          value: 'z',
-        },
-      ],
-      spliced: undefined,
-      text: 'a\n',
-    },
-    {
-      condition: 'when a block goes from a list under a key',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [
-            {
-              k: 'a',
-            },
-          ],
-        },
-      ],
-      spliced: undefined,
-      text: 'a\n',
-    },
-    {
-      condition: 'when the item is a map',
-      edits: [
-        insertAt(0, new Map()),
-      ],
-      spliced: undefined,
-      text: '',
-    },
-    {
-      condition: 'when a key is set',
-      edits: [
-        {
-          kind: EditKind.Set,
-          path: [],
-          value: [],
-        },
-      ],
-      spliced: undefined,
-      text: '',
-    },
-  ])('should splice the edits by block $condition', ({ edits, spliced, text }) => {
+  ])('should splice the edit by block $condition', ({ edit, spliced, text }) => {
     // Act
     const answer = spliceAll(MarkdownText, {
-      edits,
+      edits: [
+        edit,
+      ],
       text,
     });
 
     // Assert
-    expect(answer).toStrictEqual(spliced);
+    expect(answer).toBe(spliced);
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly edit: Edit;
+  }>([
+    {
+      condition: 'when the block to remove is absent',
+      edit: removeItemAt([], 1),
+    },
+    {
+      condition: 'when a block goes into a list under a key',
+      edit: insertItemAt(readAt('a'), 0, 'z'),
+    },
+    {
+      condition: 'when a block is removed from a list under a key',
+      edit: removeItemAt(readAt('a'), 0),
+    },
+    {
+      condition: 'when the item is a map',
+      edit: insertItemAt([], 0, new Map()),
+    },
+    {
+      condition: 'when a key is set',
+      edit: setAt([], []),
+    },
+  ])('should refuse the edit $condition', ({ edit }) => {
+    // Act
+    const answer = MarkdownText.spliceEdit({
+      edit,
+      text: 'a\n',
+    });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      status: SpliceStatus.Refused,
+    });
   });
 });

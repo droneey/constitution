@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { WrittenUnit, YamlValue } from '@droneey/constitution-model';
+import type { WrittenUnit } from '@droneey/constitution-model';
 import { FileFormat } from '@droneey/constitution-model';
 
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { PlanStatus } from '..';
 import { GenerationPlan } from '../generation-plan.value-object';
 import { RefusalCode } from '../refusal.value-object';
@@ -32,65 +33,25 @@ const plan = ({
     units,
   });
 
-const buildRefusal = (question: Question): readonly unknown[] => {
-  const planned = plan(question);
-
-  return planned.status === PlanStatus.Planned
-    ? []
-    : [
-        planned.refusal.code,
-        planned.refusal.paths,
-      ];
-};
-
-const buildRoots = (question: Question): readonly unknown[] => {
-  const planned = plan(question);
-
-  return planned.status === PlanStatus.Planned
-    ? planned.plan.roots.map(({ answer, declined, format, path, unit }) => ({
-        answer,
-        declined,
-        format,
-        path,
-        unit,
-      }))
-    : [];
-};
-
-const listGenerated = (question: Question): readonly unknown[] => {
-  const planned = plan(question);
-
-  return planned.status === PlanStatus.Planned ? planned.plan.generated : [];
-};
-
-const map = (key: string, held: YamlValue): YamlValue =>
-  new Map([
-    [
-      key,
-      held,
-    ],
-  ]);
-
-describe('GenerationPlan.create refusals', () => {
-  it.each<{
-    readonly code: RefusalCode;
-    readonly condition: string;
-    readonly paths: readonly string[];
-    readonly question: Question;
-  }>([
+describe('GenerationPlan.create', () => {
+  it.each<
+    Question & {
+      readonly code: RefusalCode;
+      readonly condition: string;
+      readonly paths: readonly string[];
+    }
+  >([
     {
       code: RefusalCode.PathOutside,
       condition: "when a generated path leaves its unit's folder",
       paths: [
         '.droneey/constitution/x.json',
       ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildSettings(`${PRESETS}/../x.json`, new Map()),
-          ]),
-        ],
-      },
+      units: [
+        buildUnit('', [
+          buildSettings(`${PRESETS}/../x.json`, new Map()),
+        ]),
+      ],
     },
     {
       code: RefusalCode.PathWrittenTwice,
@@ -98,94 +59,64 @@ describe('GenerationPlan.create refusals', () => {
       paths: [
         `${PRESETS}/.tmp/a.json`,
       ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildSettings(`${PRESETS}/.tmp/a.json`, new Map()),
-          ]),
-        ],
-      },
+      units: [
+        buildUnit('', [
+          buildSettings(`${PRESETS}/.tmp/a.json`, new Map()),
+        ]),
+      ],
     },
     {
       code: RefusalCode.Unrenderable,
-      condition: 'when a copied file is no text of its book',
+      condition: 'when a generated file and a root file copy what is no text of its book',
       paths: [
         `${PRESETS}/b.png`,
-      ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildCopy(`${PRESETS}/b.png`, 'gen', 'b.png'),
-          ]),
-        ],
-      },
-    },
-    {
-      code: RefusalCode.Unrenderable,
-      condition: 'when a root file copies what is no text of its book',
-      paths: [
         'b.png',
       ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildCopy('b.png', 'gen', 'b.png'),
-          ]),
-        ],
-      },
+      units: [
+        buildUnit('', [
+          buildCopy('b.png', 'gen', 'b.png'),
+          buildCopy(`${PRESETS}/b.png`, 'gen', 'b.png'),
+        ]),
+      ],
     },
     {
       code: RefusalCode.PathOutside,
-      condition: 'when a root path leaves the project',
+      condition: "when a root path of the project's unit and one of a unit below leave the project",
       paths: [
         '../x.json',
+        'u/../../x.json',
       ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildSettings('../x.json', new Map()),
-          ]),
-        ],
-      },
+      units: [
+        buildUnit('', [
+          buildSettings('../x.json', new Map()),
+        ]),
+        buildUnit('u', [
+          buildSettings('../../x.json', new Map()),
+        ]),
+      ],
     },
     {
       code: RefusalCode.PathOutside,
       condition: 'when a root path lies under an exclude, in a synced folder and under .droneey',
+      excluded: [
+        'd.json',
+      ],
       paths: [
         '.droneey/x.json',
         'd.json',
         'u/s/y.json',
       ],
-      question: {
-        excluded: [
-          'd.json',
-        ],
-        synced: [
-          PRESETS,
-          'u/s',
-        ],
-        units: [
-          buildUnit('', [
-            buildSettings('d.json', new Map()),
-            buildSettings('.droneey/x.json', new Map()),
-            buildSettings('u/s/y.json', new Map()),
-          ]),
-        ],
-      },
-    },
-    {
-      code: RefusalCode.PathOutside,
-      condition: "when a unit's root path leaves the project",
-      paths: [
-        'u/../../x.json',
+      synced: [
+        PRESETS,
+        'u/s',
       ],
-      question: {
-        units: [
-          buildUnit('u', [
-            buildSettings('../../x.json', new Map()),
-          ]),
-        ],
-      },
+      units: [
+        buildUnit('', [
+          buildSettings('d.json', new Map()),
+          buildSettings('.droneey/x.json', new Map()),
+          buildSettings('u/s/y.json', new Map()),
+        ]),
+      ],
     },
     {
       code: RefusalCode.PathWrittenTwice,
@@ -193,14 +124,12 @@ describe('GenerationPlan.create refusals', () => {
       paths: [
         `${PRESETS}/a.json`,
       ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildSettings(`${PRESETS}/a.json`, new Map()),
-            buildSettings(`${PRESETS}/a.json`, new Map()),
-          ]),
-        ],
-      },
+      units: [
+        buildUnit('', [
+          buildSettings(`${PRESETS}/a.json`, new Map()),
+          buildSettings(`${PRESETS}/a.json`, new Map()),
+        ]),
+      ],
     },
     {
       code: RefusalCode.PathWrittenTwice,
@@ -208,36 +137,37 @@ describe('GenerationPlan.create refusals', () => {
       paths: [
         'u/a.json',
       ],
-      question: {
-        units: [
-          buildUnit('', [
-            buildSettings('u/a.json', new Map()),
-          ]),
-          buildUnit('u', [
-            buildSettings('a.json', new Map()),
-          ]),
-        ],
-      },
-    },
-  ])('should refuse the project $condition', ({ code, paths, question }) => {
-    // Act
-    const refusal = buildRefusal(question);
-
-    // Assert
-    expect(refusal).toStrictEqual([
-      code,
-      paths,
-    ]);
-  });
-});
-
-describe('GenerationPlan.create plans', () => {
-  it('should plan the generated files, and skip a unit read from no folder, when every file is written', () => {
-    // Act
-    const generated = listGenerated({
       units: [
         buildUnit('', [
-          buildSettings(`${PRESETS}/a.json`, map('a', 1)),
+          buildSettings('u/a.json', new Map()),
+        ]),
+        buildUnit('u', [
+          buildSettings('a.json', new Map()),
+        ]),
+      ],
+    },
+  ])('should refuse the project $condition', ({ code, paths, ...question }) => {
+    // Act
+    const planned = plan(question);
+
+    // Assert
+    expect(planned).toStrictEqual({
+      status: PlanStatus.Refused,
+      refusal: {
+        code,
+        findings: [],
+        leaves: [],
+        paths,
+      },
+    });
+  });
+
+  it('should plan the generated files, and skip a unit read from no folder, when every file is written', () => {
+    // Act
+    const planned = plan({
+      units: [
+        buildUnit('', [
+          buildSettings(`${PRESETS}/a.json`, readTree('{a: 1}')),
           buildCopy(`${PRESETS}/a.js`, 'gen', 'a.js'),
         ]),
         buildUnit('/x', [
@@ -247,36 +177,46 @@ describe('GenerationPlan.create plans', () => {
     });
 
     // Assert
-    expect(generated).toStrictEqual([
-      {
-        content: map('a', 1),
-        format: FileFormat.Json,
-        path: buildPath(`${PRESETS}/a.json`),
-        unit: buildPath(''),
+    expect(planned).toStrictEqual({
+      status: PlanStatus.Planned,
+      plan: {
+        generated: [
+          {
+            content: readTree('{a: 1}'),
+            format: FileFormat.Json,
+            path: buildPath(`${PRESETS}/a.json`),
+            unit: buildPath(''),
+          },
+          {
+            content: 'export {};\n',
+            format: FileFormat.Text,
+            path: buildPath(`${PRESETS}/a.js`),
+            unit: buildPath(''),
+          },
+        ],
+        roots: [],
       },
-      {
-        content: 'export {};\n',
-        format: FileFormat.Text,
-        path: buildPath(`${PRESETS}/a.js`),
-        unit: buildPath(''),
-      },
-    ]);
+    });
   });
 
-  it('should plan each root path a unit names in its files, its declined files or both once, and no declined generated file', () => {
+  it('should plan each root path a unit names in its files, its declined files or both once, and no declined file that is generated or excluded', () => {
     // Act
-    const roots = buildRoots({
+    const planned = plan({
+      excluded: [
+        '.jtoolrc',
+      ],
       units: [
         buildUnit(
           '',
           [
-            buildSettings('a.json', map('a', 1)),
-            buildSettings('b.json', map('c', 3)),
+            buildSettings('a.json', readTree('{a: 1}')),
+            buildSettings('b.json', readTree('{c: 3}')),
           ],
           [
-            buildSettings('a.json', map('b', 2)),
-            buildSettings('gone.json', map('g', 1)),
-            buildSettings(`${PRESETS}/off.json`, map('o', 1)),
+            buildSettings('a.json', readTree('{b: 2}')),
+            buildSettings('gone.json', readTree('{g: 1}')),
+            buildSettings('.jtoolrc', readTree('{nested: false}')),
+            buildSettings(`${PRESETS}/off.json`, readTree('{o: 1}')),
             buildSettings(`${PRESETS}/../x.json`, new Map()),
           ],
         ),
@@ -284,31 +224,39 @@ describe('GenerationPlan.create plans', () => {
     });
 
     // Assert
-    expect(roots).toStrictEqual([
-      {
-        answer: map('a', 1),
-        declined: map('b', 2),
-        format: FileFormat.Json,
-        path: 'a.json',
-        unit: '',
+    expect(planned).toStrictEqual({
+      status: PlanStatus.Planned,
+      plan: {
+        generated: [],
+        roots: [
+          {
+            answer: readTree('{a: 1}'),
+            declined: readTree('{b: 2}'),
+            format: FileFormat.Json,
+            path: buildPath('a.json'),
+            unit: buildPath(''),
+          },
+          {
+            answer: readTree('{c: 3}'),
+            declined: undefined,
+            format: FileFormat.Json,
+            path: buildPath('b.json'),
+            unit: buildPath(''),
+          },
+          {
+            answer: undefined,
+            declined: readTree('{g: 1}'),
+            format: FileFormat.Json,
+            path: buildPath('gone.json'),
+            unit: buildPath(''),
+          },
+        ],
       },
-      {
-        answer: map('c', 3),
-        declined: undefined,
-        format: FileFormat.Json,
-        path: 'b.json',
-        unit: '',
-      },
-      {
-        answer: undefined,
-        declined: map('g', 1),
-        format: FileFormat.Json,
-        path: 'gone.json',
-        unit: '',
-      },
-    ]);
+    });
   });
+});
 
+describe('GenerationPlan.buildTemporaryFolder', () => {
   it("should write a unit's temp folder under its presets folder when asked", () => {
     // Act
     const folders = [
@@ -321,44 +269,5 @@ describe('GenerationPlan.create plans', () => {
       buildPath(`${PRESETS}/.tmp`),
       buildPath(`u/${PRESETS}/.tmp`),
     ]);
-  });
-});
-
-describe('GenerationPlan.create, on the cases a review reproduced', () => {
-  it("should write a copy as text whatever its name's extension when a book copies a file (code #1)", () => {
-    // Act
-    const formats = listGenerated({
-      units: [
-        buildUnit('', [
-          buildCopy(`${PRESETS}/rules/a.json`, 'gen', 'a.js'),
-        ]),
-      ],
-    }).map((file) => Reflect.get(new Object(file), 'format'));
-
-    // Assert
-    expect(formats).toStrictEqual([
-      FileFormat.Text,
-    ]);
-  });
-
-  it('should leave out a file only declined rules name when it lies under an exclude (protocol #4)', () => {
-    // Act
-    const roots = buildRoots({
-      excluded: [
-        '.jtoolrc',
-      ],
-      units: [
-        buildUnit(
-          '',
-          [],
-          [
-            buildSettings('.jtoolrc', map('nested', false)),
-          ],
-        ),
-      ],
-    });
-
-    // Assert
-    expect(roots).toStrictEqual([]);
   });
 });

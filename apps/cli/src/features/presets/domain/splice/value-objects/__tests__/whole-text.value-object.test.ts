@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-
 import type { Edit } from '../../../shared/value-objects';
-import { EditKind } from '../../../shared/value-objects';
-import { ParseStatus, RenderStatus } from '..';
-import type { Rendered } from '../file-text.value-object';
+import {
+  insertItemAt,
+  removeAt,
+  setAt,
+} from '../../../shared/value-objects/__tests__/edit.fixtures';
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
+import { ParseStatus, RenderStatus, SpliceStatus } from '..';
 import { WholeText } from '../whole-text.value-object';
 import { spliceAll } from './splice.fixtures';
 
@@ -23,127 +25,87 @@ describe('WholeText.parse', () => {
 });
 
 describe('WholeText.render', () => {
-  it.each<{
-    readonly condition: string;
-    readonly rendered: Rendered;
-    readonly tree: YamlValue;
-  }>([
-    {
-      condition: 'when the tree is a text',
-      rendered: {
-        status: RenderStatus.Rendered,
-        text: 'a',
-      },
-      tree: 'a',
-    },
-    {
-      condition: 'when the tree is a map',
-      rendered: {
-        status: RenderStatus.Unrendered,
-      },
-      tree: new Map(),
-    },
-  ])('should write the text $condition', ({ rendered, tree }) => {
+  it('should write the text when the tree is a text', () => {
     // Act
-    const written = WholeText.render(tree);
+    const rendered = WholeText.render('a');
 
     // Assert
-    expect(written).toStrictEqual(rendered);
+    expect(rendered).toStrictEqual({
+      status: RenderStatus.Rendered,
+      text: 'a',
+    });
+  });
+
+  it('should write no file when the tree is a map', () => {
+    // Act
+    const rendered = WholeText.render(new Map());
+
+    // Assert
+    expect(rendered).toStrictEqual({
+      status: RenderStatus.Unrendered,
+    });
   });
 });
 
-describe('WholeText.splice', () => {
+describe('WholeText.spliceEdit', () => {
   it.each<{
     readonly condition: string;
-    readonly edits: readonly Edit[];
-    readonly spliced: string | undefined;
+    readonly edit: Edit;
+    readonly spliced: string;
   }>([
     {
       condition: 'when the whole text is set',
-      edits: [
-        {
-          kind: EditKind.Set,
-          path: [],
-          value: 'b',
-        },
-      ],
+      edit: setAt([], 'b'),
       spliced: 'b',
     },
     {
       condition: 'when the whole text is removed',
-      edits: [
-        {
-          kind: EditKind.Remove,
-          path: [],
-        },
-      ],
+      edit: removeAt([]),
       spliced: '',
     },
-    {
-      condition: 'when a map is set',
-      edits: [
-        {
-          kind: EditKind.Set,
-          path: [],
-          value: new Map(),
-        },
-      ],
-      spliced: undefined,
-    },
-    {
-      condition: 'when a text is set at a key',
-      edits: [
-        {
-          kind: EditKind.Set,
-          path: [
-            {
-              k: 'a',
-            },
-          ],
-          value: 'b',
-        },
-      ],
-      spliced: undefined,
-    },
-    {
-      condition: 'when an item is inserted',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: 'b',
-        },
-      ],
-      spliced: undefined,
-    },
-    {
-      condition: 'when a key is removed',
-      edits: [
-        {
-          kind: EditKind.Remove,
-          path: [
-            {
-              k: 'a',
-            },
-          ],
-        },
-        {
-          kind: EditKind.Remove,
-          path: [],
-        },
-      ],
-      spliced: undefined,
-    },
-  ])('should splice the edits $condition', ({ edits, spliced }) => {
+  ])('should splice the edit $condition', ({ edit, spliced }) => {
     // Act
     const answer = spliceAll(WholeText, {
-      edits,
+      edits: [
+        edit,
+      ],
       text: 'a',
     });
 
     // Assert
-    expect(answer).toStrictEqual(spliced);
+    expect(answer).toBe(spliced);
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly edit: Edit;
+  }>([
+    {
+      condition: 'when a map is set',
+      edit: setAt([], new Map()),
+    },
+    {
+      condition: 'when a text is set at a key',
+      edit: setAt(readAt('a'), 'b'),
+    },
+    {
+      condition: 'when an item is inserted',
+      edit: insertItemAt([], 0, 'b'),
+    },
+    {
+      condition: 'when a key is removed',
+      edit: removeAt(readAt('a')),
+    },
+  ])('should refuse the edit $condition', ({ edit }) => {
+    // Act
+    const answer = WholeText.spliceEdit({
+      edit,
+      text: 'a',
+    });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      status: SpliceStatus.Refused,
+    });
   });
 });

@@ -3,25 +3,11 @@ import { describe, expect, it } from 'bun:test';
 import type { YamlValue } from '@droneey/constitution-model';
 
 import { Edit, EditKind } from '../edit.value-object';
+import { insertItemAt, removeAt, removeItemAt, setAt } from './edit.fixtures';
+import { readAt, stepToItem, stepToKeyed } from './leaf-path.fixtures';
+import { readTree } from './tree.fixtures';
 
-const tree = new Map<string, YamlValue>([
-  [
-    'a',
-    1,
-  ],
-  [
-    'l',
-    [
-      new Map([
-        [
-          'n',
-          'x',
-        ],
-      ]),
-      'p',
-    ],
-  ],
-]);
+const tree = readTree('{a: 1, l: [{n: x}, p]}');
 
 describe('Edit.apply', () => {
   it.each<{
@@ -31,265 +17,62 @@ describe('Edit.apply', () => {
   }>([
     {
       condition: 'when a new key is set',
-      edit: {
-        kind: EditKind.Set,
-        path: [
-          {
-            k: 'b',
-          },
-        ],
-        value: 2,
-      },
-      edited: new Map<string, YamlValue>([
-        [
-          'a',
-          1,
-        ],
-        [
-          'l',
-          [
-            new Map([
-              [
-                'n',
-                'x',
-              ],
-            ]),
-            'p',
-          ],
-        ],
-        [
-          'b',
-          2,
-        ],
-      ]),
+      edit: setAt(readAt('b'), 2),
+      edited: readTree('{a: 1, l: [{n: x}, p], b: 2}'),
     },
     {
       condition: "when a keyed item's field is set",
-      edit: {
-        kind: EditKind.Set,
-        path: [
-          {
-            k: 'l',
-          },
-          {
-            f: 'n',
-            v: 'x',
-          },
-          {
-            k: 's',
-          },
-        ],
-        value: true,
-      },
-      edited: new Map<string, YamlValue>([
-        [
-          'a',
-          1,
-        ],
-        [
-          'l',
-          [
-            new Map<string, YamlValue>([
-              [
-                'n',
-                'x',
-              ],
-              [
-                's',
-                true,
-              ],
-            ]),
-            'p',
-          ],
-        ],
-      ]),
+      edit: setAt(readAt('l', stepToKeyed('n', 'x'), 's'), true),
+      edited: readTree('{a: 1, l: [{n: x, s: true}, p]}'),
     },
     {
       condition: 'when a key is removed',
-      edit: {
-        kind: EditKind.Remove,
-        path: [
-          {
-            k: 'a',
-          },
-        ],
-      },
-      edited: new Map<string, YamlValue>([
-        [
-          'l',
-          [
-            new Map([
-              [
-                'n',
-                'x',
-              ],
-            ]),
-            'p',
-          ],
-        ],
-      ]),
+      edit: removeAt(readAt('a')),
+      edited: readTree('{l: [{n: x}, p]}'),
     },
     {
       condition: 'when an item is inserted and the list is reached by its key',
-      edit: {
-        index: 1,
-        kind: EditKind.InsertItem,
-        leaf: [],
-        list: [
-          {
-            k: 'l',
-          },
-        ],
-        value: 'q',
-      },
-      edited: new Map<string, YamlValue>([
-        [
-          'a',
-          1,
-        ],
-        [
-          'l',
-          [
-            new Map([
-              [
-                'n',
-                'x',
-              ],
-            ]),
-            'q',
-            'p',
-          ],
-        ],
-      ]),
+      edit: insertItemAt(readAt('l'), 1, 'q'),
+      edited: readTree('{a: 1, l: [{n: x}, q, p]}'),
     },
     {
       condition: 'when an item is removed',
-      edit: {
-        index: 0,
-        kind: EditKind.RemoveItem,
-        leaf: [],
-        list: [
-          {
-            k: 'l',
-          },
-        ],
-      },
-      edited: new Map<string, YamlValue>([
-        [
-          'a',
-          1,
-        ],
-        [
-          'l',
-          [
-            'p',
-          ],
-        ],
-      ]),
+      edit: removeItemAt(readAt('l'), 0),
+      edited: readTree('{a: 1, l: [p]}'),
     },
     {
       condition: 'when the list is a scalar',
-      edit: {
-        index: 0,
-        kind: EditKind.RemoveItem,
-        leaf: [],
-        list: [
-          {
-            k: 'a',
-          },
-        ],
-      },
+      edit: removeItemAt(readAt('a'), 0),
       edited: tree,
     },
     {
       condition: 'when a key is set below a scalar',
-      edit: {
-        kind: EditKind.Set,
-        path: [
-          {
-            k: 'a',
-          },
-          {
-            k: 'b',
-          },
-        ],
-        value: 1,
-      },
+      edit: setAt(readAt('a', 'b'), 1),
       edited: tree,
     },
     {
       condition: 'when a keyed item is set below a scalar',
-      edit: {
-        kind: EditKind.Set,
-        path: [
-          {
-            k: 'a',
-          },
-          {
-            f: 'n',
-            v: 'x',
-          },
-        ],
-        value: 1,
-      },
+      edit: setAt(readAt('a', stepToKeyed('n', 'x')), 1),
       edited: tree,
     },
     {
       condition: 'when a keyed item is removed by its key',
-      edit: {
-        kind: EditKind.Remove,
-        path: [
-          {
-            k: 'l',
-          },
-          {
-            f: 'n',
-            v: 'x',
-          },
-        ],
-      },
+      edit: removeAt(readAt('l', stepToKeyed('n', 'x'))),
       edited: tree,
     },
     {
       condition: 'when the keyed item is absent',
-      edit: {
-        kind: EditKind.Remove,
-        path: [
-          {
-            k: 'l',
-          },
-          {
-            f: 'n',
-            v: 'z',
-          },
-          {
-            k: 's',
-          },
-        ],
-      },
+      edit: removeAt(readAt('l', stepToKeyed('n', 'z'), 's')),
       edited: tree,
     },
     {
       condition: 'when a path runs through a plain item',
-      edit: {
-        kind: EditKind.Remove,
-        path: [
-          {
-            k: 'l',
-          },
-          {
-            i: 'p',
-          },
-        ],
-      },
+      edit: removeAt(readAt('l', stepToItem('p'))),
       edited: tree,
     },
     {
       condition: 'when the whole text is removed',
-      edit: {
-        kind: EditKind.Remove,
-        path: [],
-      },
+      edit: removeAt([]),
       edited: '',
     },
   ])('should give the tree the edit makes $condition', ({ edit, edited }) => {
@@ -306,35 +89,16 @@ describe('Edit.apply', () => {
       Edit.readLeaf({
         index: 0,
         kind: EditKind.RemoveItem,
-        leaf: [
-          {
-            i: 'p',
-          },
-        ],
+        leaf: readAt(stepToItem('p')),
         list: [],
       }),
-      Edit.readLeaf({
-        kind: EditKind.Remove,
-        path: [
-          {
-            k: 'a',
-          },
-        ],
-      }),
+      Edit.readLeaf(removeAt(readAt('a'))),
     ];
 
     // Assert
     expect(leaves).toStrictEqual([
-      [
-        {
-          i: 'p',
-        },
-      ],
-      [
-        {
-          k: 'a',
-        },
-      ],
+      readAt(stepToItem('p')),
+      readAt('a'),
     ]);
   });
 });

@@ -10,20 +10,18 @@ import { RefusalCode } from '../refusal.value-object';
 
 type Inspected = Parameters<typeof Confinement.check>[0][number];
 
-interface Seen {
-  readonly isFolder?: boolean;
-  readonly kind: PathKind;
-  readonly path: string;
-  readonly realPath?: string;
-}
-
-const buildInspected = ({ isFolder = false, kind, path, realPath = path }: Seen): Inspected => ({
+const inspectFile = (kind: PathKind, path: string, realPath = path): Inspected => ({
   inspection: {
     kind,
     realPath: buildPath(realPath),
   },
-  isFolder,
+  isFolder: false,
   path: buildPath(path),
+});
+
+const inspectFolder = (kind: PathKind, path: string): Inspected => ({
+  ...inspectFile(kind, path),
+  isFolder: true,
 });
 
 describe('Confinement', () => {
@@ -79,39 +77,18 @@ describe('Confinement', () => {
     {
       condition: 'when every path lies where it is and holds a file or a folder',
       inspections: [
-        buildInspected({
-          isFolder: true,
-          kind: PathKind.Other,
-          path: 'p',
-        }),
-        buildInspected({
-          kind: PathKind.File,
-          path: 'a.json',
-        }),
-        buildInspected({
-          kind: PathKind.Absent,
-          path: 'b.json',
-        }),
+        inspectFolder(PathKind.Other, 'p'),
+        inspectFile(PathKind.File, 'a.json'),
+        inspectFile(PathKind.Absent, 'b.json'),
       ],
       refusal: undefined,
     },
     {
       condition: 'when a synced folder is a link and a file lies past one',
       inspections: [
-        buildInspected({
-          isFolder: true,
-          kind: PathKind.Link,
-          path: 'p',
-        }),
-        buildInspected({
-          kind: PathKind.File,
-          path: 'q/a.json',
-          realPath: 'r/a.json',
-        }),
-        buildInspected({
-          kind: PathKind.Other,
-          path: 'x',
-        }),
+        inspectFolder(PathKind.Link, 'p'),
+        inspectFile(PathKind.File, 'q/a.json', 'r/a.json'),
+        inspectFile(PathKind.Other, 'x'),
       ],
       refusal: {
         code: RefusalCode.PathOutside,
@@ -126,10 +103,7 @@ describe('Confinement', () => {
     {
       condition: "when a file's path holds a folder",
       inspections: [
-        buildInspected({
-          kind: PathKind.Other,
-          path: '.jtoolrc',
-        }),
+        inspectFile(PathKind.Other, '.jtoolrc'),
       ],
       refusal: {
         code: RefusalCode.RootFileUnreadable,

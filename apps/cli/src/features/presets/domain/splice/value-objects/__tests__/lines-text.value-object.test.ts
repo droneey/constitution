@@ -1,51 +1,38 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-
 import type { Edit } from '../../../shared/value-objects';
-import { EditKind } from '../../../shared/value-objects';
-import { ParseStatus, RenderStatus } from '..';
-import type { Rendered } from '../file-text.value-object';
+import {
+  insertItemAt,
+  removeAt,
+  removeItemAt,
+  setAt,
+} from '../../../shared/value-objects/__tests__/edit.fixtures';
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
+import { ParseStatus, RenderStatus, SpliceStatus } from '..';
 import { LinesText } from '../lines-text.value-object';
 import { spliceAll } from './splice.fixtures';
 
 describe('LinesText.parse', () => {
-  it.each<{
-    readonly condition: string;
-    readonly lines: readonly string[];
-    readonly text: string;
-  }>([
+  it.each([
     {
       condition: 'when each line ends in an end of line',
-      lines: [
-        '# c',
-        '',
-        'a',
-      ],
+      lines: "['# c', '', a]",
       text: '# c\r\n\r\na\r\n',
     },
     {
       condition: 'when the last line has none',
-      lines: [
-        'a',
-        'b',
-      ],
+      lines: '[a, b]',
       text: 'a\nb',
     },
     {
       condition: 'when the file is empty',
-      lines: [],
+      lines: '[]',
       text: '',
     },
     {
       condition: 'when a line only opens like the marker of a merge',
-      lines: [
-        '<',
-        '=',
-        '>',
-        '|',
-        'a <<<<<<<',
-      ],
+      lines: "[<, '=', '>', '|', a <<<<<<<]",
       text: '<\n=\n>\n|\na <<<<<<<\n',
     },
   ])('should read each line as an item $condition', ({ lines, text }) => {
@@ -55,23 +42,16 @@ describe('LinesText.parse', () => {
     // Assert
     expect(parsed).toStrictEqual({
       status: ParseStatus.Parsed,
-      tree: lines,
+      tree: readTree(lines),
     });
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly text: string;
-  }>([
-    {
-      condition: 'when a line is a bare marker of a merge',
-      text: '=======\n',
-    },
-    {
-      condition: 'when a line is the base marker of a merge',
-      text: '||||||| base\n',
-    },
-  ])('should read no tree $condition', ({ text }) => {
+  it.each([
+    '=======\n',
+    '||||||| base\n',
+    '<<<<<<< HEAD\n',
+    '>>>>>>> b\n',
+  ])('should read no tree when a line is the marker of a merge %j', (text) => {
     // Act
     const parsed = LinesText.parse(text);
 
@@ -83,257 +63,155 @@ describe('LinesText.parse', () => {
 });
 
 describe('LinesText.render', () => {
-  it.each<{
-    readonly condition: string;
-    readonly rendered: Rendered;
-    readonly tree: YamlValue;
-  }>([
-    {
-      condition: 'when every item is a scalar',
-      rendered: {
-        status: RenderStatus.Rendered,
-        text: 'a\n1\ntrue\n',
-      },
-      tree: [
-        'a',
-        1,
-        true,
-      ],
-    },
+  it('should write one item per line when every item is a scalar', () => {
+    // Act
+    const rendered = LinesText.render(readTree('[a, 1, true]'));
+
+    // Assert
+    expect(rendered).toStrictEqual({
+      status: RenderStatus.Rendered,
+      text: 'a\n1\ntrue\n',
+    });
+  });
+
+  it.each([
     {
       condition: 'when an item is a map',
-      rendered: {
-        status: RenderStatus.Unrendered,
-      },
-      tree: [
-        'a',
-        new Map(),
-      ],
+      tree: '[a, {}]',
     },
     {
       condition: 'when the tree is a map',
-      rendered: {
-        status: RenderStatus.Unrendered,
-      },
-      tree: new Map(),
+      tree: '{}',
     },
-  ])('should write one item per line $condition', ({ rendered, tree }) => {
+  ])('should write no file $condition', ({ tree }) => {
     // Act
-    const written = LinesText.render(tree);
+    const rendered = LinesText.render(readTree(tree));
 
     // Assert
-    expect(written).toStrictEqual(rendered);
+    expect(rendered).toStrictEqual({
+      status: RenderStatus.Unrendered,
+    });
   });
 });
 
-describe('LinesText.splice', () => {
+describe('LinesText.spliceEdit', () => {
   it.each<{
     readonly condition: string;
-    readonly edits: readonly Edit[];
-    readonly spliced: string | undefined;
+    readonly edit: Edit;
+    readonly spliced: string;
     readonly text: string;
   }>([
     {
-      condition: 'when an item goes first and another is removed',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: 'z',
-        },
-        {
-          index: 2,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [],
-        },
-      ],
-      spliced: 'z\r\na\r\n',
+      condition: 'when an item goes first',
+      edit: insertItemAt([], 0, 'z'),
+      spliced: 'z\r\na\r\nb\r\n',
       text: 'a\r\nb\r\n',
     },
     {
       condition: 'when an item goes into a file whose last line has no end of line',
-      edits: [
-        {
-          index: 1,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: 'b',
-        },
-      ],
-      spliced: 'a\nb\n',
-      text: 'a',
+      edit: insertItemAt([], 2, 'c'),
+      spliced: 'a\r\nb\r\nc\r\n',
+      text: 'a\r\nb',
     },
     {
       condition: 'when an item goes before a last line that has no end of line',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: 'z',
-        },
-      ],
+      edit: insertItemAt([], 0, 'z'),
       spliced: 'z\na',
       text: 'a',
     },
     {
       condition: 'when an item goes after a last line that has an end of line',
-      edits: [
-        {
-          index: 1,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: 'b',
-        },
-      ],
+      edit: insertItemAt([], 1, 'b'),
       spliced: 'a\nb\n',
       text: 'a\n',
     },
     {
-      condition: 'when a middle item goes from a file whose last line has no end of line',
-      edits: [
-        {
-          index: 1,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [],
-        },
-      ],
-      spliced: 'a\nc',
-      text: 'a\nb\nc',
-    },
-    {
-      condition: 'when the only item goes and has no end of line',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [],
-        },
-      ],
-      spliced: '',
-      text: 'a',
-    },
-    {
-      condition: 'when an item goes into a list under a key',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [
-            {
-              k: 'a',
-            },
-          ],
-          value: 'z',
-        },
-      ],
-      spliced: undefined,
-      text: 'a\n',
-    },
-    {
-      condition: 'when an item goes from a list under a key',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [
-            {
-              k: 'a',
-            },
-          ],
-        },
-      ],
-      spliced: undefined,
-      text: 'a\n',
-    },
-    {
       condition: 'when an item goes into an empty file',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: 'a',
-        },
-      ],
+      edit: insertItemAt([], 0, 'a'),
       spliced: 'a\n',
       text: '',
     },
     {
+      condition: 'when the last item is removed',
+      edit: removeItemAt([], 1),
+      spliced: 'a\r\n',
+      text: 'a\r\nb\r\n',
+    },
+    {
+      condition: 'when the last item is removed and has no end of line',
+      edit: removeItemAt([], 1),
+      spliced: 'a',
+      text: 'a\nb',
+    },
+    {
+      condition: 'when a middle item is removed from a file whose last line has no end of line',
+      edit: removeItemAt([], 1),
+      spliced: 'a\nc',
+      text: 'a\nb\nc',
+    },
+    {
       condition: 'when the only item is removed',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [],
-        },
-      ],
+      edit: removeItemAt([], 0),
       spliced: '',
       text: 'a\n',
     },
     {
-      condition: 'when the item is a map',
-      edits: [
-        {
-          index: 0,
-          kind: EditKind.InsertItem,
-          leaf: [],
-          list: [],
-          value: new Map(),
-        },
-      ],
-      spliced: undefined,
-      text: '',
+      condition: 'when the only item is removed and has no end of line',
+      edit: removeItemAt([], 0),
+      spliced: '',
+      text: 'a',
     },
-    {
-      condition: 'when a key is set',
-      edits: [
-        {
-          kind: EditKind.Set,
-          path: [],
-          value: [],
-        },
-      ],
-      spliced: undefined,
-      text: '',
-    },
-    {
-      condition: 'when an edit follows a refused one',
-      edits: [
-        {
-          kind: EditKind.Remove,
-          path: [],
-        },
-        {
-          index: 0,
-          kind: EditKind.RemoveItem,
-          leaf: [],
-          list: [],
-        },
-      ],
-      spliced: undefined,
-      text: 'a\n',
-    },
-  ])('should splice the edits by line $condition', ({ edits, spliced, text }) => {
+  ])('should splice the edit by line $condition', ({ edit, spliced, text }) => {
     // Act
     const answer = spliceAll(LinesText, {
-      edits,
+      edits: [
+        edit,
+      ],
       text,
     });
 
     // Assert
-    expect(answer).toStrictEqual(spliced);
+    expect(answer).toBe(spliced);
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly edit: Edit;
+  }>([
+    {
+      condition: 'when an item goes into a list under a key',
+      edit: insertItemAt(readAt('a'), 0, 'z'),
+    },
+    {
+      condition: 'when an item is removed from a list under a key',
+      edit: removeItemAt(readAt('a'), 0),
+    },
+    {
+      condition: 'when the item to remove is absent',
+      edit: removeItemAt([], 3),
+    },
+    {
+      condition: 'when the item is a map',
+      edit: insertItemAt([], 0, new Map()),
+    },
+    {
+      condition: 'when a key is set',
+      edit: setAt([], []),
+    },
+    {
+      condition: 'when a key is removed',
+      edit: removeAt([]),
+    },
+  ])('should refuse the edit $condition', ({ edit }) => {
+    // Act
+    const answer = LinesText.spliceEdit({
+      edit,
+      text: 'a\n',
+    });
+
+    // Assert
+    expect(answer).toStrictEqual({
+      status: SpliceStatus.Refused,
+    });
   });
 });

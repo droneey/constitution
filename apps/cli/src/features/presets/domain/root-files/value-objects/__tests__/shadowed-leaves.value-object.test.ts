@@ -1,520 +1,157 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-import { FileFormat, KEYED_ITEM_TAG } from '@droneey/constitution-model';
+import { FileFormat } from '@droneey/constitution-model';
 
-import type { GeneratedFile } from '../../../generation/value-objects';
+import { DifferenceKind } from '../../../drift/value-objects';
 import type { LeafPath } from '../../../shared/value-objects';
-import { LeafPath as Leaves } from '../../../shared/value-objects';
+import { readAt, stepToKeyed } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { ShadowedLeaves } from '../shadowed-leaves.value-object';
 
-const map = (
-  ...entries: readonly (readonly [
-    string,
-    YamlValue,
-  ])[]
-): YamlValue => new Map(entries);
-
-const readAt = (...keys: readonly string[]): LeafPath =>
-  keys.map((k) => ({
-    k,
-  }));
-
-const buildKeyed = (keyedItem: YamlValue): YamlValue => ({
-  tag: KEYED_ITEM_TAG,
-  value: map(
-    [
-      'field',
-      'name',
-    ],
-    [
-      'item',
-      keyedItem,
-    ],
-  ),
-});
-
-const buildGeneratedFile = (path: string, content: YamlValue, unit = ''): GeneratedFile => ({
-  content,
-  format: FileFormat.Json,
-  path: buildPath(path),
-  unit: buildPath(unit),
-});
-
-const imported = buildGeneratedFile(
-  'presets.gen/a.json',
-  map(
-    [
-      'rules',
-      map(
-        [
-          'x',
-          1,
-        ],
-        [
-          'y',
-          2,
-        ],
-      ),
-    ],
-    [
-      'files',
-      map([
-        'includes',
-        [
-          '*.ts',
-        ],
-      ]),
-    ],
-    [
-      'level',
-      'error',
-    ],
-  ),
-);
-
-const extendsAnswer = map([
-  'extends',
-  [
-    './presets.gen/a.json',
-  ],
-]);
-
 interface ShadowCase {
-  readonly answer: YamlValue;
+  readonly answer: string;
   readonly condition: string;
-  readonly generated?: readonly GeneratedFile[];
+  readonly imported?: string;
   readonly path?: string;
   readonly shadowed: readonly LeafPath[];
-  readonly tree: YamlValue;
+  readonly tree: string;
+  readonly unit?: string;
 }
 
-const runShadowed = ({
+const listShadowed = ({
   answer,
-  generated = [
-    imported,
-  ],
+  imported = "{rules: {x: 1, y: 2}, files: {includes: ['*.ts']}, level: error}",
   path = 'a.json',
   tree,
-}: ShadowCase): readonly unknown[] =>
+  unit = '',
+}: Omit<ShadowCase, 'condition' | 'shadowed'>): ReturnType<typeof ShadowedLeaves.create> =>
   ShadowedLeaves.create({
-    answer,
-    generated,
+    answer: readTree(answer),
+    generated: [
+      {
+        content: readTree(imported),
+        format: FileFormat.Json,
+        path: buildPath('presets.gen/a.json'),
+        unit: buildPath(unit),
+      },
+    ],
     path: buildPath(path),
-    tree,
+    tree: readTree(tree),
     unit: buildPath(''),
-  }).map((difference) => [
-    difference.kind,
-    difference.path,
-    'imported' in difference ? difference.imported : undefined,
-    difference.leaves.map(Leaves.writeKey).toSorted(),
-  ]);
-
-const buildExpected = ({ path = 'a.json', shadowed }: ShadowCase): readonly unknown[] =>
-  shadowed.length === 0
-    ? []
-    : [
-        [
-          'shadowed',
-          path,
-          'presets.gen/a.json',
-          shadowed.map(Leaves.writeKey).toSorted(),
-        ],
-      ];
-
-const cases: readonly ShadowCase[] = [
-  {
-    answer: extendsAnswer,
-    condition:
-      'when the project sets a leaf of the imported file, a scalar over its map, a map readAt its leaf, and a key it does not set',
-    shadowed: [
-      readAt('rules', 'x'),
-      readAt('files'),
-      readAt('level'),
-    ],
-    tree: map(
-      [
-        'extends',
-        [
-          './presets.gen/a.json',
-        ],
-      ],
-      [
-        'rules',
-        map(
-          [
-            'x',
-            5,
-          ],
-          [
-            'local',
-            true,
-          ],
-        ),
-      ],
-      [
-        'files',
-        false,
-      ],
-      [
-        'level',
-        map([
-          'a',
-          1,
-        ]),
-      ],
-    ),
-  },
-  {
-    answer: map([
-      'tool',
-      map([
-        'a',
-        map([
-          'extend',
-          'presets.gen/a.json',
-        ]),
-      ]),
-    ]),
-    condition: 'when the import is a key, under the map that holds it, with a list over a list',
-    shadowed: [
-      readAt('tool', 'a', 'level'),
-      readAt('tool', 'a', 'files', 'includes'),
-    ],
-    tree: map(
-      [
-        'level',
-        'off',
-      ],
-      [
-        'tool',
-        map([
-          'a',
-          map(
-            [
-              'extend',
-              'presets.gen/a.json',
-            ],
-            [
-              'level',
-              'off',
-            ],
-            [
-              'files',
-              map([
-                'includes',
-                [
-                  '*.js',
-                ],
-              ]),
-            ],
-          ),
-        ]),
-      ],
-    ),
-  },
-  {
-    answer: map(
-      [
-        'extends',
-        [
-          '../presets.gen/a.json',
-        ],
-      ],
-      [
-        'level',
-        'warn',
-      ],
-      [
-        'rules',
-        map([
-          'y',
-          3,
-        ]),
-      ],
-    ),
-    condition:
-      'when the root file lies in a folder and the books own the leaves it shares with the import',
-    path: 'sub/a.json',
-    shadowed: [],
-    tree: map(
-      [
-        'extends',
-        [
-          '../presets.gen/a.json',
-        ],
-      ],
-      [
-        'level',
-        'warn',
-      ],
-      [
-        'rules',
-        map([
-          'y',
-          3,
-        ]),
-      ],
-    ),
-  },
-  {
-    answer: extendsAnswer,
-    condition: 'when the file the import names is generated by another unit',
-    generated: [
-      buildGeneratedFile(
-        'presets.gen/a.json',
-        map([
-          'level',
-          'error',
-        ]),
-        'b',
-      ),
-    ],
-    shadowed: [],
-    tree: map(
-      [
-        'extends',
-        [
-          './presets.gen/a.json',
-        ],
-      ],
-      [
-        'level',
-        'off',
-      ],
-    ),
-  },
-  {
-    answer: [
-      './presets.gen/a.json',
-    ],
-    condition: 'when the leaf naming the file is an item of a list readAt the top',
-    shadowed: [],
-    tree: [
-      './presets.gen/a.json',
-      'level',
-    ],
-  },
-  {
-    answer: map([
-      'extends',
-      [
-        '../../presets.gen/a.json',
-      ],
-    ]),
-    condition: 'when the root file lies two folders deep',
-    path: 'x/y/a.json',
-    shadowed: [
-      readAt('level'),
-    ],
-    tree: map(
-      [
-        'extends',
-        [
-          '../../presets.gen/a.json',
-        ],
-      ],
-      [
-        'level',
-        'off',
-      ],
-    ),
-  },
-  {
-    answer: map([
-      'level',
-      'warn',
-    ]),
-    condition: 'when no leaf of the books names a generated file',
-    shadowed: [],
-    tree: map(
-      [
-        'level',
-        'warn',
-      ],
-      [
-        'rules',
-        map([
-          'x',
-          5,
-        ]),
-      ],
-    ),
-  },
-  {
-    answer: map([
-      'tool',
-      map([
-        'a',
-        map([
-          'extend',
-          'presets.gen/a.json',
-        ]),
-      ]),
-    ]),
-    condition: 'when the map that holds the import is absent from the tree',
-    shadowed: [],
-    tree: map(),
-  },
-  {
-    answer: extendsAnswer,
-    condition:
-      'when the imported file keys a list, only at the field of an item of an imported key, not as a map over it, and whole beside a list it does not key',
-    generated: [
-      buildGeneratedFile(
-        'presets.gen/a.json',
-        map(
-          [
-            'forbidden',
-            [
-              buildKeyed(
-                map(
-                  [
-                    'name',
-                    'a',
-                  ],
-                  [
-                    'severity',
-                    'error',
-                  ],
-                  [
-                    'from',
-                    map([
-                      'path',
-                      'x',
-                    ]),
-                  ],
-                ),
-              ),
-              buildKeyed(
-                map(
-                  [
-                    'name',
-                    'b',
-                  ],
-                  [
-                    'severity',
-                    'warn',
-                  ],
-                ),
-              ),
-              map([
-                'severity',
-                'info',
-              ]),
-            ],
-          ],
-          [
-            'required',
-            [
-              buildKeyed(
-                map(
-                  [
-                    'name',
-                    'r',
-                  ],
-                  [
-                    'severity',
-                    'error',
-                  ],
-                ),
-              ),
-            ],
-          ],
-          [
-            'plugins',
-            [
-              'p',
-            ],
-          ],
-        ),
-      ),
-    ],
-    shadowed: [
-      [
-        {
-          k: 'forbidden',
-        },
-        {
-          f: 'name',
-          v: 'a',
-        },
-        {
-          k: 'severity',
-        },
-      ],
-      readAt('plugins'),
-    ],
-    tree: map(
-      [
-        'extends',
-        [
-          './presets.gen/a.json',
-        ],
-      ],
-      [
-        'forbidden',
-        [
-          map(
-            [
-              'name',
-              'a',
-            ],
-            [
-              'severity',
-              'warn',
-            ],
-            [
-              'comment',
-              'c',
-            ],
-          ),
-          map(
-            [
-              'name',
-              'c',
-            ],
-            [
-              'severity',
-              'error',
-            ],
-          ),
-          map([
-            'severity',
-            'info',
-          ]),
-          'text',
-        ],
-      ],
-      [
-        'required',
-        map([
-          'name',
-          'r',
-        ]),
-      ],
-      [
-        'plugins',
-        [
-          'q',
-        ],
-      ],
-    ),
-  },
-];
+  });
 
 describe('ShadowedLeaves.create', () => {
-  it.each(
-    cases.map((each) => [
-      each.condition,
-      each,
-    ]),
-  )('should list the project leaves that shadow an imported file %s', (_condition, each) => {
+  it.each<ShadowCase>([
+    {
+      answer: '{extends: [./presets.gen/a.json]}',
+      condition:
+        'when the project sets a leaf of the imported file, a scalar over its map, a map at its leaf, and a key it does not set',
+      shadowed: [
+        readAt('rules', 'x'),
+        readAt('files'),
+        readAt('level'),
+      ],
+      tree: '{extends: [./presets.gen/a.json], rules: {x: 5, local: true}, files: false, level: {a: 1}}',
+    },
+    {
+      answer: '{tool: {a: {extend: presets.gen/a.json}}}',
+      condition: 'when the import is a key, under the map that holds it, with a list over a list',
+      shadowed: [
+        readAt('tool', 'a', 'level'),
+        readAt('tool', 'a', 'files', 'includes'),
+      ],
+      tree: "{level: off, tool: {a: {extend: presets.gen/a.json, level: off, files: {includes: ['*.js']}}}}",
+    },
+    {
+      answer: '{extends: [../../presets.gen/a.json]}',
+      condition: 'when the root file lies two folders deep',
+      path: 'x/y/a.json',
+      shadowed: [
+        readAt('level'),
+      ],
+      tree: '{extends: [../../presets.gen/a.json], level: off}',
+    },
+    {
+      answer: '{extends: [./presets.gen/a.json]}',
+      condition:
+        'when the imported file keys a list, only at the field of an item of an imported key, not as a map over it, and whole beside a list it does not key',
+      imported: `
+        forbidden:
+          - !keyed-item {field: name, item: {name: a, severity: error, from: {path: x}}}
+          - !keyed-item {field: name, item: {name: b, severity: warn}}
+          - {severity: info}
+        required:
+          - !keyed-item {field: name, item: {name: r, severity: error}}
+        plugins: [p]
+      `,
+      shadowed: [
+        readAt('forbidden', stepToKeyed('name', 'a'), 'severity'),
+        readAt('plugins'),
+      ],
+      tree: `
+        extends: [./presets.gen/a.json]
+        forbidden:
+          - {name: a, severity: warn, comment: c}
+          - {name: c, severity: error}
+          - {severity: info}
+          - text
+        required: {name: r}
+        plugins: [q]
+      `,
+    },
+  ])(
+    'should list the project leaves that shadow an imported file $condition',
+    ({ shadowed, ...given }) => {
+      // Act
+      const differences = listShadowed(given);
+
+      // Assert
+      expect(differences).toStrictEqual([
+        {
+          imported: buildPath('presets.gen/a.json'),
+          kind: DifferenceKind.Shadowed,
+          leaves: shadowed,
+          path: buildPath(given.path ?? 'a.json'),
+        },
+      ]);
+    },
+  );
+
+  it.each<Omit<ShadowCase, 'shadowed'>>([
+    {
+      answer: '{extends: [../presets.gen/a.json], level: warn, rules: {y: 3}}',
+      condition:
+        'when the root file lies in a folder and the books own the leaves it shares with the import',
+      path: 'sub/a.json',
+      tree: '{extends: [../presets.gen/a.json], level: warn, rules: {y: 3}}',
+    },
+    {
+      answer: '{extends: [./presets.gen/a.json]}',
+      condition: 'when the file the import names is generated by another unit',
+      tree: '{extends: [./presets.gen/a.json], level: off}',
+      unit: 'b',
+    },
+    {
+      answer: '[./presets.gen/a.json]',
+      condition: 'when the leaf naming the file is an item of a list at the top',
+      tree: '[./presets.gen/a.json, level]',
+    },
+    {
+      answer: '{level: warn}',
+      condition: 'when no leaf of the books names a generated file',
+      tree: '{level: warn, rules: {x: 5}}',
+    },
+    {
+      answer: '{tool: {a: {extend: presets.gen/a.json}}}',
+      condition: 'when the map that holds the import is absent from the tree',
+      tree: '{}',
+    },
+  ])('should list no difference $condition', (given) => {
     // Act
-    const shadowed = runShadowed(each);
+    const differences = listShadowed(given);
 
     // Assert
-    expect(shadowed).toStrictEqual(buildExpected(each));
+    expect(differences).toStrictEqual([]);
   });
 });

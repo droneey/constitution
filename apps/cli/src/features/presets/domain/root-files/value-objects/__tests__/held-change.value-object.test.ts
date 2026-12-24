@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-
-import type { Removal } from '../../../protocol/value-objects';
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { HeldChange, HeldKind } from '../held-change.value-object';
 import type { OverwrittenLeaf } from '../root-file-write.value-object';
 
@@ -15,77 +14,58 @@ const stray = buildPath('.droneey/constitution/presets.gen/stray.json');
 
 const leftover = buildPath('.droneey/constitution/presets.gen/.tmp/1');
 
-const buildMap = (count: number): YamlValue =>
-  new Map([
-    [
-      'x',
-      count,
-    ],
-  ]);
-
 const overwrittenA: OverwrittenLeaf = {
-  leaf: [
-    {
-      k: 'a',
-    },
-  ],
-  after: buildMap(2),
-  before: buildMap(1),
+  leaf: readAt('a'),
+  after: readTree('{x: 2}'),
+  before: readTree('{x: 1}'),
   path: rootFile,
 };
 
 const overwrittenB: OverwrittenLeaf = {
-  leaf: [
-    {
-      k: 'b',
-    },
-  ],
+  leaf: readAt('b'),
   after: 2,
   before: 1,
   path: rootFile,
 };
 
-const overwrittenC: OverwrittenLeaf = {
-  ...overwrittenB,
-  path: buildPath('c.json'),
-};
-
-const removals: readonly Removal[] = [
-  {
-    now: 'x',
-    path: leftover,
-    temporaryFolder,
-  },
-  {
-    now: '{}\n',
-    path: stray,
-    temporaryFolder,
-  },
-];
-
 const changes = {
   overwritten: [
     overwrittenA,
     overwrittenB,
-    overwrittenC,
+    {
+      ...overwrittenB,
+      path: buildPath('c.json'),
+    },
   ],
-  removals,
+  removals: [
+    {
+      now: 'x',
+      path: leftover,
+      temporaryFolder,
+    },
+    {
+      now: '{}\n',
+      path: stray,
+      temporaryFolder,
+    },
+  ],
 };
 
-const heldA = {
+const holdLeaves = (...leaves: readonly OverwrittenLeaf[]): HeldChange => ({
   kind: HeldKind.Overwrite,
-  leaves: [
-    overwrittenA,
-    overwrittenB,
-  ],
+  leaves,
   path: rootFile,
-} satisfies HeldChange;
+});
 
-const heldStray = {
+const holdStray = (now: string): HeldChange => ({
   kind: HeldKind.Remove,
-  now: '{}\n',
+  now,
   path: stray,
-} satisfies HeldChange;
+});
+
+const heldRoot = holdLeaves(overwrittenA, overwrittenB);
+
+const heldStray = holdStray('{}\n');
 
 describe('HeldChange.listCandidates', () => {
   it('should name each file with an overwritten leaf once, and each file of a synced folder but the leftovers in .tmp/, when a write would change them', () => {
@@ -116,7 +96,7 @@ describe('HeldChange.list', () => {
 
     // Assert
     expect(held).toStrictEqual([
-      heldA,
+      heldRoot,
       heldStray,
     ]);
   });
@@ -129,7 +109,7 @@ describe('HeldChange.list', () => {
     {
       condition: 'when every change is confirmed as it stands',
       confirmed: [
-        heldA,
+        heldRoot,
         heldStray,
       ],
       held: [],
@@ -137,64 +117,50 @@ describe('HeldChange.list', () => {
     {
       condition: "when a confirmed leaf's value changed since",
       confirmed: [
-        {
-          ...heldA,
-          leaves: [
-            {
-              ...overwrittenA,
-              before: buildMap(3),
-            },
-            overwrittenB,
-          ],
-        },
+        holdLeaves(
+          {
+            ...overwrittenA,
+            before: readTree('{x: 3}'),
+          },
+          overwrittenB,
+        ),
         heldStray,
       ],
       held: [
-        heldA,
+        heldRoot,
       ],
     },
     {
       condition: "when a confirmed leaf's new value changed since",
       confirmed: [
-        {
-          ...heldA,
-          leaves: [
-            {
-              ...overwrittenA,
-              after: buildMap(3),
-            },
-            overwrittenB,
-          ],
-        },
+        holdLeaves(
+          {
+            ...overwrittenA,
+            after: readTree('{x: 3}'),
+          },
+          overwrittenB,
+        ),
         heldStray,
       ],
       held: [
-        heldA,
+        heldRoot,
       ],
     },
     {
       condition: 'when another leaf of a confirmed file is overwritten since',
       confirmed: [
-        {
-          ...heldA,
-          leaves: [
-            overwrittenA,
-          ],
-        },
+        holdLeaves(overwrittenA),
         heldStray,
       ],
       held: [
-        heldA,
+        heldRoot,
       ],
     },
     {
       condition: 'when a confirmed file to remove changed since',
       confirmed: [
-        heldA,
-        {
-          ...heldStray,
-          now: '{"a": 1}\n',
-        },
+        heldRoot,
+        holdStray('{"a": 1}\n'),
       ],
       held: [
         heldStray,

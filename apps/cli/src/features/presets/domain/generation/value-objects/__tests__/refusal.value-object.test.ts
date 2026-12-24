@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
 import { Refusal, RefusalCode } from '../refusal.value-object';
 
 describe('Refusal.merge', () => {
@@ -16,11 +17,7 @@ describe('Refusal.merge', () => {
           'b',
         ],
         [
-          [
-            {
-              k: 'x',
-            },
-          ],
+          readAt('x'),
         ],
       ),
       Refusal.create(
@@ -30,11 +27,7 @@ describe('Refusal.merge', () => {
           'd',
         ],
         [
-          [
-            {
-              k: 'y',
-            },
-          ],
+          readAt('y'),
         ],
       ),
     ]);
@@ -44,11 +37,7 @@ describe('Refusal.merge', () => {
       code: RefusalCode.PathOutside,
       findings: [],
       leaves: [
-        [
-          {
-            k: 'y',
-          },
-        ],
+        readAt('y'),
       ],
       paths: [
         'a',

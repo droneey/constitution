@@ -1,126 +1,55 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-
 import type { LeafPath } from '../../../shared/value-objects';
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { Difference } from '../difference.value-object';
 
 describe('Difference.listLeaves', () => {
   it.each<{
-    readonly actual: YamlValue;
+    readonly actual: string;
     readonly condition: string;
-    readonly expected: YamlValue;
+    readonly expected: string;
     readonly leaves: readonly LeafPath[];
   }>([
     {
-      actual: new Map<string, YamlValue>([
-        [
-          'r',
-          new Map([
-            [
-              'a',
-              1,
-            ],
-          ]),
-        ],
-        [
-          'old',
-          true,
-        ],
-      ]),
+      actual: '{r: {a: 1}, old: true}',
       condition: 'when a key differs deep and keys are on one side only',
-      expected: new Map<string, YamlValue>([
-        [
-          'r',
-          new Map([
-            [
-              'a',
-              2,
-            ],
-          ]),
-        ],
-        [
-          'l',
-          [],
-        ],
-      ]),
+      expected: '{r: {a: 2}, l: []}',
       leaves: [
-        [
-          {
-            k: 'r',
-          },
-          {
-            k: 'a',
-          },
-        ],
-        [
-          {
-            k: 'l',
-          },
-        ],
-        [
-          {
-            k: 'old',
-          },
-        ],
+        readAt('r', 'a'),
+        readAt('l'),
+        readAt('old'),
       ],
     },
     {
-      actual: [
-        2,
-      ],
+      actual: '[2]',
       condition: 'when two lists differ',
-      expected: [
-        1,
-      ],
+      expected: '[1]',
       leaves: [
         [],
       ],
     },
     {
-      actual: new Map(),
+      actual: '{}',
       condition: 'when a key holds a null on one side only',
-      expected: new Map([
-        [
-          'a',
-          undefined,
-        ],
-      ]),
+      expected: '{a: null}',
       leaves: [
-        [
-          {
-            k: 'a',
-          },
-        ],
+        readAt('a'),
       ],
     },
     {
-      actual: 1,
+      actual: '1',
       condition: 'when a map meets a scalar',
-      expected: new Map([
-        [
-          'a',
-          1,
-        ],
-      ]),
+      expected: '{a: 1}',
       leaves: [
         [],
       ],
     },
     {
-      actual: new Map([
-        [
-          'a',
-          1,
-        ],
-      ]),
+      actual: '{a: 1}',
       condition: 'when the trees are equal',
-      expected: new Map([
-        [
-          'a',
-          1,
-        ],
-      ]),
+      expected: '{a: 1}',
       leaves: [],
     },
   ])(
@@ -128,8 +57,8 @@ describe('Difference.listLeaves', () => {
     ({ actual, expected, leaves }) => {
       // Act
       const listed = Difference.listLeaves({
-        actual,
-        expected,
+        actual: readTree(actual),
+        expected: readTree(expected),
       });
 
       // Assert

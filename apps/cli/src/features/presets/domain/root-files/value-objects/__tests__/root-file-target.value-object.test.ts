@@ -1,1565 +1,511 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { YamlValue } from '@droneey/constitution-model';
-import { KEYED_ITEM_TAG } from '@droneey/constitution-model';
 
 import { DifferenceKind } from '../../../drift/value-objects';
-import type { LeafPath } from '../../../shared/value-objects';
+import type { LeafPath, Segment } from '../../../shared/value-objects';
 import { LeafPath as Leaves } from '../../../shared/value-objects';
+import {
+  readAt,
+  stepToItem,
+  stepToKeyed,
+} from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { TreeStatus } from '..';
-import type { CurrentTree } from '../root-file-target.value-object';
+import type { DeclinedLeaf } from '../declined-leaves.value-object';
 import { RootFileTarget } from '../root-file-target.value-object';
 
-const map = (
-  ...entries: readonly (readonly [
-    string,
-    YamlValue,
-  ])[]
-): YamlValue => new Map(entries);
-
-const buildKeyed = (field: string, keyedItem: YamlValue): YamlValue => ({
-  tag: KEYED_ITEM_TAG,
-  value: map(
-    [
-      'field',
-      field,
-    ],
-    [
-      'item',
-      keyedItem,
-    ],
-  ),
-});
-
-const buildPresent = (tree: YamlValue): CurrentTree => ({
-  status: TreeStatus.Present,
-  tree,
-});
-
-const readAt = (...keys: readonly string[]): LeafPath =>
-  keys.map((k) => ({
-    k,
-  }));
-
-const buildItem = (list: string, listed: YamlValue): LeafPath => [
-  ...readAt(list),
-  {
-    i: listed,
-  },
-];
-
 interface TargetCase {
-  readonly answer: YamlValue | undefined;
+  readonly answer?: string;
   readonly condition: string;
-  readonly current: CurrentTree;
-  readonly declined?: readonly {
-    readonly leaf: LeafPath;
-    readonly value: YamlValue;
-  }[];
+  readonly current: string;
+  readonly declined?: readonly DeclinedLeaf[];
   readonly left?: readonly LeafPath[];
-  readonly reports?: readonly (readonly [
-    DifferenceKind,
-    LeafPath,
-  ])[];
-  readonly tree: YamlValue;
+  readonly reports?: readonly string[];
+  readonly tree: string;
 }
 
-const writeReports = (
-  reports: readonly (readonly [
-    DifferenceKind,
-    LeafPath,
-  ])[],
-): readonly string[] =>
-  reports.map(([kind, leaf]) => `${kind} ${Leaves.writeKey(leaf)}`).toSorted();
+type Steps = readonly (Segment | string)[];
 
-const runTarget = ({ answer, current, declined = [] }: TargetCase): readonly unknown[] => {
-  const target = RootFileTarget.decideTarget({
-    answer,
-    current,
+const decline = (declined: YamlValue, ...steps: Steps): DeclinedLeaf => ({
+  leaf: readAt(...steps),
+  value: declined,
+});
+
+const report = (kind: DifferenceKind, ...steps: Steps): string =>
+  `${kind} ${Leaves.writeKey(readAt(...steps))}`;
+
+const decideTarget = ({
+  answer,
+  current,
+  declined = [],
+}: Partial<TargetCase>): ReturnType<typeof RootFileTarget.decideTarget> =>
+  RootFileTarget.decideTarget({
+    answer: answer === undefined ? undefined : readTree(answer),
+    current:
+      current === undefined
+        ? {
+            status: TreeStatus.Absent,
+          }
+        : {
+            status: TreeStatus.Present,
+            tree: readTree(current),
+          },
     declined: Map.groupBy(declined, ({ leaf }) => Leaves.writeKey(leaf)),
   });
 
-  return [
-    target.tree,
-    writeReports(
-      target.reports.map(
-        ({ kind, leaf }) =>
-          [
-            kind,
-            leaf,
-          ] as const,
-      ),
-    ),
-    target.left.map(Leaves.writeKey),
-  ];
-};
-
-const buildExpected = ({ left = [], reports = [], tree }: TargetCase): readonly unknown[] => [
-  tree,
-  writeReports(reports),
-  left.map(Leaves.writeKey),
-];
-
 const cases: readonly TargetCase[] = [
   {
-    answer: map([
-      'a',
-      1,
-    ]),
-    condition: 'when the file is absent',
-    current: {
-      status: TreeStatus.Absent,
-    },
-    reports: [
-      [
-        DifferenceKind.Missing,
-        readAt('a'),
-      ],
-    ],
-    tree: map([
-      'a',
-      1,
-    ]),
-  },
-  {
-    answer: undefined,
-    condition: 'when the file and its answer are absent',
-    current: {
-      status: TreeStatus.Absent,
-    },
-    tree: undefined,
-  },
-  {
-    answer: map([
-      'a',
-      1,
-    ]),
+    answer: '{a: 1}',
     condition: "when the owned leaf already holds the books' value",
-    current: buildPresent(
-      map(
-        [
-          'a',
-          1,
-        ],
-        [
-          'p',
-          2,
-        ],
-      ),
-    ),
-    tree: map(
-      [
-        'a',
-        1,
-      ],
-      [
-        'p',
-        2,
-      ],
-    ),
+    current: '{a: 1, p: 2}',
+    tree: '{a: 1, p: 2}',
   },
   {
-    answer: map([
-      'a',
-      1,
-    ]),
+    answer: '{a: 1}',
     condition: 'when the project holds another value',
-    current: buildPresent(
-      map([
-        'a',
-        5,
-      ]),
-    ),
+    current: '{a: 5}',
     reports: [
-      [
-        DifferenceKind.Overwrite,
-        readAt('a'),
-      ],
+      report(DifferenceKind.Overwrite, 'a'),
     ],
-    tree: map([
-      'a',
-      1,
-    ]),
+    tree: '{a: 1}',
   },
   {
-    answer: map([
-      'a',
-      2,
-    ]),
-    condition: 'when a book bump changes the value the file holds',
-    current: buildPresent(
-      map([
-        'a',
-        1,
-      ]),
-    ),
-    reports: [
-      [
-        DifferenceKind.Overwrite,
-        readAt('a'),
-      ],
-    ],
-    tree: map([
-      'a',
-      2,
-    ]),
-  },
-  {
-    answer: map([
-      't',
-      map(
-        [
-          'a',
-          1,
-        ],
-        [
-          'e',
-          map(),
-        ],
-      ),
-    ]),
+    answer: '{t: {a: 1, e: {}}}',
     condition: 'when a whole subtree is absent',
-    current: buildPresent(map()),
+    current: '{}',
     reports: [
-      [
-        DifferenceKind.Missing,
-        readAt('t', 'a'),
-      ],
+      report(DifferenceKind.Missing, 't', 'a'),
     ],
-    tree: map([
-      't',
-      map(
-        [
-          'a',
-          1,
-        ],
-        [
-          'e',
-          map(),
-        ],
-      ),
-    ]),
+    tree: '{t: {a: 1, e: {}}}',
   },
   {
-    answer: map(
-      [
-        'e',
-        map(),
-      ],
-      [
-        'l',
-        [],
-      ],
-    ),
+    answer: '{e: {}, l: []}',
     condition: 'when the books set an empty map and list the file lacks',
-    current: buildPresent(map()),
-    tree: map(),
+    current: '{}',
+    tree: '{}',
   },
   {
-    answer: map([
-      'extends',
-      [
-        './g.json',
-      ],
-    ]),
+    answer: '{extends: [./g.json]}',
     condition: 'when the project holds a text where the books hold a list',
-    current: buildPresent(
-      map([
-        'extends',
-        'x',
-      ]),
-    ),
+    current: '{extends: x}',
     reports: [
-      [
-        DifferenceKind.Overwrite,
-        buildItem('extends', './g.json'),
-      ],
+      report(DifferenceKind.Overwrite, 'extends', stepToItem('./g.json')),
     ],
-    tree: map([
-      'extends',
-      [
-        './g.json',
-      ],
-    ]),
+    tree: '{extends: [./g.json]}',
   },
   {
-    answer: map([
-      't',
-      map([
-        'a',
-        1,
-      ]),
-    ]),
+    answer: '{t: {a: 1}}',
     condition: 'when the project holds a text where the books hold a map',
-    current: buildPresent(
-      map([
-        't',
-        'x',
-      ]),
-    ),
+    current: '{t: x}',
     reports: [
-      [
-        DifferenceKind.Overwrite,
-        readAt('t', 'a'),
-      ],
+      report(DifferenceKind.Overwrite, 't', 'a'),
     ],
-    tree: map([
-      't',
-      map([
-        'a',
-        1,
-      ]),
-    ]),
+    tree: '{t: {a: 1}}',
   },
   {
-    answer: 'book\n',
+    answer: '"book\\n"',
     condition: "when a book bump changes a whole text's value",
-    current: buildPresent('old\n'),
+    current: '"old\\n"',
     reports: [
-      [
-        DifferenceKind.Overwrite,
-        [],
-      ],
+      report(DifferenceKind.Overwrite),
     ],
-    tree: 'book\n',
+    tree: '"book\\n"',
   },
   {
-    answer: map(),
-    declined: [
-      {
-        leaf: readAt('a'),
-        value: 1,
-      },
-      {
-        leaf: readAt('b'),
-        value: 1,
-      },
-      {
-        leaf: readAt('c'),
-        value: 1,
-      },
-    ],
+    answer: '{}',
     condition: 'when declined leaves hold, change and lack their declined value',
-    current: buildPresent(
-      map(
-        [
-          'a',
-          1,
-        ],
-        [
-          'b',
-          7,
-        ],
-      ),
-    ),
+    current: '{a: 1, b: 7}',
+    declined: [
+      decline(1, 'a'),
+      decline(1, 'b'),
+      decline(1, 'c'),
+    ],
     left: [
       readAt('b'),
     ],
     reports: [
-      [
-        DifferenceKind.Declined,
-        readAt('a'),
-      ],
+      report(DifferenceKind.Declined, 'a'),
     ],
-    tree: map([
-      'b',
-      7,
-    ]),
+    tree: '{b: 7}',
   },
   {
-    answer: undefined,
-    declined: [
-      {
-        leaf: buildItem('l', 'x'),
-        value: 'x',
-      },
-    ],
     condition: 'when only declined rules name the file and a declined item is listed twice',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'x',
-          'p',
-          'x',
-        ],
-      ]),
-    ),
-    reports: [
-      [
-        DifferenceKind.Declined,
-        buildItem('l', 'x'),
-      ],
+    current: '{l: [x, p, x]}',
+    declined: [
+      decline('x', 'l', stepToItem('x')),
     ],
-    tree: map([
-      'l',
-      [
-        'p',
-      ],
-    ]),
+    reports: [
+      report(DifferenceKind.Declined, 'l', stepToItem('x')),
+    ],
+    tree: '{l: [p]}',
   },
   {
-    answer: map([
-      'l',
-      [
-        'b',
-      ],
-    ]),
-    declined: [
-      {
-        leaf: buildItem('l', 'a'),
-        value: 'a',
-      },
-      {
-        leaf: readAt('z'),
-        value: 1,
-      },
-    ],
+    answer: '{l: [b]}',
     condition: 'when the books decline one item of a list and keep another',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'a',
-          'p',
-          'b',
-        ],
-      ]),
-    ),
-    reports: [
-      [
-        DifferenceKind.Declined,
-        buildItem('l', 'a'),
-      ],
+    current: '{l: [a, p, b]}',
+    declined: [
+      decline('a', 'l', stepToItem('a')),
+      decline(1, 'z'),
     ],
-    tree: map([
-      'l',
-      [
-        'p',
-        'b',
-      ],
-    ]),
+    reports: [
+      report(DifferenceKind.Declined, 'l', stepToItem('a')),
+    ],
+    tree: '{l: [p, b]}',
   },
   {
-    answer: map([
-      'l',
-      [
-        'a',
-        'b',
-        'c',
-      ],
-    ]),
+    answer: '{l: [a, b, c]}',
     condition: 'when owned items are missing, doubled and out of order',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'p',
-          'c',
-          'a',
-          'c',
-        ],
-      ]),
-    ),
+    current: '{l: [p, c, a, c]}',
     reports: [
-      [
-        DifferenceKind.Order,
-        buildItem('l', 'a'),
-      ],
-      [
-        DifferenceKind.Missing,
-        buildItem('l', 'b'),
-      ],
-      [
-        DifferenceKind.Order,
-        buildItem('l', 'c'),
-      ],
+      report(DifferenceKind.Missing, 'l', stepToItem('b')),
+      report(DifferenceKind.Order, 'l', stepToItem('a')),
+      report(DifferenceKind.Order, 'l', stepToItem('c')),
     ],
-    tree: map([
-      'l',
-      [
-        'p',
-        'a',
-        'b',
-        'c',
-      ],
-    ]),
+    tree: '{l: [p, a, b, c]}',
   },
   {
-    answer: map([
-      'l',
-      [
-        'a',
-        'b',
-      ],
-    ]),
+    answer: '{l: [a, b]}',
     condition: 'when an owned item precedes the one present',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'p',
-          'b',
-        ],
-      ]),
-    ),
+    current: '{l: [p, b]}',
     reports: [
-      [
-        DifferenceKind.Missing,
-        buildItem('l', 'a'),
-      ],
+      report(DifferenceKind.Missing, 'l', stepToItem('a')),
     ],
-    tree: map([
-      'l',
-      [
-        'p',
-        'a',
-        'b',
-      ],
-    ]),
+    tree: '{l: [p, a, b]}',
   },
   {
-    answer: map([
-      'l',
-      [
-        'a',
-        '',
-        'b',
-        '',
-        'c',
-      ],
-    ]),
+    answer: "{l: [a, '', b, '', c]}",
     condition: 'when the books repeat an item and the file holds each copy in order',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'a',
-          '',
-          'b',
-          '',
-          'c',
-        ],
-      ]),
-    ),
-    tree: map([
-      'l',
-      [
-        'a',
-        '',
-        'b',
-        '',
-        'c',
-      ],
-    ]),
+    current: "{l: [a, '', b, '', c]}",
+    tree: "{l: [a, '', b, '', c]}",
   },
   {
-    answer: map([
-      'l',
-      [
-        'a',
-        '',
-        'b',
-        '',
-        'c',
-      ],
-    ]),
+    answer: "{l: [a, '', b, '', c]}",
     condition: 'when the books repeat an item and the file lacks its second copy',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'a',
-          '',
-          'b',
-          'c',
-        ],
-      ]),
-    ),
+    current: "{l: [a, '', b, c]}",
     reports: [
-      [
-        DifferenceKind.Missing,
-        buildItem('l', ''),
-      ],
+      report(DifferenceKind.Missing, 'l', stepToItem('')),
     ],
-    tree: map([
-      'l',
-      [
-        'a',
-        '',
-        'b',
-        '',
-        'c',
-      ],
-    ]),
+    tree: "{l: [a, '', b, '', c]}",
   },
   {
-    answer: map([
-      'f',
-      [
-        buildKeyed(
-          'name',
-          map(
-            [
-              'name',
-              'm',
-            ],
-            [
-              'severity',
-              'error',
-            ],
-          ),
-        ),
-      ],
-    ]),
-    condition: "when a buildKeyed item holds a project field and the project's severity",
-    current: buildPresent(
-      map([
-        'f',
-        [
-          map(
-            [
-              'name',
-              'm',
-            ],
-            [
-              'comment',
-              'ours',
-            ],
-            [
-              'severity',
-              'warn',
-            ],
-          ),
-          map([
-            'name',
-            'm',
-          ]),
-        ],
-      ]),
-    ),
+    answer: '{f: [!keyed-item {field: name, item: {name: m, severity: error}}]}',
+    condition: "when a keyed item holds a project field and the project's severity",
+    current: '{f: [{name: m, comment: ours, severity: warn}, {name: m}]}',
     reports: [
-      [
-        DifferenceKind.Order,
-        [
-          ...readAt('f'),
-          {
-            f: 'name',
-            v: 'm',
-          },
-        ],
-      ],
-      [
-        DifferenceKind.Overwrite,
-        [
-          ...readAt('f'),
-          {
-            f: 'name',
-            v: 'm',
-          },
-          ...readAt('severity'),
-        ],
-      ],
+      report(DifferenceKind.Order, 'f', stepToKeyed('name', 'm')),
+      report(DifferenceKind.Overwrite, 'f', stepToKeyed('name', 'm'), 'severity'),
     ],
-    tree: map([
-      'f',
-      [
-        map(
-          [
-            'name',
-            'm',
-          ],
-          [
-            'comment',
-            'ours',
-          ],
-          [
-            'severity',
-            'error',
-          ],
-        ),
-      ],
-    ]),
+    tree: '{f: [{name: m, comment: ours, severity: error}]}',
   },
   {
-    answer: map([
-      'f',
-      [
-        buildKeyed(
-          'name',
-          map(
-            [
-              'name',
-              'm',
-            ],
-            [
-              'severity',
-              'error',
-            ],
-          ),
-        ),
-      ],
-    ]),
-    condition: 'when a buildKeyed item is missing',
-    current: buildPresent(
-      map([
-        'f',
-        [
-          map([
-            'name',
-            'p',
-          ]),
-        ],
-      ]),
-    ),
+    answer: '{f: [!keyed-item {field: name, item: {name: m, severity: error}}]}',
+    condition: 'when a keyed item is missing',
+    current: '{f: [{name: p}]}',
     reports: [
-      [
-        DifferenceKind.Missing,
-        [
-          ...readAt('f'),
-          {
-            f: 'name',
-            v: 'm',
-          },
-          ...readAt('severity'),
-        ],
-      ],
+      report(DifferenceKind.Missing, 'f', stepToKeyed('name', 'm'), 'severity'),
     ],
-    tree: map([
-      'f',
-      [
-        map(
-          [
-            'name',
-            'm',
-          ],
-          [
-            'severity',
-            'error',
-          ],
-        ),
-        map([
-          'name',
-          'p',
-        ]),
-      ],
-    ]),
+    tree: '{f: [{name: m, severity: error}, {name: p}]}',
   },
   {
-    answer: map([
-      'a',
-      'x',
-    ]),
-    declined: [
-      {
-        leaf: readAt('a', 'b'),
-        value: 1,
-      },
-    ],
+    answer: '{a: x}',
     condition: 'when a declined leaf lies under a subtree the books replace',
-    current: buildPresent(
-      map([
-        'a',
-        map([
-          'b',
-          1,
-        ]),
-      ]),
-    ),
-    reports: [
-      [
-        DifferenceKind.Overwrite,
-        readAt('a'),
-      ],
+    current: '{a: {b: 1}}',
+    declined: [
+      decline(1, 'a', 'b'),
     ],
-    tree: map([
-      'a',
-      'x',
-    ]),
+    reports: [
+      report(DifferenceKind.Overwrite, 'a'),
+    ],
+    tree: '{a: x}',
   },
   {
-    answer: map([
-      'l',
-      [
-        'a',
-        'b',
-      ],
-    ]),
-    declined: [
-      {
-        leaf: buildItem('l', 'x'),
-        value: 'x',
-      },
-    ],
+    answer: '{l: [a, b]}',
     condition: 'when a declined item heads the list and an owned item is missing before a kept one',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'x',
-          'b',
-        ],
-      ]),
-    ),
-    reports: [
-      [
-        DifferenceKind.Declined,
-        buildItem('l', 'x'),
-      ],
-      [
-        DifferenceKind.Missing,
-        buildItem('l', 'a'),
-      ],
-    ],
-    tree: map([
-      'l',
-      [
-        'a',
-        'b',
-      ],
-    ]),
-  },
-  {
-    answer: map([
-      'l',
-      [
-        'a',
-        'b',
-        'c',
-      ],
-    ]),
-    condition: 'when an owned item is missing between a kept one and a project item',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'a',
-          'p',
-          'c',
-        ],
-      ]),
-    ),
-    reports: [
-      [
-        DifferenceKind.Missing,
-        buildItem('l', 'b'),
-      ],
-    ],
-    tree: map([
-      'l',
-      [
-        'a',
-        'b',
-        'p',
-        'c',
-      ],
-    ]),
-  },
-  {
-    answer: map([
-      'l',
-      [
-        'b',
-      ],
-    ]),
+    current: '{l: [x, b]}',
     declined: [
-      {
-        leaf: readAt('z'),
-        value: 'p',
-      },
-      {
-        leaf: readAt('l', 'x'),
-        value: 'p',
-      },
-      {
-        leaf: buildItem('m', 'p'),
-        value: 'p',
-      },
-      {
-        leaf: [
-          ...readAt('l'),
-          {
-            f: 'n',
-            v: 'q',
-          },
-          ...buildItem('s', 'p'),
-        ],
-        value: 'p',
-      },
+      decline('x', 'l', stepToItem('x')),
     ],
+    reports: [
+      report(DifferenceKind.Declined, 'l', stepToItem('x')),
+      report(DifferenceKind.Missing, 'l', stepToItem('a')),
+    ],
+    tree: '{l: [a, b]}',
+  },
+  {
+    answer: '{l: [a, b, c]}',
+    condition: 'when an owned item is missing between a kept one and a project item',
+    current: '{l: [a, p, c]}',
+    reports: [
+      report(DifferenceKind.Missing, 'l', stepToItem('b')),
+    ],
+    tree: '{l: [a, b, p, c]}',
+  },
+  {
+    answer: '{l: [b]}',
     condition:
       'when the declined values a list holds are scalars, an item of another list and an item of a nested list',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'p',
-          'b',
-        ],
-      ]),
-    ),
-    tree: map([
-      'l',
-      [
-        'p',
-        'b',
-      ],
-    ]),
+    current: '{l: [p, b]}',
+    declined: [
+      decline('p', 'z'),
+      decline('p', 'l', 'x'),
+      decline('p', 'm', stepToItem('p')),
+      decline('p', 'l', stepToKeyed('n', 'q'), 's', stepToItem('p')),
+    ],
+    tree: '{l: [p, b]}',
   },
   {
-    answer: map([
-      'l',
-      [
-        'b',
-      ],
-    ]),
-    declined: [
-      {
-        leaf: [],
-        value: 'old\n',
-      },
-    ],
+    answer: '{l: [b]}',
     condition: 'when the books walk a list and the declined whole text is changed',
-    current: buildPresent(
-      map([
-        'l',
-        [
-          'b',
-        ],
-      ]),
-    ),
+    current: '{l: [b]}',
+    declined: [
+      decline('old\n'),
+    ],
     left: [
       [],
     ],
-    tree: map([
-      'l',
-      [
-        'b',
-      ],
-    ]),
+    tree: '{l: [b]}',
   },
   {
-    answer: map([
-      'a',
-      1,
-    ]),
-    declined: [
-      {
-        leaf: readAt('a'),
-        value: 1,
-      },
-      {
-        leaf: readAt('z'),
-        value: undefined,
-      },
-    ],
+    answer: '{a: 1}',
     condition: 'when the books answer a declined leaf and a declined none is absent',
-    current: buildPresent(
-      map([
-        'a',
-        1,
-      ]),
-    ),
-    tree: map([
-      'a',
-      1,
-    ]),
+    current: '{a: 1}',
+    declined: [
+      decline(1, 'a'),
+      decline(undefined, 'z'),
+    ],
+    tree: '{a: 1}',
   },
   {
-    answer: undefined,
-    declined: [
-      {
-        leaf: [],
-        value: 'old\n',
-      },
-    ],
     condition: 'when only a declined whole text names the file',
-    current: buildPresent('old\n'),
-    reports: [
-      [
-        DifferenceKind.Declined,
-        [],
-      ],
+    current: '"old\\n"',
+    declined: [
+      decline('old\n'),
     ],
-    tree: '',
+    reports: [
+      report(DifferenceKind.Declined),
+    ],
+    tree: "''",
   },
   {
-    answer: [
-      'b',
-    ],
-    declined: [
-      {
-        leaf: [
-          {
-            i: 'x',
-          },
-        ],
-        value: 'x',
-      },
-    ],
+    answer: '[b]',
     condition: 'when the whole file is a list and the books decline one of its items',
-    current: buildPresent([
-      'x',
-      'b',
-    ]),
+    current: '[x, b]',
+    declined: [
+      decline('x', stepToItem('x')),
+    ],
     reports: [
-      [
-        DifferenceKind.Declined,
-        [
-          {
-            i: 'x',
-          },
-        ],
-      ],
+      report(DifferenceKind.Declined, stepToItem('x')),
     ],
-    tree: [
-      'b',
-    ],
+    tree: '[b]',
   },
   {
-    answer: undefined,
-    declined: [
-      {
-        leaf: [
-          ...readAt('a'),
-          ...buildItem('l', 'x'),
-        ],
-        value: 'x',
-      },
-      {
-        leaf: buildItem('m', 'x'),
-        value: 'x',
-      },
-      {
-        leaf: buildItem('n', 'x'),
-        value: 'x',
-      },
-      {
-        leaf: buildItem('n', 'y'),
-        value: 'y',
-      },
-    ],
     condition:
       'when the books decline items of a nested list, of an absent list and two items of one list',
-    current: buildPresent(
-      map(
-        [
-          'a',
-          map([
-            'l',
-            [
-              'x',
-              'p',
-            ],
-          ]),
-        ],
-        [
-          'n',
-          [
-            'x',
-            'p',
-            'y',
-          ],
-        ],
-      ),
-    ),
+    current: '{a: {l: [x, p]}, n: [x, p, y]}',
+    declined: [
+      decline('x', 'a', 'l', stepToItem('x')),
+      decline('x', 'm', stepToItem('x')),
+      decline('x', 'n', stepToItem('x')),
+      decline('y', 'n', stepToItem('y')),
+    ],
     reports: [
-      [
-        DifferenceKind.Declined,
-        [
-          ...readAt('a'),
-          ...buildItem('l', 'x'),
-        ],
-      ],
-      [
-        DifferenceKind.Declined,
-        buildItem('n', 'x'),
-      ],
-      [
-        DifferenceKind.Declined,
-        buildItem('n', 'y'),
-      ],
+      report(DifferenceKind.Declined, 'a', 'l', stepToItem('x')),
+      report(DifferenceKind.Declined, 'n', stepToItem('x')),
+      report(DifferenceKind.Declined, 'n', stepToItem('y')),
     ],
-    tree: map(
-      [
-        'a',
-        map([
-          'l',
-          [
-            'p',
-          ],
-        ]),
-      ],
-      [
-        'n',
-        [
-          'p',
-        ],
-      ],
-    ),
+    tree: '{a: {l: [p]}, n: [p]}',
   },
 ];
 
-const readInContract = (name: string, ...keys: readonly string[]): LeafPath => [
-  ...readAt('c'),
-  {
-    f: 'name',
-    v: name,
-  },
-  ...readAt(...keys),
-];
-
-const buildContract = (
-  name: string,
-  ...fields: readonly (readonly [
-    string,
-    YamlValue,
-  ])[]
-): YamlValue =>
-  map(
-    [
-      'name',
-      name,
-    ],
-    ...fields,
-  );
-
-const buildWritten = (
-  ...fields: readonly (readonly [
-    string,
-    YamlValue,
-  ])[]
-): YamlValue =>
-  buildContract(
-    'x',
-    [
-      'type',
-      'acyclic',
-    ],
-    [
-      'ancestors',
-      [
-        '*',
-      ],
-    ],
-    ...fields,
-  );
+const contract = stepToKeyed('name', 'x');
 
 const declinedContract = [
-  {
-    leaf: readInContract('x', 'type'),
-    value: 'acyclic',
-  },
-  {
-    leaf: [
-      ...readInContract('x', 'ancestors'),
-      {
-        i: '*',
-      },
-    ],
-    value: '*',
-  },
+  decline('acyclic', 'c', contract, 'type'),
+  decline('*', 'c', contract, 'ancestors', stepToItem('*')),
 ];
 
-const buildKept = (condition: string, listed: YamlValue): TargetCase => ({
-  answer: undefined,
-  condition,
-  current: buildPresent(
-    map([
-      'c',
-      [
-        listed,
-      ],
-    ]),
-  ),
-  declined: declinedContract,
-  left: [
-    readInContract('x'),
-  ],
-  tree: map([
-    'c',
-    [
-      listed,
-    ],
-  ]),
-});
-
-const itemCases: readonly TargetCase[] = [
+const keyedItemCases: readonly TargetCase[] = [
   {
-    answer: undefined,
     condition: 'when a declined keyed item holds what was written, beside an item of the project',
-    current: buildPresent(
-      map([
-        'c',
-        [
-          buildContract('p'),
-          buildWritten(),
-        ],
-      ]),
-    ),
+    current: "{c: [{name: p}, {name: x, type: acyclic, ancestors: ['*']}]}",
     declined: declinedContract,
     reports: [
-      [
-        DifferenceKind.Declined,
-        readInContract('x'),
-      ],
+      report(DifferenceKind.Declined, 'c', contract),
     ],
-    tree: map([
-      'c',
-      [
-        buildContract('p'),
-      ],
-    ]),
+    tree: '{c: [{name: p}]}',
   },
   {
-    answer: undefined,
     condition:
       'when a declined keyed item that holds what was written is the only item of its list',
-    current: buildPresent(
-      map(
-        [
-          'c',
-          [
-            buildWritten(),
-          ],
-        ],
-        [
-          'r',
-          1,
-        ],
-      ),
-    ),
+    current: "{c: [{name: x, type: acyclic, ancestors: ['*']}], r: 1}",
     declined: declinedContract,
     reports: [
-      [
-        DifferenceKind.Declined,
-        readInContract('x'),
-      ],
+      report(DifferenceKind.Declined, 'c', contract),
     ],
-    tree: map([
-      'r',
-      1,
-    ]),
+    tree: '{r: 1}',
   },
   {
-    answer: undefined,
     condition: 'when a declined keyed item is the only item of a file that is a list',
-    current: buildPresent([
-      buildWritten(),
-    ]),
-    declined: declinedContract.map(({ leaf, value: declinedValue }) => ({
-      leaf: leaf.slice(1),
-      value: declinedValue,
-    })),
-    reports: [
-      [
-        DifferenceKind.Declined,
-        readInContract('x').slice(1),
-      ],
+    current: '[{name: x, type: acyclic}]',
+    declined: [
+      decline('acyclic', contract, 'type'),
     ],
-    tree: [],
+    reports: [
+      report(DifferenceKind.Declined, contract),
+    ],
+    tree: '[]',
   },
   {
-    answer: map([
-      'c',
-      [
-        buildKeyed(
-          'name',
-          buildContract('a', [
-            'type',
-            't',
-          ]),
-        ),
-      ],
-    ]),
+    answer: '{c: [!keyed-item {field: name, item: {name: a, type: t}}]}',
     condition: 'when the books put an item before a declined keyed item of the same list',
-    current: buildPresent(
-      map([
-        'c',
-        [
-          buildWritten(),
-        ],
-      ]),
-    ),
+    current: "{c: [{name: x, type: acyclic, ancestors: ['*']}]}",
     declined: declinedContract,
     reports: [
-      [
-        DifferenceKind.Declined,
-        readInContract('x'),
-      ],
-      [
-        DifferenceKind.Missing,
-        readInContract('a', 'type'),
-      ],
+      report(DifferenceKind.Declined, 'c', contract),
+      report(DifferenceKind.Missing, 'c', stepToKeyed('name', 'a'), 'type'),
     ],
-    tree: map([
-      'c',
-      [
-        buildContract('a', [
-          'type',
-          't',
-        ]),
-      ],
-    ]),
+    tree: '{c: [{name: a, type: t}]}',
   },
   {
-    answer: map([
-      'c',
-      [
-        buildKeyed(
-          'name',
-          buildContract('x', [
-            'type',
-            'acyclic',
-          ]),
-        ),
-      ],
-    ]),
+    answer: '{c: [!keyed-item {field: name, item: {name: x, type: acyclic}}]}',
     condition: 'when the books still answer the keyed item a declined leaf lies in',
-    current: buildPresent(
-      map([
-        'c',
-        [
-          buildWritten(),
-        ],
-      ]),
-    ),
+    current: "{c: [{name: x, type: acyclic, ancestors: ['*']}]}",
     declined: declinedContract.slice(1),
     reports: [
-      [
-        DifferenceKind.Declined,
-        [
-          ...readInContract('x', 'ancestors'),
-          {
-            i: '*',
-          },
-        ],
-      ],
+      report(DifferenceKind.Declined, 'c', contract, 'ancestors', stepToItem('*')),
     ],
-    tree: map([
-      'c',
-      [
-        buildContract(
-          'x',
-          [
-            'type',
-            'acyclic',
-          ],
-          [
-            'ancestors',
-            [],
-          ],
-        ),
-      ],
-    ]),
+    tree: '{c: [{name: x, type: acyclic, ancestors: []}]}',
   },
   {
-    answer: undefined,
     condition: 'when a declined keyed item is absent',
-    current: buildPresent(
-      map([
-        'c',
-        [
-          buildContract('p'),
-        ],
-      ]),
-    ),
+    current: '{c: [{name: p}]}',
     declined: declinedContract,
-    tree: map([
-      'c',
-      [
-        buildContract('p'),
-      ],
-    ]),
+    tree: '{c: [{name: p}]}',
   },
   {
-    answer: undefined,
     condition: 'when the list of a declined keyed item is absent',
-    current: buildPresent(
-      map([
-        'r',
-        1,
-      ]),
-    ),
+    current: '{r: 1}',
     declined: declinedContract,
-    tree: map([
-      'r',
-      1,
-    ]),
+    tree: '{r: 1}',
   },
   {
-    answer: undefined,
     condition: 'when two declined entries wrote a key of a keyed item differently',
-    current: buildPresent(
-      map([
-        'c',
-        [
-          buildWritten(),
-        ],
-      ]),
-    ),
+    current: "{c: [{name: x, type: acyclic, ancestors: ['*']}]}",
     declined: [
       ...declinedContract,
-      {
-        leaf: readInContract('x', 'type'),
-        value: 'layers',
-      },
+      decline('layers', 'c', contract, 'type'),
     ],
     reports: [
-      [
-        DifferenceKind.Declined,
-        readInContract('x'),
-      ],
+      report(DifferenceKind.Declined, 'c', contract),
     ],
-    tree: map(),
+    tree: '{}',
   },
-  buildKept(
-    'when a declined keyed item holds a key of the project',
-    buildWritten([
-      'own',
-      1,
-    ]),
-  ),
-  buildKept(
-    'when a declined keyed item holds an empty list of the project',
-    buildWritten([
-      'own',
-      [],
-    ]),
-  ),
-  buildKept(
-    'when the project took a written key out of a declined keyed item',
-    buildContract('x', [
-      'ancestors',
-      [
-        '*',
-      ],
-    ]),
-  ),
-  buildKept(
-    'when the project renamed a written key of a declined keyed item',
-    buildContract(
-      'x',
-      [
-        'kind',
-        'acyclic',
-      ],
-      [
-        'ancestors',
-        [
-          '*',
-        ],
-      ],
-    ),
-  ),
-  buildKept(
-    'when the project changed a written value of a declined keyed item',
-    buildContract(
-      'x',
-      [
-        'type',
-        'layers',
-      ],
-      [
-        'ancestors',
-        [
-          '*',
-        ],
-      ],
-    ),
-  ),
-  buildKept(
-    'when a declined keyed item lists a written item twice',
-    buildContract(
-      'x',
-      [
-        'type',
-        'acyclic',
-      ],
-      [
-        'ancestors',
-        [
-          '*',
-          '*',
-        ],
-      ],
-    ),
-  ),
 ];
 
 describe('RootFileTarget.decideTarget', () => {
-  it.each(
-    [
-      ...cases,
-      ...itemCases,
-    ].map((each) => [
-      each.condition,
-      each,
-    ]),
-  )('should give what a write makes of the file %s', (_condition, each) => {
-    // Act
-    const target = runTarget(each);
+  it.each([
+    ...cases,
+    ...keyedItemCases,
+  ])(
+    'should give what a write makes of the file $condition',
+    ({ left = [], reports = [], tree, ...given }) => {
+      // Act
+      const target = decideTarget(given);
 
-    // Assert
-    expect(target).toStrictEqual(buildExpected(each));
-  });
-});
+      // Assert
+      expect<unknown>({
+        isCreated: target.isCreated,
+        left: target.left,
+        reports: target.reports.map(({ kind, leaf }) => report(kind, ...leaf)).toSorted(),
+        tree: target.tree,
+      }).toStrictEqual({
+        isCreated: false,
+        left,
+        reports,
+        tree: readTree(tree),
+      });
+    },
+  );
 
-describe('RootFileTarget.decideTarget for a file it creates', () => {
-  it.each<{
-    readonly answer: YamlValue | undefined;
-    readonly condition: string;
-    readonly current: CurrentTree;
-    readonly isCreated: boolean;
-  }>([
+  it.each([
     {
-      answer: map([
-        'a',
-        1,
-      ]),
-      condition: 'when the file is absent and the books write it',
-      current: {
-        status: TreeStatus.Absent,
-      },
-      isCreated: true,
+      condition: 'when it holds a key of the project',
+      current: "{c: [{name: x, type: acyclic, ancestors: ['*'], own: 1}]}",
     },
     {
-      answer: undefined,
-      condition: 'when the file is absent and the books write nothing',
-      current: {
-        status: TreeStatus.Absent,
-      },
-      isCreated: false,
+      condition: 'when it holds an empty list of the project',
+      current: "{c: [{name: x, type: acyclic, ancestors: ['*'], own: []}]}",
     },
     {
-      answer: map([
-        'a',
-        1,
-      ]),
-      condition: 'when the file is present',
-      current: buildPresent(
-        map([
-          'a',
-          1,
-        ]),
-      ),
-      isCreated: false,
+      condition: 'when the project took a written key out of it',
+      current: "{c: [{name: x, ancestors: ['*']}]}",
     },
-  ])('should create the file with no edit only $condition', ({ answer, current, isCreated }) => {
+    {
+      condition: 'when the project renamed a written key of it',
+      current: "{c: [{name: x, kind: acyclic, ancestors: ['*']}]}",
+    },
+    {
+      condition: 'when the project changed a written value of it',
+      current: "{c: [{name: x, type: layers, ancestors: ['*']}]}",
+    },
+    {
+      condition: 'when it lists a written item twice',
+      current: "{c: [{name: x, type: acyclic, ancestors: ['*', '*']}]}",
+    },
+  ])('should leave a declined keyed item whole and name it $condition', ({ current }) => {
     // Act
-    const target = RootFileTarget.decideTarget({
-      answer,
+    const { left, reports, tree } = decideTarget({
       current,
-      declined: new Map(),
+      declined: declinedContract,
     });
 
     // Assert
-    expect([
-      target.isCreated,
-      target.edits,
-    ]).toStrictEqual([
-      isCreated,
-      [],
-    ]);
+    expect({
+      left,
+      reports,
+      tree,
+    }).toStrictEqual({
+      left: [
+        readAt('c', contract),
+      ],
+      reports: [],
+      tree: readTree(current),
+    });
+  });
+
+  it('should create the file with no edit when it is absent and the books write it', () => {
+    // Act
+    const target = decideTarget({
+      answer: '{a: 1}',
+    });
+
+    // Assert
+    expect(target).toStrictEqual({
+      edits: [],
+      isCreated: true,
+      left: [],
+      reports: [
+        {
+          kind: DifferenceKind.Missing,
+          leaf: readAt('a'),
+        },
+      ],
+      tree: readTree('{a: 1}'),
+    });
+  });
+
+  it('should create no file when it is absent and the books write nothing', () => {
+    // Act
+    const target = decideTarget({});
+
+    // Assert
+    expect(target).toStrictEqual({
+      edits: [],
+      isCreated: false,
+      left: [],
+      reports: [],
+      tree: undefined,
+    });
   });
 });

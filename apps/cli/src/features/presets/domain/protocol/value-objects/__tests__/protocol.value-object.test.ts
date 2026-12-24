@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
+import type { ProjectPath } from '../../../shared/value-objects';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import type { FileChange } from '../protocol.value-object';
 import { Protocol } from '../protocol.value-object';
 import type { Step } from '../step.value-object';
 import { StepKind } from '../step.value-object';
@@ -16,6 +18,32 @@ const dropped = buildPath('b.json');
 const extra = buildPath('.droneey/constitution/presets.gen/old.json');
 
 const link = buildPath('.droneey/constitution/presets.gen/link');
+
+const plan = (
+  path: ProjectPath,
+  now: string | undefined,
+  next: string | undefined,
+): FileChange => ({
+  next,
+  now,
+  path,
+  temporaryFolder,
+});
+
+const write = (path: ProjectPath, expected: string | undefined, text: string): Step => ({
+  expected,
+  kind: StepKind.WriteFile,
+  path,
+  temporaryFolder,
+  text,
+});
+
+const remove = (path: ProjectPath, expected: string | undefined): Step => ({
+  expected,
+  kind: StepKind.RemoveFile,
+  path,
+  temporaryFolder,
+});
 
 describe('Protocol.listSteps', () => {
   it('should write the generated files, then the root files, removing a dropped one, then remove every extra, when every kind of change is planned', () => {
@@ -34,61 +62,19 @@ describe('Protocol.listSteps', () => {
         },
       ],
       writes: [
-        {
-          next: '{"g": 1}\n',
-          now: '{"g": 0}\n',
-          path: generated,
-          temporaryFolder,
-        },
-        {
-          next: '{}\n',
-          now: undefined,
-          path: file,
-          temporaryFolder,
-        },
-        {
-          next: undefined,
-          now: '{}\n',
-          path: dropped,
-          temporaryFolder,
-        },
+        plan(generated, '{"g": 0}\n', '{"g": 1}\n'),
+        plan(file, undefined, '{}\n'),
+        plan(dropped, '{}\n', undefined),
       ],
     });
 
     // Assert
-    expect(steps).toStrictEqual<readonly Step[]>([
-      {
-        expected: '{"g": 0}\n',
-        kind: StepKind.WriteFile,
-        path: generated,
-        temporaryFolder,
-        text: '{"g": 1}\n',
-      },
-      {
-        expected: undefined,
-        kind: StepKind.WriteFile,
-        path: file,
-        temporaryFolder,
-        text: '{}\n',
-      },
-      {
-        expected: '{}\n',
-        kind: StepKind.RemoveFile,
-        path: dropped,
-        temporaryFolder,
-      },
-      {
-        expected: '{}\n',
-        kind: StepKind.RemoveFile,
-        path: extra,
-        temporaryFolder,
-      },
-      {
-        expected: undefined,
-        kind: StepKind.RemoveFile,
-        path: link,
-        temporaryFolder,
-      },
+    expect(steps).toStrictEqual([
+      write(generated, '{"g": 0}\n', '{"g": 1}\n'),
+      write(file, undefined, '{}\n'),
+      remove(dropped, '{}\n'),
+      remove(extra, '{}\n'),
+      remove(link, undefined),
     ]);
   });
 
@@ -97,18 +83,8 @@ describe('Protocol.listSteps', () => {
     const steps = Protocol.listSteps({
       removals: [],
       writes: [
-        {
-          next: 'n\n',
-          now: 'n\n',
-          path: generated,
-          temporaryFolder,
-        },
-        {
-          next: undefined,
-          now: undefined,
-          path: file,
-          temporaryFolder,
-        },
+        plan(generated, 'n\n', 'n\n'),
+        plan(file, undefined, undefined),
       ],
     });
 
@@ -121,19 +97,8 @@ describe('Protocol.summarize', () => {
   it('should list a written file as written and a removed one as removed when a run is summed up', () => {
     // Act
     const summary = Protocol.summarize([
-      {
-        expected: 'a',
-        kind: StepKind.WriteFile,
-        path: file,
-        temporaryFolder,
-        text: 'b',
-      },
-      {
-        expected: 'g',
-        kind: StepKind.RemoveFile,
-        path: extra,
-        temporaryFolder,
-      },
+      write(file, 'a', 'b'),
+      remove(extra, 'g'),
     ]);
 
     // Assert

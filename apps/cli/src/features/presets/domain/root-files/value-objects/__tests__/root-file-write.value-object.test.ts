@@ -4,10 +4,14 @@ import type { YamlValue } from '@droneey/constitution-model';
 import { FileFormat } from '@droneey/constitution-model';
 
 import { DifferenceKind } from '../../../drift/value-objects';
+import { readAt } from '../../../shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { WholeText } from '../../../splice/value-objects';
 import type { RootFileOutcome } from '..';
 import { RootFileWrite, WriteStatus } from '..';
+
+const path = buildPath('a.json');
 
 const writeAbsent = (answer: YamlValue | undefined): readonly unknown[] => {
   const written = RootFileWrite.create({
@@ -18,7 +22,7 @@ const writeAbsent = (answer: YamlValue | undefined): readonly unknown[] => {
       answer,
       declined: undefined,
       format: FileFormat.Text,
-      path: buildPath('a.txt'),
+      path,
       unit: buildPath(''),
     },
   });
@@ -32,6 +36,26 @@ const writeAbsent = (answer: YamlValue | undefined): readonly unknown[] => {
         written.status,
       ];
 };
+
+const buildRoot = (
+  current: YamlValue,
+  target: Partial<RootFileOutcome['target']>,
+): RootFileOutcome => ({
+  current,
+  next: undefined,
+  now: undefined,
+  path,
+  shadowed: [],
+  target: {
+    edits: [],
+    isCreated: false,
+    left: [],
+    reports: [],
+    tree: undefined,
+    ...target,
+  },
+  temporaryFolder: buildPath('t'),
+});
 
 describe('RootFileWrite.create', () => {
   it.each<{
@@ -64,38 +88,18 @@ describe('RootFileWrite.create', () => {
 describe('RootFileWrite.listDifferences', () => {
   it('should give one difference per kind with its leaves when a root file differs in two kinds', () => {
     // Arrange
-    const root: RootFileOutcome = {
-      current: undefined,
-      next: undefined,
-      now: undefined,
-      path: buildPath('a.json'),
-      shadowed: [],
-      target: {
-        edits: [],
-        isCreated: false,
-        left: [],
-        reports: [
-          {
-            kind: DifferenceKind.Missing,
-            leaf: [
-              {
-                k: 'a',
-              },
-            ],
-          },
-          {
-            kind: DifferenceKind.Overwrite,
-            leaf: [
-              {
-                k: 'b',
-              },
-            ],
-          },
-        ],
-        tree: undefined,
-      },
-      temporaryFolder: buildPath('t'),
-    };
+    const root = buildRoot(undefined, {
+      reports: [
+        {
+          kind: DifferenceKind.Missing,
+          leaf: readAt('a'),
+        },
+        {
+          kind: DifferenceKind.Overwrite,
+          leaf: readAt('b'),
+        },
+      ],
+    });
 
     // Act
     const differences = RootFileWrite.listDifferences(root);
@@ -105,24 +109,16 @@ describe('RootFileWrite.listDifferences', () => {
       {
         kind: DifferenceKind.Missing,
         leaves: [
-          [
-            {
-              k: 'a',
-            },
-          ],
+          readAt('a'),
         ],
-        path: buildPath('a.json'),
+        path,
       },
       {
         kind: DifferenceKind.Overwrite,
         leaves: [
-          [
-            {
-              k: 'b',
-            },
-          ],
+          readAt('b'),
         ],
-        path: buildPath('a.json'),
+        path,
       },
     ]);
   });
@@ -131,78 +127,26 @@ describe('RootFileWrite.listDifferences', () => {
 describe('RootFileWrite.listReported', () => {
   it("should give each overwritten leaf with the project's value and the books', and each leaf left, when a write overwrites and leaves leaves", () => {
     // Arrange
-    const root: RootFileOutcome = {
-      current: new Map<string, YamlValue>([
-        [
-          'a',
-          1,
-        ],
-        [
-          'b',
-          'x',
-        ],
-      ]),
-      next: undefined,
-      now: undefined,
-      path: buildPath('a.json'),
-      shadowed: [],
-      target: {
-        edits: [],
-        isCreated: false,
-        left: [
-          [
-            {
-              k: 'z',
-            },
-          ],
-        ],
-        reports: [
-          {
-            kind: DifferenceKind.Overwrite,
-            leaf: [
-              {
-                k: 'a',
-              },
-            ],
-          },
-          {
-            kind: DifferenceKind.Overwrite,
-            leaf: [
-              {
-                k: 'b',
-              },
-              {
-                k: 'c',
-              },
-            ],
-          },
-          {
-            kind: DifferenceKind.Missing,
-            leaf: [
-              {
-                k: 'd',
-              },
-            ],
-          },
-        ],
-        tree: new Map<string, YamlValue>([
-          [
-            'a',
-            2,
-          ],
-          [
-            'b',
-            new Map([
-              [
-                'c',
-                3,
-              ],
-            ]),
-          ],
-        ]),
-      },
-      temporaryFolder: buildPath('t'),
-    };
+    const root = buildRoot(readTree('{a: 1, b: x}'), {
+      left: [
+        readAt('z'),
+      ],
+      reports: [
+        {
+          kind: DifferenceKind.Overwrite,
+          leaf: readAt('a'),
+        },
+        {
+          kind: DifferenceKind.Overwrite,
+          leaf: readAt('b', 'c'),
+        },
+        {
+          kind: DifferenceKind.Missing,
+          leaf: readAt('d'),
+        },
+      ],
+      tree: readTree('{a: 2, b: {c: 3}}'),
+    });
 
     // Act
     const reported = RootFileWrite.listReported([
@@ -213,37 +157,22 @@ describe('RootFileWrite.listReported', () => {
     expect(reported).toStrictEqual({
       left: [
         {
-          leaf: [
-            {
-              k: 'z',
-            },
-          ],
-          path: buildPath('a.json'),
+          leaf: readAt('z'),
+          path,
         },
       ],
       overwritten: [
         {
-          leaf: [
-            {
-              k: 'a',
-            },
-          ],
+          leaf: readAt('a'),
           after: 2,
           before: 1,
-          path: buildPath('a.json'),
+          path,
         },
         {
-          leaf: [
-            {
-              k: 'b',
-            },
-            {
-              k: 'c',
-            },
-          ],
+          leaf: readAt('b', 'c'),
           after: 3,
           before: undefined,
-          path: buildPath('a.json'),
+          path,
         },
       ],
     });
