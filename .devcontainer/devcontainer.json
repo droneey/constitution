@@ -115,7 +115,9 @@
     }
   },
   "runArgs": [
-    "--network=host"
+    "--network=host",
+    // Why: the specs' temporary folders stay off the disk, and the specs run programs they lay there.
+    "--tmpfs=/tmp:exec,size=512m"
   ],
   "containerEnv": {
     "MISE_TRUSTED_CONFIG_PATHS": "${containerWorkspaceFolder}",
@@ -123,6 +125,8 @@
     "GIT_CONFIG_GLOBAL": "/home/dev/.config/git/config",
     "MISE_ENV": "dev-container",
     "MISE_MONOREPO": "1",
+    // Why: Vite's compile cache lies in /tmp and would fill it.
+    "NODE_DISABLE_COMPILE_CACHE": "1",
     "ZDOTDIR": "${containerWorkspaceFolder}/.devcontainer/zsh",
     "STARSHIP_CONFIG": "${containerWorkspaceFolder}/.devcontainer/starship.toml"
   },
