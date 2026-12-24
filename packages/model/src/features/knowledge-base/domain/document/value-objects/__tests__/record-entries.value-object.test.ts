@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import { keepById, listRecordEntries } from '../record-entries.value-object';
@@ -14,78 +15,65 @@ const place: Place = {
 
 const at = {
   place,
-  where: 'core/_code/markers.yaml',
+  where: 'm',
 };
 
+const fields = new Map([
+  [
+    'id',
+    'spoon.path',
+  ],
+]);
+
+const buildFound = (code: FindingCode, subject: string, detail: string): Finding =>
+  prepareFinding(LawFamily.Records, code)(subject, detail);
+
 describe('listRecordEntries', () => {
-  it('should list no entry and no finding when the file holds nothing', () => {
-    // Act
-    const listed = listRecordEntries(undefined, at);
-
-    // Assert
-    expect(listed).toStrictEqual({
-      entries: [],
+  it.each([
+    {
+      condition: 'the file holds nothing',
       findings: [],
-    });
-  });
-
-  it('should find a file that holds no list, naming what it holds', () => {
+      raw: undefined,
+    },
+    {
+      condition: 'the file holds no list, which a finding names',
+      findings: [
+        buildFound(FindingCode.NotList, 'm', YamlKind.Map),
+      ],
+      raw: fields,
+    },
+  ])('should list no entry when $condition', ({ findings, raw }) => {
     // Act
-    const listed = listRecordEntries(buildMap({}), at);
+    const listed = listRecordEntries(raw, at);
 
     // Assert
     expect(listed).toStrictEqual({
       entries: [],
-      findings: [
-        {
-          code: FindingCode.NotList,
-          detail: [
-            YamlKind.Map,
-          ],
-          family: LawFamily.Records,
-          subject: 'core/_code/markers.yaml',
-        },
-      ],
+      findings,
     });
   });
 
   it('should keep each record of the list by its position, and find each member that is no record', () => {
-    // Arrange
-    const record = buildMap({
-      id: 'spoon.path',
-    });
-
     // Act
     const listed = listRecordEntries(
       [
-        record,
+        fields,
         'spoon',
       ],
       at,
     );
 
     // Assert
-    expect({
-      entries: listed.entries,
-      findings: listed.findings.map((finding) => [
-        finding.code,
-        finding.subject,
-        ...finding.detail,
-      ]),
-    }).toStrictEqual({
+    expect(listed).toStrictEqual({
       entries: [
         {
-          fields: record,
+          fields,
           place,
-          where: 'core/_code/markers.yaml#1',
+          where: 'm#1',
         },
       ],
       findings: [
-        [
-          FindingCode.NotRecord,
-          'core/_code/markers.yaml#2',
-          YamlKind.Text,
-        ],
+        buildFound(FindingCode.NotRecord, 'm#2', YamlKind.Text),
       ],
     });
   });
@@ -94,58 +82,35 @@ describe('listRecordEntries', () => {
 describe('keepById', () => {
   it('should keep the first entry of each id, finding an entry with no id and a repeated id', () => {
     // Arrange
-    const fields = buildMap({});
+    const first = {
+      fields,
+      id: 'spoon',
+      place,
+      where: 'm#1',
+    };
 
     // Act
     const kept = keepById([
+      first,
       {
-        fields,
-        id: 'spoon',
-        place,
-        where: 'm#1',
-      },
-      {
-        fields,
+        ...first,
         id: 3,
-        place,
         where: 'm#2',
       },
       {
-        fields,
-        id: 'spoon',
-        place,
+        ...first,
         where: 'm#3',
       },
     ]);
 
     // Assert
-    expect({
-      findings: kept.findings.map((finding) => [
-        finding.code,
-        finding.subject,
-        ...finding.detail,
-      ]),
-      kept: kept.kept,
-    }).toStrictEqual({
+    expect(kept).toStrictEqual({
       findings: [
-        [
-          FindingCode.MissingField,
-          'm#2',
-          'id',
-        ],
-        [
-          FindingCode.DuplicateId,
-          'spoon',
-          'm#3',
-        ],
+        buildFound(FindingCode.MissingField, 'm#2', 'id'),
+        buildFound(FindingCode.DuplicateId, 'spoon', 'm#3'),
       ],
       kept: [
-        {
-          fields,
-          id: 'spoon',
-          place,
-          where: 'm#1',
-        },
+        first,
       ],
     });
   });

@@ -5,6 +5,28 @@ import { WordIndex, WordKind } from '../word-index.value-object';
 
 type FoundWord = ReturnType<typeof WordIndex.findWords>[number];
 
+type IndexedConcept = Parameters<typeof WordIndex.create>[0][number];
+
+const buildIndexed = (
+  id: string,
+  preferred: string | undefined,
+  ...admitted: readonly string[]
+): IndexedConcept => ({
+  admitted,
+  id,
+  preferred,
+});
+
+const buildEntry = (
+  kind: WordKind,
+  word: string,
+  ...concepts: readonly string[]
+): Omit<FoundWord, 'end' | 'start'> => ({
+  concepts: new Set(concepts),
+  kind,
+  word,
+});
+
 const checkSeesAll: SeesConcept = () => true;
 
 const checkSeesLawOnly: SeesConcept = (concept) => concept === 'law';
@@ -12,51 +34,17 @@ const checkSeesLawOnly: SeesConcept = (concept) => concept === 'law';
 const checkSeesNothing: SeesConcept = () => false;
 
 const sharedConcepts = [
-  {
-    admitted: [
-      'norm',
-    ],
-    id: 'rule',
-    preferred: 'Rule',
-  },
-  {
-    admitted: [
-      'rule',
-    ],
-    id: 'law',
-    preferred: 'law',
-  },
-  {
-    admitted: [],
-    id: 'canon',
-    preferred: 'rule',
-  },
+  buildIndexed('rule', 'Rule', 'norm'),
+  buildIndexed('law', 'law', 'rule'),
+  buildIndexed('canon', 'rule'),
 ];
 
 const index = WordIndex.create([
   ...sharedConcepts,
-  {
-    admitted: [],
-    id: 'rule-file',
-    preferred: 'rule file',
-  },
-  {
-    admitted: [],
-    id: 'test-run',
-    preferred: 'test run',
-  },
-  {
-    admitted: [
-      'give up',
-    ],
-    id: 'surrender',
-    preferred: 'surrender',
-  },
-  {
-    admitted: [],
-    id: 'ghost',
-    preferred: 'ghost',
-  },
+  buildIndexed('rule-file', 'rule file'),
+  buildIndexed('test-run', 'test run'),
+  buildIndexed('surrender', 'surrender', 'give up'),
+  buildIndexed('ghost', 'ghost'),
 ]);
 
 describe('WordIndex.create', () => {
@@ -70,111 +58,37 @@ describe('WordIndex.create', () => {
         [
           'norm',
           [
-            {
-              concepts: new Set([
-                'rule',
-              ]),
-              kind: WordKind.Admitted,
-              word: 'norm',
-            },
+            buildEntry(WordKind.Admitted, 'norm', 'rule'),
           ],
         ],
         [
           'rule',
           [
-            {
-              concepts: new Set([
-                'rule',
-                'canon',
-              ]),
-              kind: WordKind.Preferred,
-              word: 'rule',
-            },
-            {
-              concepts: new Set([
-                'law',
-              ]),
-              kind: WordKind.Admitted,
-              word: 'rule',
-            },
+            buildEntry(WordKind.Preferred, 'rule', 'rule', 'canon'),
+            buildEntry(WordKind.Admitted, 'rule', 'law'),
           ],
         ],
         [
           'law',
           [
-            {
-              concepts: new Set([
-                'law',
-              ]),
-              kind: WordKind.Preferred,
-              word: 'law',
-            },
+            buildEntry(WordKind.Preferred, 'law', 'law'),
           ],
         ],
       ]),
     );
   });
 
-  it('should open each word with the first letters of its first part', () => {
+  it('should open each word with the first letters of its first part, all of a short one', () => {
     // Act
-    const openings = index.entries.map((entry) => [
-      entry.word,
-      entry.opening,
+    const { entries } = WordIndex.create([
+      buildIndexed('surrender', 'surrender', 'give up'),
+      buildIndexed('go-on', 'go on'),
     ]);
 
     // Assert
-    expect(openings).toStrictEqual([
-      [
-        'rule file',
-        'rule',
-      ],
-      [
-        'surrender',
-        'surr',
-      ],
-      [
-        'test run',
-        'test',
-      ],
-      [
-        'give up',
-        'give',
-      ],
-      [
-        'ghost',
-        'ghos',
-      ],
-      [
-        'norm',
-        'norm',
-      ],
-      [
-        'rule',
-        'rule',
-      ],
-      [
-        'rule',
-        'rule',
-      ],
-      [
-        'law',
-        'law',
-      ],
-    ]);
-  });
-
-  it('should open a word whose first part is short with that part alone', () => {
-    // Act
-    const created = WordIndex.create([
-      {
-        admitted: [],
-        id: 'go-on',
-        preferred: 'go on',
-      },
-    ]);
-
-    // Assert
-    expect(created.entries.map((entry) => entry.opening)).toStrictEqual([
+    expect(entries.map((entry) => entry.opening)).toStrictEqual([
+      'surr',
+      'give',
       'go',
     ]);
   });
@@ -182,18 +96,8 @@ describe('WordIndex.create', () => {
   it("should put a word's preferred before its admitted, whatever the order of the concepts", () => {
     // Act
     const created = WordIndex.create([
-      {
-        admitted: [
-          'rule',
-        ],
-        id: 'law',
-        preferred: undefined,
-      },
-      {
-        admitted: [],
-        id: 'canon',
-        preferred: 'rule',
-      },
+      buildIndexed('law', undefined, 'rule'),
+      buildIndexed('canon', 'rule'),
     ]);
 
     // Assert
@@ -206,26 +110,10 @@ describe('WordIndex.create', () => {
   it('should order words by their count of characters, then by code point, never by UTF-16 units', () => {
     // Act
     const created = WordIndex.create([
-      {
-        admitted: [],
-        id: 'script',
-        preferred: 'x\u{1D49C}\u{1D49C}',
-      },
-      {
-        admitted: [],
-        id: 'plain',
-        preferred: 'abcd',
-      },
-      {
-        admitted: [],
-        id: 'wide',
-        preferred: 'abc\u{1D49C}',
-      },
-      {
-        admitted: [],
-        id: 'narrow',
-        preferred: 'abc\uFF21',
-      },
+      buildIndexed('script', 'x\u{1D49C}\u{1D49C}'),
+      buildIndexed('plain', 'abcd'),
+      buildIndexed('wide', 'abc\u{1D49C}'),
+      buildIndexed('narrow', 'abc\uFF21'),
     ]);
 
     // Assert
@@ -234,26 +122,6 @@ describe('WordIndex.create', () => {
       'abc\uFF41',
       'abc\u{1D49C}',
       'x\u{1D49C}\u{1D49C}',
-    ]);
-  });
-
-  it('should index only the admitted words of a concept that prefers none', () => {
-    // Act
-    const created = WordIndex.create([
-      {
-        admitted: [
-          'norm',
-        ],
-        id: 'rule',
-        preferred: undefined,
-      },
-    ]);
-
-    // Assert
-    expect([
-      ...created.byWord.keys(),
-    ]).toStrictEqual([
-      'norm',
     ]);
   });
 });
@@ -271,7 +139,7 @@ describe('WordIndex.resolveWord', () => {
         'canon',
         'law',
       ]),
-      condition: 'when the word or its singular names concepts of either kind',
+      condition: 'the word or its singular names concepts of either kind',
       sees: checkSeesAll,
       text: 'Rules',
     },
@@ -279,24 +147,24 @@ describe('WordIndex.resolveWord', () => {
       concepts: new Set([
         'law',
       ]),
-      condition: 'when the reader sees only some of them',
+      condition: 'the reader sees only some of them',
       sees: checkSeesLawOnly,
       text: 'rule',
     },
     {
       concepts: new Set(),
-      condition: 'when the reader sees none of them',
+      condition: 'the reader sees none of them',
       sees: checkSeesLawOnly,
       text: 'norm',
     },
     {
       concepts: new Set(),
-      condition: 'when no concept has the word',
+      condition: 'no concept has the word',
       sees: checkSeesAll,
       text: 'spirit',
     },
   ])(
-    'should resolve a word to the concepts it names that the reader sees $condition',
+    'should resolve a word to the concepts it names that the reader sees when $condition',
     ({ concepts, sees, text }) => {
       // Act
       const resolved = WordIndex.resolveWord(index, text, sees);
@@ -319,32 +187,19 @@ describe('WordIndex.findWords', () => {
     // Assert
     expect(found).toStrictEqual([
       {
-        concepts: new Set([
-          'rule-file',
-        ]),
+        ...buildEntry(WordKind.Preferred, 'rule file', 'rule-file'),
         end: 11,
-        kind: WordKind.Preferred,
         start: 2,
-        word: 'rule file',
       },
       {
-        concepts: new Set([
-          'rule',
-          'canon',
-        ]),
+        ...buildEntry(WordKind.Preferred, 'rule', 'rule', 'canon'),
         end: 22,
-        kind: WordKind.Preferred,
         start: 18,
-        word: 'rule',
       },
       {
-        concepts: new Set([
-          'test-run',
-        ]),
+        ...buildEntry(WordKind.Preferred, 'test run', 'test-run'),
         end: 60,
-        kind: WordKind.Preferred,
         start: 52,
-        word: 'test run',
       },
     ]);
   });
@@ -355,63 +210,51 @@ describe('WordIndex.findWords', () => {
     readonly text: string;
   }>([
     {
-      condition: 'when a lone article follows the plural',
+      condition: 'a lone article follows the plural',
       found: [],
       text: 'Each test runs a suite.',
     },
     {
-      condition: 'when two spaces and an article follow the plural',
+      condition: 'two spaces and an article follow the plural',
       found: [],
       text: 'Each test runs  the suite.',
     },
     {
-      condition: 'when an article follows the plural only later',
+      condition: 'an article follows the plural only later',
       found: [
         'test runs',
       ],
       text: 'Two test runs ended the day.',
     },
     {
-      condition: 'when the word has one part',
+      condition: 'the word has one part',
       found: [
         'rules',
       ],
       text: 'Who rules the day.',
     },
     {
-      condition: 'when the word is not plural',
+      condition: 'the word is not plural',
       found: [
         'test run',
       ],
       text: 'A test run each day.',
     },
     {
-      condition: 'when the word itself ends in s',
+      condition: 'the word itself ends in s',
       found: [
         'unit tests',
       ],
       text: 'Two unit tests the code.',
     },
   ])(
-    'should take a plural of a word of parts before an article for a verb, never the word, $condition',
+    'should take a plural of a word of parts before an article for a verb, never the word, when $condition',
     ({ found, text }) => {
       // Arrange
       const read = WordIndex.create([
-        {
-          admitted: [],
-          id: 'test-run',
-          preferred: 'test run',
-        },
-        {
-          admitted: [],
-          id: 'rule',
-          preferred: 'rule',
-        },
-        {
-          admitted: [],
-          id: 'unit-tests',
-          preferred: 'unit tests',
-        },
+        buildIndexed('test-run', 'test run'),
+        buildIndexed('rule', 'rule'),
+        buildIndexed('unit-tests', 'unit tests'),
       ]);
 
       // Act
@@ -441,64 +284,47 @@ describe('WordIndex.resolveBoldTerm', () => {
     readonly words: string;
   }>([
     {
-      condition: 'when a preferred and an admitted word both match',
-      resolved: {
-        concepts: new Set([
-          'rule',
-          'canon',
-        ]),
-        kind: WordKind.Preferred,
-        word: 'rule',
-      },
+      condition: 'a preferred and an admitted word both match',
+      resolved: buildEntry(WordKind.Preferred, 'rule', 'rule', 'canon'),
       sees: checkSeesAll,
       words: 'Rules',
     },
     {
-      condition: 'when the preferred word names no concept the reader sees',
-      resolved: {
-        concepts: new Set([
-          'law',
-        ]),
-        kind: WordKind.Admitted,
-        word: 'rule',
-      },
+      condition: 'the preferred word names no concept the reader sees',
+      resolved: buildEntry(WordKind.Admitted, 'rule', 'law'),
       sees: checkSeesLawOnly,
       words: 'rule',
     },
     {
-      condition: 'when a form of a word covers the whole term',
+      condition: 'a form of a word covers the whole term',
       resolved: {
-        concepts: new Set([
-          'surrender',
-        ]),
+        ...buildEntry(WordKind.Admitted, 'give up', 'surrender'),
         end: 8,
-        kind: WordKind.Admitted,
         start: 0,
-        word: 'give up',
       },
       sees: checkSeesAll,
       words: 'gives up',
     },
     {
-      condition: 'when a form of a word opens the term but does not cover it',
+      condition: 'a form of a word opens the term but does not cover it',
       resolved: undefined,
       sees: checkSeesAll,
       words: 'gives up now',
     },
     {
-      condition: 'when a form of a word closes the term but does not cover it',
+      condition: 'a form of a word closes the term but does not cover it',
       resolved: undefined,
       sees: checkSeesAll,
       words: 'he gives up',
     },
     {
-      condition: 'when no word matches',
+      condition: 'no word matches',
       resolved: undefined,
       sees: checkSeesAll,
       words: 'spirit',
     },
   ])(
-    'should resolve a bold term to the word that names it $condition',
+    'should resolve a bold term to the word that names it when $condition',
     ({ resolved, sees, words }) => {
       // Act
       const hit = WordIndex.resolveBoldTerm(index, words, sees);

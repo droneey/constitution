@@ -30,6 +30,15 @@ describe('GlobItem.read', () => {
       text: '!!src/old.ts',
     },
     {
+      condition: 'its only `!` comes later',
+      globItem: {
+        glob: 'src/!a',
+        isFolder: false,
+        isNegated: false,
+      },
+      text: 'src/!a',
+    },
+    {
       condition: 'it is a negated marker reference',
       globItem: {
         concept: 'code',
@@ -43,81 +52,6 @@ describe('GlobItem.read', () => {
 
     // Assert
     expect(read).toStrictEqual(globItem);
-  });
-});
-
-describe('GlobItem.checkIsNegated', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isNegated: boolean;
-    readonly text: string;
-  }>([
-    {
-      condition: 'it opens with a `!`',
-      isNegated: true,
-      text: '!src/',
-    },
-    {
-      condition: 'its `!` comes later',
-      isNegated: false,
-      text: 'src/!a',
-    },
-  ])('should hold a glob negated: $isNegated when $condition', ({ isNegated, text }) => {
-    // Act
-    const answer = GlobItem.checkIsNegated(text);
-
-    // Assert
-    expect(answer).toBe(isNegated);
-  });
-});
-
-describe('GlobItem.removeNegation', () => {
-  it.each<{
-    readonly condition: string;
-    readonly glob: string;
-    readonly text: string;
-  }>([
-    {
-      condition: 'it opens with `!`',
-      glob: 'src/!a',
-      text: '!!src/!a',
-    },
-    {
-      condition: 'its only `!` comes later',
-      glob: 'src/!a',
-      text: 'src/!a',
-    },
-  ])('should remove every leading `!` and keep the rest when $condition', ({ glob, text }) => {
-    // Act
-    const removed = GlobItem.removeNegation(text);
-
-    // Assert
-    expect(removed).toBe(glob);
-  });
-});
-
-describe('GlobItem.checkIsFolder', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isFolder: boolean;
-    readonly text: string;
-  }>([
-    {
-      condition: 'it ends in a slash',
-      isFolder: true,
-      text: 'src/',
-    },
-    {
-      condition: 'it ends in a file name',
-      isFolder: false,
-      text: 'src/a.ts',
-    },
-  ])('should hold a glob a folder: $isFolder when $condition', ({ isFolder, text }) => {
-    // Act
-    const answer = GlobItem.checkIsFolder(text);
-
-    // Assert
-    expect(answer).toBe(isFolder);
   });
 });
 
@@ -143,56 +77,6 @@ describe('GlobItem.removeFolderEnd', () => {
 
     // Assert
     expect(written).toBe(glob);
-  });
-});
-
-describe('GlobItem.checkIsEmpty', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isEmpty: boolean;
-    readonly text: string;
-  }>([
-    {
-      condition: 'it is only negations',
-      isEmpty: true,
-      text: '!!',
-    },
-    {
-      condition: 'it holds a name after its negation',
-      isEmpty: false,
-      text: '!a',
-    },
-  ])('should hold a glob empty: $isEmpty when $condition', ({ isEmpty, text }) => {
-    // Act
-    const answer = GlobItem.checkIsEmpty(text);
-
-    // Assert
-    expect(answer).toBe(isEmpty);
-  });
-});
-
-describe('GlobItem.checkHasBrace', () => {
-  it.each<{
-    readonly condition: string;
-    readonly hasBrace: boolean;
-    readonly text: string;
-  }>([
-    {
-      condition: 'it writes alternatives in braces',
-      hasBrace: true,
-      text: 'src/{a,b}.ts',
-    },
-    {
-      condition: 'its only brace opens a variable',
-      hasBrace: false,
-      text: `src/${writeVariable('unit.top')}.ts`,
-    },
-  ])('should hold a glob to write a brace: $hasBrace when $condition', ({ hasBrace, text }) => {
-    // Act
-    const answer = GlobItem.checkHasBrace(text);
-
-    // Assert
-    expect(answer).toBe(hasBrace);
   });
 });
 

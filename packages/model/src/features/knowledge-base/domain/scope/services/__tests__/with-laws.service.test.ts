@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
+import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { ChapterWords } from '../../../vocabulary/value-objects';
 import {
@@ -21,129 +23,85 @@ import {
   scopeWords,
 } from './with-laws.fixtures';
 
+const buildNotNeeded = prepareFinding(LawFamily.With, FindingCode.WithNotNeeded);
+
+const buildUnread = prepareFinding(LawFamily.With, FindingCode.WithNeedUnread);
+
+const buildNamesSpecific = prepareFinding(LawFamily.Scope, FindingCode.NamesSpecificChapter);
+
 describe('listWithNeedFindings', () => {
-  it('should find each chapter a record is read with that none of its needs gives and a concept of it shows, and note the rest', () => {
-    // Act
-    const found = listWithNeedFindings(scopeWords, [
-      {
-        needs: new Set([
-          'javascript',
-        ]),
-        record: findRule('keep-it'),
-      },
-    ]);
-
-    // Assert
-    expect(found).toStrictEqual({
+  it.each<{
+    readonly condition: string;
+    readonly findings: readonly Finding[];
+    readonly needs: string;
+    readonly notes: readonly Finding[];
+    readonly with: readonly string[];
+  }>([
+    {
+      condition: 'no need gives them, those no concept it sees shows noted',
       findings: [
-        {
-          code: FindingCode.WithNotNeeded,
-          detail: [
-            'react',
-          ],
-          family: LawFamily.With,
-          subject: 'keep-it',
-        },
+        buildNotNeeded('keep-it', 'react'),
       ],
+      needs: 'javascript',
       notes: [
-        {
-          code: FindingCode.WithNeedUnread,
-          detail: [
-            'vue',
-          ],
-          family: LawFamily.With,
-          subject: 'keep-it',
-        },
-        {
-          code: FindingCode.WithNeedUnread,
-          detail: [
-            'python',
-          ],
-          family: LawFamily.With,
-          subject: 'keep-it',
-        },
+        buildUnread('keep-it', 'vue'),
+        buildUnread('keep-it', 'python'),
       ],
-    });
-  });
-
-  it('should find nothing of a chapter a need gives, itself or through what it requires', () => {
-    // Act
-    const found = listWithNeedFindings(scopeWords, [
-      {
-        needs: new Set([
-          'react',
-        ]),
-        record: {
-          ...findRule('keep-it'),
-          with: [
-            'react',
-            'javascript',
-          ],
-        },
-      },
-    ]);
-
-    // Assert
-    expect(found).toStrictEqual({
+      with: [
+        'react',
+        'vue',
+        'python',
+        'ghost',
+      ],
+    },
+    {
+      condition: 'a need gives them, itself or through what it requires',
       findings: [],
+      needs: 'react',
       notes: [],
-    });
-  });
-
-  it('should note a chapter that core is said to need, for core gives no other chapter', () => {
-    // Act
-    const found = listWithNeedFindings(scopeWords, [
-      {
-        needs: new Set([
-          'core',
-        ]),
-        record: findConcept('hook'),
-      },
-    ]);
-
-    // Assert
-    expect(found.notes.map((note) => note.detail)).toStrictEqual([
-      [
+      with: [
+        'react',
+        'javascript',
+      ],
+    },
+    {
+      condition: 'core is the need, which gives itself and no other chapter',
+      findings: [
+        buildNotNeeded('keep-it', 'react'),
+      ],
+      needs: 'core',
+      notes: [
+        buildUnread('keep-it', 'vue'),
+      ],
+      with: [
+        'core',
+        'react',
         'vue',
       ],
-      [
-        'python',
-      ],
-    ]);
-  });
-
-  it('should find nothing of core when core is said to need it', () => {
-    // Act
-    const found = listWithNeedFindings(scopeWords, [
-      {
-        needs: new Set([
-          'core',
-        ]),
-        record: {
-          ...findRule('keep-it'),
-          with: [
-            'core',
-            'react',
-          ],
-        },
-      },
-    ]);
-
-    // Assert
-    expect(found).toStrictEqual({
-      findings: [
+    },
+  ])(
+    'should find each chapter a record is read with that none of its needs gives when $condition',
+    ({ findings, needs, notes, with: withChapters }) => {
+      // Act
+      const found = listWithNeedFindings(scopeWords, [
         {
-          code: FindingCode.WithNotNeeded,
-          detail: [
-            'react',
-          ],
-          family: LawFamily.With,
-          subject: 'keep-it',
+          needs: new Set([
+            needs,
+          ]),
+          record: {
+            ...findRule('keep-it'),
+            with: withChapters,
+          },
         },
-      ],
-      notes: [],
-    });
-  });
+      ]);
+
+      // Assert
+      expect(found).toStrictEqual({
+        findings,
+        notes,
+      });
+    },
+  );
 });
 
 describe('listRuleNeeds', () => {
@@ -154,7 +112,7 @@ describe('listRuleNeeds', () => {
     readonly rule: string;
   }>([
     {
-      condition: 'when it is about a concept of core and its text mentions a chapter',
+      condition: 'it is about a concept of core and its text mentions a chapter',
       named: [
         'code',
         'hook',
@@ -169,7 +127,7 @@ describe('listRuleNeeds', () => {
       rule: 'keep-it',
     },
     {
-      condition: 'when it tightens a rule and its fact type is read with another chapter',
+      condition: 'it tightens a rule and its fact type is read with another chapter',
       named: [
         'widget',
         'hook',
@@ -185,7 +143,7 @@ describe('listRuleNeeds', () => {
       rule: 'name-it',
     },
     {
-      condition: 'when it is about no concept and tightens a rule the book lacks',
+      condition: 'it is about no concept and tightens a rule the book lacks',
       named: [
         'hook',
       ],
@@ -198,7 +156,7 @@ describe('listRuleNeeds', () => {
       rule: 'say-it',
     },
   ])(
-    'should need for a rule the chapters of what it names, its fact type, the rule it tightens and the chapters it mentions $condition',
+    'should need for a rule the chapters of what it names, its fact type, the rule it tightens and the chapters it mentions when $condition',
     ({ named, needs, rule }) => {
       // Arrange
       const record = findRule(rule);
@@ -245,11 +203,12 @@ describe('listConceptNeeds', () => {
   it.each<{
     readonly concept: string;
     readonly condition: string;
+    readonly defines?: readonly string[];
     readonly needs: readonly string[];
   }>([
     {
       concept: 'code',
-      condition: 'when it has no genus or whole and a concept of another chapter defines it',
+      condition: 'it has no genus or whole and a concept of another chapter defines it',
       needs: [
         'react',
         'javascript',
@@ -257,7 +216,7 @@ describe('listConceptNeeds', () => {
     },
     {
       concept: 'hook',
-      condition: 'when it is read with chapters and is part of a concept the book lacks',
+      condition: 'it is read with chapters and is part of a concept the book lacks',
       needs: [
         'react',
         'javascript',
@@ -267,7 +226,9 @@ describe('listConceptNeeds', () => {
     },
     {
       concept: 'widget',
-      condition: 'when its genus and its whole lie in other chapters',
+      condition:
+        'its genus and its whole lie in other chapters and its definition names no concept',
+      defines: [],
       needs: [
         'react',
         'javascript',
@@ -276,42 +237,25 @@ describe('listConceptNeeds', () => {
       ],
     },
   ])(
-    'should need for a concept the chapters of its genus, wholes and defining concepts, and those its definition writes $condition',
-    ({ concept, needs }) => {
+    'should need for a concept the chapters of its genus, wholes and defining concepts, and those its definition writes when $condition',
+    ({
+      concept,
+      defines = [
+        'component',
+      ],
+      needs,
+    }) => {
       // Act
       const listed = listConceptNeeds(scopeWords, {
         chapters: scopeChapters,
         concept: findConcept(concept),
-        defines: new Set([
-          'component',
-        ]),
+        defines: new Set(defines),
       });
 
       // Assert
       expect(listed).toStrictEqual(new Set(needs));
     },
   );
-});
-
-describe('listConceptNeeds of a concept no definition names', () => {
-  it('should need the chapters of its genus and its wholes', () => {
-    // Act
-    const listed = listConceptNeeds(scopeWords, {
-      chapters: scopeChapters,
-      concept: findConcept('widget'),
-      defines: new Set(),
-    });
-
-    // Assert
-    expect(listed).toStrictEqual(
-      new Set([
-        'react',
-        'javascript',
-        'vue',
-        'python',
-      ]),
-    );
-  });
 });
 
 describe('listFactTypeNeeds', () => {
@@ -321,12 +265,12 @@ describe('listFactTypeNeeds', () => {
     readonly needs: readonly string[];
   }>([
     {
-      condition: 'when its roles play concepts of core',
+      condition: 'its roles play concepts of core',
       factType: 'calls',
       needs: [],
     },
     {
-      condition: 'when its role plays a concept of another chapter',
+      condition: 'its role plays a concept of another chapter',
       factType: 'renders',
       needs: [
         'react',
@@ -334,7 +278,7 @@ describe('listFactTypeNeeds', () => {
       ],
     },
   ])(
-    'should need for a fact type the chapters of the concepts its roles play $condition',
+    'should need for a fact type the chapters of the concepts its roles play when $condition',
     ({ factType, needs }) => {
       // Act
       const listed = listFactTypeNeeds(scopeWords, findFactType(factType));
@@ -352,15 +296,7 @@ describe('listSpecificChapterFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.NamesSpecificChapter,
-        detail: [
-          'python',
-          'statement',
-        ],
-        family: LawFamily.Scope,
-        subject: 'name-it',
-      },
+      buildNamesSpecific('name-it', 'python', 'statement'),
     ]);
   });
 
@@ -396,24 +332,8 @@ describe('listSpecificChapterFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.NamesSpecificChapter,
-        detail: [
-          'python',
-          'examples',
-        ],
-        family: LawFamily.Scope,
-        subject: 'say-it',
-      },
-      {
-        code: FindingCode.NamesSpecificChapter,
-        detail: [
-          'web-http',
-          'why',
-        ],
-        family: LawFamily.Scope,
-        subject: 'say-it',
-      },
+      buildNamesSpecific('say-it', 'python', 'examples'),
+      buildNamesSpecific('say-it', 'web-http', 'why'),
     ]);
   });
 });

@@ -1,242 +1,122 @@
 import { describe, expect, it } from 'bun:test';
 
 import { BookValues } from '../../../contents/value-objects';
-import type { YamlValue } from '../../../document/value-objects';
-import { writeVariable } from '../../../document/value-objects';
-import type { PresetEntry } from '../../../preset/value-objects';
-import { ChapterId } from '../../../shelf/value-objects';
-import type { ReadBook } from '../../value-objects';
 import {
-  buildConcept,
-  buildMap,
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { buildEntry } from '../../../preset/services/__tests__/preset-laws.fixtures';
+import { readConcept } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
+import type { ReadBook } from '../../value-objects';
+import type { FileOf } from '../../value-objects/__tests__/read-book.fixtures';
+import {
   buildReadBook,
   buildRuleFile,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../value-objects/__tests__/std-book.fixtures';
 import { listBookAnswers } from '../book-answers.service';
 
-const buildRule = (statement: string, front: Readonly<Record<string, YamlValue>>) =>
+const buildRule = (front: string, statement: string): FileOf =>
   buildRuleFile({
-    front: {
-      tightens: undefined,
-      with: [],
-      ...front,
-    },
+    front: Object.fromEntries(readYamlMap(front)),
     statement,
   });
 
-const buildAbout = (concept: string): YamlValue =>
-  buildMap({
-    concept,
-    role: 'caller',
-  });
-
 const answersBook = buildReadBook('std', {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [],
-    }),
-  },
-  'core/_code/markers.yaml': {
-    yaml: [],
-  },
-  'core/_code/rules/call-code.md': buildRule('Every **code** calls.', {
-    about: buildAbout('code'),
-    'fact-type': 'code-calls-code',
-    level: 'must',
-  }),
-  'core/_code/rules/call-module.md': buildRule('Every **module** calls.', {
-    about: buildAbout('module'),
-    'fact-type': 'code-calls-code',
-    level: 'should',
-  }),
-  'core/_code/rules/artefact-made.md': buildRule('Every **artefact** is made.', {
-    about: buildAbout('artefact'),
-    'fact-type': 'artefact-is-made',
-    level: 'should',
-  }),
-  'core/_code/rules/code-plain.md': buildRule('Every **code** is plain.', {
-    about: buildAbout('code'),
-    'fact-type': undefined,
-    level: 'should',
-  }),
-  'core/_code/rules/code-plain-too.md': buildRule('Every **code** is plain too.', {
-    about: buildAbout('code'),
-    'fact-type': undefined,
-    level: 'should',
-  }),
-  'core/_code/rules/free-call.md': buildRule('Calls are free.', {
-    about: undefined,
-    'fact-type': 'code-calls-code',
-    level: 'should',
-  }),
-  'core/_code/rules/free-call-too.md': buildRule('Calls are free too.', {
-    about: undefined,
-    'fact-type': 'code-calls-code',
-    level: 'should',
-  }),
-  'core/_code/rules/call-layer.md': buildRule('Every **layer** calls.', {
-    about: buildAbout('layer'),
-    'fact-type': 'layer-calls',
-    level: 'should',
-  }),
-  'core/_code/rules/doc-width.md': buildRule(
-    `Every **doc** is ${writeVariable('parameter.width')} wide.`,
-    {
-      about: buildAbout('doc'),
-      'fact-type': 'doc-is-wide',
-      level: 'must',
-    },
+  'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
+  'core/_code/markers.yaml': buildYamlFile('[]'),
+  'core/_code/rules/call-code.md': buildRule(
+    '{ level: must, fact-type: code-calls-code, about: { concept: code } }',
+    'Every **code** calls.',
   ),
-  'core/_code/rules/doc-whole.md': buildRule('Every **doc** is whole.', {
-    about: buildAbout('doc'),
-    'fact-type': undefined,
-    level: 'must',
+  'core/_code/rules/call-module.md': buildRule(
+    '{ level: should, fact-type: code-calls-code, about: { concept: module } }',
+    'Every **module** calls.',
+  ),
+  'core/_code/rules/artefact-made.md': buildRule(
+    '{ level: should, fact-type: artefact-is-made, about: { concept: artefact } }',
+    'Every **artefact** is made.',
+  ),
+  'core/_code/rules/code-plain.md': buildRule(
+    '{ level: should, about: { concept: code } }',
+    'Every **code** is plain.',
+  ),
+  'core/_code/rules/code-plain-too.md': buildRule(
+    '{ level: should, about: { concept: code } }',
+    'Every **code** is plain too.',
+  ),
+  'core/_code/rules/free-call.md': buildRule(
+    '{ level: should, fact-type: code-calls-code }',
+    'Calls are free.',
+  ),
+  'core/_code/rules/free-call-too.md': buildRule(
+    '{ level: should, fact-type: code-calls-code }',
+    'Calls are free too.',
+  ),
+  'core/_code/rules/call-layer.md': buildRule(
+    '{ level: should, fact-type: layer-calls, about: { concept: layer } }',
+    'Every **layer** calls.',
+  ),
+  'core/_code/rules/doc-width.md': buildRule(
+    '{ level: must, fact-type: doc-is-wide, about: { concept: doc } }',
+    `Every **doc** is \${parameter.width} wide.`,
+  ),
+  'core/_code/rules/doc-whole.md': buildRule(
+    '{ level: must, about: { concept: doc } }',
+    'Every **doc** is whole.',
+  ),
+  'core/_code/rules/say-it.md': buildRule('{ level: must }', 'Say it.'),
+  'core/_code/vocabulary.yaml': buildVocabulary({}),
+  'core/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
+  'core/markers.yaml': buildYamlFile(`
+    - { id: code.regex, concept: code, regex: ts$ }
+    - { id: code.tree, concept: code, tree-sitter: { grammars: [typescript], query: (call) } }
+    - { id: feature.folder, concept: feature, glob: [src/features/*/] }
+    - { id: layer.event, concept: layer, event: save }
+    - { id: doc.none, concept: doc }
+  `),
+  'core/vocabulary.yaml': buildVocabulary({
+    concepts: readYaml(`
+      - { id: artefact }
+      - { id: code, kind-of: artefact }
+      - { id: feature, kind-of: artefact }
+      - { id: module, kind-of: code, part-of: [feature] }
+      - { id: layer, kind-of: artefact }
+      - { id: doc }
+    `),
   }),
-  'core/_code/rules/say-it.md': buildRule('Say it.', {
-    about: undefined,
-    'fact-type': undefined,
-    level: 'must',
-  }),
-  'core/_code/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
-  'core/chapter.yaml': {
-    yaml: buildMap({
-      requires: [],
-      sets: buildMap({}),
-    }),
-  },
-  'core/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'code',
-        id: 'code.regex',
-        regex: 'ts$',
-      }),
-      buildMap({
-        concept: 'code',
-        id: 'code.tree',
-        'tree-sitter': buildMap({
-          grammars: [
-            'typescript',
-          ],
-          query: '(call)',
-        }),
-      }),
-      buildMap({
-        concept: 'feature',
-        glob: [
-          'src/features/*/',
-        ],
-        id: 'feature.folder',
-      }),
-      buildMap({
-        concept: 'layer',
-        event: 'save',
-        id: 'layer.event',
-      }),
-      buildMap({
-        concept: 'doc',
-        id: 'doc.none',
-      }),
-    ],
-  },
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'artefact',
-        }),
-        buildConcept({
-          id: 'code',
-          kindOf: 'artefact',
-        }),
-        buildConcept({
-          id: 'feature',
-          kindOf: 'artefact',
-        }),
-        buildConcept({
-          id: 'module',
-          kindOf: 'code',
-          partOf: [
-            'feature',
-          ],
-        }),
-        buildConcept({
-          id: 'layer',
-          kindOf: 'artefact',
-        }),
-        buildConcept({
-          id: 'doc',
-        }),
-      ],
-      'fact-types': [],
-      parameters: [],
-    }),
-  },
 });
 
 const graph = BookValues.create(answersBook).concepts;
-
-const buildEntry = (rule: string, isWhole: boolean): PresetEntry => ({
-  file: 'biome.json',
-  files: new Map(),
-  isWhole,
-  place: {
-    chapter: ChapterId.create('core'),
-    slice: '_code',
-  },
-  presetFile: 'core/_code/presets/biome.yaml',
-  rule,
-  tool: 'biome',
-  with: [],
-});
 
 const heldBook = {
   ...answersBook,
   concepts: [
     ...answersBook.concepts,
-    {
-      admitted: [],
-      definition: undefined,
-      id: 'base/artefact',
-      kindOf: undefined,
-      partOf: [],
-      place: {
-        chapter: ChapterId.create('core'),
-        slice: undefined,
-      },
-      preferred: 'artefact',
-      with: [],
-    },
+    readConcept('{ id: base/artefact }'),
   ],
   presets: {
     ...answersBook.presets,
     entries: [
-      buildEntry('doc-whole', true),
-      buildEntry('doc-width', false),
-      buildEntry('say-it', false),
+      {
+        ...buildEntry({
+          rule: 'doc-whole',
+        }),
+        isWhole: true,
+      },
+      buildEntry({
+        rule: 'doc-width',
+      }),
+      buildEntry({
+        rule: 'say-it',
+      }),
     ],
   },
 };
 
 describe('listBookAnswers', () => {
-  it('should pair the rules of one fact type whose subjects are kin', () => {
-    // Act
-    const answers = listBookAnswers(answersBook, graph);
-
-    // Assert
-    expect(answers.candidates).toStrictEqual([
-      [
-        'call-code',
-        'call-module',
-      ],
-    ]);
-  });
-
-  it('should pair the rules in the order of their ids whatever order the book reads them in', () => {
+  it('should pair the rules of one fact type whose subjects are kin, in the order of their ids whatever order the book reads them in', () => {
     // Arrange
     const book: ReadBook = {
       ...answersBook,

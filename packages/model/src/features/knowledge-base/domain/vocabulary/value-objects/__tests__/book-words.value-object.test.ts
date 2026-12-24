@@ -1,89 +1,37 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  buildConcept,
-  buildMap,
   buildReadBook,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
-import type { Placed } from '../../../record/value-objects';
+import { buildPlaced } from '../../../contents/value-objects/__tests__/contents.fixtures';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
 import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookWords } from '../book-words.value-object';
 import { WordIndex } from '../word-index.value-object';
-import { buildBookWords, buildConceptRecord } from './vocabulary.fixtures';
+import { readBookWords } from './vocabulary.fixtures';
 
-const chapterFile = {
-  yaml: buildMap({
-    requires: [],
-    sets: buildMap({}),
-  }),
-};
+const noChapter = buildYamlFile('{ requires: [], sets: {} }');
 
-const vocabularyFile = {
-  yaml: emptyVocabulary,
-};
+const noMarkers = buildYamlFile('[]');
 
 const read = buildReadBook('std', {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [],
-    }),
-  },
-  'core/chapter.yaml': chapterFile,
-  'core/markers.yaml': {
-    yaml: [],
-  },
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'code',
-          definition: '**Code** is written for a machine.',
-        }),
-        buildConcept({
-          id: 'function',
-          kindOf: 'code',
-          with: [
-            'python',
-            'unknown',
-          ],
-          definition: 'A **function** is code that takes inputs.',
-        }),
-      ],
-      'fact-types': [],
-      parameters: [],
-    }),
-  },
-  'languages/@python/chapter.yaml': chapterFile,
-  'languages/@python/markers.yaml': {
-    yaml: [],
-  },
-  'languages/@python/vocabulary.yaml': vocabularyFile,
+  'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
+  'core/chapter.yaml': noChapter,
+  'core/markers.yaml': noMarkers,
+  'core/vocabulary.yaml': buildVocabulary({
+    concepts: readYaml(`
+      - { id: code, preferred: code }
+      - { id: function, preferred: function, kind-of: code, with: [python, unknown] }
+    `),
+  }),
+  'languages/@python/chapter.yaml': noChapter,
+  'languages/@python/markers.yaml': noMarkers,
+  'languages/@python/vocabulary.yaml': buildVocabulary({}),
 });
-
-const words = buildBookWords([
-  buildConceptRecord({
-    id: 'artefact',
-    preferred: 'artefact',
-  }),
-  buildConceptRecord({
-    id: 'code',
-    kindOf: 'artefact',
-    preferred: 'code',
-  }),
-  buildConceptRecord({
-    id: 'function',
-    kindOf: 'code',
-    preferred: 'function',
-  }),
-  buildConceptRecord({
-    id: 'test',
-    preferred: 'test',
-  }),
-]);
 
 describe('BookWords.create', () => {
   it("should place each concept in its book, with only the chapters the shelf holds among its with's", () => {
@@ -91,32 +39,25 @@ describe('BookWords.create', () => {
     const created = BookWords.create(read, BookValues.create(read));
 
     // Assert
-    expect(created.placed).toStrictEqual(
-      new Map<string, Placed>([
-        [
-          'code',
-          {
-            book: buildBookId('std'),
-            home: ChapterId.create('core'),
-            ruleConditions: new Set(),
-            slice: undefined,
-            with: new Set(),
-          },
-        ],
-        [
-          'function',
-          {
-            book: buildBookId('std'),
-            home: ChapterId.create('core'),
-            ruleConditions: new Set(),
-            slice: undefined,
-            with: new Set([
-              ChapterId.create('python'),
-            ]),
-          },
-        ],
-      ]),
-    );
+    expect([
+      ...created.placed,
+    ]).toStrictEqual([
+      [
+        'code',
+        buildPlaced({
+          home: 'core',
+        }),
+      ],
+      [
+        'function',
+        buildPlaced({
+          home: 'core',
+          with: [
+            'python',
+          ],
+        }),
+      ],
+    ]);
   });
 
   it("should index the book's words and keep its concepts and their graph", () => {
@@ -149,43 +90,36 @@ describe('BookWords.create', () => {
 });
 
 describe('BookWords.createSeesConcept', () => {
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly isSeen: boolean;
-  }>([
+  it.each([
     {
       concept: 'code',
-      condition: 'when the book places it where the sight sees',
+      condition: 'the book places it where the sight sees',
       isSeen: true,
+      seen: 'core',
     },
     {
       concept: 'ghost',
-      condition: 'when the book places it nowhere',
+      condition: 'the book places it nowhere',
       isSeen: false,
+      seen: 'core',
     },
-  ])('should see a concept: $isSeen $condition', ({ concept, isSeen }) => {
+    {
+      concept: 'code',
+      condition: 'the book places it where the sight does not see',
+      isSeen: false,
+      seen: 'python',
+    },
+  ])('should see a concept: $isSeen when $condition', ({ concept, isSeen, seen }) => {
     // Arrange
     const sees = BookWords.createSeesConcept(
-      words,
-      (placed) => placed.home === ChapterId.create('core'),
+      readBookWords('[{ id: code }]'),
+      (placed) => placed.home === ChapterId.create(seen),
     );
 
     // Act
-    const seen = sees(concept);
+    const answer = sees(concept);
 
     // Assert
-    expect(seen).toBe(isSeen);
-  });
-
-  it('should not see a placed concept the sight does not see', () => {
-    // Arrange
-    const sees = BookWords.createSeesConcept(words, () => false);
-
-    // Act
-    const seen = sees('code');
-
-    // Assert
-    expect(seen).toBe(false);
+    expect(answer).toBe(isSeen);
   });
 });

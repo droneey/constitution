@@ -24,7 +24,7 @@ describe('listSingularForms', () => {
     readonly text: string;
   }>([
     {
-      condition: 'when it ends in -ies',
+      condition: 'it ends in -ies',
       singulars: [
         'libraries',
         'library',
@@ -34,7 +34,7 @@ describe('listSingularForms', () => {
       text: 'Libraries',
     },
     {
-      condition: "when it ends in 's",
+      condition: "it ends in 's",
       singulars: [
         "rule's",
         'rule',
@@ -43,21 +43,21 @@ describe('listSingularForms', () => {
       text: "Rule's",
     },
     {
-      condition: 'when its endings lie inside it, not at its end',
+      condition: 'its endings lie inside it, not at its end',
       singulars: [
         "rule's libraries list",
       ],
       text: "Rule's libraries list",
     },
     {
-      condition: 'when its ending hides no singular',
+      condition: 'its ending hides no singular',
       singulars: [
         'code',
       ],
       text: 'code',
     },
   ])(
-    'should give the word and every singular its ending may hide $condition',
+    'should give the word and every singular its ending may hide when $condition',
     ({ singulars, text }) => {
       // Act
       const listed = listSingularForms(text);
@@ -76,7 +76,7 @@ describe('createWordPattern', () => {
     readonly word: string;
   }>([
     {
-      condition: 'when the word is a phrasal verb',
+      condition: 'the word is a phrasal verb',
       matched: [
         'give up',
         'gives up',
@@ -87,7 +87,7 @@ describe('createWordPattern', () => {
       word: 'give up',
     },
     {
-      condition: 'when its verb ends in a consonant',
+      condition: 'its verb ends in a consonant',
       matched: [
         'picks up',
         'picked up',
@@ -96,7 +96,7 @@ describe('createWordPattern', () => {
       word: 'pick up',
     },
     {
-      condition: 'when its noun ends in -y',
+      condition: 'its noun ends in -y',
       matched: [
         'policy',
         'Policies',
@@ -105,7 +105,7 @@ describe('createWordPattern', () => {
       word: 'policy',
     },
     {
-      condition: 'when the word has two parts',
+      condition: 'the word has two parts',
       matched: [
         'rule files',
       ],
@@ -113,92 +113,44 @@ describe('createWordPattern', () => {
       word: 'rule file',
     },
     {
-      condition: 'when its verb ends in a digit',
+      condition: 'its verb ends in a digit',
       matched: [],
       text: 'It c3s up.',
       word: 'c3 up',
     },
     {
-      condition: 'when its verb starts with a digit',
+      condition: 'its verb starts with a digit',
       matched: [],
       text: 'It 3cs up.',
       word: '3c up',
     },
     {
-      condition: 'when its second part is no particle',
+      condition: 'its second part is no particle',
       matched: [],
       text: 'The ruled file.',
       word: 'rule file',
     },
     {
-      condition: 'when a phrasal verb opens it',
+      condition: 'a phrasal verb opens it',
       matched: [],
       text: 'Giving up now.',
       word: 'give up now',
     },
     {
-      condition: 'when a phrasal verb closes it',
+      condition: 'a phrasal verb closes it',
       matched: [],
       text: 'To rule giving up.',
       word: 'rule give up',
     },
     {
-      condition: 'when its noun ends in -y and holds another y',
+      condition: 'its noun ends in -y and holds another y',
       matched: [
         'Type policies',
       ],
       text: 'Type policies.',
       word: 'type policy',
     },
-    {
-      condition: 'when its particle is out',
-      matched: [
-        'turned out',
-      ],
-      text: 'It turned out.',
-      word: 'turn out',
-    },
-    {
-      condition: 'when its particle is off',
-      matched: [
-        'turned off',
-      ],
-      text: 'It turned off.',
-      word: 'turn off',
-    },
-    {
-      condition: 'when its particle is down',
-      matched: [
-        'turned down',
-      ],
-      text: 'It turned down.',
-      word: 'turn down',
-    },
-    {
-      condition: 'when its particle is back',
-      matched: [
-        'turned back',
-      ],
-      text: 'It turned back.',
-      word: 'turn back',
-    },
-    {
-      condition: 'when its particle is over',
-      matched: [
-        'turned over',
-      ],
-      text: 'It turned over.',
-      word: 'turn over',
-    },
-    {
-      condition: 'when its particle is away',
-      matched: [
-        'turned away',
-      ],
-      text: 'It turned away.',
-      word: 'turn away',
-    },
-  ])('should find every form of the word in a text $condition', ({ matched, text, word }) => {
+  ])('should find every form of the word in a text when $condition', ({ matched, text, word }) => {
     // Act
     const found: readonly string[] = [
       ...text.matchAll(createWordPattern(word)),
@@ -206,6 +158,21 @@ describe('createWordPattern', () => {
 
     // Assert
     expect(found).toStrictEqual(matched);
+  });
+
+  it.each([
+    'out',
+    'off',
+    'down',
+    'back',
+    'over',
+    'away',
+  ])('should find a phrasal verb of the particle %s in the past', (particle) => {
+    // Act
+    const isFound = createWordPattern(`turn ${particle}`).test(`It turned ${particle}.`);
+
+    // Assert
+    expect(isFound).toBe(true);
   });
 });
 
@@ -216,21 +183,21 @@ describe('createWholePattern', () => {
     readonly text: string;
   }>([
     {
-      condition: 'when the text writes them in another case and spacing',
+      condition: 'the text writes them in another case and spacing',
       isFound: true,
       text: 'Each Rule   File holds one rule.',
     },
     {
-      condition: 'when a hyphen joins them',
+      condition: 'a hyphen joins them',
       isFound: false,
       text: 'Each rule-file holds one rule.',
     },
     {
-      condition: 'when the last is plural',
+      condition: 'the last is plural',
       isFound: false,
       text: 'Each rule files holds one rule.',
     },
-  ])('should find the whole words in a text: $isFound $condition', ({ isFound, text }) => {
+  ])('should find the whole words in a text: $isFound when $condition', ({ isFound, text }) => {
     // Act
     const found = createWholePattern(' Rule  file ').test(text);
 

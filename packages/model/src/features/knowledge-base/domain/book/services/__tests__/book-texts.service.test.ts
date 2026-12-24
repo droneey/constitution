@@ -2,70 +2,70 @@ import { describe, expect, it } from 'bun:test';
 
 import { draftBook } from '../book-texts.service';
 
-const RULE_TEXT = '---\nlevel: must\n---\n\nKeep it.\n';
-
 describe('draftBook', () => {
-  it("should list each YAML file's text and each rule file's front matter to decode", () => {
+  it("should list each YAML file's text and each rule file's front matter to decode, and cut each rule file", () => {
+    // Arrange
+    const rule = {
+      path: 'core/_code/rules/keep-it.md',
+      text: '---\nlevel: must\n---\n\nKeep it.\n',
+    };
+    const book = {
+      path: 'book.yaml',
+      text: 'id: std',
+    };
+    const preset = {
+      path: 'core/presets/strict.yaml',
+      text: 'tool: x',
+    };
+
     // Act
-    const draft = draftBook({
+    const { decoding, rules } = draftBook({
       files: [
-        {
-          path: 'book.yaml',
-          text: 'id: std',
-        },
-        {
-          path: 'core/_code/rules/keep-it.md',
-          text: RULE_TEXT,
-        },
-        {
-          path: 'core/presets/strict.yaml',
-          text: 'tool: x',
-        },
+        book,
+        rule,
+        preset,
       ],
       name: 'std',
     });
 
     // Assert
-    expect(draft.decoding).toStrictEqual([
-      {
-        path: 'book.yaml',
-        text: 'id: std',
-      },
-      {
-        path: 'core/presets/strict.yaml',
-        text: 'tool: x',
-      },
-      {
-        path: 'core/_code/rules/keep-it.md',
-        text: 'level: must',
-      },
-    ]);
-  });
-
-  it('should cut each rule file into its parts', () => {
-    // Act
-    const draft = draftBook({
-      files: [
+    expect({
+      decoding,
+      rules: rules.map(({ file }) => file.path),
+    }).toStrictEqual({
+      decoding: [
+        book,
+        preset,
         {
-          path: 'core/_code/rules/keep-it.md',
-          text: RULE_TEXT,
+          path: rule.path,
+          text: 'level: must',
         },
       ],
-      name: 'std',
+      rules: [
+        rule.path,
+      ],
     });
-
-    // Assert
-    expect(draft.rules.map((rule) => rule.file.path)).toStrictEqual([
-      'core/_code/rules/keep-it.md',
-    ]);
   });
 
-  it('should leave to decode nothing of a rule file with no front matter', () => {
+  it.each([
+    {
+      condition: 'a rule file with no front matter',
+      path: 'core/_code/rules/keep-it.md',
+    },
+    {
+      condition: "a preset's file of another kind",
+      path: 'core/presets/README.md',
+    },
+    {
+      condition: 'a file outside the tree',
+      path: '.git/config',
+    },
+  ])('should leave to decode nothing of $condition', ({ path }) => {
     // Act
-    const draft = draftBook({
+    const { decoding } = draftBook({
       files: [
         {
-          path: 'core/_code/rules/keep-it.md',
+          path,
           text: 'Keep it.\n',
         },
       ],
@@ -73,22 +73,6 @@ describe('draftBook', () => {
     });
 
     // Assert
-    expect(draft.decoding).toStrictEqual([]);
-  });
-
-  it('should leave to decode nothing of a file outside the tree', () => {
-    // Act
-    const draft = draftBook({
-      files: [
-        {
-          path: '.git/config',
-          text: 'x',
-        },
-      ],
-      name: 'std',
-    });
-
-    // Assert
-    expect(draft.decoding).toStrictEqual([]);
+    expect(decoding).toStrictEqual([]);
   });
 });

@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Reference } from '../../../contents/value-objects';
 import { RecordKind, ReferenceVia } from '../../../contents/value-objects';
-import type { RecordOf } from '../../../contents/value-objects/__tests__/contents.fixtures';
 import {
   buildContents,
   buildRecords,
 } from '../../../contents/value-objects/__tests__/contents.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { buildChapter, buildShelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import {
   listMisplacedFindings,
   listScopeFindings,
   listWithImpliedFindings,
 } from '../placement-laws.service';
+
+const buildOutside = prepareFinding(LawFamily.Scope, FindingCode.RefersOutsideScope);
+
+const buildMisplaced = prepareFinding(LawFamily.Books, FindingCode.Misplaced);
+
+const buildImplied = prepareFinding(LawFamily.With, FindingCode.WithImplied);
 
 const scopeRecords = buildRecords(
   {
@@ -53,279 +58,152 @@ const scopeRecords = buildRecords(
 
 describe('listScopeFindings', () => {
   it.each<{
+    readonly concept: string;
     readonly condition: string;
     readonly found: readonly Finding[];
-    readonly reference: Reference;
+    readonly rule?: string;
+    readonly via?: ReferenceVia;
   }>([
     {
-      condition: 'when the named record lies in a chapter the reader requires',
+      concept: 'module',
+      condition: 'the named record lies in a chapter the reader requires',
       found: [],
-      reference: {
-        from: {
-          id: 'r',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'module',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
     },
     {
-      condition: 'when the named record lies in a chapter the reader does not require',
+      concept: 'component',
+      condition: 'the named record lies in a chapter the reader does not require',
       found: [
-        {
-          code: FindingCode.RefersOutsideScope,
-          detail: [
-            'bold',
-            'component',
-            'react',
-          ],
-          family: LawFamily.Scope,
-          subject: 'r',
-        },
+        buildOutside('r', 'bold', 'component', 'react'),
       ],
-      reference: {
-        from: {
-          id: 'r',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'component',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Bold,
-      },
+      via: ReferenceVia.Bold,
     },
     {
-      condition: "when the reader's conditions do not hold the named record's with",
+      concept: 'page',
+      condition: "the reader's conditions do not hold the named record's with",
       found: [
-        {
-          code: FindingCode.RefersOutsideScope,
-          detail: [
-            'about',
-            'page',
-            'web',
-          ],
-          family: LawFamily.Scope,
-          subject: 'r',
-        },
+        buildOutside('r', 'about', 'page', 'web'),
       ],
-      reference: {
-        from: {
-          id: 'r',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'page',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
     },
     {
+      concept: 'widget',
       condition:
-        'when the named record lies in a chapter the reader does not require and its with names one the reader holds and one it does not',
+        'the named record lies in a chapter the reader does not require and its with names one the reader holds and one it does not',
       found: [
-        {
-          code: FindingCode.RefersOutsideScope,
-          detail: [
-            'about',
-            'widget',
-            'react',
-          ],
-          family: LawFamily.Scope,
-          subject: 'r',
-        },
-        {
-          code: FindingCode.RefersOutsideScope,
-          detail: [
-            'about',
-            'widget',
-            'python',
-          ],
-          family: LawFamily.Scope,
-          subject: 'r',
-        },
+        buildOutside('r', 'about', 'widget', 'react'),
+        buildOutside('r', 'about', 'widget', 'python'),
       ],
-      reference: {
-        from: {
-          id: 'r',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'widget',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
     },
     {
-      condition: 'when the field that names it is outside the law',
+      concept: 'component',
+      condition: 'the field that names it is outside the law',
       found: [],
-      reference: {
-        from: {
-          id: 'r',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'component',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Tightens,
-      },
+      via: ReferenceVia.Tightens,
     },
     {
-      condition: 'when the named record is none of the book',
+      concept: 'ghost',
+      condition: 'the named record is none of the book',
       found: [],
-      reference: {
-        from: {
-          id: 'r',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'ghost',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
     },
     {
-      condition: 'when the naming record is none of the book',
+      concept: 'component',
+      condition: 'the naming record is none of the book',
       found: [],
-      reference: {
-        from: {
-          id: 'ghost',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'component',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
+      rule: 'ghost',
     },
-  ])('should find a reference outside the scope $condition', ({ found, reference }) => {
-    // Arrange
-    const contents = buildContents({
-      records: scopeRecords,
-      references: [
-        reference,
-      ],
-    });
+  ])(
+    'should find a reference outside the scope when $condition',
+    ({ concept, found, rule = 'r', via = ReferenceVia.About }) => {
+      // Arrange
+      const contents = buildContents({
+        records: scopeRecords,
+        references: [
+          {
+            from: {
+              id: rule,
+              kind: RecordKind.Rule,
+            },
+            to: {
+              id: concept,
+              kind: RecordKind.Concept,
+            },
+            via,
+          },
+        ],
+      });
 
-    // Act
-    const findings = listScopeFindings(contents);
+      // Act
+      const findings = listScopeFindings(contents);
 
-    // Assert
-    expect(findings).toStrictEqual(found);
-  });
+      // Assert
+      expect(findings).toStrictEqual(found);
+    },
+  );
 });
 
 describe('listMisplacedFindings', () => {
   it.each<{
     readonly condition: string;
     readonly found: readonly Finding[];
-    readonly record: RecordOf;
+    readonly home?: string;
+    readonly kind: RecordKind;
+    readonly ruleConditions?: readonly string[];
+    readonly with?: readonly string[];
   }>([
     {
-      condition: 'when its home is the most specific of its chapters',
+      condition: 'its home is the most specific of its chapters',
       found: [],
-      record: {
-        home: 'react',
-        id: 'ok',
-        kind: RecordKind.Concept,
-        with: [
-          'web',
-        ],
-      },
-    },
-    {
-      condition: 'when its with names a chapter of a higher rank than its home',
-      found: [
-        {
-          code: FindingCode.Misplaced,
-          detail: [
-            'concept',
-            'web',
-            'react',
-          ],
-          family: LawFamily.Books,
-          subject: 'up',
-        },
+      home: 'react',
+      kind: RecordKind.Concept,
+      with: [
+        'web',
       ],
-      record: {
-        home: 'web',
-        id: 'up',
-        kind: RecordKind.Concept,
-        with: [
-          'react',
-        ],
-      },
     },
     {
-      condition: 'when its with names a folder below its home',
+      condition: 'its with names a chapter of a higher rank than its home',
       found: [
-        {
-          code: FindingCode.Misplaced,
-          detail: [
-            'fact-type',
-            'web',
-            'web-http',
-          ],
-          family: LawFamily.Books,
-          subject: 'deeper',
-        },
+        buildMisplaced('x', 'concept', 'web', 'react'),
       ],
-      record: {
-        home: 'web',
-        id: 'deeper',
-        kind: RecordKind.FactType,
-        with: [
-          'web-http',
-        ],
-      },
+      kind: RecordKind.Concept,
+      with: [
+        'react',
+      ],
     },
     {
-      condition: "when its rule's conditions name a chapter of a higher rank than its home",
+      condition: 'its with names a folder below its home',
       found: [
-        {
-          code: FindingCode.Misplaced,
-          detail: [
-            'entry',
-            'web',
-            'react',
-          ],
-          family: LawFamily.Books,
-          subject: 'conditioned',
-        },
+        buildMisplaced('x', 'fact-type', 'web', 'web-http'),
       ],
-      record: {
-        home: 'web',
-        id: 'conditioned',
-        kind: RecordKind.Entry,
-        ruleConditions: [
-          'react',
-        ],
-      },
+      kind: RecordKind.FactType,
+      with: [
+        'web-http',
+      ],
     },
     {
-      condition: 'when it is a rule, which the placement law places',
+      condition: "its rule's conditions name a chapter of a higher rank than its home",
+      found: [
+        buildMisplaced('x', 'entry', 'web', 'react'),
+      ],
+      kind: RecordKind.Entry,
+      ruleConditions: [
+        'react',
+      ],
+    },
+    {
+      condition: 'it is a rule, which the placement law places',
       found: [],
-      record: {
-        home: 'web',
-        id: 'up',
-        slice: '_code',
-        with: [
-          'react',
-        ],
-      },
+      kind: RecordKind.Rule,
+      with: [
+        'react',
+      ],
     },
-  ])('should find a record misplaced $condition', ({ found, record }) => {
+  ])('should find a record misplaced when $condition', ({ found, home = 'web', ...record }) => {
     // Arrange
     const contents = buildContents({
-      records: buildRecords(record),
+      records: buildRecords({
+        ...record,
+        home,
+        id: 'x',
+      }),
     });
 
     // Act
@@ -340,142 +218,74 @@ describe('listWithImpliedFindings', () => {
   it.each<{
     readonly condition: string;
     readonly found: readonly Finding[];
-    readonly record: RecordOf;
+    readonly home: string;
+    readonly with: readonly string[];
   }>([
     {
-      condition: 'when its with names a chapter its home does not give',
+      condition: 'its with names a chapter its home does not give',
       found: [],
-      record: {
-        home: 'react',
-        id: 'ok',
-        slice: '_code',
-        with: [
-          'web',
-        ],
-      },
+      home: 'react',
+      with: [
+        'web',
+      ],
     },
     {
-      condition: 'when its home requires a chapter its with names',
+      condition: 'its home requires a chapter its with names',
       found: [
-        {
-          code: FindingCode.WithImplied,
-          detail: [
-            'javascript',
-            'react',
-          ],
-          family: LawFamily.With,
-          subject: 'own',
-        },
+        buildImplied('r', 'javascript', 'react'),
       ],
-      record: {
-        home: 'react',
-        id: 'own',
-        slice: '_code',
-        with: [
-          'javascript',
-        ],
-      },
+      home: 'react',
+      with: [
+        'javascript',
+      ],
     },
     {
-      condition: 'when another item of its with requires one it names',
+      condition: 'another item of its with requires one it names',
       found: [
-        {
-          code: FindingCode.WithImplied,
-          detail: [
-            'javascript',
-            'typescript',
-          ],
-          family: LawFamily.With,
-          subject: 'pair',
-        },
+        buildImplied('r', 'javascript', 'typescript'),
       ],
-      record: {
-        home: 'web',
-        id: 'pair',
-        slice: '_code',
-        with: [
-          'typescript',
-          'javascript',
-        ],
-      },
+      home: 'web',
+      with: [
+        'typescript',
+        'javascript',
+      ],
     },
     {
-      condition: "when its with names its home's folder parent",
+      condition: "its with names its home's folder parent",
       found: [
-        {
-          code: FindingCode.WithImplied,
-          detail: [
-            'web',
-            'web-http',
-          ],
-          family: LawFamily.With,
-          subject: 'parent',
-        },
+        buildImplied('r', 'web', 'web-http'),
       ],
-      record: {
-        home: 'web-http',
-        id: 'parent',
-        slice: '_code',
-        with: [
-          'web',
-        ],
-      },
+      home: 'web-http',
+      with: [
+        'web',
+      ],
     },
     {
-      condition: 'when its home and another item each give the same item',
+      condition: 'its home and another item each give the same item',
       found: [
-        {
-          code: FindingCode.WithImplied,
-          detail: [
-            'react',
-            'react',
-          ],
-          family: LawFamily.With,
-          subject: 'twice',
-        },
-        {
-          code: FindingCode.WithImplied,
-          detail: [
-            'typescript',
-            'react',
-          ],
-          family: LawFamily.With,
-          subject: 'twice',
-        },
+        buildImplied('r', 'react', 'react'),
+        buildImplied('r', 'typescript', 'react'),
       ],
-      record: {
-        home: 'react',
-        id: 'twice',
-        slice: '_code',
-        with: [
-          'react',
-          'typescript',
-        ],
-      },
+      home: 'react',
+      with: [
+        'react',
+        'typescript',
+      ],
     },
-  ])('should find a with item implied $condition', ({ found, record }) => {
-    // Arrange
-    const contents = buildContents({
-      records: buildRecords(record),
-    });
-
-    // Act
-    const findings = listWithImpliedFindings(contents);
-
-    // Assert
-    expect(findings).toStrictEqual(found);
-  });
-
-  it('should find no with item implied by itself when its chapter requires itself', () => {
+    {
+      condition: 'the chapter its with names requires itself, which implies nothing',
+      found: [],
+      home: 'web',
+      with: [
+        'loop',
+      ],
+    },
+  ])('should find a with item implied when $condition', ({ found, ...record }) => {
     // Arrange
     const contents = buildContents({
       records: buildRecords({
-        home: 'web',
-        id: 'loop',
-        slice: '_code',
-        with: [
-          'loop',
-        ],
+        ...record,
+        id: 'r',
       }),
       shelf: buildShelf({
         loop: buildChapter(1, [
@@ -488,6 +298,6 @@ describe('listWithImpliedFindings', () => {
     const findings = listWithImpliedFindings(contents);
 
     // Assert
-    expect(findings).toStrictEqual([]);
+    expect(findings).toStrictEqual(found);
   });
 });

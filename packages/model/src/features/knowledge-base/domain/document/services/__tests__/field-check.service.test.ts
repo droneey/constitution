@@ -1,904 +1,398 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildConcept, buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { FindingCode, FindingReason } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import type { Fields, YamlValue } from '../../value-objects';
-import { MarkerForm, RecordField, RecordShape, writeVariable } from '../../value-objects';
+import type { Finding } from '../../../finding/value-objects';
+import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
+import { MarkerForm, RecordField, RecordShape } from '../../value-objects';
+import { readYamlMap } from '../../value-objects/__tests__/yaml-value.fixtures';
 import { checkFields } from '../field-check.service';
 
 const SUBJECT = 'spoon.path';
 
-const spoonReference = writeVariable('marker.spoon');
+const buildFound = (code: FindingCode, ...detail: readonly string[]): Finding =>
+  prepareFinding(LawFamily.Records, code)(SUBJECT, ...detail);
 
-const levels: ReadonlyMap<RecordField, ReadonlySet<string>> = new Map([
-  [
-    RecordField.Level,
-    new Set([
-      'must',
-      'should',
-    ]),
-  ],
-  [
-    RecordField.Tightens,
-    new Set([
-      'keep-it',
-    ]),
-  ],
-]);
+const noForm = buildFound(
+  FindingCode.MissingField,
+  MarkerForm.Glob,
+  MarkerForm.Regex,
+  MarkerForm.TreeSitter,
+  MarkerForm.Event,
+);
 
-const buildMarker = (form: Readonly<Record<string, YamlValue>>): Fields =>
-  buildMap({
-    concept: 'spoon',
-    id: SUBJECT,
-    ...form,
-  });
+const noGlobs = [
+  buildFound(FindingCode.WrongType, FindingReason.GlobsExpected, MarkerForm.Glob),
+];
+
+const partOfReference = [
+  buildFound(FindingCode.BadValue, FindingReason.ReferenceNotWhole, MarkerForm.Glob),
+];
+
+const noQuery = [
+  buildFound(FindingCode.WrongType, FindingReason.QueryExpected, MarkerForm.TreeSitter),
+];
 
 describe('checkFields', () => {
   it.each<{
     readonly condition: string;
-    readonly tightens: YamlValue;
+    readonly fields: string;
+    readonly found: readonly Finding[];
   }>([
     {
-      condition: 'it tightens a rule it may',
-      tightens: 'keep-it',
+      condition: 'every field holds, one kept aside by its mark',
+      fields:
+        '{ _note: aside, about: { concept: spoon, role: tool }, fact-type: holds, level: must, tightens: keep-it, with: [python] }',
+      found: [],
     },
     {
       condition: 'it tightens no rule',
-      tightens: undefined,
+      fields:
+        '{ about: { concept: spoon, role: tool }, fact-type: holds, level: must, tightens: ~, with: [] }',
+      found: [],
+    },
+    {
+      condition: 'fields are missing, mistyped, unknown and extra',
+      fields: '{ about: spoon, colour: red, level: may, tightens: other-rule, with: [python] }',
+      found: [
+        buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'level', 'may'),
+        buildFound(FindingCode.MissingField, 'fact-type'),
+        buildFound(FindingCode.WrongType, FindingReason.MapExpected, 'about'),
+        buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'tightens', 'other-rule'),
+        buildFound(FindingCode.ExtraField, 'colour'),
+      ],
+    },
+  ])('should find what a rule of allowed values breaks when $condition', ({ fields, found }) => {
+    // Act
+    const findings = checkFields(RecordShape.Rule, {
+      enums: new Map([
+        [
+          RecordField.Level,
+          new Set([
+            'must',
+            'should',
+          ]),
+        ],
+        [
+          RecordField.Tightens,
+          new Set([
+            'keep-it',
+          ]),
+        ],
+      ]),
+      fields: readYamlMap(fields),
+      subject: SUBJECT,
+    });
+
+    // Assert
+    expect(findings).toStrictEqual(found);
+  });
+
+  it.each<{
+    readonly condition: string;
+    readonly fields: string;
+    readonly found: readonly Finding[];
+    readonly shape: RecordShape;
+  }>([
+    {
+      condition: "its with holds members that name no chapter's id",
+      fields:
+        '{ about: { concept: spoon, role: tool }, fact-type: holds, level: must, tightens: ~, with: [python, 3, false] }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.ChapterIdExpected, 'with[2]'),
+        buildFound(FindingCode.WrongType, FindingReason.ChapterIdExpected, 'with[3]'),
+      ],
+      shape: RecordShape.Rule,
+    },
+    {
+      condition: 'its about names a colour in place of its role',
+      fields:
+        '{ about: { concept: spoon, colour: red }, fact-type: holds, level: must, tightens: ~, with: [] }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.AboutExpected, 'about'),
+      ],
+      shape: RecordShape.Rule,
+    },
+    {
+      condition: 'its about holds another key besides',
+      fields:
+        '{ about: { concept: spoon, role: tool, colour: red }, fact-type: holds, level: must, tightens: ~, with: [] }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.AboutExpected, 'about'),
+      ],
+      shape: RecordShape.Rule,
+    },
+    {
+      condition: "its about's role is no text",
+      fields:
+        '{ about: { concept: spoon, role: 3 }, fact-type: holds, level: must, tightens: ~, with: [] }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.AboutExpected, 'about'),
+      ],
+      shape: RecordShape.Rule,
+    },
+    {
+      condition: 'a nullable field and a text field hold no text',
+      fields:
+        '{ id: spoon, preferred: 3, admitted: [], kind-of: ~, part-of: [], with: [], definition: 3 }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.TextExpected, 'preferred'),
+        buildFound(FindingCode.WrongType, FindingReason.TextOrNoneExpected, 'definition'),
+      ],
+      shape: RecordShape.Concept,
+    },
+    {
+      condition: "it writes a marker's form",
+      fields: '{ glob: ["**/*.spn"], requires: [], sets: {} }',
+      found: [
+        buildFound(FindingCode.ExtraField, 'glob'),
+      ],
+      shape: RecordShape.Chapter,
+    },
+    {
+      condition: 'its list is no list and its map no map',
+      fields: '{ requires: python, sets: [] }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.ListExpected, 'requires'),
+        buildFound(FindingCode.WrongType, FindingReason.MapExpected, 'sets'),
+      ],
+      shape: RecordShape.Chapter,
+    },
+    {
+      condition: 'it writes `hooks`, which only a declaration may name',
+      fields: '{ hooks: {}, id: fixture, requires: [] }',
+      found: [
+        buildFound(FindingCode.ExtraField, 'hooks'),
+      ],
+      shape: RecordShape.Book,
+    },
+    {
+      condition: 'it leaves `hooks` out',
+      fields: '{ books: [], chapters: [], exclude: [], overrides: [] }',
+      found: [],
+      shape: RecordShape.Declaration,
+    },
+    {
+      condition:
+        'it requires what is no book or slice of one, a slice named by its folder among them',
+      fields: '{ id: fixture, requires: ["base:foundation", base/nope, 3, base/_foundation] }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.BookPartExpected, 'requires[2]'),
+        buildFound(FindingCode.WrongType, FindingReason.BookPartExpected, 'requires[3]'),
+        buildFound(FindingCode.WrongType, FindingReason.BookPartExpected, 'requires[4]'),
+      ],
+      shape: RecordShape.Book,
+    },
+    {
+      condition: 'it writes no form, its fixtures and host allowed, its fixtures each a text',
+      fields: '{ id: spoon.path, concept: spoon, host: ~, neg: [a.txt], pos: [3] }',
+      found: [
+        noForm,
+        buildFound(FindingCode.WrongType, FindingReason.TextExpected, 'pos[1]'),
+      ],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'it writes no form and mistypes fields, found in the order of their names',
+      fields: '{ id: spoon.path, concept: spoon, with: python, host: 3 }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.TextOrNoneExpected, 'host'),
+        buildFound(FindingCode.WrongType, FindingReason.ListExpected, 'with'),
+        noForm,
+      ],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'it writes two forms',
+      fields: '{ id: spoon.path, concept: spoon, event: stop, glob: ["**/*.spn"] }',
+      found: [
+        buildFound(
+          FindingCode.BadValue,
+          FindingReason.FormsMany,
+          MarkerForm.Glob,
+          MarkerForm.Event,
+        ),
+      ],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'it writes a glob with no fixtures, and a host',
+      fields: '{ id: spoon.path, concept: spoon, glob: ["**/*.spn"], host: ~ }',
+      found: [
+        buildFound(FindingCode.MissingField, 'pos'),
+        buildFound(FindingCode.MissingField, 'neg'),
+        buildFound(FindingCode.ExtraField, 'host'),
+      ],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'it writes a regex in the core',
+      fields: String.raw`{ id: spoon.path, concept: spoon, host: code, neg: [], pos: [], regex: \bspoon\b }`,
+      found: [],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'it writes a regex outside the core',
+      fields: '{ id: spoon.path, concept: spoon, host: code, neg: [], pos: [], regex: (?i)spoon }',
+      found: [
+        buildFound(FindingCode.BadValue, FindingReason.RegexOutsideCore, MarkerForm.Regex, '(?i)'),
+      ],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'its regex and its host are no texts',
+      fields: '{ id: spoon.path, concept: spoon, host: 3, neg: [], pos: [], regex: 3 }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.TextOrNoneExpected, 'host'),
+        buildFound(FindingCode.WrongType, FindingReason.TextExpected, MarkerForm.Regex),
+      ],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'it writes an event',
+      fields: '{ id: spoon.path, concept: spoon, event: stop }',
+      found: [],
+      shape: RecordShape.Marker,
+    },
+    {
+      condition: 'its event is no text',
+      fields: '{ id: spoon.path, concept: spoon, event: 3 }',
+      found: [
+        buildFound(FindingCode.WrongType, FindingReason.TextExpected, MarkerForm.Event),
+      ],
+      shape: RecordShape.Marker,
     },
   ])(
-    'should find nothing in a rule that writes every field as its shape holds when $condition',
-    ({ tightens }) => {
+    'should find what the fields of a $shape break when $condition',
+    ({ fields, found, shape }) => {
       // Act
-      const findings = checkFields(RecordShape.Rule, {
-        enums: levels,
-        fields: buildMap({
-          _note: 'kept aside',
-          about: buildMap({
-            concept: 'spoon',
-            role: 'tool',
-          }),
-          'fact-type': 'holds',
-          level: 'must',
-          tightens,
-          with: [
-            'python',
-          ],
-        }),
+      const findings = checkFields(shape, {
+        fields: readYamlMap(fields),
         subject: SUBJECT,
       });
 
       // Assert
-      expect(findings).toStrictEqual([]);
+      expect(findings).toStrictEqual(found);
     },
   );
 
-  it("should find a marker's form in a chapter as an extra field", () => {
-    // Act
-    const findings = checkFields(RecordShape.Chapter, {
-      fields: buildMap({
-        glob: [
-          '**/*.spn',
-        ],
-        requires: [],
-        sets: buildMap({}),
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.ExtraField,
-        SUBJECT,
-        'glob',
-      ],
-    ]);
-  });
-
-  it('should find each missing, mistyped, unknown and extra field of a rule', () => {
-    // Act
-    const findings = checkFields(RecordShape.Rule, {
-      enums: levels,
-      fields: buildMap({
-        about: 'spoon',
-        colour: 'red',
-        level: 'may',
-        tightens: 'other-rule',
-        with: [
-          'python',
-        ],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.BadValue,
-        SUBJECT,
-        FindingReason.ValueNotAllowed,
-        'level',
-        'may',
-      ],
-      [
-        FindingCode.MissingField,
-        SUBJECT,
-        'fact-type',
-      ],
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.MapExpected,
-        'about',
-      ],
-      [
-        FindingCode.BadValue,
-        SUBJECT,
-        FindingReason.ValueNotAllowed,
-        'tightens',
-        'other-rule',
-      ],
-      [
-        FindingCode.ExtraField,
-        SUBJECT,
-        'colour',
-      ],
-    ]);
-  });
-
-  it("should find each member of a rule's with that names no chapter's id", () => {
-    // Act
-    const findings = checkFields(RecordShape.Rule, {
-      fields: buildMap({
-        about: buildMap({
-          concept: 'spoon',
-          role: 'tool',
-        }),
-        'fact-type': 'holds',
-        level: 'must',
-        tightens: undefined,
-        with: [
-          'python',
-          3,
-          false,
-        ],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.ChapterIdExpected,
-        'with[2]',
-      ],
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.ChapterIdExpected,
-        'with[3]',
-      ],
-    ]);
-  });
-
-  it.each<{
-    readonly about: YamlValue;
-    readonly condition: string;
-  }>([
-    {
-      about: buildMap({
-        concept: 'spoon',
-      }),
-      condition: 'it names no role',
-    },
-    {
-      about: buildMap({
-        concept: 'spoon',
-        role: 3,
-      }),
-      condition: 'its role is no text',
-    },
-  ])("should find a rule's about that is no {role, concept} when $condition", ({ about }) => {
-    // Act
-    const findings = checkFields(RecordShape.Rule, {
-      fields: buildMap({
-        about,
-        'fact-type': 'holds',
-        level: 'must',
-        tightens: undefined,
-        with: [],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.AboutExpected,
-        'about',
-      ],
-    ]);
-  });
-
-  it('should find a nullable field that holds no text', () => {
-    // Act
-    const findings = checkFields(RecordShape.Concept, {
-      fields: buildConcept({
-        id: 'spoon',
-        definition: 3,
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.TextOrNoneExpected,
-        'definition',
-      ],
-    ]);
-  });
-
-  it('should find a text field that holds no text', () => {
-    // Act
-    const findings = checkFields(RecordShape.Concept, {
-      fields: new Map<string, YamlValue>([
-        ...buildConcept({
-          id: 'spoon',
-        }),
-        [
-          RecordField.Preferred,
-          3,
-        ],
-      ]),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.TextExpected,
-        'preferred',
-      ],
-    ]);
-  });
-
-  it('should find a list field that holds no list', () => {
-    // Act
-    const findings = checkFields(RecordShape.Chapter, {
-      fields: buildMap({
-        requires: 'python',
-        sets: buildMap({}),
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.ListExpected,
-        'requires',
-      ],
-    ]);
-  });
-
-  it('should find a chapter whose sets is no map', () => {
-    // Act
-    const findings = checkFields(RecordShape.Chapter, {
-      fields: buildMap({
-        requires: [],
-        sets: [],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.MapExpected,
-        'sets',
-      ],
-    ]);
-  });
-
-  it('should find a `hooks` field outside a declaration, the one record that may name it', () => {
-    // Act
-    const findings = checkFields(RecordShape.Book, {
-      fields: buildMap({
-        hooks: buildMap({}),
-        id: 'fixture',
-        requires: [],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.ExtraField,
-        SUBJECT,
-        'hooks',
-      ],
-    ]);
-  });
-
-  it('should find no field missing in a declaration that leaves `hooks` out', () => {
-    // Act
-    const findings = checkFields(RecordShape.Declaration, {
-      fields: buildMap({
-        books: [],
-        chapters: [],
-        exclude: [],
-        overrides: [],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(findings).toStrictEqual([]);
-  });
-
-  it('should find each required book that is no book or slice of one, a slice named by its folder among them', () => {
-    // Act
-    const findings = checkFields(RecordShape.Book, {
-      fields: buildMap({
-        id: 'fixture',
-        requires: [
-          'base:foundation',
-          'base/nope',
-          3,
-          'base/_foundation',
-        ],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.BookPartExpected,
-        'requires[2]',
-      ],
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.BookPartExpected,
-        'requires[3]',
-      ],
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.BookPartExpected,
-        'requires[4]',
-      ],
-    ]);
-  });
-
-  it('should find a marker that writes no form, its fixtures and host allowed, its fixtures each a text', () => {
-    // Act
-    const findings = checkFields(RecordShape.Marker, {
-      fields: buildMarker({
-        host: undefined,
-        neg: [
-          'a.txt',
-        ],
-        pos: [
-          3,
-        ],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.MissingField,
-        SUBJECT,
-        MarkerForm.Glob,
-        MarkerForm.Regex,
-        MarkerForm.TreeSitter,
-        MarkerForm.Event,
-      ],
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.TextExpected,
-        'pos[1]',
-      ],
-    ]);
-  });
-
-  it('should find each mistyped field a marker of no form may write, in the order of their names', () => {
-    // Act
-    const findings = checkFields(RecordShape.Marker, {
-      fields: buildMarker({
-        host: 3,
-        with: 'python',
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.TextOrNoneExpected,
-        'host',
-      ],
-      [
-        FindingCode.WrongType,
-        SUBJECT,
-        FindingReason.ListExpected,
-        'with',
-      ],
-      [
-        FindingCode.MissingField,
-        SUBJECT,
-        MarkerForm.Glob,
-        MarkerForm.Regex,
-        MarkerForm.TreeSitter,
-        MarkerForm.Event,
-      ],
-    ]);
-  });
-
-  it('should find a marker that writes two forms', () => {
-    // Act
-    const findings = checkFields(RecordShape.Marker, {
-      fields: buildMarker({
-        event: 'stop',
-        glob: [
-          '**/*.spn',
-        ],
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.BadValue,
-        SUBJECT,
-        FindingReason.FormsMany,
-        MarkerForm.Glob,
-        MarkerForm.Event,
-      ],
-    ]);
-  });
-
-  it('should find the fixtures a glob marker owes, and its host as an extra field', () => {
-    // Act
-    const findings = checkFields(RecordShape.Marker, {
-      fields: buildMarker({
-        glob: [
-          '**/*.spn',
-        ],
-        host: undefined,
-      }),
-      subject: SUBJECT,
-    });
-
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.MissingField,
-        SUBJECT,
-        'pos',
-      ],
-      [
-        FindingCode.MissingField,
-        SUBJECT,
-        'neg',
-      ],
-      [
-        FindingCode.ExtraField,
-        SUBJECT,
-        'host',
-      ],
-    ]);
-  });
-
   it.each<{
     readonly condition: string;
-    readonly meanings: readonly (readonly string[])[];
-    readonly glob: YamlValue;
+    readonly found: readonly Finding[];
+    readonly glob: string;
   }>([
     {
       condition: 'globs, one excluding, and a whole reference',
-      meanings: [],
-      glob: [
-        '**/*.spn',
-        '!**/*.tmp',
-        spoonReference,
-        `**/${writeVariable('parameter.ext-word')}`,
-      ],
+      found: [],
+      glob: `["**/*.spn", "!**/*.tmp", "\${marker.spoon}", "**/\${parameter.ext-word}"]`,
     },
     {
       condition: 'no list',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.GlobsExpected,
-          MarkerForm.Glob,
-        ],
-      ],
-      glob: '**/*.spn',
+      found: noGlobs,
+      glob: '"**/*.spn"',
     },
     {
       condition: 'an empty list',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.GlobsExpected,
-          MarkerForm.Glob,
-        ],
-      ],
-      glob: [],
+      found: noGlobs,
+      glob: '[]',
     },
     {
       condition: 'a glob of only `!` among globs',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.GlobsExpected,
-          MarkerForm.Glob,
-        ],
-      ],
-      glob: [
-        '**/*.spn',
-        '!!',
-      ],
+      found: noGlobs,
+      glob: '["**/*.spn", "!!"]',
     },
     {
       condition: 'a member that is no text among texts',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.GlobsExpected,
-          MarkerForm.Glob,
-        ],
-      ],
-      glob: [
-        '**/*.spn',
-        3,
-      ],
+      found: noGlobs,
+      glob: '["**/*.spn", 3]',
     },
     {
       condition: 'a glob with braces among globs',
-      meanings: [
-        [
-          FindingCode.BadValue,
-          SUBJECT,
-          FindingReason.BraceInGlob,
-          MarkerForm.Glob,
-        ],
+      found: [
+        buildFound(FindingCode.BadValue, FindingReason.BraceInGlob, MarkerForm.Glob),
       ],
-      glob: [
-        '**/*.spn',
-        '**/*.{js,ts}',
-      ],
+      glob: '["**/*.spn", "**/*.{js,ts}"]',
     },
     {
       condition: 'a reference inside a glob among globs',
-      meanings: [
-        [
-          FindingCode.BadValue,
-          SUBJECT,
-          FindingReason.ReferenceNotWhole,
-          MarkerForm.Glob,
-        ],
-      ],
-      glob: [
-        '**/*.spn',
-        `${spoonReference}/**`,
-      ],
+      found: partOfReference,
+      glob: `["**/*.spn", "\${marker.spoon}/**"]`,
     },
     {
       condition: 'a part of a place, which only a preset writes',
-      meanings: [
-        [
-          FindingCode.BadValue,
-          SUBJECT,
-          FindingReason.ReferenceNotWhole,
-          MarkerForm.Glob,
-        ],
-      ],
-      glob: [
-        writeVariable('marker.spoon.include'),
-      ],
+      found: partOfReference,
+      glob: `["\${marker.spoon.include}"]`,
     },
-  ])('should find what a glob breaks when it holds $condition', ({ glob, meanings }) => {
+  ])('should find what a glob breaks when it holds $condition', ({ found, glob }) => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: buildMarker({
-        glob,
-        neg: [],
-        pos: [],
-      }),
+      fields: readYamlMap(`{ id: spoon.path, concept: spoon, glob: ${glob}, neg: [], pos: [] }`),
       subject: SUBJECT,
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual(meanings);
+    expect(findings).toStrictEqual(found);
   });
 
   it.each<{
     readonly condition: string;
-    readonly meanings: readonly (readonly string[])[];
-    readonly query: YamlValue;
+    readonly found: readonly Finding[];
+    readonly query: string;
   }>([
     {
       condition: 'grammars and a query',
-      meanings: [],
-      query: buildMap({
-        grammars: [
-          'python',
-        ],
-        query: '(call)',
-      }),
+      found: [],
+      query: '{ grammars: [python], query: (call) }',
     },
     {
       condition: 'a bare text',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
+      found: noQuery,
       query: '(call)',
     },
     {
       condition: 'another key',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammar: 'python',
-        query: '(call)',
-      }),
+      found: noQuery,
+      query: '{ grammar: python, query: (call) }',
     },
     {
       condition: 'grammars that are no list',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammars: 'python',
-        query: '(call)',
-      }),
+      found: noQuery,
+      query: '{ grammars: python, query: (call) }',
     },
     {
       condition: 'no grammar',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammars: [],
-        query: '(call)',
-      }),
+      found: noQuery,
+      query: '{ grammars: [], query: (call) }',
     },
     {
       condition: 'an empty grammar among grammars',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammars: [
-          'python',
-          '',
-        ],
-        query: '(call)',
-      }),
+      found: noQuery,
+      query: '{ grammars: [python, ""], query: (call) }',
     },
     {
       condition: 'a grammar that is no text',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammars: [
-          3,
-        ],
-        query: '(call)',
-      }),
+      found: noQuery,
+      query: '{ grammars: [3], query: (call) }',
     },
     {
       condition: 'a query that is no text',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammars: [
-          'python',
-        ],
-        query: 3,
-      }),
+      found: noQuery,
+      query: '{ grammars: [python], query: 3 }',
     },
     {
       condition: 'a blank query',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.QueryExpected,
-          MarkerForm.TreeSitter,
-        ],
-      ],
-      query: buildMap({
-        grammars: [
-          'python',
-        ],
-        query: '  ',
-      }),
+      found: noQuery,
+      query: '{ grammars: [python], query: "  " }',
     },
-  ])(
-    'should find what a tree-sitter form breaks when it holds $condition',
-    ({ meanings, query }) => {
-      // Act
-      const findings = checkFields(RecordShape.Marker, {
-        fields: buildMarker({
-          host: undefined,
-          neg: [],
-          pos: [],
-          'tree-sitter': query,
-        }),
-        subject: SUBJECT,
-      });
-
-      // Assert
-      expect(readMeanings(findings)).toStrictEqual(meanings);
-    },
-  );
-
-  it.each<{
-    readonly condition: string;
-    readonly meanings: readonly (readonly string[])[];
-    readonly form: Readonly<Record<string, YamlValue>>;
-  }>([
-    {
-      condition: 'a regex in the core',
-      meanings: [],
-      form: {
-        host: 'code',
-        neg: [],
-        pos: [],
-        regex: String.raw`\bspoon\b`,
-      },
-    },
-    {
-      condition: 'a regex outside the core',
-      meanings: [
-        [
-          FindingCode.BadValue,
-          SUBJECT,
-          FindingReason.RegexOutsideCore,
-          MarkerForm.Regex,
-          '(?i)',
-        ],
-      ],
-      form: {
-        host: 'code',
-        neg: [],
-        pos: [],
-        regex: '(?i)spoon',
-      },
-    },
-    {
-      condition: 'a regex that is no text',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.TextExpected,
-          MarkerForm.Regex,
-        ],
-      ],
-      form: {
-        host: 'code',
-        neg: [],
-        pos: [],
-        regex: 3,
-      },
-    },
-    {
-      condition: 'a host that is no text',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.TextOrNoneExpected,
-          'host',
-        ],
-      ],
-      form: {
-        host: 3,
-        neg: [],
-        pos: [],
-        regex: 'spoon',
-      },
-    },
-    {
-      condition: 'an event',
-      meanings: [],
-      form: {
-        event: 'stop',
-      },
-    },
-    {
-      condition: 'an event that is no text',
-      meanings: [
-        [
-          FindingCode.WrongType,
-          SUBJECT,
-          FindingReason.TextExpected,
-          MarkerForm.Event,
-        ],
-      ],
-      form: {
-        event: 3,
-      },
-    },
-  ])('should find what a marker breaks when it writes $condition', ({ form, meanings }) => {
+  ])('should find what a tree-sitter form breaks when it holds $condition', ({ found, query }) => {
     // Act
     const findings = checkFields(RecordShape.Marker, {
-      fields: buildMarker(form),
+      fields: readYamlMap(
+        `{ id: spoon.path, concept: spoon, host: ~, neg: [], pos: [], tree-sitter: ${query} }`,
+      ),
       subject: SUBJECT,
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual(meanings);
+    expect(findings).toStrictEqual(found);
   });
 });

@@ -3,20 +3,19 @@ import { describe, expect, it } from 'bun:test';
 import { buildConcept } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildChapter,
-  buildDeclaration,
-  buildParameter,
   buildRule,
   buildSet,
   buildVocabulary,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import { buildContents } from '../../../contents/value-objects/__tests__/contents.fixtures';
-import { writeVariable } from '../../../document/value-objects';
-import { ValueKind } from '../../../parameter/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { buildNumber } from '../../../parameter/value-objects/__tests__/parameter.fixtures';
 import { Level } from '../../../rule/value-objects';
-import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import type { Binding } from '../../value-objects';
 import { Declaration } from '../../value-objects';
+import { buildDeclarationRecord } from '../../value-objects/__tests__/declaration.fixtures';
 import { listBinding, listBoundRules } from '../binding.service';
+import { readDeclaredBooks } from '../declared-books.service';
 
 const std = readStdWith();
 
@@ -33,32 +32,19 @@ const covered = readStdWith({
   'core/_code/rules/keep-covered.md': buildRule({
     concept: 'function',
     level: 'must',
-    statement: `Every **function** is covered to ${writeVariable('parameter.min-cover')}, past ${writeVariable('parameter.allocators')} and ${writeVariable('parameter.ghost-word')}.`,
+    statement: `Every **function** is covered to \${parameter.min-cover}, past \${parameter.allocators} and \${parameter.ghost-word}.`,
   }),
   'core/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
       buildConcept({
         id: 'function',
         kindOf: 'code',
-        definition: 'A **function** is code that takes inputs.',
       }),
     ],
-    parameters: [
-      buildParameter({
-        fallback: 60,
-        id: 'min-cover',
-        tighten: 'higher',
-        type: 'number',
-      }),
-      buildParameter({
-        fallback: [
-          'malloc',
-        ],
-        id: 'allocators',
-        tighten: 'superset',
-        type: 'list',
-      }),
-    ],
+    parameters: readYaml(`
+      - { id: min-cover, type: number, default: 60, tighten: higher }
+      - { id: allocators, type: list, default: [malloc], tighten: superset }
+    `),
   }),
   'languages/@python/chapter.yaml': buildChapter({
     'max-lines': buildSet(50),
@@ -66,165 +52,79 @@ const covered = readStdWith({
   }),
 });
 
+const shortened: Binding['tightens'][number] = [
+  'std/keep-shorter',
+  'std/keep-short',
+];
+
 describe('listBinding', () => {
   it.each<{
     readonly condition: string;
-    readonly overrides: NonNullable<Parameters<typeof buildDeclaration>[0]['overrides']>;
-    readonly rules: ReturnType<typeof listBinding>['rules'];
+    readonly levels: Readonly<Record<string, Level>>;
+    readonly overrides: string;
   }>([
     {
-      condition: 'when the declaration overrides none',
-      overrides: [],
-      rules: [
-        {
-          level: Level.Must,
-          rule: 'std/keep-short',
-        },
-        {
-          level: Level.Should,
-          rule: 'std/keep-named',
-        },
-        {
-          level: Level.Must,
-          rule: 'std/keep-retrying',
-        },
-      ],
+      condition: 'the declaration overrides none',
+      levels: {
+        'std/keep-short': Level.Must,
+        'std/keep-named': Level.Should,
+        'std/keep-retrying': Level.Must,
+      },
+      overrides: '[]',
     },
     {
-      condition: 'when the declaration lowers one to SHOULD',
-      overrides: [
-        {
-          level: 'should',
-          reason: 'a legacy module',
-          rule: 'std/keep-short',
-        },
-      ],
-      rules: [
-        {
-          level: Level.Should,
-          rule: 'std/keep-short',
-        },
-        {
-          level: Level.Should,
-          rule: 'std/keep-named',
-        },
-        {
-          level: Level.Must,
-          rule: 'std/keep-retrying',
-        },
-      ],
+      condition: 'the declaration lowers one to SHOULD',
+      levels: {
+        'std/keep-short': Level.Should,
+        'std/keep-named': Level.Should,
+        'std/keep-retrying': Level.Must,
+      },
+      overrides: '[{ rule: std/keep-short, level: should }]',
     },
     {
-      condition: 'when the declaration lowers a chapter of its book, and not of another',
-      overrides: [
-        {
-          chapter: 'std/python',
-          level: 'should',
-          reason: 'a legacy module',
-        },
-        {
-          chapter: 'acme/core',
-          level: 'should',
-          reason: 'another book',
-        },
-      ],
-      rules: [
-        {
-          level: Level.Must,
-          rule: 'std/keep-short',
-        },
-        {
-          level: Level.Should,
-          rule: 'std/keep-named',
-        },
-        {
-          level: Level.Should,
-          rule: 'std/keep-retrying',
-        },
-      ],
+      condition: 'the declaration lowers a chapter of its book, and not of another',
+      levels: {
+        'std/keep-short': Level.Must,
+        'std/keep-named': Level.Should,
+        'std/keep-retrying': Level.Should,
+      },
+      overrides: '[{ chapter: std/python, level: should }, { chapter: acme/core, level: should }]',
     },
     {
-      condition: 'when the declaration turns a chapter of its book off',
-      overrides: [
-        {
-          chapter: 'std/python',
-          level: 'off',
-          reason: 'its own book',
-        },
-      ],
-      rules: [
-        {
-          level: Level.Must,
-          rule: 'std/keep-short',
-        },
-      ],
+      condition: 'the declaration turns a chapter of its book off',
+      levels: {
+        'std/keep-short': Level.Must,
+      },
+      overrides: '[{ chapter: std/python, level: off }]',
     },
   ])(
-    'should bind every rule of the declared books at its level $condition',
-    ({ overrides, rules }) => {
+    'should bind every rule of the declared books at its level when $condition',
+    ({ levels, overrides }) => {
       // Act
-      const binding = listBinding(
-        buildDeclaration({
-          books: [
-            buildRequirement('std:code'),
-            buildRequirement('std:style'),
-          ],
-          chapters: [
-            'python',
-          ],
-          overrides,
-        }),
+      const { rules } = listBinding(
+        buildDeclarationRecord(
+          `{ books: ["std:code", "std:style"], chapters: [python], overrides: ${overrides} }`,
+        ),
         [
           std,
         ],
       );
 
       // Assert
-      expect(binding.rules).toStrictEqual(rules);
+      expect(
+        rules.map(({ level, rule }) => [
+          rule,
+          level,
+        ]),
+      ).toStrictEqual(Object.entries(levels));
     },
   );
 
-  it('should give the strictest value when a declared chapter sets one', () => {
-    // Act
-    const binding = listBinding(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:code'),
-          buildRequirement('std:style'),
-        ],
-        chapters: [
-          'python',
-        ],
-      }),
-      [
-        std,
-      ],
-    );
-
-    // Assert
-    expect(binding.values).toStrictEqual([
-      {
-        parameter: 'std/max-lines',
-        value: {
-          kind: ValueKind.Number,
-          number: 50,
-        },
-      },
-    ]);
-  });
-
   it('should give the default when no chapter that sets a value is declared', () => {
     // Act
-    const binding = listBinding(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:code'),
-        ],
-      }),
-      [
-        std,
-      ],
-    );
+    const binding = listBinding(buildDeclarationRecord('books: ["std:code"]'), [
+      std,
+    ]);
 
     // Assert
     expect(binding).toStrictEqual({
@@ -239,115 +139,58 @@ describe('listBinding', () => {
       values: [
         {
           parameter: 'std/max-lines',
-          value: {
-            kind: ValueKind.Number,
-            number: 100,
-          },
+          value: buildNumber(100),
         },
       ],
     });
   });
 
-  it('should link a bound rule to the bound rule it tightens', () => {
-    // Act
-    const binding = listBinding(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:code'),
-          buildRequirement('std:style'),
-        ],
-        chapters: [
-          'python',
-        ],
-      }),
-      [
+  it.each([
+    {
+      books: '["std:code", "std:style"]',
+      condition: 'both bind',
+      targetsUnbound: [],
+      tightens: [
+        shortened,
+      ],
+    },
+    {
+      books: '["std:style"]',
+      condition: 'only the rule binds, as a link whose target does not',
+      targetsUnbound: [
+        shortened,
+      ],
+      tightens: [],
+    },
+    {
+      books: '["std:code"]',
+      condition: 'only the target binds, as no link',
+      targetsUnbound: [],
+      tightens: [],
+    },
+  ])(
+    'should link a rule to the rule it tightens when $condition',
+    ({ books, targetsUnbound, tightens }) => {
+      // Act
+      const read = listBinding(buildDeclarationRecord(`{ books: ${books}, chapters: [python] }`), [
         tightened,
-      ],
-    );
+      ]);
 
-    // Assert
-    expect([
-      binding.tightens,
-      binding.targetsUnbound,
-    ]).toStrictEqual([
-      [
-        [
-          'std/keep-shorter',
-          'std/keep-short',
-        ],
-      ],
-      [],
-    ]);
-  });
-
-  it('should give a bound rule whose target does not bind', () => {
-    // Act
-    const binding = listBinding(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:style'),
-        ],
-        chapters: [
-          'python',
-        ],
-      }),
-      [
-        tightened,
-      ],
-    );
-
-    // Assert
-    expect([
-      binding.tightens,
-      binding.targetsUnbound,
-    ]).toStrictEqual([
-      [],
-      [
-        [
-          'std/keep-shorter',
-          'std/keep-short',
-        ],
-      ],
-    ]);
-  });
-
-  it('should link no rule the declaration leaves unbound to the bound rule it tightens', () => {
-    // Act
-    const binding = listBinding(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:code'),
-        ],
-        chapters: [
-          'python',
-        ],
-      }),
-      [
-        tightened,
-      ],
-    );
-
-    // Assert
-    expect([
-      binding.tightens,
-      binding.targetsUnbound,
-    ]).toStrictEqual([
-      [],
-      [],
-    ]);
-  });
+      // Assert
+      expect([
+        read.targetsUnbound,
+        read.tightens,
+      ]).toStrictEqual([
+        targetsUnbound,
+        tightens,
+      ]);
+    },
+  );
 
   it('should give the strictest value of each ordered number a rule reads, and no list or unknown parameter', () => {
     // Act
     const binding = listBinding(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:code'),
-        ],
-        chapters: [
-          'python',
-        ],
-      }),
+      buildDeclarationRecord('{ books: ["std:code"], chapters: [python] }'),
       [
         covered,
       ],
@@ -357,17 +200,11 @@ describe('listBinding', () => {
     expect(binding.values).toStrictEqual([
       {
         parameter: 'std/min-cover',
-        value: {
-          kind: ValueKind.Number,
-          number: 80,
-        },
+        value: buildNumber(80),
       },
       {
         parameter: 'std/max-lines',
-        value: {
-          kind: ValueKind.Number,
-          number: 50,
-        },
+        value: buildNumber(50),
       },
     ]);
   });
@@ -376,33 +213,18 @@ describe('listBinding', () => {
 describe('listBoundRules', () => {
   it('should bind no rule without a record', () => {
     // Arrange
-    const contents = buildContents({
-      rules: new Map([
-        [
-          'std/lost',
-          {
-            about: undefined,
-            factType: undefined,
-            level: Level.Must,
-            parameters: new Set(),
-            role: undefined,
-            rolePosition: undefined,
-            tightens: new Set(),
-          },
-        ],
-      ]),
-    });
+    const record = buildDeclarationRecord('books: ["std:code"]');
+    const { contents } = readDeclaredBooks(record, [
+      std,
+    ]);
 
     // Act
     const rules = listBoundRules(
-      contents,
-      Declaration.create(
-        buildDeclaration({
-          books: [
-            buildRequirement('std:code'),
-          ],
-        }),
-      ),
+      {
+        ...contents,
+        records: new Map(),
+      },
+      Declaration.create(record),
     );
 
     // Assert

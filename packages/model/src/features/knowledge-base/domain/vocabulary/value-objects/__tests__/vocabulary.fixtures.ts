@@ -1,10 +1,19 @@
 import type { ConceptRecord } from '../../../concept/value-objects';
+import type { YamlMap } from '../../../document/value-objects';
+import { YamlValue } from '../../../document/value-objects';
+import {
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Place } from '../../../record/value-objects';
 import { Placed } from '../../../record/value-objects';
 import type { RuleRecord } from '../../../rule/value-objects';
+import { requireDefined } from '../../../shared/utils';
 import { ChapterId } from '../../../shelf/value-objects';
 import { buildBookId, shelf } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildConcept } from '../../services';
 import type { BookWords } from '../book-words.value-object';
+import type { RuleTerms } from '../rule-terms.value-object';
 import { WordIndex } from '../word-index.value-object';
 
 interface PlaceOf {
@@ -110,4 +119,40 @@ const buildBookWords = (concepts: readonly ConceptRecord[]): BookWords => {
   };
 };
 
-export { buildBookWords, buildConceptRecord, buildRule };
+const readConceptFields = (fields: YamlMap): ConceptRecord =>
+  buildConcept({
+    fields,
+    id: String(fields.get('id')),
+    place: findPlace({
+      chapter: YamlValue.readAsText(fields.get('chapter')) ?? 'core',
+      slice: undefined,
+    }),
+    where: 'vocabulary.yaml',
+  }).record;
+
+// Why: a concept is written as a vocabulary writes it, `chapter` naming where it lies,
+// core where it names none.
+const readConcept = (text: string): ConceptRecord => readConceptFields(readYamlMap(text));
+
+const readBookWords = (text: string): BookWords =>
+  buildBookWords(
+    YamlValue.listItems(readYaml(text)).map((concept) =>
+      readConceptFields(
+        requireDefined(YamlValue.readAsMap(concept), 'a concept is written as a map'),
+      ),
+    ),
+  );
+
+const buildRuleTerms = (terms: Partial<RuleTerms> = {}): RuleTerms => ({
+  admitted: [],
+  ambiguous: [],
+  exempts: new Set(),
+  nothing: [],
+  outside: [],
+  terms: [],
+  unmarked: [],
+  uses: new Set(),
+  ...terms,
+});
+
+export { buildConceptRecord, buildRule, buildRuleTerms, readBookWords, readConcept };

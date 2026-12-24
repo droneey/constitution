@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { MarkerForm, writeVariable } from '../../../document/value-objects';
-import type { Finding } from '../../../finding/value-objects';
+import { MarkerForm } from '../../../document/value-objects';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { joinRequiredBooks } from '../../../library/value-objects';
 import {
   baseBook,
@@ -39,13 +39,6 @@ const buildMarker = (pattern: MarkerPattern): MarkerRecord => ({
   place: slicePlace,
   positives: [],
   with: [],
-});
-
-const createFinding = (subject: string): Finding => ({
-  code: FindingCode.RecordUnused,
-  detail: [],
-  family: LawFamily.Books,
-  subject,
 });
 
 describe('ReadBook.qualify', () => {
@@ -125,8 +118,8 @@ describe('ReadBook.qualify', () => {
         {
           form: MarkerForm.Glob,
           globs: [
-            `src/${writeVariable('parameter.base/width')}/`,
-            writeVariable('marker.base/module'),
+            `src/\${parameter.base/width}/`,
+            `\${marker.base/module}`,
           ],
         },
       ],
@@ -136,7 +129,7 @@ describe('ReadBook.qualify', () => {
         'base/module',
         {
           form: MarkerForm.Regex,
-          regex: `x{${writeVariable('parameter.base/width')}}`,
+          regex: `x{\${parameter.base/width}}`,
         },
       ],
       [
@@ -148,7 +141,7 @@ describe('ReadBook.qualify', () => {
           grammars: [
             'typescript',
           ],
-          query: `(call ${writeVariable('parameter.std/width')})`,
+          query: `(call \${parameter.std/width})`,
         },
       ],
       [
@@ -157,7 +150,7 @@ describe('ReadBook.qualify', () => {
         undefined,
         {
           form: MarkerForm.Event,
-          name: `save-${writeVariable('parameter.base/width')}`,
+          name: `save-\${parameter.base/width}`,
         },
       ],
       [
@@ -169,66 +162,23 @@ describe('ReadBook.qualify', () => {
     ]);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly pattern: MarkerPattern;
-    readonly qualified: MarkerPattern;
-  }>([
+  it.each<MarkerPattern>([
     {
-      condition: 'an event pattern names no event',
-      pattern: {
-        form: MarkerForm.Event,
-        name: undefined,
-      },
-      qualified: {
-        form: MarkerForm.Event,
-        name: undefined,
-      },
+      form: MarkerForm.Event,
+      name: undefined,
     },
     {
-      condition: 'a regex pattern holds no regex',
-      pattern: {
-        form: MarkerForm.Regex,
-        regex: undefined,
-      },
-      qualified: {
-        form: MarkerForm.Regex,
-        regex: undefined,
-      },
+      form: MarkerForm.Regex,
+      regex: undefined,
     },
     {
-      condition: 'a query pattern holds no query',
-      pattern: {
-        form: MarkerForm.TreeSitter,
-        grammars: [],
-        query: undefined,
-      },
-      qualified: {
-        form: MarkerForm.TreeSitter,
-        grammars: [],
-        query: undefined,
-      },
+      form: MarkerForm.TreeSitter,
+      grammars: [],
+      query: undefined,
     },
-    {
-      condition: "a query reads a parameter of the marker's own book",
-      pattern: {
-        form: MarkerForm.TreeSitter,
-        grammars: [
-          'typescript',
-        ],
-        query: `(call ${writeVariable('parameter.width')})`,
-      },
-      qualified: {
-        form: MarkerForm.TreeSitter,
-        grammars: [
-          'typescript',
-        ],
-        query: `(call ${writeVariable('parameter.base/width')})`,
-      },
-    },
-  ])('should qualify the pattern of a marker when $condition', ({ pattern, qualified }) => {
+  ])('should keep the $form pattern of a marker as it is when it writes nothing', (pattern) => {
     // Act
-    const read = ReadBook.qualify({
+    const { markers } = ReadBook.qualify({
       ...baseBook,
       markers: [
         buildMarker(pattern),
@@ -236,8 +186,38 @@ describe('ReadBook.qualify', () => {
     });
 
     // Assert
-    expect(read.markers.map((marker) => marker.pattern)).toStrictEqual([
-      qualified,
+    expect(markers).toStrictEqual([
+      {
+        ...buildMarker(pattern),
+        id: 'base/code.mark',
+      },
+    ]);
+  });
+
+  it("should qualify a parameter of the marker's own book that its query reads", () => {
+    // Act
+    const { markers } = ReadBook.qualify({
+      ...baseBook,
+      markers: [
+        buildMarker({
+          form: MarkerForm.TreeSitter,
+          grammars: [
+            'typescript',
+          ],
+          query: `(call \${parameter.width})`,
+        }),
+      ],
+    });
+
+    // Assert
+    expect(markers.map((marker) => marker.pattern)).toStrictEqual([
+      {
+        form: MarkerForm.TreeSitter,
+        grammars: [
+          'typescript',
+        ],
+        query: `(call \${parameter.base/width})`,
+      },
     ]);
   });
 
@@ -272,7 +252,7 @@ describe('ReadBook.qualify', () => {
           role: 'caller',
         },
         'base/code-calls-code',
-        `Every **code** keeps \`${writeVariable('parameter.base/width')}\` spaces.`,
+        `Every **code** keeps \`\${parameter.base/width}\` spaces.`,
         undefined,
       ],
       [
@@ -329,7 +309,9 @@ describe('ReadBook.createContextCheck', () => {
     const checkIsContext = ReadBook.createContextCheck(read);
 
     // Act
-    const answer = checkIsContext(createFinding(subject));
+    const answer = checkIsContext(
+      prepareFinding(LawFamily.Books, FindingCode.RecordUnused)(subject),
+    );
 
     // Assert
     expect(answer).toBe(isContext);

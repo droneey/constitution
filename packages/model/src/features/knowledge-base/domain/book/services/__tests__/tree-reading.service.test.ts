@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
 import { Layer } from '../../../chapter/value-objects';
+import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
-import { listOfCode } from '../../../finding/value-objects/__tests__/finding.fixtures';
+import {
+  listOfCode,
+  prepareFinding,
+} from '../../../finding/value-objects/__tests__/finding.fixtures';
+import { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { FileRole } from '../../value-objects';
 import { readBookTree } from '../tree-reading.service';
 
 // Why: the paths come out of name order,
@@ -55,6 +59,9 @@ const misplacedPaths: readonly string[] = [
   'notes/sub/chapter.yaml',
 ];
 
+const buildFound = (code: FindingCode, subject: string, ...detail: readonly string[]): Finding =>
+  prepareFinding(LawFamily.Books, code)(subject, ...detail);
+
 describe('readBookTree', () => {
   it("should read a well-laid book's chapters in their layers, nested under their parents", () => {
     // Act
@@ -83,336 +90,123 @@ describe('readBookTree', () => {
     );
   });
 
-  it('should read each file of a well-laid book by its role, at its chapter and slice, hidden files skipped', () => {
+  it('should read each file of a well-laid book by its role, at its chapter and slice, hidden files skipped, with no finding', () => {
     // Act
-    const tree = readBookTree('std', wellLaidPaths);
+    const { files, findings } = readBookTree('std', wellLaidPaths);
 
     // Assert
-    expect(tree.files).toStrictEqual([
-      {
-        path: 'book.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        role: FileRole.Book,
-      },
-      {
-        path: 'core/vocabulary.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        role: FileRole.Vocabulary,
-      },
-      {
-        path: 'core/markers.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        role: FileRole.Markers,
-      },
-      {
-        path: 'core/chapter.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        role: FileRole.Chapter,
-      },
-      {
-        path: 'core/_code/vocabulary.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: '_code',
-        },
-        role: FileRole.Vocabulary,
-      },
-      {
-        path: 'core/_code/markers.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: '_code',
-        },
-        role: FileRole.Markers,
-      },
-      {
-        path: 'core/_code/presets/strict.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: '_code',
-        },
-        role: FileRole.Preset,
-      },
-      {
-        path: 'core/_code/rules/keep-it.md',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: '_code',
-        },
-        role: FileRole.Rule,
-      },
-      {
-        path: 'core/presets/a.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        role: FileRole.Preset,
-      },
-      {
-        path: 'core/presets/nested/b.yaml',
-        place: {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        role: FileRole.Preset,
-      },
-      {
-        path: 'languages/@python/vocabulary.yaml',
-        place: {
-          chapter: ChapterId.create('python'),
-          slice: undefined,
-        },
-        role: FileRole.Vocabulary,
-      },
-      {
-        path: 'languages/@python/markers.yaml',
-        place: {
-          chapter: ChapterId.create('python'),
-          slice: undefined,
-        },
-        role: FileRole.Markers,
-      },
-      {
-        path: 'languages/@python/chapter.yaml',
-        place: {
-          chapter: ChapterId.create('python'),
-          slice: undefined,
-        },
-        role: FileRole.Chapter,
-      },
-      {
-        path: 'languages/@python/@django/vocabulary.yaml',
-        place: {
-          chapter: ChapterId.create('django'),
-          slice: undefined,
-        },
-        role: FileRole.Vocabulary,
-      },
-      {
-        path: 'languages/@python/@django/markers.yaml',
-        place: {
-          chapter: ChapterId.create('django'),
-          slice: undefined,
-        },
-        role: FileRole.Markers,
-      },
-      {
-        path: 'languages/@python/@django/chapter.yaml',
-        place: {
-          chapter: ChapterId.create('django'),
-          slice: undefined,
-        },
-        role: FileRole.Chapter,
-      },
-    ]);
-  });
-
-  it('should find nothing in a well-laid book', () => {
-    // Act
-    const tree = readBookTree('std', wellLaidPaths);
-
-    // Assert
-    expect(tree.findings).toStrictEqual([]);
+    expect({
+      files: files.map(({ path, place, role }) => `${role} of ${Place.getName(place)}: ${path}`),
+      findings,
+    }).toStrictEqual({
+      files: [
+        'book of core: book.yaml',
+        'vocabulary of core: core/vocabulary.yaml',
+        'markers of core: core/markers.yaml',
+        'chapter of core: core/chapter.yaml',
+        'vocabulary of core:code: core/_code/vocabulary.yaml',
+        'markers of core:code: core/_code/markers.yaml',
+        'preset of core:code: core/_code/presets/strict.yaml',
+        'rule of core:code: core/_code/rules/keep-it.md',
+        'preset of core: core/presets/a.yaml',
+        'preset of core: core/presets/nested/b.yaml',
+        'vocabulary of python: languages/@python/vocabulary.yaml',
+        'markers of python: languages/@python/markers.yaml',
+        'chapter of python: languages/@python/chapter.yaml',
+        'vocabulary of django: languages/@python/@django/vocabulary.yaml',
+        'markers of django: languages/@python/@django/markers.yaml',
+        'chapter of django: languages/@python/@django/chapter.yaml',
+      ],
+      findings: [],
+    });
   });
 
   it.each<{
     readonly code: FindingCode;
     readonly condition: string;
-    readonly findings: ReturnType<typeof readBookTree>['findings'];
+    readonly findings: readonly Finding[];
   }>([
     {
       code: FindingCode.BookRecordMissing,
-      condition: 'when the book holds no book record',
+      condition: 'the book holds no book record',
       findings: [
-        {
-          code: FindingCode.BookRecordMissing,
-          detail: [],
-          family: LawFamily.Books,
-          subject: 'std',
-        },
+        buildFound(FindingCode.BookRecordMissing, 'std'),
       ],
     },
     {
       code: FindingCode.ChapterRecordMissing,
-      condition: 'when a chapter holds no chapter record',
+      condition: 'a chapter holds no chapter record',
       findings: [
-        {
-          code: FindingCode.ChapterRecordMissing,
-          detail: [
-            'core',
-          ],
-          family: LawFamily.Books,
-          subject: 'core',
-        },
+        buildFound(FindingCode.ChapterRecordMissing, 'core', 'core'),
       ],
     },
     {
       code: FindingCode.RecordFileMissing,
-      condition: 'when a level lacks a record file',
+      condition: 'a level lacks a record file',
       findings: [
-        {
-          code: FindingCode.RecordFileMissing,
-          detail: [
-            'markers.yaml',
-          ],
-          family: LawFamily.Books,
-          subject: 'core',
-        },
-        {
-          code: FindingCode.RecordFileMissing,
-          detail: [
-            'markers.yaml',
-          ],
-          family: LawFamily.Books,
-          subject: 'core:code',
-        },
+        buildFound(FindingCode.RecordFileMissing, 'core', 'markers.yaml'),
+        buildFound(FindingCode.RecordFileMissing, 'core:code', 'markers.yaml'),
       ],
     },
     {
       code: FindingCode.UnknownFile,
-      condition: 'when a file lies outside the layout',
+      condition: 'a file lies outside the layout',
       findings: [
-        {
-          code: FindingCode.UnknownFile,
-          detail: [
-            FindingReason.FileOutsideLayout,
-          ],
-          family: LawFamily.Books,
-          subject: 'core/notes.txt',
-        },
-        {
-          code: FindingCode.UnknownFile,
-          detail: [
-            FindingReason.FileOutsideLayout,
-          ],
-          family: LawFamily.Books,
-          subject: 'core/_code/extra.txt',
-        },
-        {
-          code: FindingCode.UnknownFile,
-          detail: [
-            FindingReason.FileOutsideLayout,
-          ],
-          family: LawFamily.Books,
-          subject: 'languages/README.md',
-        },
+        buildFound(FindingCode.UnknownFile, 'core/notes.txt', FindingReason.FileOutsideLayout),
+        buildFound(
+          FindingCode.UnknownFile,
+          'core/_code/extra.txt',
+          FindingReason.FileOutsideLayout,
+        ),
+        buildFound(FindingCode.UnknownFile, 'languages/README.md', FindingReason.FileOutsideLayout),
       ],
     },
     {
       code: FindingCode.ChapterInCore,
-      condition: 'when a chapter lies in core',
+      condition: 'a chapter lies in core',
       findings: [
-        {
-          code: FindingCode.ChapterInCore,
-          detail: [],
-          family: LawFamily.Books,
-          subject: 'core/@inner',
-        },
+        buildFound(FindingCode.ChapterInCore, 'core/@inner'),
       ],
     },
     {
       code: FindingCode.UnknownFolder,
-      condition: 'when a folder is no layer, chapter, slice or rules folder',
+      condition: 'a folder is no layer, chapter, slice or rules folder',
       findings: [
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.FolderInSlice,
-          ],
-          family: LawFamily.Books,
-          subject: 'core/_code/other',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.NotChapterOrSlice,
-          ],
-          family: LawFamily.Books,
-          subject: 'core/misc',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.RulesOutsideSlice,
-          ],
-          family: LawFamily.Books,
-          subject: 'core/rules',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.NotLayer,
-          ],
-          family: LawFamily.Books,
-          subject: 'langauges',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.NotChapter,
-          ],
-          family: LawFamily.Books,
-          subject: 'languages/@',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.NotChapterOrSlice,
-          ],
-          family: LawFamily.Books,
-          subject: 'languages/@python/@',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.NotChapter,
-          ],
-          family: LawFamily.Books,
-          subject: 'languages/extras',
-        },
-        {
-          code: FindingCode.UnknownFolder,
-          detail: [
-            FindingReason.NotLayer,
-          ],
-          family: LawFamily.Books,
-          subject: 'manual',
-        },
+        buildFound(FindingCode.UnknownFolder, 'core/_code/other', FindingReason.FolderInSlice),
+        buildFound(FindingCode.UnknownFolder, 'core/misc', FindingReason.NotChapterOrSlice),
+        buildFound(FindingCode.UnknownFolder, 'core/rules', FindingReason.RulesOutsideSlice),
+        buildFound(FindingCode.UnknownFolder, 'langauges', FindingReason.NotLayer),
+        buildFound(FindingCode.UnknownFolder, 'languages/@', FindingReason.NotChapter),
+        buildFound(
+          FindingCode.UnknownFolder,
+          'languages/@python/@',
+          FindingReason.NotChapterOrSlice,
+        ),
+        buildFound(FindingCode.UnknownFolder, 'languages/extras', FindingReason.NotChapter),
+        buildFound(FindingCode.UnknownFolder, 'manual', FindingReason.NotLayer),
       ],
     },
     {
       code: FindingCode.NotRuleFile,
-      condition: 'when a rules folder holds what is no rule file',
+      condition: 'a rules folder holds what is no rule file',
       findings: [
-        {
-          code: FindingCode.NotRuleFile,
-          detail: [],
-          family: LawFamily.Books,
-          subject: 'core/_code/rules/notes.txt',
-        },
-        {
-          code: FindingCode.NotRuleFile,
-          detail: [],
-          family: LawFamily.Books,
-          subject: 'core/_code/rules/deep',
-        },
+        buildFound(FindingCode.NotRuleFile, 'core/_code/rules/notes.txt'),
+        buildFound(FindingCode.NotRuleFile, 'core/_code/rules/deep'),
+      ],
+    },
+    {
+      code: FindingCode.DuplicateId,
+      condition: 'a chapter is written in two layers',
+      findings: [
+        prepareFinding(LawFamily.Records, FindingCode.DuplicateId)(
+          'python',
+          'platforms/@python',
+          'languages/@python',
+        ),
       ],
     },
   ])(
-    'should find every file and folder that lies out of the layout $condition',
+    'should find every file and folder that lies out of the layout when $condition',
     ({ code, findings }) => {
       // Act
       const tree = readBookTree('std', misplacedPaths);
@@ -421,24 +215,6 @@ describe('readBookTree', () => {
       expect(listOfCode(tree.findings, code)).toStrictEqual(findings);
     },
   );
-
-  it('should find a chapter written in two layers', () => {
-    // Act
-    const tree = readBookTree('std', misplacedPaths);
-
-    // Assert
-    expect(listOfCode(tree.findings, FindingCode.DuplicateId)).toStrictEqual([
-      {
-        code: FindingCode.DuplicateId,
-        detail: [
-          'platforms/@python',
-          'languages/@python',
-        ],
-        family: LawFamily.Records,
-        subject: 'python',
-      },
-    ]);
-  });
 
   it('should read only the files that lie where the layout puts them', () => {
     // Act
@@ -495,12 +271,7 @@ describe('readBookTree', () => {
       chapters: new Map(),
       files: [],
       findings: [
-        {
-          code: FindingCode.BookRecordMissing,
-          detail: [],
-          family: LawFamily.Books,
-          subject: 'std',
-        },
+        buildFound(FindingCode.BookRecordMissing, 'std'),
       ],
     });
   });

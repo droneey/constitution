@@ -2,14 +2,15 @@ import { describe, expect, it } from 'bun:test';
 
 import type { FactTypeRecord } from '../../../fact-type/value-objects';
 import type { Finding } from '../../../finding/value-objects';
-import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
+import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { RuleRecord } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import type { BookWords } from '../../value-objects';
 import {
-  buildBookWords,
-  buildConceptRecord,
   buildRule,
+  buildRuleTerms,
+  readBookWords,
+  readConcept,
 } from '../../value-objects/__tests__/vocabulary.fixtures';
 import {
   listAboutFindings,
@@ -19,328 +20,180 @@ import {
   listWordFindings,
 } from '../vocabulary-laws.service';
 
-const kinds = buildBookWords([
-  buildConceptRecord({
-    id: 'artefact',
-    preferred: 'artefact',
-  }),
-  buildConceptRecord({
-    id: 'code',
-    kindOf: 'artefact',
-    preferred: 'code',
-  }),
-  buildConceptRecord({
-    admitted: [
-      'Code',
-    ],
-    id: 'function',
-    kindOf: 'code',
-    preferred: 'function',
-  }),
-  buildConceptRecord({
-    id: 'test',
-    preferred: 'test',
-  }),
-]);
+const buildTwoConcepts = prepareFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts);
 
-const apart = buildBookWords([
-  buildConceptRecord({
-    chapter: 'python',
-    id: 'snake',
-    preferred: 'serpent',
-  }),
-  buildConceptRecord({
-    chapter: 'javascript',
-    id: 'viper',
-    preferred: 'serpent',
-  }),
-]);
+const buildNotUsed = prepareFinding(LawFamily.About, FindingCode.AboutNotUsed);
+
+const keepIt = buildRule({
+  id: 'keep-it',
+  statement: 'Keep it.',
+});
+
+const SERPENTS_APART = `
+  - { id: snake, chapter: python, preferred: serpent }
+  - { id: viper, chapter: javascript, preferred: serpent }
+`;
 
 describe('listWordFindings', () => {
   it.each<{
+    readonly concepts: string;
     readonly condition: string;
-    readonly findings: readonly Finding[];
-    readonly rules: readonly RuleRecord[];
-    readonly words: BookWords;
+    readonly found: readonly Finding[];
+    readonly rules?: readonly RuleRecord[];
   }>([
     {
-      condition: 'when a concept admits the word its kin prefers',
-      findings: [
-        createFinding(LawFamily.KinWords, FindingCode.AdmittedIsKinWord, {
-          detail: [
-            'code',
-            'code',
-          ],
-          subject: 'function',
-        }),
+      concepts: `
+        - { id: code, preferred: code }
+        - { id: function, kind-of: code, preferred: function, admitted: [Code] }
+      `,
+      condition: 'a concept admits the word its kin prefers',
+      found: [
+        prepareFinding(LawFamily.KinWords, FindingCode.AdmittedIsKinWord)(
+          'function',
+          'code',
+          'code',
+        ),
       ],
-      rules: [],
-      words: kinds,
     },
     {
-      condition: 'when two concepts that meet in one place share a word',
-      findings: [
-        createFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts, {
-          detail: [
-            'record-a',
-            'record-b',
-          ],
-          subject: 'record',
-        }),
+      concepts: `
+        - { id: record-b, preferred: record }
+        - { id: record-a, preferred: Record }
+      `,
+      condition: 'two concepts that meet in one place share a word',
+      found: [
+        buildTwoConcepts('record', 'record-a', 'record-b'),
       ],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          id: 'record-b',
-          preferred: 'record',
-        }),
-        buildConceptRecord({
-          id: 'record-a',
-          preferred: 'Record',
-        }),
-      ]),
     },
     {
-      condition: 'when a concept that prefers no word admits the word another prefers',
-      findings: [
-        createFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts, {
-          detail: [
-            'record-a',
-            'record-b',
-          ],
-          subject: 'record',
-        }),
+      concepts: `
+        - { id: record-a, admitted: [record] }
+        - { id: record-b, preferred: record }
+      `,
+      condition: 'a concept that prefers no word admits the word another prefers',
+      found: [
+        buildTwoConcepts('record', 'record-a', 'record-b'),
       ],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          admitted: [
-            'record',
-          ],
-          id: 'record-a',
-        }),
-        buildConceptRecord({
-          id: 'record-b',
-          preferred: 'record',
-        }),
-      ]),
     },
     {
-      condition: 'when kin concepts prefer one word',
-      findings: [
-        createFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts, {
-          detail: [
-            'code',
-            'function',
-          ],
-          subject: 'code',
-        }),
+      concepts: `
+        - { id: code, preferred: code }
+        - { id: function, kind-of: code, preferred: code, admitted: [routine] }
+      `,
+      condition: 'kin concepts prefer one word',
+      found: [
+        buildTwoConcepts('code', 'code', 'function'),
       ],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          id: 'code',
-          preferred: 'code',
-        }),
-        buildConceptRecord({
-          admitted: [
-            'routine',
-          ],
-          id: 'function',
-          kindOf: 'code',
-          preferred: 'code',
-        }),
-      ]),
     },
     {
-      condition: 'when one of two concepts sees the other, which does not see it',
-      findings: [
-        createFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts, {
-          detail: [
-            'js-record',
-            'ts-record',
-          ],
-          subject: 'record',
-        }),
+      concepts: `
+        - { id: ts-record, chapter: typescript, preferred: record }
+        - { id: js-record, chapter: javascript, preferred: record }
+      `,
+      condition: 'one of two concepts sees the other, which does not see it',
+      found: [
+        buildTwoConcepts('record', 'js-record', 'ts-record'),
       ],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          chapter: 'typescript',
-          id: 'ts-record',
-          preferred: 'record',
-        }),
-        buildConceptRecord({
-          chapter: 'javascript',
-          id: 'js-record',
-          preferred: 'record',
-        }),
-      ]),
     },
     {
-      condition: 'when two concepts that meet in one place prefer no word',
-      findings: [],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          id: 'record-a',
-        }),
-        buildConceptRecord({
-          id: 'record-b',
-        }),
-      ]),
+      concepts: '[{ id: record-a }, { id: record-b }]',
+      condition: 'two concepts that meet in one place prefer no word',
+      found: [],
     },
     {
-      condition: 'when two concepts that meet in no place share a word',
-      findings: [],
-      rules: [],
-      words: apart,
+      concepts: SERPENTS_APART,
+      condition: 'two concepts that meet in no place share a word',
+      found: [],
     },
     {
-      condition: 'when two concepts that one rule sees share a word',
-      findings: [
-        createFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts, {
-          detail: [
-            'snake',
-            'viper',
-          ],
-          subject: 'serpent',
-        }),
+      concepts: SERPENTS_APART,
+      condition: 'two concepts that one rule sees share a word',
+      found: [
+        buildTwoConcepts('serpent', 'snake', 'viper'),
       ],
       rules: [
         buildRule({
           chapter: 'javascript',
           id: 'name-serpents',
-          slice: undefined,
           statement: 'Name each serpent.',
           with: [
             'python',
           ],
         }),
       ],
-      words: apart,
     },
     {
-      condition: 'when a rule sees only one of two concepts that meet in no place',
-      findings: [],
+      concepts: SERPENTS_APART,
+      condition: 'a rule sees only one of two concepts that meet in no place',
+      found: [],
       rules: [
         buildRule({
           chapter: 'python',
           id: 'name-snakes',
-          slice: undefined,
           statement: 'Name each serpent.',
         }),
       ],
-      words: apart,
     },
     {
-      condition: "when a required book's concept and one of the book's own share a word",
-      findings: [
-        createFinding(LawFamily.Words, FindingCode.WordNamesTwoConcepts, {
-          detail: [
-            'acme/record-a',
-            'record-b',
-          ],
-          subject: 'record',
-        }),
+      concepts: `
+        - { id: acme/record-a, preferred: record }
+        - { id: record-b, preferred: record }
+      `,
+      condition: "a required book's concept and one of the book's own share a word",
+      found: [
+        buildTwoConcepts('record', 'acme/record-a', 'record-b'),
       ],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          id: 'acme/record-a',
-          preferred: 'record',
-        }),
-        buildConceptRecord({
-          id: 'record-b',
-          preferred: 'record',
-        }),
-      ]),
     },
     {
-      condition: "when two required books' concepts share a word",
-      findings: [],
-      rules: [],
-      words: buildBookWords([
-        buildConceptRecord({
-          id: 'base/record-a',
-          preferred: 'record',
-        }),
-        buildConceptRecord({
-          id: 'base/record-b',
-          preferred: 'record',
-        }),
-      ]),
+      concepts: `
+        - { id: base/record-a, preferred: record }
+        - { id: base/record-b, preferred: record }
+      `,
+      condition: "two required books' concepts share a word",
+      found: [],
     },
-  ])('should find what holds $condition', ({ findings, rules, words }) => {
+  ])('should find each word of two concepts when $condition', ({ concepts, found, rules = [] }) => {
     // Act
-    const found = listWordFindings(words, rules);
+    const findings = listWordFindings(readBookWords(concepts), rules);
 
     // Assert
-    expect(found).toStrictEqual(findings);
+    expect(findings).toStrictEqual(found);
   });
 });
 
 describe('listTermFindings', () => {
   it("should find the rule's bold terms that name nothing and its admitted words, and note its unmarked and ambiguous terms", () => {
-    // Arrange
-    const rule = buildRule({
-      id: 'keep-it',
-      statement: 'Keep it.',
-    });
-
     // Act
-    const found = listTermFindings(rule, {
-      admitted: [
-        {
-          concept: 'rule',
-          word: 'norm',
-        },
-      ],
-      ambiguous: [
-        'record',
-      ],
-      exempts: new Set(),
-      nothing: [
-        'ghost',
-      ],
-      outside: [],
-      terms: [],
-      unmarked: [
-        'rule file',
-      ],
-      uses: new Set(),
-    });
+    const found = listTermFindings(
+      keepIt,
+      buildRuleTerms({
+        admitted: [
+          {
+            concept: 'rule',
+            word: 'norm',
+          },
+        ],
+        ambiguous: [
+          'record',
+        ],
+        nothing: [
+          'ghost',
+        ],
+        unmarked: [
+          'rule file',
+        ],
+      }),
+    );
 
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        createFinding(LawFamily.Terms, FindingCode.BoldNamesNothing, {
-          detail: [
-            'ghost',
-          ],
-          subject: 'keep-it',
-        }),
-        createFinding(LawFamily.Lints, FindingCode.AdmittedWord, {
-          detail: [
-            'norm',
-            'rule',
-          ],
-          subject: 'keep-it',
-        }),
+        prepareFinding(LawFamily.Terms, FindingCode.BoldNamesNothing)('keep-it', 'ghost'),
+        prepareFinding(LawFamily.Lints, FindingCode.AdmittedWord)('keep-it', 'norm', 'rule'),
       ],
       notes: [
-        createFinding(LawFamily.Notes, FindingCode.TermUnmarked, {
-          detail: [
-            'rule file',
-          ],
-          subject: 'keep-it',
-        }),
-        createFinding(LawFamily.Notes, FindingCode.WordSenseToCheck, {
-          detail: [
-            'record',
-          ],
-          subject: 'keep-it',
-        }),
+        prepareFinding(LawFamily.Notes, FindingCode.TermUnmarked)('keep-it', 'rule file'),
+        prepareFinding(LawFamily.Notes, FindingCode.WordSenseToCheck)('keep-it', 'record'),
       ],
     });
   });
@@ -364,404 +217,259 @@ const calls: FactTypeRecord = {
 
 describe('listAboutFindings', () => {
   it.each<{
-    readonly about: RuleRecord['about'];
+    readonly concept: string;
     readonly condition: string;
-    readonly factType: string | undefined;
-    readonly findings: readonly Finding[];
-    readonly uses: ReadonlySet<string>;
+    readonly factType?: string;
+    readonly found: readonly Finding[];
+    readonly role?: string;
+    readonly uses: readonly string[];
   }>([
     {
-      about: {
-        concept: 'code',
-        role: 'callee',
-      },
-      condition:
-        'when its role is none of its fact type, and its statement uses no kind of its concept',
+      concept: 'code',
+      condition: 'its role is none of its fact type, and its statement uses no kind of its concept',
       factType: 'calls',
-      findings: [
-        createFinding(LawFamily.About, FindingCode.AboutNotRole, {
-          detail: [
-            'calls',
-            'callee',
-          ],
-          subject: 'keep-it',
-        }),
-        createFinding(LawFamily.About, FindingCode.AboutNotUsed, {
-          detail: [
-            'code',
-          ],
-          subject: 'keep-it',
-        }),
+      found: [
+        prepareFinding(LawFamily.About, FindingCode.AboutNotRole)('keep-it', 'calls', 'callee'),
+        buildNotUsed('keep-it', 'code'),
       ],
-      uses: new Set(),
+      role: 'callee',
+      uses: [],
     },
     {
-      about: {
-        concept: 'test',
-        role: 'caller',
-      },
-      condition: 'when its concept is no kind of the concept its role plays',
+      concept: 'test',
+      condition: 'its concept is no kind of the concept its role plays',
       factType: 'calls',
-      findings: [
-        createFinding(LawFamily.About, FindingCode.AboutNotKind, {
-          detail: [
-            'test',
-            'function',
-          ],
-          subject: 'keep-it',
-        }),
+      found: [
+        prepareFinding(LawFamily.About, FindingCode.AboutNotKind)('keep-it', 'test', 'function'),
       ],
-      uses: new Set([
+      role: 'caller',
+      uses: [
         'test',
-      ]),
-    },
-    {
-      about: {
-        concept: 'function',
-        role: 'caller',
-      },
-      condition: 'when its concept plays its role and its statement uses it',
-      factType: 'calls',
-      findings: [],
-      uses: new Set([
-        'function',
-      ]),
-    },
-    {
-      about: {
-        concept: 'function',
-        role: undefined,
-      },
-      condition: 'when it names a fact type and no role',
-      factType: 'calls',
-      findings: [],
-      uses: new Set([
-        'function',
-      ]),
-    },
-    {
-      about: {
-        concept: 'code',
-        role: undefined,
-      },
-      condition: 'when its statement uses a kind of its concept',
-      factType: undefined,
-      findings: [],
-      uses: new Set([
-        'function',
-      ]),
-    },
-    {
-      about: {
-        concept: 'function',
-        role: undefined,
-      },
-      condition: 'when its statement uses only a genus of its concept',
-      factType: undefined,
-      findings: [
-        createFinding(LawFamily.About, FindingCode.AboutNotUsed, {
-          detail: [
-            'function',
-          ],
-          subject: 'keep-it',
-        }),
       ],
-      uses: new Set([
-        'code',
-      ]),
     },
     {
-      about: {
-        concept: 'ghost',
-        role: 'caller',
-      },
-      condition: 'when its concept is none of the book',
+      concept: 'function',
+      condition: 'its concept plays its role and its statement uses it',
       factType: 'calls',
-      findings: [],
-      uses: new Set(),
+      found: [],
+      role: 'caller',
+      uses: [
+        'function',
+      ],
     },
-  ])('should find what holds $condition', ({ about, factType, findings, uses }) => {
-    // Act
-    const found = listAboutFindings(kinds, {
-      factTypes: new Map([
-        [
-          'calls',
-          calls,
-        ],
-      ]),
-      rule: buildRule({
-        about,
-        factType,
-        id: 'keep-it',
-        statement: 'Keep it.',
-      }),
-      uses,
-    });
+    {
+      concept: 'function',
+      condition: 'it names a fact type and no role',
+      factType: 'calls',
+      found: [],
+      uses: [
+        'function',
+      ],
+    },
+    {
+      concept: 'code',
+      condition: 'its statement uses a kind of its concept',
+      found: [],
+      uses: [
+        'function',
+      ],
+    },
+    {
+      concept: 'function',
+      condition: 'its statement uses only a genus of its concept',
+      found: [
+        buildNotUsed('keep-it', 'function'),
+      ],
+      uses: [
+        'code',
+      ],
+    },
+    {
+      concept: 'ghost',
+      condition: 'its concept is none of the book',
+      factType: 'calls',
+      found: [],
+      role: 'caller',
+      uses: [],
+    },
+  ])(
+    "should find what a rule's about breaks when $condition",
+    ({ concept, factType, found, role, uses }) => {
+      // Arrange
+      const words = readBookWords('[{ id: code }, { id: function, kind-of: code }, { id: test }]');
 
-    // Assert
-    expect(found).toStrictEqual(findings);
-  });
+      // Act
+      const findings = listAboutFindings(words, {
+        factTypes: new Map([
+          [
+            'calls',
+            calls,
+          ],
+        ]),
+        rule: {
+          ...keepIt,
+          about: {
+            concept,
+            role,
+          },
+          factType,
+        },
+        uses: new Set(uses),
+      });
+
+      // Assert
+      expect(findings).toStrictEqual(found);
+    },
+  );
 });
 
-const LONG_STATEMENT = 'Keep each **rule** short and clear in every file.';
+const SHORT_AND_CLEAR = 'Keep each rule short and clear in every file!';
 
 // Why: seventeen words two statements share,
 // so one more word in one and two more in the other weigh them at 17/20.
 const NATO =
   'Alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima mike november oscar papa quebec';
 
+const buildKeeping = (
+  id: string,
+  statement: string,
+  fields: Partial<Pick<RuleRecord, 'factType' | 'tightens'>> = {},
+): RuleRecord => ({
+  ...buildRule({
+    factType: 'keeps',
+    id,
+    statement,
+  }),
+  ...fields,
+});
+
+const keepA = buildKeeping('keep-a', SHORT_AND_CLEAR);
+
+const buildKeepB = (fields: Parameters<typeof buildKeeping>[2] = {}): RuleRecord =>
+  buildKeeping('keep-b', 'Keep each **rule** short and clear in every file.', fields);
+
+const buildKeepC = (tightens: string): RuleRecord =>
+  buildKeeping('keep-c', 'Name each module after the one thing it holds.', {
+    tightens,
+  });
+
+const unlinked = [
+  prepareFinding(LawFamily.Notes, FindingCode.NearDuplicateUnlinked)('keep-a', 'keep-b'),
+];
+
 describe('listNearDuplicateNotes', () => {
   it.each<{
     readonly condition: string;
-    readonly notes: ReturnType<typeof listNearDuplicateNotes>;
-    readonly rules: Parameters<typeof listNearDuplicateNotes>[0];
+    readonly notes: readonly Finding[];
+    readonly rules: readonly RuleRecord[];
   }>([
     {
-      condition: 'when neither tightens the other',
-      notes: [
-        {
-          code: FindingCode.NearDuplicateUnlinked,
-          detail: [
-            'keep-b',
-          ],
-          family: LawFamily.Notes,
-          subject: 'keep-a',
-        },
-      ],
+      condition: 'neither tightens the other',
+      notes: unlinked,
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
+        buildKeepB(),
+        keepA,
       ],
     },
     {
-      condition: "when one's tightens run in a cycle that never reaches the other",
-      notes: [
-        {
-          code: FindingCode.NearDuplicateUnlinked,
-          detail: [
-            'keep-b',
-          ],
-          family: LawFamily.Notes,
-          subject: 'keep-a',
-        },
-      ],
+      condition: "one's tightens run in a cycle that never reaches the other",
+      notes: unlinked,
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
+        buildKeepB({
           tightens: 'keep-c',
         }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-c',
-          statement: 'Name each module after the one thing it holds.',
-          tightens: 'keep-b',
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
+        buildKeepC('keep-b'),
+        keepA,
       ],
     },
     {
-      condition: 'when one tightens the other',
+      condition: 'one tightens the other',
       notes: [],
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
+        buildKeepB({
           tightens: 'keep-a',
         }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
+        keepA,
       ],
     },
     {
-      condition: 'when the later one tightens the earlier',
+      condition: 'the later one tightens the earlier',
       notes: [],
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
+        keepA,
+        buildKeepB({
           tightens: 'keep-a',
         }),
       ],
     },
     {
-      condition: 'when one tightens the other through a third',
+      condition: 'one tightens the other through a third',
       notes: [],
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
+        buildKeepB({
           tightens: 'keep-c',
         }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-c',
-          statement: 'Name each module after the one thing it holds.',
-          tightens: 'keep-a',
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
+        buildKeepC('keep-a'),
+        keepA,
       ],
     },
     {
-      condition: 'when one has no fact type',
+      condition: 'neither has a fact type',
       notes: [],
       rules: [
-        buildRule({
+        buildKeepB({
           factType: undefined,
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
         }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
-      ],
-    },
-    {
-      condition: 'when neither has a fact type',
-      notes: [],
-      rules: [
-        buildRule({
+        {
+          ...keepA,
           factType: undefined,
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
-        }),
-        buildRule({
-          factType: undefined,
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
+        },
       ],
     },
     {
-      condition: 'when they differ in one word',
+      condition: 'their fact types differ',
       notes: [],
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: 'Keep each rule short and clear in every file.',
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Kept each rule short and clear in every file.',
-        }),
-      ],
-    },
-    {
-      condition: 'when their fact types differ',
-      notes: [],
-      rules: [
-        buildRule({
+        buildKeepB({
           factType: 'other',
-          id: 'keep-b',
-          statement: LONG_STATEMENT,
         }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear in every file!',
-        }),
+        keepA,
       ],
     },
     {
-      condition: 'when they share just enough of their words',
-      notes: [
-        {
-          code: FindingCode.NearDuplicateUnlinked,
-          detail: [
-            'keep-b',
-          ],
-          family: LawFamily.Notes,
-          subject: 'keep-a',
-        },
-      ],
-      rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: `${NATO} romeo.`,
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: `${NATO} sierra tango.`,
-        }),
-      ],
-    },
-    {
-      condition: 'when each statement weighs just enough words',
-      notes: [
-        {
-          code: FindingCode.NearDuplicateUnlinked,
-          detail: [
-            'keep-b',
-          ],
-          family: LawFamily.Notes,
-          subject: 'keep-a',
-        },
-      ],
-      rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: 'Keep each rule short and clear.',
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep each rule short and clear!',
-        }),
-      ],
-    },
-    {
-      condition: 'when a statement is too short to weigh',
+      condition: 'they differ in one word',
       notes: [],
       rules: [
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-b',
-          statement: 'Keep it short.',
-        }),
-        buildRule({
-          factType: 'keeps',
-          id: 'keep-a',
-          statement: 'Keep it short!',
-        }),
+        buildKeepB(),
+        buildKeeping('keep-a', 'Kept each rule short and clear in every file.'),
+      ],
+    },
+    {
+      condition: 'they share just enough of their words',
+      notes: unlinked,
+      rules: [
+        buildKeeping('keep-b', `${NATO} romeo.`),
+        buildKeeping('keep-a', `${NATO} sierra tango.`),
+      ],
+    },
+    {
+      condition: 'each statement weighs just enough words',
+      notes: unlinked,
+      rules: [
+        buildKeeping('keep-b', 'Keep each rule short and clear.'),
+        buildKeeping('keep-a', 'Keep each rule short and clear!'),
+      ],
+    },
+    {
+      condition: 'a statement is too short to weigh',
+      notes: [],
+      rules: [
+        buildKeeping('keep-b', 'Keep it short.'),
+        buildKeeping('keep-a', 'Keep it short!'),
       ],
     },
   ])(
-    'should note two rules of one fact type that state nearly the same $condition',
+    'should note two rules of one fact type that state nearly the same when $condition',
     ({ notes, rules }) => {
       // Act
       const found = listNearDuplicateNotes(rules);
@@ -773,16 +481,15 @@ describe('listNearDuplicateNotes', () => {
 });
 
 describe('listDefinitionFindings', () => {
-  it('should find each word of a definition that names nothing', () => {
+  it('should find each word of a definition that names nothing, and none that names a concept', () => {
     // Act
     const findings = listDefinitionFindings([
       {
-        concept: buildConceptRecord({
-          id: 'code',
-          preferred: 'code',
-        }),
+        concept: readConcept('{ id: code }'),
         terms: {
-          names: new Set(),
+          names: new Set([
+            'test',
+          ]),
           nothing: [
             'gizmo',
           ],
@@ -792,33 +499,7 @@ describe('listDefinitionFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      createFinding(LawFamily.Terms, FindingCode.DefinitionNamesNothing, {
-        detail: [
-          'gizmo',
-        ],
-        subject: 'code',
-      }),
+      prepareFinding(LawFamily.Terms, FindingCode.DefinitionNamesNothing)('code', 'gizmo'),
     ]);
-  });
-
-  it('should find nothing of a definition whose every word names a concept', () => {
-    // Act
-    const findings = listDefinitionFindings([
-      {
-        concept: buildConceptRecord({
-          id: 'code',
-          preferred: 'code',
-        }),
-        terms: {
-          names: new Set([
-            'test',
-          ]),
-          nothing: [],
-        },
-      },
-    ]);
-
-    // Assert
-    expect(findings).toStrictEqual([]);
   });
 });

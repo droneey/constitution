@@ -2,26 +2,23 @@ import { describe, expect, it } from 'bun:test';
 
 import type { ChapterRecord } from '../../../chapter/value-objects';
 import { Layer } from '../../../chapter/value-objects';
-import type { ConceptRecord } from '../../../concept/value-objects';
 import type { BookLiterals } from '../../../contents/value-objects';
 import type { YamlValue } from '../../../document/value-objects';
-import { MarkerForm, writeVariable } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
-import {
-  createFinding,
-  FindingCode,
-  FindingReason,
-  LawFamily,
-} from '../../../finding/value-objects';
-import type { MarkerPattern, MarkerRecord } from '../../../marker/value-objects';
+import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
+import { buildMarker } from '../../../marker/services';
+import type { MarkerRecord } from '../../../marker/value-objects';
 import type { ParameterRecord } from '../../../parameter/value-objects';
 import { ParameterType, Tighten } from '../../../parameter/value-objects';
 import type { RuleRecord } from '../../../rule/value-objects';
+import { mapById } from '../../../shared/utils';
 import { ChapterId } from '../../../shelf/value-objects';
 import {
-  buildBookWords,
-  buildConceptRecord,
   buildRule,
+  readBookWords,
+  readConcept,
 } from '../../../vocabulary/value-objects/__tests__/vocabulary.fixtures';
 import {
   listBareParameterFindings,
@@ -32,495 +29,203 @@ import {
   listSpanFindings,
 } from '../literal-laws.service';
 
-const factoryWord = writeVariable('parameter.factory-word');
+const buildLiteral = prepareFinding(LawFamily.Lints, FindingCode.LiteralInStatement);
 
-interface ParameterOf {
-  readonly chapter: string;
-  readonly fallback: YamlValue;
-  readonly id: string;
-  readonly type: ParameterType;
-}
+const buildHouseForm = prepareFinding(LawFamily.Lints, FindingCode.LiteralHouseForm);
 
-const buildParameter = (of: ParameterOf): ParameterRecord => ({
-  fallback: of.fallback,
-  id: of.id,
+const buildNotOwned = prepareFinding(LawFamily.Lints, FindingCode.LiteralNotOwned);
+
+const buildDefault = prepareFinding(LawFamily.Defaults, FindingCode.DefinitionHoldsDefault);
+
+const readMarker = (chapter: string, fields: string): MarkerRecord => {
+  const read = readYamlMap(fields);
+
+  return buildMarker({
+    fields: read,
+    id: String(read.get('id')),
+    place: {
+      chapter: ChapterId.create(chapter),
+      slice: undefined,
+    },
+    where: 'markers.yaml',
+  }).record;
+};
+
+const buildParameter = (
+  id: string,
+  fallback: YamlValue,
+  { chapter = 'core', type = ParameterType.Text } = {},
+): ParameterRecord => ({
+  fallback,
+  id,
   place: {
-    chapter: ChapterId.create(of.chapter),
+    chapter: ChapterId.create(chapter),
     slice: undefined,
   },
   tighten: Tighten.Unordered,
-  type: of.type,
+  type,
 });
 
-interface MarkerOf {
-  readonly chapter: string;
-  readonly concept: string;
-  readonly id: string;
-  readonly negatives: readonly string[];
-  readonly pattern: MarkerPattern | undefined;
-  readonly positives: readonly string[];
-}
-
-const buildMarker = (of: MarkerOf): MarkerRecord => ({
-  concept: of.concept,
-  fixtureCounts: {
-    negatives: of.negatives.length,
-    positives: of.positives.length,
-  },
-  host: undefined,
-  id: of.id,
-  negatives: of.negatives,
-  pattern: of.pattern,
-  place: {
-    chapter: ChapterId.create(of.chapter),
-    slice: undefined,
-  },
-  positives: of.positives,
-  with: [],
-});
-
-interface GlobMarkerOf {
-  readonly chapter: string;
-  readonly concept: string;
-  readonly globs: readonly string[];
-  readonly id: string;
-}
-
-const buildGlobMarker = (of: GlobMarkerOf): MarkerRecord =>
-  buildMarker({
-    chapter: of.chapter,
-    concept: of.concept,
-    id: of.id,
-    negatives: [],
-    pattern: {
-      form: MarkerForm.Glob,
-      globs: of.globs,
+const buildStatement = (statement: string, concept?: string, id = 'keep-it'): RuleRecord =>
+  buildRule({
+    about: {
+      concept,
+      role: undefined,
     },
-    positives: [],
+    id,
+    statement,
   });
 
 const typescript: ChapterRecord = {
   id: ChapterId.create('typescript'),
   layer: Layer.Languages,
   parent: undefined,
-  requires: [
-    ChapterId.create('javascript'),
-  ],
-  sets: new Map([
-    [
-      'factory-word',
-      {
+  requires: [],
+  sets: new Map(
+    Object.entries({
+      'factory-word': {
         holdsIn: [],
         value: 'make',
       },
-    ],
-    [
-      'max-lines',
-      {
+      'max-lines': {
         holdsIn: [],
         value: 300,
       },
-    ],
-    [
-      'style',
-      {
-        holdsIn: [],
-        value: ' ',
-      },
-    ],
-  ]),
-};
-
-const words = buildBookWords([
-  buildConceptRecord({
-    id: 'artefact',
-    preferred: 'artefact',
-  }),
-  buildConceptRecord({
-    id: 'code',
-    kindOf: 'artefact',
-    preferred: 'code',
-  }),
-  buildConceptRecord({
-    definition: 'A **function** is named `create` or `spec`.',
-    id: 'function',
-    kindOf: 'code',
-    preferred: 'function',
-  }),
-  buildConceptRecord({
-    id: 'test',
-    preferred: 'test',
-  }),
-]);
-
-const textParameters = [
-  buildParameter({
-    chapter: 'core',
-    fallback: 'create',
-    id: 'factory-word',
-    type: ParameterType.Text,
-  }),
-  buildParameter({
-    chapter: 'core',
-    fallback: 'docs',
-    id: 'folder-name',
-    type: ParameterType.Text,
-  }),
-  buildParameter({
-    chapter: 'core',
-    fallback: 400,
-    id: 'max-lines',
-    type: ParameterType.Number,
-  }),
-  buildParameter({
-    chapter: 'core',
-    fallback: 'out',
-    id: 'out-name',
-    type: ParameterType.Text,
-  }),
-  buildParameter({
-    chapter: 'python',
-    fallback: 'create',
-    id: 'py-word',
-    type: ParameterType.Text,
-  }),
-  buildParameter({
-    chapter: 'core',
-    fallback: 'spec',
-    id: 'test-word',
-    type: ParameterType.Text,
-  }),
-];
-
-const spanLiterals: BookLiterals = {
-  chapters: new Map([
-    [
-      'typescript',
-      typescript,
-    ],
-  ]),
-  markers: [
-    buildGlobMarker({
-      chapter: 'python',
-      concept: 'artefact',
-      globs: [
-        'docs/README.md',
-      ],
-      id: 'python-readme',
     }),
-    buildGlobMarker({
-      chapter: 'react',
-      concept: 'artefact',
-      globs: [
-        'docs/**/README.md',
-        '!docs/old/**',
-      ],
-      id: 'react-readme',
-    }),
-    buildGlobMarker({
-      chapter: 'core',
-      concept: 'artefact',
-      globs: [
-        'LICENSE.md',
-      ],
-      id: 'licence',
-    }),
-    buildGlobMarker({
-      chapter: 'core',
-      concept: 'artefact',
-      globs: [
-        'src/**/*.ts',
-      ],
-      id: 'sources',
-    }),
-    buildGlobMarker({
-      chapter: 'core',
-      concept: 'artefact',
-      globs: [
-        `${writeVariable('parameter.folder-name')}/**`,
-      ],
-      id: 'folder',
-    }),
-    buildGlobMarker({
-      chapter: 'core',
-      concept: 'artefact',
-      globs: [
-        '**',
-      ],
-      id: 'everything',
-    }),
-    buildMarker({
-      chapter: 'core',
-      concept: 'artefact',
-      id: 'todo',
-      negatives: [],
-      pattern: {
-        form: MarkerForm.Regex,
-        regex: 'TODO',
-      },
-      positives: [],
-    }),
-  ],
-  parameters: new Map(
-    textParameters.map((parameter) => [
-      parameter.id,
-      parameter,
-    ]),
   ),
-  rules: [
-    buildRule({
-      about: {
-        concept: 'function',
-        role: undefined,
-      },
-      id: 'name-it',
-      statement:
-        'Name it `create`, put it in `docs`, keep `docs/README.md`, `LICENSE.md` and `out/`, never `text/plain`, `src/*.ts` or `/`.',
-    }),
-    buildRule({
-      about: {
-        concept: 'test',
-        role: undefined,
-      },
-      id: 'test-it',
-      statement: `Test with ${writeVariable('parameter.test-word')} beside \`./docs/README.md\`.`,
-    }),
-    buildRule({
-      id: 'own-it',
-      statement: `Use ${factoryWord} or \`create\` in \`${factoryWord}.ts\`.`,
-    }),
-  ],
 };
+
+interface LiteralsOf {
+  readonly markers?: readonly MarkerRecord[];
+  readonly parameters?: readonly ParameterRecord[];
+  readonly rules?: readonly RuleRecord[];
+}
+
+const buildLiterals = ({
+  markers = [],
+  parameters = [],
+  rules = [],
+}: LiteralsOf): BookLiterals => ({
+  chapters: mapById([
+    typescript,
+  ]),
+  markers,
+  parameters: mapById(parameters),
+  rules,
+});
+
+const words = readBookWords('[{ id: code }, { id: function, kind-of: code }, { id: test }]');
+
+const READS_TEST_WORD = `Read \${parameter.test-word}.`;
 
 describe('listRuleIdFindings', () => {
   it("should find each rule's id that a statement writes, the longest first", () => {
+    // Arrange
+    const buildNamed = prepareFinding(LawFamily.Lints, FindingCode.RuleIdInStatement);
+
     // Act
-    const found = listRuleIdFindings({
-      chapters: new Map(),
-      markers: [],
-      parameters: new Map(),
-      rules: [
-        buildRule({
-          id: 'name-it',
-          statement: 'Name it as keep-it and keep-it-short do, as name-it and keep-it say.',
-        }),
-        buildRule({
-          id: 'keep-it',
-          statement: 'Keep it.',
-        }),
-        buildRule({
-          id: 'keep-it-short',
-          statement: 'Keep it short.',
-        }),
-      ],
-    });
+    const found = listRuleIdFindings(
+      buildLiterals({
+        rules: [
+          buildStatement(
+            'Name it as keep-it and keep-it-short do, as name-it and keep-it say.',
+            undefined,
+            'name-it',
+          ),
+          buildStatement('Keep it.'),
+          buildStatement('Keep it short.', undefined, 'keep-it-short'),
+        ],
+      }),
+    );
 
     // Assert
     expect(found).toStrictEqual([
-      {
-        code: FindingCode.RuleIdInStatement,
-        detail: [
-          'keep-it-short',
-        ],
-        family: LawFamily.Lints,
-        subject: 'name-it',
-      },
-      {
-        code: FindingCode.RuleIdInStatement,
-        detail: [
-          'keep-it',
-        ],
-        family: LawFamily.Lints,
-        subject: 'name-it',
-      },
-      {
-        code: FindingCode.RuleIdInStatement,
-        detail: [
-          'name-it',
-        ],
-        family: LawFamily.Lints,
-        subject: 'name-it',
-      },
+      buildNamed('name-it', 'keep-it-short'),
+      buildNamed('name-it', 'keep-it'),
+      buildNamed('name-it', 'name-it'),
     ]);
   });
 });
 
 describe('listBareParameterFindings', () => {
   it('should find each parameter a statement reads outside a code span, once, in the order of its ids', () => {
+    // Arrange
+    const buildBare = prepareFinding(LawFamily.Lints, FindingCode.ParameterOutsideCode);
+
     // Act
     const found = listBareParameterFindings([
-      buildRule({
-        id: 'keep-it',
-        statement: `By ${writeVariable('parameter.style')}, at most ${writeVariable('parameter.max-lines')} lines in \`${writeVariable('parameter.folder')}/\`, and ${writeVariable('parameter.max-lines')}.`,
-      }),
-      buildRule({
-        id: 'name-it',
-        statement: `Name it in \`${factoryWord}.ts\`.`,
-      }),
+      buildStatement(
+        `By \${parameter.style}, at most \${parameter.max-lines} lines in \`\${parameter.folder}/\`, and \${parameter.max-lines}.`,
+      ),
     ]);
 
     // Assert
     expect(found).toStrictEqual([
-      createFinding(LawFamily.Lints, FindingCode.ParameterOutsideCode, {
-        detail: [
-          'max-lines',
-        ],
-        subject: 'keep-it',
-      }),
-      createFinding(LawFamily.Lints, FindingCode.ParameterOutsideCode, {
-        detail: [
-          'style',
-        ],
-        subject: 'keep-it',
-      }),
+      buildBare('keep-it', 'max-lines'),
+      buildBare('keep-it', 'style'),
     ]);
   });
 });
 
 describe('listLiteralInStatementFindings', () => {
-  it('should find each value of a parameter a statement reads that it also writes as a code span or a whole number', () => {
-    // Act
-    const found = listLiteralInStatementFindings({
-      chapters: new Map([
-        [
-          'typescript',
-          typescript,
-        ],
-      ]),
-      markers: [],
-      parameters: new Map([
-        [
-          'max-lines',
-          buildParameter({
-            chapter: 'core',
-            fallback: 400,
-            id: 'max-lines',
-            type: ParameterType.Number,
-          }),
-        ],
-        [
-          'style',
-          buildParameter({
-            chapter: 'core',
-            fallback: [
-              'create',
-              'make',
-              true,
-            ],
-            id: 'style',
-            type: ParameterType.List,
-          }),
-        ],
-      ]),
-      rules: [
-        buildRule({
-          id: 'keep-it-short',
-          statement: `At most ${writeVariable('parameter.max-lines')} lines, never 400, 4000 or 1.300, in the ${writeVariable('parameter.style')} of \`create\`.`,
-        }),
-      ],
-    });
-
-    // Assert
-    expect(found).toStrictEqual([
-      createFinding(LawFamily.Lints, FindingCode.LiteralInStatement, {
-        detail: [
-          'max-lines',
-          '400',
-        ],
-        subject: 'keep-it-short',
-      }),
-      createFinding(LawFamily.Lints, FindingCode.LiteralInStatement, {
-        detail: [
-          'style',
-          'create',
-        ],
-        subject: 'keep-it-short',
-      }),
-    ]);
-  });
-});
-
-const maxLines = writeVariable('parameter.max-lines');
-
-const style = writeVariable('parameter.style');
-
-const buildLiteral = (parameter: string, literal: string): Finding =>
-  createFinding(LawFamily.Lints, FindingCode.LiteralInStatement, {
-    detail: [
-      parameter,
-      literal,
-    ],
-    subject: 'keep-it',
-  });
-
-describe('listLiteralInStatementFindings, for one statement', () => {
   it.each<{
     readonly condition: string;
     readonly found: readonly Finding[];
     readonly statement: string;
   }>([
     {
+      condition: 'it writes a whole number, alone and inside others',
+      found: [
+        buildLiteral('keep-it', 'max-lines', '400'),
+      ],
+      statement: `At most \${parameter.max-lines} lines, never 400, 4000 or 1.300.`,
+    },
+    {
       condition: "it writes the value a chapter sets, not the parameter's default",
       found: [
-        buildLiteral('max-lines', '300'),
+        buildLiteral('keep-it', 'max-lines', '300'),
       ],
-      statement: `At most ${maxLines} lines, as 300 do.`,
+      statement: `At most \${parameter.max-lines} lines, as 300 do.`,
     },
     {
       condition: 'it reads its parameters out of the order of their ids',
       found: [
-        buildLiteral('max-lines', '400'),
-        buildLiteral('style', 'create'),
+        buildLiteral('keep-it', 'max-lines', '400'),
+        buildLiteral('keep-it', 'style', 'create'),
       ],
-      statement: `In the ${style} of \`create\`, at most ${maxLines} lines, never 400.`,
+      statement: `In the \${parameter.style} of \`create\`, at most \${parameter.max-lines} lines, never 400.`,
     },
     {
       condition: 'it writes as a code span a value that is no number or text',
       found: [],
-      statement: `In the ${style} of \`true\`.`,
+      statement: `In the \${parameter.style} of \`true\`.`,
     },
   ])(
-    'should find each value of a parameter it reads that it writes when $condition',
+    'should find each value of a parameter a statement reads that it writes when $condition',
     ({ found, statement }) => {
       // Act
-      const findings = listLiteralInStatementFindings({
-        chapters: new Map([
-          [
-            'typescript',
-            typescript,
-          ],
-        ]),
-        markers: [],
-        parameters: new Map([
-          [
-            'max-lines',
-            buildParameter({
-              chapter: 'core',
-              fallback: 400,
-              id: 'max-lines',
+      const findings = listLiteralInStatementFindings(
+        buildLiterals({
+          parameters: [
+            buildParameter('max-lines', 400, {
               type: ParameterType.Number,
             }),
-          ],
-          [
-            'style',
-            buildParameter({
-              chapter: 'core',
-              fallback: [
+            buildParameter(
+              'style',
+              [
                 'create',
                 true,
               ],
-              id: 'style',
-              type: ParameterType.List,
-            }),
+              {
+                type: ParameterType.List,
+              },
+            ),
           ],
-        ]),
-        rules: [
-          buildRule({
-            id: 'keep-it',
-            statement,
-          }),
-        ],
-      });
+          rules: [
+            buildStatement(statement),
+          ],
+        }),
+      );
 
       // Assert
       expect(findings).toStrictEqual(found);
@@ -529,331 +234,214 @@ describe('listLiteralInStatementFindings, for one statement', () => {
 });
 
 describe('listSpanFindings', () => {
-  it("should find the code spans that write a text parameter's value or a path another chapter's marker owns, and note those that write a name", () => {
+  it('should note a value it writes as a name and find the others, rule by rule, before the paths', () => {
+    // Arrange
+    const literals = buildLiterals({
+      markers: [
+        readMarker('core', `{ id: folder, concept: code, glob: ["\${parameter.folder-name}/**"] }`),
+        readMarker('react', '{ id: readme, concept: code, glob: [docs/README.md] }'),
+      ],
+      parameters: [
+        buildParameter('folder-name', 'docs'),
+        buildParameter('out-name', 'out'),
+      ],
+      rules: [
+        buildStatement('Put it in `docs` and `out/`, and keep `docs/README.md`.'),
+        buildStatement('Put it in `out`.', undefined, 'put-it'),
+      ],
+    });
+
     // Act
-    const found = listSpanFindings(words, spanLiterals);
+    const found = listSpanFindings(words, literals);
 
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        createFinding(LawFamily.Lints, FindingCode.LiteralHouseForm, {
-          detail: [
-            'factory-word',
-            'create',
-          ],
-          subject: 'name-it',
-        }),
-        createFinding(LawFamily.Lints, FindingCode.LiteralHouseForm, {
-          detail: [
-            'out-name',
-            'out',
-          ],
-          subject: 'name-it',
-        }),
-        createFinding(LawFamily.Lints, FindingCode.LiteralNotOwned, {
-          detail: [
-            'docs/README.md',
-            'python,react',
-          ],
-          subject: 'name-it',
-        }),
-        createFinding(LawFamily.Lints, FindingCode.LiteralNotOwned, {
-          detail: [
-            './docs/README.md',
-            'python,react',
-          ],
-          subject: 'test-it',
-        }),
+        buildHouseForm('keep-it', 'out-name', 'out'),
+        buildHouseForm('put-it', 'out-name', 'out'),
+        buildNotOwned('keep-it', 'docs/README.md', 'react'),
       ],
       notes: [
-        createFinding(LawFamily.Lints, FindingCode.LiteralIsName, {
-          detail: [
-            'folder-name',
-            'docs',
-          ],
-          subject: 'name-it',
-        }),
+        prepareFinding(LawFamily.Lints, FindingCode.LiteralIsName)(
+          'keep-it',
+          'folder-name',
+          'docs',
+        ),
       ],
     });
   });
-});
 
-const buildNotOwned = (span: string, chapters: string): Finding =>
-  createFinding(LawFamily.Lints, FindingCode.LiteralNotOwned, {
-    detail: [
-      span,
-      chapters,
-    ],
-    subject: 'keep-it',
-  });
-
-describe('listSpanFindings, for the paths a statement writes', () => {
   it.each<{
     readonly condition: string;
-    readonly findings: readonly Finding[];
-    readonly globs: readonly string[];
+    readonly found: readonly Finding[];
+    readonly globs: string;
     readonly statement: string;
   }>([
     {
       condition: "it writes a file another chapter's marker owns",
-      findings: [
-        buildNotOwned('docs/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', 'docs/a.md', 'react'),
       ],
-      globs: [
-        'docs/a.md',
-      ],
+      globs: 'docs/a.md',
       statement: 'Keep `docs/a.md`.',
     },
     {
       condition: 'it writes the file from the root',
-      findings: [
-        buildNotOwned('/docs/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', '/docs/a.md', 'react'),
       ],
-      globs: [
-        'docs/a.md',
-      ],
+      globs: 'docs/a.md',
       statement: 'Keep `/docs/a.md`.',
     },
     {
       condition: 'it writes the file from the root by two slashes',
-      findings: [
-        buildNotOwned('//docs/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', '//docs/a.md', 'react'),
       ],
-      globs: [
-        'docs/a.md',
-      ],
+      globs: 'docs/a.md',
       statement: 'Keep `//docs/a.md`.',
     },
     {
+      condition: 'it writes the file from its own folder',
+      found: [
+        buildNotOwned('keep-it', './docs/a.md', 'react'),
+      ],
+      globs: 'docs/a.md',
+      statement: 'Keep `./docs/a.md`.',
+    },
+    {
       condition: 'it writes a file in a folder whose name opens with a dot',
-      findings: [
-        buildNotOwned('.github/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', '.github/a.md', 'react'),
       ],
-      globs: [
-        '.github/a.md',
-      ],
+      globs: '.github/a.md',
       statement: 'Keep `.github/a.md`.',
     },
     {
       condition: 'it writes a file under a folder of any depth',
-      findings: [
-        buildNotOwned('**/**/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', '**/**/a.md', 'react'),
       ],
-      globs: [
-        '**/a.md',
-      ],
+      globs: '"**/a.md"',
       statement: 'Keep `**/**/a.md`.',
     },
     {
       condition: "a folder of its path ends in a media type's name",
-      findings: [
-        buildNotOwned('context/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', 'context/a.md', 'react'),
       ],
-      globs: [
-        'context/a.md',
-      ],
+      globs: 'context/a.md',
       statement: 'Keep `context/a.md`.',
     },
     {
       condition: 'its path goes on below a media type',
-      findings: [
-        buildNotOwned('text/x/a.md', 'react'),
+      found: [
+        buildNotOwned('keep-it', 'text/x/a.md', 'react'),
       ],
-      globs: [
-        'text/x/a.md',
-      ],
+      globs: 'text/x/a.md',
       statement: 'Keep `text/x/a.md`.',
     },
     {
       condition: "it writes two files of two chapters' markers, the later first",
-      findings: [
-        buildNotOwned('docs/a.md', 'react'),
-        buildNotOwned('docs/b.md', 'python,react'),
+      found: [
+        buildNotOwned('keep-it', 'docs/a.md', 'react'),
+        buildNotOwned('keep-it', 'docs/b.md', 'python,react'),
       ],
-      globs: [
-        'docs/a.md',
-        'docs/b.md',
-      ],
+      globs: 'docs/a.md, docs/b.md',
       statement: 'Keep `docs/b.md` and `docs/a.md`.',
     },
     {
-      condition: 'a chapter it sees has a marker that owns the file too',
-      findings: [],
-      globs: [
-        'LICENSE.md',
+      condition: 'the marker that owns the file excludes others by a wildcard',
+      found: [
+        buildNotOwned('keep-it', 'docs/a.md', 'react'),
       ],
+      globs: 'docs/**/a.md, "!docs/old/**"',
+      statement: 'Keep `docs/a.md`.',
+    },
+    {
+      condition: 'a chapter it sees has a marker that owns the file too',
+      found: [],
+      globs: 'LICENSE.md',
       statement: 'Keep `LICENSE.md`.',
     },
     {
       condition: 'it writes a name with no dot or slash',
-      findings: [],
-      globs: [
-        'Makefile',
-      ],
+      found: [],
+      globs: 'Makefile',
       statement: 'Keep `Makefile`.',
     },
     {
       condition: 'it writes a name with a space',
-      findings: [],
-      globs: [
-        'docs/a b.md',
-      ],
+      found: [],
+      globs: 'docs/a b.md',
       statement: 'Keep `docs/a b.md`.',
     },
     {
       condition: 'it writes a media type',
-      findings: [],
-      globs: [
-        'text/plain',
-      ],
+      found: [],
+      globs: 'text/plain',
       statement: 'Send `text/plain`.',
     },
     {
       condition: 'it writes a media type with its parameters',
-      findings: [],
-      globs: [
-        'text/plain;charset=utf-8',
-      ],
+      found: [],
+      globs: 'text/plain;charset=utf-8',
       statement: 'Send `text/plain;charset=utf-8`.',
     },
     {
       condition: 'its path holds a wildcard',
-      findings: [],
-      globs: [
-        'src/*/a.md',
-      ],
+      found: [],
+      globs: 'src/*/a.md',
       statement: 'Keep `src/*/a.md`.',
     },
     {
       condition: 'it writes the root alone',
-      findings: [],
-      globs: [
-        '',
-      ],
+      found: [],
+      globs: '""',
       statement: 'Keep `/`.',
     },
     {
       condition: 'its path reads a parameter',
-      findings: [],
-      globs: [
-        'README.md',
-      ],
-      statement: `Keep \`${factoryWord}/README.md\`.`,
+      found: [],
+      globs: 'README.md',
+      statement: `Keep \`\${parameter.factory-word}/README.md\`.`,
     },
     {
       condition: 'the marker that owns the file holds a mark in another glob',
-      findings: [],
-      globs: [
-        'docs/a.md',
-        `${factoryWord}/a.md`,
-      ],
+      found: [],
+      globs: `docs/a.md, "\${parameter.factory-word}/a.md"`,
       statement: 'Keep `docs/a.md`.',
     },
     {
       condition: 'the marker that owns the file holds a wildcard name in another glob',
-      findings: [],
-      globs: [
-        'docs/a.md',
-        'src/*.ts',
-      ],
+      found: [],
+      globs: 'docs/a.md, src/*.ts',
       statement: 'Keep `docs/a.md`.',
     },
   ])(
     "should find a code span that writes a path only another chapter's marker owns when $condition",
-    ({ findings, globs, statement }) => {
-      // Act
-      const found = listSpanFindings(words, {
-        chapters: new Map(),
+    ({ found, globs, statement }) => {
+      // Arrange
+      const literals = buildLiterals({
         markers: [
-          buildGlobMarker({
-            chapter: 'react',
-            concept: 'artefact',
-            globs,
-            id: 'react-file',
-          }),
-          buildGlobMarker({
-            chapter: 'python',
-            concept: 'artefact',
-            globs: [
-              'docs/b.md',
-            ],
-            id: 'python-file',
-          }),
-          buildGlobMarker({
-            chapter: 'core',
-            concept: 'artefact',
-            globs: [
-              'LICENSE.md',
-            ],
-            id: 'licence',
-          }),
-          buildMarker({
-            chapter: 'react',
-            concept: 'artefact',
-            id: 'patternless',
-            negatives: [],
-            pattern: undefined,
-            positives: [],
-          }),
+          readMarker('react', `{ id: react-file, concept: code, glob: [${globs}] }`),
+          readMarker('python', '{ id: python-file, concept: code, glob: [docs/b.md] }'),
+          readMarker('core', '{ id: licence, concept: code, glob: [LICENSE.md] }'),
+          readMarker('react', '{ id: patternless, concept: code }'),
         ],
-        parameters: new Map(),
         rules: [
-          buildRule({
-            id: 'keep-it',
-            statement,
-          }),
+          buildStatement(statement),
         ],
       });
+
+      // Act
+      const { findings } = listSpanFindings(words, literals);
 
       // Assert
-      expect(found).toStrictEqual({
-        findings,
-        notes: [],
-      });
+      expect(findings).toStrictEqual(found);
     },
   );
-});
 
-const buildText = (id: string, fallback: YamlValue): ParameterRecord =>
-  buildParameter({
-    chapter: 'core',
-    fallback,
-    id,
-    type: ParameterType.Text,
-  });
-
-const buildHouseForm = (parameter: string, word: string): Finding =>
-  createFinding(LawFamily.Lints, FindingCode.LiteralHouseForm, {
-    detail: [
-      parameter,
-      word,
-    ],
-    subject: 'write-it',
-  });
-
-const testWord = writeVariable('parameter.test-word');
-
-const buildReader = (id: string, concept: string): RuleRecord =>
-  buildRule({
-    about: {
-      concept,
-      role: undefined,
-    },
-    id,
-    statement: `Read ${testWord}.`,
-  });
-
-const buildWriter = (concept: string | undefined, statement: string): RuleRecord =>
-  buildRule({
-    about: {
-      concept,
-      role: undefined,
-    },
-    id: 'write-it',
-    statement,
-  });
-
-describe('listSpanFindings, for the values a statement writes', () => {
   it.each<{
     readonly condition: string;
     readonly findings: readonly Finding[];
@@ -863,138 +451,161 @@ describe('listSpanFindings, for the values a statement writes', () => {
     {
       condition: 'the parameters are not in the order of their ids',
       findings: [
-        buildHouseForm('factory-word', 'create'),
-        buildHouseForm('out-name', 'out'),
+        buildHouseForm('keep-it', 'factory-word', 'create'),
+        buildHouseForm('keep-it', 'out-name', 'out'),
       ],
       parameters: [
-        buildText('out-name', 'out'),
-        buildText('factory-word', 'create'),
+        buildParameter('out-name', 'out'),
+        buildParameter('factory-word', 'create'),
       ],
       rules: [
-        buildWriter(undefined, 'Put `out/` in `create`.'),
+        buildStatement('Put `out/` in `create`.'),
       ],
     },
     {
       condition: "it writes the value its chapter sets, not the parameter's default",
       findings: [
-        buildHouseForm('factory-word', 'make'),
+        buildHouseForm('keep-it', 'factory-word', 'make'),
       ],
       parameters: [
-        buildText('factory-word', 'create'),
+        buildParameter('factory-word', 'create'),
       ],
       rules: [
-        buildWriter(undefined, 'Name it `make`.'),
+        buildStatement('Name it `make`.'),
+      ],
+    },
+    {
+      condition: 'it names a concept and the rule that reads the parameter names none',
+      findings: [
+        buildHouseForm('keep-it', 'factory-word', 'create'),
+      ],
+      parameters: [
+        buildParameter('factory-word', 'create'),
+      ],
+      rules: [
+        buildStatement(`Read \${parameter.factory-word}.`),
+        buildStatement('Name it `create`.', 'function'),
+      ],
+    },
+    {
+      condition: 'it reads the parameter too',
+      findings: [],
+      parameters: [
+        buildParameter('factory-word', 'create'),
+      ],
+      rules: [
+        buildStatement(`Use \${parameter.factory-word} or \`create\`.`),
+      ],
+    },
+    {
+      condition: 'it sees no chapter that defines the parameter',
+      findings: [],
+      parameters: [
+        buildParameter('py-word', 'create', {
+          chapter: 'python',
+        }),
+      ],
+      rules: [
+        buildStatement('Name it `create`.'),
       ],
     },
     {
       condition: 'it writes as a folder a value that ends in slashes',
       findings: [
-        buildHouseForm('out-name', 'out//'),
+        buildHouseForm('keep-it', 'out-name', 'out//'),
       ],
       parameters: [
-        buildText('out-name', 'out//'),
+        buildParameter('out-name', 'out//'),
       ],
       rules: [
-        buildWriter(undefined, 'Put it in `out/`.'),
+        buildStatement('Put it in `out/`.'),
       ],
     },
     {
       condition: 'it writes as a folder a value of two folders',
       findings: [
-        buildHouseForm('out-name', 'docs/out'),
+        buildHouseForm('keep-it', 'out-name', 'docs/out'),
       ],
       parameters: [
-        buildText('out-name', 'docs/out'),
+        buildParameter('out-name', 'docs/out'),
       ],
       rules: [
-        buildWriter(undefined, 'Put it in `docs/out/`.'),
+        buildStatement('Put it in `docs/out/`.'),
       ],
     },
     {
       condition: 'it writes the value of a list parameter',
       findings: [],
       parameters: [
-        buildParameter({
-          chapter: 'core',
-          fallback: 'create',
-          id: 'factory-word',
+        buildParameter('factory-word', 'create', {
           type: ParameterType.List,
         }),
       ],
       rules: [
-        buildWriter(undefined, 'Name it `create`.'),
+        buildStatement('Name it `create`.'),
       ],
     },
     {
       condition: 'a text parameter holds a list',
       findings: [],
       parameters: [
-        buildText('out-name', [
+        buildParameter('out-name', [
           'create',
         ]),
       ],
       rules: [
-        buildWriter(undefined, 'Name it `create`.'),
+        buildStatement('Name it `create`.'),
       ],
     },
     {
       condition: 'its concept is no kin of the concept of the rules that read the parameter',
       findings: [],
       parameters: [
-        buildText('test-word', 'spec'),
+        buildParameter('test-word', 'spec'),
       ],
       rules: [
-        buildReader('read-it', 'test'),
-        buildWriter('function', 'Name it `spec`.'),
+        buildStatement(READS_TEST_WORD, 'test'),
+        buildStatement('Name it `spec`.', 'function'),
       ],
     },
     {
       condition: 'its concept is kin of one concept of the rules that read the parameter',
       findings: [
-        buildHouseForm('test-word', 'spec'),
+        buildHouseForm('keep-it', 'test-word', 'spec'),
       ],
       parameters: [
-        buildText('test-word', 'spec'),
+        buildParameter('test-word', 'spec'),
       ],
       rules: [
-        buildReader('read-it', 'test'),
-        buildReader('read-it-too', 'code'),
-        buildWriter('function', 'Name it `spec`.'),
+        buildStatement(READS_TEST_WORD, 'test'),
+        buildStatement(READS_TEST_WORD, 'code'),
+        buildStatement('Name it `spec`.', 'function'),
       ],
     },
     {
       condition: 'it names no concept and the rules that read the parameter name one',
       findings: [
-        buildHouseForm('test-word', 'spec'),
+        buildHouseForm('keep-it', 'test-word', 'spec'),
       ],
       parameters: [
-        buildText('test-word', 'spec'),
+        buildParameter('test-word', 'spec'),
       ],
       rules: [
-        buildReader('read-it', 'test'),
-        buildWriter(undefined, 'Name it `spec`.'),
+        buildStatement(READS_TEST_WORD, 'test'),
+        buildStatement('Name it `spec`.'),
       ],
     },
   ])(
     "should find a code span that writes a text parameter's value when $condition",
     ({ findings, parameters, rules }) => {
       // Act
-      const found = listSpanFindings(words, {
-        chapters: new Map([
-          [
-            'typescript',
-            typescript,
-          ],
-        ]),
-        markers: [],
-        parameters: new Map(
-          parameters.map((parameter) => [
-            parameter.id,
-            parameter,
-          ]),
-        ),
-        rules,
-      });
+      const found = listSpanFindings(
+        words,
+        buildLiterals({
+          parameters,
+          rules,
+        }),
+      );
 
       // Assert
       expect(found).toStrictEqual({
@@ -1006,132 +617,98 @@ describe('listSpanFindings, for the values a statement writes', () => {
 });
 
 describe('listDefaultFindings', () => {
-  it("should find each default of a parameter on the concept's kin that its definition writes as a code span", () => {
-    // Act
-    const found = listDefaultFindings(words, spanLiterals, [
-      ...words.concepts.values(),
-    ]);
-
-    // Assert
-    expect(found).toStrictEqual([
-      createFinding(LawFamily.Defaults, FindingCode.DefinitionHoldsDefault, {
-        detail: [
-          'create',
-        ],
-        subject: 'function',
-      }),
-    ]);
-  });
-});
-
-const buildDefault = (word: string): Finding =>
-  createFinding(LawFamily.Defaults, FindingCode.DefinitionHoldsDefault, {
-    detail: [
-      word,
-    ],
-    subject: 'function',
-  });
-
-const buildFunction = (chapter: string, definition: string): ConceptRecord =>
-  buildConceptRecord({
-    chapter,
-    definition,
-    id: 'function',
-    kindOf: 'code',
-    preferred: 'function',
-  });
-
-describe('listDefaultFindings, for one concept', () => {
   it.each<{
-    readonly concept: ConceptRecord;
+    readonly chapter?: string;
     readonly condition: string;
     readonly found: readonly Finding[];
     readonly parameters: readonly ParameterRecord[];
-    readonly rules: readonly RuleRecord[];
+    readonly rules?: readonly RuleRecord[];
   }>([
     {
-      concept: buildFunction('typescript', 'A **function** is named `make`.'),
-      condition: "it writes the value its chapter sets, not the parameter's default",
+      condition: 'two parameters hold the one value',
       found: [
-        buildDefault('make'),
+        buildDefault('function', 'spec'),
       ],
       parameters: [
-        buildText('factory-word', 'create'),
+        buildParameter('factory-word', 'spec'),
+        buildParameter('test-word', 'spec'),
       ],
-      rules: [],
     },
     {
-      concept: buildFunction('core', 'A **function** is named `create`.'),
+      chapter: 'typescript',
+      condition: "it writes the value its chapter sets, not the parameter's default",
+      found: [
+        buildDefault('function', 'make'),
+      ],
+      parameters: [
+        buildParameter('factory-word', 'create'),
+      ],
+    },
+    {
+      condition: 'it sees no chapter that defines the parameter',
+      found: [],
+      parameters: [
+        buildParameter('py-word', 'spec', {
+          chapter: 'python',
+        }),
+      ],
+    },
+    {
       condition: 'it writes the value of a list parameter',
       found: [],
       parameters: [
-        buildParameter({
-          chapter: 'core',
-          fallback: 'create',
-          id: 'factory-word',
+        buildParameter('test-word', 'spec', {
           type: ParameterType.List,
         }),
       ],
-      rules: [],
     },
     {
-      concept: buildFunction('core', 'A **function** is named `create`.'),
       condition: 'a text parameter holds a list',
       found: [],
       parameters: [
-        buildText('factory-word', [
-          'create',
+        buildParameter('test-word', [
+          'spec',
         ]),
       ],
-      rules: [],
     },
     {
-      concept: buildFunction('core', 'A **function** is named `spec`.'),
       condition: 'it is no kin of the concept of the rules that read the parameter',
       found: [],
       parameters: [
-        buildText('test-word', 'spec'),
+        buildParameter('test-word', 'spec'),
       ],
       rules: [
-        buildReader('read-it', 'test'),
+        buildStatement(READS_TEST_WORD, 'test'),
       ],
     },
     {
-      concept: buildFunction('core', 'A **function** is named `spec`.'),
       condition: 'it is kin of one concept of the rules that read the parameter',
       found: [
-        buildDefault('spec'),
+        buildDefault('function', 'spec'),
       ],
       parameters: [
-        buildText('test-word', 'spec'),
+        buildParameter('test-word', 'spec'),
       ],
       rules: [
-        buildReader('read-it', 'test'),
-        buildReader('read-it-too', 'code'),
+        buildStatement(READS_TEST_WORD, 'test'),
+        buildStatement(READS_TEST_WORD, 'code'),
       ],
     },
   ])(
-    'should find each default its definition writes as a code span when $condition',
-    ({ concept, found, parameters, rules }) => {
+    "should find each default a concept's definition writes as a code span when $condition",
+    ({ chapter = 'core', found, parameters, rules = [] }) => {
+      // Arrange
+      const concept = readConcept(
+        `{ id: function, chapter: ${chapter}, definition: A **function** is named \`make\` or \`spec\`. }`,
+      );
+
       // Act
       const findings = listDefaultFindings(
         words,
-        {
-          chapters: new Map([
-            [
-              'typescript',
-              typescript,
-            ],
-          ]),
-          markers: [],
-          parameters: new Map(
-            parameters.map((parameter) => [
-              parameter.id,
-              parameter,
-            ]),
-          ),
+        buildLiterals({
+          parameters,
           rules,
-        },
+        }),
         [
           concept,
         ],
@@ -1143,98 +720,34 @@ describe('listDefaultFindings, for one concept', () => {
   );
 });
 
-const longFixture = `.droneey/constitution/presets.gen/${'deep/'.repeat(20)}x.md`;
-
 describe('listLayoutFindings', () => {
   it("should find each fixture and pattern of a marker that restates the presets' layout", () => {
+    // Arrange
+    const longFixture = `.droneey/constitution/presets.gen/${'deep/'.repeat(20)}x.md`;
+    const buildRestated = prepareFinding(LawFamily.Lints, FindingCode.LayoutRestated);
+
     // Act
     const found = listLayoutFindings([
-      buildMarker({
-        chapter: 'core',
-        concept: 'artefact',
-        id: 'presets',
-        negatives: [
-          'src/a.ts',
-        ],
-        pattern: {
-          form: MarkerForm.Glob,
-          globs: [
-            '.droneey/**',
-          ],
-        },
-        positives: [
-          longFixture,
-        ],
-      }),
-      buildMarker({
-        chapter: 'core',
-        concept: 'artefact',
-        id: 'generated',
-        negatives: [
-          'home/constitution/presets.gen/a.md',
-        ],
-        pattern: undefined,
-        positives: [
-          'a.md',
-        ],
-      }),
+      readMarker(
+        'core',
+        `{ id: presets, glob: [src, .droneey/**], pos: [${longFixture}], neg: [src/a.ts] }`,
+      ),
+      readMarker(
+        'core',
+        '{ id: generated, pos: [a.md], neg: [home/constitution/presets.gen/a.md] }',
+      ),
     ]);
 
     // Assert
     expect(found).toStrictEqual([
-      createFinding(LawFamily.Lints, FindingCode.LayoutRestated, {
-        detail: [
-          'marker',
-          longFixture.slice(0, 80),
-          FindingReason.PosFixture,
-        ],
-        subject: 'presets',
-      }),
-      createFinding(LawFamily.Lints, FindingCode.LayoutRestated, {
-        detail: [
-          'marker',
-          '.droneey',
-          FindingReason.Pattern,
-        ],
-        subject: 'presets',
-      }),
-      createFinding(LawFamily.Lints, FindingCode.LayoutRestated, {
-        detail: [
-          'marker',
-          'home/constitution/presets.gen/a.md',
-          FindingReason.NegFixture,
-        ],
-        subject: 'generated',
-      }),
-    ]);
-  });
-});
-
-describe('listLayoutFindings, for a later glob', () => {
-  it("should find a pattern that restates the presets' layout in a glob after another", () => {
-    // Act
-    const found = listLayoutFindings([
-      buildGlobMarker({
-        chapter: 'core',
-        concept: 'artefact',
-        globs: [
-          'src',
-          '.droneey/**',
-        ],
-        id: 'presets',
-      }),
-    ]);
-
-    // Assert
-    expect(found).toStrictEqual([
-      createFinding(LawFamily.Lints, FindingCode.LayoutRestated, {
-        detail: [
-          'marker',
-          '.droneey',
-          FindingReason.Pattern,
-        ],
-        subject: 'presets',
-      }),
+      buildRestated('presets', 'marker', longFixture.slice(0, 80), FindingReason.PosFixture),
+      buildRestated('presets', 'marker', '.droneey', FindingReason.Pattern),
+      buildRestated(
+        'generated',
+        'marker',
+        'home/constitution/presets.gen/a.md',
+        FindingReason.NegFixture,
+      ),
     ]);
   });
 });

@@ -1,214 +1,125 @@
 import { describe, expect, it } from 'bun:test';
 
+import type { ChapterRecord } from '../../../chapter/value-objects';
 import { Layer } from '../../../chapter/value-objects';
 import type { YamlRead } from '../../../document/value-objects';
 import { YamlKind, YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
+import { Place } from '../../../record/value-objects';
 import { cutRuleFile, RuleSection } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
-import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import {
+  buildBookId,
+  buildRequirement,
+} from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { BookFilesOf } from '../../value-objects/__tests__/read-book.fixtures';
 import {
   buildConcept,
-  buildMap,
   buildReadBook,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../value-objects/__tests__/std-book.fixtures';
 import { readDraftedBook } from '../book-reading.service';
 import { readBookTree } from '../tree-reading.service';
 
 const RULE_BODY =
   'Keep it.\n\n## Why\n\nIt is kept.\n\n## Examples\n\n```text title="Prefer"\nkept\n```\n';
 
-const ruleFront = buildMap({
-  about: buildMap({
-    concept: 'code',
-    role: 'caller',
-  }),
-  'fact-type': 'code-calls-code',
-  level: 'must',
-  tightens: undefined,
-  with: [],
-});
+const RULE_PATH = 'core/_code/rules/keep-it.md';
+
+const ruleFront = readYamlMap(
+  '{ level: must, fact-type: code-calls-code, about: { role: caller, concept: code }, with: [], tightens: ~ }',
+);
+
+const noMarkers = buildYamlFile('[]');
+
+const emptyVocabulary = buildVocabulary({});
 
 const baseFiles: BookFilesOf = {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [
-        'base:code',
-        'ghost',
-      ],
-    }),
-  },
-  'core/chapter.yaml': {
-    yaml: buildMap({
-      requires: [],
-      sets: buildMap({}),
-    }),
-  },
-  'core/markers.yaml': {
-    yaml: [],
-  },
-  'core/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
+  'book.yaml': buildYamlFile('{ id: std, requires: ["base:code", ghost] }'),
+  'core/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
+  'core/markers.yaml': noMarkers,
+  'core/vocabulary.yaml': emptyVocabulary,
 };
 
 const sliceFiles: BookFilesOf = {
-  'core/_code/markers.yaml': {
-    yaml: [],
-  },
-  'core/_code/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
+  'core/_code/markers.yaml': noMarkers,
+  'core/_code/vocabulary.yaml': emptyVocabulary,
 };
 
 const wholeBook = buildReadBook('std', {
   ...baseFiles,
   ...sliceFiles,
-  'core/_code/rules/keep-it.md': {
+  [RULE_PATH]: {
     rule: {
       body: RULE_BODY,
       front: ruleFront,
     },
   },
-  'core/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'code',
-        id: 'code.regex',
-        neg: [
-          'a.md',
-        ],
-        pos: [
-          'a.ts',
-        ],
-        regex: 'ts$',
-        host: undefined,
-      }),
-    ],
-  },
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'code',
-          definition: 'A **code** is a text.',
-        }),
-      ],
-      'fact-types': [
-        buildMap({
-          id: 'code-calls-code',
-          reading: '<caller> calls <callee>',
-          roles: [
-            buildMap({
-              concept: 'code',
-              id: 'caller',
-            }),
-            buildMap({
-              concept: 'code',
-              id: 'callee',
-            }),
-          ],
-          with: [],
-        }),
-      ],
-      parameters: [
-        buildMap({
-          default: 2,
-          id: 'width',
-          tighten: undefined,
-          type: 'number',
-        }),
-      ],
-    }),
-  },
-  'languages/@python/@django/chapter.yaml': {
-    yaml: buildMap({
-      requires: [],
-      sets: buildMap({
-        width: buildMap({
-          in: [
-            'code',
-          ],
-          value: 4,
-        }),
-      }),
-    }),
-  },
-  'languages/@python/@django/markers.yaml': {
-    yaml: [],
-  },
-  'languages/@python/@django/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
-  'languages/@python/chapter.yaml': {
-    yaml: buildMap({
-      requires: [],
-      sets: buildMap({}),
-    }),
-  },
-  'languages/@python/markers.yaml': {
-    yaml: [],
-  },
-  'languages/@python/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
+  'core/markers.yaml': buildYamlFile(
+    '- { id: code.regex, concept: code, host: ~, regex: ts$, pos: [a.ts], neg: [a.md] }',
+  ),
+  'core/vocabulary.yaml': buildYamlFile(`
+    concepts:
+      - { id: code, preferred: code, admitted: [], kind-of: ~, part-of: [], with: [], definition: A **code** is a text. }
+    fact-types:
+      - id: code-calls-code
+        reading: <caller> calls <callee>
+        roles: [{ id: caller, concept: code }, { id: callee, concept: code }]
+        with: []
+    parameters: [{ id: width, type: number, default: 2, tighten: ~ }]
+  `),
+  'languages/@python/@django/chapter.yaml': buildYamlFile(
+    '{ requires: [], sets: { width: { value: 4, in: [code] } } }',
+  ),
+  'languages/@python/@django/markers.yaml': noMarkers,
+  'languages/@python/@django/vocabulary.yaml': emptyVocabulary,
+  'languages/@python/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
+  'languages/@python/markers.yaml': noMarkers,
+  'languages/@python/vocabulary.yaml': emptyVocabulary,
 });
 
-const RULE_PATH = 'core/_code/rules/keep-it.md';
+const buildChapterRecord = (id: string, fields: Partial<ChapterRecord> = {}): ChapterRecord => ({
+  id: ChapterId.create(id),
+  layer: Layer.Core,
+  parent: undefined,
+  requires: [],
+  sets: new Map(),
+  ...fields,
+});
 
-const ruleTree = readBookTree('std', [
-  ...Object.keys(baseFiles),
-  ...Object.keys(sliceFiles),
-  RULE_PATH,
-]);
-
-const ruleFile = ruleTree.files.filter((file) => file.path === RULE_PATH);
-
-const readFront = (front: YamlRead | undefined): ReturnType<typeof readDraftedBook> =>
-  readDraftedBook(
-    {
-      decoding: [],
-      rules: ruleFile.map((file) => ({
-        file,
-        parts: cutRuleFile(`---\nfront: matter\n---\n\n${RULE_BODY}`),
-      })),
-      texts: new Map(),
-      tree: ruleTree,
-    },
-    new Map(
-      front === undefined
-        ? []
-        : [
-            [
-              RULE_PATH,
-              front,
-            ],
-          ],
-    ),
-  );
+const buildFound = (code: FindingCode, subject: string, ...detail: readonly string[]): Finding =>
+  prepareFinding(LawFamily.Records, code)(subject, ...detail);
 
 describe('readDraftedBook', () => {
-  it('should read the book record and the requirements it names', () => {
+  it.each([
+    {
+      condition: 'they name a book and a slice of one',
+      kept: [
+        buildRequirement('base:code'),
+        buildRequirement('ghost'),
+      ],
+      requires: '["base:code", ghost]',
+    },
+    {
+      condition: 'one cannot be read, and is left out',
+      kept: [],
+      requires: '["Not a book!"]',
+    },
+  ])('should read the book record and its requirements when $condition', ({ kept, requires }) => {
     // Act
-    const read = buildReadBook('std', baseFiles);
+    const read = buildReadBook('std', {
+      ...baseFiles,
+      'book.yaml': buildYamlFile(`{ id: std, requires: ${requires} }`),
+    });
 
     // Assert
     expect(read.book).toStrictEqual({
       id: buildBookId('std'),
-      requires: [
-        {
-          book: buildBookId('base'),
-          slice: '_code',
-        },
-        {
-          book: buildBookId('ghost'),
-          slice: undefined,
-        },
-      ],
+      requires: kept,
     });
   });
 
@@ -218,25 +129,13 @@ describe('readDraftedBook', () => {
 
     // Assert
     expect(chapters).toStrictEqual([
-      {
-        id: ChapterId.create('core'),
-        layer: Layer.Core,
-        parent: undefined,
-        requires: [],
-        sets: new Map(),
-      },
-      {
-        id: ChapterId.create('python'),
+      buildChapterRecord('core'),
+      buildChapterRecord('python', {
         layer: Layer.Languages,
-        parent: undefined,
-        requires: [],
-        sets: new Map(),
-      },
-      {
-        id: ChapterId.create('django'),
+      }),
+      buildChapterRecord('django', {
         layer: Layer.Languages,
         parent: ChapterId.create('python'),
-        requires: [],
         sets: new Map([
           [
             'width',
@@ -248,111 +147,62 @@ describe('readDraftedBook', () => {
             },
           ],
         ]),
-      },
+      }),
     ]);
   });
 
-  it('should read every record of the vocabularies, markers and rules, and every place that holds a file', () => {
+  it('should read every record of the vocabularies, markers and rules, and every place that holds a file, in no context of other books', () => {
     // Act
-    const { concepts, factTypes, findings, markers, parameters, places, rules } = wholeBook;
+    const { concepts, context, factTypes, findings, markers, parameters, places, rules } =
+      wholeBook;
 
     // Assert
-    expect([
-      concepts.map((concept) => concept.id),
-      factTypes.map((factType) => factType.id),
-      markers.map((marker) => marker.id),
-      parameters.map((parameter) => parameter.id),
-      rules.map((rule) => [
-        rule.id,
-        rule.statement,
-      ]),
-      places,
+    expect({
+      context,
       findings,
-    ]).toStrictEqual([
-      [
-        'code',
+      places: places.map(Place.getName),
+      records: [
+        concepts,
+        factTypes,
+        markers,
+        parameters,
+        rules,
+      ].map((records) => records.map(({ id }) => id)),
+      statements: rules.map((rule) => rule.statement),
+    }).toStrictEqual({
+      context: {
+        books: [],
+        chapters: new Set(),
+        rules: [],
+        settings: [],
+      },
+      findings: [],
+      places: [
+        'core',
+        'core:code',
+        'python',
+        'django',
       ],
-      [
-        'code-calls-code',
-      ],
-      [
-        'code.regex',
-      ],
-      [
-        'width',
-      ],
-      [
+      records: [
+        [
+          'code',
+        ],
+        [
+          'code-calls-code',
+        ],
+        [
+          'code.regex',
+        ],
+        [
+          'width',
+        ],
         [
           'keep-it',
-          'Keep it.',
         ],
       ],
-      [
-        {
-          chapter: ChapterId.create('core'),
-          slice: undefined,
-        },
-        {
-          chapter: ChapterId.create('core'),
-          slice: '_code',
-        },
-        {
-          chapter: ChapterId.create('python'),
-          slice: undefined,
-        },
-        {
-          chapter: ChapterId.create('django'),
-          slice: undefined,
-        },
+      statements: [
+        'Keep it.',
       ],
-      [],
-    ]);
-  });
-
-  it('should leave out of the book record a requirement it cannot read', () => {
-    // Act
-    const read = buildReadBook('std', {
-      ...baseFiles,
-      'book.yaml': {
-        yaml: buildMap({
-          id: 'std',
-          requires: [
-            'Not a book!',
-          ],
-        }),
-      },
-    });
-
-    // Assert
-    expect(read.book).toStrictEqual({
-      id: buildBookId('std'),
-      requires: [],
-    });
-  });
-
-  it('should read no chapter of a record of no map', () => {
-    // Act
-    const read = buildReadBook('std', {
-      ...baseFiles,
-      'core/chapter.yaml': {
-        yaml: [],
-      },
-    });
-
-    // Assert
-    expect(read.chapters).toStrictEqual([]);
-  });
-
-  it('should read a book in no context of other books', () => {
-    // Act
-    const { context } = wholeBook;
-
-    // Assert
-    expect(context).toStrictEqual({
-      books: [],
-      chapters: new Set(),
-      rules: [],
-      settings: [],
     });
   });
 
@@ -360,76 +210,49 @@ describe('readDraftedBook', () => {
     // Act
     const { findings, presets } = buildReadBook('std', {
       ...baseFiles,
-      'core/markers.yaml': {
-        yaml: [
-          buildMap({
-            concept: 'spec',
-            glob: [
-              '**/*.test.*',
-            ],
-            id: 'spec.path',
-            neg: [
-              'a.ts',
-            ],
-            pos: [
-              'a.test.ts',
-            ],
-          }),
-        ],
-      },
+      'core/markers.yaml': buildYamlFile(
+        '- { id: spec.path, concept: spec, glob: ["**/*.test.*"], pos: [a.test.ts], neg: [a.ts] }',
+      ),
       'core/presets/plugins/__tests__/a.test.ts': {
         text: 'test',
       },
       'core/presets/plugins/a.ts': {
         text: 'plugin',
       },
-      'core/vocabulary.yaml': {
-        yaml: buildMap({
-          concepts: [
-            buildConcept({
-              id: 'test-code',
-            }),
-            buildConcept({
-              id: 'spec',
-              kindOf: 'test-code',
-            }),
-          ],
-          'fact-types': [],
-          parameters: [],
-        }),
-      },
+      'core/vocabulary.yaml': buildVocabulary({
+        concepts: [
+          buildConcept({
+            id: 'test-code',
+          }),
+          buildConcept({
+            id: 'spec',
+            kindOf: 'test-code',
+          }),
+        ],
+      }),
     });
 
     // Assert
-    expect([
+    expect({
       findings,
-      presets.uncopied,
-    ]).toStrictEqual([
-      [
-        {
-          code: FindingCode.UnknownFile,
-          detail: [
-            FindingReason.FileNotCopied,
-          ],
-          family: LawFamily.Books,
-          subject: 'core/presets/plugins/a.ts',
-        },
+      uncopied: presets.uncopied,
+    }).toStrictEqual({
+      findings: [
+        prepareFinding(LawFamily.Books, FindingCode.UnknownFile)(
+          'core/presets/plugins/a.ts',
+          FindingReason.FileNotCopied,
+        ),
       ],
-      [
+      uncopied: [
         'core/presets/plugins/a.ts',
       ],
-    ]);
+    });
   });
 
-  it('should read no book record, finding it missing, when the book has none', () => {
+  it('should read no book record when the book has none', () => {
     // Act
     const read = buildReadBook('std', {
-      'core/chapter.yaml': {
-        yaml: buildMap({
-          requires: [],
-          sets: buildMap({}),
-        }),
-      },
+      'core/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
     });
 
     // Assert
@@ -442,153 +265,152 @@ describe('readDraftedBook', () => {
     readonly findings: readonly Finding[];
   }>([
     {
+      condition: 'an unreadable book record',
       files: {
-        ...baseFiles,
         'book.yaml': {
           unreadable: YamlRefusal.Unparsable,
         },
       },
       findings: [
-        {
-          code: FindingCode.Unreadable,
-          detail: [
-            YamlRefusal.Unparsable,
-          ],
-          family: LawFamily.Records,
-          subject: 'book.yaml',
-        },
+        buildFound(FindingCode.Unreadable, 'book.yaml', YamlRefusal.Unparsable),
       ],
-      condition: 'it holds an unreadable book record',
     },
     {
+      condition: 'a book record of no map',
       files: {
-        ...baseFiles,
-        'book.yaml': {
-          yaml: [
-            'std',
-          ],
-        },
+        'book.yaml': buildYamlFile('[std]'),
       },
       findings: [
-        {
-          code: FindingCode.NotRecord,
-          detail: [
-            YamlKind.List,
-          ],
-          family: LawFamily.Records,
-          subject: 'book.yaml',
-        },
+        buildFound(FindingCode.NotRecord, 'book.yaml', YamlKind.List),
       ],
-      condition: 'it holds a book record of no map',
     },
     {
+      condition: 'a book record of no id',
       files: {
-        ...baseFiles,
-        'book.yaml': {
-          yaml: buildMap({
-            requires: [],
-          }),
-        },
+        'book.yaml': buildYamlFile('{ requires: [] }'),
       },
       findings: [
-        {
-          code: FindingCode.MissingField,
-          detail: [
-            'id',
-          ],
-          family: LawFamily.Records,
-          subject: 'book.yaml',
-        },
+        buildFound(FindingCode.MissingField, 'book.yaml', 'id'),
       ],
-      condition: 'it holds a book record of no id',
     },
     {
+      condition: 'a core that requires a chapter',
       files: {
-        ...baseFiles,
-        'core/chapter.yaml': {
-          yaml: buildMap({
-            requires: [
-              'react',
-            ],
-            sets: buildMap({}),
-          }),
-        },
+        'core/chapter.yaml': buildYamlFile('{ requires: [react], sets: {} }'),
       },
       findings: [
-        {
-          code: FindingCode.BadValue,
-          detail: [
-            FindingReason.CoreRequires,
-            'requires',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
+        buildFound(FindingCode.BadValue, 'core', FindingReason.CoreRequires, 'requires'),
       ],
-      condition: 'it holds a core that requires a chapter',
     },
     {
+      condition: 'a chapter record of no sets',
       files: {
-        ...baseFiles,
-        'core/chapter.yaml': {
-          yaml: [],
-        },
+        'core/chapter.yaml': buildYamlFile('{ requires: [] }'),
       },
       findings: [
-        {
-          code: FindingCode.NotRecord,
-          detail: [
-            YamlKind.List,
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
+        buildFound(FindingCode.MissingField, 'core', 'sets'),
       ],
-      condition: 'it holds a chapter record of no map',
     },
     {
+      condition: 'a chapter past core that requires another',
       files: {
-        ...baseFiles,
-        'core/vocabulary.yaml': {
-          yaml: [],
-        },
+        'languages/@python/chapter.yaml': buildYamlFile('{ requires: [core], sets: {} }'),
+        'languages/@python/markers.yaml': noMarkers,
+        'languages/@python/vocabulary.yaml': emptyVocabulary,
+      },
+      findings: [],
+    },
+    {
+      condition: 'a setting whose concepts hold a number',
+      files: {
+        'core/chapter.yaml': buildYamlFile(
+          '{ requires: [], sets: { width: { value: 1, in: [1] } } }',
+        ),
       },
       findings: [
-        {
-          code: FindingCode.NotRecord,
-          detail: [
-            YamlKind.List,
-          ],
-          family: LawFamily.Records,
-          subject: 'core/vocabulary.yaml',
-        },
+        buildFound(FindingCode.WrongType, 'core', FindingReason.ConceptsExpected, 'sets.width.in'),
       ],
-      condition: 'it holds a vocabulary of no map',
     },
     {
+      condition: 'a vocabulary of no map',
       files: {
-        ...baseFiles,
+        'core/vocabulary.yaml': buildYamlFile('[]'),
+      },
+      findings: [
+        buildFound(FindingCode.NotRecord, 'core/vocabulary.yaml', YamlKind.List),
+      ],
+    },
+    {
+      condition: 'an unreadable vocabulary',
+      files: {
         'core/vocabulary.yaml': {
           unreadable: YamlRefusal.TooDeep,
         },
       },
       findings: [
-        {
-          code: FindingCode.Unreadable,
-          detail: [
-            YamlRefusal.TooDeep,
-          ],
-          family: LawFamily.Records,
-          subject: 'core/vocabulary.yaml',
-        },
+        buildFound(FindingCode.Unreadable, 'core/vocabulary.yaml', YamlRefusal.TooDeep),
       ],
-      condition: 'it holds an unreadable vocabulary',
     },
     {
+      condition: 'a vocabulary whose concepts are no list',
       files: {
-        ...baseFiles,
+        'core/vocabulary.yaml': buildVocabulary({
+          concepts: 'code',
+        }),
+      },
+      findings: [
+        buildFound(
+          FindingCode.WrongType,
+          'core/vocabulary.yaml',
+          FindingReason.ListExpected,
+          'concepts',
+        ),
+        buildFound(FindingCode.NotList, 'core/vocabulary.yaml:concepts', YamlKind.Text),
+      ],
+    },
+    {
+      condition: 'two concepts of one id',
+      files: {
+        'core/vocabulary.yaml': buildVocabulary({
+          concepts: [
+            buildConcept({
+              id: 'code',
+            }),
+            buildConcept({
+              id: 'code',
+            }),
+          ],
+        }),
+      },
+      findings: [
+        buildFound(FindingCode.DuplicateId, 'code', 'core/vocabulary.yaml:concepts#2'),
+      ],
+    },
+    {
+      condition: 'unreadable markers',
+      files: {
+        'core/markers.yaml': {
+          unreadable: YamlRefusal.Unparsable,
+        },
+      },
+      findings: [
+        buildFound(FindingCode.Unreadable, 'core/markers.yaml', YamlRefusal.Unparsable),
+      ],
+    },
+    {
+      condition: 'a marker of no map',
+      files: {
+        'core/markers.yaml': buildYamlFile('[code]'),
+      },
+      findings: [
+        buildFound(FindingCode.NotRecord, 'core/markers.yaml#1', YamlKind.Text),
+      ],
+    },
+    {
+      condition: 'a rule whose front matter is no map',
+      files: {
         ...sliceFiles,
-        'core/_code/rules/keep-it.md': {
+        [RULE_PATH]: {
           rule: {
             body: RULE_BODY,
             front: [],
@@ -596,22 +418,14 @@ describe('readDraftedBook', () => {
         },
       },
       findings: [
-        {
-          code: FindingCode.NotRecord,
-          detail: [
-            YamlKind.List,
-          ],
-          family: LawFamily.Records,
-          subject: 'keep-it',
-        },
+        buildFound(FindingCode.NotRecord, 'keep-it', YamlKind.List),
       ],
-      condition: 'it holds a rule whose front matter is no map',
     },
     {
+      condition: 'a rule of no Why and no Examples',
       files: {
-        ...baseFiles,
         ...sliceFiles,
-        'core/_code/rules/keep-it.md': {
+        [RULE_PATH]: {
           rule: {
             body: 'Keep it.\n',
             front: ruleFront,
@@ -619,247 +433,62 @@ describe('readDraftedBook', () => {
         },
       },
       findings: [
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Why,
-          ],
-          family: LawFamily.Records,
-          subject: 'keep-it',
-        },
-        {
-          code: FindingCode.MissingSection,
-          detail: [
-            RuleSection.Examples,
-          ],
-          family: LawFamily.Records,
-          subject: 'keep-it',
-        },
+        buildFound(FindingCode.MissingSection, 'keep-it', RuleSection.Why),
+        buildFound(FindingCode.MissingSection, 'keep-it', RuleSection.Examples),
       ],
-      condition: 'it holds a rule of no Why and no Examples',
     },
-    {
-      files: {
-        ...baseFiles,
-        'core/chapter.yaml': {
-          yaml: buildMap({
-            requires: [],
-          }),
-        },
-      },
-      findings: [
-        {
-          code: FindingCode.MissingField,
-          detail: [
-            'sets',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
-      ],
-      condition: 'it holds a chapter record of no sets',
-    },
-    {
-      files: {
-        ...baseFiles,
-        'languages/@python/chapter.yaml': {
-          yaml: buildMap({
-            requires: [
-              'core',
-            ],
-            sets: buildMap({}),
-          }),
-        },
-        'languages/@python/markers.yaml': {
-          yaml: [],
-        },
-        'languages/@python/vocabulary.yaml': {
-          yaml: emptyVocabulary,
-        },
-      },
-      findings: [],
-      condition: 'it holds a chapter past core that requires another',
-    },
-    {
-      files: {
-        ...baseFiles,
-        'core/chapter.yaml': {
-          yaml: buildMap({
-            requires: [],
-            sets: buildMap({
-              width: buildMap({
-                in: [
-                  1,
-                ],
-                value: 1,
-              }),
-            }),
-          }),
-        },
-      },
-      findings: [
-        {
-          code: FindingCode.WrongType,
-          detail: [
-            FindingReason.ConceptsExpected,
-            'sets.width.in',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
-      ],
-      condition: 'it holds a setting whose concepts hold a number',
-    },
-    {
-      files: {
-        ...baseFiles,
-        'core/vocabulary.yaml': {
-          yaml: buildMap({
-            concepts: 'code',
-            'fact-types': [],
-            parameters: [],
-          }),
-        },
-      },
-      findings: [
-        {
-          code: FindingCode.WrongType,
-          detail: [
-            FindingReason.ListExpected,
-            'concepts',
-          ],
-          family: LawFamily.Records,
-          subject: 'core/vocabulary.yaml',
-        },
-        {
-          code: FindingCode.NotList,
-          detail: [
-            YamlKind.Text,
-          ],
-          family: LawFamily.Records,
-          subject: 'core/vocabulary.yaml:concepts',
-        },
-      ],
-      condition: 'it holds a vocabulary whose concepts are no list',
-    },
-    {
-      files: {
-        ...baseFiles,
-        'core/vocabulary.yaml': {
-          yaml: buildMap({
-            concepts: [
-              buildConcept({
-                id: 'code',
-              }),
-              buildConcept({
-                id: 'code',
-              }),
-            ],
-            'fact-types': [],
-            parameters: [],
-          }),
-        },
-      },
-      findings: [
-        {
-          code: FindingCode.DuplicateId,
-          detail: [
-            'core/vocabulary.yaml:concepts#2',
-          ],
-          family: LawFamily.Records,
-          subject: 'code',
-        },
-      ],
-      condition: 'it holds two concepts of one id',
-    },
-    {
-      files: {
-        ...baseFiles,
-        'core/markers.yaml': {
-          unreadable: YamlRefusal.Unparsable,
-        },
-      },
-      findings: [
-        {
-          code: FindingCode.Unreadable,
-          detail: [
-            YamlRefusal.Unparsable,
-          ],
-          family: LawFamily.Records,
-          subject: 'core/markers.yaml',
-        },
-      ],
-      condition: 'it holds unreadable markers',
-    },
-    {
-      files: {
-        ...baseFiles,
-        'core/markers.yaml': {
-          yaml: [
-            'code',
-          ],
-        },
-      },
-      findings: [
-        {
-          code: FindingCode.NotRecord,
-          detail: [
-            YamlKind.Text,
-          ],
-          family: LawFamily.Records,
-          subject: 'core/markers.yaml#1',
-        },
-      ],
-      condition: 'it holds a marker of no map',
-    },
-  ])('should find what a book breaks when $condition', ({ files, findings }) => {
+  ])('should find what a book breaks when it holds $condition', ({ files, findings }) => {
     // Act
-    const read = buildReadBook('std', files);
+    const read = buildReadBook('std', {
+      ...baseFiles,
+      ...files,
+    });
 
     // Assert
     expect(read.findings).toStrictEqual(findings);
   });
 
-  it('should keep only the settings written as a value and a list of concepts', () => {
+  it('should find a chapter record of no map, and read no chapter of it', () => {
     // Act
-    const read = buildReadBook('std', {
+    const { chapters, findings } = buildReadBook('std', {
       ...baseFiles,
-      'core/chapter.yaml': {
-        yaml: buildMap({
-          requires: [],
-          sets: buildMap({
-            bare: 'x',
-            more: buildMap({
-              in: [],
-              more: 1,
-              value: 1,
-            }),
-            noIn: buildMap({
-              value: 1,
-            }),
-            noValue: buildMap({
-              in: [],
-            }),
-            wrongIn: buildMap({
-              in: 'code',
-              value: 1,
-            }),
-          }),
-        }),
-      },
+      'core/chapter.yaml': buildYamlFile('[]'),
     });
 
     // Assert
-    expect([
-      read.chapters,
-      read.findings,
-    ]).toStrictEqual([
-      [
-        {
-          id: ChapterId.create('core'),
-          layer: Layer.Core,
-          parent: undefined,
-          requires: [],
+    expect({
+      chapters,
+      findings,
+    }).toStrictEqual({
+      chapters: [],
+      findings: [
+        buildFound(FindingCode.NotRecord, 'core', YamlKind.List),
+      ],
+    });
+  });
+
+  it('should keep only the settings written as a value and a list of concepts', () => {
+    // Act
+    const { chapters, findings } = buildReadBook('std', {
+      ...baseFiles,
+      'core/chapter.yaml': buildYamlFile(`
+        requires: []
+        sets:
+          bare: x
+          more: { value: 1, in: [], more: 1 }
+          noIn: { value: 1 }
+          noValue: { in: [] }
+          wrongIn: { value: 1, in: code }
+      `),
+    });
+
+    // Assert
+    expect({
+      chapters,
+      findings,
+    }).toStrictEqual({
+      chapters: [
+        buildChapterRecord('core', {
           sets: new Map([
             [
               'more',
@@ -869,93 +498,80 @@ describe('readDraftedBook', () => {
               },
             ],
           ]),
-        },
+        }),
       ],
-      [
-        {
-          code: FindingCode.WrongType,
-          detail: [
-            FindingReason.SetItemExpected,
-            'sets.bare',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
-        {
-          code: FindingCode.ExtraField,
-          detail: [
-            'sets.more.more',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
-        {
-          code: FindingCode.MissingField,
-          detail: [
-            'sets.noIn.in',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
-        {
-          code: FindingCode.MissingField,
-          detail: [
-            'sets.noValue.value',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
-        {
-          code: FindingCode.WrongType,
-          detail: [
-            FindingReason.ConceptsExpected,
-            'sets.wrongIn.in',
-          ],
-          family: LawFamily.Records,
-          subject: 'core',
-        },
+      findings: [
+        buildFound(FindingCode.WrongType, 'core', FindingReason.SetItemExpected, 'sets.bare'),
+        buildFound(FindingCode.ExtraField, 'core', 'sets.more.more'),
+        buildFound(FindingCode.MissingField, 'core', 'sets.noIn.in'),
+        buildFound(FindingCode.MissingField, 'core', 'sets.noValue.value'),
+        buildFound(
+          FindingCode.WrongType,
+          'core',
+          FindingReason.ConceptsExpected,
+          'sets.wrongIn.in',
+        ),
       ],
-    ]);
+    });
   });
 
   it.each<{
     readonly condition: string;
+    readonly decoded: ReadonlyMap<string, YamlRead>;
     readonly findings: readonly Finding[];
-    readonly front: YamlRead | undefined;
   }>([
     {
       condition: 'no front matter is read',
+      decoded: new Map(),
       findings: [],
-      front: undefined,
     },
     {
       condition: 'its front matter cannot be read',
+      decoded: new Map([
+        [
+          RULE_PATH,
+          {
+            cause: YamlRefusal.KeyNotScalar,
+            status: YamlReadStatus.Refused,
+          },
+        ],
+      ]),
       findings: [
-        {
-          code: FindingCode.Unreadable,
-          detail: [
-            YamlRefusal.KeyNotScalar,
-          ],
-          family: LawFamily.Records,
-          subject: 'keep-it',
-        },
+        buildFound(FindingCode.Unreadable, 'keep-it', YamlRefusal.KeyNotScalar),
       ],
-      front: {
-        cause: YamlRefusal.KeyNotScalar,
-        status: YamlReadStatus.Refused,
-      },
     },
-  ])('should read no rule of a front matter when $condition', ({ findings, front }) => {
+  ])('should read no rule of a front matter when $condition', ({ decoded, findings }) => {
+    // Arrange
+    const tree = readBookTree('std', [
+      ...Object.keys(baseFiles),
+      ...Object.keys(sliceFiles),
+      RULE_PATH,
+    ]);
+    const parts = cutRuleFile(`---\nfront: matter\n---\n\n${RULE_BODY}`);
+
     // Act
-    const read = readFront(front);
+    const read = readDraftedBook(
+      {
+        decoding: [],
+        rules: tree.files
+          .filter((file) => file.path === RULE_PATH)
+          .map((file) => ({
+            file,
+            parts,
+          })),
+        texts: new Map(),
+        tree,
+      },
+      decoded,
+    );
 
     // Assert
-    expect([
-      read.rules,
-      read.findings,
-    ]).toStrictEqual([
-      [],
+    expect({
+      findings: read.findings,
+      rules: read.rules,
+    }).toStrictEqual({
       findings,
-    ]);
+      rules: [],
+    });
   });
 });

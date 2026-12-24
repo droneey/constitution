@@ -1,65 +1,44 @@
 import { describe, expect, it } from 'bun:test';
 
-import { writeVariable } from '../../../document/value-objects';
 import { DefinitionTerms, RuleTerms } from '../rule-terms.value-object';
-import { buildBookWords, buildConceptRecord, buildRule } from './vocabulary.fixtures';
+import { buildRule, buildRuleTerms, readBookWords, readConcept } from './vocabulary.fixtures';
 
-const ruleConcept = buildConceptRecord({
-  admitted: [
-    'norm',
-  ],
-  definition: 'A **rule** is a **law** about **ghosts**, **norms** and **snakes**.',
-  id: 'rule',
-  preferred: 'rule',
+const words = readBookWords(`
+  - { id: rule, preferred: rule, admitted: [norm] }
+  - { id: law, preferred: law }
+  - { id: record-a, preferred: record }
+  - { id: record-b, preferred: record }
+  - { id: rule-file, preferred: rule file }
+  - { id: surrender, preferred: surrender, admitted: [give up] }
+  - { id: snake, chapter: python, preferred: snake }
+  - { id: test-file, chapter: python, preferred: test file }
+`);
+
+const readTerms = (statement: string, bookWords = words): RuleTerms =>
+  RuleTerms.read(
+    bookWords,
+    buildRule({
+      id: 'keep-it',
+      statement,
+    }),
+  );
+
+const buildHit = (
+  start: number,
+  end: number,
+  ...concepts: readonly string[]
+): RuleTerms['terms'][number] => ({
+  concepts: new Set(concepts),
+  end,
+  start,
 });
-
-const words = buildBookWords([
-  ruleConcept,
-  buildConceptRecord({
-    id: 'law',
-    preferred: 'law',
-  }),
-  buildConceptRecord({
-    id: 'record-a',
-    preferred: 'record',
-  }),
-  buildConceptRecord({
-    id: 'record-b',
-    preferred: 'record',
-  }),
-  buildConceptRecord({
-    id: 'rule-file',
-    preferred: 'rule file',
-  }),
-  buildConceptRecord({
-    admitted: [
-      'give up',
-    ],
-    id: 'surrender',
-    preferred: 'surrender',
-  }),
-  buildConceptRecord({
-    chapter: 'python',
-    id: 'snake',
-    preferred: 'snake',
-  }),
-  buildConceptRecord({
-    chapter: 'python',
-    id: 'test-file',
-    preferred: 'test file',
-  }),
-]);
 
 describe('RuleTerms.read', () => {
   it('should read the terms of a rule: each bold term where it lies, the concepts it uses and exempts, and each term to check', () => {
-    // Arrange
-    const rule = buildRule({
-      id: 'keep-rules-short',
-      statement: `Keep each **rule** short and its **norm** clear; **give up** a **record**, never **gives up** a **snake**, nor a **ghost**, \`**code**\` or ${writeVariable('parameter.width')}; each rule file holds it, no test file. Exempt: a **norm** of a **surrender**.`,
-    });
-
     // Act
-    const terms = RuleTerms.read(words, rule);
+    const terms = readTerms(
+      `Keep each **rule** short and its **norm** clear; **give up** a **record**, never **gives up** a **snake**, nor a **ghost**, \`**code**\` or \${parameter.width}; each rule file holds it, no test file. Exempt: a **norm** of a **surrender**.`,
+    );
 
     // Assert
     expect(terms).toStrictEqual({
@@ -91,66 +70,15 @@ describe('RuleTerms.read', () => {
         'snake',
       ],
       terms: [
-        {
-          concepts: new Set([
-            'rule',
-          ]),
-          end: 18,
-          start: 10,
-        },
-        {
-          concepts: new Set([
-            'rule',
-          ]),
-          end: 41,
-          start: 33,
-        },
-        {
-          concepts: new Set([
-            'surrender',
-          ]),
-          end: 60,
-          start: 49,
-        },
-        {
-          concepts: new Set([
-            'record-a',
-            'record-b',
-          ]),
-          end: 73,
-          start: 63,
-        },
-        {
-          concepts: new Set([
-            'surrender',
-          ]),
-          end: 93,
-          start: 81,
-        },
-        {
-          concepts: new Set(),
-          end: 105,
-          start: 96,
-        },
-        {
-          concepts: new Set(),
-          end: 122,
-          start: 113,
-        },
-        {
-          concepts: new Set([
-            'rule',
-          ]),
-          end: 215,
-          start: 207,
-        },
-        {
-          concepts: new Set([
-            'surrender',
-          ]),
-          end: 234,
-          start: 221,
-        },
+        buildHit(10, 18, 'rule'),
+        buildHit(33, 41, 'rule'),
+        buildHit(49, 60, 'surrender'),
+        buildHit(63, 73, 'record-a', 'record-b'),
+        buildHit(81, 93, 'surrender'),
+        buildHit(96, 105),
+        buildHit(113, 122),
+        buildHit(207, 215, 'rule'),
+        buildHit(221, 234, 'surrender'),
       ],
       unmarked: [
         'rule file',
@@ -176,12 +104,12 @@ describe('RuleTerms.read', () => {
           word: 'give up',
         },
       ],
-      condition: 'when it writes the phrasal verb as its word',
+      condition: 'it writes the phrasal verb as its word',
       statement: 'Never **give up** a rule.',
     },
     {
       admitted: [],
-      condition: 'when it writes another form of the verb',
+      condition: 'it writes another form of the verb',
       statement: 'Never **gives up** a rule.',
     },
     {
@@ -191,65 +119,36 @@ describe('RuleTerms.read', () => {
           word: 'norm',
         },
       ],
-      condition: 'when it writes an admitted word of one part as a plural',
+      condition: 'it writes an admitted word of one part as a plural',
       statement: 'Keep the **norms**.',
     },
-  ])('should read each admitted word a bold term writes $condition', ({ admitted, statement }) => {
-    // Act
-    const terms = RuleTerms.read(
-      words,
-      buildRule({
-        id: 'keep-it',
-        statement,
-      }),
-    );
+  ])(
+    'should read each admitted word a bold term writes when $condition',
+    ({ admitted, statement }) => {
+      // Act
+      const terms = readTerms(statement);
 
-    // Assert
-    expect(terms.admitted).toStrictEqual(admitted);
-  });
+      // Assert
+      expect(terms.admitted).toStrictEqual(admitted);
+    },
+  );
 
   it('should read an admitted word of many concepts as the first concept by code point, and the concepts outside the scope in that order', () => {
     // Arrange
-    const shared = buildBookWords([
-      buildConceptRecord({
-        admitted: [
-          'canon',
-        ],
-        id: 'zeta',
-        preferred: 'zeta',
-      }),
-      buildConceptRecord({
-        admitted: [
-          'canon',
-        ],
-        id: 'alpha',
-        preferred: 'alpha',
-      }),
-      buildConceptRecord({
-        chapter: 'python',
-        id: 'zeta-snake',
-        preferred: 'viper',
-      }),
-      buildConceptRecord({
-        chapter: 'python',
-        id: 'alpha-snake',
-        preferred: 'viper',
-      }),
-    ]);
+    const shared = readBookWords(`
+      - { id: zeta, admitted: [canon] }
+      - { id: alpha, admitted: [canon] }
+      - { id: zeta-snake, chapter: python, preferred: viper }
+      - { id: alpha-snake, chapter: python, preferred: viper }
+    `);
 
     // Act
-    const terms = RuleTerms.read(
-      shared,
-      buildRule({
-        id: 'keep-it',
-        statement: 'Keep the **canon** and the **viper**.',
-      }),
-    );
+    const { admitted, outside } = readTerms('Keep the **canon** and the **viper**.', shared);
 
     // Assert
     expect({
-      admitted: terms.admitted,
-      outside: terms.outside,
+      admitted,
+      outside,
     }).toStrictEqual({
       admitted: [
         {
@@ -266,13 +165,7 @@ describe('RuleTerms.read', () => {
 
   it('should list each unmarked word of many parts once by code point, and no unmarked word of one part', () => {
     // Act
-    const terms = RuleTerms.read(
-      words,
-      buildRule({
-        id: 'keep-it',
-        statement: 'Each rule file and each rule file give up a law.',
-      }),
-    );
+    const terms = readTerms('Each rule file and each rule file give up a law.');
 
     // Assert
     expect(terms.unmarked).toStrictEqual([
@@ -282,78 +175,53 @@ describe('RuleTerms.read', () => {
   });
 
   it('should read no term of a rule that marks none', () => {
-    // Arrange
-    const rule = buildRule({
-      id: 'keep-it',
-      statement: 'Keep it.',
-    });
-
     // Act
-    const terms = RuleTerms.read(words, rule);
+    const terms = readTerms('Keep it.');
 
     // Assert
-    expect(terms).toStrictEqual({
-      admitted: [],
-      ambiguous: [],
-      exempts: new Set(),
-      nothing: [],
-      outside: [],
-      terms: [],
-      unmarked: [],
-      uses: new Set(),
-    });
+    expect(terms).toStrictEqual(buildRuleTerms());
   });
 });
 
 describe('DefinitionTerms.read', () => {
-  it('should read the other concepts a definition names after its own term, and each term that names none it sees', () => {
-    // Act
-    const terms = DefinitionTerms.read(words, ruleConcept);
-
-    // Assert
-    expect(terms).toStrictEqual({
-      names: new Set([
+  it.each<{
+    readonly condition: string;
+    readonly fields: string;
+    readonly names: readonly string[];
+    readonly nothing: readonly string[];
+  }>([
+    {
+      condition: 'it names other concepts after its own term, and words no concept it sees has',
+      fields:
+        '{ id: rule, definition: "A **rule** is a **law** about **ghosts**, **norms** and **snakes**." }',
+      names: [
         'law',
-      ]),
+      ],
       nothing: [
         'ghosts',
         'snakes',
       ],
-    });
-  });
-
-  it("should skip a definition's first bold term, its own, even where it names nothing", () => {
-    // Arrange
-    const concept = buildConceptRecord({
-      definition: 'A **statute** is a **law**.',
-      id: 'law',
-      preferred: 'law',
-    });
-
+    },
+    {
+      condition: 'its first bold term, its own, names nothing',
+      fields: '{ id: law, definition: A **statute** is a **law**. }',
+      names: [],
+      nothing: [],
+    },
+    {
+      condition: 'it is missing',
+      fields: '{ id: law }',
+      names: [],
+      nothing: [],
+    },
+  ])('should read the terms of a definition when $condition', ({ fields, names, nothing }) => {
     // Act
-    const terms = DefinitionTerms.read(words, concept);
+    const terms = DefinitionTerms.read(words, readConcept(fields));
 
     // Assert
     expect(terms).toStrictEqual({
-      names: new Set(),
-      nothing: [],
-    });
-  });
-
-  it('should read no term of a concept with no definition', () => {
-    // Arrange
-    const concept = buildConceptRecord({
-      id: 'law',
-      preferred: 'law',
-    });
-
-    // Act
-    const terms = DefinitionTerms.read(words, concept);
-
-    // Assert
-    expect(terms).toStrictEqual({
-      names: new Set(),
-      nothing: [],
+      names: new Set(names),
+      nothing,
     });
   });
 });

@@ -1,251 +1,146 @@
 import { describe, expect, it } from 'bun:test';
 
-import { YamlReadStatus } from '..';
-import type { YamlMap, YamlTagged } from '../yaml-value.value-object';
-import { YamlKind, YamlRead, YamlRefusal, YamlValue } from '../yaml-value.value-object';
+import {
+  YamlKind,
+  YamlRead,
+  YamlReadStatus,
+  YamlRefusal,
+  YamlValue,
+} from '../yaml-value.value-object';
 
-const map: YamlMap = new Map([
+const map = new Map([
   [
     'id',
     'std',
   ],
 ]);
 
-const tagged: YamlTagged = {
+const list = [
+  'a',
+  2,
+];
+
+const tagged = {
   tag: 'regex',
   value: 'spoon',
 };
 
-describe('YamlValue.readAsList', () => {
+describe('YamlValue', () => {
   it.each<{
     readonly condition: string;
     readonly node: YamlValue;
-    readonly read: readonly YamlValue[] | undefined;
+    readonly read: (node: YamlValue) => YamlValue;
   }>([
     {
-      condition: 'it is a list',
-      node: [
-        'a',
-      ],
-      read: [
-        'a',
-      ],
+      condition: 'a list read as a list',
+      node: list,
+      read: YamlValue.readAsList,
     },
     {
-      condition: 'it is a map',
+      condition: 'a map read as a map',
       node: map,
-      read: undefined,
+      read: YamlValue.readAsMap,
     },
     {
-      condition: 'it is a text',
-      node: 'a',
-      read: undefined,
-    },
-  ])('should read a node as $read when $condition', ({ node, read }) => {
-    // Act
-    const list = YamlValue.readAsList(node);
-
-    // Assert
-    expect(list).toStrictEqual(read);
-  });
-});
-
-describe('YamlValue.readAsMap', () => {
-  it.each<{
-    readonly condition: string;
-    readonly node: YamlValue;
-    readonly read: YamlMap | undefined;
-  }>([
-    {
-      condition: 'it is a map',
-      node: map,
-      read: map,
-    },
-    {
-      condition: 'it is a list',
-      node: [],
-      read: undefined,
-    },
-    {
-      condition: 'it is a tagged node',
+      condition: 'a tagged node read as one',
       node: tagged,
-      read: undefined,
-    },
-  ])('should read a node as $read when $condition', ({ node, read }) => {
-    // Act
-    const found = YamlValue.readAsMap(node);
-
-    // Assert
-    expect(found).toStrictEqual(read);
-  });
-});
-
-describe('YamlValue.readAsTagged', () => {
-  it.each<{
-    readonly condition: string;
-    readonly node: YamlValue;
-    readonly read: YamlTagged | undefined;
-  }>([
-    {
-      condition: 'it is a tagged node',
-      node: tagged,
-      read: tagged,
+      read: YamlValue.readAsTagged,
     },
     {
-      condition: 'it is a list',
-      node: [],
-      read: undefined,
-    },
-    {
-      condition: 'it is a map',
-      node: map,
-      read: undefined,
-    },
-    {
-      condition: 'it is a number',
-      node: 3,
-      read: undefined,
-    },
-  ])('should read a node as $read when $condition', ({ node, read }) => {
-    // Act
-    const found = YamlValue.readAsTagged(node);
-
-    // Assert
-    expect(found).toStrictEqual(read);
-  });
-});
-
-describe('YamlValue.readAsText', () => {
-  it.each<{
-    readonly condition: string;
-    readonly node: YamlValue;
-    readonly read: string | undefined;
-  }>([
-    {
-      condition: 'it is a text',
+      condition: 'a text read as a text',
       node: 'spoon',
-      read: 'spoon',
+      read: YamlValue.readAsText,
     },
     {
-      condition: 'it is a boolean',
-      node: true,
-      read: undefined,
-    },
-    {
-      condition: 'it is none',
-      node: undefined,
-      read: undefined,
-    },
-  ])('should read a node as $read when $condition', ({ node, read }) => {
-    // Act
-    const text = YamlValue.readAsText(node);
-
-    // Assert
-    expect(text).toBe(read);
-  });
-});
-
-describe('YamlValue.untag', () => {
-  it.each<{
-    readonly condition: string;
-    readonly node: YamlValue;
-    readonly read: YamlValue;
-  }>([
-    {
-      condition: 'it is a tagged node',
-      node: tagged,
-      read: 'spoon',
-    },
-    {
-      condition: 'it is a number',
+      condition: 'an untagged node with its tag taken off',
       node: 4,
-      read: 4,
+      read: YamlValue.untag,
     },
-  ])('should read a node as $read when $condition', ({ node, read }) => {
+  ])('should give the node itself when it is $condition', ({ node, read }) => {
     // Act
-    const untagged = YamlValue.untag(node);
+    const found = read(node);
 
     // Assert
-    expect(untagged).toStrictEqual(read);
+    expect(found).toStrictEqual(node);
   });
-});
 
-describe('YamlValue.listItems', () => {
   it.each<{
     readonly condition: string;
-    readonly items: readonly YamlValue[];
     readonly node: YamlValue;
+    readonly read: (node: YamlValue) => YamlValue;
   }>([
     {
-      condition: 'it is a list',
-      items: [
-        'a',
-        2,
-      ],
-      node: [
-        'a',
-        2,
-      ],
+      condition: 'a map is read as a list',
+      node: map,
+      read: YamlValue.readAsList,
     },
     {
-      condition: 'it is a text',
-      items: [],
+      condition: 'a text is read as a list',
       node: 'a',
-    },
-  ])('should list $items of a node when $condition', ({ items, node }) => {
-    // Act
-    const listed = YamlValue.listItems(node);
-
-    // Assert
-    expect(listed).toStrictEqual(items);
-  });
-});
-
-describe('YamlValue.listTexts', () => {
-  it("should read a list's texts, skipping any other member", () => {
-    // Act
-    const read = YamlValue.listTexts([
-      'a',
-      3,
-      'b',
-    ]);
-
-    // Assert
-    expect(read).toStrictEqual([
-      'a',
-      'b',
-    ]);
-  });
-});
-
-describe('YamlValue.findEnum', () => {
-  it.each<{
-    readonly condition: string;
-    readonly found: string | undefined;
-    readonly node: YamlValue;
-  }>([
-    {
-      condition: 'it writes a known member',
-      found: 'should',
-      node: 'should',
+      read: YamlValue.readAsList,
     },
     {
-      condition: 'it writes a member it does not know',
-      found: undefined,
-      node: 'may',
+      condition: 'a list is read as a map',
+      node: list,
+      read: YamlValue.readAsMap,
     },
-  ])('should find $found when $condition', ({ found, node }) => {
-    // Arrange
-    const known = [
-      'must',
-      'should',
-    ];
-
+    {
+      condition: 'a tagged node is read as a map',
+      node: tagged,
+      read: YamlValue.readAsMap,
+    },
+    {
+      condition: 'a list is read as a tagged node',
+      node: list,
+      read: YamlValue.readAsTagged,
+    },
+    {
+      condition: 'a map is read as a tagged node',
+      node: map,
+      read: YamlValue.readAsTagged,
+    },
+    {
+      condition: 'a number is read as a tagged node',
+      node: 3,
+      read: YamlValue.readAsTagged,
+    },
+    {
+      condition: 'a boolean is read as a text',
+      node: true,
+      read: YamlValue.readAsText,
+    },
+  ])('should give none when $condition', ({ node, read }) => {
     // Act
-    const member = YamlValue.findEnum(node, known);
+    const found = read(node);
 
     // Assert
-    expect(member).toBe(found);
+    expect(found).toBeUndefined();
+  });
+
+  it('should take the tag off a tagged node', () => {
+    // Act
+    const untagged = YamlValue.untag(tagged);
+
+    // Assert
+    expect(untagged).toBe('spoon');
+  });
+
+  it('should list no item of a node that is no list', () => {
+    // Act
+    const listed = YamlValue.listItems('a');
+
+    // Assert
+    expect(listed).toStrictEqual([]);
+  });
+
+  it("should list a list's texts, skipping any other member", () => {
+    // Act
+    const texts = YamlValue.listTexts(list);
+
+    // Assert
+    expect(texts).toStrictEqual([
+      'a',
+    ]);
   });
 });
 
@@ -263,7 +158,7 @@ describe('YamlValue.getKind', () => {
     {
       condition: 'it is a list',
       kind: YamlKind.List,
-      node: [],
+      node: list,
     },
     {
       condition: 'it is a map',
@@ -310,7 +205,7 @@ describe('YamlValue.listKind', () => {
       kind: [
         YamlKind.List,
       ],
-      node: [],
+      node: list,
     },
     {
       condition: 'it is tagged',
@@ -376,29 +271,4 @@ describe('YamlRead.listRefusal', () => {
       expect(listed).toStrictEqual(detail);
     },
   );
-});
-
-describe('YamlValue.checkIsMap', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isMap: boolean;
-    readonly node: YamlValue;
-  }>([
-    {
-      condition: 'it is a map',
-      isMap: true,
-      node: map,
-    },
-    {
-      condition: 'it is a list',
-      isMap: false,
-      node: [],
-    },
-  ])('should hold a node a map: $isMap when $condition', ({ isMap, node }) => {
-    // Act
-    const answer = YamlValue.checkIsMap(node);
-
-    // Assert
-    expect(answer).toBe(isMap);
-  });
 });

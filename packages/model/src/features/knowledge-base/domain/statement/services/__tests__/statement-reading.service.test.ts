@@ -1,20 +1,32 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap, buildReadBook } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildReadBook } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
+  buildDeclaration,
   buildRule,
   buildVocabulary,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import { writeVariable } from '../../../document/value-objects';
+import type { YamlValue } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import {
   markBook,
   markFiles,
   pythonUnit,
 } from '../../../marker/services/__tests__/unit-marking.fixtures';
 import type { ValuesInForce } from '../../../parameter/value-objects';
-import { ParameterStatus, ValueKind } from '../../../parameter/value-objects';
+import { ParameterStatus } from '../../../parameter/value-objects';
+import { buildNumber } from '../../../parameter/value-objects/__tests__/parameter.fixtures';
 import { PartKind } from '../../value-objects';
-import type { Statement, StatementsReading } from '../statement-reading.service';
+import {
+  buildCodePart,
+  buildTextPart,
+} from '../../value-objects/__tests__/statement-parts.fixtures';
+import type {
+  InlinePart,
+  Statement,
+  StatementPart,
+  StatementsReading,
+} from '../statement-reading.service';
 import { readStatements, StatementStatus } from '../statement-reading.service';
 
 interface StatementReading {
@@ -37,25 +49,17 @@ const library = [
   markBook,
 ];
 
-const buildThing = (id: string): ReturnType<typeof buildMap> =>
-  buildMap({
-    admitted: [
-      'thing',
-    ],
-    definition: `A **${id}** is a thing.`,
-    id,
-    'kind-of': undefined,
-    'part-of': [],
-    preferred: id,
-    with: [],
-  });
+const buildThing = (id: string): YamlValue =>
+  readYaml(
+    `{ id: ${id}, preferred: ${id}, definition: 'A **${id}** is a thing.', admitted: [thing], kind-of: ~, part-of: [], with: [] }`,
+  );
 
 const pythonBook = buildReadBook('mark', {
   ...markFiles,
   'languages/@python/_code/rules/thing-kept.md': buildRule({
     concept: 'code',
     level: 'must',
-    statement: `Every **thing** is kept by \`${writeVariable('parameter.width')}\`.`,
+    statement: `Every **thing** is kept by \`\${parameter.width}\`.`,
   }),
   'languages/@python/_code/vocabulary.yaml': buildVocabulary({
     concepts: [
@@ -68,78 +72,51 @@ const pythonBook = buildReadBook('mark', {
 const buildWidth = (number: number): ValuesInForce => ({
   status: ParameterStatus.Known,
   values: [
-    {
-      kind: ValueKind.Number,
-      number,
-    },
+    buildNumber(number),
   ],
 });
 
-const buildKept = (width: ValuesInForce): Statement => ({
-  demand: [
-    {
-      kind: PartKind.Text,
-      text: 'Every ',
-    },
-    {
-      concepts: [
-        'mark/code',
-      ],
-      kind: PartKind.Term,
-      written: 'code',
-    },
-    {
-      kind: PartKind.Text,
-      text: ' is kept under ',
-    },
-    {
-      kind: PartKind.Code,
-      parts: [
-        {
-          inForce: width,
-          kind: PartKind.Parameter,
-          parameter: 'width',
-        },
-        {
-          kind: PartKind.Text,
-          text: '/',
-        },
-      ],
-    },
-    {
-      kind: PartKind.Text,
-      text: ' by ',
-    },
-    {
-      kind: PartKind.Code,
-      parts: [
-        {
-          inForce: width,
-          kind: PartKind.Parameter,
-          parameter: 'width',
-        },
-      ],
-    },
-    {
-      kind: PartKind.Text,
-      text: '. ',
-    },
-  ],
-  exempt: [
-    {
-      concepts: [
-        'mark/manifest',
-      ],
-      kind: PartKind.Term,
-      written: 'manifest',
-    },
-    {
-      kind: PartKind.Text,
-      text: '.',
-    },
-  ],
+const buildTerm = (written: string, ...concepts: readonly string[]): StatementPart => ({
+  concepts,
+  kind: PartKind.Term,
+  written,
+});
+
+const buildWidthPart = (inForce: ValuesInForce): InlinePart => ({
+  inForce,
+  kind: PartKind.Parameter,
+  parameter: 'width',
+});
+
+const buildStatement = (
+  demand: readonly StatementPart[],
+  exempt?: readonly StatementPart[],
+): Statement => ({
+  demand,
+  exempt,
   status: StatementStatus.Read,
 });
+
+const buildKept = (width: ValuesInForce): Statement =>
+  buildStatement(
+    [
+      buildTextPart('Every '),
+      buildTerm('code', 'mark/code'),
+      buildTextPart(' is kept under '),
+      buildCodePart(buildWidthPart(width), buildTextPart('/')),
+      buildTextPart(' by '),
+      buildCodePart(buildWidthPart(width)),
+      buildTextPart('. '),
+    ],
+    [
+      buildTerm('manifest', 'mark/manifest'),
+      buildTextPart('.'),
+    ],
+  );
+
+const unknown: Statement = {
+  status: StatementStatus.Unknown,
+};
 
 describe('readStatements', () => {
   it.each<{
@@ -183,13 +160,7 @@ describe('readStatements', () => {
         rule: 'mark/code-kept',
         unit: {
           path: undefined,
-          record: {
-            books: [],
-            chapters: [],
-            exclude: [],
-            name: 'constitution.yaml',
-            overrides: [],
-          },
+          record: buildDeclaration({}),
         },
       },
       statement: buildKept({
@@ -203,39 +174,6 @@ describe('readStatements', () => {
     // Assert
     expect(read).toStrictEqual([
       statement,
-    ]);
-  });
-
-  it('should read a statement that states no exemption as having none', () => {
-    // Act
-    const read = readStatement(library, {
-      rule: 'mark/stop-checked',
-      unit: undefined,
-    });
-
-    // Assert
-    expect(read).toStrictEqual([
-      {
-        demand: [
-          {
-            kind: PartKind.Text,
-            text: 'Every ',
-          },
-          {
-            concepts: [
-              'mark/stop',
-            ],
-            kind: PartKind.Term,
-            written: 'stop',
-          },
-          {
-            kind: PartKind.Text,
-            text: ' is checked.',
-          },
-        ],
-        exempt: undefined,
-        status: StatementStatus.Read,
-      },
     ]);
   });
 
@@ -253,42 +191,13 @@ describe('readStatements', () => {
 
     // Assert
     expect(read).toStrictEqual([
-      {
-        demand: [
-          {
-            kind: PartKind.Text,
-            text: 'Every ',
-          },
-          {
-            concepts: [
-              'mark/alpha',
-              'mark/zeta',
-            ],
-            kind: PartKind.Term,
-            written: 'thing',
-          },
-          {
-            kind: PartKind.Text,
-            text: ' is kept by ',
-          },
-          {
-            kind: PartKind.Code,
-            parts: [
-              {
-                inForce: buildWidth(4),
-                kind: PartKind.Parameter,
-                parameter: 'width',
-              },
-            ],
-          },
-          {
-            kind: PartKind.Text,
-            text: '.',
-          },
-        ],
-        exempt: undefined,
-        status: StatementStatus.Read,
-      },
+      buildStatement([
+        buildTextPart('Every '),
+        buildTerm('thing', 'mark/alpha', 'mark/zeta'),
+        buildTextPart(' is kept by '),
+        buildCodePart(buildWidthPart(buildWidth(4))),
+        buildTextPart('.'),
+      ]),
     ]);
   });
 
@@ -339,9 +248,7 @@ describe('readStatements', () => {
 
     // Assert
     expect(read).toStrictEqual([
-      {
-        status: StatementStatus.Unknown,
-      },
+      unknown,
     ]);
   });
 
@@ -362,9 +269,7 @@ describe('readStatements', () => {
     // Assert
     expect(read).toStrictEqual([
       buildKept(buildWidth(4)),
-      {
-        status: StatementStatus.Unknown,
-      },
+      unknown,
       buildKept(buildWidth(4)),
     ]);
   });

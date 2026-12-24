@@ -1,123 +1,36 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Reference } from '../../../contents/value-objects';
+import type { RecordKey } from '../../../contents/value-objects';
 import { RecordKind, ReferenceVia } from '../../../contents/value-objects';
-import type { RuleTerms } from '../../value-objects';
-import { buildConceptRecord, buildRule } from '../../value-objects/__tests__/vocabulary.fixtures';
+import {
+  buildRule,
+  buildRuleTerms,
+  readConcept,
+} from '../../value-objects/__tests__/vocabulary.fixtures';
 import { listTermReferences } from '../term-references.service';
 
-const noTerms: RuleTerms = {
-  admitted: [],
-  ambiguous: [],
-  exempts: new Set(),
-  nothing: [],
-  outside: [],
-  terms: [],
-  unmarked: [],
-  uses: new Set(),
-};
-
-const rule = buildRule({
-  id: 'keep-short',
-  statement: 'Every **function** is short.',
+const buildConceptKey = (id: string): RecordKey => ({
+  id,
+  kind: RecordKind.Concept,
 });
 
 describe('listTermReferences', () => {
-  it.each<{
-    readonly condition: string;
-    readonly references: readonly Reference[];
-    readonly terms: RuleTerms;
-  }>([
-    {
-      condition: 'when its statement names no concept',
-      references: [],
-      terms: noTerms,
-    },
-    {
-      condition: 'when its statement uses a concept and its exemption another',
-      references: [
-        {
-          from: {
-            id: 'keep-short',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'function',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Uses,
-        },
-        {
-          from: {
-            id: 'keep-short',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'test',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Exempts,
-        },
-      ],
-      terms: {
-        ...noTerms,
-        exempts: new Set([
-          'test',
-        ]),
-        uses: new Set([
-          'function',
-        ]),
-      },
-    },
-    {
-      condition: 'when its bold names a concept outside its scope',
-      references: [
-        {
-          from: {
-            id: 'keep-short',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'component',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Bold,
-        },
-      ],
-      terms: {
-        ...noTerms,
-        outside: [
-          'component',
-        ],
-      },
-    },
-  ])(
-    "should give a rule's references to the concepts it names $condition",
-    ({ references, terms }) => {
-      // Act
-      const found = listTermReferences({
-        definitions: [],
-        ruleTerms: [
-          {
-            rule,
-            terms,
-          },
-        ],
-      });
+  it('should give the concepts a definition names, those each rule uses and exempts, then those its bold names outside its scope', () => {
+    // Arrange
+    const rule = buildRule({
+      id: 'keep-short',
+      statement: 'Every **function** is short.',
+    });
+    const from = {
+      id: 'keep-short',
+      kind: RecordKind.Rule,
+    };
 
-      // Assert
-      expect(found).toStrictEqual(references);
-    },
-  );
-
-  it("should give a concept's references to the concepts its definition names", () => {
     // Act
-    const found = listTermReferences({
+    const references = listTermReferences({
       definitions: [
         {
-          concept: buildConceptRecord({
-            id: 'function',
-          }),
+          concept: readConcept('{ id: function }'),
           terms: {
             names: new Set([
               'code',
@@ -125,21 +38,49 @@ describe('listTermReferences', () => {
           },
         },
       ],
-      ruleTerms: [],
+      ruleTerms: [
+        {
+          rule,
+          terms: buildRuleTerms({
+            exempts: new Set([
+              'test',
+            ]),
+            outside: [
+              'component',
+            ],
+            uses: new Set([
+              'function',
+            ]),
+          }),
+        },
+        {
+          rule,
+          terms: buildRuleTerms(),
+        },
+      ],
     });
 
     // Assert
-    expect(found).toStrictEqual([
+    expect(references).toStrictEqual([
       {
-        from: {
-          id: 'function',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
+        from: buildConceptKey('function'),
+        to: buildConceptKey('code'),
         via: ReferenceVia.Definition,
+      },
+      {
+        from,
+        to: buildConceptKey('function'),
+        via: ReferenceVia.Uses,
+      },
+      {
+        from,
+        to: buildConceptKey('test'),
+        via: ReferenceVia.Exempts,
+      },
+      {
+        from,
+        to: buildConceptKey('component'),
+        via: ReferenceVia.Bold,
       },
     ]);
   });

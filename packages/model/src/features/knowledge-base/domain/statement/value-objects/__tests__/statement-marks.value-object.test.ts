@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { writeVariable } from '../../../document/value-objects';
+import type { InlineSpan, StatementSpan } from '../statement-marks.value-object';
 import {
   listBareParameterReads,
   listBoldTerms,
@@ -14,48 +14,27 @@ import {
   removeCode,
   splitExempt,
 } from '../statement-marks.value-object';
+import { buildCodePart, buildTextPart } from './statement-parts.fixtures';
 
-const maxLines = writeVariable('parameter.max-lines');
+const MAX_LINES = `\${parameter.max-lines}`;
 
-const stdWidth = writeVariable('parameter.std/width');
+const STD_WIDTH = `\${parameter.std/width}`;
 
 describe('removeCode', () => {
-  it.each<{
-    readonly condition: string;
-    readonly removed: string;
-    readonly text: string;
-  }>([
-    {
-      condition: 'when the text holds code spans',
-      removed: 'Name it   or  .',
-      text: 'Name it `x.ts` or `y`.',
-    },
-    {
-      condition: 'when the text holds none',
-      removed: 'Name it so.',
-      text: 'Name it so.',
-    },
-  ])('should put a space where each code span stood $condition', ({ removed, text }) => {
+  it('should put a space where each code span stood', () => {
     // Act
-    const kept = removeCode(text);
+    const kept = removeCode('Use `x.ts` or `y`.');
 
     // Assert
-    expect(kept).toBe(removed);
+    expect(kept).toBe('Use   or  .');
   });
 });
 
 describe('maskSpans', () => {
-  it.each<{
-    readonly blanked: string;
-    readonly condition: string;
-    readonly spans: readonly {
-      readonly end: number;
-      readonly start: number;
-    }[];
-  }>([
+  it.each([
     {
       blanked: 'a          and a        ',
-      condition: 'when spans are given',
+      condition: 'spans are given',
       spans: [
         {
           end: 10,
@@ -69,44 +48,29 @@ describe('maskSpans', () => {
     },
     {
       blanked: 'a **rule** and a **law**',
-      condition: 'when none is given',
+      condition: 'none is given',
       spans: [],
     },
-  ])('should blank each span, keeping the length of the text, $condition', ({ blanked, spans }) => {
-    // Act
-    const kept = maskSpans('a **rule** and a **law**', spans);
-
-    // Assert
-    expect(kept).toBe(blanked);
-  });
-});
-
-describe('maskCode', () => {
-  it.each<{
-    readonly blanked: string;
-    readonly condition: string;
-    readonly text: string;
-  }>([
-    {
-      blanked: 'A **rule** of        words.',
-      condition: 'when it holds a code span',
-      text: 'A **rule** of `code` words.',
-    },
-    {
-      blanked: `A **rule** holds ${maxLines} words.`,
-      condition: 'when it reads a parameter outside one',
-      text: `A **rule** holds ${maxLines} words.`,
-    },
   ])(
-    'should blank each code span, keeping the length of the text, $condition',
-    ({ blanked, text }) => {
+    'should blank each span, keeping the length of the text, when $condition',
+    ({ blanked, spans }) => {
       // Act
-      const kept = maskCode(text);
+      const kept = maskSpans('a **rule** and a **law**', spans);
 
       // Assert
       expect(kept).toBe(blanked);
     },
   );
+});
+
+describe('maskCode', () => {
+  it('should blank each code span and no parameter outside one, keeping the length of the text', () => {
+    // Act
+    const kept = maskCode(`A **rule** of \`code\` holds ${MAX_LINES} words.`);
+
+    // Assert
+    expect(kept).toBe(`A **rule** of        holds ${MAX_LINES} words.`);
+  });
 });
 
 describe('listBoldTerms', () => {
@@ -149,7 +113,7 @@ describe('listParameterReads', () => {
   it('should list the id of each parameter the text reads, once', () => {
     // Act
     const reads = listParameterReads(
-      `${maxLines}, ${stdWidth} and ${maxLines}, not ${writeVariable('marker.x')}.`,
+      `${MAX_LINES}, ${STD_WIDTH} and ${MAX_LINES}, not \${marker.x}.`,
     );
 
     // Assert
@@ -166,7 +130,7 @@ describe('listBareParameterReads', () => {
   it('should list the id of each parameter the text reads outside a code span, once', () => {
     // Act
     const reads = listBareParameterReads(
-      `${maxLines}, \`${stdWidth}/\` and ${maxLines}, not ${writeVariable('marker.x')}.`,
+      `${MAX_LINES}, \`${STD_WIDTH}/\` and ${MAX_LINES}, not \${marker.x}.`,
     );
 
     // Assert
@@ -231,6 +195,12 @@ describe('removeBold', () => {
   });
 });
 
+const buildTerm = (written: string, start: number): StatementSpan => ({
+  kind: PartKind.Term,
+  start,
+  written,
+});
+
 describe('listStatementSpans', () => {
   it.each<{
     readonly condition: string;
@@ -242,61 +212,31 @@ describe('listStatementSpans', () => {
         'its demand holds a term, a code span reading a parameter, a bare read, and braces of its own',
       spans: {
         demand: [
-          {
-            kind: PartKind.Text,
-            text: 'No ',
-          },
-          {
-            kind: PartKind.Term,
-            start: 3,
-            written: 'module',
-          },
-          {
-            kind: PartKind.Text,
-            text: ' under ',
-          },
-          {
-            kind: PartKind.Code,
-            parts: [
-              {
-                kind: PartKind.Parameter,
-                parameter: 'max-lines',
-              },
-              {
-                kind: PartKind.Text,
-                text: '/{name}',
-              },
-            ],
-          },
-          {
-            kind: PartKind.Text,
-            text: ` holds ${stdWidth} {lines}.`,
-          },
+          buildTextPart('No '),
+          buildTerm('module', 3),
+          buildTextPart(' under '),
+          buildCodePart<InlineSpan>(
+            {
+              kind: PartKind.Parameter,
+              parameter: 'max-lines',
+            },
+            buildTextPart('/{name}'),
+          ),
+          buildTextPart(` holds ${STD_WIDTH} {lines}.`),
         ],
         exempt: undefined,
       },
-      statement: `No **module** under \`${maxLines}/{name}\` holds ${stdWidth} {lines}.`,
+      statement: `No **module** under \`${MAX_LINES}/{name}\` holds ${STD_WIDTH} {lines}.`,
     },
     {
       condition: 'it states an exemption, and a term holds a code span',
       spans: {
         demand: [
-          {
-            kind: PartKind.Term,
-            start: 0,
-            written: 'Rules',
-          },
-          {
-            kind: PartKind.Text,
-            text: ' are short. ',
-          },
+          buildTerm('Rules', 0),
+          buildTextPart(' are short. '),
         ],
         exempt: [
-          {
-            kind: PartKind.Term,
-            start: 29,
-            written: 'a `gen` file',
-          },
+          buildTerm('a `gen` file', 29),
         ],
       },
       statement: '**Rules** are short. Exempt: **a `gen` file**',
@@ -305,10 +245,7 @@ describe('listStatementSpans', () => {
       condition: 'it holds no mark',
       spans: {
         demand: [
-          {
-            kind: PartKind.Text,
-            text: 'Keep it short.',
-          },
+          buildTextPart('Keep it short.'),
         ],
         exempt: undefined,
       },
@@ -318,20 +255,8 @@ describe('listStatementSpans', () => {
       condition: 'a code span follows a term at once',
       spans: {
         demand: [
-          {
-            kind: PartKind.Term,
-            start: 0,
-            written: 'spoon',
-          },
-          {
-            kind: PartKind.Code,
-            parts: [
-              {
-                kind: PartKind.Text,
-                text: 'x',
-              },
-            ],
-          },
+          buildTerm('spoon', 0),
+          buildCodePart(buildTextPart('x')),
         ],
         exempt: undefined,
       },

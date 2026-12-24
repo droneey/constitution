@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import type { KeptEntry, YamlValue } from '../../../document/value-objects';
-import { FindingCode, FindingReason } from '../../../finding/value-objects';
-import {
-  listOfCode,
-  readMeanings,
-} from '../../../finding/value-objects/__tests__/finding.fixtures';
+import type { KeptEntry } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import type { Finding } from '../../../finding/value-objects';
+import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { ParameterType, Tighten } from '../../../parameter/value-objects';
 import type { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
@@ -17,33 +15,29 @@ const place: Place = {
   slice: undefined,
 };
 
-const buildEntry = (id: string, fields: Readonly<Record<string, YamlValue>>): KeptEntry => ({
-  fields: buildMap(fields),
-  id,
+const readEntry = (fields: string): KeptEntry => ({
+  fields: readYamlMap(fields),
+  id: 'x',
   place,
   where: 'languages/@typescript/vocabulary.yaml',
 });
+
+const buildFound = (code: FindingCode, ...detail: readonly string[]): Finding =>
+  prepareFinding(LawFamily.Records, code)('x', ...detail);
 
 describe('buildConcept', () => {
   it('should build a concept from its fields', () => {
     // Act
     const built = buildConcept(
-      buildEntry('function', {
-        admitted: [
-          'routine',
-          1,
-        ],
-        definition: 'A **function** is code that takes inputs.',
-        id: 'function',
-        'kind-of': 'code',
-        'part-of': [
-          'module',
-        ],
-        preferred: 'function',
-        with: [
-          'react',
-        ],
-      }),
+      readEntry(`
+        id: x
+        preferred: function
+        admitted: [routine, 1]
+        kind-of: code
+        part-of: [module]
+        with: [react]
+        definition: A **function** is code that takes inputs.
+      `),
     );
 
     // Assert
@@ -54,7 +48,7 @@ describe('buildConcept', () => {
           'routine',
         ],
         definition: 'A **function** is code that takes inputs.',
-        id: 'function',
+        id: 'x',
         kindOf: 'code',
         partOf: [
           'module',
@@ -68,64 +62,31 @@ describe('buildConcept', () => {
     });
   });
 
-  it('should find each field a concept misses', () => {
+  it('should find each field a concept misses, and read it as none', () => {
     // Act
-    const built = buildConcept(buildEntry('function', {}));
+    const built = buildConcept(readEntry('{}'));
 
     // Assert
-    expect(readMeanings(built.findings)).toStrictEqual([
-      [
-        FindingCode.MissingField,
-        'function',
-        'id',
+    expect(built).toStrictEqual({
+      findings: [
+        buildFound(FindingCode.MissingField, 'id'),
+        buildFound(FindingCode.MissingField, 'preferred'),
+        buildFound(FindingCode.MissingField, 'admitted'),
+        buildFound(FindingCode.MissingField, 'kind-of'),
+        buildFound(FindingCode.MissingField, 'part-of'),
+        buildFound(FindingCode.MissingField, 'with'),
+        buildFound(FindingCode.MissingField, 'definition'),
       ],
-      [
-        FindingCode.MissingField,
-        'function',
-        'preferred',
-      ],
-      [
-        FindingCode.MissingField,
-        'function',
-        'admitted',
-      ],
-      [
-        FindingCode.MissingField,
-        'function',
-        'kind-of',
-      ],
-      [
-        FindingCode.MissingField,
-        'function',
-        'part-of',
-      ],
-      [
-        FindingCode.MissingField,
-        'function',
-        'with',
-      ],
-      [
-        FindingCode.MissingField,
-        'function',
-        'definition',
-      ],
-    ]);
-  });
-
-  it('should read each field a concept misses as none', () => {
-    // Act
-    const built = buildConcept(buildEntry('function', {}));
-
-    // Assert
-    expect(built.record).toStrictEqual({
-      admitted: [],
-      definition: undefined,
-      id: 'function',
-      kindOf: undefined,
-      partOf: [],
-      place,
-      preferred: undefined,
-      with: [],
+      record: {
+        admitted: [],
+        definition: undefined,
+        id: 'x',
+        kindOf: undefined,
+        partOf: [],
+        place,
+        preferred: undefined,
+        with: [],
+      },
     });
   });
 });
@@ -134,28 +95,19 @@ describe('buildFactType', () => {
   it('should build a fact type and its roles', () => {
     // Act
     const built = buildFactType(
-      buildEntry('calls', {
-        id: 'calls',
-        reading: '<caller> calls <callee>',
-        roles: [
-          buildMap({
-            concept: 'function',
-            id: 'caller',
-          }),
-          buildMap({
-            concept: 'function',
-            id: 'callee',
-          }),
-        ],
-        with: [],
-      }),
+      readEntry(`
+        id: x
+        reading: <caller> calls <callee>
+        roles: [{ id: caller, concept: function }, { id: callee, concept: function }]
+        with: []
+      `),
     );
 
     // Assert
     expect(built).toStrictEqual({
       findings: [],
       record: {
-        id: 'calls',
+        id: 'x',
         place,
         reading: '<caller> calls <callee>',
         roles: [
@@ -173,223 +125,82 @@ describe('buildFactType', () => {
     });
   });
 
-  it('should find each role not written as an id and a concept', () => {
+  it('should find each role not written as an id and a concept, kept out of the record, and each the reading names that no role has', () => {
     // Act
-    const built = buildFactType(
-      buildEntry('calls', {
-        id: 'calls',
-        reading: '<caller> calls <callee> in <module>',
-        roles: [
-          buildMap({
-            id: 'caller',
-          }),
-          'callee',
-          buildMap({
-            concept: 'function',
-            id: 'target',
-          }),
-          buildMap({
-            concept: 'function',
-          }),
-        ],
-        with: [],
-      }),
+    const { findings, record } = buildFactType(
+      readEntry(`
+        id: x
+        reading: <caller> calls <callee> in <module>
+        roles: [{ id: caller }, callee, { id: target, concept: function }, { concept: function }]
+        with: []
+      `),
     );
 
     // Assert
-    expect(readMeanings(listOfCode(built.findings, FindingCode.WrongType))).toStrictEqual([
-      [
-        FindingCode.WrongType,
-        'calls',
-        FindingReason.RoleExpected,
-        'roles[1]',
+    expect({
+      findings,
+      roles: record.roles,
+    }).toStrictEqual({
+      findings: [
+        buildFound(FindingCode.WrongType, FindingReason.RoleExpected, 'roles[1]'),
+        buildFound(FindingCode.WrongType, FindingReason.RoleExpected, 'roles[2]'),
+        buildFound(FindingCode.WrongType, FindingReason.RoleExpected, 'roles[4]'),
+        buildFound(FindingCode.ReadingNamesNoRole, 'callee'),
+        buildFound(FindingCode.ReadingNamesNoRole, 'module'),
       ],
-      [
-        FindingCode.WrongType,
-        'calls',
-        FindingReason.RoleExpected,
-        'roles[2]',
+      roles: [
+        {
+          concept: 'function',
+          id: 'target',
+        },
       ],
-      [
-        FindingCode.WrongType,
-        'calls',
-        FindingReason.RoleExpected,
-        'roles[4]',
-      ],
-    ]);
+    });
   });
 
-  it('should find each role the reading names that no role has', () => {
+  it('should find a missing reading and a field a fact type does not hold, and no role unnamed', () => {
     // Act
-    const built = buildFactType(
-      buildEntry('calls', {
-        id: 'calls',
-        reading: '<caller> calls <callee> in <module>',
-        roles: [
-          buildMap({
-            id: 'caller',
-          }),
-          'callee',
-          buildMap({
-            concept: 'function',
-            id: 'target',
-          }),
-          buildMap({
-            concept: 'function',
-          }),
-        ],
-        with: [],
-      }),
+    const { findings } = buildFactType(
+      readEntry('{ colour: red, id: x, roles: [{ id: caller, concept: function }], with: [] }'),
     );
 
     // Assert
-    expect(readMeanings(listOfCode(built.findings, FindingCode.ReadingNamesNoRole))).toStrictEqual([
-      [
-        FindingCode.ReadingNamesNoRole,
-        'calls',
-        'callee',
-      ],
-      [
-        FindingCode.ReadingNamesNoRole,
-        'calls',
-        'module',
-      ],
-    ]);
-  });
-
-  it('should keep only the roles written as an id and a concept', () => {
-    // Act
-    const built = buildFactType(
-      buildEntry('calls', {
-        id: 'calls',
-        reading: '<caller> calls <callee> in <module>',
-        roles: [
-          buildMap({
-            id: 'caller',
-          }),
-          'callee',
-          buildMap({
-            concept: 'function',
-            id: 'target',
-          }),
-          buildMap({
-            concept: 'function',
-          }),
-        ],
-        with: [],
-      }),
-    );
-
-    // Assert
-    expect(built.record.roles).toStrictEqual([
-      {
-        concept: 'function',
-        id: 'target',
-      },
-    ]);
-  });
-});
-
-describe('buildFactType, its reading and fields', () => {
-  it('should find no role unnamed when the fact type has no reading', () => {
-    // Act
-    const built = buildFactType(
-      buildEntry('calls', {
-        id: 'calls',
-        roles: [
-          buildMap({
-            concept: 'function',
-            id: 'caller',
-          }),
-        ],
-        with: [],
-      }),
-    );
-
-    // Assert
-    expect(readMeanings(listOfCode(built.findings, FindingCode.ReadingNamesNoRole))).toStrictEqual(
-      [],
-    );
-  });
-
-  it('should find a field a fact type does not hold', () => {
-    // Act
-    const built = buildFactType(
-      buildEntry('calls', {
-        colour: 'red',
-        id: 'calls',
-        reading: '<caller> calls',
-        roles: [
-          buildMap({
-            concept: 'function',
-            id: 'caller',
-          }),
-        ],
-        with: [],
-      }),
-    );
-
-    // Assert
-    expect(readMeanings(built.findings)).toStrictEqual([
-      [
-        FindingCode.ExtraField,
-        'calls',
-        'colour',
-      ],
+    expect(findings).toStrictEqual([
+      buildFound(FindingCode.MissingField, 'reading'),
+      buildFound(FindingCode.ExtraField, 'colour'),
     ]);
   });
 });
 
 describe('buildParameter', () => {
-  it.each<{
-    readonly condition: string;
-    readonly fields: Readonly<Record<string, YamlValue>>;
-    readonly tighten: Tighten;
-    readonly type: ParameterType | undefined;
-  }>([
+  it.each([
     {
-      condition: 'when it is a number that tightens lower',
-      fields: {
-        default: 400,
-        id: 'max-lines',
-        tighten: 'lower',
-        type: 'number',
-      },
+      condition: 'a number that tightens lower',
+      fields: 'type: number, tighten: lower',
       tighten: Tighten.Lower,
       type: ParameterType.Number,
     },
     {
-      condition: 'when it is a list that tightens to a subset',
-      fields: {
-        default: 400,
-        id: 'max-lines',
-        tighten: 'subset',
-        type: 'list',
-      },
+      condition: 'a list that tightens to a subset',
+      fields: 'type: list, tighten: subset',
       tighten: Tighten.Subset,
       type: ParameterType.List,
     },
     {
-      condition: 'when it is a text that does not tighten',
-      fields: {
-        default: 400,
-        id: 'max-lines',
-        tighten: undefined,
-        type: 'text',
-      },
+      condition: 'a text that does not tighten',
+      fields: 'type: text, tighten: ~',
       tighten: Tighten.Unordered,
       type: ParameterType.Text,
     },
-  ])('should build a parameter $condition', ({ fields, tighten, type }) => {
+  ])('should build a parameter when it is $condition', ({ fields, tighten, type }) => {
     // Act
-    const built = buildParameter(buildEntry('max-lines', fields));
+    const built = buildParameter(readEntry(`{ id: x, default: 400, ${fields} }`));
 
     // Assert
     expect(built).toStrictEqual({
       findings: [],
       record: {
         fallback: 400,
-        id: 'max-lines',
+        id: 'x',
         place,
         tighten,
         type,
@@ -397,139 +208,74 @@ describe('buildParameter', () => {
     });
   });
 
-  it('should find a tightening its type does not allow', () => {
-    // Act
-    const built = buildParameter(
-      buildEntry('style', {
-        default: 'camel',
-        id: 'style',
-        tighten: 'higher',
-        type: 'text',
-      }),
-    );
-
-    // Assert
-    expect([
-      built.findings.map((finding) => [
-        finding.code,
-        finding.subject,
-        finding.detail,
-      ]),
-      built.record.tighten,
-    ]).toStrictEqual([
-      [
-        [
-          FindingCode.BadValue,
-          'style',
-          [
-            FindingReason.TightenOnType,
-            'tighten',
-            Tighten.Higher,
-            ParameterType.Text,
-          ],
-        ],
-      ],
-      Tighten.Higher,
-    ]);
-  });
-
-  it('should find a type and a tightening it does not know', () => {
-    // Act
-    const built = buildParameter(
-      buildEntry('style', {
-        default: undefined,
-        id: 'style',
-        tighten: 'tighter',
-        type: 'colour',
-      }),
-    );
-
-    // Assert
-    expect(readMeanings(built.findings)).toStrictEqual([
-      [
-        FindingCode.BadValue,
-        'style',
-        FindingReason.ValueNotAllowed,
-        'type',
-        'colour',
-      ],
-      [
-        FindingCode.BadValue,
-        'style',
-        FindingReason.ValueNotAllowed,
-        'tighten',
-        'tighter',
-      ],
-    ]);
-  });
-
   it.each<{
     readonly condition: string;
-    readonly fields: Readonly<Record<string, YamlValue>>;
-    readonly found: readonly (readonly string[])[];
+    readonly fields: string;
+    readonly found: readonly Finding[];
+    readonly tighten: Tighten;
+    readonly type: ParameterType | undefined;
   }>([
     {
-      condition: 'when it does not know the type of a known tightening',
-      fields: {
-        default: 'camel',
-        id: 'style',
-        tighten: 'lower',
-        type: 'colour',
-      },
+      condition: 'its type does not allow its tightening',
+      fields: 'type: text, tighten: higher',
       found: [
-        [
+        buildFound(
           FindingCode.BadValue,
-          'style',
-          FindingReason.ValueNotAllowed,
-          'type',
-          'colour',
-        ],
+          FindingReason.TightenOnType,
+          'tighten',
+          Tighten.Higher,
+          ParameterType.Text,
+        ),
       ],
+      tighten: Tighten.Higher,
+      type: ParameterType.Text,
     },
     {
-      condition: 'when it does not know the tightening of a known type',
-      fields: {
-        default: 'camel',
-        id: 'style',
-        tighten: 'tighter',
-        type: 'text',
-      },
+      condition: 'it does not know its type and its tightening',
+      fields: 'type: colour, tighten: tighter',
       found: [
-        [
-          FindingCode.BadValue,
-          'style',
-          FindingReason.ValueNotAllowed,
-          'tighten',
-          'tighter',
-        ],
+        buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'type', 'colour'),
+        buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'tighten', 'tighter'),
       ],
-    },
-  ])('should find only the value it does not know $condition', ({ fields, found }) => {
-    // Act
-    const built = buildParameter(buildEntry('style', fields));
-
-    // Assert
-    expect(readMeanings(built.findings)).toStrictEqual(found);
-  });
-
-  it('should read a type it does not know as none and such a tightening as unordered', () => {
-    // Act
-    const built = buildParameter(
-      buildEntry('style', {
-        default: undefined,
-        id: 'style',
-        tighten: 'tighter',
-        type: 'colour',
-      }),
-    );
-
-    // Assert
-    expect(built.record).toStrictEqual({
-      fallback: undefined,
-      id: 'style',
-      place,
       tighten: Tighten.Unordered,
       type: undefined,
-    });
-  });
+    },
+    {
+      condition: 'it does not know the type of a known tightening',
+      fields: 'type: colour, tighten: lower',
+      found: [
+        buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'type', 'colour'),
+      ],
+      tighten: Tighten.Lower,
+      type: undefined,
+    },
+    {
+      condition: 'it does not know the tightening of a known type',
+      fields: 'type: text, tighten: tighter',
+      found: [
+        buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'tighten', 'tighter'),
+      ],
+      tighten: Tighten.Unordered,
+      type: ParameterType.Text,
+    },
+  ])(
+    'should find what a parameter breaks, and read what it does not know as none, when $condition',
+    ({ fields, found, tighten, type }) => {
+      // Act
+      const { findings, record } = buildParameter(
+        readEntry(`{ id: x, default: camel, ${fields} }`),
+      );
+
+      // Assert
+      expect({
+        findings,
+        tighten: record.tighten,
+        type: record.type,
+      }).toStrictEqual({
+        findings: found,
+        tighten,
+        type,
+      });
+    },
+  );
 });

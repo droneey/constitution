@@ -1,6 +1,6 @@
 import type { DeclarationRecord } from '../../../declaration/value-objects';
 import type { YamlValue } from '../../../document/value-objects';
-import { writeVariable } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { ReadBook } from '../read-book.value-object';
 import type { BookFilesOf, FileOf } from './read-book.fixtures';
 import {
@@ -9,6 +9,7 @@ import {
   buildMap,
   buildReadBook,
   buildRuleFile,
+  buildYamlFile,
 } from './read-book.fixtures';
 
 interface ParameterOf {
@@ -86,12 +87,7 @@ const buildMarkers = (markers: readonly YamlValue[] = []): FileOf => ({
 });
 
 const stdFiles: BookFilesOf = {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [],
-    }),
-  },
+  'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
   'core/chapter.yaml': buildChapter({}),
   'core/markers.yaml': buildMarkers(),
   'core/vocabulary.yaml': buildVocabulary({
@@ -106,33 +102,13 @@ const stdFiles: BookFilesOf = {
         definition: '**Code** is an artefact written for a machine.',
       }),
     ],
-    'fact-types': [
-      buildMap({
-        id: 'code-does-thing',
-        reading: '<code> does a thing',
-        roles: [
-          buildMap({
-            concept: 'code',
-            id: 'code',
-          }),
-        ],
-        with: [],
-      }),
-    ],
-    parameters: [
-      buildParameter({
-        fallback: 100,
-        id: 'max-lines',
-        tighten: 'lower',
-        type: 'number',
-      }),
-      buildParameter({
-        fallback: 'Error',
-        id: 'suffix-word',
-        tighten: undefined,
-        type: 'text',
-      }),
-    ],
+    'fact-types': readYaml(
+      '- { id: code-does-thing, reading: <code> does a thing, roles: [{ id: code, concept: code }], with: [] }',
+    ),
+    parameters: readYaml(`
+      - { id: max-lines, type: number, default: 100, tighten: lower }
+      - { id: suffix-word, type: text, default: Error, tighten: ~ }
+    `),
   }),
   'core/_code/markers.yaml': buildMarkers(),
   'core/_code/vocabulary.yaml': buildVocabulary({
@@ -147,29 +123,17 @@ const stdFiles: BookFilesOf = {
   'core/_code/rules/keep-short.md': buildRule({
     concept: 'function',
     level: 'must',
-    statement: `Every **function** holds at most \`${writeVariable('parameter.max-lines')}\` lines.`,
+    statement: `Every **function** holds at most \`\${parameter.max-lines}\` lines.`,
   }),
-  'languages/@python/chapter.yaml': buildChapter({
-    'max-lines': buildSet(50),
-    'suffix-word': buildSet('Exc', [
-      'module',
-    ]),
-  }),
-  'languages/@python/markers.yaml': buildMarkers([
-    buildMap({
-      concept: 'module',
-      glob: [
-        '**/*.py',
-      ],
-      id: 'module.path',
-      neg: [
-        'src/a.js',
-      ],
-      pos: [
-        'src/a.py',
-      ],
-    }),
-  ]),
+  'languages/@python/chapter.yaml': buildYamlFile(`
+    requires: []
+    sets:
+      max-lines: { value: 50, in: [] }
+      suffix-word: { value: Exc, in: [module] }
+  `),
+  'languages/@python/markers.yaml': buildYamlFile(
+    '- { id: module.path, concept: module, glob: ["**/*.py"], pos: [src/a.py], neg: [src/a.js] }',
+  ),
   'languages/@python/vocabulary.yaml': buildVocabulary({
     concepts: [
       buildConcept({
@@ -181,24 +145,17 @@ const stdFiles: BookFilesOf = {
   }),
   'languages/@python/_style/markers.yaml': buildMarkers(),
   'languages/@python/_style/vocabulary.yaml': buildVocabulary({
-    parameters: [
-      buildParameter({
-        fallback: undefined,
-        id: 'owed-limit',
-        tighten: 'lower',
-        type: 'number',
-      }),
-    ],
+    parameters: readYaml('- { id: owed-limit, type: number, default: ~, tighten: lower }'),
   }),
   'languages/@python/_style/rules/keep-named.md': buildRule({
     concept: 'module',
     level: 'should',
-    statement: `Every **module** ends its name in \`${writeVariable('parameter.suffix-word')}\`.`,
+    statement: `Every **module** ends its name in \`\${parameter.suffix-word}\`.`,
   }),
   'languages/@python/_style/rules/keep-retrying.md': buildRule({
     concept: 'code',
     level: 'must',
-    statement: `Every **code** in Python retries at most \`${writeVariable('parameter.owed-limit')}\` times.`,
+    statement: `Every **code** in Python retries at most \`\${parameter.owed-limit}\` times.`,
   }),
 };
 

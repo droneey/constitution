@@ -2,17 +2,18 @@ import { describe, expect, it } from 'bun:test';
 
 import {
   buildChapter,
-  buildDeclaration,
   buildSet,
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { FindingCode, LawFamily } from '../../../finding/value-objects';
-import { ValueKind } from '../../../parameter/value-objects';
-import { ChapterId } from '../../../shelf/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import {
-  buildBookId,
-  buildRequirement,
-} from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+  buildNumber,
+  buildSetter,
+} from '../../../parameter/value-objects/__tests__/parameter.fixtures';
+import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import { buildDeclarationRecord } from '../../value-objects/__tests__/declaration.fixtures';
+import type { FoundBook } from '../declared-books.service';
 import {
   listAbsentBooks,
   listBooksFoundTwice,
@@ -20,126 +21,68 @@ import {
   resolveBookPaths,
 } from '../declared-books.service';
 
-const coreSet = readStdWith({
-  'core/chapter.yaml': buildChapter({
-    'max-lines': buildSet(80),
+const library = [
+  readStdWith({
+    'core/chapter.yaml': buildChapter({
+      'max-lines': buildSet(80),
+    }),
   }),
+];
+
+const buildNamesNothing = prepareFinding(LawFamily.Names, FindingCode.NamesNothing);
+
+const buildFound = (name: string, id?: string): FoundBook => ({
+  id: id === undefined ? undefined : buildBookId(id),
+  name,
 });
 
 describe('readDeclaredBooks', () => {
   it("should read the declared books' values, core's setters first", () => {
     // Act
-    const declared = readDeclaredBooks(
-      buildDeclaration({
-        books: [
-          buildRequirement('std:code'),
-        ],
-      }),
-      [
-        coreSet,
-      ],
+    const { contents } = readDeclaredBooks(buildDeclarationRecord('books: ["std:code"]'), library);
+
+    // Assert
+    expect(contents.settings.get('std/max-lines')).toStrictEqual([
+      buildSetter('core', buildNumber(80)),
+      buildSetter('python', buildNumber(50)),
+    ]);
+  });
+
+  it('should find a declared path, book or slice the library does not hold naming nothing, as the unit wrote it', () => {
+    // Act
+    const { findings } = readDeclaredBooks(
+      buildDeclarationRecord('books: ["./node_modules/ghost:code", "std:code", ghost, "std:nope"]'),
+      library,
     );
+
+    // Assert
+    expect(findings).toStrictEqual([
+      buildNamesNothing('d', 'declaration', 'books', './node_modules/ghost:code'),
+      buildNamesNothing('d', 'declaration', 'books', 'ghost'),
+      buildNamesNothing('d', 'declaration', 'books', 'std:nope'),
+    ]);
+  });
+
+  it('should add no finding, place, preset or reference of its own', () => {
+    // Act
+    const { contents, findings, read } = readDeclaredBooks(buildDeclarationRecord('{}'), []);
 
     // Assert
     expect([
-      declared.findings,
-      declared.contents.settings.get('std/max-lines'),
+      contents.references,
+      findings,
+      read.findings,
+      read.places,
+      read.presets,
     ]).toStrictEqual([
       [],
-      [
-        {
-          book: buildBookId('std'),
-          chapter: ChapterId.create('core'),
-          holdsIn: new Set(),
-          value: {
-            kind: ValueKind.Number,
-            number: 80,
-          },
-        },
-        {
-          book: buildBookId('std'),
-          chapter: ChapterId.create('python'),
-          holdsIn: new Set(),
-          value: {
-            kind: ValueKind.Number,
-            number: 50,
-          },
-        },
-      ],
-    ]);
-  });
-
-  it('should find a declared book or slice the library does not hold naming nothing', () => {
-    // Act
-    const declared = readDeclaredBooks(
-      buildDeclaration({
-        books: [
-          buildRequirement('ghost'),
-          buildRequirement('std:nope'),
-        ],
-        name: 'd-ghost',
-      }),
-      [
-        readStdWith(),
-      ],
-    );
-
-    // Assert
-    expect(declared.findings).toStrictEqual([
+      [],
+      [],
+      [],
       {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'declaration',
-          'books',
-          'ghost',
-        ],
-        family: LawFamily.Names,
-        subject: 'd-ghost',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'declaration',
-          'books',
-          'std:nope',
-        ],
-        family: LawFamily.Names,
-        subject: 'd-ghost',
-      },
-    ]);
-  });
-});
-
-describe('readDeclaredBooks of a path', () => {
-  it('should find a path no book was read from naming nothing, written as the unit wrote it', () => {
-    // Act
-    const declared = readDeclaredBooks(
-      buildDeclaration({
-        books: [
-          {
-            path: './node_modules/ghost',
-            slice: '_code',
-          },
-          buildRequirement('std:code'),
-        ],
-        name: 'd-path',
-      }),
-      [
-        readStdWith(),
-      ],
-    );
-
-    // Assert
-    expect(declared.findings).toStrictEqual([
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'declaration',
-          'books',
-          './node_modules/ghost:code',
-        ],
-        family: LawFamily.Names,
-        subject: 'd-path',
+        bases: [],
+        entries: [],
+        uncopied: [],
       },
     ]);
   });
@@ -149,126 +92,45 @@ describe('resolveBookPaths', () => {
   it("should read each path a book was found at as that book's id, and keep every other item", () => {
     // Act
     const resolved = resolveBookPaths(
-      buildDeclaration({
-        books: [
-          {
-            path: './node_modules/std',
-            slice: '_code',
-          },
-          {
-            path: './node_modules/plain',
-            slice: undefined,
-          },
-          {
-            path: './node_modules/ghost',
-            slice: undefined,
-          },
-          buildRequirement('corp'),
-        ],
-      }),
+      buildDeclarationRecord(
+        'books: ["./node_modules/std:code", ./node_modules/plain, ./node_modules/ghost, corp]',
+      ),
       [
-        {
-          id: buildBookId('std'),
-          name: './node_modules/std',
-        },
-        {
-          id: undefined,
-          name: './node_modules/plain',
-        },
-        {
-          id: buildBookId('corp'),
-          name: 'corp',
-        },
+        buildFound('./node_modules/std', 'std'),
+        buildFound('./node_modules/plain'),
+        buildFound('corp', 'corp'),
       ],
     );
 
     // Assert
-    expect(resolved.books).toStrictEqual([
-      buildRequirement('std:code'),
-      {
-        path: './node_modules/plain',
-        slice: undefined,
-      },
-      {
-        path: './node_modules/ghost',
-        slice: undefined,
-      },
-      buildRequirement('corp'),
-    ]);
+    expect(resolved).toStrictEqual(
+      buildDeclarationRecord(
+        'books: ["std:code", ./node_modules/plain, ./node_modules/ghost, corp]',
+      ),
+    );
   });
 });
 
 describe('listBooksFoundTwice', () => {
   it('should find each id two books found under different names give, by its names in code-point order', () => {
     // Act
-    const findings = listBooksFoundTwice(
-      buildDeclaration({
-        name: 'd-twice',
-      }),
-      [
-        {
-          id: buildBookId('std'),
-          name: 'std',
-        },
-        {
-          id: buildBookId('corp'),
-          name: 'corp',
-        },
-        {
-          id: undefined,
-          name: './node_modules/plain',
-        },
-        {
-          id: undefined,
-          name: './node_modules/other',
-        },
-        {
-          id: buildBookId('std'),
-          name: 'std',
-        },
-        {
-          id: buildBookId('std'),
-          name: './node_modules/std',
-        },
-      ],
-    );
+    const findings = listBooksFoundTwice(buildDeclarationRecord('{}'), [
+      buildFound('std', 'std'),
+      buildFound('corp', 'corp'),
+      buildFound('./node_modules/plain'),
+      buildFound('./node_modules/other'),
+      buildFound('std', 'std'),
+      buildFound('./node_modules/std', 'std'),
+    ]);
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.BookFoundTwice,
-        detail: [
-          'std',
-          './node_modules/std',
-          'std',
-        ],
-        family: LawFamily.Books,
-        subject: 'd-twice',
-      },
-    ]);
-  });
-});
-
-describe('readDeclaredBooks of a listing', () => {
-  it('should add no finding, place, preset or reference of its own', () => {
-    // Act
-    const declared = readDeclaredBooks(buildDeclaration({}), []);
-
-    // Assert
-    expect([
-      declared.read.findings,
-      declared.read.places,
-      declared.read.presets,
-      declared.contents.references,
-    ]).toStrictEqual([
-      [],
-      [],
-      {
-        bases: [],
-        entries: [],
-        uncopied: [],
-      },
-      [],
+      prepareFinding(LawFamily.Books, FindingCode.BookFoundTwice)(
+        'd',
+        'std',
+        './node_modules/std',
+        'std',
+      ),
     ]);
   });
 });
@@ -276,17 +138,7 @@ describe('readDeclaredBooks of a listing', () => {
 describe('listAbsentBooks', () => {
   it('should list each declared book the library lacks, though not a slice its book lacks', () => {
     // Act
-    const absent = listAbsentBooks(
-      buildDeclaration({
-        books: [
-          buildRequirement('ghost'),
-          buildRequirement('std:nope'),
-        ],
-      }),
-      [
-        readStdWith(),
-      ],
-    );
+    const absent = listAbsentBooks(buildDeclarationRecord('books: [ghost, "std:nope"]'), library);
 
     // Assert
     expect(absent).toStrictEqual([
