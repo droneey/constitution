@@ -1,17 +1,15 @@
+const createColourToken = (colorSpace: string, ...components: readonly unknown[]): unknown => ({
+  $value: {
+    colorSpace,
+    components,
+  },
+});
+
 const createBrandFile = (stepOverrides: Readonly<Record<string, unknown>> = {}): unknown => ({
   color: {
     brand: {
       $type: 'color',
-      '300': {
-        $value: {
-          colorSpace: 'oklch',
-          components: [
-            0.82,
-            0.11,
-            85,
-          ],
-        },
-      },
+      '300': createColourToken('oklch', 0.82, 0.11, 85),
       '600': {
         $value: {
           colorSpace: 'oklch',
@@ -28,4 +26,4 @@ const createBrandFile = (stepOverrides: Readonly<Record<string, unknown>> = {}):
   },
 });
 
-export { createBrandFile };
+export { createBrandFile, createColourToken };

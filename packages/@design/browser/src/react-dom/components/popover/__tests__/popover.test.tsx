@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
 import userEvent from '@testing-library/user-event';
 
 import { collectComponentViolations } from '#/react-dom/__tests__/axe.fixtures';
@@ -10,43 +11,40 @@ import {
   TOKEN_VALUES,
 } from '#/react-dom/__tests__/styles.fixtures';
 
-import { Popover } from '../popover';
 import { PopoverAlign, PopoverPositionMethod, PopoverWidth } from '../popover.constants';
+import { createOpenPopover, createPopover } from './popover.fixtures';
 
 afterEach(() => {
   cleanup();
   removeStylesheets();
 });
 
+const getTrigger = (): HTMLElement =>
+  screen.getByRole('button', {
+    name: 'Versions',
+  });
+
 describe('Popover', () => {
-  it('should open its panel, as wide as its content, from its trigger', async () => {
+  it.each([
+    {
+      event: 'its trigger is clicked',
+      act: (user: UserEvent): Promise<void> => user.click(getTrigger()),
+    },
+    {
+      event: 'Enter is pressed on its trigger',
+      act: (user: UserEvent): Promise<void> => user.keyboard('{Tab}{Enter}'),
+    },
+  ])('should open its panel when $event', async ({ act }) => {
     // Arrange
     const user = userEvent.setup();
 
-    render(
-      <Popover>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>,
-    );
+    render(createPopover());
 
     // Act
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Versions',
-      }),
-    );
+    await act(user);
 
     // Assert
-    const panel = await screen.findByRole('dialog');
-
-    expect({
-      text: panel.textContent,
-      width: panel.getAttribute('data-width'),
-    }).toStrictEqual({
-      text: '0.80.0',
-      width: PopoverWidth.Content,
-    });
+    expect((await screen.findByRole('dialog')).textContent).toBe('0.80.0');
   });
 
   it('should tell its owner when it opens', async () => {
@@ -55,21 +53,14 @@ describe('Popover', () => {
     const onOpenChange = mock((_open: boolean): void => undefined);
 
     render(
-      <Popover
-        onOpenChange={onOpenChange}
-        open={false}
-      >
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>,
+      createPopover({
+        onOpenChange,
+        open: false,
+      }),
     );
 
     // Act
-    await user.click(
-      screen.getByRole('button', {
-        name: 'Versions',
-      }),
-    );
+    await user.click(getTrigger());
 
     // Assert
     expect(onOpenChange.mock.calls.map(([open]) => open)).toStrictEqual([
@@ -77,99 +68,65 @@ describe('Popover', () => {
     ]);
   });
 
-  it('should draw its panel in the width it is given when it opens from the start', async () => {
-    // Arrange
-    const tree = (
-      <Popover defaultOpen>
-        <Popover.Trigger>On this page</Popover.Trigger>
-        <Popover.Panel width={PopoverWidth.Available}>Contents</Popover.Panel>
-      </Popover>
-    );
-
+  it('should draw its panel as wide as its content, centred on its trigger and scrolling with the page when it is given no other', async () => {
     // Act
-    render(tree);
+    render(createOpenPopover());
 
     // Assert
-    expect((await screen.findByRole('dialog')).getAttribute('data-width')).toBe(
-      PopoverWidth.Available,
+    const panel = await screen.findByRole('dialog');
+
+    expect({
+      align: panel.getAttribute('data-align'),
+      position: panel.parentElement?.style.position,
+      width: panel.getAttribute('data-width'),
+    }).toStrictEqual({
+      align: 'center',
+      position: 'absolute',
+      width: 'content',
+    });
+  });
+
+  it('should draw its panel in the width it is given', async () => {
+    // Act
+    render(
+      createOpenPopover({
+        width: PopoverWidth.Available,
+      }),
     );
+
+    // Assert
+    expect((await screen.findByRole('dialog')).getAttribute('data-width')).toBe('available');
   });
 
   it.each(Object.values(PopoverAlign))(
     'should align its panel at %s of its trigger',
     async (align) => {
-      // Arrange
-      const tree = (
-        <Popover defaultOpen>
-          <Popover.Trigger>Versions</Popover.Trigger>
-          <Popover.Panel align={align}>0.80.0</Popover.Panel>
-        </Popover>
-      );
-
       // Act
-      render(tree);
+      render(
+        createOpenPopover({
+          align,
+        }),
+      );
 
       // Assert
       expect((await screen.findByRole('dialog')).getAttribute('data-align')).toBe(align);
     },
   );
 
-  it('should align its panel on the centre of its trigger when it is given no alignment', async () => {
-    // Arrange
-    const tree = (
-      <Popover defaultOpen>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>
-    );
-
-    // Act
-    render(tree);
-
-    // Assert
-    expect((await screen.findByRole('dialog')).getAttribute('data-align')).toBe(
-      PopoverAlign.Center,
-    );
-  });
-
-  it.each([
-    {
-      method: PopoverPositionMethod.Absolute,
-      position: 'absolute',
-      props: {
-        positionMethod: PopoverPositionMethod.Absolute,
-      },
-    },
-    {
-      method: PopoverPositionMethod.Fixed,
-      position: 'fixed',
-      props: {
-        positionMethod: PopoverPositionMethod.Fixed,
-      },
-    },
-    {
-      method: 'no method',
-      position: 'absolute',
-      props: {},
-    },
-  ])(
-    'should place its panel by $position position when it is given $method',
-    async ({ position, props }) => {
-      // Arrange
-      const tree = (
-        <Popover defaultOpen>
-          <Popover.Trigger>Versions</Popover.Trigger>
-          <Popover.Panel {...props}>0.80.0</Popover.Panel>
-        </Popover>
-      );
-
+  it.each(Object.values(PopoverPositionMethod))(
+    'should place its panel by %s position when it is given that method',
+    async (positionMethod) => {
       // Act
-      render(tree);
+      render(
+        createOpenPopover({
+          positionMethod,
+        }),
+      );
 
       // Assert
       const panel = await screen.findByRole('dialog');
 
-      expect(panel.parentElement?.style.position).toBe(position);
+      expect(panel.parentElement?.style.position).toBe(positionMethod);
     },
   );
 
@@ -177,16 +134,9 @@ describe('Popover', () => {
     // Arrange
     const user = userEvent.setup();
 
-    render(
-      <Popover>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>,
-    );
+    render(createPopover());
 
-    const trigger = screen.getByRole('button', {
-      name: 'Versions',
-    });
+    const trigger = getTrigger();
     const wasMarkedClosed = trigger.hasAttribute('data-popover-open');
 
     // Act
@@ -208,15 +158,8 @@ describe('Popover', () => {
     // Arrange
     await applyStylesheet(new URL('../popover.css', import.meta.url));
 
-    const tree = (
-      <Popover defaultOpen>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>
-    );
-
     // Act
-    render(tree);
+    render(createOpenPopover());
 
     // Assert
     const style = getComputedStyle(await screen.findByRole('dialog'));
@@ -240,35 +183,11 @@ describe('Popover', () => {
     });
   });
 
-  it('should open its panel when Enter is pressed on its trigger', async () => {
-    // Arrange
-    const user = userEvent.setup();
-
-    render(
-      <Popover>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>,
-    );
-    await user.tab();
-
-    // Act
-    await user.keyboard('{Enter}');
-
-    // Assert
-    expect((await screen.findByRole('dialog')).textContent).toBe('0.80.0');
-  });
-
   it('should close its panel and give the focus back to its trigger when Escape is pressed', async () => {
     // Arrange
     const user = userEvent.setup();
 
-    render(
-      <Popover>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel>0.80.0</Popover.Panel>
-      </Popover>,
-    );
+    render(createPopover());
     await user.tab();
     await user.keyboard('{Enter}');
     await screen.findByRole('dialog');
@@ -282,25 +201,19 @@ describe('Popover', () => {
         focused: document.activeElement,
         panels: screen.queryAllByRole('dialog'),
       }).toStrictEqual({
-        focused: screen.getByRole('button', {
-          name: 'Versions',
-        }),
+        focused: getTrigger(),
         panels: [],
       });
     });
   });
 
   it('should name its panel by the label it is given', async () => {
-    // Arrange
-    const tree = (
-      <Popover defaultOpen>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel aria-label='Versions of the rules'>0.80.0</Popover.Panel>
-      </Popover>
-    );
-
     // Act
-    render(tree);
+    render(
+      createOpenPopover({
+        'aria-label': 'Versions of the rules',
+      }),
+    );
 
     // Assert
     expect(
@@ -315,10 +228,9 @@ describe('Popover', () => {
   it('should break no rule of WCAG A and AA when its panel is open', async () => {
     // Arrange
     render(
-      <Popover defaultOpen>
-        <Popover.Trigger>Versions</Popover.Trigger>
-        <Popover.Panel aria-label='Versions of the rules'>0.80.0</Popover.Panel>
-      </Popover>,
+      createOpenPopover({
+        'aria-label': 'Versions of the rules',
+      }),
     );
     await screen.findByRole('dialog');
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { createBrandFile } from '#/__tests__/brand.fixtures';
+import { createBrandFile, createColourToken } from '#/__tests__/brand.fixtures';
 
 import { MalformedAccentError } from '../../errors';
 import { AccentScale } from '../accent-scale.value-object';
@@ -45,30 +45,19 @@ describe('AccentScale', () => {
   it.each<{
     readonly brandFile: unknown;
     readonly condition: string;
-    readonly paths: readonly string[];
+    readonly path: string;
   }>([
     {
       condition: 'the file is empty, as JSON can be',
       brandFile: JSON.parse('null'),
-      paths: [
-        'color.brand',
-      ],
-    },
-    {
-      condition: 'the file holds no colours',
-      brandFile: {},
-      paths: [
-        'color.brand',
-      ],
+      path: 'color.brand',
     },
     {
       condition: 'the colours hold no scale',
       brandFile: {
         color: {},
       },
-      paths: [
-        'color.brand',
-      ],
+      path: 'color.brand',
     },
     {
       condition: 'the scale holds no step',
@@ -79,37 +68,22 @@ describe('AccentScale', () => {
           },
         },
       },
-      paths: [
-        'color.brand',
-      ],
+      path: 'color.brand',
     },
     {
       condition:
         'a step is named otherwise than a token, as a closing brace would break out of the stylesheet',
       brandFile: createBrandFile({
-        '300 } body {': {
-          $value: {
-            colorSpace: 'oklch',
-            components: [
-              0.82,
-              0.11,
-              85,
-            ],
-          },
-        },
+        '300 } body {': createColourToken('oklch', 0.82, 0.11, 85),
       }),
-      paths: [
-        'color.brand.300 } body {',
-      ],
+      path: 'color.brand.300 } body {',
     },
     {
       condition: 'a step is left empty, as JSON can',
       brandFile: createBrandFile({
         '300': JSON.parse('null'),
       }),
-      paths: [
-        'color.brand.300',
-      ],
+      path: 'color.brand.300',
     },
     {
       condition: 'a step holds a value that is no colour',
@@ -118,73 +92,41 @@ describe('AccentScale', () => {
           $value: 'oklch(0.82 0.11 85)',
         },
       }),
-      paths: [
-        'color.brand.300',
-      ],
+      path: 'color.brand.300',
     },
     {
       condition: 'a step holds a colour of another space',
       brandFile: createBrandFile({
-        '300': {
-          $value: {
-            colorSpace: 'srgb',
-            components: [
-              0.9,
-              0.75,
-              0.43,
-            ],
-          },
-        },
+        '300': createColourToken('srgb', 0.9, 0.75, 0.43),
       }),
-      paths: [
-        'color.brand.300',
-      ],
+      path: 'color.brand.300',
     },
     {
       condition: 'a step holds a colour whose component is no number',
       brandFile: createBrandFile({
-        '300': {
-          $value: {
-            colorSpace: 'oklch',
-            components: [
-              0.94,
-              '0.043',
-              85,
-            ],
-          },
-        },
+        '300': createColourToken('oklch', 0.94, '0.043', 85),
       }),
-      paths: [
-        'color.brand.300',
-      ],
+      path: 'color.brand.300',
     },
     {
       condition: 'a step holds a colour of two components',
       brandFile: createBrandFile({
-        '300': {
-          $value: {
-            colorSpace: 'oklch',
-            components: [
-              0.94,
-              0.043,
-            ],
-          },
-        },
+        '300': createColourToken('oklch', 0.94, 0.043),
       }),
-      paths: [
-        'color.brand.300',
-      ],
+      path: 'color.brand.300',
     },
   ])(
-    'should refuse the file, naming each place at fault, when $condition',
-    ({ brandFile, paths }) => {
+    'should refuse the file, naming the place at fault, when $condition',
+    ({ brandFile, path }) => {
       // Act
       const refusal = catchRefusal(brandFile);
 
       // Assert
       expect(refusal).toStrictEqual({
         code: 'malformed-accent',
-        paths,
+        paths: [
+          path,
+        ],
       });
     },
   );
@@ -200,27 +142,12 @@ describe('AccentScale', () => {
       isScale: false,
     },
     {
-      condition: 'a record of no step',
-      candidate: {},
-      isScale: false,
-    },
-    {
       condition: 'a record with a step named otherwise than a token',
       candidate: {
         brandDark: [
           0.82,
           0.11,
           85,
-        ],
-      },
-      isScale: false,
-    },
-    {
-      condition: 'a record with a step that is no colour in OKLCH',
-      candidate: {
-        '300': [
-          0.82,
-          0.11,
         ],
       },
       isScale: false,

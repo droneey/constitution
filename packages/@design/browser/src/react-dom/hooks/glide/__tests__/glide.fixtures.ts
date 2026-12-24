@@ -1,4 +1,4 @@
-import { within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 
 import { GLIDE_TEST_ID } from '../glide.constants';
 import type { GlideLists } from '../glide.types';
@@ -26,208 +26,158 @@ const GLIDE_LISTS_FIXTURE = {
   },
 } as const satisfies GlideLists;
 
-interface ElementSpec {
-  readonly attributes?: Readonly<Record<string, string>>;
-  readonly children?: readonly ElementSpec[];
-  readonly tag: string;
-  readonly text?: string;
-}
-
-// Why: the simulated page never computes a layout.
-interface ElementLayout {
-  readonly height?: number;
-  readonly left: number;
-  readonly offsetParent?: Element;
-  readonly top: number;
-  readonly width?: number;
-}
-
 interface BlockPlacement {
   readonly height: string;
   readonly translate: string;
   readonly width: string;
 }
 
-interface BlockPhase {
+interface BlockStyle extends BlockPlacement {
   readonly isEntering: boolean;
   readonly isVisible: boolean;
 }
 
-type BlockStyle = BlockPlacement & BlockPhase;
+const ROW_WIDTH_PX = 100;
+const ROW_HEIGHT_PX = 32;
 
-const buildElement = ({ tag, attributes = {}, text, children = [] }: ElementSpec): HTMLElement => {
+const createElement = (
+  tag: string,
+  attributes: Readonly<Record<string, string>> = {},
+  ...children: readonly (Element | string)[]
+): HTMLElement => {
   const element = document.createElement(tag);
 
   for (const [attributeName, attributeValue] of Object.entries(attributes)) {
     element.setAttribute(attributeName, attributeValue);
   }
 
-  if (text !== undefined) {
-    element.textContent = text;
-  }
-
-  element.append(...children.map(buildElement));
+  element.append(...children);
 
   return element;
 };
 
-const mountElement = (spec: ElementSpec, parent: Element = document.body): HTMLElement => {
-  const element = buildElement(spec);
-
-  parent.append(element);
+const mountElement = (element: HTMLElement): HTMLElement => {
+  document.body.append(element);
 
   return element;
 };
 
-const createLinkSpec = (
-  text: string,
-  attributes: Readonly<Record<string, string>> = {},
-): ElementSpec => ({
-  tag: 'a',
-  attributes: {
-    href: `#${text}`,
-    ...attributes,
-  },
-  text,
-});
+const createLink = (text: string, attributes: Readonly<Record<string, string>> = {}): HTMLElement =>
+  createElement(
+    'a',
+    {
+      href: `#${text}`,
+      ...attributes,
+    },
+    text,
+  );
 
-const createVersionsSpec = (style = ''): ElementSpec => ({
-  tag: 'nav',
-  attributes: {
-    'aria-label': 'Versions',
-    style,
-  },
-  children: [
-    createLinkSpec('v1', {
-      'aria-current': 'page',
-    }),
-    createLinkSpec('v2'),
-    createLinkSpec('v3'),
+const createToc = (row = createLink('Layers')): HTMLElement =>
+  createElement(
+    'div',
     {
-      tag: 'button',
-      text: 'More versions',
+      'data-toc-list': '',
     },
-    {
-      tag: 'span',
-      text: 'Versions of the Constitution',
-    },
-  ],
-});
+    row,
+  );
 
-const createSearchSpec = (): ElementSpec => ({
-  tag: 'div',
-  attributes: {
-    id: 'search-list',
-    role: 'listbox',
-    'aria-label': 'Results',
-  },
-  children: [
-    {
-      tag: 'div',
-      attributes: {
-        role: 'option',
-        'aria-selected': 'false',
-      },
-      text: 'Placement',
-    },
-    {
-      tag: 'div',
-      attributes: {
-        role: 'option',
-        'aria-selected': 'true',
-      },
-      text: 'Layers',
-    },
-  ],
-});
+const getLink = (name: string): HTMLElement =>
+  screen.getByRole('link', {
+    name,
+  });
 
-const createMenuSpec = (highlighted: string): ElementSpec => ({
-  tag: 'div',
-  attributes: {
-    role: 'menu',
-    'aria-label': 'Theme',
-  },
-  children: [
-    {
-      tag: 'div',
-      attributes: {
-        role: 'menuitem',
-        'data-highlighted': highlighted === 'System' ? '' : 'false',
-      },
-      text: 'System',
-    },
-    {
-      tag: 'div',
-      attributes: {
-        role: 'group',
-        'aria-label': 'Modes',
-      },
-      children: [
-        {
-          tag: 'div',
-          attributes: {
-            role: 'menuitemradio',
-            'aria-checked': 'false',
-            'data-highlighted': 'false',
-          },
-          text: 'Light',
-        },
-        {
-          tag: 'div',
-          attributes: {
-            role: 'menuitemradio',
-            'aria-checked': 'true',
-            'data-highlighted': highlighted === 'Dark' ? '' : 'false',
-          },
-          text: 'Dark',
-        },
-      ],
-    },
-  ],
-});
+const getOption = (name: string): HTMLElement =>
+  screen.getByRole('option', {
+    name,
+  });
 
-const createTocSpec = (): ElementSpec => ({
-  tag: 'div',
-  attributes: {
-    'data-toc-list': '',
-    role: 'list',
-    'aria-label': 'On this page',
-  },
-  children: [
-    createLinkSpec('Layers'),
-  ],
-});
-
-const layOut = (
-  element: Element,
-  { left, top, width = 0, height = 0, offsetParent }: ElementLayout,
-): void => {
+// Why: the simulated page never computes a layout.
+const layOut = (element: Element, leftPx: number, topPx: number): void => {
   Object.defineProperties(element, {
     offsetLeft: {
       configurable: true,
-      value: left,
+      value: leftPx,
     },
     offsetTop: {
       configurable: true,
-      value: top,
+      value: topPx,
     },
     offsetWidth: {
       configurable: true,
-      value: width,
+      value: ROW_WIDTH_PX,
     },
     offsetHeight: {
       configurable: true,
-      value: height,
+      value: ROW_HEIGHT_PX,
     },
-    ...(offsetParent === undefined
-      ? {}
-      : {
-          offsetParent: {
-            configurable: true,
-            value: offsetParent,
-          },
-        }),
+    offsetParent: {
+      configurable: true,
+      value: element.parentElement,
+    },
   });
+};
+
+const createPlacement = (translate: string): BlockPlacement => ({
+  translate,
+  width: `calc(${ROW_WIDTH_PX}px - 2 * var(--glide-inset))`,
+  height: `calc(${ROW_HEIGHT_PX}px - 2 * var(--glide-inset))`,
+});
+
+const mountVersions = (style = ''): HTMLElement => {
+  const versions = mountElement(
+    createElement(
+      'nav',
+      {
+        'aria-label': 'Versions',
+        style,
+      },
+      createLink('v1', {
+        'aria-current': 'page',
+      }),
+      createLink('v2'),
+      createLink('v3'),
+      createElement('button', {}, 'More versions'),
+      createElement('span', {}, 'Versions of the Constitution'),
+    ),
+  );
+
+  layOut(versions, 500, 500);
+  layOut(getLink('v2'), 4, 36);
+
+  return versions;
+};
+
+const mountResults = (): HTMLElement => {
+  const results = mountElement(
+    createElement(
+      'div',
+      {
+        id: 'search-list',
+        role: 'listbox',
+      },
+      createElement(
+        'div',
+        {
+          role: 'option',
+          'aria-selected': 'false',
+        },
+        'Placement',
+      ),
+      createElement(
+        'div',
+        {
+          role: 'option',
+          'aria-selected': 'true',
+        },
+        'Layers',
+      ),
+    ),
+  );
+
+  layOut(getOption('Placement'), 0, 0);
+  layOut(getOption('Layers'), 0, 40);
+
+  return results;
 };
 
 const listOwnBlocks = (list: HTMLElement): HTMLElement[] =>
@@ -253,24 +203,19 @@ const readPlacement = (block: HTMLElement): BlockPlacement => ({
   height: block.style.height,
 });
 
-const readPhase = (block: HTMLElement): BlockPhase => ({
+const readBlockStyle = (block: HTMLElement): BlockStyle => ({
+  ...readPlacement(block),
   isVisible: block.hasAttribute('data-visible'),
   isEntering: block.hasAttribute('data-entering'),
 });
 
-const readBlockStyle = (block: HTMLElement): BlockStyle => ({
-  ...readPlacement(block),
-  ...readPhase(block),
-});
-
-const createBlockStyle = (overrides: Partial<BlockStyle> = {}): BlockStyle => ({
+const UNTOUCHED_BLOCK_FIXTURE = {
   translate: '',
   width: '',
   height: '',
   isVisible: false,
   isEntering: false,
-  ...overrides,
-});
+} as const satisfies BlockStyle;
 
 // Why: userEvent always targets an element, so it never sends a pointer over a row's text.
 const pointOverText = (row: HTMLElement): void => {
@@ -322,22 +267,23 @@ const awaitNextMutation = (): Promise<void> =>
 
 export {
   awaitNextMutation,
-  buildElement,
   countBlocks,
-  createBlockStyle,
-  createLinkSpec,
-  createMenuSpec,
-  createSearchSpec,
-  createTocSpec,
-  createVersionsSpec,
+  createElement,
+  createLink,
+  createPlacement,
+  createToc,
   focusUnshown,
   GLIDE_LISTS_FIXTURE,
+  getLink,
+  getOption,
   holdPointerOver,
   layOut,
   mountElement,
+  mountResults,
+  mountVersions,
   pointOverText,
   readBlockStyle,
-  readPhase,
   readPlacement,
   selectFirstBlock,
+  UNTOUCHED_BLOCK_FIXTURE,
 };

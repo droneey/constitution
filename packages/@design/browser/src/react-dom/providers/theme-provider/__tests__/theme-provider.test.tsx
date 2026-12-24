@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
+import type { ReactElement } from 'react';
+
 import { cleanup, render, screen } from '@testing-library/react';
 
 import { createBrandFile } from '#/__tests__/brand.fixtures';
@@ -11,6 +13,12 @@ import { ThemeProvider } from '../theme-provider';
 
 const goldAccent = AccentScale.create(createBrandFile());
 
+const createThemedRules = (props: { readonly accent?: AccentScale } = {}): ReactElement => (
+  <ThemeProvider {...props}>
+    <p>Rules</p>
+  </ThemeProvider>
+);
+
 afterEach(() => {
   cleanup();
   removeStylesheets();
@@ -18,15 +26,12 @@ afterEach(() => {
 
 describe('ThemeProvider', () => {
   it("should put each step of the app's accent scale in place of the default's on the root", () => {
-    // Arrange
-    const tree = (
-      <ThemeProvider accent={goldAccent}>
-        <p>Rules</p>
-      </ThemeProvider>
-    );
-
     // Act
-    render(tree);
+    render(
+      createThemedRules({
+        accent: goldAccent,
+      }),
+    );
 
     // Assert
     expect({
@@ -39,30 +44,16 @@ describe('ThemeProvider', () => {
   });
 
   it('should draw what it holds', () => {
-    // Arrange
-    const tree = (
-      <ThemeProvider>
-        <p>Rules</p>
-      </ThemeProvider>
-    );
-
     // Act
-    render(tree);
+    render(createThemedRules());
 
     // Assert
     expect(screen.getByRole('paragraph').textContent).toBe('Rules');
   });
 
   it('should leave the default accent in place when the app gives none', () => {
-    // Arrange
-    const tree = (
-      <ThemeProvider>
-        <p>Rules</p>
-      </ThemeProvider>
-    );
-
     // Act
-    render(tree);
+    render(createThemedRules());
 
     // Assert
     expect(readRootProperty('--color-brand-600')).toBe('');
@@ -72,11 +63,7 @@ describe('ThemeProvider', () => {
   // that gives an accent sees it drawn: this one gives none.
   it('should break no rule of WCAG A and AA around what it holds', async () => {
     // Arrange
-    render(
-      <ThemeProvider>
-        <p>Rules</p>
-      </ThemeProvider>,
-    );
+    render(createThemedRules());
 
     // Act
     const violations = await collectComponentViolations();
