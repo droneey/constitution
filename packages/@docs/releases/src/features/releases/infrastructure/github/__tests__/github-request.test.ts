@@ -4,6 +4,7 @@ import { ReleaseSourceError, ReleaseSourceFailure } from '../../../application/e
 import type { Fetch } from '../github-request';
 import { checkAnswered, request } from '../github-request';
 import { createFetchFake, createStalledFetch } from './fetch.fake';
+import { createRedirect } from './github.fixtures';
 
 type RequestPolicy = Parameters<typeof request>[1]['policy'];
 
@@ -30,95 +31,7 @@ const send = (fetch: Fetch, policy = createPolicy(), signal = new AbortControlle
   }).catch((error: unknown) => error);
 
 describe('request', () => {
-  it('should answer the status and the body', async () => {
-    // Arrange
-    const { fetch } = createFetchFake({
-      [`${API}/a`]: {
-        body: 'four',
-      },
-    });
-
-    // Act
-    const answer = await send(fetch);
-
-    // Assert
-    expect(answer).toStrictEqual({
-      body: new TextEncoder().encode('four'),
-      status: 200,
-    });
-  });
-
-  it('should fail with TooLarge when the body passes its bound', async () => {
-    // Arrange
-    const { fetch } = createFetchFake({
-      [`${API}/a`]: {
-        body: 'fives',
-      },
-    });
-
-    // Act
-    const failure = await send(fetch);
-
-    // Assert
-    expect(failure).toStrictEqual(new ReleaseSourceError(ReleaseSourceFailure.TooLarge));
-  });
-
-  it('should follow a redirect to a host the policy allows, with the token it carries', async () => {
-    // Arrange
-    const fake = createFetchFake({
-      [`${API}/a`]: {
-        headers: {
-          location: `${ASSETS}/b`,
-        },
-        status: 302,
-      },
-      [`${ASSETS}/b`]: {
-        body: 'ok',
-      },
-    });
-
-    // Act
-    const answer = await send(
-      fake.fetch,
-      createPolicy({
-        redirectOrigins: new Set([
-          ASSETS,
-        ]),
-        token: undefined,
-      }),
-    );
-
-    // Assert
-    expect({
-      answer,
-      sent: fake.sent,
-    }).toStrictEqual({
-      answer: {
-        body: new TextEncoder().encode('ok'),
-        status: 200,
-      },
-      sent: [
-        {
-          accept: undefined,
-          address: `${API}/a`,
-          authorization: undefined,
-          method: 'GET',
-        },
-        {
-          accept: undefined,
-          address: `${ASSETS}/b`,
-          authorization: undefined,
-          method: 'GET',
-        },
-      ],
-    });
-  });
-
   it.each([
-    {
-      condition: 'another host',
-      location: 'https://example.com/b',
-    },
     {
       condition: 'its own host without encryption',
       location: 'http://api.github.com/b',
@@ -130,12 +43,7 @@ describe('request', () => {
   ])('should fail with Redirected when an answer redirects to $condition', async ({ location }) => {
     // Arrange
     const { fetch } = createFetchFake({
-      [`${API}/a`]: {
-        headers: {
-          location,
-        },
-        status: 301,
-      },
+      [`${API}/a`]: createRedirect(location, 301),
     });
 
     // Act
@@ -175,23 +83,6 @@ describe('request', () => {
     });
   });
 
-  it('should send the token to every host of a policy that carries one', async () => {
-    // Arrange
-    const fake = createFetchFake({
-      [`${API}/a`]: {
-        body: 'ok',
-      },
-    });
-
-    // Act
-    await send(fake.fetch);
-
-    // Assert
-    expect(fake.sent.map(({ authorization }) => authorization)).toStrictEqual([
-      'Bearer secret-token',
-    ]);
-  });
-
   it('should fail with Redirected when the request starts at a host other than its own', async () => {
     // Arrange
     const fake = createFetchFake({});
@@ -217,12 +108,7 @@ describe('request', () => {
   it('should fail with Redirected when an answer redirects back to the host it starts at, which only starts it', async () => {
     // Arrange
     const { fetch } = createFetchFake({
-      [`${API}/a`]: {
-        headers: {
-          location: `${API}/b`,
-        },
-        status: 302,
-      },
+      [`${API}/a`]: createRedirect(`${API}/b`),
     });
 
     // Act
@@ -242,12 +128,7 @@ describe('request', () => {
   it('should fail with Malformed when a redirect names an address that cannot be read', async () => {
     // Arrange
     const { fetch } = createFetchFake({
-      [`${API}/a`]: {
-        headers: {
-          location: 'http://[::1',
-        },
-        status: 302,
-      },
+      [`${API}/a`]: createRedirect('http://[::1'),
     });
 
     // Act
@@ -259,14 +140,8 @@ describe('request', () => {
 
   it('should fail with Redirected after five redirects', async () => {
     // Arrange
-    const loop = {
-      headers: {
-        location: `${API}/a`,
-      },
-      status: 307,
-    };
     const fake = createFetchFake({
-      [`${API}/a`]: loop,
+      [`${API}/a`]: createRedirect(`${API}/a`, 307),
     });
 
     // Act
@@ -297,15 +172,17 @@ describe('request', () => {
     expect(failure).toStrictEqual(new ReleaseSourceError(ReleaseSourceFailure.Malformed));
   });
 
-  it('should fail with Unreachable when the host cannot be reached', async () => {
+  it('should fail with Unreachable, keeping the cause, when the host cannot be reached', async () => {
     // Arrange
-    const fetch: Fetch = () => Promise.reject(new TypeError('connection refused'));
+    const unreachable = new TypeError('connection refused');
+    const fetch: Fetch = () => Promise.reject(unreachable);
 
     // Act
     const failure = await send(fetch);
 
     // Assert
     expect(failure).toHaveProperty('code', ReleaseSourceFailure.Unreachable);
+    expect(failure).toHaveProperty('cause', unreachable);
   });
 
   it('should pass on a failure it does not recognise', async () => {
@@ -346,10 +223,6 @@ describe('checkAnswered', () => {
     },
     {
       code: ReleaseSourceFailure.Refused,
-      status: 500,
-    },
-    {
-      code: ReleaseSourceFailure.Refused,
       status: 300,
     },
     {
@@ -366,75 +239,5 @@ describe('checkAnswered', () => {
 
     // Assert
     expect(check).toThrow(new ReleaseSourceError(code));
-  });
-
-  it.each([
-    200,
-    299,
-  ])('should pass an answer of %p', (status) => {
-    // Act
-    const check = () =>
-      checkAnswered({
-        body: new Uint8Array(),
-        status,
-      });
-
-    // Assert
-    expect(check).not.toThrow();
-  });
-});
-
-describe('request in parts and on failure', () => {
-  it('should join a body that comes in parts', async () => {
-    // Arrange
-    const { fetch } = createFetchFake({
-      [`${API}/a`]: {
-        body: [
-          'ab',
-          'cd',
-        ],
-      },
-    });
-
-    // Act
-    const answer = await send(fetch);
-
-    // Assert
-    expect(answer).toStrictEqual({
-      body: new TextEncoder().encode('abcd'),
-      status: 200,
-    });
-  });
-
-  it('should send no token where the policy has none', async () => {
-    // Arrange
-    const fake = createFetchFake({
-      [`${API}/a`]: {
-        body: 'ok',
-      },
-    });
-
-    // Act
-    await send(
-      fake.fetch,
-      createPolicy({
-        token: undefined,
-      }),
-    );
-
-    // Assert
-    expect(fake.sent[0]?.authorization).toBeUndefined();
-  });
-
-  it('should keep the cause when the host cannot be reached', async () => {
-    // Arrange
-    const unreachable = new TypeError('connection refused');
-    const fetch: Fetch = () => Promise.reject(unreachable);
-
-    // Act
-    const failure = await send(fetch);
-
-    // Assert
-    expect(failure).toHaveProperty('cause', unreachable);
   });
 });

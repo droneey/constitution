@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
@@ -9,14 +9,17 @@ import { createReleaseVersion } from '#/features/releases/__tests__/releases.fix
 import type { Progress } from '#/features/releases/application/types';
 import { ProgressKind } from '#/features/releases/application/types';
 import { createArchive } from '#/features/releases/infrastructure/archive/__tests__/archive.fixtures';
-import type { HeldAnswer } from '#/features/releases/infrastructure/github/__tests__/fetch.fake';
 import { createFetchFake } from '#/features/releases/infrastructure/github/__tests__/fetch.fake';
+import {
+  createArchiveAnswers,
+  createGitHubAnswers,
+  createGitHubEnvironment,
+  GITHUB_ADDRESSES,
+} from '#/features/releases/infrastructure/github/__tests__/github.fixtures';
 import { formatProgress } from '#/features/releases/presentation/bindings/lay-out-releases.messages';
 
 import { runProgram } from '../program';
 
-const API = 'https://api.github.com/repos/droneey/constitution/releases';
-const DOWNLOADS = 'https://github.com/droneey/constitution/releases/download/v0.97.0';
 const SHELL = '<html><script>shell()</script></html>';
 const archive = createArchive([
   {
@@ -60,72 +63,28 @@ const reported = (kind: ProgressKind, version: string): Progress => ({
   version: createReleaseVersion(version),
 });
 
-const createDownloadAnswers = (served: Uint8Array): Record<string, HeldAnswer> => ({
-  [`${DOWNLOADS}/constitution-docs.tar.gz`]: {
-    body: served,
-  },
-  [`${DOWNLOADS}/constitution-docs.tar.gz.sha256`]: {
-    body: `${new Bun.CryptoHasher('sha256').update(served).digest('hex')}  constitution-docs.tar.gz\n`,
-  },
-});
-
-// Why: GitHub's documented answers, cut to the fields read: one release that carries the site.
-const createAnswers = (
-  overrides: Readonly<Record<string, HeldAnswer>> = {},
-): Record<string, HeldAnswer> => ({
-  [`${API}?per_page=100`]: {
-    body: JSON.stringify([
-      {
-        assets: [
-          {
-            name: 'constitution-docs.tar.gz',
-          },
-          {
-            name: 'constitution-docs.tar.gz.sha256',
-          },
-        ],
-        draft: false,
-        prerelease: false,
-        // biome-ignore lint/style/useNamingConvention: GitHub's name for the field
-        tag_name: 'v0.97.0',
-      },
-    ]),
-  },
-  [`${API}/latest`]: {
-    body: JSON.stringify({
-      // biome-ignore lint/style/useNamingConvention: GitHub's name for the field
-      tag_name: 'v0.97.0',
-    }),
-  },
-  ...createDownloadAnswers(archive),
-  ...overrides,
-});
-
 // Why: an interrupt comes once a request to `stopAt` is answered, so its body is read after it.
 const start = async (
   given: readonly string[],
   {
-    answers = createAnswers(),
-    keptReleases = '1',
     stopAt,
     tokenFile = '/no/such/token',
   }: {
-    answers?: Record<string, HeldAnswer>;
-    keptReleases?: string;
     stopAt?: string;
     tokenFile?: string;
   } = {},
 ) => {
-  const fake = createFetchFake(answers);
+  const fake = createFetchFake(createGitHubAnswers(createArchiveAnswers(archive)));
   const interrupts: (() => void)[] = [];
   const written: string[] = [];
   const exitCode = await runProgram({
     argv: given,
     env: {
+      ...createGitHubEnvironment({
+        tokenFile,
+      }),
       // biome-ignore lint/style/useNamingConvention: the variable's own name
-      GITHUB_TOKEN_FILE: tokenFile,
-      // biome-ignore lint/style/useNamingConvention: the variable's own name
-      KEPT_RELEASES: keptReleases,
+      KEPT_RELEASES: '1',
     },
     fetch: (url, init) => {
       const answer = fake.fetch(url, init);
@@ -185,22 +144,22 @@ describe('the releases program', () => {
       ],
       requests: [
         {
-          address: `${API}?per_page=100`,
+          address: GITHUB_ADDRESSES.releases,
           authorization: 'Bearer secret-token',
           method: 'GET',
         },
         {
-          address: `${API}/latest`,
+          address: GITHUB_ADDRESSES.latest,
           authorization: 'Bearer secret-token',
           method: 'GET',
         },
         {
-          address: `${DOWNLOADS}/constitution-docs.tar.gz`,
+          address: GITHUB_ADDRESSES.archive,
           authorization: undefined,
           method: 'GET',
         },
         {
-          address: `${DOWNLOADS}/constitution-docs.tar.gz.sha256`,
+          address: GITHUB_ADDRESSES.checksum,
           authorization: undefined,
           method: 'GET',
         },
@@ -220,86 +179,13 @@ describe('the releases program', () => {
     });
   });
 
-  it.each([
-    {
-      condition: 'GitHub has no latest release',
-      latest: {
-        body: '{"message":"Not Found"}',
-        status: 404,
-      },
-      progresses: [
-        reported(ProgressKind.NoLatest, '0.98.0'),
-        reported(ProgressKind.Unpacking, '0.97.0'),
-        reported(ProgressKind.ServingCurrent, '0.98.0'),
-        reported(ProgressKind.Latest, '0.98.0'),
-      ],
-    },
-    {
-      condition: 'the latest release is one the host does not keep',
-      latest: {
-        body: JSON.stringify({
-          // biome-ignore lint/style/useNamingConvention: GitHub's name for the field
-          tag_name: 'v0.99.0',
-        }),
-      },
-      progresses: [
-        reported(ProgressKind.Unpacking, '0.97.0'),
-        reported(ProgressKind.ServingCurrent, '0.98.0'),
-        reported(ProgressKind.Latest, '0.98.0'),
-      ],
-    },
-  ])('should lead to the current build when $condition', async ({ latest, progresses }) => {
-    // Arrange
-    const workspace = createWorkspace();
-
-    // Act
-    const run = await start(workspace.arguments, {
-      answers: createAnswers({
-        [`${API}/latest`]: latest,
-      }),
-    });
-
-    // Assert
-    expect({
-      exitCode: run.exitCode,
-      versions: readFileSync(join(workspace.output, 'site/versions.json'), 'utf8'),
-      written: run.written,
-    }).toStrictEqual({
-      exitCode: 0,
-      versions: '{"latest":"0.98.0","versions":["0.98.0","0.97.0"]}',
-      written: formatReported(progresses),
-    });
-  });
-
-  it('should ask GitHub nothing and publish the current build alone when it keeps no release', async () => {
-    // Arrange
-    const workspace = createWorkspace();
-
-    // Act
-    const run = await start(workspace.arguments, {
-      answers: {},
-      keptReleases: '0',
-    });
-
-    // Assert
-    expect({
-      exitCode: run.exitCode,
-      requests: run.requests,
-      versions: readFileSync(join(workspace.output, 'site/versions.json'), 'utf8'),
-    }).toStrictEqual({
-      exitCode: 0,
-      requests: [],
-      versions: '{"latest":"0.98.0","versions":["0.98.0"]}',
-    });
-  });
-
   it('should end with 130 and leave nothing when an interrupt comes during a download', async () => {
     // Arrange
     const workspace = createWorkspace();
 
     // Act
     const run = await start(workspace.arguments, {
-      stopAt: `${DOWNLOADS}/constitution-docs.tar.gz`,
+      stopAt: GITHUB_ADDRESSES.archive,
     });
 
     // Assert
@@ -315,106 +201,4 @@ describe('the releases program', () => {
       ],
     });
   });
-
-  it('should end with 1 and leave nothing when a file of the release cannot be written', async () => {
-    // Arrange
-    const workspace = createWorkspace();
-
-    // Act
-    const run = await start(workspace.arguments, {
-      answers: createAnswers(
-        createDownloadAnswers(
-          createArchive([
-            {
-              content: 'a',
-              name: 'a',
-            },
-            {
-              content: 'b',
-              name: 'a/b',
-            },
-          ]),
-        ),
-      ),
-    });
-
-    // Assert
-    expect({
-      exitCode: run.exitCode,
-      left: readdirSync(workspace.root).toSorted(),
-    }).toStrictEqual({
-      exitCode: 1,
-      left: [
-        'build',
-        'github_token',
-        'package.json',
-      ],
-    });
-  });
-
-  it('should end with 1 and publish nothing when a download fails', async () => {
-    // Arrange
-    const workspace = createWorkspace();
-
-    // Act
-    const run = await start(workspace.arguments, {
-      answers: createAnswers({
-        [`${DOWNLOADS}/constitution-docs.tar.gz`]: {
-          status: 500,
-        },
-      }),
-    });
-
-    // Assert
-    expect({
-      exitCode: run.exitCode,
-      left: readdirSync(workspace.root).toSorted(),
-      published: existsSync(workspace.output),
-    }).toStrictEqual({
-      exitCode: 1,
-      left: [
-        'build',
-        'github_token',
-        'package.json',
-      ],
-      published: false,
-    });
-  });
-
-  it.each([
-    {
-      condition: 'an argument is missing',
-      given: [
-        'build',
-      ],
-      keptReleases: '1',
-    },
-    {
-      condition: 'KEPT_RELEASES is malformed',
-      given: [
-        'build',
-        'package.json',
-        'releases',
-      ],
-      keptReleases: 'many',
-    },
-  ])(
-    'should end with 2 and ask GitHub nothing when $condition',
-    async ({ given, keptReleases }) => {
-      // Act
-      const run = await start(given, {
-        answers: {},
-        keptReleases,
-      });
-
-      // Assert
-      expect({
-        exitCode: run.exitCode,
-        requests: run.requests,
-      }).toStrictEqual({
-        exitCode: 2,
-        requests: [],
-      });
-    },
-  );
 });

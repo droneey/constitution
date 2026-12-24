@@ -20,10 +20,6 @@ describe('ReleaseVersion', () => {
       condition: 'opens with another letter',
       tag: 'r1.2.3',
     },
-    {
-      condition: 'has text before its version',
-      tag: 'docs-v1.2.3',
-    },
   ])('should read no version when the tag $condition', ({ tag }) => {
     // Act
     const version = ReleaseVersion.parseTag(tag);

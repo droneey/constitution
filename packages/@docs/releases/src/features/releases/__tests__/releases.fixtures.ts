@@ -23,6 +23,12 @@ export const createReleaseCandidate = (
   ...overrides,
 });
 
+export const createRelease = (version: string, overrides: Partial<Release> = {}): Release => ({
+  isPrerelease: false,
+  version: createReleaseVersion(version),
+  ...overrides,
+});
+
 export const versions: fc.Arbitrary<ReleaseVersion> = fc
   .tuple(fc.nat(12), fc.nat(12), fc.nat(12))
   .map((parts) => createReleaseVersion(parts.join('.')));
@@ -44,6 +50,9 @@ export const catchFailure = (act: () => unknown): unknown => {
     return error;
   }
 };
+
+export const catchRejection = (outcome: Promise<unknown>): Promise<unknown> =>
+  outcome.catch((error: unknown) => error);
 
 export const createSignalStoppedAtAsk = (reason: Error, ask: number): AbortSignal => {
   const controller = new AbortController();

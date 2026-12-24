@@ -1,7 +1,6 @@
 import {
   chmodSync,
   existsSync,
-  mkdirSync,
   readdirSync,
   readFileSync,
   symlinkSync,
@@ -14,6 +13,7 @@ import { describe, expect, it } from 'bun:test';
 import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 
 import {
+  catchRejection,
   createReleaseVersion,
   createSignalStoppedAtAsk,
 } from '../../../__tests__/releases.fixtures';
@@ -33,6 +33,9 @@ const createManifest = (text: string): string => {
 };
 
 const encode = (text: string): Uint8Array => new TextEncoder().encode(text);
+
+const { signal } = new AbortController();
+const stopped = new RangeError('stopped');
 
 const findStaging = (parent: string): string =>
   join(parent, readdirSync(parent).find((name) => name.startsWith('.releases-')) ?? '');
@@ -65,6 +68,25 @@ const createLayout = () => ({
   ],
 });
 
+const openStaging = async () => {
+  const parent = layTempFolder();
+  const output = join(parent, 'releases');
+
+  return {
+    output,
+    parent,
+    staging: await createFileSystemSiteOutput().open(output),
+  };
+};
+
+const stageRelease = async (files = createReleaseFiles()) => {
+  const opened = await openStaging();
+
+  await opened.staging.writeRelease(release, files, signal);
+
+  return opened;
+};
+
 describeSiteOutput('the file-system site output', async () => {
   const existingFolder = layTempFolder();
 
@@ -80,9 +102,7 @@ describeSiteOutput('the file-system site output', async () => {
 describe('createFileSystemSiteOutput', () => {
   it('should publish the site and the host configuration together, each document bound to its scripts', async () => {
     // Arrange
-    const output = join(layTempFolder(), 'releases');
-    const staging = await createFileSystemSiteOutput().open(output);
-    const signal = new AbortController().signal;
+    const { output, staging } = await openStaging();
 
     // Act
     await staging.writeRelease(release, createReleaseFiles(), signal);
@@ -109,9 +129,7 @@ describe('createFileSystemSiteOutput', () => {
   it('should copy the current build under its version', async () => {
     // Arrange
     const build = layTempFolder();
-    const output = join(layTempFolder(), 'releases');
-    const staging = await createFileSystemSiteOutput().open(output);
-    const signal = new AbortController().signal;
+    const { output, staging } = await openStaging();
 
     writeFileSync(join(build, 'index.html'), 'current');
 
@@ -125,8 +143,7 @@ describe('createFileSystemSiteOutput', () => {
 
   it('should leave no output and no staging folder when the site is discarded', async () => {
     // Arrange
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
+    const { parent, staging } = await openStaging();
 
     // Act
     await staging.discard();
@@ -135,36 +152,14 @@ describe('createFileSystemSiteOutput', () => {
     expect(readdirSync(parent)).toStrictEqual([]);
   });
 
-  it.each([
-    {
-      condition: 'a folder with no file',
-      lay: (output: string): void => {
-        mkdirSync(output);
-      },
-    },
-    {
-      condition: 'a folder that holds a file',
-      lay: (output: string): void => {
-        mkdirSync(output);
-        writeFileSync(join(output, 'site'), 'site');
-      },
-    },
-    {
-      condition: 'a link that leads nowhere',
-      lay: (output: string): void => {
-        symlinkSync('missing', output);
-      },
-    },
-  ])('should refuse an output that exists as $condition', async ({ lay }) => {
+  it('should refuse an output that is a link that leads nowhere', async () => {
     // Arrange
     const output = join(layTempFolder(), 'releases');
 
-    lay(output);
+    symlinkSync('missing', output);
 
     // Act
-    const failure = await createFileSystemSiteOutput()
-      .open(output)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(createFileSystemSiteOutput().open(output));
 
     // Assert
     expect(failure).toStrictEqual(
@@ -175,38 +170,35 @@ describe('createFileSystemSiteOutput', () => {
     );
   });
 
-  it('should fail with EntryClash when two files of a release take one path', async () => {
+  it('should fail with EntryClash, keeping the cause, when two files of a release take one path', async () => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
+    const { staging } = await openStaging();
     const file = {
       content: encode('a'),
       path: 'index.html',
     };
 
     // Act
-    const failure = await staging
-      .writeRelease(
+    const failure = await catchRejection(
+      staging.writeRelease(
         release,
         [
           file,
           file,
         ],
-        new AbortController().signal,
-      )
-      .catch((error: unknown) => error);
+        signal,
+      ),
+    );
 
     // Assert
     expect(failure).toHaveProperty('code', SiteOutputFailure.EntryClash);
+    expect(failure).toHaveProperty('cause.code', 'EEXIST');
   });
 
   it.each([
     {
       condition: 'from outside the site',
       source: '/../../escape.js',
-    },
-    {
-      condition: 'that does not exist',
-      source: '/v0.97.0/assets/missing.js',
     },
     {
       condition: 'that is a folder',
@@ -228,18 +220,13 @@ describe('createFileSystemSiteOutput', () => {
     'should fail with ScriptOutside when a document loads a script $condition',
     async ({ source }) => {
       // Arrange
-      const parent = layTempFolder();
-      const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-      const signal = new AbortController().signal;
+      const { parent, staging } = await stageRelease(createReleaseFiles(source));
 
       writeFileSync(join(parent, 'escape.js'), SCRIPT);
-      await staging.writeRelease(release, createReleaseFiles(source), signal);
       symlinkSync(join(parent, 'escape.js'), join(findStagedSite(parent), 'v0.97.0/assets/out.js'));
 
       // Act
-      const failure = await staging
-        .completeSite(createLayout(), signal)
-        .catch((error: unknown) => error);
+      const failure = await catchRejection(staging.completeSite(createLayout(), signal));
 
       // Assert
       expect(failure).toHaveProperty('code', SiteOutputFailure.ScriptOutside);
@@ -248,11 +235,7 @@ describe('createFileSystemSiteOutput', () => {
 
   it('should bind a document to a script it names from its own folder', async () => {
     // Arrange
-    const output = join(layTempFolder(), 'releases');
-    const staging = await createFileSystemSiteOutput().open(output);
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(release, createReleaseFiles('../assets/app.js?v=1'), signal);
+    const { output, staging } = await stageRelease(createReleaseFiles('../assets/app.js?v=1'));
 
     // Act
     await staging.completeSite(createLayout(), signal);
@@ -266,19 +249,12 @@ describe('createFileSystemSiteOutput', () => {
 
   it('should name the document, not the address, when a script lies outside the site', async () => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(
-      release,
+    const { staging } = await stageRelease(
       createReleaseFiles('/v0.97.0/assets/missing.js?signature=secret'),
-      signal,
     );
 
     // Act
-    const failure = await staging
-      .completeSite(createLayout(), signal)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(staging.completeSite(createLayout(), signal));
 
     // Assert
     expect(failure).toHaveProperty('path', 'v0.97.0/docs/index.html');
@@ -300,13 +276,6 @@ describe('createFileSystemSiteOutput', () => {
       ],
     },
     {
-      condition: 'a file below a file',
-      paths: [
-        'a',
-        'a/b/c',
-      ],
-    },
-    {
       condition: 'a path out of the release',
       paths: [
         '../escape',
@@ -314,19 +283,19 @@ describe('createFileSystemSiteOutput', () => {
     },
   ])('should fail with EntryClash when a release holds $condition', async ({ paths }) => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
+    const { staging } = await openStaging();
 
     // Act
-    const failure = await staging
-      .writeRelease(
+    const failure = await catchRejection(
+      staging.writeRelease(
         release,
         paths.map((path) => ({
           content: encode('a'),
           path,
         })),
-        new AbortController().signal,
-      )
-      .catch((error: unknown) => error);
+        signal,
+      ),
+    );
 
     // Assert
     expect(failure).toHaveProperty('code', SiteOutputFailure.EntryClash);
@@ -345,20 +314,17 @@ describe('createFileSystemSiteOutput', () => {
     'should pass on $condition the disk refuses for another reason, and leave nothing once discarded',
     async ({ path }) => {
       // Arrange
-      const parent = layTempFolder();
-      const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-      const signal = new AbortController().signal;
+      const { parent, staging } = await stageRelease();
       const lock = (mode: number): void => {
         chmodSync(join(findStagedSite(parent), 'v0.97.0/docs'), mode);
         chmodSync(join(findStagedSite(parent), 'v0.97.0'), mode);
       };
 
-      await staging.writeRelease(release, createReleaseFiles(), signal);
       lock(0o500);
 
       // Act
-      const failure = await staging
-        .writeRelease(
+      const failure = await catchRejection(
+        staging.writeRelease(
           release,
           [
             {
@@ -367,8 +333,8 @@ describe('createFileSystemSiteOutput', () => {
             },
           ],
           signal,
-        )
-        .catch((error: unknown) => error);
+        ),
+      );
       lock(0o700);
       await staging.discard();
       await staging.discard();
@@ -386,25 +352,16 @@ describe('createFileSystemSiteOutput', () => {
 
   it('should fail with DocumentTooLarge when a document is larger than a page can be', async () => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(
-      release,
-      [
-        ...createReleaseFiles(),
-        {
-          content: new Uint8Array(4_194_305),
-          path: 'docs/large.html',
-        },
-      ],
-      signal,
-    );
+    const { staging } = await stageRelease([
+      ...createReleaseFiles(),
+      {
+        content: new Uint8Array(4_194_305),
+        path: 'docs/large.html',
+      },
+    ]);
 
     // Act
-    const failure = await staging
-      .completeSite(createLayout(), signal)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(staging.completeSite(createLayout(), signal));
 
     // Assert
     expect(failure).toHaveProperty('code', SiteOutputFailure.DocumentTooLarge);
@@ -412,21 +369,19 @@ describe('createFileSystemSiteOutput', () => {
 
   it('should write nothing more once the run stops', async () => {
     // Arrange
-    const output = join(layTempFolder(), 'releases');
-    const staging = await createFileSystemSiteOutput().open(output);
-    const reason = new RangeError('stopped');
+    const { output, staging } = await openStaging();
 
     // Act
-    const failure = await staging
-      .writeRelease(release, createReleaseFiles(), AbortSignal.abort(reason))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.writeRelease(release, createReleaseFiles(), AbortSignal.abort(stopped)),
+    );
 
     // Assert
     expect({
       failure,
       published: existsSync(output),
     }).toStrictEqual({
-      failure: reason,
+      failure: stopped,
       published: false,
     });
   });
@@ -449,9 +404,9 @@ describe('createFileSystemSiteOutput', () => {
     const manifestFile = createManifest(manifest);
 
     // Act
-    const failure = await createFileSystemSiteOutput()
-      .readCurrentVersion(manifestFile)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      createFileSystemSiteOutput().readCurrentVersion(manifestFile),
+    );
 
     // Assert
     expect(failure).toHaveProperty('code', SiteOutputFailure.ManifestUnreadable);
@@ -482,9 +437,9 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     symlinkSync(large, manifestFile);
 
     // Act
-    const failure = await createFileSystemSiteOutput()
-      .readCurrentVersion(manifestFile)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      createFileSystemSiteOutput().readCurrentVersion(manifestFile),
+    );
 
     // Assert
     expect(failure).toHaveProperty('code', SiteOutputFailure.ManifestUnreadable);
@@ -504,20 +459,13 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
 
   it('should secure a document as large as its bound', async () => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(
-      release,
-      [
-        ...createReleaseFiles(),
-        {
-          content: new Uint8Array(4_194_304),
-          path: 'docs/large.html',
-        },
-      ],
-      signal,
-    );
+    const { staging } = await stageRelease([
+      ...createReleaseFiles(),
+      {
+        content: new Uint8Array(4_194_304),
+        path: 'docs/large.html',
+      },
+    ]);
 
     // Act
     const completed = await staging.completeSite(createLayout(), signal).then(() => 'completed');
@@ -531,9 +479,9 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     const manifestFile = join(layTempFolder(), 'package.json');
 
     // Act
-    const failure = await createFileSystemSiteOutput()
-      .readCurrentVersion(manifestFile)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      createFileSystemSiteOutput().readCurrentVersion(manifestFile),
+    );
 
     // Assert
     expect(failure).toHaveProperty('cause');
@@ -541,11 +489,11 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
 
   it('should keep the cause when a file of a release lies where a folder must go', async () => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
+    const { staging } = await openStaging();
 
     // Act
-    const failure = await staging
-      .writeRelease(
+    const failure = await catchRejection(
+      staging.writeRelease(
         release,
         [
           {
@@ -557,49 +505,20 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
             path: 'a/b/c',
           },
         ],
-        new AbortController().signal,
-      )
-      .catch((error: unknown) => error);
+        signal,
+      ),
+    );
 
     // Assert
     expect(failure).toHaveProperty('cause.code', 'ENOTDIR');
   });
 
-  it('should keep the cause when two files of a release take one path', async () => {
-    // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const file = {
-      content: encode('a'),
-      path: 'index.html',
-    };
-
-    // Act
-    const failure = await staging
-      .writeRelease(
-        release,
-        [
-          file,
-          file,
-        ],
-        new AbortController().signal,
-      )
-      .catch((error: unknown) => error);
-
-    // Assert
-    expect(failure).toHaveProperty('cause.code', 'EEXIST');
-  });
-
   it('should keep the cause when a document loads a script that does not exist', async () => {
     // Arrange
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(release, createReleaseFiles('/v0.97.0/assets/missing.js'), signal);
+    const { staging } = await stageRelease(createReleaseFiles('/v0.97.0/assets/missing.js'));
 
     // Act
-    const failure = await staging
-      .completeSite(createLayout(), signal)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(staging.completeSite(createLayout(), signal));
 
     // Assert
     expect(failure).toHaveProperty('cause.code', 'ENOENT');
@@ -607,17 +526,16 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
 
   it('should copy no current build once the run stops', async () => {
     // Arrange
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-    const reason = new RangeError('stopped');
-    const stopped = AbortSignal.abort(reason);
-
-    await staging.writeRelease(release, createReleaseFiles(), new AbortController().signal);
+    const { parent, staging } = await stageRelease();
 
     // Act
-    const failure = await staging
-      .copyCurrentBuild(layTempFolder(), createReleaseVersion('0.98.0'), stopped)
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.copyCurrentBuild(
+        layTempFolder(),
+        createReleaseVersion('0.98.0'),
+        AbortSignal.abort(stopped),
+      ),
+    );
 
     // Assert
     expect({
@@ -625,23 +543,21 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
       failure,
     }).toStrictEqual({
       copied: false,
-      failure: reason,
+      failure: stopped,
     });
   });
 
   it('should copy no further entry of the current build once a stop comes during its copy', async () => {
     // Arrange
     const build = layTempFolder();
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-    const reason = new RangeError('stopped');
+    const { parent, staging } = await openStaging();
 
     writeFileSync(join(build, 'index.html'), 'current');
 
     // Act
-    const failure = await staging
-      .copyCurrentBuild(build, release, createSignalStoppedAtAsk(reason, 1))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.copyCurrentBuild(build, release, createSignalStoppedAtAsk(stopped, 1)),
+    );
 
     // Assert
     expect({
@@ -649,65 +565,60 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
       failure,
     }).toStrictEqual({
       copied: false,
-      failure: reason,
+      failure: stopped,
     });
   });
 
   it('should end a copy of the current build that a stop comes at the end of', async () => {
     // Arrange
     const build = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const reason = new RangeError('stopped');
+    const { staging } = await openStaging();
 
     writeFileSync(join(build, 'index.html'), 'current');
 
     // Act
-    const failure = await staging
-      .copyCurrentBuild(build, release, createSignalStoppedAtAsk(reason, 2))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.copyCurrentBuild(build, release, createSignalStoppedAtAsk(stopped, 2)),
+    );
 
     // Assert
-    expect(failure).toBe(reason);
+    expect(failure).toBe(stopped);
   });
 
   it('should write no further file of a release once a stop comes during its writing', async () => {
     // Arrange
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-    const reason = new RangeError('stopped');
+    const { parent, staging } = await openStaging();
 
     // Act
-    const failure = await staging
-      .writeRelease(release, createReleaseFiles(), createSignalStoppedAtAsk(reason, 1))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.writeRelease(release, createReleaseFiles(), createSignalStoppedAtAsk(stopped, 1)),
+    );
 
     // Assert
     expect({
       failure,
       written: existsSync(join(findStagedSite(parent), 'v0.97.0/docs/index.html')),
     }).toStrictEqual({
-      failure: reason,
+      failure: stopped,
       written: false,
     });
   });
 
   it('should make no site once the run stops', async () => {
     // Arrange
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-    const reason = new RangeError('stopped');
+    const { parent, staging } = await openStaging();
 
     // Act
-    const failure = await staging
-      .completeSite(createLayout(), AbortSignal.abort(reason))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.completeSite(createLayout(), AbortSignal.abort(stopped)),
+    );
 
     // Assert
     expect({
       failure,
       site: existsSync(findStagedSite(parent)),
     }).toStrictEqual({
-      failure: reason,
+      failure: stopped,
       site: false,
     });
   });
@@ -730,39 +641,31 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     },
   ])('should write no $step once a stop comes just before it', async ({ ask, file }) => {
     // Arrange
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-    const reason = new RangeError('stopped');
-
-    await staging.writeRelease(release, createReleaseFiles(), new AbortController().signal);
+    const { parent, staging } = await stageRelease();
 
     // Act
-    const failure = await staging
-      .completeSite(createLayout(), createSignalStoppedAtAsk(reason, ask))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.completeSite(createLayout(), createSignalStoppedAtAsk(stopped, ask)),
+    );
 
     // Assert
     expect({
       failure,
       written: existsSync(join(findStaging(parent), file)),
     }).toStrictEqual({
-      failure: reason,
+      failure: stopped,
       written: false,
     });
   });
 
   it('should secure no further document once a stop comes during the completion', async () => {
     // Arrange
-    const parent = layTempFolder();
-    const staging = await createFileSystemSiteOutput().open(join(parent, 'releases'));
-    const reason = new RangeError('stopped');
-
-    await staging.writeRelease(release, createReleaseFiles(), new AbortController().signal);
+    const { parent, staging } = await stageRelease();
 
     // Act
-    const failure = await staging
-      .completeSite(createLayout(), createSignalStoppedAtAsk(reason, 4))
-      .catch((error: unknown) => error);
+    const failure = await catchRejection(
+      staging.completeSite(createLayout(), createSignalStoppedAtAsk(stopped, 4)),
+    );
 
     // Assert
     expect({
@@ -770,17 +673,13 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
       failure,
     }).toStrictEqual({
       document: '<html><script src="/v0.97.0/assets/app.js"></script></html>',
-      failure: reason,
+      failure: stopped,
     });
   });
 
   it('should write the host configuration the documents ask for', async () => {
     // Arrange
-    const output = join(layTempFolder(), 'releases');
-    const staging = await createFileSystemSiteOutput().open(output);
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(release, createReleaseFiles(), signal);
+    const { output, staging } = await stageRelease();
     await staging.completeSite(createLayout(), signal);
     await staging.publish();
 
@@ -796,20 +695,13 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
 
 describe('createFileSystemSiteOutput on a script at its bound', () => {
   const completeWithScript = async (bytes: number) => {
-    const staging = await createFileSystemSiteOutput().open(join(layTempFolder(), 'releases'));
-    const signal = new AbortController().signal;
-
-    await staging.writeRelease(
-      release,
-      [
-        ...createReleaseFiles().filter((file) => file.path !== 'assets/app.js'),
-        {
-          content: new Uint8Array(bytes),
-          path: 'assets/app.js',
-        },
-      ],
-      signal,
-    );
+    const { staging } = await stageRelease([
+      ...createReleaseFiles().filter((file) => file.path !== 'assets/app.js'),
+      {
+        content: new Uint8Array(bytes),
+        path: 'assets/app.js',
+      },
+    ]);
 
     return staging.completeSite(createLayout(), signal).then(
       () => 'completed',

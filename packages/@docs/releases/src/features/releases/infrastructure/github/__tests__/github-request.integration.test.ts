@@ -21,19 +21,12 @@ const sendStalled = (fetch: Fetch = createStalledFetch()) =>
   }).catch((error: unknown) => error);
 
 describe('request on the clock', () => {
-  it('should fail with TimedOut when no answer comes in time', async () => {
+  it('should fail with TimedOut, keeping the timeout as the cause, when no answer comes in time', async () => {
     // Act
     const failure = await sendStalled();
 
     // Assert
     expect(failure).toHaveProperty('code', ReleaseSourceFailure.TimedOut);
-  });
-
-  it('should keep the timeout as the cause', async () => {
-    // Act
-    const failure = await sendStalled();
-
-    // Assert
     expect(failure).toHaveProperty('cause.name', 'TimeoutError');
   });
 

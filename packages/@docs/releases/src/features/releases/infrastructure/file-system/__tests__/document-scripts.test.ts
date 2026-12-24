@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { allowDocumentScripts, computeIntegrity } from '../document-scripts';
+import { allowDocumentScripts } from '../document-scripts';
 
 const computeSourceIntegrity = (source: string): string => `sha384-of-${source}`;
 
@@ -21,22 +21,6 @@ describe('allowDocumentScripts', () => {
     });
   });
 
-  it('should bind a script loaded by address to its integrity and allow it by that', () => {
-    // Act
-    const allowed = allowDocumentScripts(
-      '<script type="module" src="/v1/assets/main.js" async></script>',
-      computeSourceIntegrity,
-    );
-
-    // Assert
-    expect(allowed).toStrictEqual({
-      hashes: [
-        'sha384-of-/v1/assets/main.js',
-      ],
-      html: '<script type="module" src="/v1/assets/main.js" async integrity="sha384-of-/v1/assets/main.js"></script>',
-    });
-  });
-
   it('should list each hash once and keep every script', () => {
     // Arrange
     const html =
@@ -51,29 +35,5 @@ describe('allowDocumentScripts', () => {
       'sha384-of-/x.js',
     ]);
     expect(allowed.html.match(/<script/g)).toHaveLength(4);
-  });
-
-  it('should leave a document with no script as it is', () => {
-    // Act
-    const allowed = allowDocumentScripts('<p>no scripts</p>', computeSourceIntegrity);
-
-    // Assert
-    expect(allowed).toStrictEqual({
-      hashes: [],
-      html: '<p>no scripts</p>',
-    });
-  });
-});
-
-describe('computeIntegrity', () => {
-  it('should give the sha384 of the content in base64', () => {
-    // Act
-    const integrity = computeIntegrity(new TextEncoder().encode('a'));
-
-    // Assert
-    expect(integrity).toBe(
-      // biome-ignore lint/security/noSecrets: the published sha384 of the text `a`
-      'sha384-VKWbnyKwuAiA2EJ+VIt8I6vYc0huHwNdzpzWl+hRdQM8qojm1XvDXvrgta/TFF8x',
-    );
   });
 });

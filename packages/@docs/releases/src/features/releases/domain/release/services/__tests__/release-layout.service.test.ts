@@ -3,6 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import fc from 'fast-check';
 
 import {
+  createRelease,
   createReleaseCandidate,
   createReleaseVersion,
   releases,
@@ -105,18 +106,11 @@ describe('layOutReleases', () => {
   it('should serve the current build beside the releases where none carries its version', () => {
     // Arrange
     const kept: readonly Release[] = [
-      {
+      createRelease('0.10.0', {
         isPrerelease: true,
-        version: createReleaseVersion('0.10.0'),
-      },
-      {
-        isPrerelease: false,
-        version: createReleaseVersion('0.9.0'),
-      },
-      {
-        isPrerelease: false,
-        version: createReleaseVersion('0.8.0'),
-      },
+      }),
+      createRelease('0.9.0'),
+      createRelease('0.8.0'),
     ];
 
     // Act
@@ -155,10 +149,7 @@ describe('layOutReleases', () => {
   ])('should lead to the current build where $condition', ({ latest }) => {
     // Arrange
     const kept: readonly Release[] = [
-      {
-        isPrerelease: false,
-        version: createReleaseVersion('0.9.0'),
-      },
+      createRelease('0.9.0'),
     ];
 
     // Act
@@ -184,14 +175,12 @@ describe('layOutReleases', () => {
   it('should list a pre-release only where it is the latest', () => {
     // Arrange
     const kept: readonly Release[] = [
-      {
+      createRelease('1.0.0', {
         isPrerelease: true,
-        version: createReleaseVersion('1.0.0'),
-      },
-      {
+      }),
+      createRelease('0.9.0', {
         isPrerelease: true,
-        version: createReleaseVersion('0.9.0'),
-      },
+      }),
     ];
 
     // Act

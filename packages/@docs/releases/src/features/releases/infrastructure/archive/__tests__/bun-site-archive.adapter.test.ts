@@ -12,6 +12,18 @@ const unpack = (archive: Uint8Array) =>
     .unpack(archive)
     .catch((error: unknown) => error);
 
+const createArchiveOf = (count: number): Uint8Array =>
+  createArchive(
+    Array.from(
+      {
+        length: count,
+      },
+      (_, index) => ({
+        name: `${index}.html`,
+      }),
+    ),
+  );
+
 describeSiteArchive('the Bun site archive', async () => ({
   archive: createArchive([
     {
@@ -100,16 +112,7 @@ describe('createBunSiteArchive', () => {
 
   it('should unpack an archive of as many files as its bound', async () => {
     // Arrange
-    const archive = createArchive(
-      Array.from(
-        {
-          length: 10_000,
-        },
-        (_, index) => ({
-          name: `${index}.html`,
-        }),
-      ),
-    );
+    const archive = createArchiveOf(10_000);
 
     // Act
     const files = await unpack(archive);
@@ -120,16 +123,7 @@ describe('createBunSiteArchive', () => {
 
   it('should fail with TooLarge when the archive holds one file past its bound', async () => {
     // Arrange
-    const archive = createArchive(
-      Array.from(
-        {
-          length: 10_001,
-        },
-        (_, index) => ({
-          name: `${index}.html`,
-        }),
-      ),
-    );
+    const archive = createArchiveOf(10_001);
 
     // Act
     const failure = await unpack(archive);
@@ -157,19 +151,12 @@ describe('createBunSiteArchive', () => {
     expect(failure).toHaveProperty('code', SiteArchiveFailure.TooLarge);
   });
 
-  it('should fail with Unreadable when the archive is no gzip', async () => {
+  it('should fail with Unreadable, keeping the cause, when the archive is no gzip', async () => {
     // Act
     const failure = await unpack(new TextEncoder().encode('no gzip'));
 
     // Assert
     expect(failure).toHaveProperty('code', SiteArchiveFailure.Unreadable);
-  });
-
-  it("should keep zlib's failure as the cause when the archive is no gzip", async () => {
-    // Act
-    const failure = await unpack(new TextEncoder().encode('no gzip'));
-
-    // Assert
     expect(failure).toHaveProperty('cause.code', 'Z_DATA_ERROR');
   });
 
@@ -189,21 +176,12 @@ describe('createBunSiteArchive', () => {
     expect(failure).toHaveProperty('code', SiteArchiveFailure.Unreadable);
   });
 
-  it('should fail with Unreadable when the tarball is damaged', async () => {
+  it('should fail with Unreadable, keeping the cause, when the tarball is damaged', async () => {
     // Act
     const failure = await unpack(gzipSync(new TextEncoder().encode('no tarball'.repeat(100))));
 
     // Assert
     expect(failure).toHaveProperty('code', SiteArchiveFailure.Unreadable);
-  });
-});
-
-describe('createBunSiteArchive on a damaged tarball', () => {
-  it("should keep the reader's failure as the cause", async () => {
-    // Act
-    const failure = await unpack(gzipSync(new TextEncoder().encode('no tarball'.repeat(100))));
-
-    // Assert
     expect(failure).toHaveProperty('cause.name', 'Error');
   });
 });
