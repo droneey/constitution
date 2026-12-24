@@ -2,53 +2,25 @@ import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildConcept,
-  buildMap,
   buildReadBook,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues } from '../../../contents/value-objects';
-import type { YamlValue } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 
-const buildParameter = (id: string, fallback: YamlValue): YamlValue =>
-  buildMap({
-    default: fallback,
-    id,
-    tighten: undefined,
-    type: typeof fallback === 'number' ? 'number' : 'text',
-  });
-
-interface MarkerOf {
-  readonly concept: string;
-  readonly form: Readonly<Record<string, YamlValue>>;
-  readonly id: string;
-  readonly neg?: readonly string[];
-  readonly pos?: readonly string[];
-}
-
-const buildMarker = ({ concept, form, id, neg = [], pos = [] }: MarkerOf): YamlValue =>
-  buildMap({
-    concept,
-    id,
-    ...form,
-    neg,
-    pos,
-  });
-
+// Why: each chapter's `markers.yaml`, as a book writes it.
 interface ChapterMarkers {
-  readonly core?: YamlValue;
-  readonly js?: YamlValue;
-  readonly python?: YamlValue;
-  readonly ruff?: YamlValue;
+  readonly core?: string;
+  readonly js?: string;
+  readonly python?: string;
+  readonly ruff?: string;
 }
 
+// Why: each chapter's `sets`, a YAML map on one line.
 interface ChapterSets {
-  readonly python?: YamlValue;
-  readonly ruff?: YamlValue;
-}
-
-interface MarkerBookOf {
-  readonly markers: ChapterMarkers;
-  readonly sets?: ChapterSets;
+  readonly python?: string;
+  readonly ruff?: string;
 }
 
 interface MarkerBook {
@@ -56,97 +28,59 @@ interface MarkerBook {
   readonly values: BookValues;
 }
 
-const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
-  const files: BookFilesOf = {
-    'book.yaml': {
-      yaml: buildMap({
-        id: 'std',
-        requires: [],
-      }),
-    },
-    'core/chapter.yaml': {
-      yaml: buildMap({
-        requires: [],
-        sets: buildMap({}),
-      }),
-    },
-    'core/markers.yaml': {
-      yaml: markers.core ?? [],
-    },
-    'core/vocabulary.yaml': {
-      yaml: buildMap({
-        concepts: [
-          buildConcept({
-            id: 'code',
-          }),
-          buildConcept({
-            id: 'file',
-            kindOf: 'code',
-          }),
-          buildConcept({
-            id: 'spoon',
-          }),
-          buildConcept({
-            id: 'fork',
-          }),
-        ],
-        'fact-types': [],
-        parameters: [
-          buildParameter('ext-word', 'txt'),
-          buildParameter('folder-word', 'src'),
-          buildParameter('ghost-word', undefined),
-        ],
-      }),
-    },
-    'implementations/@ruff/chapter.yaml': {
-      yaml: buildMap({
-        requires: [
-          'python',
-        ],
-        sets: sets.ruff ?? buildMap({}),
-      }),
-    },
-    'implementations/@ruff/markers.yaml': {
-      yaml: markers.ruff ?? [],
-    },
-    'implementations/@ruff/vocabulary.yaml': {
-      yaml: emptyVocabulary,
-    },
-    'languages/@js/chapter.yaml': {
-      yaml: buildMap({
-        requires: [],
-        sets: buildMap({}),
-      }),
-    },
-    'languages/@js/markers.yaml': {
-      yaml: markers.js ?? [],
-    },
-    'languages/@js/vocabulary.yaml': {
-      yaml: emptyVocabulary,
-    },
-    'languages/@python/chapter.yaml': {
-      yaml: buildMap({
-        requires: [],
-        sets: sets.python ?? buildMap({}),
-      }),
-    },
-    'languages/@python/markers.yaml': {
-      yaml: markers.python ?? [],
-    },
-    'languages/@python/vocabulary.yaml': {
-      yaml: buildMap({
-        concepts: [
-          buildConcept({
-            id: 'py-file',
-            kindOf: 'file',
-          }),
-        ],
-        'fact-types': [],
-        parameters: [],
-      }),
-    },
-  };
-  const read = buildReadBook('std', files);
+const buildChapterFiles = (
+  folder: string,
+  markers = '[]',
+  { requires = '[]', sets = '{}' } = {},
+): BookFilesOf => ({
+  [`${folder}/chapter.yaml`]: buildYamlFile(`{ requires: ${requires}, sets: ${sets} }`),
+  [`${folder}/markers.yaml`]: buildYamlFile(markers),
+  [`${folder}/vocabulary.yaml`]: buildVocabulary({}),
+});
+
+const readMarkerBook = (markers: ChapterMarkers, sets: ChapterSets = {}): MarkerBook => {
+  const read = buildReadBook('std', {
+    'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
+    ...buildChapterFiles('core', markers.core),
+    'core/vocabulary.yaml': buildVocabulary({
+      concepts: [
+        buildConcept({
+          id: 'code',
+        }),
+        buildConcept({
+          id: 'file',
+          kindOf: 'code',
+        }),
+        buildConcept({
+          id: 'spoon',
+        }),
+        buildConcept({
+          id: 'fork',
+        }),
+      ],
+      parameters: readYaml(`
+        - { id: ext-word, type: text, default: txt, tighten: ~ }
+        - { id: folder-word, type: text, default: src, tighten: ~ }
+        - { id: ghost-word, type: text, default: ~, tighten: ~ }
+      `),
+    }),
+    ...buildChapterFiles('implementations/@ruff', markers.ruff, {
+      requires: '[python]',
+      sets: sets.ruff,
+    }),
+    ...buildChapterFiles('languages/@js', markers.js),
+    ...buildChapterFiles('languages/@python', markers.python, {
+      sets: sets.python,
+    }),
+    'languages/@python/vocabulary.yaml': buildVocabulary({
+      concepts: [
+        buildConcept({
+          id: 'py-file',
+          kindOf: 'file',
+        }),
+      ],
+    }),
+  });
 
   return {
     read,
@@ -154,5 +88,5 @@ const readMarkerBook = ({ markers, sets = {} }: MarkerBookOf): MarkerBook => {
   };
 };
 
-export type { MarkerBookOf, MarkerOf };
-export { buildMarker, readMarkerBook };
+export type { ChapterMarkers, ChapterSets };
+export { readMarkerBook };

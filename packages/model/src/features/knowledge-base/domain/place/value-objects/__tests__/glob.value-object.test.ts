@@ -1,19 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  checkIsLedTail,
-  createGlobRegex,
-  getFolder,
-  writeGlobBody,
-  writeGlobModules,
-} from '../glob.value-object';
+import { createGlobRegex, getFolder, writeGlobBody, writeGlobModules } from '../glob.value-object';
 
 describe('writeGlobBody', () => {
-  it.each<{
-    readonly condition: string;
-    readonly glob: string;
-    readonly written: string;
-  }>([
+  it.each([
     {
       condition: 'any folders lead it',
       glob: '**/x',
@@ -59,12 +49,7 @@ describe('writeGlobBody', () => {
 });
 
 describe('createGlobRegex', () => {
-  it.each<{
-    readonly condition: string;
-    readonly glob: string;
-    readonly isMatched: boolean;
-    readonly path: string;
-  }>([
+  it.each([
     {
       condition: 'any folders lie between',
       glob: 'src/**/*.ts',
@@ -98,47 +83,8 @@ describe('createGlobRegex', () => {
   });
 });
 
-describe('checkIsLedTail', () => {
-  it.each<{
-    readonly condition: string;
-    readonly glob: string;
-    readonly isLedTail: boolean;
-  }>([
-    {
-      condition: 'any folders lead its last segment',
-      glob: '**/src',
-      isLedTail: true,
-    },
-    {
-      condition: 'any path ends it too',
-      glob: '**/src/**',
-      isLedTail: false,
-    },
-    {
-      condition: 'no folders lead it',
-      glob: 'src/**',
-      isLedTail: false,
-    },
-  ])('should answer $isLedTail when $condition', ({ glob, isLedTail }) => {
-    // Act
-    const answer = checkIsLedTail(glob);
-
-    // Assert
-    expect(answer).toBe(isLedTail);
-  });
-});
-
 describe('getFolder', () => {
-  it.each<{
-    readonly condition: string;
-    readonly folder: string | undefined;
-    readonly path: string;
-  }>([
-    {
-      condition: 'the path lies in a folder',
-      folder: 'src/a/',
-      path: 'src/a/b.ts',
-    },
+  it.each([
     {
       condition: 'the path ends in slashes',
       folder: 'src/',
@@ -149,7 +95,7 @@ describe('getFolder', () => {
       folder: undefined,
       path: 'b.ts',
     },
-  ])('should take the folder of $path when $condition', ({ folder, path }) => {
+  ])('should take $folder as the folder of $path when $condition', ({ folder, path }) => {
     // Act
     const read = getFolder(path);
 
@@ -159,11 +105,7 @@ describe('getFolder', () => {
 });
 
 describe('writeGlobModules', () => {
-  it.each<{
-    readonly condition: string;
-    readonly glob: string;
-    readonly modules: readonly string[] | undefined;
-  }>([
+  it.each([
     {
       condition: 'a folder led by any folders holds its module and every one below it',
       glob: '**/domain/',

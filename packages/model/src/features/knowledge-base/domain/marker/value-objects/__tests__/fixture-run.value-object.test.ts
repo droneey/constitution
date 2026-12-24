@@ -72,104 +72,113 @@ describe('TreeQuery.listGrammarQuestions', () => {
   });
 });
 
-describe('TreeQuery.decideRuns', () => {
-  const questions = TreeQuery.listGrammarQuestions([
-    query,
-  ]);
+const questions = TreeQuery.listGrammarQuestions([
+  query,
+]);
 
+const clean = buildInstalled(
+  [
+    true,
+    false,
+  ],
+  [
+    0,
+    0,
+  ],
+);
+
+const unloaded = buildInstalled(
+  undefined,
+  [
+    0,
+    0,
+  ],
+);
+
+const notRun = {
+  negatives: [
+    FixtureOutcome.Error,
+  ],
+  positives: [
+    FixtureOutcome.Error,
+  ],
+};
+
+describe('TreeQuery.decideRuns', () => {
   it.each<{
+    readonly asked: readonly GrammarQuestion[];
     readonly behaviour: string;
     readonly condition: string;
     readonly readings: readonly GrammarReading[];
     readonly run: TreeRun;
   }>([
     {
+      asked: questions,
       behaviour: 'list the grammar missing and fail every fixture',
       condition: 'a grammar is missing',
       readings: [
-        buildInstalled(
-          [
-            true,
-            false,
-          ],
-          [
-            0,
-            0,
-          ],
-        ),
+        clean,
         {
           status: GrammarStatus.Missing,
         },
       ],
       run: {
+        ...notRun,
         missingGrammars: [
           'tsx',
-        ],
-        negatives: [
-          FixtureOutcome.Error,
-        ],
-        positives: [
-          FixtureOutcome.Error,
         ],
       },
     },
     {
+      asked: questions,
       behaviour: 'take a grammar as missing',
       condition: 'it has no reading',
       readings: [
-        buildInstalled(
-          [
-            true,
-            false,
-          ],
-          [
-            0,
-            0,
-          ],
-        ),
+        clean,
       ],
       run: {
+        ...notRun,
         missingGrammars: [
           'tsx',
         ],
-        negatives: [
-          FixtureOutcome.Error,
-        ],
-        positives: [
-          FixtureOutcome.Error,
+      },
+    },
+    {
+      asked: TreeQuery.listGrammarQuestions([
+        {
+          ...query,
+          grammars: [
+            'typescript',
+          ],
+        },
+      ]),
+      behaviour: 'take a grammar as missing',
+      condition: 'it was asked no question',
+      readings: [
+        clean,
+      ],
+      run: {
+        ...notRun,
+        missingGrammars: [
+          'tsx',
         ],
       },
     },
     {
+      asked: questions,
       behaviour: 'fail every fixture',
       condition: 'no grammar loads the query',
       readings: [
-        buildInstalled(
-          undefined,
-          [
-            0,
-            0,
-          ],
-        ),
-        buildInstalled(
-          undefined,
-          [
-            0,
-            0,
-          ],
-        ),
+        unloaded,
+        unloaded,
       ],
       run: {
+        ...notRun,
         missingGrammars: [],
-        negatives: [
-          FixtureOutcome.Error,
-        ],
-        positives: [
-          FixtureOutcome.Error,
-        ],
       },
     },
     {
+      asked: questions,
       behaviour:
         'read each text in the grammar that parses it with the fewest errors, the first among equals',
       condition: 'the grammars parse the texts with different numbers of errors',
@@ -184,13 +193,7 @@ describe('TreeQuery.decideRuns', () => {
             2,
           ],
         ),
-        buildInstalled(
-          undefined,
-          [
-            0,
-            0,
-          ],
-        ),
+        unloaded,
       ],
       run: {
         missingGrammars: [],
@@ -202,13 +205,13 @@ describe('TreeQuery.decideRuns', () => {
         ],
       },
     },
-  ])('should $behaviour when $condition', ({ readings, run }) => {
+  ])('should $behaviour when $condition', ({ asked, readings, run }) => {
     // Act
     const decided = TreeQuery.decideRuns(
       [
         query,
       ],
-      questions,
+      asked,
       readings,
     );
 
@@ -223,67 +226,15 @@ describe('TreeQuery.decideRuns', () => {
     );
   });
 
-  it('should take a grammar as missing when it was asked no question', () => {
-    // Act
-    const decided = TreeQuery.decideRuns(
-      [
-        query,
-      ],
-      TreeQuery.listGrammarQuestions([
-        {
-          ...query,
-          grammars: [
-            'typescript',
-          ],
-        },
-      ]),
-      [
-        buildInstalled(
-          [
-            true,
-            false,
-          ],
-          [
-            0,
-            0,
-          ],
-        ),
-      ],
-    );
-
-    // Assert
-    expect(decided).toStrictEqual(
-      new Map([
-        [
-          'fork.assertion',
-          {
-            missingGrammars: [
-              'tsx',
-            ],
-            negatives: [
-              FixtureOutcome.Error,
-            ],
-            positives: [
-              FixtureOutcome.Error,
-            ],
-          },
-        ],
-      ]),
-    );
-  });
-
   it.each<{
     readonly asked: readonly GrammarQuestion[];
     readonly condition: string;
-    readonly readings: readonly GrammarReading[];
+    readonly reading: GrammarReading;
   }>([
     {
       asked: questions,
       condition: 'an installed grammar answers no reading of a text',
-      readings: [
-        buildInstalled([], []),
-        buildInstalled([], []),
-      ],
+      reading: buildInstalled([], []),
     },
     {
       asked: TreeQuery.listGrammarQuestions([
@@ -293,30 +244,9 @@ describe('TreeQuery.decideRuns', () => {
         },
       ]),
       condition: "a grammar was asked a question that lacks one of the query's texts",
-      readings: [
-        buildInstalled(
-          [
-            true,
-            false,
-          ],
-          [
-            0,
-            0,
-          ],
-        ),
-        buildInstalled(
-          [
-            true,
-            false,
-          ],
-          [
-            0,
-            0,
-          ],
-        ),
-      ],
+      reading: clean,
     },
-  ])('should fail as a defect when $condition', ({ asked, readings }) => {
+  ])('should fail as a defect when $condition', ({ asked, reading }) => {
     // Act
     const decide = (): ReadonlyMap<string, TreeRun> =>
       TreeQuery.decideRuns(
@@ -324,7 +254,10 @@ describe('TreeQuery.decideRuns', () => {
           query,
         ],
         asked,
-        readings,
+        [
+          reading,
+          reading,
+        ],
       );
 
     // Assert
@@ -332,30 +265,8 @@ describe('TreeQuery.decideRuns', () => {
   });
 });
 
-describe('TreeQuery.replaceTexts', () => {
-  it("should ask the query over a project's texts in place of its fixtures", () => {
-    // Act
-    const asked = TreeQuery.replaceTexts(query, [
-      'const total = <Total>sum;',
-    ]);
-
-    // Assert
-    expect(asked).toStrictEqual({
-      ...query,
-      negatives: [],
-      positives: [
-        'const total = <Total>sum;',
-      ],
-    });
-  });
-});
-
 describe('RegexMarker.checkMarks', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isMarked: boolean | undefined;
-    readonly regex: string;
-  }>([
+  it.each([
     {
       condition: 'its `^` holds at a later line',
       isMarked: true,

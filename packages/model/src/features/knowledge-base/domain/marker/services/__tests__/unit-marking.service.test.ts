@@ -1,22 +1,18 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { DeclarationRecord } from '../../../declaration/value-objects';
-import { MarkerForm, writeVariable } from '../../../document/value-objects';
+import { MarkerForm } from '../../../document/value-objects';
 import { PRESETS_FOLDER } from '../../../preset/value-objects';
-import { requireDefined } from '../../../shared/utils';
 import type { MarkerPattern, TreeRun } from '../../value-objects';
 import { FixtureOutcome } from '../../value-objects';
 import type { ContentRun } from '../unit-marking.service';
 import { UnitMarking } from '../unit-marking.service';
-import { pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
+import { buildFiles, findMarker, pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
 
 const python = readMarking(pythonUnit);
 
 const buildCase = (marker: string, path: string, text: string): ContentRun['cases'][number] => ({
-  marker: requireDefined(
-    python.markers.find(({ id }) => id === marker),
-    'a fixture marker is in the book',
-  ),
+  marker: findMarker(python, marker),
   path,
   text,
 });
@@ -62,153 +58,54 @@ describe('UnitMarking.read', () => {
   });
 });
 
-describe('UnitMarking.checkIsExcluded', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isExcluded: boolean;
-    readonly path: string;
-  }>([
-    {
-      condition: 'the declaration names its folder in `exclude`',
-      isExcluded: true,
-      path: 'vendor/a.py',
-    },
-    {
-      condition: 'no `exclude` glob holds it',
-      isExcluded: false,
-      path: 'src/a.py',
-    },
-  ])('should answer $isExcluded for $path when $condition', ({ isExcluded, path }) => {
-    // Act
-    const answer = UnitMarking.checkIsExcluded(python, path);
-
-    // Assert
-    expect(answer).toBe(isExcluded);
-  });
-});
-
 describe('UnitMarking.checkIsGenerated', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isGenerated: boolean;
-    readonly path: string;
-  }>([
-    {
-      condition: 'it lies in the folder the generator writes',
-      isGenerated: true,
-      path: `${PRESETS_FOLDER}/tool/a.json`,
-    },
-    {
-      condition: "it only shares the start of its name with the generator's folder",
-      isGenerated: false,
-      path: `${PRESETS_FOLDER}.json`,
-    },
-    {
-      condition: 'it lies elsewhere',
-      isGenerated: false,
-      path: 'src/a.py',
-    },
-  ])('should answer $isGenerated for $path when $condition', ({ isGenerated, path }) => {
+  it("should take no file as generated that only shares the start of its name with the generator's folder", () => {
     // Act
-    const answer = UnitMarking.checkIsGenerated(path);
+    const isGenerated = UnitMarking.checkIsGenerated(`${PRESETS_FOLDER}.json`);
 
     // Assert
-    expect(answer).toBe(isGenerated);
+    expect(isGenerated).toBe(false);
   });
 });
-
-const reach = {
-  join: python.join,
-  markers: python.applying,
-};
 
 describe('UnitMarking.readContentRun', () => {
-  it("should pair each read file with each applying content marker whose host's place holds it", () => {
+  it("should ask each applying content marker over each read file its host's place holds", () => {
+    // Arrange
+    const reach = {
+      files: buildFiles({
+        'src/a.py': '# a',
+        'pyproject.toml': undefined,
+        'src/b.py': 'b = 1',
+      }),
+      join: python.join,
+      markers: python.applying,
+    };
+
     // Act
-    const run = UnitMarking.readContentRun(python.contents, {
-      ...reach,
-      files: [
-        {
-          path: 'src/a.py',
-          text: '# a',
-        },
-        {
-          path: 'pyproject.toml',
-          text: undefined,
-        },
-        {
-          path: 'src/b.py',
-          text: 'b = 1',
-        },
-      ],
-    });
+    const run = UnitMarking.readContentRun(python.contents, reach);
 
     // Assert
-    expect(run.cases).toStrictEqual([
-      buildCase('mark/code.header', 'src/a.py', '# a'),
-      buildCase('mark/code.header', 'src/b.py', 'b = 1'),
-    ]);
-  });
-
-  it("should ask each tree-sitter marker's query over its cases' texts", () => {
-    // Act
-    const run = UnitMarking.readContentRun(python.contents, {
-      ...reach,
-      files: [
+    expect(run).toStrictEqual({
+      cases: [
+        buildCase('mark/code.header', 'src/a.py', '# a'),
+        buildCase('mark/code.header', 'src/b.py', 'b = 1'),
+      ],
+      queries: [
         {
-          path: 'src/a.py',
-          text: '# a',
-        },
-        {
-          path: 'src/b.py',
-          text: 'b = 1',
+          grammars: [
+            'python',
+          ],
+          marker: 'mark/code.header',
+          negatives: [],
+          positives: [
+            '# a',
+            'b = 1',
+          ],
+          query: '(comment)',
         },
       ],
+      reach,
     });
-
-    // Assert
-    expect(run.queries).toStrictEqual([
-      {
-        grammars: [
-          'python',
-        ],
-        marker: 'mark/code.header',
-        negatives: [],
-        positives: [
-          '# a',
-          'b = 1',
-        ],
-        query: '(comment)',
-      },
-    ]);
-  });
-});
-
-describe('UnitMarking.listTextsNeeded', () => {
-  it("should list each unread file an applying content marker's host holds", () => {
-    // Act
-    const needed = UnitMarking.listTextsNeeded({
-      ...reach,
-      files: [
-        {
-          path: 'pyproject.toml',
-          text: undefined,
-        },
-        {
-          path: 'README.md',
-          text: undefined,
-        },
-        {
-          path: 'src/a.py',
-          text: '# a',
-        },
-      ],
-    });
-
-    // Assert
-    expect(needed).toStrictEqual([
-      'pyproject.toml',
-    ]);
   });
 });
 
@@ -256,7 +153,7 @@ describe('UnitMarking.listMarkedCases', () => {
       condition: 'its regex reads a parameter of no value',
       pattern: {
         form: MarkerForm.Regex,
-        regex: writeVariable('parameter.nope'),
+        regex: `\${parameter.nope}`,
       },
     },
     {

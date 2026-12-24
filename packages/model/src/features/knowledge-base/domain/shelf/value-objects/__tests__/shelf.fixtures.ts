@@ -21,6 +21,9 @@ const buildRequirement = (text: string): Requirement => {
   return requirement;
 };
 
+const buildChapterIds = (...ids: readonly string[]): ReadonlySet<ChapterId> =>
+  new Set(ids.map(ChapterId.create));
+
 type Book = NonNullable<ReturnType<Shelf['books']['get']>>;
 
 type Chapter = NonNullable<ReturnType<Shelf['chapters']['get']>>;
@@ -145,4 +148,12 @@ const buildBookShelf = (
   chapters: shelf.chapters,
 });
 
-export { buildBookId, buildBookShelf, buildChapter, buildRequirement, buildShelf, shelf };
+export {
+  buildBookId,
+  buildBookShelf,
+  buildChapter,
+  buildChapterIds,
+  buildRequirement,
+  buildShelf,
+  shelf,
+};

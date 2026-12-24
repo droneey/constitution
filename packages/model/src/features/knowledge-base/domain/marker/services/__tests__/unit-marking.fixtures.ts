@@ -2,43 +2,27 @@ import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildConcept,
-  buildMap,
   buildReadBook,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { DeclarationFields } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import {
   buildChapter,
   buildDeclaration,
   buildMarkers,
-  buildParameter,
   buildRule,
-  buildSet,
   buildVocabulary,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { DeclarationRecord } from '../../../declaration/value-objects';
-import { writeVariable } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { requireDefined } from '../../../shared/utils';
-import { Requirement } from '../../../shelf/value-objects';
+import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import type { MarkerRecord } from '../../value-objects';
+import type { ProjectFile } from '../unit-marking.service';
 import { UnitMarking } from '../unit-marking.service';
 
-const width = writeVariable('parameter.width');
-
-const buildGlob = (id: string, concept: string, glob: string): ReturnType<typeof buildMap> =>
-  buildMap({
-    concept,
-    glob: [
-      glob,
-    ],
-    id,
-  });
-
 const markFiles: BookFilesOf = {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'mark',
-      requires: [],
-    }),
-  },
+  'book.yaml': buildYamlFile('{ id: mark, requires: [] }'),
   'core/chapter.yaml': buildChapter({}),
   'core/markers.yaml': buildMarkers(),
   'core/vocabulary.yaml': buildVocabulary({
@@ -65,14 +49,7 @@ const markFiles: BookFilesOf = {
         id: 'stop',
       }),
     ],
-    parameters: [
-      buildParameter({
-        fallback: 8,
-        id: 'width',
-        tighten: 'lower',
-        type: 'number',
-      }),
-    ],
+    parameters: readYaml('- { id: width, type: number, default: 8, tighten: lower }'),
   }),
   'core/_code/markers.yaml': buildMarkers(),
   'core/_code/vocabulary.yaml': buildVocabulary({}),
@@ -84,7 +61,7 @@ const markFiles: BookFilesOf = {
   'core/_code/rules/code-kept.md': buildRule({
     concept: 'code',
     level: 'must',
-    statement: `Every **code** is kept under \`${width}/\` by \`${width}\`. Exempt: **manifest**.`,
+    statement: `Every **code** is kept under \`\${parameter.width}/\` by \`\${parameter.width}\`. Exempt: **manifest**.`,
   }),
   'core/_code/rules/dependency-pinned.md': buildRule({
     concept: 'dependency',
@@ -96,125 +73,96 @@ const markFiles: BookFilesOf = {
     level: 'must',
     statement: 'Every **stop** is checked.',
   }),
-  'languages/@python/chapter.yaml': buildChapter({
-    width: buildSet(4, [
-      'code',
-    ]),
-  }),
-  'languages/@python/markers.yaml': buildMarkers([
-    buildGlob('code.py', 'code', '**/*.py'),
-    buildGlob('manifest.py', 'manifest', '**/pyproject.toml'),
-    buildMap({
-      glob: [
-        '**/*.txt',
-      ],
-      id: 'orphan.txt',
-    }),
-  ]),
+  'languages/@python/chapter.yaml': buildYamlFile(
+    '{ requires: [], sets: { width: { value: 4, in: [code] } } }',
+  ),
+  'languages/@python/markers.yaml': buildYamlFile(`
+    - { id: code.py, concept: code, glob: ["**/*.py"] }
+    - { id: manifest.py, concept: manifest, glob: ["**/pyproject.toml"] }
+    - { id: orphan.txt, glob: ["**/*.txt"] }
+  `),
   'languages/@python/vocabulary.yaml': buildVocabulary({}),
-  'languages/@python/_code/markers.yaml': buildMarkers([
-    buildMap({
-      concept: 'dependency',
-      host: 'manifest',
-      id: 'dependency.py',
-      regex: '^dep',
-    }),
-    buildMap({
-      concept: 'code',
-      host: 'code',
-      id: 'code.header',
-      'tree-sitter': buildMap({
-        grammars: [
-          'python',
-        ],
-        query: '(comment)',
-      }),
-    }),
-  ]),
+  'languages/@python/_code/markers.yaml': buildYamlFile(`
+    - { id: dependency.py, concept: dependency, host: manifest, regex: ^dep }
+    - { id: code.header, concept: code, host: code, tree-sitter: { grammars: [python], query: (comment) } }
+  `),
   'languages/@python/_code/vocabulary.yaml': buildVocabulary({}),
   'languages/@js/chapter.yaml': buildChapter({}),
-  'languages/@js/markers.yaml': buildMarkers([
-    buildGlob('code.js', 'code', '**/*.js'),
-  ]),
+  'languages/@js/markers.yaml': buildYamlFile(
+    '- { id: code.js, concept: code, glob: ["**/*.js"] }',
+  ),
   'languages/@js/vocabulary.yaml': buildVocabulary({}),
   'implementations/@tool/chapter.yaml': buildChapter({}, [
     'python',
   ]),
-  'implementations/@tool/markers.yaml': buildMarkers([
-    buildMap({
-      concept: 'stop',
-      event: 'Stop',
-      id: 'stop.tool',
-    }),
-  ]),
+  'implementations/@tool/markers.yaml': buildYamlFile(
+    '- { id: stop.tool, concept: stop, event: Stop }',
+  ),
   'implementations/@tool/vocabulary.yaml': buildVocabulary({}),
-  'implementations/@tool/_code/markers.yaml': buildMarkers([
-    buildMap({
-      concept: 'dependency',
-      host: undefined,
-      id: 'dependency.tool',
-      regex: 'tool',
-    }),
-  ]),
+  'implementations/@tool/_code/markers.yaml': buildYamlFile(
+    '- { id: dependency.tool, concept: dependency, host: ~, regex: tool }',
+  ),
   'implementations/@tool/_code/vocabulary.yaml': buildVocabulary({}),
 };
 
 const markBook: ReadBook = buildReadBook('mark', markFiles);
 
-const buildUnit = (books: readonly string[], fields: DeclarationFields): DeclarationRecord =>
+const buildUnit = (fields: DeclarationFields): DeclarationRecord =>
   buildDeclaration({
-    books: books.map((book) => requireDefined(Requirement.read(book), 'a fixture book is written')),
+    books: [
+      buildRequirement('mark:code'),
+    ],
     ...fields,
   });
 
-const pythonUnit = buildUnit(
-  [
-    'mark:code',
+const pythonUnit = buildUnit({
+  chapters: [
+    'python',
   ],
-  {
-    chapters: [
-      'python',
-    ],
-    exclude: [
-      'vendor/**',
-    ],
-  },
-);
+  exclude: [
+    'vendor/**',
+  ],
+});
 
-const toolUnit = buildUnit(
-  [
-    'mark:code',
+const toolUnit = buildUnit({
+  chapters: [
+    'python',
+    'tool',
   ],
-  {
-    chapters: [
-      'python',
-      'tool',
-    ],
-  },
-);
+});
 
-const globsUnit = buildUnit(
-  [
-    'mark:code',
+const globsUnit = buildUnit({
+  chapters: [
+    'python',
+    'js',
+    'zed',
   ],
-  {
-    chapters: [
-      'python',
-      'js',
-      'zed',
-    ],
-  },
-);
+});
 
 const readMarking = (record: DeclarationRecord): UnitMarking =>
   UnitMarking.read(record, [
     markBook,
   ]);
 
-const findApplying = (unit: UnitMarking, id: string): UnitMarking['applying'][number] =>
+const findMarker = (unit: UnitMarking, id: string): MarkerRecord =>
   requireDefined(
-    unit.applying.find((marker) => marker.id === id),
+    unit.markers.find((marker) => marker.id === id),
     'a fixture marker is in the book',
   );
 
-export { findApplying, globsUnit, markBook, markFiles, pythonUnit, readMarking, toolUnit };
+const buildFiles = (texts: Readonly<Record<string, string | undefined>>): readonly ProjectFile[] =>
+  Object.entries(texts).map(([path, text]) => ({
+    path,
+    text,
+  }));
+
+export {
+  buildFiles,
+  findMarker,
+  globsUnit,
+  markBook,
+  markFiles,
+  pythonUnit,
+  readMarking,
+  toolUnit,
+};

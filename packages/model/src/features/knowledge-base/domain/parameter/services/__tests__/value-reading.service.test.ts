@@ -8,8 +8,15 @@ import type { Contents } from '../../../contents/value-objects';
 import { BookValues } from '../../../contents/value-objects';
 import { readDeclaredBooks } from '../../../declaration/services';
 import { Declaration } from '../../../declaration/value-objects';
-import { ChapterId, Requirement } from '../../../shelf/value-objects';
-import { ParameterStatus, ValueKind } from '../../value-objects';
+import { ChapterId } from '../../../shelf/value-objects';
+import { buildRequirement } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import type { Value } from '../../value-objects';
+import { ParameterStatus } from '../../value-objects';
+import {
+  buildNumber,
+  buildSetter,
+  buildText,
+} from '../../value-objects/__tests__/parameter.fixtures';
 import { findBookValueInForce, findUnitValueInForce } from '../value-reading.service';
 
 const std = readStdWith();
@@ -18,75 +25,75 @@ const python = ChapterId.create('python');
 describe('findBookValueInForce', () => {
   it.each<{
     readonly condition: string;
+    readonly conditions: readonly ChapterId[];
+    readonly parameter: string;
     readonly path: string | undefined;
-    readonly text: string;
+    readonly values: readonly Value[];
   }>([
     {
       condition: "the file lies in a python module, where python's setter holds",
+      conditions: [],
+      parameter: 'suffix-word',
       path: 'src/a.py',
-      text: 'Exc',
+      values: [
+        buildText('Exc'),
+      ],
     },
     {
       condition: "the file lies outside python's modules",
+      conditions: [],
+      parameter: 'suffix-word',
       path: 'src/a.js',
-      text: 'Error',
+      values: [
+        buildText('Error'),
+      ],
     },
     {
       condition: 'no file is read',
-      path: undefined,
-      text: 'Error',
-    },
-  ])('should give $text when $condition', ({ path, text }) => {
-    // Act
-    const values = findBookValueInForce(std, {
       conditions: [],
-      declared: [
-        python,
-      ],
       parameter: 'suffix-word',
-      path,
-    });
-
-    // Assert
-    expect(values).toStrictEqual({
-      status: ParameterStatus.Known,
+      path: undefined,
       values: [
-        {
-          kind: ValueKind.Text,
-          text,
-        },
+        buildText('Error'),
       ],
-    });
-  });
-
-  it('should give the strictest of the default and the declared chapters for an ordered number', () => {
-    // Act
-    const values = findBookValueInForce(std, {
+    },
+    {
+      condition: 'a declared chapter sets a stricter number than the default',
       conditions: [
-        python,
-      ],
-      declared: [
         python,
       ],
       parameter: 'max-lines',
       path: undefined,
+      values: [
+        buildNumber(50),
+      ],
+    },
+    {
+      condition: 'neither a default nor a sets reaches the reader',
+      conditions: [],
+      parameter: 'owed-limit',
+      path: undefined,
+      values: [],
+    },
+  ])('should give the values in force when $condition', ({ values, ...asked }) => {
+    // Act
+    const answer = findBookValueInForce(std, {
+      declared: [
+        python,
+      ],
+      ...asked,
     });
 
     // Assert
-    expect(values).toStrictEqual({
+    expect(answer).toStrictEqual({
       status: ParameterStatus.Known,
-      values: [
-        {
-          kind: ValueKind.Number,
-          number: 50,
-        },
-      ],
+      values,
     });
   });
 
   it('should answer unknown when the book holds no such parameter', () => {
     // Act
-    const values = findBookValueInForce(std, {
+    const answer = findBookValueInForce(std, {
       conditions: [],
       declared: [],
       parameter: 'ghost-word',
@@ -94,32 +101,16 @@ describe('findBookValueInForce', () => {
     });
 
     // Assert
-    expect(values).toStrictEqual({
+    expect(answer).toStrictEqual({
       status: ParameterStatus.Unknown,
-    });
-  });
-
-  it('should answer known with no value when neither a default nor a sets reaches the reader', () => {
-    // Act
-    const values = findBookValueInForce(std, {
-      conditions: [],
-      declared: [],
-      parameter: 'owed-limit',
-      path: undefined,
-    });
-
-    // Assert
-    expect(values).toStrictEqual({
-      status: ParameterStatus.Known,
-      values: [],
     });
   });
 });
 
 const unit = buildDeclaration({
   books: [
-    Requirement.read('std:code'),
-  ].filter((requirement) => requirement !== undefined),
+    buildRequirement('std:code'),
+  ],
   chapters: [
     'python',
   ],
@@ -134,34 +125,61 @@ describe('findUnitValueInForce', () => {
     readonly chapters: readonly string[];
     readonly condition: string;
     readonly path: string | undefined;
+    readonly settings: Contents['settings'];
     readonly text: string;
   }>([
     {
-      chapters: [
-        'python',
-      ],
+      chapters: unit.chapters,
       condition: "the unit declares python and the file lies in a python module's place",
       path: 'src/a.py',
+      settings: contents.settings,
       text: 'Exc',
     },
     {
-      chapters: [
-        'python',
-      ],
+      chapters: unit.chapters,
       condition: 'the unit declares python and no file is read',
       path: undefined,
+      settings: contents.settings,
       text: 'Error',
     },
     {
       chapters: [],
       condition: 'the unit does not declare python, whose setter it then leaves out',
       path: 'src/a.py',
+      settings: contents.settings,
       text: 'Error',
     },
-  ])('should give $text when $condition', ({ chapters, path, text }) => {
+    {
+      chapters: unit.chapters,
+      condition: 'only the project sets it',
+      path: undefined,
+      settings: new Map([
+        [
+          'std/suffix-word',
+          [
+            {
+              ...buildSetter('core', buildText('Fault')),
+              book: undefined,
+            },
+          ],
+        ],
+      ]),
+      text: 'Error',
+    },
+    {
+      chapters: unit.chapters,
+      condition: 'nothing sets it',
+      path: undefined,
+      settings: new Map(),
+      text: 'Error',
+    },
+  ])('should give $text when $condition', ({ chapters, path, settings, text }) => {
     // Act
-    const values = findUnitValueInForce(
-      contents,
+    const answer = findUnitValueInForce(
+      {
+        ...contents,
+        settings,
+      },
       Declaration.create({
         ...unit,
         chapters,
@@ -175,75 +193,17 @@ describe('findUnitValueInForce', () => {
     );
 
     // Assert
-    expect(values).toStrictEqual({
+    expect(answer).toStrictEqual({
       status: ParameterStatus.Known,
       values: [
-        {
-          kind: ValueKind.Text,
-          text,
-        },
-      ],
-    });
-  });
-
-  it.each<{
-    readonly condition: string;
-    readonly settings: Contents['settings'];
-  }>([
-    {
-      condition: 'only the project sets it',
-      settings: new Map([
-        [
-          'std/suffix-word',
-          [
-            {
-              book: undefined,
-              chapter: ChapterId.create('core'),
-              holdsIn: new Set(),
-              value: {
-                kind: ValueKind.Text,
-                text: 'Fault',
-              },
-            },
-          ],
-        ],
-      ]),
-    },
-    {
-      condition: 'nothing sets it',
-      settings: new Map(),
-    },
-  ])('should give the default when $condition', ({ settings }) => {
-    // Act
-    const values = findUnitValueInForce(
-      {
-        ...contents,
-        settings,
-      },
-      Declaration.create(unit),
-      {
-        conditions: new Set(),
-        join,
-        parameter: 'std/suffix-word',
-        path: undefined,
-      },
-    );
-
-    // Assert
-    expect(values).toStrictEqual({
-      status: ParameterStatus.Known,
-      values: [
-        {
-          kind: ValueKind.Text,
-          text: 'Error',
-        },
+        buildText(text),
       ],
     });
   });
 
   it('should answer unknown when no declared book holds the parameter', () => {
     // Act
-    const values = findUnitValueInForce(contents, Declaration.create(unit), {
+    const answer = findUnitValueInForce(contents, Declaration.create(unit), {
       conditions: new Set(),
       join,
       parameter: 'std/ghost-word',
@@ -251,7 +211,7 @@ describe('findUnitValueInForce', () => {
     });
 
     // Assert
-    expect(values).toStrictEqual({
+    expect(answer).toStrictEqual({
       status: ParameterStatus.Unknown,
     });
   });

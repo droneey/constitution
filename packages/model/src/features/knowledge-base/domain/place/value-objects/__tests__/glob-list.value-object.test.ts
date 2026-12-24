@@ -1,17 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
-import { writeVariable } from '../../../document/value-objects';
 import type { Decision } from '../glob-list.value-object';
 import { decideGlobList } from '../glob-list.value-object';
-
-const moduleDecision: Decision = {
-  chain: new Set([
-    'lib/',
-  ]),
-  isMarked: true,
-};
-
-const resolveModule = (): Decision => moduleDecision;
+import { buildMarked, notMarked } from './glob-list.fixtures';
 
 describe('decideGlobList', () => {
   it.each<{
@@ -22,10 +13,7 @@ describe('decideGlobList', () => {
   }>([
     {
       condition: 'no glob holds the path',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       globs: [
         '**/*.js',
       ],
@@ -33,10 +21,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'a file glob holds it',
-      decision: {
-        chain: new Set(),
-        isMarked: true,
-      },
+      decision: buildMarked(),
       globs: [
         '**/*.py',
       ],
@@ -44,12 +29,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'a folder glob holds a folder above it',
-      decision: {
-        chain: new Set([
-          'src/',
-        ]),
-        isMarked: true,
-      },
+      decision: buildMarked('src/'),
       globs: [
         'src/',
       ],
@@ -57,13 +37,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'a folder glob holds every folder above it',
-      decision: {
-        chain: new Set([
-          'src/',
-          'src/a/',
-        ]),
-        isMarked: true,
-      },
+      decision: buildMarked('src/', 'src/a/'),
       globs: [
         '**/',
       ],
@@ -71,10 +45,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'the path is the folder a folder glob names',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       globs: [
         'src/',
       ],
@@ -82,10 +53,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'the path is the folder a folder glob names, with slashes after it',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       globs: [
         'src/',
       ],
@@ -93,10 +61,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'a file glob names the path, which ends in a slash',
-      decision: {
-        chain: new Set(),
-        isMarked: true,
-      },
+      decision: buildMarked(),
       globs: [
         'src/a',
       ],
@@ -104,10 +69,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'the last glob that holds it is negated',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       globs: [
         '**/*.py',
         '!src/a.py',
@@ -116,10 +78,7 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'a later glob holds it again after a negated one',
-      decision: {
-        chain: new Set(),
-        isMarked: true,
-      },
+      decision: buildMarked(),
       globs: [
         '!**/*.py',
         'src/a.py',
@@ -128,12 +87,9 @@ describe('decideGlobList', () => {
     },
     {
       condition: 'a reference names a place and no resolver is given',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       globs: [
-        writeVariable('marker.module'),
+        `\${marker.module}`,
       ],
       path: 'lib/a.py',
     },
@@ -152,25 +108,22 @@ describe('decideGlobList', () => {
   }>([
     {
       condition: 'the resolver marks the place the reference names',
-      decision: moduleDecision,
+      decision: buildMarked('lib/'),
       globs: [
-        writeVariable('marker.module'),
+        `\${marker.module}`,
       ],
     },
     {
       condition: 'the reference is negated',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       globs: [
         '**/*.py',
-        `!${writeVariable('marker.module')}`,
+        `!\${marker.module}`,
       ],
     },
   ])('should decide a reference by its resolver when $condition', ({ decision, globs }) => {
     // Act
-    const decided = decideGlobList(globs, 'lib/a.py', resolveModule);
+    const decided = decideGlobList(globs, 'lib/a.py', () => buildMarked('lib/'));
 
     // Assert
     expect(decided).toStrictEqual(decision);

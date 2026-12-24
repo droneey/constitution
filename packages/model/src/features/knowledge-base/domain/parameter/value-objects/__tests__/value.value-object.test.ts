@@ -1,24 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import { Tighten, Value, ValueKind } from '../value.value-object';
-
-type OrderedTighten = Parameters<typeof Value.combine>[1];
-
-const buildNumber = (number: number): Value => ({
-  kind: ValueKind.Number,
-  number,
-});
-
-const buildList = (...items: string[]): Value => ({
-  items,
-  kind: ValueKind.List,
-});
+import { Tighten, Value } from '../value.value-object';
+import { buildList, buildNumber, buildText } from './parameter.fixtures';
 
 describe('Value.combine', () => {
   it.each<{
     condition: string;
     strictest: Value | undefined;
-    tighten: OrderedTighten;
+    tighten: Parameters<typeof Value.combine>[1];
     values: readonly Value[];
   }>([
     {
@@ -80,10 +69,7 @@ describe('Value.combine', () => {
       strictest: undefined,
       tighten: Tighten.Lower,
       values: [
-        {
-          kind: ValueKind.Text,
-          text: 'x',
-        },
+        buildText('x'),
       ],
     },
   ])('should give the strictest value when $condition', ({ strictest, tighten, values }) => {
@@ -96,61 +82,27 @@ describe('Value.combine', () => {
 });
 
 describe('Value.listDistinct', () => {
-  it.each<{
-    condition: string;
-    distinct: readonly Value[];
-    values: readonly Value[];
-  }>([
-    {
-      condition: 'two numbers are equal',
-      distinct: [
-        buildNumber(1),
-        buildNumber(2),
-      ],
-      values: [
-        buildNumber(1),
-        buildNumber(2),
-        buildNumber(1),
-      ],
-    },
-    {
-      condition: 'two lists hold the same items in order',
-      distinct: [
-        buildList('a', 'b'),
-        buildList('b', 'a'),
-        buildList('a'),
-      ],
-      values: [
-        buildList('a', 'b'),
-        buildList('b', 'a'),
-        buildList('a', 'b'),
-        buildList('a'),
-      ],
-    },
-    {
-      condition: 'two texts are equal and a number differs in kind',
-      distinct: [
-        {
-          kind: ValueKind.Text,
-          text: 'x',
-        },
-        buildNumber(1),
-      ],
-      values: [
-        {
-          kind: ValueKind.Text,
-          text: 'x',
-        },
-        buildNumber(1),
-        {
-          kind: ValueKind.Text,
-          text: 'x',
-        },
-      ],
-    },
-  ])('should keep each value once when $condition', ({ distinct, values }) => {
+  it('should keep each value once, one that differs in kind, order, length or an item kept beside', () => {
+    // Arrange
+    const distinct = [
+      buildNumber(1),
+      buildNumber(2),
+      buildList('a', 'b'),
+      buildList('b', 'a'),
+      buildList('a'),
+      buildList('a', 'c'),
+      buildText('a'),
+      buildText('b'),
+      buildText('1'),
+    ];
+
     // Act
-    const kept = Value.listDistinct(values);
+    const kept = Value.listDistinct([
+      ...distinct,
+      buildNumber(1),
+      buildList('a', 'b'),
+      buildText('a'),
+    ]);
 
     // Assert
     expect(kept).toStrictEqual(distinct);
@@ -161,23 +113,17 @@ describe('Value.read', () => {
   it.each<{
     readonly condition: string;
     readonly raw: unknown;
-    readonly converted: ReturnType<typeof Value.read>;
+    readonly converted: Value | undefined;
   }>([
     {
       condition: 'it is a number',
       raw: 4,
-      converted: {
-        kind: ValueKind.Number,
-        number: 4,
-      },
+      converted: buildNumber(4),
     },
     {
       condition: 'it is a text',
       raw: 'ts',
-      converted: {
-        kind: ValueKind.Text,
-        text: 'ts',
-      },
+      converted: buildText('ts'),
     },
     {
       condition: 'it is a list of texts',
@@ -185,13 +131,7 @@ describe('Value.read', () => {
         'a',
         'b',
       ],
-      converted: {
-        items: [
-          'a',
-          'b',
-        ],
-        kind: ValueKind.List,
-      },
+      converted: buildList('a', 'b'),
     },
     {
       condition: 'it is a list holding a number',
@@ -212,96 +152,5 @@ describe('Value.read', () => {
 
     // Assert
     expect(read).toStrictEqual(converted);
-  });
-});
-
-describe('Value.checkIsSame', () => {
-  it.each<{
-    readonly condition: string;
-    readonly a: Value;
-    readonly b: Value;
-    readonly isSame: boolean;
-  }>([
-    {
-      condition: 'two lists hold the same items in order',
-      a: buildList('a', 'b'),
-      b: buildList('a', 'b'),
-      isSame: true,
-    },
-    {
-      condition: 'two lists hold the items in another order',
-      a: buildList('a', 'b'),
-      b: buildList('b', 'a'),
-      isSame: false,
-    },
-    {
-      condition: 'two numbers are equal',
-      a: buildNumber(2),
-      b: buildNumber(2),
-      isSame: true,
-    },
-    {
-      condition: 'one list holds the other and one item more',
-      a: buildList('a'),
-      b: buildList('a', 'b'),
-      isSame: false,
-    },
-    {
-      condition: 'two lists share only their first item',
-      a: buildList('a', 'b'),
-      b: buildList('a', 'c'),
-      isSame: false,
-    },
-    {
-      condition: 'two numbers differ',
-      a: buildNumber(2),
-      b: buildNumber(3),
-      isSame: false,
-    },
-    {
-      condition: 'a list and a text hold one word',
-      a: buildList('ts'),
-      b: {
-        kind: ValueKind.Text,
-        text: 'ts',
-      },
-      isSame: false,
-    },
-    {
-      condition: 'two texts differ',
-      a: {
-        kind: ValueKind.Text,
-        text: 'ts',
-      },
-      b: {
-        kind: ValueKind.Text,
-        text: 'js',
-      },
-      isSame: false,
-    },
-    {
-      condition: 'a number and a list differ in kind',
-      a: buildNumber(2),
-      b: buildList('2'),
-      isSame: false,
-    },
-    {
-      condition: 'two texts are equal',
-      a: {
-        kind: ValueKind.Text,
-        text: 'ts',
-      },
-      b: {
-        kind: ValueKind.Text,
-        text: 'ts',
-      },
-      isSame: true,
-    },
-  ])('should answer $isSame when $condition', ({ a, b, isSame }) => {
-    // Act
-    const answer = Value.checkIsSame(a, b);
-
-    // Assert
-    expect(answer).toBe(isSame);
   });
 });

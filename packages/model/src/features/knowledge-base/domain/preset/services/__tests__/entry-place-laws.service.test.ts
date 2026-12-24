@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
 import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
-import type { Finding } from '../../../finding/value-objects';
-import {
-  createFinding,
-  FindingCode,
-  FindingReason,
-  LawFamily,
-} from '../../../finding/value-objects';
+import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { presetsVariable } from '../../value-objects';
 import {
   listEntryNameFindings,
@@ -32,14 +27,6 @@ const CORE_ENTRY = 'core/_code/presets/tool.yaml#r-a';
 const RUFF_ENTRY = 'ruff/_code/presets/tool.yaml#r-a';
 
 const book = buildPresetBook({});
-
-const prepareFinding =
-  (family: LawFamily, code: FindingCode) =>
-  (subject: string, ...detail: readonly string[]): Finding =>
-    createFinding(family, code, {
-      detail,
-      subject,
-    });
 
 const buildMisplacedRecord = prepareFinding(LawFamily.Books, FindingCode.RecordMisplaced);
 

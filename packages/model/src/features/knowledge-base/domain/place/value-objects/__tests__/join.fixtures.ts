@@ -1,330 +1,122 @@
-import { writeVariable } from '../../../document/value-objects';
+import { YamlValue } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { GlobMarker, Join } from '../join.value-object';
 import { createJoin } from '../join.value-object';
 
-const CORE = 'core';
-
-const buildGlobMarker = (concept: string, globs: readonly string[]): GlobMarker => ({
-  chapter: ChapterId.create(CORE),
-  concept,
-  globs,
-  place: CORE,
+const buildGlobMarker = (fields: Partial<GlobMarker>): GlobMarker => ({
+  chapter: ChapterId.create('core'),
+  concept: 'feature',
+  globs: [],
+  place: 'core',
   with: [],
+  ...fields,
 });
 
-const markers: ReadonlyMap<string, GlobMarker> = new Map<string, GlobMarker>([
-  [
-    'area',
-    buildGlobMarker('area', [
-      writeVariable('marker.feature'),
-      '!src/features/old/',
-    ]),
-  ],
-  [
-    'bear',
-    buildGlobMarker('bear', [
-      'src/',
-      writeVariable('marker.none'),
-    ]),
-  ],
-  [
-    'bear-first',
-    buildGlobMarker('bear-first', [
-      writeVariable('marker.none'),
-    ]),
-  ],
-  [
-    'deep',
-    buildGlobMarker('deep', [
-      '**/a/',
-      '**/a/b/c/',
-    ]),
-  ],
-  [
-    'feature',
-    buildGlobMarker('feature', [
-      'src/features/*/',
-    ]),
-  ],
-  [
-    'feature-vue',
-    {
-      chapter: ChapterId.create(CORE),
-      concept: 'feature',
+// Why: each concept, its markers by their ids, and each marker's globs.
+const coreMarkers = readYamlMap(`
+  area: { area: ["\${marker.feature}", "!src/features/old/"] }
+  bear: { bear: [src/, "\${marker.none}"] }
+  bear-first: { bear-first: ["\${marker.none}"] }
+  deep: { deep: ["**/a/", "**/a/b/c/"] }
+  feature: { feature: [src/features/*/] }
+  fence: { fence: ["\${marker.pole}", l/] }
+  fenced: { fenced: ["\${marker.area}", "!lib/"] }
+  file: { file: ["**/*.md"] }
+  fold: { fold: ["\${marker.pair}", x/] }
+  gate: { gate-a: ["\${marker.fold}"], gate-b: ["\${marker.fence}"] }
+  holes: { holes: [src/, "!src/a/", "!src/b/"] }
+  layer: { layer: ["**/domain/", "**/application/"] }
+  layer-doc: { layer-doc: ["**/domain/", "**/application/", README.md] }
+  loop: { loop: ["\${marker.loop}"] }
+  loose: { loose: [src/, "\${marker.loop}"] }
+  mix: { mix: ["\${marker.file}"] }
+  near: { near: ["**/a/", "**/a/b/"] }
+  neg-bear: { neg-bear: ["!\${marker.none}"] }
+  neg-none: { neg-none: ["!\${marker.unknown}"] }
+  neg-ref: { neg-ref: ["!\${marker.feature}"] }
+  nested: { nested: ["\${marker.area}"] }
+  none: { none: ["!src/"] }
+  outer: { outer: ["\${marker.spread}"] }
+  pair: { pair-a: [q/, y/], pair-b: [w/] }
+  pole: { pole-a: [a/], pole-b: [b/] }
+  pure: { pure: [src/, "!**/*.md"] }
+  spread: { spread: [src/a/, lib/**/b/, x.md] }
+  tail: { tail: ["**/x/**/", "**/y/"] }
+  tier: { tier-a: ["**/c/"], tier-b: ["**/a/c/"], tier-c: ["**/b/"] }
+  twin: { twin-a: ["!a/"], twin-b: ["!b/"] }
+  twins: { twins: ["\${marker.twin}"] }
+`);
+
+const markers: ReadonlyMap<string, GlobMarker> = new Map([
+  ...coreMarkers.entries().flatMap(([concept, globsById]) =>
+    [
+      ...(YamlValue.readAsMap(globsById) ?? []),
+    ].map(
+      ([id, globs]) =>
+        [
+          id,
+          buildGlobMarker({
+            concept,
+            globs: YamlValue.listTexts(globs),
+          }),
+        ] as const,
+    ),
+  ),
+  ...Object.entries({
+    'feature-vue': buildGlobMarker({
       globs: [
         'vue/*/',
       ],
-      place: CORE,
       with: [
         'vue',
       ],
-    },
-  ],
-  [
-    'feature-web',
-    {
-      chapter: ChapterId.create('web'),
-      concept: 'feature',
+    }),
+    'feature-web': buildGlobMarker({
       globs: [
         'web/features/*/',
       ],
       place: 'web',
-      with: [],
-    },
-  ],
-  [
-    'fence',
-    buildGlobMarker('fence', [
-      writeVariable('marker.pole'),
-      'l/',
-    ]),
-  ],
-  [
-    'fenced',
-    buildGlobMarker('fenced', [
-      writeVariable('marker.area'),
-      '!lib/',
-    ]),
-  ],
-  [
-    'file',
-    buildGlobMarker('file', [
-      '**/*.md',
-    ]),
-  ],
-  [
-    'fold',
-    buildGlobMarker('fold', [
-      writeVariable('marker.pair'),
-      'x/',
-    ]),
-  ],
-  [
-    'gate-a',
-    buildGlobMarker('gate', [
-      writeVariable('marker.fold'),
-    ]),
-  ],
-  [
-    'gate-b',
-    buildGlobMarker('gate', [
-      writeVariable('marker.fence'),
-    ]),
-  ],
-  [
-    'holes',
-    buildGlobMarker('holes', [
-      'src/',
-      '!src/a/',
-      '!src/b/',
-    ]),
-  ],
-  [
-    'layer',
-    buildGlobMarker('layer', [
-      '**/domain/',
-      '**/application/',
-    ]),
-  ],
-  [
-    'layer-doc',
-    buildGlobMarker('layer-doc', [
-      '**/domain/',
-      '**/application/',
-      'README.md',
-    ]),
-  ],
-  [
-    'loop',
-    buildGlobMarker('loop', [
-      writeVariable('marker.loop'),
-    ]),
-  ],
-  [
-    'loose',
-    buildGlobMarker('loose', [
-      'src/',
-      writeVariable('marker.loop'),
-    ]),
-  ],
-  [
-    'mix',
-    buildGlobMarker('mix', [
-      writeVariable('marker.file'),
-    ]),
-  ],
-  [
-    'module',
-    {
-      chapter: ChapterId.create('react'),
+    }),
+    module: buildGlobMarker({
       concept: 'module',
       globs: [
         'src/modules/*/',
       ],
       place: 'react',
       with: [
-        CORE,
+        'core',
       ],
-    },
-  ],
-  [
-    'near',
-    buildGlobMarker('near', [
-      '**/a/',
-      '**/a/b/',
-    ]),
-  ],
-  [
-    'neg-bear',
-    buildGlobMarker('neg-bear', [
-      `!${writeVariable('marker.none')}`,
-    ]),
-  ],
-  [
-    'neg-none',
-    buildGlobMarker('neg-none', [
-      `!${writeVariable('marker.unknown')}`,
-    ]),
-  ],
-  [
-    'neg-ref',
-    buildGlobMarker('neg-ref', [
-      `!${writeVariable('marker.feature')}`,
-    ]),
-  ],
-  [
-    'nested',
-    buildGlobMarker('nested', [
-      writeVariable('marker.area'),
-    ]),
-  ],
-  [
-    'none',
-    buildGlobMarker('none', [
-      '!src/',
-    ]),
-  ],
-  [
-    'outer',
-    buildGlobMarker('outer', [
-      writeVariable('marker.spread'),
-    ]),
-  ],
-  [
-    'pair-a',
-    buildGlobMarker('pair', [
-      'q/',
-      'y/',
-    ]),
-  ],
-  [
-    'pair-b',
-    buildGlobMarker('pair', [
-      'w/',
-    ]),
-  ],
-  [
-    'pole-a',
-    buildGlobMarker('pole', [
-      'a/',
-    ]),
-  ],
-  [
-    'pole-b',
-    buildGlobMarker('pole', [
-      'b/',
-    ]),
-  ],
-  [
-    'pure',
-    buildGlobMarker('pure', [
-      'src/',
-      '!**/*.md',
-    ]),
-  ],
-  [
-    'spread',
-    buildGlobMarker('spread', [
-      'src/a/',
-      'lib/**/b/',
-      'x.md',
-    ]),
-  ],
-  [
-    'tail',
-    buildGlobMarker('tail', [
-      '**/x/**/',
-      '**/y/',
-    ]),
-  ],
-  [
-    'tier-a',
-    buildGlobMarker('tier', [
-      '**/c/',
-    ]),
-  ],
-  [
-    'tier-b',
-    buildGlobMarker('tier', [
-      '**/a/c/',
-    ]),
-  ],
-  [
-    'tier-c',
-    buildGlobMarker('tier', [
-      '**/b/',
-    ]),
-  ],
-  [
-    'twin-a',
-    buildGlobMarker('twin', [
-      '!a/',
-    ]),
-  ],
-  [
-    'twin-b',
-    buildGlobMarker('twin', [
-      '!b/',
-    ]),
-  ],
-  [
-    'twins',
-    buildGlobMarker('twins', [
-      writeVariable('marker.twin'),
-    ]),
-  ],
+    }),
+  }),
 ]);
 
-const kinds: ReadonlyMap<string, ReadonlySet<string>> = new Map([
-  [
-    'module',
-    new Set([
-      'module',
-      'unit',
-    ]),
-  ],
-]);
-
-const listKinds = (concept: string): ReadonlySet<string> =>
-  kinds.get(concept) ??
-  new Set([
-    concept,
-  ]);
+const source = {
+  kindsOf: (concept: string) =>
+    new Set(
+      concept === 'module'
+        ? [
+            concept,
+            'unit',
+          ]
+        : [
+            concept,
+          ],
+    ),
+  markers,
+};
 
 const join: Join = createJoin({
-  kindsOf: listKinds,
-  markers,
+  ...source,
   scope: new Set([
-    CORE,
+    'core',
     'react',
   ]),
 });
 
 const unscopedJoin: Join = createJoin({
-  kindsOf: listKinds,
-  markers,
+  ...source,
   scope: undefined,
 });
 
-export { join, unscopedJoin };
+export { buildGlobMarker, join, unscopedJoin };

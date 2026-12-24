@@ -1,287 +1,124 @@
 import type { ReadBook } from '../../../book/value-objects';
+import type { FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildConcept,
-  buildMap,
   buildReadBook,
   buildRuleFile,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import type { YamlValue } from '../../../document/value-objects';
-import { writeVariable } from '../../../document/value-objects';
+import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
+import {
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { MarkerRecord } from '../../../marker/value-objects';
+import { mapById, requireDefined } from '../../../shared/utils';
 import type { BookLiterals } from '../book-literals.value-object';
 
-const buildSetting = (set: YamlValue, holdsIn: readonly YamlValue[]): YamlValue =>
-  buildMap({
-    in: holdsIn,
-    value: set,
+const buildRule = (front: string, statement: string): FileOf =>
+  buildRuleFile({
+    front: Object.fromEntries(readYamlMap(front)),
+    statement,
   });
 
+const noMarkers = buildYamlFile('[]');
+
+const emptyVocabulary = buildVocabulary({});
+
 const contentsBook: ReadBook = buildReadBook('std', {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [],
-    }),
-  },
-  'core/_code/markers.yaml': {
-    yaml: [],
-  },
-  'core/_code/rules/keep-it.md': buildRuleFile({
-    front: {
-      about: buildMap({
-        concept: 'code',
-        role: 'caller',
+  'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
+  'core/_code/markers.yaml': noMarkers,
+  'core/_code/rules/keep-it.md': buildRule(
+    '{ level: must, fact-type: code-calls-code, about: { role: caller, concept: code }, with: [react], tightens: ~ }',
+    `Every **code** keeps \`\${parameter.width}\` spaces.`,
+  ),
+  'core/_code/rules/name-it.md': buildRule(
+    '{ level: should, fact-type: code-calls-code, about: { role: callee, concept: module }, with: [], tightens: keep-it }',
+    'Every **module** is named.',
+  ),
+  'core/_code/rules/say-it.md': buildRule(
+    '{ level: ~, fact-type: ~, about: ~, with: [], tightens: ~ }',
+    'Say it.',
+  ),
+  'core/_code/vocabulary.yaml': emptyVocabulary,
+  'core/chapter.yaml': buildYamlFile(`
+    requires: []
+    sets:
+      ext: { value: js, in: [] }
+      shape: { value: { a: 1 }, in: [] }
+  `),
+  'core/markers.yaml': buildYamlFile(`
+    - { id: module.folder, concept: module, glob: ["src/\${parameter.folder}/*/"], with: [react, ghost] }
+    - { id: feature.folder, concept: feature, glob: [src/features/*/] }
+    - { id: layer.words, concept: layer, glob: ["\${marker.feature}", "**/*.\${parameter.words}"] }
+    - { id: code.regex, concept: code, host: module, regex: '\\.\${parameter.ext}$' }
+    - { id: code.tree, concept: code, tree-sitter: { grammars: [typescript], query: "(call \${parameter.width})" } }
+    - { id: code.event, concept: code, event: "save-\${parameter.ext}" }
+    - { id: artefact.none, concept: artefact }
+  `),
+  'core/vocabulary.yaml': buildVocabulary({
+    concepts: [
+      buildConcept({
+        id: 'artefact',
       }),
-      'fact-type': 'code-calls-code',
-      level: 'must',
-      tightens: undefined,
-      with: [
-        'react',
-      ],
-    },
-    statement: `Every **code** keeps \`${writeVariable('parameter.width')}\` spaces.`,
-  }),
-  'core/_code/rules/name-it.md': buildRuleFile({
-    front: {
-      about: buildMap({
-        concept: 'module',
-        role: 'callee',
+      buildConcept({
+        id: 'code',
+        kindOf: 'artefact',
       }),
-      'fact-type': 'code-calls-code',
-      level: 'should',
-      tightens: 'keep-it',
-      with: [],
-    },
-    statement: 'Every **module** is named.',
-  }),
-  'core/_code/rules/say-it.md': buildRuleFile({
-    front: {
-      about: undefined,
-      'fact-type': undefined,
-      level: undefined,
-      tightens: undefined,
-      with: [],
-    },
-    statement: 'Say it.',
-  }),
-  'core/_code/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
-  'core/chapter.yaml': {
-    yaml: buildMap({
-      requires: [],
-      sets: buildMap({
-        ext: buildSetting('js', []),
-        shape: buildSetting(
-          buildMap({
-            a: 1,
-          }),
-          [],
-        ),
+      buildConcept({
+        id: 'feature',
+        kindOf: 'artefact',
       }),
-    }),
-  },
-  'core/markers.yaml': {
-    yaml: [
-      buildMap({
-        concept: 'module',
-        glob: [
-          `src/${writeVariable('parameter.folder')}/*/`,
-        ],
-        id: 'module.folder',
-        with: [
-          'react',
-          'ghost',
+      buildConcept({
+        id: 'module',
+        kindOf: 'code',
+        partOf: [
+          'feature',
         ],
       }),
-      buildMap({
-        concept: 'feature',
-        glob: [
-          'src/features/*/',
-        ],
-        id: 'feature.folder',
-      }),
-      buildMap({
-        concept: 'layer',
-        glob: [
-          writeVariable('marker.feature'),
-          `**/*.${writeVariable('parameter.words')}`,
-        ],
-        id: 'layer.words',
-      }),
-      buildMap({
-        concept: 'code',
-        host: 'module',
-        id: 'code.regex',
-        regex: String.raw`\.${writeVariable('parameter.ext')}$`,
-      }),
-      buildMap({
-        concept: 'code',
-        id: 'code.tree',
-        'tree-sitter': buildMap({
-          grammars: [
-            'typescript',
-          ],
-          query: `(call ${writeVariable('parameter.width')})`,
-        }),
-      }),
-      buildMap({
-        concept: 'code',
-        event: `save-${writeVariable('parameter.ext')}`,
-        id: 'code.event',
-      }),
-      buildMap({
-        concept: 'artefact',
-        id: 'artefact.none',
+      buildConcept({
+        id: 'layer',
+        kindOf: 'artefact',
       }),
     ],
-  },
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'artefact',
-        }),
-        buildConcept({
-          id: 'code',
-          kindOf: 'artefact',
-        }),
-        buildConcept({
-          id: 'feature',
-          kindOf: 'artefact',
-        }),
-        buildConcept({
-          id: 'module',
-          kindOf: 'code',
-          partOf: [
-            'feature',
-          ],
-        }),
-        buildConcept({
-          id: 'layer',
-          kindOf: 'artefact',
-        }),
-      ],
-      'fact-types': [
-        buildMap({
-          id: 'code-calls-code',
-          reading: '<caller> calls <callee>',
-          roles: [
-            buildMap({
-              concept: 'code',
-              id: 'caller',
-            }),
-            buildMap({
-              concept: 'code',
-              id: 'callee',
-            }),
-          ],
-          with: [
-            'react',
-          ],
-        }),
-      ],
-      parameters: [
-        buildMap({
-          default: 'ts',
-          id: 'ext',
-          tighten: undefined,
-          type: 'text',
-        }),
-        buildMap({
-          default: 2,
-          id: 'width',
-          tighten: undefined,
-          type: 'number',
-        }),
-        buildMap({
-          default: [
-            'a',
-            'b',
-          ],
-          id: 'words',
-          tighten: undefined,
-          type: 'list',
-        }),
-        buildMap({
-          default: 'lib',
-          id: 'folder',
-          tighten: undefined,
-          type: 'text',
-        }),
-        buildMap({
-          default: [
-            ' tab ',
-            '  ',
-            'tab',
-            3,
-          ],
-          id: 'pad',
-          tighten: undefined,
-          type: 'list',
-        }),
-      ],
-    }),
-  },
-  'implementations/@react/@next/chapter.yaml': {
-    yaml: buildMap({
-      requires: [],
-      sets: buildMap({}),
-    }),
-  },
-  'implementations/@react/@next/markers.yaml': {
-    yaml: [],
-  },
-  'implementations/@react/@next/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
-  'implementations/@react/chapter.yaml': {
-    yaml: buildMap({
-      requires: [
-        'next',
-      ],
-      sets: buildMap({
-        ext: buildSetting('tsx', [
-          'code',
-        ]),
-        folder: buildSetting('app', []),
-      }),
-    }),
-  },
-  'implementations/@react/markers.yaml': {
-    yaml: [],
-  },
-  'implementations/@react/vocabulary.yaml': {
-    yaml: emptyVocabulary,
-  },
+    'fact-types': readYaml(`
+      - id: code-calls-code
+        reading: <caller> calls <callee>
+        roles: [{ id: caller, concept: code }, { id: callee, concept: code }]
+        with: [react]
+    `),
+    parameters: readYaml(`
+      - { id: ext, type: text, default: ts, tighten: ~ }
+      - { id: width, type: number, default: 2, tighten: ~ }
+      - { id: words, type: list, default: [a, b], tighten: ~ }
+      - { id: folder, type: text, default: lib, tighten: ~ }
+      - { id: pad, type: list, default: [" tab ", "  ", tab, 3], tighten: ~ }
+    `),
+  }),
+  'implementations/@react/@next/chapter.yaml': buildYamlFile('{ requires: [], sets: {} }'),
+  'implementations/@react/@next/markers.yaml': noMarkers,
+  'implementations/@react/@next/vocabulary.yaml': emptyVocabulary,
+  'implementations/@react/chapter.yaml': buildYamlFile(`
+    requires: [next]
+    sets:
+      ext: { value: tsx, in: [code] }
+      folder: { value: app, in: [] }
+  `),
+  'implementations/@react/markers.yaml': noMarkers,
+  'implementations/@react/vocabulary.yaml': emptyVocabulary,
 });
 
 const contentsLiterals: BookLiterals = {
-  chapters: new Map(
-    contentsBook.chapters.map((chapter) => [
-      chapter.id,
-      chapter,
-    ]),
-  ),
+  chapters: mapById(contentsBook.chapters),
   markers: contentsBook.markers,
-  parameters: new Map(
-    contentsBook.parameters.map((parameter) => [
-      parameter.id,
-      parameter,
-    ]),
-  ),
+  parameters: mapById(contentsBook.parameters),
   rules: contentsBook.rules,
 };
 
-const buildMarker = (id: string): MarkerRecord => {
-  const found = contentsBook.markers.find((marker) => marker.id === id);
-
-  if (found === undefined) {
-    throw new Error(`no marker ${id} in the contents book`);
-  }
-
-  return found;
-};
+const buildMarker = (id: string): MarkerRecord =>
+  requireDefined(
+    contentsBook.markers.find((marker) => marker.id === id),
+    'a fixture marker is in the contents book',
+  );
 
 export { buildMarker, contentsBook, contentsLiterals };

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
 import { Level } from '../../../rule/value-objects';
-import { ChapterId } from '../../../shelf/value-objects';
-import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { createBookContents } from '../book-contents.value-object';
 import { BookValues } from '../book-values.value-object';
+import type { Reference } from '../contents.value-object';
 import { RecordKind, ReferenceVia } from '../contents.value-object';
 import { buildMarker, contentsBook } from './book-contents.fixtures';
+import { buildRecords } from './contents.fixtures';
 
 const values = BookValues.create(contentsBook);
 
@@ -21,6 +21,9 @@ const askedReference = {
   },
   via: ReferenceVia.Uses,
 };
+
+const writeReference = ({ from, to, via }: Reference): string =>
+  `${from.kind}:${from.id} ${via} ${to.kind}:${to.id}`;
 
 describe('createBookContents', () => {
   it('should key every record of the book by its kind and id', () => {
@@ -63,71 +66,42 @@ describe('createBookContents', () => {
 
   it('should place a record in its book, home and slice, with the chapters it is read with', () => {
     // Act
-    const contents = createBookContents(contentsBook, {
+    const { records } = createBookContents(contentsBook, {
       references: [],
       values,
     });
 
     // Assert
     expect([
-      contents.records.get('marker:module.folder'),
-      contents.records.get('rule:keep-it'),
+      records.get('marker:module.folder'),
+      records.get('rule:keep-it'),
+      records.get('chapter:react'),
     ]).toStrictEqual([
-      {
-        key: {
+      ...buildRecords(
+        {
+          home: 'core',
           id: 'module.folder',
           kind: RecordKind.Marker,
+          with: [
+            'react',
+            'ghost',
+          ],
         },
-        placed: {
-          book: buildBookId('std'),
-          home: ChapterId.create('core'),
-          ruleConditions: new Set(),
-          slice: undefined,
-          with: new Set([
-            ChapterId.create('react'),
-            ChapterId.create('ghost'),
-          ]),
-        },
-      },
-      {
-        key: {
+        {
+          home: 'core',
           id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        placed: {
-          book: buildBookId('std'),
-          home: ChapterId.create('core'),
-          ruleConditions: new Set(),
           slice: '_code',
-          with: new Set([
-            ChapterId.create('react'),
-          ]),
+          with: [
+            'react',
+          ],
         },
-      },
+        {
+          home: 'react',
+          id: 'react',
+          kind: RecordKind.Chapter,
+        },
+      ).values(),
     ]);
-  });
-
-  it('should place a chapter at its own home, read with no other chapter', () => {
-    // Act
-    const contents = createBookContents(contentsBook, {
-      references: [],
-      values,
-    });
-
-    // Assert
-    expect(contents.records.get('chapter:react')).toStrictEqual({
-      key: {
-        id: 'react',
-        kind: RecordKind.Chapter,
-      },
-      placed: {
-        book: buildBookId('std'),
-        home: ChapterId.create('react'),
-        ruleConditions: new Set(),
-        slice: undefined,
-        with: new Set(),
-      },
-    });
   });
 
   it('should list every reference the records write, then the references asked with', () => {
@@ -140,415 +114,45 @@ describe('createBookContents', () => {
     });
 
     // Assert
-    expect(contents.references).toStrictEqual([
-      {
-        from: {
-          id: 'core',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'ext',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Sets,
-      },
-      {
-        from: {
-          id: 'core',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'shape',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Sets,
-      },
-      {
-        from: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'next',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.Requires,
-      },
-      {
-        from: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'ext',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Sets,
-      },
-      {
-        from: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.In,
-      },
-      {
-        from: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        to: {
-          id: 'folder',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Sets,
-      },
-      {
-        from: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'artefact',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.KindOf,
-      },
-      {
-        from: {
-          id: 'feature',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'artefact',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.KindOf,
-      },
-      {
-        from: {
-          id: 'module',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'feature',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.PartOf,
-      },
-      {
-        from: {
-          id: 'module',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.KindOf,
-      },
-      {
-        from: {
-          id: 'layer',
-          kind: RecordKind.Concept,
-        },
-        to: {
-          id: 'artefact',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.KindOf,
-      },
-      {
-        from: {
-          id: 'code-calls-code',
-          kind: RecordKind.FactType,
-        },
-        to: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.With,
-      },
-      {
-        from: {
-          id: 'code-calls-code',
-          kind: RecordKind.FactType,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Role,
-      },
-      {
-        from: {
-          id: 'code-calls-code',
-          kind: RecordKind.FactType,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Role,
-      },
-      {
-        from: {
-          id: 'module.folder',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'module',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'module.folder',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.With,
-      },
-      {
-        from: {
-          id: 'module.folder',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'ghost',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.With,
-      },
-      {
-        from: {
-          id: 'module.folder',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'folder',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Pattern,
-      },
-      {
-        from: {
-          id: 'feature.folder',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'feature',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'layer.words',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'layer',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'layer.words',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'feature',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Reference,
-      },
-      {
-        from: {
-          id: 'layer.words',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'words',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Pattern,
-      },
-      {
-        from: {
-          id: 'code.regex',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'code.regex',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'module',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Host,
-      },
-      {
-        from: {
-          id: 'code.regex',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'ext',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Pattern,
-      },
-      {
-        from: {
-          id: 'code.tree',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'code.tree',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'width',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Pattern,
-      },
-      {
-        from: {
-          id: 'code.event',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'code.event',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'ext',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Pattern,
-      },
-      {
-        from: {
-          id: 'artefact.none',
-          kind: RecordKind.Marker,
-        },
-        to: {
-          id: 'artefact',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.Concept,
-      },
-      {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'react',
-          kind: RecordKind.Chapter,
-        },
-        via: ReferenceVia.With,
-      },
-      {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'code-calls-code',
-          kind: RecordKind.FactType,
-        },
-        via: ReferenceVia.FactType,
-      },
-      {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'code',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
-      {
-        from: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'width',
-          kind: RecordKind.Parameter,
-        },
-        via: ReferenceVia.Statement,
-      },
-      {
-        from: {
-          id: 'name-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'code-calls-code',
-          kind: RecordKind.FactType,
-        },
-        via: ReferenceVia.FactType,
-      },
-      {
-        from: {
-          id: 'name-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'module',
-          kind: RecordKind.Concept,
-        },
-        via: ReferenceVia.About,
-      },
-      {
-        from: {
-          id: 'name-it',
-          kind: RecordKind.Rule,
-        },
-        to: {
-          id: 'keep-it',
-          kind: RecordKind.Rule,
-        },
-        via: ReferenceVia.Tightens,
-      },
-      askedReference,
+    expect(contents.references.map(writeReference)).toStrictEqual([
+      'chapter:core sets parameter:ext',
+      'chapter:core sets parameter:shape',
+      'chapter:react requires chapter:next',
+      'chapter:react sets parameter:ext',
+      'chapter:react in concept:code',
+      'chapter:react sets parameter:folder',
+      'concept:code kind_of concept:artefact',
+      'concept:feature kind_of concept:artefact',
+      'concept:module part_of concept:feature',
+      'concept:module kind_of concept:code',
+      'concept:layer kind_of concept:artefact',
+      'fact-type:code-calls-code with chapter:react',
+      'fact-type:code-calls-code role concept:code',
+      'fact-type:code-calls-code role concept:code',
+      'marker:module.folder concept concept:module',
+      'marker:module.folder with chapter:react',
+      'marker:module.folder with chapter:ghost',
+      'marker:module.folder pattern parameter:folder',
+      'marker:feature.folder concept concept:feature',
+      'marker:layer.words concept concept:layer',
+      'marker:layer.words reference concept:feature',
+      'marker:layer.words pattern parameter:words',
+      'marker:code.regex concept concept:code',
+      'marker:code.regex host concept:module',
+      'marker:code.regex pattern parameter:ext',
+      'marker:code.tree concept concept:code',
+      'marker:code.tree pattern parameter:width',
+      'marker:code.event concept concept:code',
+      'marker:code.event pattern parameter:ext',
+      'marker:artefact.none concept concept:artefact',
+      'rule:keep-it with chapter:react',
+      'rule:keep-it fact_type fact-type:code-calls-code',
+      'rule:keep-it about concept:code',
+      'rule:keep-it statement parameter:width',
+      'rule:name-it fact_type fact-type:code-calls-code',
+      'rule:name-it about concept:module',
+      'rule:name-it tightens rule:keep-it',
+      'rule:keep-it uses concept:module',
     ]);
   });
 
@@ -588,10 +192,9 @@ describe('createBookContents', () => {
 
     // Assert
     expect(contents.rules).toStrictEqual(
-      new Map([
-        [
-          'keep-it',
-          {
+      new Map(
+        Object.entries({
+          'keep-it': {
             about: 'code',
             factType: 'code-calls-code',
             level: Level.Must,
@@ -602,10 +205,7 @@ describe('createBookContents', () => {
             rolePosition: 0,
             tightens: new Set(),
           },
-        ],
-        [
-          'name-it',
-          {
+          'name-it': {
             about: 'module',
             factType: 'code-calls-code',
             level: Level.Should,
@@ -616,10 +216,7 @@ describe('createBookContents', () => {
               'keep-it',
             ]),
           },
-        ],
-        [
-          'say-it',
-          {
+          'say-it': {
             about: undefined,
             factType: undefined,
             level: Level.Should,
@@ -628,8 +225,8 @@ describe('createBookContents', () => {
             rolePosition: undefined,
             tightens: new Set(),
           },
-        ],
-      ]),
+        }),
+      ),
     );
   });
 

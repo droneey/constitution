@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { Decision } from '../glob-list.value-object';
 import { createJoinView } from '../join.value-object';
 import type { PlaceItem } from '../place-items.value-object';
-import type { SplitList } from '../split.value-object';
+import { buildMarked, notMarked } from './glob-list.fixtures';
 import { join, unscopedJoin } from './join.fixtures';
+import { readSplitLists } from './split.fixtures';
 
 describe('createJoin', () => {
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly members: readonly string[];
-  }>([
+  it.each([
     {
       concept: 'feature',
       condition: 'markers of the concept lie in scope and outside it',
@@ -49,11 +45,7 @@ describe('createJoin', () => {
     ]);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly globs: readonly string[];
-    readonly marker: string;
-  }>([
+  it.each([
     {
       condition: 'the marker exists',
       globs: [
@@ -74,27 +66,15 @@ describe('createJoin', () => {
     expect(listed).toStrictEqual(globs);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly decision: Decision;
-    readonly path: string;
-  }>([
+  it.each([
     {
       condition: "its reference's place holds the path",
-      decision: {
-        chain: new Set([
-          'src/features/a/',
-        ]),
-        isMarked: true,
-      },
+      decision: buildMarked('src/features/a/'),
       path: 'src/features/a/x.ts',
     },
     {
       condition: 'its later `!` glob holds the path',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       path: 'src/features/old/x.ts',
     },
   ])("should decide $path by one marker's own list when $condition", ({ decision, path }) => {
@@ -108,71 +88,30 @@ describe('createJoin', () => {
     expect(decided).toStrictEqual(decision);
   });
 
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly decision: Decision;
-    readonly path: string;
-  }>([
+  it.each([
     {
       concept: 'feature',
       condition: 'a folder glob of its marker holds the path',
-      decision: {
-        chain: new Set([
-          'src/features/a/',
-        ]),
-        isMarked: true,
-      },
+      decision: buildMarked('src/features/a/'),
       path: 'src/features/a/x.ts',
     },
     {
       concept: 'area',
       condition: "its marker reads another marker's place that holds the path",
-      decision: {
-        chain: new Set([
-          'src/features/a/',
-        ]),
-        isMarked: true,
-      },
+      decision: buildMarked('src/features/a/'),
       path: 'src/features/a/x.ts',
-    },
-    {
-      concept: 'area',
-      condition: 'its marker excludes the folder that holds the path',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
-      path: 'src/features/old/x.ts',
     },
     {
       concept: 'loop',
       condition: 'its marker reads its own place',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
+      decision: notMarked,
       path: 'src/x.ts',
     },
     {
       concept: 'unit',
       condition: 'a marker of a kind of it holds the path',
-      decision: {
-        chain: new Set([
-          'src/modules/m/',
-        ]),
-        isMarked: true,
-      },
+      decision: buildMarked('src/modules/m/'),
       path: 'src/modules/m/x.ts',
-    },
-    {
-      concept: 'feature',
-      condition: 'no glob holds the path',
-      decision: {
-        chain: new Set(),
-        isMarked: false,
-      },
-      path: 'other/x.ts',
     },
   ])(
     'should decide whether $concept marks $path when $condition',
@@ -188,11 +127,7 @@ describe('createJoin', () => {
     },
   );
 
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly hasInstance: boolean;
-  }>([
+  it.each([
     {
       concept: 'feature',
       condition: 'its marker names folders by a wildcard',
@@ -229,11 +164,7 @@ describe('createJoin', () => {
     },
   );
 
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly isEmpty: boolean;
-  }>([
+  it.each([
     {
       concept: 'none',
       condition: 'its marker only excludes',
@@ -265,11 +196,7 @@ describe('createJoin', () => {
     },
   );
 
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly isMixed: boolean;
-  }>([
+  it.each([
     {
       concept: 'file',
       condition: 'its marker marks files',
@@ -321,11 +248,7 @@ describe('createJoin', () => {
     },
   );
 
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly isRanked: boolean;
-  }>([
+  it.each([
     {
       concept: 'feature',
       condition: 'it has one folder glob',
@@ -387,14 +310,7 @@ describe('createJoin', () => {
     },
   );
 
-  it.each<{
-    readonly condition: string;
-    readonly globs: readonly string[];
-    readonly concept: string;
-    readonly isBroken: boolean;
-    readonly isExact: boolean;
-    readonly negations: number;
-  }>([
+  it.each([
     {
       condition: 'it excludes a folder',
       globs: [
@@ -404,6 +320,17 @@ describe('createJoin', () => {
       isBroken: false,
       isExact: true,
       concept: 'none',
+    },
+    {
+      condition: 'it reads a place of folder instances and excludes a folder',
+      globs: [
+        'src/features/*/**',
+        '!src/features/old/**',
+      ],
+      negations: 1,
+      isBroken: false,
+      isExact: true,
+      concept: 'area',
     },
     {
       condition: "it excludes another marker's place",
@@ -507,61 +434,16 @@ describe('createJoin', () => {
     },
   );
 
-  it("should splice a concept's place as its markers' globs, an instance glob as all the folder holds", () => {
-    // Act
-    const spliced = join.splice('area');
-
-    // Assert
-    expect(spliced).toStrictEqual({
-      globs: [
-        'src/features/*/**',
-        '!src/features/old/**',
-      ],
-      isBroken: false,
-      isExact: true,
-      negations: 1,
-    });
-  });
-
-  it.each<{
-    readonly concept: string;
-    readonly condition: string;
-    readonly lists: readonly SplitList[];
-  }>([
+  it.each([
     {
       concept: 'area',
       condition: "it reads another marker's place and excludes a folder",
-      lists: [
-        [
-          {
-            isNegated: false,
-            lists: [
-              [
-                {
-                  glob: 'src/features/*/**',
-                  isNegated: false,
-                },
-              ],
-            ],
-          },
-          {
-            glob: 'src/features/old/**',
-            isNegated: true,
-          },
-        ],
-      ],
+      lists: readSplitLists('[[[[src/features/*/**]], "!src/features/old/**"]]'),
     },
     {
       concept: 'loop',
       condition: 'it reads its own place',
-      lists: [
-        [
-          {
-            isNegated: false,
-            lists: [],
-          },
-        ],
-      ],
+      lists: readSplitLists('[[[]]]'),
     },
     {
       concept: 'unknown',

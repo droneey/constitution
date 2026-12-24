@@ -2,78 +2,49 @@ import { describe, expect, it } from 'bun:test';
 
 import {
   buildJoinedBook,
-  buildMap,
   buildReadBook,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { writeVariable } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import {
   baseFiles,
   buildBase,
-  buildChapter,
   buildEntry,
-  buildGlobMarker,
   buildRule,
   emptyVocabularyFile,
+  libFiles,
   noMarkers,
+  requiringLib,
 } from '../../../preset/services/__tests__/preset-laws.fixtures';
 import type { PresetEntry } from '../../../preset/value-objects';
 import type { Placed } from '../../../record/value-objects';
-import { ChapterId } from '../../../shelf/value-objects';
-import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
+import type { ChapterId } from '../../../shelf/value-objects';
+import { buildChapterIds } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { BookValues } from '../book-values.value-object';
 import { listEntryReads, PresetBook } from '../preset-book.value-object';
+import { buildPlaced } from './contents.fixtures';
 
 const own = buildReadBook('std', {
   ...baseFiles,
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [
-        'lib:code',
-      ],
-    }),
-  },
+  'book.yaml': requiringLib,
   'languages/@python/_code/markers.yaml': noMarkers,
   'languages/@python/_code/rules/r-py.md': buildRule({
-    about: 'code',
     statement: 'Keep it short.',
     with: [
       'toml',
     ],
   }),
   'languages/@python/_code/vocabulary.yaml': emptyVocabularyFile,
-  'languages/@toml/markers.yaml': {
-    yaml: [
-      buildGlobMarker({
-        concept: 'src-file',
-        globs: [
-          '**/*.toml',
-        ],
-        id: 'src-file.toml',
-        negatives: [],
-        positives: [],
-      }),
-    ],
-  },
+  'languages/@toml/markers.yaml': buildYamlFile(
+    '- { id: src-file.toml, concept: src-file, glob: ["**/*.toml"], pos: [], neg: [] }',
+  ),
 });
 
 const lib = buildReadBook('lib', {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'lib',
-      requires: [],
-    }),
-  },
-  'core/_code/markers.yaml': noMarkers,
+  ...libFiles,
   'core/_code/rules/r-in.md': buildRule({
-    about: 'code',
     statement: 'Keep it in.',
-    with: [],
   }),
-  'core/_code/vocabulary.yaml': emptyVocabularyFile,
-  'core/chapter.yaml': buildChapter([]),
-  'core/markers.yaml': noMarkers,
-  'core/vocabulary.yaml': emptyVocabularyFile,
 });
 
 const { read } = buildJoinedBook(own, [
@@ -94,9 +65,7 @@ const looseBook = PresetBook.create(
 
 const pythonEntry = buildEntry({
   chapter: 'ruff',
-  files: buildMap({}),
   rule: 'r-py',
-  slice: '_code',
   with: [
     'toml',
     'nope',
@@ -105,19 +74,11 @@ const pythonEntry = buildEntry({
 
 const strayEntry = buildEntry({
   chapter: 'ruff',
-  files: buildMap({}),
   rule: 'r-nope',
   slice: undefined,
-  with: [],
 });
 
-const coreEntry = buildEntry({
-  chapter: 'core',
-  files: buildMap({}),
-  rule: 'r-a',
-  slice: '_code',
-  with: [],
-});
+const coreEntry = buildEntry({});
 
 describe('PresetBook.create', () => {
   it("should hold the book's own rules and its required books' by their ids", () => {
@@ -139,35 +100,31 @@ describe('PresetBook.listEntryHeads', () => {
   it.each<{
     readonly condition: string;
     readonly entry: PresetEntry;
-    readonly heads: readonly ChapterId[];
+    readonly heads: ReadonlySet<ChapterId>;
   }>([
     {
       condition: 'its rule lies in another chapter, read with a known one',
       entry: pythonEntry,
-      heads: [
-        ChapterId.create('ruff'),
-        ChapterId.create('python'),
-        ChapterId.create('toml'),
-      ],
+      heads: buildChapterIds('ruff', 'python', 'toml'),
     },
     {
       condition: 'its rule is unknown',
       entry: strayEntry,
-      heads: [
-        ChapterId.create('ruff'),
-      ],
+      heads: buildChapterIds('ruff'),
     },
     {
       condition: 'it and its rule lie in core',
       entry: coreEntry,
-      heads: [],
+      heads: buildChapterIds(),
     },
   ])("should give an entry's heads $heads when $condition", ({ entry, heads }) => {
     // Act
     const listed = PresetBook.listEntryHeads(book, entry);
 
     // Assert
-    expect(listed).toStrictEqual(heads);
+    expect(listed).toStrictEqual([
+      ...heads,
+    ]);
   });
 });
 
@@ -175,61 +132,54 @@ describe('PresetBook.placeEntry', () => {
   it.each<{
     readonly condition: string;
     readonly entry: PresetEntry;
+    readonly from: PresetBook;
     readonly placed: Placed;
   }>([
     {
       condition: 'its rule lies in another chapter, read with a known one and an unknown one',
       entry: pythonEntry,
-      placed: {
-        book: buildBookId('std'),
-        home: ChapterId.create('ruff'),
-        ruleConditions: new Set([
-          ChapterId.create('python'),
-          ChapterId.create('toml'),
-        ]),
+      from: book,
+      placed: buildPlaced({
+        home: 'ruff',
+        ruleConditions: [
+          'python',
+          'toml',
+        ],
         slice: '_code',
-        with: new Set([
-          ChapterId.create('toml'),
-        ]),
-      },
+        with: [
+          'toml',
+        ],
+      }),
     },
     {
       condition: 'its rule is unknown',
       entry: strayEntry,
+      from: book,
+      placed: buildPlaced({
+        home: 'ruff',
+      }),
+    },
+    {
+      condition: 'the book is read without its record, so in no book',
+      entry: strayEntry,
+      from: looseBook,
       placed: {
-        book: buildBookId('std'),
-        home: ChapterId.create('ruff'),
-        ruleConditions: new Set(),
-        slice: undefined,
-        with: new Set(),
+        ...buildPlaced({
+          home: 'ruff',
+        }),
+        book: undefined,
       },
     },
   ])(
     "should place an entry at its chapter and slice, under its rule's conditions and its own known ones, when $condition",
-    ({ entry, placed }) => {
+    ({ entry, from, placed }) => {
       // Act
-      const place = PresetBook.placeEntry(book, entry);
+      const place = PresetBook.placeEntry(from, entry);
 
       // Assert
       expect(place).toStrictEqual(placed);
     },
   );
-});
-
-describe('PresetBook.placeEntry of a book read without its record', () => {
-  it('should place an entry in no book', () => {
-    // Act
-    const place = PresetBook.placeEntry(looseBook, strayEntry);
-
-    // Assert
-    expect(place).toStrictEqual({
-      book: undefined,
-      home: ChapterId.create('ruff'),
-      ruleConditions: new Set(),
-      slice: undefined,
-      with: new Set(),
-    });
-  });
 });
 
 describe('PresetBook.getConditionChapters', () => {
@@ -239,38 +189,21 @@ describe('PresetBook.getConditionChapters', () => {
     readonly entry: PresetEntry;
   }>([
     {
-      chapters: new Set([
-        'core',
-        'ruff',
-        'toml',
-        'python',
-        '_code',
-      ]),
+      chapters: buildChapterIds('core', 'ruff', 'toml', 'python', '_code'),
       condition: 'it lies in a slice, read with a known chapter',
       entry: pythonEntry,
     },
     {
-      chapters: new Set([
-        'core',
-        'ruff',
-        'python',
-      ]),
+      chapters: buildChapterIds('core', 'ruff', 'python'),
       condition: 'it lies at its chapter, its rule unknown',
       entry: strayEntry,
     },
     {
-      chapters: new Set([
-        'core',
-        'python',
-        'toml',
-      ]),
+      chapters: buildChapterIds('core', 'python', 'toml'),
       condition: 'it lies at core, its rule in another chapter read with a known one',
       entry: buildEntry({
-        chapter: 'core',
-        files: buildMap({}),
         rule: 'r-py',
         slice: undefined,
-        with: [],
       }),
     },
   ])(
@@ -292,9 +225,6 @@ describe('PresetBook.getBaseConditionChapters', () => {
       book,
       buildBase({
         chapter: 'ruff',
-        files: buildMap({}),
-        hasWhole: false,
-        slice: undefined,
         with: [
           'toml',
           'nope',
@@ -303,16 +233,7 @@ describe('PresetBook.getBaseConditionChapters', () => {
     );
 
     // Assert
-    expect(conditions).toStrictEqual(
-      new Set(
-        [
-          'core',
-          'ruff',
-          'toml',
-          'python',
-        ].map(ChapterId.create),
-      ),
-    );
+    expect(conditions).toStrictEqual(buildChapterIds('core', 'ruff', 'toml', 'python'));
   });
 });
 
@@ -320,11 +241,13 @@ describe('PresetBook.createReaderJoin', () => {
   it.each<{
     readonly chapters: readonly string[];
     readonly condition: string;
+    readonly from: PresetBook;
     readonly members: readonly string[];
   }>([
     {
       chapters: [],
       condition: 'the reader is read with no chapter',
+      from: book,
       members: [
         'src-file.path',
       ],
@@ -334,28 +257,33 @@ describe('PresetBook.createReaderJoin', () => {
         'toml',
       ],
       condition: "the reader is read with the chapter of a kind's marker",
+      from: book,
       members: [
         'src-file.path',
         'src-file.toml',
       ],
     },
+    {
+      chapters: [],
+      condition: 'the book is read without its record',
+      from: looseBook,
+      members: [
+        'src-file.path',
+      ],
+    },
   ])(
     "should join the markers $members of a concept's kinds when $condition",
-    ({ chapters, members }) => {
+    ({ chapters, from, members }) => {
       // Arrange
       const placed = PresetBook.placeEntry(
-        book,
+        from,
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
-          rule: 'r-a',
-          slice: '_code',
           with: chapters,
         }),
       );
 
       // Act
-      const join = PresetBook.createReaderJoin(book, placed, new Set(chapters));
+      const join = PresetBook.createReaderJoin(from, placed, new Set(chapters));
 
       // Assert
       expect(join.listMembers('code')).toStrictEqual(members);
@@ -363,38 +291,14 @@ describe('PresetBook.createReaderJoin', () => {
   );
 });
 
-describe('PresetBook.createReaderJoin of a book read without its record', () => {
-  it('should join the markers of its own places that the reader sees', () => {
-    // Arrange
-    const placed = PresetBook.placeEntry(looseBook, coreEntry);
-
-    // Act
-    const join = PresetBook.createReaderJoin(looseBook, placed, new Set());
-
-    // Assert
-    expect(join.listMembers('code')).toStrictEqual([
-      'src-file.path',
-    ]);
-  });
-});
-
 describe('listEntryReads', () => {
   it('should list each concept and parameter a setting reads, in its keys, values, parts of places and regexes', () => {
     // Arrange
-    const files = buildMap({
-      [`${writeVariable('marker.a')}.json`]: buildMap({
-        k: [
-          writeVariable('parameter.p'),
-          3,
-          writeVariable('marker.c.include'),
-          writeVariable('marker.book/d.exclude'),
-        ],
-        r: {
-          tag: 'regex',
-          value: writeVariable('marker.b'),
-        },
-      }),
-    });
+    const files = readYamlMap(`
+      \${marker.a}.json:
+        k: ["\${parameter.p}", 3, "\${marker.c.include}", "\${marker.book/d.exclude}"]
+        r: !regex \${marker.b}
+    `);
 
     // Act
     const reads = listEntryReads(files);

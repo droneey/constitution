@@ -64,4 +64,4 @@ const buildContents = (given: Partial<Contents>): Contents => ({
 });
 
 export type { RecordOf };
-export { buildContents, buildRecords };
+export { buildContents, buildPlaced, buildRecords };

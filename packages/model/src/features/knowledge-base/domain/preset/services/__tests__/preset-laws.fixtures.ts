@@ -11,7 +11,7 @@ import {
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues, PresetBook } from '../../../contents/value-objects';
-import type { YamlMap, YamlValue } from '../../../document/value-objects';
+import type { YamlMap } from '../../../document/value-objects';
 import {
   readYaml,
   readYamlMap,
@@ -43,29 +43,6 @@ const buildRule = (rule: RuleOf): FileOf =>
     },
     statement: rule.statement,
     why: 'It holds.',
-  });
-
-interface GlobMarkerOf {
-  readonly concept: string;
-  readonly globs: readonly string[];
-  readonly id: string;
-  readonly negatives: readonly string[];
-  readonly positives: readonly string[];
-}
-
-const buildGlobMarker = (marker: GlobMarkerOf): YamlValue =>
-  buildMap({
-    concept: marker.concept,
-    glob: [
-      ...marker.globs,
-    ],
-    id: marker.id,
-    neg: [
-      ...marker.negatives,
-    ],
-    pos: [
-      ...marker.positives,
-    ],
   });
 
 const buildChapter = (requires: readonly string[]): FileOf =>
@@ -263,10 +240,8 @@ const buildRecordFinding = (
 export {
   baseFiles,
   buildBase,
-  buildChapter,
   buildEntry,
   buildEntryFinding,
-  buildGlobMarker,
   buildJoinedPresetBook,
   buildPresetBook,
   buildRecordFinding,

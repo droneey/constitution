@@ -1,31 +1,33 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { writeVariable } from '../../../document/value-objects';
 import type { Finding } from '../../../finding/value-objects';
-import { FindingCode } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { presetsVariable } from '../../../preset/value-objects';
+import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { TreeRun } from '../../value-objects';
 import { FixtureOutcome } from '../../value-objects';
 import { listFixtureFindings, listTreeQueries } from '../fixture-laws.service';
-import type { MarkerOf } from './marker-book.fixtures';
-import { buildMarker, readMarkerBook } from './marker-book.fixtures';
+import type { ChapterMarkers, ChapterSets } from './marker-book.fixtures';
+import { readMarkerBook } from './marker-book.fixtures';
 
-const extWord = writeVariable('parameter.ext-word');
-const ghostWord = writeVariable('parameter.ghost-word');
+const buildWithoutFixtures = prepareFinding(LawFamily.Markers, FindingCode.MarkerWithoutFixtures);
+
+const buildMissed = prepareFinding(LawFamily.Markers, FindingCode.PositiveFixtureMissed);
+
+const buildMatched = prepareFinding(LawFamily.Markers, FindingCode.NegativeFixtureMatched);
+
+const buildNotRun = prepareFinding(LawFamily.Markers, FindingCode.FixtureNotRun);
+
+const neitherRun = [
+  buildNotRun('spoon', 'spoon.path', 'pos[1]'),
+  buildNotRun('spoon', 'spoon.path', 'neg[1]'),
+];
 
 const findFixtures = (
-  marker: MarkerOf,
+  markers: ChapterMarkers,
+  sets: ChapterSets = {},
   trees: ReadonlyMap<string, TreeRun> = new Map(),
 ): readonly Finding[] => {
-  const { read, values } = readMarkerBook({
-    markers: {
-      core: [
-        buildMarker(marker),
-      ],
-    },
-  });
+  const { read, values } = readMarkerBook(markers, sets);
 
   return listFixtureFindings(values, {
     markers: read.markers,
@@ -33,80 +35,62 @@ const findFixtures = (
   });
 };
 
+const findTreeFixtures = (marker: string, run: TreeRun): readonly Finding[] =>
+  findFixtures(
+    {
+      core: marker,
+    },
+    {},
+    new Map([
+      [
+        'spoon.call',
+        run,
+      ],
+    ]),
+  );
+
 describe('listFixtureFindings', () => {
-  it.each<{
-    readonly condition: string;
-    readonly marker: MarkerOf;
-  }>([
+  it.each([
     {
       condition: 'the marker is an event, which owes no fixtures',
-      marker: {
-        concept: 'spoon',
-        form: {
-          event: 'stop',
-        },
-        id: 'spoon.stop',
-      },
+      core: '- { id: spoon.stop, concept: spoon, event: stop }',
     },
     {
       condition: 'the marker is a glob that marks its positives and none of its negatives',
-      marker: {
-        concept: 'spoon',
-        form: {
-          glob: [
-            '**/*.spn',
-            `**/*.${extWord}`,
-          ],
-        },
-        id: 'spoon.path',
-        neg: [
-          'a.py',
-        ],
-        pos: [
-          'a.spn',
-          'a.txt',
-        ],
-      },
+      core: `
+        - id: spoon.path
+          concept: spoon
+          glob: ["**/*.spn", "**/*.\${parameter.ext-word}"]
+          pos: [a.spn, a.txt]
+          neg: [a.py]
+      `,
     },
     {
       condition:
         'the marker is a glob through the presets folder, which marks it under either name',
-      marker: {
-        concept: 'spoon',
-        form: {
-          glob: [
-            `${presetsVariable}/**`,
-          ],
-        },
-        id: 'spoon.presets',
-        neg: [
-          'presets/biome/biome.jsonc',
-        ],
-        pos: [
-          `${presetsVariable}/biome/biome.jsonc`,
-        ],
-      },
+      core: `
+        - id: spoon.presets
+          concept: spoon
+          glob: ["\${constitution.presets}/**"]
+          pos: ["\${constitution.presets}/biome/biome.jsonc"]
+          neg: [presets/biome/biome.jsonc]
+      `,
     },
     {
       condition: 'the marker is a regex that marks its positives and none of its negatives',
-      marker: {
-        concept: 'spoon',
-        form: {
-          host: undefined,
-          regex: String.raw`\bspoon\.${extWord}\b`,
-        },
-        id: 'spoon.content',
-        neg: [
-          'a fork',
-        ],
-        pos: [
-          'a spoon.txt',
-        ],
-      },
+      core: `
+        - id: spoon.content
+          concept: spoon
+          regex: '\\bspoon\\.\${parameter.ext-word}\\b'
+          pos: [a spoon.txt]
+          neg: [a fork]
+      `,
     },
-  ])('should find nothing when $condition', ({ marker }) => {
+  ])('should find nothing when $condition', ({ core }) => {
     // Act
-    const findings = findFixtures(marker);
+    const findings = findFixtures({
+      core,
+    });
 
     // Assert
     expect(findings).toStrictEqual([]);
@@ -115,472 +99,195 @@ describe('listFixtureFindings', () => {
   it('should find a marker when it has no fixture on either side', () => {
     // Act
     const findings = findFixtures({
-      concept: 'spoon',
-      form: {
-        glob: [
-          '**/*.spn',
-        ],
-      },
-      id: 'spoon.path',
+      core: '- { id: spoon.path, concept: spoon, glob: ["**/*.spn"], pos: [], neg: [] }',
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.MarkerWithoutFixtures,
-        'spoon',
-        'spoon.path',
-        'pos',
-      ],
-      [
-        FindingCode.MarkerWithoutFixtures,
-        'spoon',
-        'spoon.path',
-        'neg',
-      ],
+    expect(findings).toStrictEqual([
+      buildWithoutFixtures('spoon', 'spoon.path', 'pos'),
+      buildWithoutFixtures('spoon', 'spoon.path', 'neg'),
     ]);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly marker: MarkerOf;
-  }>([
+  it.each([
     {
-      condition: 'the marker is a glob',
-      marker: {
-        concept: 'spoon',
-        form: {
-          glob: [
-            '**/*.spn',
-          ],
-        },
-        id: 'spoon.path',
-        neg: [
-          'b.spn',
-        ],
-        pos: [
-          'a.txt',
-        ],
-      },
+      condition: 'a glob',
+      core: '- { id: spoon.path, concept: spoon, glob: ["**/*.spn"], pos: [a.txt], neg: [b.spn] }',
     },
     {
-      condition: 'the marker is a regex',
-      marker: {
-        concept: 'spoon',
-        form: {
-          host: undefined,
-          regex: String.raw`\bspoon\b`,
-        },
-        id: 'spoon.path',
-        neg: [
-          'a spoon',
-        ],
-        pos: [
-          'a fork',
-        ],
-      },
+      condition: 'a regex',
+      core: '- { id: spoon.path, concept: spoon, regex: spoon, pos: [a fork], neg: [a spoon] }',
     },
-  ])('should find a positive it misses and a negative it marks when $condition', ({ marker }) => {
-    // Act
-    const findings = findFixtures(marker);
+  ])(
+    'should find a positive it misses and a negative it marks when it is $condition',
+    ({ core }) => {
+      // Act
+      const findings = findFixtures({
+        core,
+      });
 
-    // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.PositiveFixtureMissed,
-        'spoon',
-        'spoon.path',
-        '1',
-      ],
-      [
-        FindingCode.NegativeFixtureMatched,
-        'spoon',
-        'spoon.path',
-        '1',
-      ],
-    ]);
-  });
+      // Assert
+      expect(findings).toStrictEqual([
+        buildMissed('spoon', 'spoon.path', '1'),
+        buildMatched('spoon', 'spoon.path', '1'),
+      ]);
+    },
+  );
 
   it("should run a glob that reads another marker's place through the join", () => {
-    // Arrange
-    const { read, values } = readMarkerBook({
-      markers: {
-        core: [
-          buildMarker({
-            concept: 'fork',
-            form: {
-              glob: [
-                '**/*.frk',
-              ],
-            },
-            id: 'fork.path',
-            neg: [
-              'a.txt',
-            ],
-            pos: [
-              'a.frk',
-            ],
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              glob: [
-                writeVariable('marker.fork'),
-              ],
-            },
-            id: 'spoon.forks',
-            neg: [
-              'a.frk',
-            ],
-            pos: [
-              'b.frk',
-            ],
-          }),
-        ],
-      },
-    });
-
     // Act
-    const findings = listFixtureFindings(values, {
-      markers: read.markers,
-      trees: new Map(),
+    const findings = findFixtures({
+      core: `
+        - { id: fork.path, concept: fork, glob: ["**/*.frk"], pos: [a.frk], neg: [a.txt] }
+        - { id: spoon.forks, concept: spoon, glob: ["\${marker.fork}"], pos: [b.frk], neg: [a.frk] }
+      `,
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.NegativeFixtureMatched,
-        'spoon',
-        'spoon.forks',
-        '1',
-      ],
+    expect(findings).toStrictEqual([
+      buildMatched('spoon', 'spoon.forks', '1'),
     ]);
   });
 
   it('should find a positive a glob misses when the presets folder is renamed, its folder copied as text', () => {
     // Act
     const findings = findFixtures({
-      concept: 'spoon',
-      form: {
-        glob: [
-          '.droneey/constitution/presets.gen/**',
-        ],
-      },
-      id: 'spoon.presets',
-      neg: [
-        'a.txt',
-      ],
-      pos: [
-        `${presetsVariable}/ruff/ruff.toml`,
-      ],
+      core: `
+        - id: spoon.presets
+          concept: spoon
+          glob: [.droneey/constitution/presets.gen/**]
+          pos: ["\${constitution.presets}/ruff/ruff.toml"]
+          neg: [a.txt]
+      `,
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.PositiveFixtureMissed,
-        'spoon',
-        'spoon.presets',
-        '1 renamed',
-      ],
+    expect(findings).toStrictEqual([
+      buildMissed('spoon', 'spoon.presets', '1 renamed'),
     ]);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly form: MarkerOf['form'];
-  }>([
+  it.each([
     {
-      condition: 'the marker has a glob of no item',
-      form: {
-        glob: [],
-      },
+      condition: 'a glob of no item',
+      form: 'glob: []',
     },
     {
-      condition: 'the marker has a glob that reads a parameter of no value',
-      form: {
-        glob: [
-          `**/${ghostWord}`,
-        ],
-      },
+      condition: 'a glob one of whose items reads a parameter of no value',
+      form: `glob: ["**/*.spn", "**/\${parameter.ghost-word}"]`,
     },
     {
-      condition: 'the marker has a glob one of whose items reads a parameter of no value',
-      form: {
-        glob: [
-          '**/*.spn',
-          `**/${ghostWord}`,
-        ],
-      },
+      condition: 'a regex that reads a parameter of no value',
+      form: `regex: "\${parameter.ghost-word}"`,
     },
     {
-      condition: 'the marker has a regex that reads a parameter of no value',
-      form: {
-        host: undefined,
-        regex: ghostWord,
-      },
+      condition: 'a regex that does not compile',
+      form: 'regex: (spoon',
     },
     {
-      condition: 'the marker has a regex that does not compile',
-      form: {
-        host: undefined,
-        regex: '(spoon',
-      },
+      condition: 'a tree-sitter query no grammar ran',
+      form: 'tree-sitter: { grammars: [python], query: (call) }',
     },
     {
-      condition: 'the marker has a tree-sitter query no grammar ran',
-      form: {
-        host: undefined,
-        'tree-sitter': buildMap({
-          grammars: [
-            'python',
-          ],
-          query: '(call)',
-        }),
-      },
+      condition: 'no form',
+      form: 'host: ~',
     },
     {
-      condition: 'the marker has no form',
-      form: {},
+      condition: 'a regex that writes no text',
+      form: 'regex: 3',
     },
-    {
-      condition: 'the marker has a regex that writes no text',
-      form: {
-        regex: 3,
-      },
-    },
-  ])('should find each fixture not run when $condition', ({ form }) => {
+  ])('should find each fixture not run when the marker has $condition', ({ form }) => {
     // Act
     const findings = findFixtures({
-      concept: 'spoon',
-      form,
-      id: 'spoon.path',
-      neg: [
-        'b',
-      ],
-      pos: [
-        'a',
-      ],
+      core: `- { id: spoon.path, concept: spoon, ${form}, pos: [a], neg: [b] }`,
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.FixtureNotRun,
-        'spoon',
-        'spoon.path',
-        'pos[1]',
-      ],
-      [
-        FindingCode.FixtureNotRun,
-        'spoon',
-        'spoon.path',
-        'neg[1]',
-      ],
-    ]);
+    expect(findings).toStrictEqual(neitherRun);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly found: readonly (readonly string[])[];
-    readonly marker: MarkerOf;
-  }>([
+  it.each([
     {
       condition: 'a glob reads it, which reads only an atom',
-      found: [
-        [
-          FindingCode.FixtureNotRun,
-          'spoon',
-          'spoon.path',
-          'pos[1]',
-        ],
-        [
-          FindingCode.FixtureNotRun,
-          'spoon',
-          'spoon.path',
-          'neg[1]',
-        ],
-      ],
-      marker: {
-        concept: 'spoon',
-        form: {
-          glob: [
-            `**/*.${extWord}`,
-          ],
-        },
-        id: 'spoon.path',
-        neg: [
-          'a.c',
-        ],
-        pos: [
-          'a.a',
-        ],
-      },
+      found: neitherRun,
+      ruff: `- { id: spoon.path, concept: spoon, glob: ["**/*.\${parameter.ext-word}"], pos: [a.a], neg: [a.c] }`,
     },
     {
       condition: 'a regex reads it as the alternation of its items',
       found: [],
-      marker: {
-        concept: 'spoon',
-        form: {
-          host: undefined,
-          regex: `^${extWord}$`,
-        },
-        id: 'spoon.content',
-        neg: [
-          'c',
-        ],
-        pos: [
-          'b',
-        ],
-      },
+      ruff: `- { id: spoon.path, concept: spoon, regex: "^\${parameter.ext-word}$", pos: [b], neg: [c] }`,
     },
   ])(
     'should run a marker whose parameter its chapter sets to a list when $condition',
-    ({ found, marker }) => {
-      // Arrange
-      const { read, values } = readMarkerBook({
-        markers: {
-          ruff: [
-            buildMarker(marker),
-          ],
-        },
-        sets: {
-          ruff: buildMap({
-            'ext-word': buildMap({
-              in: [],
-              value: [
-                'a',
-                'b',
-              ],
-            }),
-          }),
-        },
-      });
-
+    ({ found, ruff }) => {
       // Act
-      const findings = listFixtureFindings(values, {
-        markers: read.markers,
-        trees: new Map(),
-      });
+      const findings = findFixtures(
+        {
+          ruff,
+        },
+        {
+          ruff: '{ ext-word: { value: [a, b], in: [] } }',
+        },
+      );
 
       // Assert
-      expect(readMeanings(findings)).toStrictEqual(found);
+      expect(findings).toStrictEqual(found);
     },
   );
 
   it("should read a tree-sitter marker's fixtures from its run", () => {
-    // Arrange
-    const trees = new Map<string, TreeRun>([
-      [
-        'spoon.call',
-        {
-          missingGrammars: [],
-          negatives: [
-            FixtureOutcome.Unmarked,
-            FixtureOutcome.Marked,
-          ],
-          positives: [
-            FixtureOutcome.Unmarked,
-          ],
-        },
-      ],
-    ]);
-
     // Act
-    const findings = findFixtures(
+    const findings = findTreeFixtures(
+      `
+        - id: spoon.call
+          concept: spoon
+          tree-sitter: { grammars: [python], query: (call) }
+          pos: [spoon()]
+          neg: [x = 1, spoon()]
+      `,
       {
-        concept: 'spoon',
-        form: {
-          host: undefined,
-          'tree-sitter': buildMap({
-            grammars: [
-              'python',
-            ],
-            query: '(call)',
-          }),
-        },
-        id: 'spoon.call',
-        neg: [
-          'x = 1',
-          'spoon()',
+        missingGrammars: [],
+        negatives: [
+          FixtureOutcome.Unmarked,
+          FixtureOutcome.Marked,
         ],
-        pos: [
-          'spoon()',
+        positives: [
+          FixtureOutcome.Unmarked,
         ],
       },
-      trees,
     );
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.PositiveFixtureMissed,
-        'spoon',
-        'spoon.call',
-        '1',
-      ],
-      [
-        FindingCode.NegativeFixtureMatched,
-        'spoon',
-        'spoon.call',
-        '2',
-      ],
+    expect(findings).toStrictEqual([
+      buildMissed('spoon', 'spoon.call', '1'),
+      buildMatched('spoon', 'spoon.call', '2'),
     ]);
   });
 
   it('should find each grammar a run misses, and no fixture not run beside it', () => {
-    // Arrange
-    const trees = new Map<string, TreeRun>([
-      [
-        'spoon.call',
-        {
-          missingGrammars: [
-            'ghost',
-          ],
-          negatives: [
-            FixtureOutcome.Error,
-          ],
-          positives: [],
-        },
-      ],
-    ]);
-
     // Act
-    const findings = findFixtures(
+    const findings = findTreeFixtures(
+      `
+        - id: spoon.call
+          concept: spoon
+          tree-sitter: { grammars: [ghost], query: (call) }
+          neg: [x = 1]
+      `,
       {
-        concept: 'spoon',
-        form: {
-          host: undefined,
-          'tree-sitter': buildMap({
-            grammars: [
-              'ghost',
-            ],
-            query: '(call)',
-          }),
-        },
-        id: 'spoon.call',
-        neg: [
-          'x = 1',
+        missingGrammars: [
+          'ghost',
         ],
+        negatives: [
+          FixtureOutcome.Error,
+        ],
+        positives: [],
       },
-      trees,
     );
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.MarkerWithoutFixtures,
-        'spoon',
-        'spoon.call',
-        'pos',
-      ],
-      [
-        FindingCode.GrammarMissing,
-        'spoon',
-        'spoon.call',
-        'ghost',
-      ],
+    expect(findings).toStrictEqual([
+      buildWithoutFixtures('spoon', 'spoon.call', 'pos'),
+      prepareFinding(LawFamily.Markers, FindingCode.GrammarMissing)('spoon', 'spoon.call', 'ghost'),
     ]);
   });
 });
@@ -589,101 +296,22 @@ describe('listTreeQueries', () => {
   it('should ask the query of each tree-sitter marker that writes grammars and a query, its parameters rendered', () => {
     // Arrange
     const { read, values } = readMarkerBook({
-      markers: {
-        core: [
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              host: undefined,
-              'tree-sitter': buildMap({
-                grammars: [
-                  'python',
-                ],
-                query: `((identifier) @name (#eq? @name "${extWord}"))`,
-              }),
-            },
-            id: 'spoon.call',
-            neg: [
-              'x = 1',
-            ],
-            pos: [
-              'txt',
-            ],
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              glob: [
-                '**/*.spn',
-              ],
-            },
-            id: 'spoon.path',
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              host: undefined,
-              'tree-sitter': '(call)',
-            },
-            id: 'spoon.bare',
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              host: undefined,
-              'tree-sitter': buildMap({
-                grammars: [
-                  'python',
-                ],
-                query: '  ',
-              }),
-            },
-            id: 'spoon.blank',
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              host: undefined,
-              'tree-sitter': buildMap({
-                grammars: [
-                  'python',
-                ],
-                query: ghostWord,
-              }),
-            },
-            id: 'spoon.ghost',
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {},
-            id: 'spoon.unformed',
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              host: undefined,
-              'tree-sitter': buildMap({
-                grammars: [],
-                query: '(call)',
-              }),
-            },
-            id: 'spoon.grammarless',
-          }),
-          buildMarker({
-            concept: 'spoon',
-            form: {
-              host: undefined,
-              'tree-sitter': buildMap({
-                grammars: [
-                  'python',
-                ],
-                query: undefined,
-              }),
-            },
-            id: 'spoon.queryless',
-          }),
-        ],
-      },
+      core: `
+        - id: spoon.call
+          concept: spoon
+          tree-sitter:
+            grammars: [python]
+            query: '((identifier) @name (#eq? @name "\${parameter.ext-word}"))'
+          pos: [txt]
+          neg: [x = 1]
+        - { id: spoon.path, concept: spoon, glob: ["**/*.spn"] }
+        - { id: spoon.bare, concept: spoon, tree-sitter: (call) }
+        - { id: spoon.blank, concept: spoon, tree-sitter: { grammars: [python], query: "  " } }
+        - { id: spoon.ghost, concept: spoon, tree-sitter: { grammars: [python], query: "\${parameter.ghost-word}" } }
+        - { id: spoon.unformed, concept: spoon }
+        - { id: spoon.grammarless, concept: spoon, tree-sitter: { grammars: [], query: (call) } }
+        - { id: spoon.queryless, concept: spoon, tree-sitter: { grammars: [python] } }
+      `,
     });
 
     // Act

@@ -1,28 +1,24 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import type { YamlValue } from '../../../document/value-objects';
-import { MarkerForm, writeVariable } from '../../../document/value-objects';
-import { FindingCode, FindingReason } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { presetsVariable } from '../../../preset/value-objects';
+import { MarkerForm } from '../../../document/value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import type { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { MarkerPattern } from '../../value-objects';
 import { buildMarker } from '../marker-reading.service';
+
+const buildBadValue = prepareFinding(LawFamily.Records, FindingCode.BadValue);
 
 const place: Place = {
   chapter: ChapterId.create('python'),
   slice: undefined,
 };
 
-const buildFormMarker = (form: Readonly<Record<string, YamlValue>>) =>
+const buildFormMarker = (form: string): ReturnType<typeof buildMarker> =>
   buildMarker({
-    fields: buildMap({
-      concept: 'spoon',
-      id: 'spoon.path',
-      ...form,
-    }),
+    fields: readYamlMap(`{ id: spoon.path, concept: spoon, ${form} }`),
     id: 'spoon.path',
     place,
     where: 'languages/@python/markers.yaml#1',
@@ -31,21 +27,7 @@ const buildFormMarker = (form: Readonly<Record<string, YamlValue>>) =>
 describe('buildMarker', () => {
   it('should build a glob marker with its fixtures, each list read for its texts and counted whole', () => {
     // Act
-    const built = buildFormMarker({
-      glob: [
-        '**/*.spn',
-      ],
-      neg: [
-        'a.txt',
-        3,
-      ],
-      pos: [
-        'a.spn',
-      ],
-      with: [
-        'web',
-      ],
-    });
+    const built = buildFormMarker('glob: ["**/*.spn"], pos: [a.spn], neg: [a.txt, 3], with: [web]');
 
     // Assert
     expect(built.record).toStrictEqual({
@@ -77,19 +59,12 @@ describe('buildMarker', () => {
 
   it.each<{
     readonly condition: string;
-    readonly form: Readonly<Record<string, YamlValue>>;
+    readonly form: string;
     readonly pattern: MarkerPattern | undefined;
   }>([
     {
       condition: 'a tree-sitter query',
-      form: {
-        'tree-sitter': buildMap({
-          grammars: [
-            'python',
-          ],
-          query: '(call)',
-        }),
-      },
+      form: 'tree-sitter: { grammars: [python], query: (call) }',
       pattern: {
         form: MarkerForm.TreeSitter,
         grammars: [
@@ -100,9 +75,7 @@ describe('buildMarker', () => {
     },
     {
       condition: 'a tree-sitter form that is no map',
-      form: {
-        'tree-sitter': '(call)',
-      },
+      form: 'tree-sitter: (call)',
       pattern: {
         form: MarkerForm.TreeSitter,
         grammars: [],
@@ -111,9 +84,7 @@ describe('buildMarker', () => {
     },
     {
       condition: 'a regex',
-      form: {
-        regex: 'spoon',
-      },
+      form: 'regex: spoon',
       pattern: {
         form: MarkerForm.Regex,
         regex: 'spoon',
@@ -121,9 +92,7 @@ describe('buildMarker', () => {
     },
     {
       condition: 'an event',
-      form: {
-        event: 'stop',
-      },
+      form: 'event: stop',
       pattern: {
         form: MarkerForm.Event,
         name: 'stop',
@@ -131,15 +100,12 @@ describe('buildMarker', () => {
     },
     {
       condition: 'no form',
-      form: {},
+      form: 'host: code',
       pattern: undefined,
     },
     {
       condition: 'two forms',
-      form: {
-        event: 'stop',
-        regex: 'spoon',
-      },
+      form: 'event: stop, regex: spoon',
       pattern: undefined,
     },
   ])('should read the pattern when the marker writes $condition', ({ form, pattern }) => {
@@ -151,42 +117,23 @@ describe('buildMarker', () => {
   });
 
   it('should find each variable a glob reads that is no parameter, marker or the presets folder', () => {
-    // Arrange
-    const home = writeVariable('env.HOME');
-
     // Act
-    const built = buildFormMarker({
+    const built = buildFormMarker(`
       glob: [
-        `${home}/**`,
-        `**/${writeVariable('parameter.ext-word')}`,
-        writeVariable('marker.fork'),
-        `${presetsVariable}/**`,
-        `${writeVariable('constitution.root')}/**`,
+        "\${env.HOME}/**",
+        "**/\${parameter.ext-word}",
+        "\${marker.fork}",
+        "\${constitution.presets}/**",
+        "\${constitution.root}/**",
       ],
-      neg: [
-        'a.txt',
-      ],
-      pos: [
-        'a.spn',
-      ],
-    });
+      pos: [a.spn],
+      neg: [a.txt]
+    `);
 
     // Assert
-    expect(readMeanings(built.findings)).toStrictEqual([
-      [
-        FindingCode.BadValue,
-        'spoon.path',
-        FindingReason.GlobReadsOther,
-        MarkerForm.Glob,
-        home,
-      ],
-      [
-        FindingCode.BadValue,
-        'spoon.path',
-        FindingReason.GlobReadsOther,
-        MarkerForm.Glob,
-        writeVariable('constitution.root'),
-      ],
+    expect(built.findings).toStrictEqual([
+      buildBadValue('spoon.path', FindingReason.GlobReadsOther, 'glob', `\${env.HOME}`),
+      buildBadValue('spoon.path', FindingReason.GlobReadsOther, 'glob', `\${constitution.root}`),
     ]);
   });
 });

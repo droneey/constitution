@@ -6,7 +6,7 @@ import { Level } from '../../../rule/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { TreeRun } from '../../value-objects';
 import { FixtureOutcome } from '../../value-objects';
-import type { Marking, MarkingSubject } from '../marking.service';
+import type { BroughtRule, MarkedConcept, Marking, MarkingSubject } from '../marking.service';
 import {
   findConceptsMarking,
   MarkingStatus,
@@ -14,9 +14,7 @@ import {
   SubjectKind,
 } from '../marking.service';
 import type { UnitMarking } from '../unit-marking.service';
-import { findApplying, pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
-
-const COMMENTED = '# a';
+import { findMarker, pythonUnit, readMarking, toolUnit } from './unit-marking.fixtures';
 
 const trees = new Map<string, TreeRun>([
   [
@@ -36,6 +34,37 @@ const buildPath = (path: string, text: string | undefined): MarkingSubject => ({
   path,
   text,
 });
+
+const commentedPath = buildPath('src/a.py', '# a');
+
+const stopEvent: MarkingSubject = {
+  chapter: ChapterId.create('tool'),
+  kind: SubjectKind.Event,
+  name: 'Stop',
+};
+
+const buildConcept = (concept: string, ...markers: readonly string[]): MarkedConcept => ({
+  concept,
+  markers,
+});
+
+const buildBrought = (rule: string, about: string, level: Level): BroughtRule => ({
+  about,
+  level,
+  rule,
+});
+
+const commentedMarking: Marking = {
+  concepts: [
+    buildConcept('mark/artefact', 'mark/code.header', 'mark/code.py'),
+    buildConcept('mark/code', 'mark/code.header', 'mark/code.py'),
+  ],
+  rules: [
+    buildBrought('mark/artefact-owned', 'mark/artefact', Level.Should),
+    buildBrought('mark/code-kept', 'mark/code', Level.Must),
+  ],
+  status: MarkingStatus.Marked,
+};
 
 describe('findConceptsMarking', () => {
   it.each<{
@@ -62,107 +91,26 @@ describe('findConceptsMarking', () => {
     },
     {
       condition: 'a glob and a tree-sitter marker mark the file, a genus taking its kind',
-      marking: {
-        concepts: [
-          {
-            concept: 'mark/artefact',
-            markers: [
-              'mark/code.header',
-              'mark/code.py',
-            ],
-          },
-          {
-            concept: 'mark/code',
-            markers: [
-              'mark/code.header',
-              'mark/code.py',
-            ],
-          },
-        ],
-        rules: [
-          {
-            about: 'mark/artefact',
-            level: Level.Should,
-            rule: 'mark/artefact-owned',
-          },
-          {
-            about: 'mark/code',
-            level: Level.Must,
-            rule: 'mark/code-kept',
-          },
-        ],
-        status: MarkingStatus.Marked,
-      },
+      marking: commentedMarking,
       record: pythonUnit,
-      subject: buildPath('src/a.py', COMMENTED),
+      subject: commentedPath,
     },
     {
       condition: "a regex marks a manifest's text, a part marked by its own marker alone",
       marking: {
         concepts: [
-          {
-            concept: 'mark/artefact',
-            markers: [
-              'mark/dependency.py',
-              'mark/manifest.py',
-            ],
-          },
-          {
-            concept: 'mark/dependency',
-            markers: [
-              'mark/dependency.py',
-            ],
-          },
-          {
-            concept: 'mark/manifest',
-            markers: [
-              'mark/manifest.py',
-            ],
-          },
+          buildConcept('mark/artefact', 'mark/dependency.py', 'mark/manifest.py'),
+          buildConcept('mark/dependency', 'mark/dependency.py'),
+          buildConcept('mark/manifest', 'mark/manifest.py'),
         ],
         rules: [
-          {
-            about: 'mark/artefact',
-            level: Level.Should,
-            rule: 'mark/artefact-owned',
-          },
-          {
-            about: 'mark/dependency',
-            level: Level.Should,
-            rule: 'mark/dependency-pinned',
-          },
+          buildBrought('mark/artefact-owned', 'mark/artefact', Level.Should),
+          buildBrought('mark/dependency-pinned', 'mark/dependency', Level.Should),
         ],
         status: MarkingStatus.Marked,
       },
       record: pythonUnit,
       subject: buildPath('pyproject.toml', 'dep = 1'),
-    },
-    {
-      condition: "an event marker of the tool's chapter names the event",
-      marking: {
-        concepts: [
-          {
-            concept: 'mark/stop',
-            markers: [
-              'mark/stop.tool',
-            ],
-          },
-        ],
-        rules: [
-          {
-            about: 'mark/stop',
-            level: Level.Must,
-            rule: 'mark/stop-checked',
-          },
-        ],
-        status: MarkingStatus.Marked,
-      },
-      record: toolUnit,
-      subject: {
-        chapter: ChapterId.create('tool'),
-        kind: SubjectKind.Event,
-        name: 'Stop',
-      },
     },
     {
       condition: 'only a marker that names no concept marks the file',
@@ -188,7 +136,7 @@ describe('findConceptsMarking', () => {
   it("should mark an event by the tool's marker of its name alone when markers of another name, chapter or no form apply", () => {
     // Arrange
     const unit = readMarking(toolUnit);
-    const stop = findApplying(unit, 'mark/stop.tool');
+    const stop = findMarker(unit, 'mark/stop.tool');
     const marking: UnitMarking = {
       ...unit,
       applying: [
@@ -216,31 +164,17 @@ describe('findConceptsMarking', () => {
         ...unit.applying,
       ],
     };
-    const subject: MarkingSubject = {
-      chapter: ChapterId.create('tool'),
-      kind: SubjectKind.Event,
-      name: 'Stop',
-    };
 
     // Act
-    const answer = findConceptsMarking(marking, readMarkingRun(marking, subject), trees);
+    const answer = findConceptsMarking(marking, readMarkingRun(marking, stopEvent), trees);
 
     // Assert
     expect(answer).toStrictEqual({
       concepts: [
-        {
-          concept: 'mark/stop',
-          markers: [
-            'mark/stop.tool',
-          ],
-        },
+        buildConcept('mark/stop', 'mark/stop.tool'),
       ],
       rules: [
-        {
-          about: 'mark/stop',
-          level: Level.Must,
-          rule: 'mark/stop-checked',
-        },
+        buildBrought('mark/stop-checked', 'mark/stop', Level.Must),
       ],
       status: MarkingStatus.Marked,
     });
@@ -262,90 +196,31 @@ describe('findConceptsMarking', () => {
     };
 
     // Act
-    const answer = findConceptsMarking(
-      marking,
-      readMarkingRun(marking, buildPath('src/a.py', COMMENTED)),
-      trees,
-    );
+    const answer = findConceptsMarking(marking, readMarkingRun(marking, commentedPath), trees);
 
     // Assert
-    expect(answer).toStrictEqual({
-      concepts: [
-        {
-          concept: 'mark/artefact',
-          markers: [
-            'mark/code.header',
-            'mark/code.py',
-          ],
-        },
-        {
-          concept: 'mark/code',
-          markers: [
-            'mark/code.header',
-            'mark/code.py',
-          ],
-        },
-      ],
-      rules: [
-        {
-          about: 'mark/artefact',
-          level: Level.Should,
-          rule: 'mark/artefact-owned',
-        },
-        {
-          about: 'mark/code',
-          level: Level.Must,
-          rule: 'mark/code-kept',
-        },
-      ],
-      status: MarkingStatus.Marked,
-    });
+    expect(answer).toStrictEqual(commentedMarking);
   });
 });
 
 describe('readMarkingRun', () => {
   it('should read no file when the subject is an event', () => {
     // Act
-    const run = readMarkingRun(readMarking(toolUnit), {
-      chapter: ChapterId.create('tool'),
-      kind: SubjectKind.Event,
-      name: 'Stop',
-    });
+    const run = readMarkingRun(readMarking(toolUnit), stopEvent);
 
     // Assert
     expect(run.reach.files).toStrictEqual([]);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly positives: readonly (readonly string[])[];
-    readonly subject: MarkingSubject;
-  }>([
-    {
-      condition: "a tree-sitter marker's host holds the file",
-      positives: [
-        [
-          COMMENTED,
-        ],
-      ],
-      subject: buildPath('src/a.py', COMMENTED),
-    },
-    {
-      condition: 'the subject is an event',
-      positives: [],
-      subject: {
-        chapter: ChapterId.create('tool'),
-        kind: SubjectKind.Event,
-        name: 'Stop',
-      },
-    },
-  ])("should ask the queries of the subject's texts when $condition", ({ positives, subject }) => {
+  it("should ask the queries of the file's text when a tree-sitter marker's host holds it", () => {
     // Act
-    const { queries } = readMarkingRun(readMarking(pythonUnit), subject);
+    const { queries } = readMarkingRun(readMarking(pythonUnit), commentedPath);
 
     // Assert
     expect(queries.map((query) => query.positives)).toStrictEqual([
-      ...positives,
+      [
+        '# a',
+      ],
     ]);
   });
 });

@@ -101,32 +101,22 @@ describe('BookLiterals.listParameterSubjects', () => {
 
     // Assert
     expect(subjects).toStrictEqual(
-      new Map([
-        [
-          'width',
-          new Set([
+      new Map(
+        Object.entries({
+          ext: new Set([
             'code',
           ]),
-        ],
-        [
-          'folder',
-          new Set([
+          folder: new Set([
             'module',
           ]),
-        ],
-        [
-          'words',
-          new Set([
-            'layer',
-          ]),
-        ],
-        [
-          'ext',
-          new Set([
+          width: new Set([
             'code',
           ]),
-        ],
-      ]),
+          words: new Set([
+            'layer',
+          ]),
+        }),
+      ),
     );
   });
 });

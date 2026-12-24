@@ -1,35 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { SplitItem, SplitList } from '../split.value-object';
 import { checkIsGuarded, readSplitParts } from '../split.value-object';
-
-const buildGlob = (glob: string): SplitItem => ({
-  glob,
-  isNegated: false,
-});
-
-const buildNot = (glob: string): SplitItem => ({
-  glob,
-  isNegated: true,
-});
-
-const buildReference = (lists: readonly SplitList[], isNegated = false): SplitItem => ({
-  isNegated,
-  lists,
-});
+import { readSplitLists } from './split.fixtures';
 
 describe('readSplitParts', () => {
-  it.each<{
-    readonly condition: string;
-    readonly exclude: readonly string[];
-    readonly include: readonly string[];
-    readonly lists: readonly SplitList[];
-  }>([
+  it.each([
     {
       condition: 'the place has no list',
       exclude: [],
       include: [],
-      lists: [],
+      lists: '[]',
     },
     {
       condition: 'its lists repeat a glob',
@@ -40,17 +20,7 @@ describe('readSplitParts', () => {
         'A',
         'B',
       ],
-      lists: [
-        [
-          buildGlob('A'),
-          buildNot('T'),
-        ],
-        [
-          buildGlob('B'),
-          buildGlob('A'),
-          buildNot('T'),
-        ],
-      ],
+      lists: '[[A, "!T"], [B, A, "!T"]]',
     },
     {
       condition: 'a reference is included and another negated',
@@ -62,33 +32,13 @@ describe('readSplitParts', () => {
       include: [
         'A',
       ],
-      lists: [
-        [
-          buildReference([
-            [
-              buildGlob('A'),
-              buildNot('T'),
-            ],
-          ]),
-          buildReference(
-            [
-              [
-                buildGlob('U'),
-              ],
-              [
-                buildNot('V'),
-              ],
-            ],
-            true,
-          ),
-        ],
-      ],
+      lists: '[[[[A, "!T"]], !not [[U], ["!V"]]]]',
     },
   ])(
     'should read the include part $include and the exclude part $exclude when $condition',
     ({ exclude, include, lists }) => {
       // Act
-      const parts = readSplitParts(lists);
+      const parts = readSplitParts(readSplitLists(lists));
 
       // Assert
       expect(parts).toStrictEqual({
@@ -100,216 +50,85 @@ describe('readSplitParts', () => {
 });
 
 describe('checkIsGuarded', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isGuarded: boolean;
-    readonly lists: readonly SplitList[];
-  }>([
+  it.each([
     {
       condition: 'the place has no list',
       isGuarded: true,
-      lists: [],
+      lists: '[]',
     },
     {
       condition: 'its one list ends in its `!`',
       isGuarded: true,
-      lists: [
-        [
-          buildGlob('A'),
-          buildNot('T'),
-        ],
-      ],
+      lists: '[[A, "!T"]]',
     },
     {
       condition: 'two lists end in the same `!` glob',
       isGuarded: true,
-      lists: [
-        [
-          buildGlob('A'),
-          buildNot('T'),
-        ],
-        [
-          buildGlob('B'),
-          buildNot('T'),
-        ],
-      ],
+      lists: '[[A, "!T"], [B, "!T"]]',
     },
     {
       condition: 'a list holds no `!` beside one that does',
       isGuarded: false,
-      lists: [
-        [
-          buildGlob('A'),
-          buildNot('T'),
-        ],
-        [
-          buildGlob('B'),
-        ],
-      ],
+      lists: '[[A, "!T"], [B]]',
     },
     {
       condition: 'a positive glob follows a `!`',
       isGuarded: false,
-      lists: [
-        [
-          buildNot('T'),
-          buildGlob('A'),
-        ],
-      ],
+      lists: '[["!T", A]]',
     },
     {
       condition: 'a positive glob follows a `!` that stands again after it',
       isGuarded: false,
-      lists: [
-        [
-          buildGlob('A'),
-          buildNot('T'),
-          buildGlob('B'),
-          buildNot('T'),
-        ],
-      ],
+      lists: '[[A, "!T", B, "!T"]]',
     },
     {
       condition: 'a `!` stands after a reference that holds the globs',
       isGuarded: true,
-      lists: [
-        [
-          buildReference([
-            [
-              buildGlob('A'),
-              buildNot('U'),
-            ],
-          ]),
-          buildNot('T'),
-        ],
-      ],
+      lists: '[[[[A, "!U"]], "!T"]]',
     },
     {
       condition: "a glob beside a reference misses the reference's own `!`",
       isGuarded: false,
-      lists: [
-        [
-          buildGlob('A'),
-          buildReference([
-            [
-              buildGlob('B'),
-              buildNot('U'),
-            ],
-          ]),
-          buildNot('T'),
-        ],
-      ],
+      lists: '[[A, [[B, "!U"]], "!T"]]',
     },
     {
       condition: 'a referenced list puts a positive glob after a `!`',
       isGuarded: false,
-      lists: [
-        [
-          buildReference([
-            [
-              buildNot('U'),
-              buildGlob('B'),
-            ],
-          ]),
-          buildNot('U'),
-        ],
-      ],
+      lists: '[[[["!U", B]], "!U"]]',
     },
     {
       condition: 'one of two references puts a positive glob after a `!`',
       isGuarded: false,
-      lists: [
-        [
-          buildReference([
-            [
-              buildGlob('A'),
-            ],
-          ]),
-          buildReference([
-            [
-              buildNot('U'),
-              buildGlob('B'),
-            ],
-          ]),
-          buildNot('U'),
-        ],
-      ],
+      lists: '[[[[A]], [["!U", B]], "!U"]]',
     },
     {
       condition: 'a negated reference stands after the globs',
       isGuarded: true,
-      lists: [
-        [
-          buildGlob('A'),
-          buildReference(
-            [
-              [
-                buildGlob('T'),
-              ],
-              [
-                buildGlob('U'),
-              ],
-            ],
-            true,
-          ),
-        ],
-      ],
+      lists: '[[A, !not [[T], [U]]]]',
     },
     {
       condition: 'a list with no `!` ends in another extension than the `!` globs',
       isGuarded: true,
-      lists: [
-        [
-          buildGlob('**/index.ts'),
-          buildNot('**/routes/**/*.tsx'),
-        ],
-        [
-          buildGlob('**/index.css'),
-        ],
-      ],
+      lists: '[["**/index.ts", "!**/routes/**/*.tsx"], ["**/index.css"]]',
     },
     {
       condition: 'a list with no `!` ends in the extension of a `!` glob',
       isGuarded: false,
-      lists: [
-        [
-          buildGlob('**/index.ts'),
-          buildNot('**/routes/**/*.ts'),
-        ],
-        [
-          buildGlob('**/*.d.ts'),
-        ],
-      ],
+      lists: '[["**/index.ts", "!**/routes/**/*.ts"], ["**/*.d.ts"]]',
     },
     {
       condition: 'a `!` glob ends in no extension',
       isGuarded: false,
-      lists: [
-        [
-          buildGlob('**/index.ts'),
-          buildNot('**/routes/**'),
-        ],
-        [
-          buildGlob('**/index.css'),
-        ],
-      ],
+      lists: '[["**/index.ts", "!**/routes/**"], ["**/index.css"]]',
     },
     {
       condition: 'a list with no `!` ends in no extension',
       isGuarded: false,
-      lists: [
-        [
-          buildGlob('**/index.ts'),
-          buildNot('**/routes/**/*.ts'),
-        ],
-        [
-          buildGlob('**/index.*'),
-        ],
-      ],
+      lists: '[["**/index.ts", "!**/routes/**/*.ts"], ["**/index.*"]]',
     },
   ])('should answer $isGuarded when $condition', ({ isGuarded, lists }) => {
     // Act
-    const answer = checkIsGuarded(lists);
+    const answer = checkIsGuarded(readSplitLists(lists));
 
     // Assert
     expect(answer).toBe(isGuarded);

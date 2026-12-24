@@ -1,5 +1,27 @@
+import { YamlValue } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { SplitItem, SplitList } from '../split.value-object';
 import { checkIsGuarded, readSplitParts } from '../split.value-object';
+
+const readSplitItem = (node: YamlValue): SplitItem => {
+  if (typeof node === 'string') {
+    return {
+      glob: node.replace(/^!/, ''),
+      isNegated: node.startsWith('!'),
+    };
+  }
+
+  return {
+    isNegated: YamlValue.readAsTagged(node) !== undefined,
+    lists: readLists(YamlValue.untag(node)),
+  };
+};
+
+const readLists = (node: YamlValue): readonly SplitList[] =>
+  YamlValue.listItems(node).map((list) => YamlValue.listItems(list).map(readSplitItem));
+
+// Why: a glob is its text, with its `!`, and a reference the lists it reads, `!not` negating them.
+const readSplitLists = (text: string): readonly SplitList[] => readLists(readYaml(text));
 
 // Why: a glob is read as the set of paths it holds, over a few paths,
 // so a tool's include and exclude lists and the place's last-match lists are decided
@@ -160,4 +182,4 @@ const countSplits = (): SplitCount =>
     guardedWithExclude: total.guardedWithExclude + each.guardedWithExclude,
   }));
 
-export { countSplits };
+export { countSplits, readSplitLists };

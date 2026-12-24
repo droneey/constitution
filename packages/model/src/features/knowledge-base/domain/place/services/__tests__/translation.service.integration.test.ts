@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Join, RegexPlace } from '../../value-objects';
 import { createJoin, readRegexPlace, TranslationStatus } from '../../value-objects';
 import { translatePlace } from '../translation.service';
@@ -29,27 +29,8 @@ const joinFor = (values: Values): Join =>
     ]),
   });
 
-const readYamlValue = (raw: unknown): YamlValue => {
-  if (Array.isArray(raw)) {
-    return raw.map(readYamlValue);
-  }
-
-  if (typeof raw === 'object' && raw !== null) {
-    return new Map(
-      Object.entries(raw).map(([key, setting]) => [
-        key,
-        readYamlValue(setting),
-      ]),
-    );
-  }
-
-  return typeof raw === 'string' || typeof raw === 'number' || typeof raw === 'boolean'
-    ? raw
-    : undefined;
-};
-
 const findPlace = (raw: unknown): RegexPlace =>
-  readRegexPlace(readYamlValue(raw)) ?? [
+  readRegexPlace(readYaml(JSON.stringify(raw))) ?? [
     [
       'nothing-read',
     ],
