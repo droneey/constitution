@@ -10,6 +10,8 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
+import { onTestFinished } from 'bun:test';
+
 export interface Fakes {
   readonly bin: string;
   readonly log: string;
@@ -31,8 +33,6 @@ export interface ScriptRun {
   readonly stdout: string;
 }
 
-const laid: string[] = [];
-
 // Why: the user's own git configuration (excludes, hooks, signing)
 // must not change what a spec sees.
 const isolatedGit = Object.fromEntries([
@@ -52,7 +52,12 @@ const argumentSeparator = '\u001f';
 function layFolder(files: Readonly<Record<string, string>> = {}): string {
   const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'shell-script-')));
 
-  laid.push(folder);
+  onTestFinished(() => {
+    rmSync(folder, {
+      force: true,
+      recursive: true,
+    });
+  });
 
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(folder, name)), {
@@ -62,15 +67,6 @@ function layFolder(files: Readonly<Record<string, string>> = {}): string {
   }
 
   return folder;
-}
-
-function removeLaidFolders(): void {
-  for (const folder of laid.splice(0)) {
-    rmSync(folder, {
-      force: true,
-      recursive: true,
-    });
-  }
 }
 
 function git(folder: string, ...args: readonly string[]): void {
@@ -202,13 +198,4 @@ function runScript(
   };
 }
 
-export {
-  argumentsOf,
-  callsOf,
-  layFakes,
-  layFolder,
-  layRepo,
-  removeLaidFolders,
-  runScript,
-  stdinOf,
-};
+export { argumentsOf, callsOf, layFakes, layFolder, layRepo, runScript, stdinOf };

@@ -1,16 +1,14 @@
 import { chmodSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import { gitEnvironment, layFolder, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
+import { gitEnvironment, layFolder } from '#/__tests__/temp-folder.fixtures';
 
 import { runVersionControlSuite } from '../../../application/contracts/__tests__/version-control.suite';
 import { ProjectFolder } from '../../../domain/shared/value-objects';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createVersionControl } from '../version-control.adapter';
-
-afterAll(removeLaidFolders);
 
 const readCauseCode = (act: () => unknown): unknown => {
   try {

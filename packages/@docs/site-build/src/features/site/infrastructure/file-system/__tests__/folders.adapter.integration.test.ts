@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { enterRepository } from '../../../__tests__/repository.fixtures';
 import { buildSiteLayout } from '../folders.adapter';
@@ -15,24 +15,14 @@ const readmeText = [
   '- [Core](packages/book-standard/core)',
 ].join('\n');
 
-const entered = {
-  leave: (): void => undefined,
-};
-
-afterEach(() => {
-  entered.leave();
-  entered.leave = (): void => undefined;
-});
-
 describe('buildSiteLayout', () => {
   it("should lay the root out by the README's sidebar and title each layer of the book with its icon", () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': readmeText,
       },
     });
-    entered.leave = leave;
 
     // Act
     const layout = buildSiteLayout(repository);

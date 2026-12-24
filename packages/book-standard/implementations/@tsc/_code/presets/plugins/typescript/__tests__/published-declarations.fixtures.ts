@@ -2,12 +2,10 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { spyOn } from 'bun:test';
+import { onTestFinished, spyOn } from 'bun:test';
 
 import type { PublishedUnit } from '../published-declarations.ts';
 import { readPublishedUnit } from '../published-declarations.ts';
-
-const laid: string[] = [];
 
 // Why: the fixture loads no `@types` package, so the unit's types are only its own files.
 const unitTsconfig = JSON.stringify({
@@ -85,7 +83,12 @@ async function runPluginAt(
 function layFolder(files: Readonly<Record<string, string>>): string {
   const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'published-declarations-')));
 
-  laid.push(folder);
+  onTestFinished(() => {
+    rmSync(folder, {
+      force: true,
+      recursive: true,
+    });
+  });
 
   for (const [name, text] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(folder, name)), {
@@ -97,14 +100,5 @@ function layFolder(files: Readonly<Record<string, string>>): string {
   return folder;
 }
 
-function removeLaidFolders(): void {
-  for (const folder of laid.splice(0)) {
-    rmSync(folder, {
-      force: true,
-      recursive: true,
-    });
-  }
-}
-
 export type { PluginRun };
-export { layFolder, readUnitAt, removeLaidFolders, runPluginAt, unitTsconfig };
+export { layFolder, readUnitAt, runPluginAt, unitTsconfig };

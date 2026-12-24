@@ -6,7 +6,7 @@ import { createModelBookReader } from '../model-book-reader.adapter';
 import { createBookFolderFixture } from './book.fixtures';
 
 describeBookReader('the model book reader', () => {
-  const { leave, repository } = enterRepository({
+  const { repository } = enterRepository({
     files: createBookFolderFixture('packages/book-standard'),
   });
   const book = readStandardBook(repository.root);
@@ -16,7 +16,6 @@ describeBookReader('the model book reader', () => {
       docsRoute: repository.docsRoute,
       root: repository.root,
     }),
-    leave,
     pages: buildBookPages(book, repository.docsRoute),
     terms: buildBookTerms(book, repository.docsRoute),
   };

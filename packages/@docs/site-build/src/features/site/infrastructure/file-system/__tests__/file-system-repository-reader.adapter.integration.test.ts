@@ -25,7 +25,7 @@ const readmeText = [
 ].join('\n');
 
 describeRepositoryReader('the file-system repository reader', () => {
-  const { leave, repository, root } = enterRepository({
+  const { repository, root } = enterRepository({
     files: {
       'DECISIONS.md': '# Decisions\n',
       'README.md': readmeText,
@@ -55,7 +55,6 @@ describeRepositoryReader('the file-system repository reader', () => {
       asked: guide,
     },
     layout: buildSiteLayout(repository),
-    leave,
     link: {
       address: '/docs/decisions',
       from: guide,

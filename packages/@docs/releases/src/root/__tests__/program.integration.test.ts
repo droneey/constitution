@@ -1,17 +1,9 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 import { ExitCode, StopSignal } from '#/features/releases';
 import { createReleaseVersion } from '#/features/releases/__tests__/releases.fixtures';
 import type { Progress } from '#/features/releases/application/types';
@@ -37,23 +29,11 @@ const archive = createArchive([
   },
 ]);
 
-const folders: string[] = [];
-
-afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, {
-      force: true,
-      recursive: true,
-    });
-  }
-});
-
 const createWorkspace = () => {
-  const root = mkdtempSync(join(tmpdir(), 'releases-boot-'));
+  const root = layTempFolder();
   const build = join(root, 'build');
   const manifest = join(root, 'package.json');
 
-  folders.push(root);
   mkdirSync(build);
   writeFileSync(join(build, '_shell.html'), SHELL);
   writeFileSync(manifest, '{"version":"0.98.0"}');

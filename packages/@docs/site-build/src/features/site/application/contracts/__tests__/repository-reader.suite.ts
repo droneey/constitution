@@ -14,7 +14,6 @@ interface RepositoryReaderCase {
   readonly documentIcon: Answer<AbsolutePath>;
   readonly guideIcon: Answer<AbsolutePath>;
   readonly layout: SiteLayout;
-  readonly leave: () => void;
   readonly link: {
     readonly address: string;
     readonly from: AbsolutePath;
@@ -38,7 +37,7 @@ export const describeRepositoryReader = (
   describe(`${name} as a repository reader`, () => {
     it('should read what the repository holds', () => {
       // Arrange
-      const { leave, repositoryReader, ...repository } = createCase();
+      const { repositoryReader, ...repository } = createCase();
 
       // Act
       const read = {
@@ -52,7 +51,6 @@ export const describeRepositoryReader = (
         summary: repositoryReader.readSectionSummary(repository.summary.asked),
         tagline: repositoryReader.readTagline(),
       };
-      leave();
 
       // Assert
       expect(read).toStrictEqual({
@@ -70,11 +68,10 @@ export const describeRepositoryReader = (
 
     it('should resolve no address for a link outside the repository', () => {
       // Arrange
-      const { leave, link, repositoryReader } = createCase();
+      const { link, repositoryReader } = createCase();
 
       // Act
       const address = repositoryReader.resolveLink(link.from, 'https://example.com');
-      leave();
 
       // Assert
       expect(address).toBeUndefined();
@@ -82,11 +79,10 @@ export const describeRepositoryReader = (
 
     it('should read no Markdown from a file the repository does not hold', () => {
       // Arrange
-      const { leave, missingFile, repositoryReader } = createCase();
+      const { missingFile, repositoryReader } = createCase();
 
       // Act
       const markdown = repositoryReader.readMarkdown(missingFile);
-      leave();
 
       // Assert
       expect(markdown).toBeUndefined();

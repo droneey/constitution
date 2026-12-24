@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
+
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 
 import { createReleaseCandidate, createReleaseVersion } from '../../../__tests__/releases.fixtures';
 import { describeReleaseSource } from '../../../application/contracts/__tests__/release-source.suite';
@@ -23,17 +24,6 @@ const ENTERPRISE = 'https://github.example';
 // Why: the SHA-256 of the bytes of "site", as `sha256sum` writes it.
 const SITE_CHECKSUM =
   'fbae041b02c41ed0fd8a4efb039bc780dd6af4a1f0c420f42561ae705dda43fe  constitution-docs.tar.gz\n';
-
-const folders: string[] = [];
-
-afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, {
-      force: true,
-      recursive: true,
-    });
-  }
-});
 
 // Why: GitHub's documented answer to listing a repository's releases, cut to the fields read.
 const createReleasesAnswer = (): HeldAnswer => ({
@@ -92,10 +82,8 @@ const createArchiveAnswers = (archive: Uint8Array): Record<string, HeldAnswer> =
   });
 
 const createTokenFile = (token: string): string => {
-  const folder = mkdtempSync(join(tmpdir(), 'github-token-'));
-  const file = join(folder, 'github_token');
+  const file = join(layTempFolder(), 'github_token');
 
-  folders.push(folder);
   writeFileSync(file, token);
 
   return file;

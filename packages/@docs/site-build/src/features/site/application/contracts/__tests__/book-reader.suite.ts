@@ -5,7 +5,6 @@ import type { BookReaderPort } from '../book-reader.port';
 
 interface BookReaderCase {
   readonly bookReader: BookReaderPort;
-  readonly leave: () => void;
   readonly pages: readonly BookPage[];
   readonly terms: readonly BookTerm[];
 }
@@ -14,11 +13,10 @@ export const describeBookReader = (name: string, createCase: () => BookReaderCas
   describe(`${name} as a book reader`, () => {
     it("should list the book's pages", () => {
       // Arrange
-      const { bookReader, leave, pages } = createCase();
+      const { bookReader, pages } = createCase();
 
       // Act
       const listed = bookReader.listPages();
-      leave();
 
       // Assert
       expect(listed).toStrictEqual(pages);
@@ -26,11 +24,10 @@ export const describeBookReader = (name: string, createCase: () => BookReaderCas
 
     it("should list the book's terms", () => {
       // Arrange
-      const { bookReader, leave, terms } = createCase();
+      const { bookReader, terms } = createCase();
 
       // Act
       const listed = bookReader.listTerms();
-      leave();
 
       // Assert
       expect(listed).toStrictEqual(terms);

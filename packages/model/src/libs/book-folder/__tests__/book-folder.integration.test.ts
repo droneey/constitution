@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it, onTestFinished } from 'bun:test';
 
 import { BookFileTooLargeError, MAX_BOOK_FILE_BYTES, readBookFolder } from '../book-folder';
 
@@ -19,21 +19,15 @@ interface FolderStart {
   readonly links?: Readonly<Record<string, string>>;
 }
 
-const laid: string[] = [];
+const layFolder = ({ files, links = {} }: FolderStart): string => {
+  const folder = mkdtempSync(join(tmpdir(), 'model-book-folder-'));
 
-afterAll(() => {
-  for (const folder of laid.splice(0)) {
+  onTestFinished(() => {
     rmSync(folder, {
       force: true,
       recursive: true,
     });
-  }
-});
-
-const layFolder = ({ files, links = {} }: FolderStart): string => {
-  const folder = mkdtempSync(join(tmpdir(), 'model-book-folder-'));
-
-  laid.push(folder);
+  });
 
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(folder, path)), {

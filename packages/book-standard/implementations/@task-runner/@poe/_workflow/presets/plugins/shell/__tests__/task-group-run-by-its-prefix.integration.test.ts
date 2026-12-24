@@ -1,18 +1,15 @@
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import {
   callsOf,
   layFakes,
-  removeLaidFolders,
   runScript,
   stdinOf,
 } from '../../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 
 const script = path.resolve(import.meta.dir, '..', 'task-group-run-by-its-prefix.sh');
-
-afterEach(removeLaidFolders);
 
 describe('task-group-run-by-its-prefix.sh', () => {
   it('should run the tasks of the group and no other', () => {

@@ -9,16 +9,15 @@ import {
   resolveRepositoryPath,
 } from '../repository.adapter';
 
-const { leave, repository } = enterRepository({
+const { repository } = enterRepository({
   files: {
     'LICENSE.md': 'Licence.',
   },
   folders: [
     'packages/book-standard/core/_code/presets',
   ],
+  setRemoval: afterAll,
 });
-
-afterAll(leave);
 
 describe('formatAddress', () => {
   it.each([

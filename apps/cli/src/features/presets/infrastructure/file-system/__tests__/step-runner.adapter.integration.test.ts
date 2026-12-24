@@ -1,9 +1,9 @@
 import { chmodSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import { layFolder, readFolderText, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
+import { layFolder, readFolderText } from '#/__tests__/temp-folder.fixtures';
 
 import type { StepsRun } from '../../../application/contracts';
 import { RunStatus } from '../../../application/contracts';
@@ -13,8 +13,6 @@ import { Refusal, RefusalCode } from '../../../domain/generation/value-objects';
 import { StepKind } from '../../../domain/protocol/value-objects';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createStepRunner } from '../step-runner.adapter';
-
-afterAll(removeLaidFolders);
 
 const summarizeRun = (run: StepsRun): string =>
   run.status === RunStatus.Run ? 'run' : run.refusal.code;

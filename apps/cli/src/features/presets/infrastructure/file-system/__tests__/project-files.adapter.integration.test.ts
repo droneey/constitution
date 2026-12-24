@@ -1,16 +1,14 @@
 import { chmodSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import { layFolder, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
+import { layFolder } from '#/__tests__/temp-folder.fixtures';
 
 import { runProjectFilesSuite } from '../../../application/contracts/__tests__/project-files.suite';
 import { PathKind } from '../../../domain/generation/value-objects';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createProjectFiles } from '../project-files.adapter';
-
-afterAll(removeLaidFolders);
 
 // Why: each descriptor the process holds open is an entry of `/dev/fd`,
 // so a file left open shows as one more.

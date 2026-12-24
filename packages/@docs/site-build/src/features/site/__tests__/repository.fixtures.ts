@@ -1,13 +1,12 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 import { ProgramError } from '#/kernel/errors';
 
 import { AbsolutePath } from '../domain/source/value-objects';
 
 interface TemporaryRepository {
-  readonly leave: () => void;
   readonly repository: {
     readonly docsRoute: string;
     readonly root: AbsolutePath;
@@ -23,10 +22,11 @@ export const REPOSITORY_URL = 'https://github.com/droneey/constitution';
 interface EnterRepositoryInput {
   readonly files?: Readonly<Record<string, string>>;
   readonly folders?: readonly string[];
+  readonly setRemoval?: (remove: () => void) => void;
 }
 
 export const enterRepository = (input: EnterRepositoryInput): TemporaryRepository => {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'constitution-')));
+  const root = layTempFolder(input.setRemoval);
 
   for (const folder of input.folders ?? []) {
     mkdirSync(join(root, folder), {
@@ -42,12 +42,6 @@ export const enterRepository = (input: EnterRepositoryInput): TemporaryRepositor
   }
 
   return {
-    leave: (): void => {
-      rmSync(root, {
-        force: true,
-        recursive: true,
-      });
-    },
     repository: {
       docsRoute: DOCS_ROUTE,
       root: AbsolutePath.create(root),

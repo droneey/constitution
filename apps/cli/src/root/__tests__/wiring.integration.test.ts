@@ -1,8 +1,8 @@
 import { PassThrough } from 'node:stream';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import { gitEnvironment, layFolder, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
+import { gitEnvironment, layFolder } from '#/__tests__/temp-folder.fixtures';
 import {
   genBook,
   genExtraBook,
@@ -11,8 +11,6 @@ import {
 
 import type { ProgramProcess } from '../wiring';
 import { runProgram } from '../wiring';
-
-afterAll(removeLaidFolders);
 
 const NO_DEFECT_LOG_VARIABLE = 'CONSTITUTION_NO_DEFECT_LOG';
 

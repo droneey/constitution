@@ -1,26 +1,13 @@
 import path from 'node:path';
 
-import { afterEach, describe, expect, it, spyOn } from 'bun:test';
+import { describe, expect, it, onTestFinished, spyOn } from 'bun:test';
 
 import { isVariableStatement, SyntaxKind } from 'typescript/ast';
 import { API } from 'typescript/async';
 
 import type { PublishedUnit } from '../published-declarations.ts';
 import { nameHost } from '../published-declarations.ts';
-import {
-  layFolder,
-  readUnitAt,
-  removeLaidFolders,
-  unitTsconfig,
-} from './published-declarations.fixtures.ts';
-
-const opened: PublishedUnit[] = [];
-
-afterEach(async () => {
-  await Promise.all(opened.splice(0).map((unit) => unit.close()));
-});
-
-afterEach(removeLaidFolders);
+import { layFolder, readUnitAt, unitTsconfig } from './published-declarations.fixtures.ts';
 
 const libraryFiles = {
   'shared/outside.ts': 'export const outside = 1;\n',
@@ -89,7 +76,7 @@ async function readLibrary(args: readonly string[]): Promise<{
   const root = layFolder(libraryFiles);
   const unit = await readUnitAt(path.join(root, 'unit'), args);
 
-  opened.push(unit);
+  onTestFinished(() => unit.close());
 
   return {
     root,
@@ -251,7 +238,7 @@ describe('readPublishedUnit', () => {
     // Act
     const unit = await readUnitAt(path.join(root, 'unit'), []);
 
-    opened.push(unit);
+    onTestFinished(() => unit.close());
 
     // Assert
     expect(

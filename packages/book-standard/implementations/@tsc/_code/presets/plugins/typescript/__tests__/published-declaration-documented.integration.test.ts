@@ -1,15 +1,8 @@
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import {
-  layFolder,
-  removeLaidFolders,
-  runPluginAt,
-  unitTsconfig,
-} from './published-declarations.fixtures.ts';
-
-afterEach(removeLaidFolders);
+import { layFolder, runPluginAt, unitTsconfig } from './published-declarations.fixtures.ts';
 
 const plugin = 'published-declaration-documented.ts';
 

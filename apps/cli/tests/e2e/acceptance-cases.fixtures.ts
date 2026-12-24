@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { plainThemes } from '../../src/__tests__/themes.fixtures';
@@ -462,15 +462,6 @@ const runSteps = (running: Running, steps: readonly unknown[]): Promise<readonly
     Promise.resolve([]),
   );
 
-const removeFolders = (folders: readonly string[]): void => {
-  for (const folder of folders) {
-    rmSync(folder, {
-      force: true,
-      recursive: true,
-    });
-  }
-};
-
 const compareFinal = (running: Running, givens: readonly Given[]): void => {
   const finalSpec = readField(running.each.spec, 'final');
   const start = startOf(running.each);
@@ -494,10 +485,6 @@ const compareFinal = (running: Running, givens: readonly Given[]): void => {
     actual: readTree(running.project, skipped),
     expected: readTree(expected, skipped),
   });
-  removeFolders([
-    base,
-    expected,
-  ]);
 };
 
 const runInFolder = async (
@@ -512,9 +499,6 @@ const runInFolder = async (
   };
 
   compareFinal(running, await runSteps(running, steps));
-  removeFolders([
-    running.project,
-  ]);
 };
 
 const checkIsCrash = (each: CaseSpec): boolean =>
@@ -530,9 +514,6 @@ const runCrashCase = async (each: CaseSpec, comparisons: Comparisons): Promise<v
   const probe = layStart(startOf(each));
 
   await runCommand(Command.Write, probe, createCrashingRunner(0, counted));
-  removeFolders([
-    probe,
-  ]);
 
   await Array.from(
     {
@@ -555,9 +536,6 @@ const runCrashCase = async (each: CaseSpec, comparisons: Comparisons): Promise<v
       expected: CRASH_EXIT,
     });
     compareFinal(running, await runSteps(running, rest));
-    removeFolders([
-      project,
-    ]);
   }, Promise.resolve());
 };
 
@@ -599,4 +577,4 @@ const nameCase = (each: CaseSpec): string =>
 
 const layCase = (each: CaseSpec): string => layStart(startOf(each));
 
-export { gitEnvironment, layCase, listCases, nameCase, removeFolders, runAcceptanceCase };
+export { gitEnvironment, layCase, listCases, nameCase, runAcceptanceCase };

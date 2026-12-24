@@ -4,7 +4,6 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   readlinkSync,
@@ -12,10 +11,10 @@ import {
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
 import { repositoryRoot } from '../../src/__tests__/repository.fixtures';
+import { layTempFolder } from '../../src/__tests__/temp-folder.fixtures';
 
 const acceptanceFolder = join(repositoryRoot, 'apps', 'cli', 'tests', 'acceptance');
 
@@ -143,7 +142,7 @@ const runGit = (folder: string, gitArguments: readonly string[]): void => {
 };
 
 const layStart = (start: CaseStart): string => {
-  const folder = mkdtempSync(join(tmpdir(), `cli-${start.fixture}-`));
+  const folder = layTempFolder();
 
   cpSync(
     resolveFixturePath(start.fixture, start.start === 'expected' ? 'expected' : 'project'),
@@ -203,7 +202,7 @@ const readTree = (folder: string, skipped: readonly string[]): Tree => {
 };
 
 const layFinal = (base: string, finalSpec: unknown, fixture: string): string => {
-  const folder = mkdtempSync(join(tmpdir(), `cli-final-${fixture}-`));
+  const folder = layTempFolder();
   const put = readField(finalSpec, 'put');
 
   cpSync(base, folder, {

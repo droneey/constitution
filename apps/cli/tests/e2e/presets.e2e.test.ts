@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { readTree } from './acceptance.fixtures';
 import {
@@ -10,7 +10,6 @@ import {
   layCase,
   listCases,
   nameCase,
-  removeFolders,
   runAcceptanceCase,
 } from './acceptance-cases.fixtures';
 
@@ -82,17 +81,9 @@ describe('the acceptance cases of tests/acceptance', () => {
 });
 
 describe('the constitution binary', () => {
-  const laid: string[] = [];
-
-  afterEach(() => {
-    removeFolders(laid.splice(0));
-  });
-
   it('should exit with the code of a difference and print one a line when presets check runs on a project never written', () => {
     // Arrange
     const project = layFirstCase();
-
-    laid.push(project);
 
     // Act
     const run = runBinary(project);
@@ -111,8 +102,6 @@ describe('the constitution binary', () => {
     // Arrange
     const project = layFirstCase();
     const before = readTree(project, []);
-
-    laid.push(project);
 
     // Act
     const run = runBinary(project, [
@@ -141,8 +130,6 @@ describe('the constitution binary', () => {
   it("should run the root's command after a write in its folder, then fail and name it when the command fails", () => {
     // Arrange
     const project = layFirstCase();
-
-    laid.push(project);
     writeFileSync(join(project, 'fixed.sh'), 'echo fixed > fixed.txt\necho broken\nexit 4\n');
     appendFileSync(
       join(project, 'constitution.yaml'),
@@ -214,8 +201,6 @@ describe('the constitution binary', () => {
       // Arrange
       const project = layFirstCase();
 
-      laid.push(project);
-
       // Act
       const run = runBinary(project, CHECK, env);
 
@@ -237,8 +222,6 @@ describe('the constitution binary', () => {
   it('should print its JSON with no colour when FORCE_COLOR asks for colour', () => {
     // Arrange
     const project = layFirstCase();
-
-    laid.push(project);
 
     // Act
     const run = runBinary(

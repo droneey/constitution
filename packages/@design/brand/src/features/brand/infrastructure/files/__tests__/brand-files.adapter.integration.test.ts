@@ -1,8 +1,9 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { beforeEach, describe, expect, it } from 'bun:test';
+
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 
 import { UnreadableBrandError } from '../../../application/errors';
 import { createBrandFiles } from '../brand-files.adapter';
@@ -30,15 +31,8 @@ const captureFailure = async (reading: Promise<unknown>): Promise<unknown> =>
         : error,
   );
 
-beforeEach(async () => {
-  unit.folder = await mkdtemp(join(tmpdir(), 'brand-files-'));
-});
-
-afterEach(async () => {
-  await rm(unit.folder, {
-    force: true,
-    recursive: true,
-  });
+beforeEach(() => {
+  unit.folder = layTempFolder();
 });
 
 describe('createBrandFiles', () => {

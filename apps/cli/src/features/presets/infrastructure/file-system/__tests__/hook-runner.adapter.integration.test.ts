@@ -1,11 +1,7 @@
-import { afterAll } from 'bun:test';
-
-import { layFolder, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
+import { layFolder } from '#/__tests__/temp-folder.fixtures';
 
 import { runHookRunnerSuite } from '../../../application/contracts/__tests__/hook-runner.suite';
 import { createHookRunner } from '../hook-runner.adapter';
-
-afterAll(removeLaidFolders);
 
 runHookRunnerSuite({
   lay: () => ({

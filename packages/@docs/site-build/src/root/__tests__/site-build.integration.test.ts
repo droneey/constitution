@@ -1,25 +1,16 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { enterRepository } from '#/features/site/__tests__/repository.fixtures';
 import { createBookFolderFixture } from '#/features/site/infrastructure/model/__tests__/book.fixtures';
 
 import { createSiteModulesPlugin, createSiteSourceConfig } from '../site-build';
 
-const entered = {
-  leave: (): void => undefined,
-};
-
-afterEach(() => {
-  entered.leave();
-});
-
 describe('createSiteModulesPlugin', () => {
   it("should serve the pages of the standard book under the repository's root", () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: createBookFolderFixture('packages/book-standard'),
     });
-    entered.leave = leave;
     const plugin = createSiteModulesPlugin({
       docsRoute: repository.docsRoute,
       repositoryRoot: repository.root,
@@ -37,12 +28,11 @@ describe('createSiteModulesPlugin', () => {
 
   it("should serve the site under the release of the standard book's package", () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'packages/book-standard/package.json': '{ "version": "1.2.3" }',
       },
     });
-    entered.leave = leave;
     const plugin = createSiteModulesPlugin({
       docsRoute: repository.docsRoute,
       repositoryRoot: repository.root,
@@ -62,13 +52,12 @@ describe('createSiteModulesPlugin', () => {
 describe('createSiteSourceConfig', () => {
   it("should collect the guides of the repository's docs folder", () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         ...createBookFolderFixture('packages/book-standard'),
         'packages/book-standard/package.json': '{ "version": "1.2.3" }',
       },
     });
-    entered.leave = leave;
 
     // Act
     const { guide } = createSiteSourceConfig({

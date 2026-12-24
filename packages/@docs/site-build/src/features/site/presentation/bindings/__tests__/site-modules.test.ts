@@ -1,11 +1,12 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { z } from 'zod';
+
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 
 import type { ListBookPagesUseCase } from '../../../application/use-cases/queries';
 import type { SiteLayout } from '../../../domain/layout/types';
@@ -60,19 +61,10 @@ const createPlugin = (listBookPages: ListBookPagesUseCase = () => pagesFixture) 
     readSiteLayout: () => layoutFixture,
   });
 
-const modulesFolder = mkdtempSync(join(tmpdir(), 'site-modules-'));
-
-afterAll(() => {
-  rmSync(modulesFolder, {
-    force: true,
-    recursive: true,
-  });
-});
-
 // Why: a served module is imported from a file of its own,
 // which is never the module of a body it names.
 const loadExported = async (name: string, code: string | undefined): Promise<unknown> => {
-  const file = join(modulesFolder, `${name}.mjs`);
+  const file = join(layTempFolder(), `${name}.mjs`);
 
   writeFileSync(file, code ?? '');
 

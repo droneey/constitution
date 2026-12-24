@@ -1,20 +1,17 @@
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import {
   callsOf,
   layFakes,
   layFolder,
-  removeLaidFolders,
   runScript,
 } from '../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 
 const script = path.resolve(import.meta.dir, '..', 'invariants-checked-by-a-simulation-run.sh');
 
 const withInvariants = 'module m {\n  val invariants = and { true }\n}\n';
-
-afterEach(removeLaidFolders);
 
 describe('invariants-checked-by-a-simulation-run.sh', () => {
   it.each([

@@ -12,6 +12,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { onTestFinished } from 'bun:test';
+
 import { ProjectFolder } from '#/features/presets/domain/shared/value-objects';
 
 const gitEnvironment: Readonly<Record<string, string>> = Object.fromEntries(
@@ -31,8 +33,6 @@ interface FolderStart {
   readonly links?: Readonly<Record<string, string>>;
 }
 
-const laid: string[] = [];
-
 // Why: a case may shut a folder to its owner to make a read fail,
 // so every folder is opened before it goes.
 const openFolders = (folder: string): void => {
@@ -47,14 +47,18 @@ const openFolders = (folder: string): void => {
   }
 };
 
-const removeLaidFolders = (): void => {
-  for (const folder of laid.splice(0)) {
+// Why: a run stopped by `--bail` skips afterAll and still calls onTestFinished.
+const layTempFolder = (): string => {
+  const folder = mkdtempSync(join(tmpdir(), 'cli-'));
+
+  onTestFinished(() => {
     openFolders(folder);
     rmSync(folder, {
-      force: true,
       recursive: true,
     });
-  }
+  });
+
+  return folder;
 };
 
 const writeFiles = (folder: string, files: Readonly<Record<string, string>>): void => {
@@ -94,9 +98,8 @@ const layFolder = ({
   isRepository = false,
   links = {},
 }: FolderStart): ProjectFolder => {
-  const folder = ProjectFolder.require(mkdtempSync(join(tmpdir(), 'cli-adapter-')));
+  const folder = ProjectFolder.require(layTempFolder());
 
-  laid.push(folder);
   writeFiles(folder, committed);
 
   if (isRepository) {
@@ -136,4 +139,4 @@ const readFolderText = (folder: string, path: string): string | undefined => {
   }
 };
 
-export { gitEnvironment, layFolder, readFolderText, removeLaidFolders };
+export { gitEnvironment, layFolder, layTempFolder, readFolderText };

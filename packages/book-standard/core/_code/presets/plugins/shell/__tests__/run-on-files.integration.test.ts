@@ -1,20 +1,11 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import {
-  argumentsOf,
-  callsOf,
-  layFakes,
-  layRepo,
-  removeLaidFolders,
-  runScript,
-} from './shell-script.fixtures.ts';
+import { argumentsOf, callsOf, layFakes, layRepo, runScript } from './shell-script.fixtures.ts';
 
 const script = path.resolve(import.meta.dir, '..', 'run-on-files.sh');
-
-afterEach(removeLaidFolders);
 
 describe('run-on-files.sh', () => {
   it.each([

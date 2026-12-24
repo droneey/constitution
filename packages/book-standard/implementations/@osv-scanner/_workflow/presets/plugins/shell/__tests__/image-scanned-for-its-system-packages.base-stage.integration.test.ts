@@ -1,13 +1,12 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import {
   callsOf,
   layFakes,
   layRepo,
-  removeLaidFolders,
   runScript,
 } from '../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 
@@ -33,8 +32,6 @@ const fakeTools = {
   docker: 'exit 0',
   'osv-scanner': 'exit 0',
 };
-
-afterEach(removeLaidFolders);
 
 describe('image-scanned-for-its-system-packages.base-stage.sh', () => {
   it.each([

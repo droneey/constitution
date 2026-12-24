@@ -29,7 +29,6 @@ describeRepositoryReader('the repository reader fake', () => ({
     asked: guideFile,
   },
   layout,
-  leave: (): void => undefined,
   link: {
     address: '/docs/decisions',
     from: guideFile,

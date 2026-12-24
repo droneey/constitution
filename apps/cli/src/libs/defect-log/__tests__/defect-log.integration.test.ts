@@ -1,13 +1,11 @@
 import { readFileSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
-import { layFolder, removeLaidFolders } from '#/__tests__/temp-folder.fixtures';
+import { layFolder } from '#/__tests__/temp-folder.fixtures';
 
 import { createDefectLog } from '../defect-log';
-
-afterAll(removeLaidFolders);
 
 describe('createDefectLog', () => {
   it('should write the defect with its stack and every cause, readable only by its owner', () => {

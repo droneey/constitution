@@ -1,16 +1,13 @@
 import path from 'node:path';
 
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import {
   layFolder,
-  removeLaidFolders,
   runScript,
 } from '../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 
 const script = path.resolve(import.meta.dir, '..', 'commit-header-follows-conventional-commits.sh');
-
-afterEach(removeLaidFolders);
 
 describe('commit-header-follows-conventional-commits.sh', () => {
   it.each([

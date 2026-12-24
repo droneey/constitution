@@ -1,16 +1,8 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { captureFailure, enterRepository } from '../../../__tests__/repository.fixtures';
 import { SourceFailure } from '../../../domain/source/errors';
 import { readRelease } from '../release.adapter';
-
-const entered = {
-  leave: (): void => undefined,
-};
-
-afterEach(() => {
-  entered.leave();
-});
 
 describe('readRelease', () => {
   it.each([
@@ -18,12 +10,11 @@ describe('readRelease', () => {
     '10.20.30',
   ])("should read the release %s from the standard book's package", (version) => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'packages/book-standard/package.json': `{ "name": "@droneey/constitution-book-standard", "version": "${version}" }`,
       },
     });
-    entered.leave = leave;
 
     // Act
     const release = readRelease(repository);
@@ -60,12 +51,11 @@ describe('readRelease', () => {
     },
   ])('should fail, naming the file, when $condition', ({ cause, manifest }) => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'packages/book-standard/package.json': manifest,
       },
     });
-    entered.leave = leave;
 
     // Act
     const failure = captureFailure(() => readRelease(repository));

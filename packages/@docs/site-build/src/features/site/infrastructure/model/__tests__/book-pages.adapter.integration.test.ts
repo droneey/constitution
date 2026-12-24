@@ -17,11 +17,10 @@ import { readStandardBook } from '../book.adapter';
 import { buildBookPages, buildBookTerms } from '../book-pages.adapter';
 import { createBookFolderFixture } from './book.fixtures';
 
-const { leave, repository } = enterRepository({
+const { repository } = enterRepository({
   files: createBookFolderFixture('packages/book-standard'),
+  setRemoval: afterAll,
 });
-
-afterAll(leave);
 
 const book = readStandardBook(repository.root);
 

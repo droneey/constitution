@@ -17,7 +17,6 @@ describeBookReader('the book reader fake', () => {
       pages,
       terms,
     }),
-    leave: (): void => undefined,
     pages,
     terms,
   };

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { captureFailure, enterRepository } from '../../../__tests__/repository.fixtures';
 import { SourceFailure } from '../../../domain/source/errors';
@@ -53,24 +53,14 @@ const readmeText = [
   '- [Licence](LICENSE.md)',
 ].join('\n');
 
-const entered = {
-  leave: (): void => undefined,
-};
-
-afterEach(() => {
-  entered.leave();
-  entered.leave = (): void => undefined;
-});
-
 describe('buildSidebar', () => {
   it('should list the pages of the Documentation section in their groups', () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': readmeText,
       },
     });
-    entered.leave = leave;
 
     // Act
     const { pages } = buildSidebar(repository);
@@ -94,12 +84,11 @@ describe('buildSidebar', () => {
 
   it('should describe each entry by its note when the README gives one', () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': readmeText,
       },
     });
-    entered.leave = leave;
 
     // Act
     const { descriptions } = buildSidebar(repository);
@@ -145,12 +134,11 @@ describe('buildSidebar', () => {
 
   it('should list the last group when the Documentation section ends the README', () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': '## Documentation\n\n### Guides\n\n- [Upgrade](docs/guides/upgrade.md)',
       },
     });
-    entered.leave = leave;
 
     // Act
     const { pages } = buildSidebar({
@@ -169,12 +157,11 @@ describe('buildSidebar', () => {
 
   it('should fail when the README has no Documentation section', () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': '# The Constitution\n\n### Documentation\n\n- [Upgrade](docs/upgrade.md)',
       },
     });
-    entered.leave = leave;
 
     // Act
     const failure = captureFailure(() => buildSidebar(repository));
@@ -194,12 +181,11 @@ describe('buildSidebar', () => {
 describe('readSectionSummary', () => {
   it('should read the first paragraph of the quote under the heading as plain text', () => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': readmeText,
       },
     });
-    entered.leave = leave;
 
     // Act
     const summary = readSectionSummary(repository, 'Quick start');
@@ -227,12 +213,11 @@ describe('readSectionSummary', () => {
     },
   ])('should read no summary when $condition', ({ readme }) => {
     // Arrange
-    const { leave, repository } = enterRepository({
+    const { repository } = enterRepository({
       files: {
         'README.md': readme,
       },
     });
-    entered.leave = leave;
 
     // Act
     const summary = readSectionSummary(repository, 'Quick start');
@@ -256,8 +241,7 @@ describe('findGuideIcon', () => {
     },
   ])('should give the icon when $condition', ({ icon, path }) => {
     // Arrange
-    const { leave, repository } = enterRepository({});
-    entered.leave = leave;
+    const { repository } = enterRepository({});
 
     const filePath = resolveRepositoryPath(repository, RepositoryPath.create(path));
 

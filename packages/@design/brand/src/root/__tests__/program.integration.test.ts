@@ -1,9 +1,9 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
+import { beforeEach, describe, expect, it } from 'bun:test';
 
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 import { ExitCode } from '#/features/brand';
 
 import { runProgram } from '../program';
@@ -67,15 +67,8 @@ const runBrand = async (
 const readTokens = async (): Promise<Readonly<Record<string, unknown>>> =>
   Bun.file(join(unit.folder, '.droneey/brand/brand.tokens.json')).json();
 
-beforeEach(async () => {
-  unit.folder = await mkdtemp(join(tmpdir(), 'brand-'));
-});
-
-afterEach(async () => {
-  await rm(unit.folder, {
-    force: true,
-    recursive: true,
-  });
+beforeEach(() => {
+  unit.folder = layTempFolder();
 });
 
 describe('brand generate', () => {
