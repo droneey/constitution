@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { z } from 'zod';
@@ -23,16 +23,17 @@ const checkIsAlive = (pid: number): boolean => {
   }
 };
 
-// Why: a spec may shut a folder to its owner to make a read fail, and a shut folder is not removed.
-const openFolders = (folderPath: string): void => {
-  chmodSync(folderPath, OWNER_ONLY_MODE);
+// Why: a spec may shut a folder to its owner to make a read fail, and a shut folder is not removed;
+// a link leads out of the run's folder, so what it leads to is left alone.
+const openFolders = (path: string): void => {
+  if (!lstatSync(path).isDirectory()) {
+    return;
+  }
 
-  for (const entry of readdirSync(folderPath, {
-    withFileTypes: true,
-  })) {
-    if (entry.isDirectory()) {
-      openFolders(join(folderPath, entry.name));
-    }
+  chmodSync(path, OWNER_ONLY_MODE);
+
+  for (const name of readdirSync(path)) {
+    openFolders(join(path, name));
   }
 };
 

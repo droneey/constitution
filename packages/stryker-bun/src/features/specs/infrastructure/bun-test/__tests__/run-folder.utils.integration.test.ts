@@ -1,4 +1,4 @@
-import { chmodSync, readdirSync, symlinkSync } from 'node:fs';
+import { chmodSync, readdirSync, rmdirSync, statSync, symlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
@@ -17,6 +17,35 @@ describe('holdRunFolder', () => {
 
     // Assert
     expect(basename(runFolder.path)).toStartWith(`stryker-bun-run-${process.pid}-`);
+  });
+
+  it('should leave alone what a link leads to when a spec put one in place of the folder', () => {
+    // Arrange
+    const tempFolderPath = layUnit({
+      'shop/file': '',
+    });
+    const shopPath = join(tempFolderPath, 'shop');
+
+    chmodSync(shopPath, 0o755);
+
+    // Act
+    {
+      using runFolder = holdRunFolder(tempFolderPath);
+
+      rmdirSync(runFolder.path);
+      symlinkSync(shopPath, runFolder.path);
+    }
+
+    // Assert
+    expect({
+      mode: statSync(shopPath).mode.toString(8),
+      names: readdirSync(tempFolderPath),
+    }).toStrictEqual({
+      mode: '40755',
+      names: [
+        'shop',
+      ],
+    });
   });
 });
 
