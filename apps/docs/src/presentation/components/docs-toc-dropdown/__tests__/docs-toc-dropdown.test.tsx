@@ -4,7 +4,6 @@ import { act, cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { collectComponentViolations } from '#/__tests__/axe.fixtures';
-import type { TocHeading } from '#/libs/ui';
 
 import type { ViewportFake } from '../../../__tests__/intersection-observer.fake';
 import { createViewportFake } from '../../../__tests__/intersection-observer.fake';
@@ -32,16 +31,27 @@ const openList = async (): Promise<void> => {
   await screen.findByRole('dialog');
 };
 
-describe('DocsTocDropdown', () => {
-  it('should read On this page before the reader reaches a heading', () => {
-    // Arrange
-    const dropdown = <DocsTocDropdown />;
+const findProgress = (): HTMLElement =>
+  screen.getByRole('progressbar', {
+    name: 'Reading progress',
+  });
 
+const readRoll = (label: string): string =>
+  screen.getByText(label).style.getPropertyValue('--toc-roll');
+
+describe('DocsTocDropdown', () => {
+  it('should read On this page, rolled in from below, before the reader reaches a heading', () => {
     // Act
-    renderOnPage(dropdown);
+    renderOnPage(<DocsTocDropdown />);
 
     // Assert
-    expect(screen.getByRole('button').textContent).toBe(ON_THIS_PAGE_LABEL);
+    expect([
+      screen.getByRole('button').textContent,
+      readRoll(ON_THIS_PAGE_LABEL),
+    ]).toStrictEqual([
+      ON_THIS_PAGE_LABEL,
+      '1',
+    ]);
   });
 
   it('should name the topmost heading on screen when the reader scrolls', () => {
@@ -55,56 +65,39 @@ describe('DocsTocDropdown', () => {
     expect(screen.getByRole('button').textContent).toBe('Layer');
   });
 
-  it('should roll the label in from below before the reader reaches a heading', () => {
-    // Arrange
-    const dropdown = <DocsTocDropdown />;
-
-    // Act
-    renderOnPage(dropdown);
-
-    // Assert
-    expect(screen.getByText('On this page').style.getPropertyValue('--toc-roll')).toBe('1');
-  });
-
-  it('should roll the heading in from below when the reader scrolls down', () => {
-    // Arrange
-    renderOnPage(<DocsTocDropdown />);
-    scrollTo('placement');
-
-    // Act
-    scrollTo('layer');
-
-    // Assert
-    expect(screen.getByText('Layer').style.getPropertyValue('--toc-roll')).toBe('1');
-  });
-
-  it('should roll the heading in from above when the reader scrolls up', () => {
+  it.each([
+    {
+      direction: 'below when the reader scrolls down',
+      from: 'placement',
+      label: 'Layer',
+      roll: '1',
+      to: 'layer',
+    },
+    {
+      direction: 'above when the reader scrolls up',
+      from: 'layer',
+      label: 'Placement',
+      roll: '-1',
+      to: 'placement',
+    },
+  ])('should roll the heading in from $direction', ({ from, label, roll, to }) => {
     // Arrange
     renderOnPage(<DocsTocDropdown />);
-    scrollTo('layer');
+    scrollTo(from);
 
     // Act
-    scrollTo('placement');
+    scrollTo(to);
 
     // Assert
-    expect(screen.getByText('Placement').style.getPropertyValue('--toc-roll')).toBe('-1');
+    expect(readRoll(label)).toBe(roll);
   });
 
   it('should show no progress when the page has no headings', () => {
-    // Arrange
-    const toc: TocHeading[] = [];
-
     // Act
-    renderOnPage(<DocsTocDropdown />, toc);
+    renderOnPage(<DocsTocDropdown />, []);
 
     // Assert
-    expect(
-      screen
-        .getByRole('progressbar', {
-          name: 'Reading progress',
-        })
-        .getAttribute('aria-valuenow'),
-    ).toBe('0');
+    expect(findProgress().getAttribute('aria-valuenow')).toBe('0');
   });
 
   it('should show the share read up to the last heading on screen when the reader scrolls', () => {
@@ -115,13 +108,7 @@ describe('DocsTocDropdown', () => {
     scrollTo('placement', 'layer');
 
     // Assert
-    expect(
-      screen
-        .getByRole('progressbar', {
-          name: 'Reading progress',
-        })
-        .getAttribute('aria-valuenow'),
-    ).toBe('0.6666666666666666');
+    expect(findProgress().getAttribute('aria-valuenow')).toBe('0.6666666666666666');
   });
 
   it('should leave the unread share of the ring empty when the reader scrolls', () => {
@@ -132,9 +119,7 @@ describe('DocsTocDropdown', () => {
     scrollTo('placement', 'layer');
 
     // Assert
-    const fill = screen.getByRole('progressbar', {
-      name: 'Reading progress',
-    }).lastElementChild;
+    const fill = findProgress().lastElementChild;
     const circumference = 2 * Math.PI * Number(fill?.getAttribute('r'));
 
     expect({

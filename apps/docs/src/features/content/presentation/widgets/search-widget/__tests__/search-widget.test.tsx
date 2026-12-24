@@ -19,6 +19,11 @@ const searchGuides = createSearchPagesFake([
   createPageResult('Choose blocks'),
 ]);
 
+const searchParts = createSearchPagesFake([
+  createPartRow('| pack | the folder of blocks |'),
+  createPartRow('| passport | the card of a block |'),
+]);
+
 const htmlStringSetters = [
   HTMLTemplateElement.prototype,
   Element.prototype,
@@ -71,8 +76,10 @@ afterEach(() => {
   }
 });
 
-const openSearch = async (providers: { searchPages?: SearchPages | undefined }): Promise<void> => {
-  await renderInDocs(<FullSearchTrigger />, providers);
+const openSearch = async (searchPages: SearchPages | undefined): Promise<void> => {
+  await renderInDocs(<FullSearchTrigger />, {
+    searchPages,
+  });
   await userEvent.click(screen.getByRole('button'));
   await screen.findByRole('dialog');
 };
@@ -97,9 +104,7 @@ const readOptionTexts = (): (string | undefined)[] =>
 describe('SearchWidget', () => {
   it('should list the pages that match when the reader types a query', async () => {
     // Arrange
-    await openSearch({
-      searchPages: searchGuides,
-    });
+    await openSearch(searchGuides);
 
     // Act
     await typeQuery('book');
@@ -112,14 +117,14 @@ describe('SearchWidget', () => {
 
   it('should show the breadcrumbs of a page that has some', async () => {
     // Arrange
-    await openSearch({
-      searchPages: createSearchPagesFake([
+    await openSearch(
+      createSearchPagesFake([
         createPageResult('Write a book', [
           'Guides',
           'Packs',
         ]),
       ]),
-    });
+    );
 
     // Act
     await typeQuery('book');
@@ -132,12 +137,7 @@ describe('SearchWidget', () => {
 
   it('should gather the rows of one table under its header', async () => {
     // Arrange
-    await openSearch({
-      searchPages: createSearchPagesFake([
-        createPartRow('| pack | the folder of blocks |'),
-        createPartRow('| passport | the card of a block |'),
-      ]),
-    });
+    await openSearch(searchParts);
 
     // Act
     await typeQuery('o');
@@ -152,12 +152,7 @@ describe('SearchWidget', () => {
 
   it('should list the rows of a table where the page takes no HTML string, as under a strict CSP', async () => {
     // Arrange
-    await openSearch({
-      searchPages: createSearchPagesFake([
-        createPartRow('| pack | the folder of blocks |'),
-        createPartRow('| passport | the card of a block |'),
-      ]),
-    });
+    await openSearch(searchParts);
     refuseHtmlStrings();
 
     // Act
@@ -172,9 +167,7 @@ describe('SearchWidget', () => {
 
   it('should find nothing when the root provides no search', async () => {
     // Arrange
-    await openSearch({
-      searchPages: undefined,
-    });
+    await openSearch(undefined);
 
     // Act
     await typeQuery('book');
@@ -205,9 +198,7 @@ describe('SearchWidget', () => {
 
   it('should close when the reader presses close', async () => {
     // Arrange
-    await openSearch({
-      searchPages: searchGuides,
-    });
+    await openSearch(searchGuides);
 
     // Act
     await userEvent.click(
@@ -226,10 +217,7 @@ describe('SearchWidget', () => {
       state: 'it lists results',
     },
     {
-      searchPages: createSearchPagesFake([
-        createPartRow('| pack | the folder of blocks |'),
-        createPartRow('| passport | the card of a block |'),
-      ]),
+      searchPages: searchParts,
       state: 'it gathers the rows of a table',
     },
     {
@@ -238,9 +226,7 @@ describe('SearchWidget', () => {
     },
   ])('should pass the WCAG 2.2 A and AA scan when $state', async ({ searchPages }) => {
     // Arrange
-    await openSearch({
-      searchPages,
-    });
+    await openSearch(searchPages);
     await typeQuery('o');
 
     // Act

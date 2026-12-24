@@ -7,27 +7,19 @@ describe('checkIsThemeHotKey', () => {
     {
       condition: 'Alt, Shift and D are pressed',
       expected: true,
-      init: {
-        altKey: true,
-        code: 'KeyD',
-        shiftKey: true,
-      },
+      init: {},
     },
     {
       condition: 'Alt is not pressed',
       expected: false,
       init: {
         altKey: false,
-        code: 'KeyD',
-        shiftKey: true,
       },
     },
     {
       condition: 'Shift is not pressed',
       expected: false,
       init: {
-        altKey: true,
-        code: 'KeyD',
         shiftKey: false,
       },
     },
@@ -35,14 +27,20 @@ describe('checkIsThemeHotKey', () => {
       condition: 'another key is pressed',
       expected: false,
       init: {
-        altKey: true,
         code: 'KeyF',
-        shiftKey: true,
       },
     },
   ])('should be $expected when $condition', ({ expected, init }) => {
+    // Arrange
+    const event = new KeyboardEvent('keydown', {
+      altKey: true,
+      code: 'KeyD',
+      shiftKey: true,
+      ...init,
+    });
+
     // Act
-    const isHotKey = checkIsThemeHotKey(new KeyboardEvent('keydown', init));
+    const isHotKey = checkIsThemeHotKey(event);
 
     // Assert
     expect(isHotKey).toBe(expected);

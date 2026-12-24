@@ -6,9 +6,6 @@ describePageReader('the fake', () =>
   Promise.resolve({
     navigation: createNavigationFixture(),
     pages: createPagesFixture(),
-    reader: createPageReaderFake({
-      navigation: createNavigationFixture(),
-      pages: createPagesFixture(),
-    }),
+    reader: createPageReaderFake(),
   }),
 );

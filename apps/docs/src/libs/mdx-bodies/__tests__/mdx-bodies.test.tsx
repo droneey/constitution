@@ -29,12 +29,6 @@ const bodies = createMdxBodies({
   },
 });
 
-const awaitFailure = (load: Promise<unknown>): Promise<unknown> =>
-  load.then(
-    () => undefined,
-    (error: unknown) => (error instanceof Error ? error.name : error),
-  );
-
 describe('createMdxBodies', () => {
   it('should load the body and its headings the collection holds at the path', async () => {
     // Act
@@ -74,9 +68,9 @@ describe('createMdxBodies', () => {
     },
   ])('should fail as a defect when $condition', async ({ collection, path }) => {
     // Act
-    const failure = await awaitFailure(bodies.load(collection, path));
+    const load = bodies.load(collection, path);
 
     // Assert
-    expect(failure).toBe('RangeError');
+    await expect(load).rejects.toBeInstanceOf(RangeError);
   });
 });

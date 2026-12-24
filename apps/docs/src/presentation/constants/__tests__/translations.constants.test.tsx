@@ -1,50 +1,29 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
-import { cleanup, render, screen } from '@testing-library/react';
-import { FrameworkProvider } from 'fumadocs-core/framework';
+import { cleanup, screen } from '@testing-library/react';
 import { RootProvider } from 'fumadocs-ui/provider/base';
 
 import { SearchTrigger } from '#/libs/ui';
 
+import { renderInDocs } from '../../__tests__/docs.fixtures';
 import { TRANSLATIONS } from '../translations.constants';
 
 afterEach(cleanup);
 
-const readRootAddress = (): string => '/';
-
-const readNoParams = (): Record<string, string> => ({});
-
-const createStaticRouter = (): {
-  push: () => void;
-  refresh: () => void;
-} => ({
-  push: (): void => undefined,
-  refresh: (): void => undefined,
-});
-
 describe('translations', () => {
-  it('should relabel the library pieces when the root provides them', () => {
-    // Arrange
-    const i18n = {
-      translations: TRANSLATIONS,
-    };
-
+  it('should relabel the library pieces when the root provides them', async () => {
     // Act
-    render(
-      <FrameworkProvider
-        useParams={readNoParams}
-        usePathname={readRootAddress}
-        useRouter={createStaticRouter}
+    await renderInDocs(
+      <RootProvider
+        i18n={{
+          translations: TRANSLATIONS,
+        }}
+        theme={{
+          enabled: false,
+        }}
       >
-        <RootProvider
-          i18n={i18n}
-          theme={{
-            enabled: false,
-          }}
-        >
-          <SearchTrigger />
-        </RootProvider>
-      </FrameworkProvider>,
+        <SearchTrigger />
+      </RootProvider>,
     );
 
     // Assert

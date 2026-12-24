@@ -21,12 +21,11 @@ import {
 import type { ListReleases } from '#/features/releases';
 import { ListReleasesContext, ServedBaseContext } from '#/features/releases';
 import type { MdxBodies } from '#/libs/mdx-bodies';
-import type { PageTreeRoot, TocHeading } from '#/libs/ui';
+import type { TocHeading } from '#/libs/ui';
 
 interface DocsProviders {
   listReleases?: ListReleases;
   mdxBodies?: MdxBodies;
-  pathname?: string;
   queryClient?: QueryClient;
   readNavigation?: ReadNavigation;
   searchPages?: SearchPages | undefined;
@@ -62,22 +61,6 @@ const createQueryClientFixture = (): QueryClient =>
     }),
   });
 
-const createPageTreeFixture = (): PageTreeRoot => ({
-  name: 'Constitution',
-  children: [
-    {
-      type: 'page',
-      name: 'Overview',
-      url: '/docs',
-    },
-    {
-      type: 'page',
-      name: 'Write a book',
-      url: '/docs/guides/write-a-book',
-    },
-  ],
-});
-
 const createTocFixture = (): TocHeading[] => [
   {
     depth: 2,
@@ -105,7 +88,6 @@ const createDocsWrapper = (
   const content = createContentFake();
   const {
     mdxBodies = content.mdxBodies,
-    pathname = '/docs',
     queryClient = createQueryClientFixture(),
     readNavigation = content.readNavigation,
   } = providers;
@@ -117,7 +99,7 @@ const createDocsWrapper = (
     <QueryClientProvider client={queryClient}>
       <FrameworkProvider
         useParams={readNoParams}
-        usePathname={(): string => pathname}
+        usePathname={(): string => '/docs'}
         useRouter={createStaticRouter}
       >
         <SearchPagesContext
@@ -154,11 +136,6 @@ const renderInDocs = (ui: ReactElement, providers: DocsProviders = {}): Promise<
     ),
   );
 
-interface HydrationTrees {
-  readonly client: ReactElement;
-  readonly server: ReactElement;
-}
-
 interface HydrationProviders {
   readonly client: DocsProviders;
   readonly server: DocsProviders;
@@ -169,7 +146,7 @@ interface HydratedInDocs {
 }
 
 const hydrateInDocs = async (
-  { client, server }: HydrationTrees,
+  ui: ReactElement,
   providers: HydrationProviders,
 ): Promise<HydratedInDocs> => {
   const ServerWrapper = createDocsWrapper(providers.server);
@@ -178,13 +155,13 @@ const hydrateInDocs = async (
 
   // Why: The server's own rendering, which hydration takes as markup.
   // ast-grep-ignore: raw-html-never-reaches-the-dom@typescript
-  container.innerHTML = renderToString(<ServerWrapper>{server}</ServerWrapper>);
+  container.innerHTML = renderToString(<ServerWrapper>{ui}</ServerWrapper>);
   document.body.append(container);
 
   // Why: a tree that suspends while it hydrates asks for an awaited act.
   await act(() =>
     Promise.resolve(
-      render(client, {
+      render(ui, {
         container,
         hydrate: true,
         onRecoverableError: (error) => {
@@ -202,7 +179,6 @@ const hydrateInDocs = async (
 
 export {
   createDocsWrapper,
-  createPageTreeFixture,
   createQueryClientFixture,
   createTocFixture,
   hydrateInDocs,

@@ -1,33 +1,23 @@
 import type { Transport } from '../served-json.utils';
 
-type Served = Readonly<
-  Record<
-    string,
-    {
-      body: unknown;
-      status: number;
-    }
-  >
->;
-
 export const createServingTransport =
-  (served: Served): Transport =>
+  (bodiesByAddress: Readonly<Record<string, unknown>>): Transport =>
   (address, init) => {
-    const answer = served[address] ?? {
-      body: 'Not Found',
-      status: 404,
-    };
+    if (init.signal.aborted) {
+      return Promise.reject(init.signal.reason);
+    }
 
-    return init.signal.aborted
-      ? Promise.reject(init.signal.reason)
-      : Promise.resolve(
-          new Response(
-            typeof answer.body === 'string' ? answer.body : JSON.stringify(answer.body),
-            {
-              status: answer.status,
-            },
-          ),
-        );
+    if (!Object.hasOwn(bodiesByAddress, address)) {
+      return Promise.resolve(
+        new Response('Not Found', {
+          status: 404,
+        }),
+      );
+    }
+
+    const body = bodiesByAddress[address];
+
+    return Promise.resolve(new Response(typeof body === 'string' ? body : JSON.stringify(body)));
   };
 
 export const hangTransport: Transport = (_address, init) =>
@@ -37,6 +27,14 @@ export const hangTransport: Transport = (_address, init) =>
   });
 
 export const createFailingTransport =
-  (error: Error): Transport =>
+  (error: Error = new TypeError('Failed to fetch')): Transport =>
   () =>
     Promise.reject(error);
+
+export const createFailingOnceTransport = (transport: Transport): Transport => {
+  const answers = [
+    createFailingTransport(),
+  ];
+
+  return (address, init) => (answers.shift() ?? transport)(address, init);
+};

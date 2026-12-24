@@ -5,6 +5,6 @@ import { describeSiteExport } from './site-export.suite';
 describeSiteExport('the fake', () =>
   Promise.resolve({
     pages: createPagesFixture(),
-    site: createSiteExportFake(createPagesFixture()),
+    site: createSiteExportFake(),
   }),
 );

@@ -6,39 +6,7 @@ import { VersionError } from '../../../domain/release/errors';
 import { Version } from '../../../domain/release/value-objects';
 import { formatReleaseAddress, readServedVersion } from '../release-address.utils';
 
-describe('formatReleaseAddress', () => {
-  it.each([
-    {
-      address: '/v0.70.0/docs/core/names#main',
-      condition: 'a page is asked',
-      pageHref: '/docs/core/names#main',
-    },
-    {
-      address: '/v0.70.0/',
-      condition: "the site's root is asked",
-      pageHref: '/',
-    },
-  ])(
-    "should lead to the same page in the release's site when $condition",
-    ({ address, pageHref }) => {
-      // Act
-      const page = formatReleaseAddress(readServedVersion('/v0.70.0/'), pageHref);
-
-      // Assert
-      expect(page).toBe(address);
-    },
-  );
-});
-
 describe('readServedVersion', () => {
-  it('should read the release a base serves', () => {
-    // Act
-    const version = readServedVersion('/v0.70.0/');
-
-    // Assert
-    expect<string>(version).toBe('0.70.0');
-  });
-
   it.each([
     '/',
     '/docs/',

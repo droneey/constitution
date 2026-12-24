@@ -1,31 +1,43 @@
+import { createSiteContentFake } from '#/__tests__/content.fake';
+
 const ORIGIN = 'http://localhost';
 
-interface HandlerCall<TPath extends string, TContext, TParams> {
-  readonly context: TContext;
-  readonly next: () => never;
-  readonly params: TParams;
-  readonly pathname: TPath;
-  readonly request: Request;
+interface ServerRoute {
+  readonly fullPath: string;
+  readonly options: {
+    readonly server?:
+      | {
+          readonly handlers?: unknown;
+        }
+      | undefined;
+  };
 }
 
-const refuseNextMiddleware = (): never => {
-  throw new Error('a route with no component has no middleware after its handler');
-};
+interface RouteRequest {
+  readonly content?: ReturnType<typeof createSiteContentFake>;
+  readonly params?: Readonly<Record<string, string>>;
+}
 
-const createGetCall = <TPath extends string, TContext, TParams>(
-  pathname: TPath,
-  context: TContext,
-  params: TParams,
-): HandlerCall<TPath, TContext, TParams> => ({
-  context,
-  next: refuseNextMiddleware,
-  params,
-  pathname,
-  request: new Request(new URL(pathname, ORIGIN)),
-});
+export const requestRoute = async (
+  { fullPath, options }: ServerRoute,
+  { content = createSiteContentFake(), params = {} }: RouteRequest = {},
+): Promise<Response> => {
+  const handlers = options.server?.handlers;
 
-const readResponse = async (answer: unknown): Promise<Response> => {
-  const response = await answer;
+  if (
+    typeof handlers !== 'object' ||
+    handlers === null ||
+    !('GET' in handlers) ||
+    typeof handlers.GET !== 'function'
+  ) {
+    throw new TypeError('the route serves no GET');
+  }
+
+  const response: unknown = await handlers.GET({
+    context: content,
+    params,
+    request: new Request(new URL(fullPath, ORIGIN)),
+  });
 
   if (!(response instanceof Response)) {
     throw new TypeError('the handler answered with no response');
@@ -33,5 +45,3 @@ const readResponse = async (answer: unknown): Promise<Response> => {
 
   return response;
 };
-
-export { createGetCall, readResponse };

@@ -14,11 +14,8 @@ afterEach(cleanup);
 
 describe('DocsNotFoundScreen', () => {
   it('should say the page is not found in the frame of every page, and lead the reader back home', async () => {
-    // Arrange
-    const screenUnderTest = <DocsNotFoundScreen />;
-
     // Act
-    await renderInDocs(screenUnderTest);
+    await renderInDocs(<DocsNotFoundScreen />);
 
     // Assert
     const main = await screen.findByRole('main');
@@ -58,9 +55,11 @@ describe('DocsNotFoundScreen', () => {
     });
 
     expect([
+      repository.getAttribute('href'),
       repository.textContent,
       repository.getAttribute('target'),
     ]).toStrictEqual([
+      'https://github.com/droneey/constitution',
       '',
       '_blank',
     ]);

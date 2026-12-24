@@ -1,19 +1,14 @@
-import { SearchResultKind } from '../page-search.port';
+import { createPageResult } from '#/__tests__/search-pages.fake';
+
 import { createPageSearchFake } from './page-search.fake';
 import { describePageSearch } from './page-search.suite';
 
 describePageSearch('the fake', () =>
   Promise.resolve({
-    query: 'pinned',
+    query: 'book',
     search: createPageSearchFake([
-      {
-        breadcrumbs: [],
-        content: 'Every tool is pinned',
-        id: 'upgrade',
-        kind: SearchResultKind.Text,
-        url: '/docs/guides/upgrade',
-      },
+      createPageResult('Write a book'),
     ]),
-    url: '/docs/guides/upgrade',
+    url: '/docs/guides/write-a-book',
   }),
 );

@@ -5,43 +5,29 @@ import { isNotFound } from '@tanstack/react-router';
 import { createSiteContentFake } from '#/__tests__/content.fake';
 
 import { Route } from '../routes/docs/{$}[.]md';
-import { createGetCall, readResponse } from './server-route.fixtures';
-
-const handlers = Route.options.server?.handlers;
-const get = typeof handlers === 'object' ? handlers.GET : undefined;
-
-const requestMarkdownAt = (splat?: string, content = createSiteContentFake()): Promise<Response> =>
-  readResponse(
-    get?.(
-      createGetCall(
-        Route.fullPath,
-        content,
-        splat === undefined
-          ? {}
-          : {
-              _splat: splat,
-            },
-      ),
-    ),
-  );
+import { requestRoute } from './server-route.fixtures';
 
 describe('markdown route', () => {
   it.each([
     {
       condition: 'it names a page',
       expected: '# Write a book\n\nHow a project adds blocks of its own.',
-      splat: 'guides/write-a-book',
+      params: {
+        _splat: 'guides/write-a-book',
+      },
     },
     {
       condition: 'it names no page, which is the overview',
       expected: '# Overview\n\nThe rules a repository is built by.',
-      splat: undefined,
+      params: {},
     },
   ])(
     'should serve the page as Markdown when the address $condition',
-    async ({ expected, splat }) => {
+    async ({ expected, params }) => {
       // Act
-      const response = await requestMarkdownAt(splat);
+      const response = await requestRoute(Route, {
+        params,
+      });
 
       // Assert
       expect([
@@ -65,7 +51,11 @@ describe('markdown route', () => {
     },
   ])('should answer not found when $condition', async ({ splat }) => {
     // Act
-    const answer = await requestMarkdownAt(splat).catch((error: unknown) => error);
+    const answer = await requestRoute(Route, {
+      params: {
+        _splat: splat,
+      },
+    }).catch((error: unknown) => error);
 
     // Assert
     expect(isNotFound(answer)).toBe(true);
@@ -77,12 +67,17 @@ describe('markdown route', () => {
     const readAddresses: unknown[] = [];
 
     // Act
-    await requestMarkdownAt('a'.repeat(257), {
-      ...content,
-      findPageMarkdown: (address, signal) => {
-        readAddresses.push(address);
+    await requestRoute(Route, {
+      content: {
+        ...content,
+        findPageMarkdown: (address, signal) => {
+          readAddresses.push(address);
 
-        return content.findPageMarkdown(address, signal);
+          return content.findPageMarkdown(address, signal);
+        },
+      },
+      params: {
+        _splat: 'a'.repeat(257),
       },
     }).catch(() => undefined);
 

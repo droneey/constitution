@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
+import { createSignal } from '#/__tests__/signal.fixtures';
+
 import type { PageSearchPort } from '../page-search.port';
 
 interface PageSearchCase {
@@ -7,8 +9,6 @@ interface PageSearchCase {
   readonly search: PageSearchPort;
   readonly url: string;
 }
-
-const createSignal = (): AbortSignal => new AbortController().signal;
 
 // Why: one suite for the fake and every adapter, so each answers as the port promises.
 export const describePageSearch = (

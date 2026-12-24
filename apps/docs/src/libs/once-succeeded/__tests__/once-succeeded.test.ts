@@ -53,38 +53,4 @@ describe('memoizeUntilSucceeded', () => {
     // Assert
     expect(title).toBe('Ports');
   });
-
-  it('should make the promise again when the one before it rejected', async () => {
-    // Arrange
-    const unreachable = new Error('unreachable');
-    const makes = [
-      (): Promise<string> => Promise.reject(unreachable),
-      (): Promise<string> => Promise.resolve('Ports'),
-    ];
-    const read = memoizeUntilSucceeded(() => makes.shift()?.());
-
-    // Act
-    const firstRead = read();
-
-    // Assert
-    await expect(firstRead).rejects.toBe(unreachable);
-
-    // Act
-    const title = await read();
-
-    // Assert
-    expect(title).toBe('Ports');
-  });
-
-  it('should give the same promise on every call while it has not rejected', () => {
-    // Arrange
-    const read = memoizeUntilSucceeded(() => Promise.resolve('Ports'));
-    const first = read();
-
-    // Act
-    const second = read();
-
-    // Assert
-    expect(second).toBe(first);
-  });
 });

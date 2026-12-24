@@ -3,6 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import fc from 'fast-check';
 
 import { awaitFailure } from '#/__tests__/program-error.fixtures';
+import { createSignal } from '#/__tests__/signal.fixtures';
 import type { Transport } from '#/libs/served-json';
 
 import {
@@ -15,74 +16,44 @@ import { describeReleaseReader } from '../../../application/contracts/__tests__/
 import { ReleasesError, ReleasesFailure } from '../../../application/errors';
 import { Version } from '../../../domain/release/value-objects';
 import { createStaticHostReleases } from '../releases.adapter';
-import { createReleasesFile } from './releases.adapter.fixtures';
 
 const ADDRESS = '/versions.json';
 
 const createReleasesTransport = (file: unknown): Transport =>
   createServingTransport({
-    [ADDRESS]: {
-      body: file,
-      status: 200,
-    },
+    [ADDRESS]: file,
   });
 
-const listThrough = (transport: Transport, signal = new AbortController().signal) =>
+const createReleasesThrough = (transport: Transport) =>
   createStaticHostReleases({
     address: ADDRESS,
     timeoutMs: 1000,
     transport,
-  }).list(signal);
+  });
+
+const listThrough = (transport: Transport, signal = createSignal()) =>
+  createReleasesThrough(transport).list(signal);
 
 describeReleaseReader('the static host', () =>
   Promise.resolve({
-    reader: createStaticHostReleases({
-      address: ADDRESS,
-      timeoutMs: 1000,
-      transport: createReleasesTransport({
-        latest: '0.70.0',
-        versions: [
-          '0.70.0',
-          '0.69.2',
-        ],
-      }),
-    }),
+    reader: createReleasesThrough(createReleasesTransport(createReleasesFixture())),
     releases: createReleasesFixture(),
   }),
 );
 
 describe('createStaticHostReleases', () => {
-  it.each([
-    {
-      condition: 'the file lists them',
-      file: createReleasesFile(),
-      versions: [
-        '0.70.0',
-        '0.69.2',
-        '0.9.10',
-      ],
-    },
-    {
-      condition: 'the file holds a key a later release added',
-      file: createReleasesFile({
-        channel: 'stable',
-        versions: [
-          '0.70.0',
-        ],
-      }),
-      versions: [
-        '0.70.0',
-      ],
-    },
-  ])('should list the releases when $condition', async ({ file, versions }) => {
+  it('should list the releases when the file holds a key a later release added', async () => {
+    // Arrange
+    const transport = createReleasesTransport({
+      ...createReleasesFixture(),
+      channel: 'stable',
+    });
+
     // Act
-    const releases = await listThrough(createReleasesTransport(file));
+    const releases = await listThrough(transport);
 
     // Assert
-    expect(releases).toStrictEqual({
-      latest: Version.create('0.70.0'),
-      versions: versions.map(Version.create),
-    });
+    expect(releases).toStrictEqual(createReleasesFixture());
   });
 
   it.each([
@@ -107,7 +78,7 @@ describe('createStaticHostReleases', () => {
           address: ADDRESS,
         },
       },
-      transport: createFailingTransport(new TypeError('Failed to fetch')),
+      transport: createFailingTransport(),
     },
     {
       condition: 'the file holds no JSON',
@@ -151,15 +122,13 @@ describe('createStaticHostReleases', () => {
 
   it('should fail with the caller’s reason when the caller aborts the read', async () => {
     // Arrange
-    const controller = new AbortController();
-
-    controller.abort();
+    const signal = AbortSignal.abort();
 
     // Act
-    const failure = await awaitFailure(listThrough(hangTransport, controller.signal));
+    const failure = await awaitFailure(listThrough(hangTransport, signal));
 
     // Assert
-    expect(failure).toBe(controller.signal.reason);
+    expect(failure).toBe(signal.reason);
   });
 });
 
@@ -178,17 +147,15 @@ const releasesFiles = fc.oneof(
   fc.jsonValue({
     maxDepth: 2,
   }),
-  fc
-    .record({
-      latest: versionValues,
-      versions: fc.oneof(
-        fc.array(versionValues, {
-          maxLength: 3,
-        }),
-        versionValues,
-      ),
-    })
-    .map(createReleasesFile),
+  fc.record({
+    latest: versionValues,
+    versions: fc.oneof(
+      fc.array(versionValues, {
+        maxLength: 3,
+      }),
+      versionValues,
+    ),
+  }),
 );
 
 const checkListsOrRefuses = async (file: unknown): Promise<boolean> => {

@@ -7,7 +7,6 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
-  isNotFound,
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
@@ -112,26 +111,6 @@ describe('docs route', () => {
 
     // Assert
     expect<unknown>(findLastMatch(router)?.loaderData).toStrictEqual(expected);
-  });
-
-  it.each([
-    {
-      address: '/docs/guides/moved',
-      condition: 'no page has the address',
-    },
-    {
-      address: `/docs/${'a'.repeat(257)}`,
-      condition: 'no page can have the address',
-    },
-  ])('should find no page when $condition', async ({ address }) => {
-    // Arrange
-    const router = createRouterAt(address);
-
-    // Act
-    await router.load();
-
-    // Assert
-    expect(isNotFound(router.state.matches[0]?.error)).toBe(true);
   });
 
   it('should read the releases, the page, the navigation and the page body before the page renders', async () => {
@@ -254,21 +233,36 @@ describe('docs route', () => {
     ]);
   });
 
-  it('should show not found when no page has the address', async () => {
+  it.each([
+    {
+      address: '/docs/guides/moved',
+      condition: 'no page has the address',
+    },
+    {
+      address: `/docs/${'a'.repeat(257)}`,
+      condition: 'no page can have the address',
+    },
+  ])('should show not found when $condition', async ({ address }) => {
     // Arrange
-    const router = createRouterAt('/docs/guides/moved');
+    const router = createRouterAt(address);
 
     // Act
     await renderRouter(router);
 
     // Assert
-    expect(
-      (
-        await screen.findByRole('link', {
-          name: 'Back to home',
-        })
-      ).getAttribute('href'),
-    ).toBe('/');
+    const home = await screen.findByRole('link', {
+      name: 'Back to home',
+    });
+
+    expect({
+      home: home.getAttribute('href'),
+      retries: screen.queryAllByRole('button', {
+        name: 'Try again',
+      }),
+    }).toStrictEqual({
+      home: '/',
+      retries: [],
+    });
   });
 
   it('should read no page when no page can have the address', async () => {

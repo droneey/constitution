@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 
+import type { ComponentProps } from 'react';
+
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -11,13 +13,25 @@ import { ReleasesMenu } from '../releases-menu';
 
 afterEach(cleanup);
 
+const renderMenu = (props: Partial<ComponentProps<typeof ReleasesMenu>> = {}): void => {
+  render(
+    <ReleasesMenu
+      currentVersion={Version.create('0.69.2')}
+      note={undefined}
+      pageHref='/docs/guides/write-a-book'
+      releases={createReleasesFixture()}
+      {...props}
+    />,
+  );
+};
+
 const openMenu = async (): Promise<void> => {
   await userEvent.click(screen.getByRole('button'));
 };
 
-const findLinkTo = (version: string): HTMLElement =>
-  screen.getByRole('link', {
-    name: new RegExp(`^v${version.replaceAll('.', '[.]')}`),
+const findVersions = (): HTMLElement =>
+  screen.getByRole('navigation', {
+    name: 'Versions',
   });
 
 describe('ReleasesMenu', () => {
@@ -36,39 +50,21 @@ describe('ReleasesMenu', () => {
     'should name this release, and whether it is the latest, when $condition',
     ({ currentVersion, shown }) => {
       // Act
-      render(
-        <ReleasesMenu
-          currentVersion={currentVersion}
-          note={undefined}
-          pageHref='/docs/guides/write-a-book'
-          releases={createReleasesFixture()}
-        />,
-      );
+      renderMenu({
+        currentVersion,
+      });
 
       // Assert
       expect(screen.getByRole('button').textContent).toBe(shown);
     },
   );
 
-  it.each([
-    {
-      condition: 'the releases are loading',
-      notice: 'Loading versions…',
-    },
-    {
-      condition: 'the releases cannot be read',
-      notice: 'Versions unavailable',
-    },
-  ])('should offer only this release and say why when $condition', async ({ notice }) => {
+  it('should offer only this release and say why when the releases are not known', async () => {
     // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.70.0')}
-        note={notice}
-        pageHref='/docs/guides/write-a-book'
-        releases={undefined}
-      />,
-    );
+    renderMenu({
+      note: 'Loading versions…',
+      releases: undefined,
+    });
 
     // Act
     await openMenu();
@@ -76,70 +72,27 @@ describe('ReleasesMenu', () => {
     // Assert
     expect([
       ...screen.getAllByRole('link').map((link) => link.getAttribute('href')),
-      screen.getByRole('navigation', {
-        name: 'Versions',
-      }).textContent,
+      findVersions().textContent,
     ]).toStrictEqual([
-      '/v0.70.0/docs/guides/write-a-book',
-      `v0.70.0${notice}`,
+      '/v0.69.2/docs/guides/write-a-book',
+      'v0.69.2Loading versions…',
     ]);
   });
 
   it('should say nothing under the releases when they have loaded', async () => {
     // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.70.0')}
-        note={undefined}
-        pageHref='/docs/guides/write-a-book'
-        releases={createReleasesFixture()}
-      />,
-    );
+    renderMenu();
 
     // Act
     await openMenu();
 
     // Assert
-    expect(
-      within(
-        screen.getByRole('navigation', {
-          name: 'Versions',
-        }),
-      ).queryAllByRole('paragraph'),
-    ).toStrictEqual([]);
-  });
-
-  it("should link every release to the same page in its site, the latest's included, when the releases have loaded", async () => {
-    // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.70.0')}
-        note={undefined}
-        pageHref='/docs/guides/write-a-book'
-        releases={createReleasesFixture()}
-      />,
-    );
-
-    // Act
-    await openMenu();
-
-    // Assert
-    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toStrictEqual([
-      '/v0.70.0/docs/guides/write-a-book',
-      '/v0.69.2/docs/guides/write-a-book',
-    ]);
+    expect(within(findVersions()).queryAllByRole('paragraph')).toStrictEqual([]);
   });
 
   it('should mark the latest release among the releases when they have loaded', async () => {
     // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.69.2')}
-        note={undefined}
-        pageHref='/docs/guides/write-a-book'
-        releases={createReleasesFixture()}
-      />,
-    );
+    renderMenu();
 
     // Act
     await openMenu();
@@ -151,64 +104,34 @@ describe('ReleasesMenu', () => {
     ]);
   });
 
-  it('should mark this release as the current page when the reader opens the menu', async () => {
+  it('should tick only this release, the current page, when the reader opens the menu', async () => {
     // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.69.2')}
-        note={undefined}
-        pageHref='/docs/guides/write-a-book'
-        releases={createReleasesFixture()}
-      />,
-    );
+    renderMenu();
 
     // Act
     await openMenu();
 
     // Assert
-    expect([
-      findLinkTo('0.70.0').hasAttribute('aria-current'),
-      findLinkTo('0.69.2').getAttribute('aria-current'),
-    ]).toStrictEqual([
-      false,
-      'page',
-    ]);
-  });
-
-  it('should tick only this release when the reader opens the menu', async () => {
-    // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.69.2')}
-        note={undefined}
-        pageHref='/docs/guides/write-a-book'
-        releases={createReleasesFixture()}
-      />,
-    );
-
-    // Act
-    await openMenu();
-
-    // Assert
-    expect([
-      within(findLinkTo('0.70.0')).queryByTestId('selected') === null,
-      within(findLinkTo('0.69.2')).queryByTestId('selected') === null,
-    ]).toStrictEqual([
-      true,
-      false,
+    expect(
+      screen.getAllByRole('link').map((link) => ({
+        current: link.getAttribute('aria-current') ?? undefined,
+        ticks: within(link).queryAllByTestId('selected').length,
+      })),
+    ).toStrictEqual([
+      {
+        current: undefined,
+        ticks: 0,
+      },
+      {
+        current: 'page',
+        ticks: 1,
+      },
     ]);
   });
 
   it('should pass the WCAG 2.2 A and AA scan when the reader opens the menu', async () => {
     // Arrange
-    render(
-      <ReleasesMenu
-        currentVersion={Version.create('0.69.2')}
-        note={undefined}
-        pageHref='/docs/guides/write-a-book'
-        releases={createReleasesFixture()}
-      />,
-    );
+    renderMenu();
     await openMenu();
 
     // Act

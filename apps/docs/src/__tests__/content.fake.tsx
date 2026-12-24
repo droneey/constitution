@@ -1,14 +1,5 @@
 import type { CompiledMDXProperties } from 'fumadocs-mdx';
 
-import type {
-  FindPage,
-  FindPageMarkdown,
-  ListPages,
-  ReadLlmsIndex,
-  ReadLlmsText,
-  ReadNavigation,
-  ReadSearchIndex,
-} from '#/features/content';
 import {
   createFindPage,
   createFindPageMarkdown,
@@ -18,30 +9,10 @@ import {
   createReadNavigation,
   createReadSearchIndex,
 } from '#/features/content';
-import {
-  createNavigationFixture,
-  createPagesFixture,
-} from '#/features/content/__tests__/content.fixtures';
 import { createPageReaderFake } from '#/features/content/application/contracts/__tests__/page-reader.fake';
 import { createSiteExportFake } from '#/features/content/application/contracts/__tests__/site-export.fake';
 import type { MdxBodies } from '#/libs/mdx-bodies';
 import { createMdxBodies } from '#/libs/mdx-bodies';
-
-interface SiteContentFake {
-  readonly findPage: FindPage;
-  readonly findPageMarkdown: FindPageMarkdown;
-  readonly listPages: ListPages;
-  readonly readLlmsIndex: ReadLlmsIndex;
-  readonly readLlmsText: ReadLlmsText;
-  readonly readNavigation: ReadNavigation;
-  readonly readSearchIndex: ReadSearchIndex;
-}
-
-interface ContentFake {
-  readonly findPage: FindPage;
-  readonly mdxBodies: MdxBodies;
-  readonly readNavigation: ReadNavigation;
-}
 
 const createCompiledBody = (title: string): CompiledMDXProperties => ({
   default: ({ components }) => {
@@ -81,11 +52,8 @@ const createMdxBodiesFake = (): MdxBodies =>
     },
   });
 
-export const createContentFake = (): ContentFake => {
-  const reader = createPageReaderFake({
-    navigation: createNavigationFixture(),
-    pages: createPagesFixture(),
-  });
+export const createContentFake = () => {
+  const reader = createPageReaderFake();
 
   return {
     findPage: createFindPage(reader),
@@ -94,9 +62,9 @@ export const createContentFake = (): ContentFake => {
   };
 };
 
-export const createSiteContentFake = (): SiteContentFake => {
+export const createSiteContentFake = () => {
   const { findPage, readNavigation } = createContentFake();
-  const site = createSiteExportFake(createPagesFixture());
+  const site = createSiteExportFake();
 
   return {
     findPage,

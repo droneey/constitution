@@ -1,3 +1,4 @@
+import { createPagesFixture } from '../../../__tests__/content.fixtures';
 import type { Page } from '../../../domain/page/entities';
 import type { SiteExportPort } from '../site-export.port';
 
@@ -7,7 +8,8 @@ interface SiteExportFake extends SiteExportPort {
 
 const formatMarkdown = (page: Page): string => `# ${page.title}\n\n${page.description}`;
 
-export const createSiteExportFake = (pages: readonly Page[]): SiteExportFake => {
+export const createSiteExportFake = (): SiteExportFake => {
+  const pages = createPagesFixture();
   const signals: AbortSignal[] = [];
   const recordAndAnswer = <TValue>(signal: AbortSignal, read: TValue): Promise<TValue> => {
     signals.push(signal);

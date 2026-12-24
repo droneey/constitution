@@ -3,9 +3,11 @@ import { describe, expect, it } from 'bun:test';
 import fc from 'fast-check';
 
 import { awaitFailure } from '#/__tests__/program-error.fixtures';
+import { createSignal } from '#/__tests__/signal.fixtures';
 import type { Transport } from '#/libs/served-json';
 
 import {
+  createFailingOnceTransport,
   createFailingTransport,
   createServingTransport,
   hangTransport,
@@ -24,9 +26,16 @@ const PAGES_ADDRESS = '/v0.83.0/api/pages';
 
 const NAVIGATION_ADDRESS = '/v0.83.0/api/navigation';
 
-const createSignal = (): AbortSignal => new AbortController().signal;
+const createPagesTransport = (served: Readonly<Record<string, unknown>> = {}): Transport =>
+  createServingTransport({
+    [NAVIGATION_ADDRESS]: createNavigationFixture(),
+    [PAGES_ADDRESS]: createPagesFixture(),
+    ...served,
+  });
 
-const createPagesThrough = (transport: Transport): ReturnType<typeof createStaticSitePages> =>
+const createPagesThrough = (
+  transport = createPagesTransport(),
+): ReturnType<typeof createStaticSitePages> =>
   createStaticSitePages({
     navigationAddress: NAVIGATION_ADDRESS,
     pagesAddress: PAGES_ADDRESS,
@@ -34,25 +43,11 @@ const createPagesThrough = (transport: Transport): ReturnType<typeof createStati
     transport,
   });
 
-const createPagesTransport = (pages: unknown, navigation: unknown): Transport =>
-  createServingTransport({
-    [NAVIGATION_ADDRESS]: {
-      body: navigation,
-      status: 200,
-    },
-    [PAGES_ADDRESS]: {
-      body: pages,
-      status: 200,
-    },
-  });
-
 describePageReader('the static site', () =>
   Promise.resolve({
     navigation: createNavigationFixture(),
     pages: createPagesFixture(),
-    reader: createPagesThrough(
-      createPagesTransport(createPagesFixture(), createNavigationFixture()),
-    ),
+    reader: createPagesThrough(),
   }),
 );
 
@@ -79,7 +74,7 @@ describe('createStaticSitePages', () => {
           address: PAGES_ADDRESS,
         },
       },
-      transport: createFailingTransport(new TypeError('Failed to fetch')),
+      transport: createFailingTransport(),
     },
     {
       condition: 'the file holds no JSON',
@@ -93,7 +88,9 @@ describe('createStaticSitePages', () => {
           ],
         },
       },
-      transport: createPagesTransport('<!doctype html>', createNavigationFixture()),
+      transport: createPagesTransport({
+        [PAGES_ADDRESS]: '<!doctype html>',
+      }),
     },
     {
       condition: 'a page has no address a page can have',
@@ -107,15 +104,14 @@ describe('createStaticSitePages', () => {
           ],
         },
       },
-      transport: createPagesTransport(
-        [
+      transport: createPagesTransport({
+        [PAGES_ADDRESS]: [
           {
             ...createPageFixture(),
             address: 'guides//write-a-book',
           },
         ],
-        createNavigationFixture(),
-      ),
+      }),
     },
   ])(
     'should fail with the address, keeping the cause, when $condition',
@@ -132,21 +128,21 @@ describe('createStaticSitePages', () => {
 
   it('should refuse a navigation entry of a kind it does not know', async () => {
     // Arrange
-    const navigation = {
-      entries: [
-        {
-          kind: 'banner',
-          title: 'Start',
-        },
-      ],
-      title: 'Constitution',
-    };
+    const transport = createPagesTransport({
+      [NAVIGATION_ADDRESS]: {
+        entries: [
+          {
+            kind: 'banner',
+            title: 'Start',
+          },
+        ],
+        title: 'Constitution',
+      },
+    });
 
     // Act
     const failure = await awaitFailure(
-      createPagesThrough(createPagesTransport(createPagesFixture(), navigation)).readNavigation(
-        createSignal(),
-      ),
+      createPagesThrough(transport).readNavigation(createSignal()),
     );
 
     // Assert
@@ -165,7 +161,7 @@ describe('createStaticSitePages', () => {
   it('should read the list of pages once for every page it finds', async () => {
     // Arrange
     const reads: string[] = [];
-    const servePages = createPagesTransport(createPagesFixture(), createNavigationFixture());
+    const servePages = createPagesTransport();
     const pages = createPagesThrough((address, init) => {
       reads.push(address);
 
@@ -184,15 +180,7 @@ describe('createStaticSitePages', () => {
 
   it('should read the list of pages again after a read that failed', async () => {
     // Arrange
-    const answers = [
-      createFailingTransport(new TypeError('Failed to fetch')),
-      createPagesTransport(createPagesFixture(), createNavigationFixture()),
-    ];
-    const pages = createPagesThrough((address, init) => {
-      const answer = answers.shift() ?? createServingTransport({});
-
-      return answer(address, init);
-    });
+    const pages = createPagesThrough(createFailingOnceTransport(createPagesTransport()));
 
     await pages.find(parseAddress(''), createSignal()).catch(() => undefined);
 
@@ -205,10 +193,7 @@ describe('createStaticSitePages', () => {
 
   it.each([
     {
-      read: (signal: AbortSignal) =>
-        createPagesThrough(
-          createPagesTransport(createPagesFixture(), createNavigationFixture()),
-        ).find(parseAddress(''), signal),
+      read: (signal: AbortSignal) => createPagesThrough().find(parseAddress(''), signal),
       what: 'a page',
     },
     {
@@ -219,15 +204,13 @@ describe('createStaticSitePages', () => {
     'should fail with the caller’s reason when the caller aborts the read of $what',
     async ({ read }) => {
       // Arrange
-      const controller = new AbortController();
-
-      controller.abort();
+      const signal = AbortSignal.abort();
 
       // Act
-      const failure = await read(controller.signal).catch((error: unknown) => error);
+      const failure = await read(signal).catch((error: unknown) => error);
 
       // Assert
-      expect(failure).toBe(controller.signal.reason);
+      expect(failure).toBe(signal.reason);
     },
   );
 });
@@ -267,7 +250,9 @@ const checkIsMalformed = (error: unknown): boolean =>
 const checkReadsOrRefuses = async (file: unknown): Promise<boolean> => {
   try {
     const navigation = await createPagesThrough(
-      createPagesTransport(createPagesFixture(), file),
+      createPagesTransport({
+        [NAVIGATION_ADDRESS]: file,
+      }),
     ).readNavigation(createSignal());
 
     return Bun.deepEquals(navigation, file, true);
@@ -279,7 +264,9 @@ const checkReadsOrRefuses = async (file: unknown): Promise<boolean> => {
 const checkFindsOrRefuses = async (file: unknown): Promise<boolean> => {
   try {
     const page = await createPagesThrough(
-      createPagesTransport(file, createNavigationFixture()),
+      createPagesTransport({
+        [PAGES_ADDRESS]: file,
+      }),
     ).find(parseAddress(''), createSignal());
 
     return page === undefined || page.address === '';

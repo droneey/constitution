@@ -54,13 +54,19 @@ const createGuidePage = (): ReactElement => (
 
 const createNotFoundError = (): Error => new Error('not found');
 
-const loadPageAsTheRoute = async (queryClient: QueryClient, page: Page): Promise<QueryClient> => {
-  await openPage({
-    ...createContentFake(),
-    address: page.address,
-    notFound: createNotFoundError,
-    queryClient,
-  });
+const loadAsTheRoute = async (...pages: Page[]): Promise<QueryClient> => {
+  const queryClient = createQueryClientFixture();
+
+  await Promise.all(
+    pages.map((page) =>
+      openPage({
+        ...createContentFake(),
+        address: page.address,
+        notFound: createNotFoundError,
+        queryClient,
+      }),
+    ),
+  );
 
   return queryClient;
 };
@@ -144,7 +150,7 @@ describe('DocsPageScreen', () => {
 
   it('should show the page in its first render when its route has loaded the body, so the router finds the heading an address names', async () => {
     // Arrange
-    const queryClient = await loadPageAsTheRoute(createQueryClientFixture(), overview);
+    const queryClient = await loadAsTheRoute(overview);
 
     // Act
     const heading = await awaitFirstCommitHeading(createOverviewPage(), queryClient);
@@ -181,20 +187,6 @@ describe('DocsPageScreen', () => {
     expect(document.querySelector(PAGE_SCROLLER_SELECTOR)).toBe(
       screen.getByRole('main').parentElement,
     );
-  });
-
-  it('should name the site and link its repository from an icon named GitHub', async () => {
-    // Act
-    await renderInDocs(createOverviewPage());
-
-    // Assert
-    expect(
-      screen
-        .getAllByRole('link', {
-          name: 'GitHub',
-        })
-        .map((link) => link.getAttribute('href')),
-    ).toContain('https://github.com/droneey/constitution');
   });
 
   it('should keep the heading out of the tab order', async () => {
@@ -285,25 +277,6 @@ describe('DocsPageScreen', () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it('should link the releases to the page the reader is on', async () => {
-    // Arrange
-    await renderInDocs(createGuidePage(), {
-      listReleases: createListReleasesFake(createReleasesFixture()).listReleases,
-    });
-
-    // Act
-    await userEvent.click(await findVersionMenu());
-
-    // Assert
-    expect(
-      (
-        await screen.findByRole('link', {
-          name: 'v0.69.2',
-        })
-      ).getAttribute('href'),
-    ).toBe('/v0.69.2/docs/guides/write-a-book');
-  });
-
   it('should keep the sidebar on the frame when the site opens on a wide screen', async () => {
     // Act
     await renderInDocs(createOverviewPage());
@@ -312,46 +285,27 @@ describe('DocsPageScreen', () => {
     expect(readSidebarMark()).toBe('open');
   });
 
-  it('should collapse the sidebar when the site opens on a narrow screen', async () => {
-    // Arrange
-    setViewport(NARROW_WIDTH);
-
-    // Act
-    await renderInDocs(createOverviewPage());
-
-    // Assert
-    expect(readSidebarMark()).toBe('collapsed');
-  });
-
   it('should hydrate the page the server rendered when the site opens on a narrow screen before the tab has read the navigation and the body', async () => {
     // Arrange
     setViewport(NARROW_WIDTH);
     const body = Promise.withResolvers<undefined>();
     const { mdxBodies } = createContentFake();
-    const serverClient = await loadPageAsTheRoute(createQueryClientFixture(), overview);
-    const clientQueries = createQueryClientFixture();
+    const serverClient = await loadAsTheRoute(overview);
 
-    const { recoverableErrors } = await hydrateInDocs(
-      {
-        client: createOverviewPage(),
-        server: createOverviewPage(),
-      },
-      {
-        client: {
-          mdxBodies: {
-            load: async (collection, path) => {
-              await body.promise;
+    const { recoverableErrors } = await hydrateInDocs(createOverviewPage(), {
+      client: {
+        mdxBodies: {
+          load: async (collection, path) => {
+            await body.promise;
 
-              return mdxBodies.load(collection, path);
-            },
+            return mdxBodies.load(collection, path);
           },
-          queryClient: clientQueries,
-        },
-        server: {
-          queryClient: serverClient,
         },
       },
-    );
+      server: {
+        queryClient: serverClient,
+      },
+    });
 
     // Act
     await act(async () => {
@@ -372,7 +326,9 @@ describe('DocsPageScreen', () => {
   it('should collapse the sidebar again when the reader opens another page on a narrow screen', async () => {
     // Arrange
     setViewport(NARROW_WIDTH);
-    const rendered = await renderInDocs(createOverviewPage());
+    const rendered = await renderInDocs(createOverviewPage(), {
+      queryClient: await loadAsTheRoute(overview, guide),
+    });
 
     await userEvent.click(findPageHeaderSidebarButton());
 

@@ -19,15 +19,12 @@ const captureFailure = (create: () => Version): unknown => {
 };
 
 describe('Version.create', () => {
-  it.each([
-    '0.70.0',
-    '10.20.30',
-  ])('should keep %p, a release version', (text) => {
+  it('should keep a release version', () => {
     // Act
-    const version = Version.create(text);
+    const version = Version.create('10.20.30');
 
     // Assert
-    expect<string>(version).toBe(text);
+    expect<string>(version).toBe('10.20.30');
   });
 
   it.each([
@@ -68,25 +65,17 @@ describe('Version.create', () => {
 });
 
 describe('Version.checkIsVersion', () => {
-  it.each([
-    {
-      candidate: '1.2.3',
-      condition: 'a version',
-      expected: true,
-    },
-    {
-      candidate: {
-        toString: () => '1.2.3',
-      },
-      condition: 'no text, even one that reads as a version',
-      expected: false,
-    },
-  ])('should tell $condition', ({ candidate, expected }) => {
+  it('should tell no version from a value that only reads as one', () => {
+    // Arrange
+    const candidate = {
+      toString: () => '1.2.3',
+    };
+
     // Act
     const isVersion = Version.checkIsVersion(candidate);
 
     // Assert
-    expect(isVersion).toBe(expected);
+    expect(isVersion).toBe(false);
   });
 });
 

@@ -1,6 +1,7 @@
 import type { SiteLayout } from '@droneey/docs-site-build/modules/layout';
 
 import type { BookPage, SiteCollections } from '../source.adapter';
+import { createFumadocsSite } from '../source.adapter';
 
 type SiteSource = ReturnType<SiteCollections['guide']['toFumadocsSource']>;
 
@@ -71,7 +72,7 @@ export const createBookPage = (
   title,
 });
 
-export const createBookPagesFixture = (): readonly BookPage[] => [
+const createBookPagesFixture = (): readonly BookPage[] => [
   createBookPage(
     {
       address: 'core',
@@ -98,7 +99,7 @@ export const createBookPagesFixture = (): readonly BookPage[] => [
   ),
 ];
 
-export const createSiteCollectionsFixture = (): SiteCollections => ({
+const createSiteCollectionsFixture = (): SiteCollections => ({
   documents: createCollection([
     {
       path: 'DECISIONS.md',
@@ -137,7 +138,7 @@ export const createSiteCollectionsFixture = (): SiteCollections => ({
   ]),
 });
 
-export const createSiteLayoutFixture = (): SiteLayout => ({
+const createSiteLayoutFixture = (): SiteLayout => ({
   documents: {
     'DECISIONS.md': 'decisions',
   },
@@ -170,3 +171,14 @@ export const createSiteLayoutFixture = (): SiteLayout => ({
   glossary: 'glossary',
   quickStart: 'quick-start',
 });
+
+export const createSiteFixture = (
+  overrides: Partial<Parameters<typeof createFumadocsSite>[0]> = {},
+): ReturnType<typeof createFumadocsSite> =>
+  createFumadocsSite({
+    book: createBookPagesFixture(),
+    collections: createSiteCollectionsFixture(),
+    layout: createSiteLayoutFixture(),
+    servedBase: '/',
+    ...overrides,
+  });

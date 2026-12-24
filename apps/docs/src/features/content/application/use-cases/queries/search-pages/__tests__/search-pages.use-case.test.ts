@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'bun:test';
 
-import { SearchResultKind } from '../../../../contracts';
+import { createPageResult } from '#/__tests__/search-pages.fake';
+
 import { createPageSearchFake } from '../../../../contracts/__tests__/page-search.fake';
 import { createSearchPages } from '../search-pages.use-case';
 
 describe('createSearchPages', () => {
   it('should find the results that hold the query, under the caller’s signal', async () => {
     // Arrange
-    const bookHit = {
-      breadcrumbs: [],
-      content: 'Write a book',
-      id: 'guides/write-a-book',
-      kind: SearchResultKind.Page,
-      url: '/docs/guides/write-a-book',
-    };
     const reader = createPageSearchFake([
-      bookHit,
+      createPageResult('Write a book'),
     ]);
     const { signal } = new AbortController();
 
@@ -28,7 +22,7 @@ describe('createSearchPages', () => {
       signals: reader.signals,
     }).toStrictEqual({
       found: [
-        bookHit,
+        createPageResult('Write a book'),
       ],
       signals: [
         signal,

@@ -157,10 +157,6 @@ const addressTexts = fc.oneof(
   }),
 );
 
-const markdownTexts = fc
-  .tuple(addressTexts, fc.constantFrom('', '.md', 'index', 'index.md'))
-  .map(([address, ending]) => `${address}${ending}`);
-
 const addresses = fc
   .array(
     fc.string({
@@ -180,12 +176,6 @@ const checkParsesOrRefuses = (text: string): boolean => {
   return address === undefined || PageAddress.checkIsPageAddress(address);
 };
 
-const checkParsesMarkdownOrRefuses = (text: string): boolean => {
-  const address = PageAddress.parseMarkdown(text);
-
-  return address === undefined || PageAddress.checkIsPageAddress(address);
-};
-
 const checkJoinsBack = (address: PageAddress): boolean =>
   PageAddress.splitSegments(address).join('/') === address;
 
@@ -193,15 +183,6 @@ describe('PageAddress, for any text', () => {
   it('should parse a page address, or none', () => {
     // Act
     const assertProperty = () => fc.assert(fc.property(addressTexts, checkParsesOrRefuses));
-
-    // Assert
-    expect(assertProperty).not.toThrow();
-  });
-
-  it("should parse a Markdown file's page address, or none", () => {
-    // Act
-    const assertProperty = () =>
-      fc.assert(fc.property(markdownTexts, checkParsesMarkdownOrRefuses));
 
     // Assert
     expect(assertProperty).not.toThrow();

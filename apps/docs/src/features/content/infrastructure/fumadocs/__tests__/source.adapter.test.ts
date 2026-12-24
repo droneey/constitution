@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { readGolden } from '#/__tests__/golden.fixtures';
+import { createSignal } from '#/__tests__/signal.fixtures';
 
 import { parseAddress } from '../../../__tests__/content.fixtures';
 import type { Navigation } from '../../../application/contracts';
@@ -8,28 +9,7 @@ import { NavigationEntryKind } from '../../../application/contracts';
 import { describePageReader } from '../../../application/contracts/__tests__/page-reader.suite';
 import { describeSiteExport } from '../../../application/contracts/__tests__/site-export.suite';
 import type { Page } from '../../../domain/page/entities';
-import { createFumadocsSite } from '../source.adapter';
-import {
-  createBookPage,
-  createBookPagesFixture,
-  createSiteCollectionsFixture,
-  createSiteLayoutFixture,
-} from './source.fixtures';
-
-type Site = ReturnType<typeof createFumadocsSite>;
-
-const createSiteUnder = (servedBase: string): Site =>
-  createFumadocsSite({
-    book: createBookPagesFixture(),
-    collections: createSiteCollectionsFixture(),
-    layout: createSiteLayoutFixture(),
-    servedBase,
-  });
-
-const createSignal = (): AbortSignal => new AbortController().signal;
-
-const readBody = (markdown: string | undefined): string | undefined =>
-  markdown?.split('\n\n').slice(1).join('\n\n');
+import { createBookPage, createSiteFixture } from './source.fixtures';
 
 const collectAddresses = (text: string | undefined): readonly string[] =>
   Array.from(
@@ -157,40 +137,32 @@ describePageReader('the Fumadocs site', () =>
   Promise.resolve({
     navigation,
     pages,
-    reader: createSiteUnder('/'),
+    reader: createSiteFixture(),
   }),
 );
 
 describeSiteExport('the Fumadocs site', () =>
   Promise.resolve({
     pages,
-    site: createSiteUnder('/'),
+    site: createSiteFixture(),
   }),
 );
 
 describe('createFumadocsSite', () => {
-  it.each([
-    {
-      address: 'guides/upgrade',
-      body: 'pinned',
-      condition: 'a page has the address',
-    },
-    {
-      address: 'guides/moved',
-      body: undefined,
-      condition: 'no page has it',
-    },
-  ])('should read the page in Markdown when $condition', async ({ address, body }) => {
+  it("should head the page's Markdown with its title and address", async () => {
     // Act
-    const markdown = await createSiteUnder('/').findMarkdown(parseAddress(address), createSignal());
+    const markdown = await createSiteFixture().findMarkdown(
+      parseAddress('guides/upgrade'),
+      createSignal(),
+    );
 
     // Assert
-    expect(readBody(markdown)).toBe(body);
+    expect(markdown).toBe('# Upgrade (/docs/guides/upgrade)\n\npinned');
   });
 
   it('should list every page of the sidebar with its address and summary as the golden file shows', async () => {
     // Act
-    const index = await createSiteUnder('/').readLlmsIndex(createSignal());
+    const index = await createSiteFixture().readLlmsIndex(createSignal());
 
     // Assert
     expect(index).toBe(await readGolden(new URL('llms-index.golden.txt', import.meta.url), index));
@@ -198,7 +170,7 @@ describe('createFumadocsSite', () => {
 
   it('should hold every page in Markdown, each headed by its title and address, as the golden file shows', async () => {
     // Act
-    const text = await createSiteUnder('/').readLlmsText(createSignal());
+    const text = await createSiteFixture().readLlmsText(createSignal());
 
     // Assert
     expect(text).toBe(await readGolden(new URL('llms-full.golden.txt', import.meta.url), text));
@@ -206,7 +178,7 @@ describe('createFumadocsSite', () => {
 
   it.each<{
     addresses: readonly string[];
-    read: (site: Site) => Promise<string | undefined>;
+    read: (site: ReturnType<typeof createSiteFixture>) => Promise<string | undefined>;
     text: string;
   }>([
     {
@@ -233,36 +205,33 @@ describe('createFumadocsSite', () => {
     "should address the pages under the site's base in the $text when the site is served under one",
     async ({ addresses, read }) => {
       // Act
-      const text = await read(createSiteUnder('/v0.70.0/'));
+      const text = await read(
+        createSiteFixture({
+          servedBase: '/v0.70.0/',
+        }),
+      );
 
       // Assert
       expect(collectAddresses(text)).toStrictEqual(addresses);
     },
   );
 
-  it.each([
-    {
-      condition: "the site is served at the host's root",
-      servedBase: '/',
-    },
-    {
-      condition: "the site is served under a release's base, which the router adds itself",
+  it("should leave a release's base out of the navigation, which the router adds itself", async () => {
+    // Arrange
+    const site = createSiteFixture({
       servedBase: '/v0.70.0/',
-    },
-  ])(
-    'should lay the navigation out by the sidebar, with icon names and links, when $condition',
-    async ({ servedBase }) => {
-      // Act
-      const read = await createSiteUnder(servedBase).readNavigation(createSignal());
+    });
 
-      // Assert
-      expect(read).toStrictEqual(navigation);
-    },
-  );
+    // Act
+    const read = await site.readNavigation(createSignal());
+
+    // Assert
+    expect(read).toStrictEqual(navigation);
+  });
 
   it('should index every page and section of its text for the search', async () => {
     // Act
-    const exported = await createSiteUnder('/').readSearchIndex(createSignal());
+    const exported = await createSiteFixture().readSearchIndex(createSignal());
 
     // Assert
     expect(listIndexedIds(exported)).toStrictEqual([
@@ -295,23 +264,21 @@ describe('createFumadocsSite', () => {
 
   it('should read nothing when the caller has aborted the read', async () => {
     // Arrange
-    const controller = new AbortController();
-
-    controller.abort();
+    const signal = AbortSignal.abort();
 
     // Act
-    const failure = await createSiteUnder('/')
-      .listPages(controller.signal)
+    const failure = await createSiteFixture()
+      .listPages(signal)
       .catch((error: unknown) => error);
 
     // Assert
-    expect(failure).toBe(controller.signal.reason);
+    expect(failure).toBe(signal.reason);
   });
 
   it('should fail as a defect when the loader serves a page under no address a reader can name', async () => {
     // Arrange
     const tooLong = 'a'.repeat(257);
-    const site = createFumadocsSite({
+    const site = createSiteFixture({
       book: [
         createBookPage(
           {
@@ -322,9 +289,6 @@ describe('createFumadocsSite', () => {
           'long',
         ),
       ],
-      collections: createSiteCollectionsFixture(),
-      layout: createSiteLayoutFixture(),
-      servedBase: '/',
     });
 
     // Act

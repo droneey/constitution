@@ -9,7 +9,7 @@ import { createQueryClient } from '#/libs/query-client';
 
 import { retryFailedReads } from '../failed-reads.utils';
 
-const createReads = async () => {
+const createRetry = async (routeStatus: string) => {
   const queryClient = createQueryClient({
     random: Math.random,
     report: createFaultReporterFake().report,
@@ -34,48 +34,44 @@ const createReads = async () => {
   return {
     events,
     failed,
-    queryClient,
     read,
+    retry: {
+      queryClient,
+      reload: (): void => {
+        events.push('reload');
+      },
+      router: {
+        invalidate: async (): Promise<void> => {
+          events.push('invalidate');
+        },
+        state: {
+          matches: [
+            {
+              status: 'success',
+            },
+            {
+              status: routeStatus,
+            },
+          ],
+        },
+      },
+    },
   };
 };
-
-const createRouter = (events: string[], status: string) => ({
-  invalidate: () => {
-    events.push('invalidate');
-
-    return Promise.resolve();
-  },
-  state: {
-    matches: [
-      {
-        status: 'success',
-      },
-      {
-        status,
-      },
-    ],
-  },
-});
 
 describe('retryFailedReads', () => {
   it('should forget only the failed reads, then load the route again', async () => {
     // Arrange
-    const { events, failed, queryClient, read } = await createReads();
+    const { events, failed, read, retry } = await createRetry('success');
 
     // Act
-    await retryFailedReads({
-      queryClient,
-      reload: () => {
-        events.push('reload');
-      },
-      router: createRouter(events, 'success'),
-    });
+    await retryFailedReads(retry);
 
     // Assert
     expect({
       events,
-      failed: queryClient.getQueryState(failed.queryKey)?.status,
-      read: queryClient.getQueryData(read.queryKey),
+      failed: retry.queryClient.getQueryState(failed.queryKey)?.status,
+      read: retry.queryClient.getQueryData(read.queryKey),
     }).toStrictEqual({
       events: [
         'updated content,navigation',
@@ -88,16 +84,10 @@ describe('retryFailedReads', () => {
 
   it('should load the page anew when the route still fails once loaded again', async () => {
     // Arrange
-    const { events, queryClient } = await createReads();
+    const { events, retry } = await createRetry('error');
 
     // Act
-    await retryFailedReads({
-      queryClient,
-      reload: () => {
-        events.push('reload');
-      },
-      router: createRouter(events, 'error'),
-    });
+    await retryFailedReads(retry);
 
     // Assert
     expect(events).toStrictEqual([

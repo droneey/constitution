@@ -24,14 +24,6 @@ const collectFoundIds = (
     | undefined,
 ): string[] | undefined => items?.map((found) => found.id);
 
-const createAwaitingSearchFake =
-  (slowQuery: string, slowFound: Promise<SortedResult[]>, searched: string[]) =>
-  async (query: string): Promise<SortedResult[]> => {
-    searched.push(query);
-
-    return query === slowQuery ? slowFound : searchFake(query);
-  };
-
 const PAST_THE_DELAY_MS = 250;
 
 const createRecordingSearchFake =
@@ -190,11 +182,26 @@ describe('useSearch', () => {
     });
   });
 
-  it('should drop what an older query found once a newer one is typed', async () => {
+  it.each<{
+    settle: (older: PromiseWithResolvers<SortedResult[]>) => void;
+    what: string;
+  }>([
+    {
+      settle: ({ resolve }) =>
+        resolve([
+          createHit('b'),
+        ]),
+      what: 'what an older query found',
+    },
+    {
+      settle: ({ reject }) => reject(new Error('the index is unreachable')),
+      what: 'the failure of an older query',
+    },
+  ])('should drop $what once a newer one is typed', async ({ settle }) => {
     // Arrange
-    const searched: string[] = [];
-    const { promise: olderFound, resolve: findOlder } = Promise.withResolvers<SortedResult[]>();
-    const searchSlowlyForB = createAwaitingSearchFake('b', olderFound, searched);
+    const older = Promise.withResolvers<SortedResult[]>();
+    const searchSlowlyForB = (query: string): Promise<SortedResult[]> =>
+      query === 'b' ? older.promise : searchFake(query);
     const { result: searchState } = renderHook(() => useSearch(searchSlowlyForB));
 
     act(() => searchState.current.onSearchChange('b'));
@@ -203,33 +210,17 @@ describe('useSearch', () => {
     await passTheDelay();
 
     // Act
-    await act(async () => findOlder(await searchFake('b')));
+    settle(older);
+    await passTheDelay();
 
     // Assert
-    expect(searchState.current.data?.query).toBe('book');
-  });
-
-  it('should drop the failure of an older query once a newer one is typed', async () => {
-    // Arrange
-    const searched: string[] = [];
-    const { promise: olderFound, reject: failOlder } = Promise.withResolvers<SortedResult[]>();
-    const searchSlowlyForB = createAwaitingSearchFake('b', olderFound, searched);
-    const { result: searchState } = renderHook(() => useSearch(searchSlowlyForB));
-
-    act(() => searchState.current.onSearchChange('b'));
-    await passTheDelay();
-    act(() => searchState.current.onSearchChange('book'));
-    await passTheDelay();
-
-    // Act
-    // Why: the hook's own handler of the failure runs before this one, so the failure has landed.
-    await act(async () => {
-      failOlder(new Error('the index is unreachable'));
-      await olderFound.catch(() => undefined);
+    expect({
+      error: searchState.current.error,
+      query: searchState.current.data?.query,
+    }).toStrictEqual({
+      error: undefined,
+      query: 'book',
     });
-
-    // Assert
-    expect(searchState.current.error).toBeUndefined();
   });
 
   it('should wait again when the search itself changes', async () => {

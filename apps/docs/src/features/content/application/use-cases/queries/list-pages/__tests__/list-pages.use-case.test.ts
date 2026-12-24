@@ -7,7 +7,7 @@ import { createListPages } from '../list-pages.use-case';
 describe('createListPages', () => {
   it('should list every page the site exports, under the caller’s signal', async () => {
     // Arrange
-    const reader = createSiteExportFake(createPagesFixture());
+    const reader = createSiteExportFake();
     const { signal } = new AbortController();
 
     // Act

@@ -49,17 +49,33 @@ const readShown = (found: SearchResultItem): unknown =>
       };
 
 describe('parseSearchItems', () => {
-  it('should give a hit its Markdown as a tree', () => {
+  it.each([
+    {
+      condition: 'it holds Markdown',
+      content: 'Write a *book*',
+      outline: 'root(p(Write aem(book)))',
+    },
+    {
+      condition: 'it holds raw HTML, which never reaches the page',
+      content: 'Write <img src=x onerror=alert(1)> a book',
+      outline: 'root(p(Writea book))',
+    },
+    {
+      condition: 'it is empty',
+      content: '',
+      outline: 'root()',
+    },
+  ])('should give a hit the tree of its Markdown when $condition', ({ content, outline }) => {
     // Act
     const items = parseSearchItems([
-      createHit('intro', 'Write a *book*'),
+      createHit('intro', content),
     ]);
 
     // Assert
     expect(items.map(readShown)).toStrictEqual([
       {
         id: 'intro',
-        content: 'root(p(Write aem(book)))',
+        content: outline,
       },
     ]);
   });
@@ -82,36 +98,6 @@ describe('parseSearchItems', () => {
       ...hit,
       hastContent: expect.any(Object),
     });
-  });
-
-  it('should leave out the raw HTML of a hit, so no markup reaches the page', () => {
-    // Act
-    const items = parseSearchItems([
-      createHit('raw', 'Write <img src=x onerror=alert(1)> a book'),
-    ]);
-
-    // Assert
-    expect(items.map(readShown)).toStrictEqual([
-      {
-        id: 'raw',
-        content: 'root(p(Writea book))',
-      },
-    ]);
-  });
-
-  it('should give an empty hit an empty tree', () => {
-    // Act
-    const items = parseSearchItems([
-      createHit('empty', ''),
-    ]);
-
-    // Assert
-    expect(items.map(readShown)).toStrictEqual([
-      {
-        id: 'empty',
-        content: 'root()',
-      },
-    ]);
   });
 
   it('should gather the rows of one table under the header of its first row', () => {

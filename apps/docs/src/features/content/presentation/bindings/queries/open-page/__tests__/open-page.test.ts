@@ -8,16 +8,12 @@ import { openPage } from '../open-page';
 
 describe('openPage', () => {
   it('should open the overview when the router hands no address', async () => {
-    // Arrange
-    const content = createContentFake();
     // Act
     const page = await openPage({
+      ...createContentFake(),
       address: undefined,
-      findPage: content.findPage,
-      mdxBodies: content.mdxBodies,
       notFound: () => undefined,
       queryClient: createQueryClientFixture(),
-      readNavigation: content.readNavigation,
     });
 
     // Assert

@@ -4,9 +4,11 @@ import { createSearchAPI } from 'fumadocs-core/search/server';
 
 import { letBlobsThrough } from '#/__tests__/blob-fetch.fixtures';
 import { awaitFailure } from '#/__tests__/program-error.fixtures';
+import { createSignal } from '#/__tests__/signal.fixtures';
 import type { Transport } from '#/libs/served-json';
 
 import {
+  createFailingOnceTransport,
   createFailingTransport,
   createServingTransport,
 } from '../../../../../libs/served-json/__tests__/served-json.fixtures';
@@ -19,8 +21,6 @@ const INDEX_ADDRESS = '/api/search';
 
 letBlobsThrough();
 
-const createSignal = (): AbortSignal => new AbortController().signal;
-
 const createSearchThrough = (transport: Transport): ReturnType<typeof createStaticPageSearch> =>
   createStaticPageSearch({
     indexAddress: INDEX_ADDRESS,
@@ -30,10 +30,7 @@ const createSearchThrough = (transport: Transport): ReturnType<typeof createStat
 
 const createIndexTransport = (index: unknown): Transport =>
   createServingTransport({
-    [INDEX_ADDRESS]: {
-      body: index,
-      status: 200,
-    },
+    [INDEX_ADDRESS]: index,
   });
 
 const createIndexFixture = async (): Promise<unknown> =>
@@ -133,7 +130,7 @@ describe('createStaticPageSearch', () => {
         status: 'unreachable',
       },
       condition: 'the network fails',
-      transport: createFailingTransport(new TypeError('Failed to fetch')),
+      transport: createFailingTransport(),
     },
     {
       cause: 'ZodError',
@@ -176,16 +173,9 @@ describe('createStaticPageSearch', () => {
 
   it('should read the index again after a read that failed', async () => {
     // Arrange
-    const index = await createIndexFixture();
-    const answers = [
-      createFailingTransport(new TypeError('Failed to fetch')),
-      createIndexTransport(index),
-    ];
-    const search = createSearchThrough((address, init) => {
-      const answer = answers.shift() ?? createServingTransport({});
-
-      return answer(address, init);
-    });
+    const search = createSearchThrough(
+      createFailingOnceTransport(createIndexTransport(await createIndexFixture())),
+    );
 
     await search.search('pack', createSignal()).catch(() => undefined);
 
@@ -198,16 +188,14 @@ describe('createStaticPageSearch', () => {
 
   it('should fail with the caller’s reason when the caller aborts the search', async () => {
     // Arrange
-    const controller = new AbortController();
-
-    controller.abort();
+    const signal = AbortSignal.abort();
 
     // Act
     const failure = await createSearchThrough(createIndexTransport(await createIndexFixture()))
-      .search('pack', controller.signal)
+      .search('pack', signal)
       .catch((error: unknown) => error);
 
     // Assert
-    expect(failure).toBe(controller.signal.reason);
+    expect(failure).toBe(signal.reason);
   });
 });
