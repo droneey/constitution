@@ -1,9 +1,10 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
 
 import {
   runSpecRunnerSuite,
@@ -18,18 +19,17 @@ import type { Files } from './bun-test-unit.fixtures.ts';
 import {
   COVERED_UNIT,
   crashWorkerDuringRun,
+  EMPTYING_UNIT,
+  emptyingSpecPath,
   LITTERING_UNIT,
   layUnit,
   litteringSpecPath,
   RUNAWAY_UNIT,
-  removeLaidUnits,
   runawaySpecPath,
   selectUnitCoverage,
   stuckLitteringSpecPath,
   UNIT,
 } from './bun-test-unit.fixtures.ts';
-
-afterAll(removeLaidUnits);
 
 const CONTEXT = {
   signal: new AbortController().signal,
@@ -37,7 +37,7 @@ const CONTEXT = {
 } as const;
 
 const createRunnerIn = (files: Files) => {
-  const tempFolderPath = layUnit({});
+  const tempFolderPath = layTempFolder();
   const unitFolderPath = layUnit(files);
 
   return {
@@ -56,17 +56,18 @@ const createRunnerIn = (files: Files) => {
   };
 };
 
-const scenario = createRunnerIn(UNIT);
-
 runSpecRunnerSuite({
-  createRunner: () => scenario.runner,
+  createRunner: () => createRunnerIn(UNIT).runner,
   implementationName: 'bun test',
 });
 
 describe('createBunTestSpecRunnerAdapter', () => {
   it('should make the named mutant active in the specs', async () => {
+    // Arrange
+    const { runner } = createRunnerIn(UNIT);
+
     // Act
-    const run = await scenario.runner.runSpecs(
+    const run = await runner.runSpecs(
       {
         activeMutantId: '1',
         isCoverageRecorded: false,
@@ -277,12 +278,31 @@ describe('createBunTestSpecRunnerAdapter', () => {
     },
   );
 
+  it('should give the verdict of the specs when their temporary folder cannot be removed', async () => {
+    // Arrange
+    const { runner } = createRunnerIn(EMPTYING_UNIT);
+
+    // Act
+    const run = await runner.runSpecs(
+      {
+        isCoverageRecorded: false,
+        specPaths: [
+          emptyingSpecPath,
+        ],
+      },
+      CONTEXT,
+    );
+
+    // Assert
+    expect(run.status).toBe(SpecRunStatus.Passed);
+  });
+
   it('should fail with a defect of its own when bun cannot start in the unit', async () => {
     // Arrange
     const runner = createBunTestSpecRunnerAdapter({
       environment: {},
-      tempFolderPath: scenario.tempFolderPath,
-      unitFolderPath: join(scenario.unitFolderPath, 'gone'),
+      tempFolderPath: layTempFolder(),
+      unitFolderPath: join(layTempFolder(), 'gone'),
     });
 
     // Act

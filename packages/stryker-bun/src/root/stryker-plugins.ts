@@ -8,8 +8,7 @@ import { createBunSpecsRunner, createFindUnitSpecs, createRunSpecs } from '#/fea
 import {
   createBunTestSpecFinderAdapter,
   createBunTestSpecRunnerAdapter,
-  listAbandonedRunFolders,
-  removeAbandonedRunFolder,
+  removeAbandonedRunFolders,
 } from '#/features/specs/infrastructure/bun-test';
 import { createTranspilerImportGraphAdapter } from '#/features/specs/infrastructure/transpiler';
 
@@ -21,9 +20,7 @@ const createSpecsRunner = (host: Host): TestRunner => {
   const tempFolderPath = tmpdir();
   const unitFolderPath = host.cwd();
 
-  for (const folderPath of listAbandonedRunFolders(tempFolderPath)) {
-    removeAbandonedRunFolder(folderPath);
-  }
+  removeAbandonedRunFolders(tempFolderPath);
 
   return createBunSpecsRunner({
     findUnitSpecs: createFindUnitSpecs({

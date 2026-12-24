@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
 
 import {
   IMPORT_SCENARIO,
@@ -14,7 +14,7 @@ import { DefectError } from '../../../application/errors';
 import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 import { createTranspilerImportGraphAdapter } from '../transpiler-import-graph.adapter.ts';
 
-const outerFolderPath = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-bun-import-graph-')));
+const outerFolderPath = layTempFolder(afterAll);
 const unitFolderPath = join(outerFolderPath, 'unit');
 
 const SOURCE_LIMIT_BYTES = 1_048_576;
@@ -67,10 +67,6 @@ beforeAll(() => {
 
 afterAll(() => {
   process.chdir(startFolderPath);
-  rmSync(outerFolderPath, {
-    force: true,
-    recursive: true,
-  });
 });
 
 const graph = createTranspilerImportGraphAdapter({

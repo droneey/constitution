@@ -1,17 +1,9 @@
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { INSTRUMENTER_CONSTANTS } from '@stryker-mutator/api/core';
 
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
 import { recognise } from '#/libs/errors';
 
 import { SPEC_SCENARIO } from '../../../application/contracts/__tests__/spec-runner.suite.ts';
@@ -57,6 +49,14 @@ const stuckLitteringSpecPath = UnitRelativePath.create('src/__tests__/stuck-litt
 const renderLitteringSpec = (end: string): string =>
   `import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';\nimport { join } from 'node:path';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  mkdirSync(join(process.env.TMPDIR, 'left/shut'), { recursive: true });\n  writeFileSync(join(process.env.TMPDIR, 'left/shut/file'), '');\n  chmodSync(join(process.env.TMPDIR, 'left/shut'), 0);\n  writeFileSync('littered', '');\n  ${end}\n}, 60_000);\n`;
 
+const emptyingSpecPath = UnitRelativePath.create('src/__tests__/emptying.test.ts');
+
+const EMPTYING_UNIT: Files = {
+  'bunfig.mutation.toml': '[test]\n',
+  [emptyingSpecPath]:
+    "import { rmSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', () => {\n  rmSync(process.env.TMPDIR, { recursive: true });\n});\n",
+} as const;
+
 const LITTERING_UNIT: Files = {
   'bunfig.mutation.toml': '[test]\n',
   [litteringSpecPath]: renderLitteringSpec("throw new Error('broken');"),
@@ -97,12 +97,8 @@ const selectUnitCoverage = (run: SpecRun): MutantCoverage | undefined => {
   };
 };
 
-const laidFolderPaths: string[] = [];
-
 const layUnit = (files: Files): string => {
-  const unitFolderPath = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-bun-bun-test-')));
-
-  laidFolderPaths.push(unitFolderPath);
+  const unitFolderPath = layTempFolder();
 
   for (const [filePath, text] of Object.entries(files)) {
     mkdirSync(dirname(join(unitFolderPath, filePath)), {
@@ -114,14 +110,14 @@ const layUnit = (files: Files): string => {
   return unitFolderPath;
 };
 
-const removeLaidUnits = (): void => {
-  for (const folderPath of laidFolderPaths.splice(0)) {
-    rmSync(folderPath, {
-      force: true,
-      recursive: true,
-    });
-  }
-};
+const deadPid = Bun.spawnSync(
+  [
+    'true',
+  ],
+  {
+    env: {},
+  },
+).pid;
 
 const adapterPath = join(import.meta.dir, '../bun-test-spec-runner.adapter.ts');
 const HELD_SPEC_PATH = 'src/__tests__/held.test.ts';
@@ -233,11 +229,13 @@ export type { Files };
 export {
   COVERED_UNIT,
   crashWorkerDuringRun,
+  deadPid,
+  EMPTYING_UNIT,
+  emptyingSpecPath,
   LITTERING_UNIT,
   layUnit,
   litteringSpecPath,
   RUNAWAY_UNIT,
-  removeLaidUnits,
   runawaySpecPath,
   selectUnitCoverage,
   stuckLitteringSpecPath,

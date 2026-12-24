@@ -1,14 +1,16 @@
-import { chmodSync, mkdtempSync, readdirSync, renameSync, rmSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { chmodSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 
-import { recognise } from '#/libs/errors';
+import { z } from 'zod';
 
 const RUN_FOLDER_PREFIX = 'stryker-bun-run-';
+const runFolderPattern = new RegExp(`^${RUN_FOLDER_PREFIX}(\\d+)-`);
+
 const OWNER_ONLY_MODE = 0o700;
 
-const checkHasCode = (caught: unknown, codes: readonly string[]): boolean =>
-  // Stryker disable next-line ConditionalExpression,LogicalOperator: the system's calls throw only Errors that carry a code, so the check only narrows the type
-  caught instanceof Error && 'code' in caught && codes.includes(String(caught.code));
+const noProcessErrorSchema = z.object({
+  code: z.literal('ESRCH'),
+});
 
 const checkIsAlive = (pid: number): boolean => {
   try {
@@ -17,14 +19,9 @@ const checkIsAlive = (pid: number): boolean => {
     return true;
   } catch (error) {
     // Why: the system refuses the signal to another user's process, which is alive all the same.
-    return !checkHasCode(error, [
-      'ESRCH',
-    ]);
+    return !noProcessErrorSchema.safeParse(error).success;
   }
 };
-
-const createRunFolder = (tempFolderPath: string): string =>
-  mkdtempSync(join(tempFolderPath, `${RUN_FOLDER_PREFIX}${process.pid}-`));
 
 // Why: a spec may shut a folder to its owner to make a read fail, and a shut folder is not removed.
 const openFolders = (folderPath: string): void => {
@@ -40,10 +37,15 @@ const openFolders = (folderPath: string): void => {
 };
 
 const removeRunFolder = (folderPath: string): void => {
-  openFolders(folderPath);
-  rmSync(folderPath, {
-    recursive: true,
-  });
+  try {
+    openFolders(folderPath);
+    rmSync(folderPath, {
+      recursive: true,
+    });
+    // Why: a program a spec left running, or another worker, may change the folder meanwhile;
+    // the verdict of the run stands all the same, and a later worker removes what is left.
+    // ast-grep-ignore: failure-never-dropped-unread@typescript
+  } catch {}
 };
 
 const holdRunFolder = (
@@ -51,7 +53,7 @@ const holdRunFolder = (
 ): Disposable & {
   readonly path: string;
 } => {
-  const path = createRunFolder(tempFolderPath);
+  const path = mkdtempSync(join(tempFolderPath, `${RUN_FOLDER_PREFIX}${process.pid}-`));
 
   return {
     path,
@@ -61,35 +63,16 @@ const holdRunFolder = (
   };
 };
 
-const removeAbandonedRunFolder = (folderPath: string): void => {
-  const claimedPath = createRunFolder(dirname(folderPath));
+const removeAbandonedRunFolders = (tempFolderPath: string): void => {
+  for (const entry of readdirSync(tempFolderPath, {
+    withFileTypes: true,
+  })) {
+    const match = runFolderPattern.exec(entry.name);
 
-  try {
-    // Why: Stryker's workers start at once and find the same folder, and only one of them moves it;
-    // another user's folder is that user's to remove.
-    renameSync(folderPath, claimedPath);
-  } catch (error) {
-    recognise({
-      caught: error,
-      isRecognised: (caught) =>
-        checkHasCode(caught, [
-          'ENOENT',
-          // Stryker disable next-line StringLiteral: the system refuses only another user's folder so, and the specs run as one user
-          'EPERM',
-        ]),
-    });
+    if (entry.isDirectory() && match !== null && !checkIsAlive(Number(match[1]))) {
+      removeRunFolder(join(tempFolderPath, entry.name));
+    }
   }
-
-  removeRunFolder(claimedPath);
 };
 
-const listAbandonedRunFolders = (tempFolderPath: string): readonly string[] =>
-  readdirSync(tempFolderPath)
-    .filter(
-      (folderName) =>
-        folderName.startsWith(RUN_FOLDER_PREFIX) &&
-        !checkIsAlive(Number.parseInt(folderName.slice(RUN_FOLDER_PREFIX.length), 10)),
-    )
-    .map((folderName) => join(tempFolderPath, folderName));
-
-export { holdRunFolder, listAbandonedRunFolders, removeAbandonedRunFolder };
+export { holdRunFolder, removeAbandonedRunFolders };

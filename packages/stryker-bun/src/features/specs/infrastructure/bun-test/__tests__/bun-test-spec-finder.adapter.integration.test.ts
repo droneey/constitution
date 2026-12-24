@@ -2,7 +2,7 @@ import { mkdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 
 import fc from 'fast-check';
 
@@ -13,9 +13,7 @@ import { DefectError, SpecSettingsError, SpecSettingsFailure } from '../../../ap
 import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 import { createBunTestSpecFinderAdapter } from '../bun-test-spec-finder.adapter.ts';
 import type { Files } from './bun-test-unit.fixtures.ts';
-import { layUnit, removeLaidUnits, UNIT } from './bun-test-unit.fixtures.ts';
-
-afterAll(removeLaidUnits);
+import { layUnit, UNIT } from './bun-test-unit.fixtures.ts';
 
 const CONFIG_LIMIT_BYTES = 1_048_576;
 

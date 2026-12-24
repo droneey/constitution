@@ -1,15 +1,17 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it, onTestFinished } from 'bun:test';
 
 import { DryRunStatus, MutantRunStatus, TestStatus } from '@stryker-mutator/api/test-runner';
 
-import { strykerPlugins } from '../main.ts';
+import {
+  deadPid,
+  layUnit,
+} from '#/features/specs/infrastructure/bun-test/__tests__/bun-test-unit.fixtures.ts';
 
-const startFolderPath = process.cwd();
-const unitFolderPath = realpathSync(mkdtempSync(join(tmpdir(), 'stryker-bun-boot-')));
+import { strykerPlugins } from '../main.ts';
 
 const UNIT: Readonly<Record<string, string>> = {
   'bunfig.mutation.toml': '[test]\n',
@@ -18,26 +20,23 @@ const UNIT: Readonly<Record<string, string>> = {
   'src/price.ts': 'export const price = 1;\n',
 } as const;
 
-for (const [filePath, text] of Object.entries(UNIT)) {
-  mkdirSync(dirname(join(unitFolderPath, filePath)), {
-    recursive: true,
-  });
-  writeFileSync(join(unitFolderPath, filePath), text);
-}
+// Why: Stryker starts the program in the unit.
+const enterUnit = (): string => {
+  const startFolderPath = process.cwd();
+  const unitFolderPath = layUnit(UNIT);
 
-afterAll(() => {
-  process.chdir(startFolderPath);
-  rmSync(unitFolderPath, {
-    force: true,
-    recursive: true,
+  process.chdir(unitFolderPath);
+  onTestFinished(() => {
+    process.chdir(startFolderPath);
   });
-});
+
+  return unitFolderPath;
+};
 
 describe('the Stryker entry', () => {
   it('should run the specs of the unit it is started in when Stryker builds its runner', async () => {
     // Arrange
-    process.chdir(unitFolderPath);
-
+    const unitFolderPath = enterUnit();
     const runner = strykerPlugins[0].factory();
 
     // Act
@@ -98,5 +97,20 @@ describe('the Stryker entry', () => {
       },
       mutantRun: MutantRunStatus.Killed,
     });
+  });
+
+  it('should remove what a dead worker left when Stryker builds its runner', () => {
+    // Arrange
+    enterUnit();
+
+    const abandonedPath = join(tmpdir(), `stryker-bun-run-${deadPid}-boot`);
+
+    mkdirSync(abandonedPath);
+
+    // Act
+    strykerPlugins[0].factory();
+
+    // Assert
+    expect(existsSync(abandonedPath)).toBe(false);
   });
 });
