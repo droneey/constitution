@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
 import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
-import { buildTagged } from '../../value-objects/__tests__/preset-settings.fixtures';
 import type { SettingWrite } from '../setting-merge.service';
 import { decideSettingWrites, mergeSettingWrites } from '../setting-merge.service';
+import { buildEntryFinding } from './preset-laws.fixtures';
 
 const KEY = 'tool.json';
 
@@ -21,43 +21,43 @@ const typed = new Set([
   'typescript',
 ]);
 
+const scripted = new Set([
+  'core',
+  'python',
+  'tool',
+]);
+
 const buildEntryWrite = (
   rule: string,
   conditions: ReadonlySet<string>,
-  written: YamlValue,
+  text: string,
 ): SettingWrite => ({
   conditions,
   file: `tool/presets/tool.yaml#${rule}`,
   key: KEY,
   rule,
   selector: undefined,
-  value: written,
+  value: readYaml(text),
 });
 
 const buildBaseWrite = (
   file: string,
   conditions: ReadonlySet<string>,
-  written: YamlValue,
+  text: string,
 ): SettingWrite => ({
   conditions,
   file,
   key: KEY,
   rule: undefined,
   selector: undefined,
-  value: written,
+  value: readYaml(text),
 });
 
-const buildKeyedItem = (field: string, member: YamlValue): YamlValue =>
-  buildTagged(
-    'keyed-item',
-    buildMap({
-      field,
-      item: member,
-    }),
-  );
+const buildLeafClash = (name: string): Finding =>
+  buildEntryFinding(FindingCode.LeafClash, 'r-a', 'r-b', name, 'tool/presets/tool.yaml#r-a');
 
-const buildLeafClash = (detail: readonly string[], subject: string): Finding =>
-  createFinding(LawFamily.PresetEntries, FindingCode.LeafClash, {
+const buildBaseClash = (subject: string, ...detail: readonly string[]): Finding =>
+  createFinding(LawFamily.Presets, FindingCode.BaseClash, {
     detail,
     subject,
   });
@@ -73,158 +73,55 @@ describe('mergeSettingWrites', () => {
       condition: "when maps merge by key at their first writer's place and lists form a union",
       findings: [],
       values: [
-        buildMap({
-          rules: buildMap({
-            names: [
-              'todo',
-              'foo',
-            ],
-            recommended: true,
-          }),
-          workspaces: buildMap({
-            mode: 'isolated',
-          }),
-        }),
+        readYaml(`
+          rules: { names: [todo, foo], recommended: true }
+          workspaces: { mode: isolated }
+        `),
       ],
       writes: [
         buildBaseWrite(
           'tool/presets/tool.yaml',
           plain,
-          buildMap({
-            rules: buildMap({
-              names: [
-                'todo',
-              ],
-              recommended: true,
-            }),
-          }),
+          'rules: { names: [todo], recommended: true }',
         ),
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            workspaces: buildMap({
-              mode: 'isolated',
-            }),
-          }),
-        ),
-        buildEntryWrite(
-          'r-b',
-          plain,
-          buildMap({
-            rules: buildMap({
-              names: [
-                'foo',
-                'todo',
-              ],
-            }),
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'workspaces: { mode: isolated }'),
+        buildEntryWrite('r-b', plain, 'rules: { names: [foo, todo] }'),
       ],
     },
     {
       condition: 'when one entry writes a list alone and its repeats stay as written',
       findings: [],
       values: [
-        buildMap({
-          groups: [
-            'a',
-            ':BLANK_LINE:',
-            'b',
-            ':BLANK_LINE:',
-            'a',
-          ],
-        }),
+        readYaml('groups: [a, ":BLANK_LINE:", b, ":BLANK_LINE:", a]'),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            groups: [
-              'a',
-              ':BLANK_LINE:',
-              'b',
-              ':BLANK_LINE:',
-              'a',
-            ],
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'groups: [a, ":BLANK_LINE:", b, ":BLANK_LINE:", a]'),
       ],
     },
     {
       condition: 'when two entries write a list and one of them repeats an item',
       findings: [
-        buildLeafClash(
-          [
-            'r-b',
-            `${KEY}:groups`,
-            'tool/presets/tool.yaml#r-a',
-          ],
-          'r-a',
-        ),
+        buildLeafClash(`${KEY}:groups`),
       ],
       values: [
-        buildMap({}),
+        readYaml('{}'),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            groups: [
-              'x',
-              'y',
-            ],
-          }),
-        ),
-        buildEntryWrite(
-          'r-b',
-          typed,
-          buildMap({
-            groups: [
-              'y',
-              'x',
-              'x',
-            ],
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'groups: [x, y]'),
+        buildEntryWrite('r-b', typed, 'groups: [y, x, x]'),
       ],
     },
     {
       condition: 'when a base and an entry write a list and the base repeats an item',
       findings: [
-        createFinding(LawFamily.Presets, FindingCode.BaseClash, {
-          detail: [
-            'tool/presets/tool.yaml#r-a',
-            `${KEY}:groups`,
-          ],
-          subject: 'tool/presets/tool.yaml',
-        }),
+        buildBaseClash('tool/presets/tool.yaml', 'tool/presets/tool.yaml#r-a', `${KEY}:groups`),
       ],
       values: [
-        buildMap({}),
+        readYaml('{}'),
       ],
       writes: [
-        buildBaseWrite(
-          'tool/presets/tool.yaml',
-          plain,
-          buildMap({
-            groups: [
-              'x',
-              'x',
-            ],
-          }),
-        ),
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            groups: [
-              'y',
-            ],
-          }),
-        ),
+        buildBaseWrite('tool/presets/tool.yaml', plain, 'groups: [x, x]'),
+        buildEntryWrite('r-a', plain, 'groups: [y]'),
       ],
     },
     {
@@ -264,14 +161,7 @@ describe('mergeSettingWrites', () => {
     {
       condition: 'when two entries write a scalar apart under the same conditions',
       findings: [
-        buildLeafClash(
-          [
-            'r-b',
-            `${KEY}:`,
-            'tool/presets/tool.yaml#r-a',
-          ],
-          'r-a',
-        ),
+        buildLeafClash(`${KEY}:`),
       ],
       values: [],
       writes: [
@@ -280,254 +170,119 @@ describe('mergeSettingWrites', () => {
       ],
     },
     {
-      condition: 'when two bases write a scalar apart under the same conditions',
+      condition:
+        'when two entries write a scalar apart under conditions neither of which includes the other',
       findings: [
-        createFinding(LawFamily.Presets, FindingCode.BaseClash, {
-          detail: [
-            'tool/presets/tool.yaml#2',
-            `${KEY}:`,
-          ],
-          subject: 'tool/presets/tool.yaml#1',
-        }),
+        buildLeafClash(`${KEY}:`),
       ],
       values: [],
       writes: [
-        buildBaseWrite('tool/presets/tool.yaml#1', plain, 1),
-        buildBaseWrite('tool/presets/tool.yaml#2', plain, 2),
+        buildEntryWrite('r-a', scripted, 'compact'),
+        buildEntryWrite('r-b', typed, 'roomy'),
+      ],
+    },
+    {
+      condition: 'when two bases write a scalar apart under the same conditions',
+      findings: [
+        buildBaseClash('tool/presets/tool.yaml#1', 'tool/presets/tool.yaml#2', `${KEY}:`),
+      ],
+      values: [],
+      writes: [
+        buildBaseWrite('tool/presets/tool.yaml#1', plain, '1'),
+        buildBaseWrite('tool/presets/tool.yaml#2', plain, '2'),
       ],
     },
     {
       condition: 'when two entries write a map and a scalar at one place under the same conditions',
       findings: [
-        buildLeafClash(
-          [
-            'r-b',
-            `${KEY}:message`,
-            'tool/presets/tool.yaml#r-a',
-          ],
-          'r-a',
-        ),
+        buildLeafClash(`${KEY}:message`),
       ],
       values: [
-        buildMap({}),
+        readYaml('{}'),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            message: 'short',
-          }),
-        ),
-        buildEntryWrite(
-          'r-b',
-          plain,
-          buildMap({
-            message: buildMap({
-              text: 'short',
-            }),
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'message: short'),
+        buildEntryWrite('r-b', plain, 'message: { text: short }'),
       ],
     },
     {
       condition: 'when entries fill one item of a list by its field beside a plain item',
       findings: [],
       values: [
-        buildMap({
-          forbidden: [
-            buildKeyedItem(
-              'name',
-              buildMap({
-                name: 'no-cycle',
-                from: buildMap({
-                  path: '^a',
-                }),
-                severity: 'error',
-              }),
-            ),
-            'plain',
-          ],
-        }),
+        readYaml(`
+          forbidden:
+            - !keyed-item { field: name, item: { name: no-cycle, from: { path: ^a }, severity: error } }
+            - plain
+        `),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            'forbidden[name=no-cycle]': buildMap({
-              from: buildMap({
-                path: '^a',
-              }),
-            }),
-          }),
-        ),
-        buildEntryWrite(
-          'r-b',
-          plain,
-          buildMap({
-            forbidden: [
-              'plain',
-            ],
-          }),
-        ),
-        buildEntryWrite(
-          'r-a',
-          typed,
-          buildMap({
-            'forbidden[name=no-cycle]': buildMap({
-              severity: 'error',
-            }),
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'forbidden[name=no-cycle]: { from: { path: ^a } }'),
+        buildEntryWrite('r-b', plain, 'forbidden: [plain]'),
+        buildEntryWrite('r-a', typed, 'forbidden[name=no-cycle]: { severity: error }'),
       ],
     },
     {
       condition: 'as one item where a plain item has the field a key selects',
       findings: [],
       values: [
-        buildMap({
-          forbidden: [
-            buildKeyedItem(
-              'name',
-              buildMap({
-                name: 'no-cycle',
-                severity: 'error',
-              }),
-            ),
-          ],
-        }),
+        readYaml(`
+          forbidden:
+            - !keyed-item { field: name, item: { name: no-cycle, severity: error } }
+        `),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            forbidden: [
-              buildMap({
-                name: 'no-cycle',
-                severity: 'warn',
-              }),
-            ],
-          }),
-        ),
-        buildEntryWrite(
-          'r-b',
-          typed,
-          buildMap({
-            'forbidden[name=no-cycle]': buildMap({
-              severity: 'error',
-            }),
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'forbidden: [{ name: no-cycle, severity: warn }]'),
+        buildEntryWrite('r-b', typed, 'forbidden[name=no-cycle]: { severity: error }'),
       ],
     },
     {
       condition: 'as an item that holds only its field where a key writes it a scalar',
       findings: [],
       values: [
-        buildMap({
-          forbidden: [
-            buildKeyedItem(
-              'name',
-              buildMap({
-                name: 'no-cycle',
-              }),
-            ),
-          ],
-        }),
+        readYaml(`
+          forbidden:
+            - !keyed-item { field: name, item: { name: no-cycle } }
+        `),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            'forbidden[name=no-cycle]': 'error',
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'forbidden[name=no-cycle]: error'),
       ],
     },
     {
       condition: 'as two items where keys select two values of a field',
       findings: [],
       values: [
-        buildMap({
-          forbidden: [
-            buildKeyedItem(
-              'name',
-              buildMap({
-                name: 'no-cycle',
-                severity: 'error',
-              }),
-            ),
-            buildKeyedItem(
-              'name',
-              buildMap({
-                name: 'no-orphan',
-                severity: 'warn',
-              }),
-            ),
-          ],
-        }),
+        readYaml(`
+          forbidden:
+            - !keyed-item { field: name, item: { name: no-cycle, severity: error } }
+            - !keyed-item { field: name, item: { name: no-orphan, severity: warn } }
+        `),
       ],
       writes: [
         buildEntryWrite(
           'r-a',
           plain,
-          buildMap({
-            'forbidden[name=no-cycle]': buildMap({
-              severity: 'error',
-            }),
-            'forbidden[name=no-orphan]': buildMap({
-              severity: 'warn',
-            }),
-          }),
+          `
+            forbidden[name=no-cycle]: { severity: error }
+            forbidden[name=no-orphan]: { severity: warn }
+          `,
         ),
       ],
     },
     {
       condition: 'with the clash of two entries in an item a key selects, named by the key',
       findings: [
-        buildLeafClash(
-          [
-            'r-b',
-            `${KEY}:forbidden[name=no-cycle].severity`,
-            'tool/presets/tool.yaml#r-a',
-          ],
-          'r-a',
-        ),
+        buildLeafClash(`${KEY}:forbidden[name=no-cycle].severity`),
       ],
       values: [
-        buildMap({
-          forbidden: [
-            buildKeyedItem(
-              'name',
-              buildMap({
-                name: 'no-cycle',
-              }),
-            ),
-          ],
-        }),
+        readYaml(`
+          forbidden:
+            - !keyed-item { field: name, item: { name: no-cycle } }
+        `),
       ],
       writes: [
-        buildEntryWrite(
-          'r-a',
-          plain,
-          buildMap({
-            'forbidden[name=no-cycle]': buildMap({
-              severity: 'error',
-            }),
-          }),
-        ),
-        buildEntryWrite(
-          'r-b',
-          plain,
-          buildMap({
-            'forbidden[name=no-cycle]': buildMap({
-              severity: 'warn',
-            }),
-          }),
-        ),
+        buildEntryWrite('r-a', plain, 'forbidden[name=no-cycle]: { severity: error }'),
+        buildEntryWrite('r-b', plain, 'forbidden[name=no-cycle]: { severity: warn }'),
       ],
     },
   ])('should merge what a file is written $condition', ({ findings, values, writes }) => {

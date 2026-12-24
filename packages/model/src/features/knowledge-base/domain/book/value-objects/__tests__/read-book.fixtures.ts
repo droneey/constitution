@@ -1,5 +1,6 @@
 import type { YamlRead, YamlRefusal, YamlValue } from '../../../document/value-objects';
 import { YamlReadStatus } from '../../../document/value-objects';
+import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { joinRequiredBooks } from '../../../library/value-objects';
 import { requireDefined } from '../../../shared/utils';
 import { draftBook, readDraftedBook } from '../../services';
@@ -29,6 +30,10 @@ type BookFilesOf = Readonly<Record<string, FileOf>>;
 
 const buildMap = (entries: Readonly<Record<string, YamlValue>>): ReadonlyMap<string, YamlValue> =>
   new Map(Object.entries(entries));
+
+const buildYamlFile = (text: string): FileOf => ({
+  yaml: readYaml(text),
+});
 
 const emptyVocabulary: YamlValue = buildMap({
   concepts: [],
@@ -189,6 +194,7 @@ export {
   buildMap,
   buildReadBook,
   buildRuleFile,
+  buildYamlFile,
   emptyVocabulary,
   listBookReads,
   listFileReads,

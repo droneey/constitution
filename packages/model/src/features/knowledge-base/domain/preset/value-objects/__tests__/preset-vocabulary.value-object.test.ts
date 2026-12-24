@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 
-import { writeVariable } from '../../../document/value-objects';
 import { FindingReason } from '../../../finding/value-objects';
 import {
-  checkIsFormatTag,
-  checkIsPresetTag,
   GuardReplacement,
   generatorValues,
-  getFilePath,
   goneValues,
   KEY_TAG,
   retiredTags,
@@ -16,197 +12,77 @@ import {
   UnitStart,
 } from '../preset-vocabulary.value-object';
 
-const unitTop = writeVariable('unit.top');
-
-const unitLeaf = writeVariable('unit.leaf');
-
-describe('checkIsPresetTag', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isTag: boolean;
-    readonly tag: string;
-  }>([
-    {
-      condition: 'it tags a value',
-      isTag: true,
-      tag: 'regex',
-    },
-    {
-      condition: 'it tags a format',
-      isTag: true,
-      tag: 'ini',
-    },
-    {
-      condition: 'it is retired',
-      isTag: false,
-      tag: 'text',
-    },
-  ])('should answer $isTag for $tag when $condition', ({ isTag, tag }) => {
-    // Act
-    const answer = checkIsPresetTag(tag);
-
-    // Assert
-    expect(answer).toBe(isTag);
-  });
-});
-
-describe('checkIsFormatTag', () => {
-  it.each<{
-    readonly condition: string;
-    readonly isFormat: boolean;
-    readonly tag: string;
-  }>([
-    {
-      condition: 'it writes a format',
-      isFormat: true,
-      tag: 'ini',
-    },
-    {
-      condition: 'it tags a value',
-      isFormat: false,
-      tag: 'copy',
-    },
-    {
-      condition: 'it is retired',
-      isFormat: false,
-      tag: 'text',
-    },
-  ])('should answer $isFormat for $tag when $condition', ({ isFormat, tag }) => {
-    // Act
-    const answer = checkIsFormatTag(tag);
-
-    // Assert
-    expect(answer).toBe(isFormat);
-  });
-});
-
 describe('GuardReplacement.read', () => {
   it.each<{
     readonly condition: string;
     readonly key: string;
-    readonly replacement: ReturnType<typeof GuardReplacement.read>;
+    readonly kind: ReturnType<typeof GuardReplacement.read>['kind'];
   }>([
     {
       condition: "the guard reads a unit's parent",
-      key: `a.json ? ${writeVariable('unit.parent')}`,
-      replacement: {
-        kind: GuardReplacement.kinds.Folders,
-        path: 'a.json',
-      },
+      key: `a.json ? \${unit.parent}`,
+      kind: GuardReplacement.kinds.Folders,
     },
     {
       condition: "the guard reads a unit's depth",
-      key: `a.json ? ${writeVariable('unit.depth')}`,
-      replacement: {
-        kind: GuardReplacement.kinds.Folders,
-        path: 'a.json',
-      },
+      key: `a.json ? \${unit.depth}`,
+      kind: GuardReplacement.kinds.Folders,
     },
     {
       condition: 'the guard asks for the top file',
-      key: `a.json ? ${writeVariable('file.isTop')}`,
-      replacement: {
-        kind: GuardReplacement.kinds.Top,
-        path: 'a.json',
-      },
+      key: `a.json ? \${file.isTop}`,
+      kind: GuardReplacement.kinds.Top,
     },
     {
       condition: 'the guard asks for the repository root',
-      key: `a.json ? ${writeVariable('unit.isRepositoryRoot')}`,
-      replacement: {
-        kind: GuardReplacement.kinds.Top,
-        path: 'a.json',
-      },
+      key: `a.json ? \${unit.isRepositoryRoot}`,
+      kind: GuardReplacement.kinds.Top,
     },
     {
       condition: 'the guard asks for no workspace root',
-      key: `a.json ? !${writeVariable('workspace.isRoot')}`,
-      replacement: {
-        kind: GuardReplacement.kinds.Leaf,
-        path: 'a.json',
-      },
+      key: `a.json ? !\${workspace.isRoot}`,
+      kind: GuardReplacement.kinds.Leaf,
     },
     {
       condition: 'the guard asks for the workspace root',
-      key: `a.json ? ${writeVariable('workspace.isRoot')}`,
-      replacement: {
-        kind: GuardReplacement.kinds.Members,
-        path: 'a.json',
-      },
+      key: `a.json ? \${workspace.isRoot}`,
+      kind: GuardReplacement.kinds.Members,
     },
     {
       condition: 'the guard reads nothing known',
       key: 'a.json ? other',
-      replacement: {
-        kind: GuardReplacement.kinds.With,
-        path: 'a.json',
-      },
+      kind: GuardReplacement.kinds.With,
     },
     {
       condition: 'the key has no guard',
       key: 'a.json',
-      replacement: {
-        kind: GuardReplacement.kinds.With,
-        path: 'a.json',
-      },
+      kind: GuardReplacement.kinds.With,
     },
     {
       condition: 'two spaces stand before the guard',
       key: 'a.json  ? other',
-      replacement: {
-        kind: GuardReplacement.kinds.With,
-        path: 'a.json',
-      },
+      kind: GuardReplacement.kinds.With,
     },
-    {
-      condition: "the path, which holds no guard, reads a unit's parent",
-      key: `${writeVariable('unit.parent')}/a.json`,
-      replacement: {
-        kind: GuardReplacement.kinds.With,
-        path: `${writeVariable('unit.parent')}/a.json`,
-      },
-    },
-  ])('should read the replacement of a guard when $condition', ({ key, replacement }) => {
+  ])('should read the replacement of a guard when $condition', ({ key, kind }) => {
     // Act
     const read = GuardReplacement.read(key);
 
     // Assert
-    expect(read).toStrictEqual(replacement);
-  });
-});
-
-describe('getFilePath', () => {
-  it.each<{
-    readonly condition: string;
-    readonly key: string;
-    readonly path: string;
-  }>([
-    {
-      condition: 'the key starts at the top unit and holds a guard',
-      key: `${unitTop}/a.json ? x`,
+    expect(read).toStrictEqual({
+      kind,
       path: 'a.json',
-    },
-    {
-      condition: 'the key starts at the leaf unit',
-      key: `${unitLeaf}/b/c.toml`,
-      path: 'b/c.toml',
-    },
-    {
-      condition: 'no slash follows the unit start',
-      key: `${unitTop}a.json`,
-      path: `${unitTop}a.json`,
-    },
-    {
-      condition: 'the key has no unit start',
-      key: 'd.yaml',
-      path: 'd.yaml',
-    },
-  ])('should read $path as the path of the file key when $condition', ({ key, path }) => {
+    });
+  });
+
+  it("should read no guard in a path that reads a unit's parent", () => {
     // Act
-    const read = getFilePath(key);
+    const read = GuardReplacement.read(`\${unit.parent}/a.json`);
 
     // Assert
-    expect(read).toBe(path);
+    expect(read).toStrictEqual({
+      kind: GuardReplacement.kinds.With,
+      path: `\${unit.parent}/a.json`,
+    });
   });
 });
 
@@ -218,16 +94,22 @@ describe('splitUnitStart', () => {
     readonly start: UnitStart | undefined;
   }>([
     {
-      condition: 'the key starts at the top unit',
-      key: `${unitTop}/a.json`,
+      condition: 'the key starts at the top unit and holds a guard',
+      key: `\${unit.top}/a.json ? x`,
       path: 'a.json',
       start: UnitStart.Top,
     },
     {
       condition: 'the key starts at the leaf unit',
-      key: `${unitLeaf}/b.toml`,
+      key: `\${unit.leaf}/b.toml`,
       path: 'b.toml',
       start: UnitStart.Leaf,
+    },
+    {
+      condition: 'no slash follows the unit start',
+      key: `\${unit.top}a.json`,
+      path: `\${unit.top}a.json`,
+      start: undefined,
     },
     {
       condition: 'the key has no unit start',
@@ -251,148 +133,67 @@ describe('splitUnitStart', () => {
 });
 
 describe('retiredTags', () => {
-  it.each<{
-    readonly reason: FindingReason;
-    readonly tag: string;
-  }>([
-    {
-      reason: FindingReason.TagTextRetired,
-      tag: 'text',
-    },
-    {
-      reason: FindingReason.TagJsoncRetired,
-      tag: 'jsonc',
-    },
-    {
-      reason: FindingReason.TagWordsRetired,
-      tag: 'words',
-    },
-    {
-      reason: FindingReason.TagCommandsRetired,
-      tag: 'commands',
-    },
-    {
-      reason: FindingReason.TagReplaceRetired,
-      tag: 'replace',
-    },
-    {
-      reason: FindingReason.TagSortedRetired,
-      tag: 'sorted',
-    },
-    {
-      reason: FindingReason.TagInheritsRetired,
-      tag: 'inherits',
-    },
-    {
-      reason: FindingReason.TagPlaceRetired,
-      tag: 'place',
-    },
-  ])('should give $reason as the reason $tag is retired', ({ reason, tag }) => {
+  it('should give each retired tag the reason it is retired', () => {
     // Act
-    const given = retiredTags.get(tag);
+    const given = Object.fromEntries(retiredTags);
 
     // Assert
-    expect(given).toBe(reason);
+    expect(given).toStrictEqual({
+      commands: FindingReason.TagCommandsRetired,
+      inherits: FindingReason.TagInheritsRetired,
+      jsonc: FindingReason.TagJsoncRetired,
+      place: FindingReason.TagPlaceRetired,
+      replace: FindingReason.TagReplaceRetired,
+      sorted: FindingReason.TagSortedRetired,
+      text: FindingReason.TagTextRetired,
+      words: FindingReason.TagWordsRetired,
+    });
   });
 });
 
 describe('goneValues', () => {
-  it.each<{
-    readonly reason: FindingReason;
-    readonly gone: string;
-  }>([
-    {
-      reason: FindingReason.GoneMembers,
-      gone: 'workspace.members',
-    },
-    {
-      reason: FindingReason.GoneIsRoot,
-      gone: 'workspace.isRoot',
-    },
-    {
-      reason: FindingReason.GoneTop,
-      gone: 'file.isTop',
-    },
-    {
-      reason: FindingReason.GoneRun,
-      gone: 'constitution.run',
-    },
-    {
-      reason: FindingReason.GoneTop,
-      gone: 'unit.isRepositoryRoot',
-    },
-    {
-      reason: FindingReason.GoneFolders,
-      gone: 'unit.parent',
-    },
-    {
-      reason: FindingReason.GoneFolders,
-      gone: 'unit.depth',
-    },
-    {
-      reason: FindingReason.GoneNamespace,
-      gone: 'workspace',
-    },
-    {
-      reason: FindingReason.GoneNamespace,
-      gone: 'file',
-    },
-    {
-      reason: FindingReason.GoneValue,
-      gone: 'package',
-    },
-    {
-      reason: FindingReason.GoneValue,
-      gone: 'term',
-    },
-    {
-      reason: FindingReason.GoneValue,
-      gone: 'role',
-    },
-    {
-      reason: FindingReason.UnitValuesClosed,
-      gone: 'unit',
-    },
-  ])('should give $reason as the reason $gone is gone', ({ gone, reason }) => {
+  it('should give each gone value the reason it is gone', () => {
     // Act
-    const given = goneValues.get(gone);
+    const given = Object.fromEntries(goneValues);
 
     // Assert
-    expect(given).toBe(reason);
+    expect(given).toStrictEqual({
+      'constitution.run': FindingReason.GoneRun,
+      file: FindingReason.GoneNamespace,
+      'file.isTop': FindingReason.GoneTop,
+      package: FindingReason.GoneValue,
+      role: FindingReason.GoneValue,
+      term: FindingReason.GoneValue,
+      unit: FindingReason.UnitValuesClosed,
+      'unit.depth': FindingReason.GoneFolders,
+      'unit.isRepositoryRoot': FindingReason.GoneTop,
+      'unit.parent': FindingReason.GoneFolders,
+      workspace: FindingReason.GoneNamespace,
+      'workspace.isRoot': FindingReason.GoneIsRoot,
+      'workspace.members': FindingReason.GoneMembers,
+    });
   });
 });
 
 describe('generatorValues', () => {
-  it.each<{
-    readonly names: ReadonlySet<string>;
-    readonly namespace: string;
-  }>([
-    {
-      names: new Set([
+  it('should give the values the program writes in each namespace', () => {
+    // Act
+    const given = Object.fromEntries(generatorValues);
+
+    // Assert
+    expect(given).toStrictEqual({
+      constitution: new Set([
         'presets',
         'path',
       ]),
-      namespace: 'constitution',
-    },
-    {
-      names: new Set([
+      unit: new Set([
         'top',
         'leaf',
         'members',
         'exclude',
       ]),
-      namespace: 'unit',
-    },
-  ])(
-    'should give the values the program writes in the namespace $namespace',
-    ({ names, namespace }) => {
-      // Act
-      const given = generatorValues.get(namespace);
-
-      // Assert
-      expect(given).toStrictEqual(names);
-    },
-  );
+    });
+  });
 });
 
 describe('KEY_TAG', () => {

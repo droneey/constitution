@@ -3,138 +3,80 @@ import { describe, expect, it } from 'bun:test';
 import {
   buildConcept,
   buildJoinedBook,
-  buildMap,
   buildReadBook,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
+import type { Reference } from '../../../contents/value-objects';
 import { BookValues, RecordKind, ReferenceVia } from '../../../contents/value-objects';
-import { writeVariable } from '../../../document/value-objects';
-import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
 import { BookWords } from '../../../vocabulary/value-objects';
-import { buildMarker } from '../../value-objects/__tests__/preset-settings.fixtures';
 import { listPresetFindings } from '../preset-findings.service';
 import {
   baseFiles,
-  buildChapter,
-  buildGlobMarker,
+  buildEntryFinding,
   buildRule,
-  emptyVocabularyFile,
-  noMarkers,
+  libFiles,
+  requiringLib,
 } from './preset-laws.fixtures';
 
 const ENTRY_FILE = 'core/_code/presets/tool.yaml';
 
 const own = buildReadBook('std', {
   ...baseFiles,
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [
-        'lib:code',
-      ],
-    }),
-  },
-  'core/_code/markers.yaml': {
-    yaml: [
-      buildGlobMarker({
-        concept: 'src-file',
-        globs: [
-          `${writeVariable('parameter.folder-name')}/**`,
-        ],
-        id: 'src-file.path',
-        negatives: [],
-        positives: [],
-      }),
-    ],
-  },
-  'core/_code/presets/tool.yaml': {
-    yaml: buildMap({
-      'lib/r-lib': [
-        buildMap({
-          'b.json': buildMap({
-            k: buildMarker('lib/thing'),
-          }),
-        }),
-      ],
-      'r-a': [
-        buildMap({
-          'a.json': buildMap({
-            k: buildMarker('artefact'),
-            l: buildMarker('lib/thing'),
-            m: buildMarker('src-file'),
-          }),
-        }),
-      ],
-    }),
-  },
-  'core/presets/tool.yaml': {
-    yaml: buildMap({
-      '*': [
-        buildMap({
-          'NOTES.txt': [
-            'shared',
-            'shared',
-          ],
-        }),
-      ],
-    }),
-  },
+  'book.yaml': requiringLib,
+  'core/_code/markers.yaml': buildYamlFile(`
+    - id: src-file.path
+      concept: src-file
+      glob: ["\${parameter.folder-name}/**"]
+      pos: []
+      neg: []
+  `),
+  'core/_code/presets/tool.yaml': buildYamlFile(`
+    lib/r-lib: [{ b.json: { k: "\${marker.lib/thing}" } }]
+    r-a:
+      - a.json:
+          k: \${marker.artefact}
+          l: \${marker.lib/thing}
+          m: \${marker.src-file}
+  `),
+  'core/presets/tool.yaml': buildYamlFile('"*": [{ NOTES.txt: [shared, shared] }]'),
 });
 
 const lib = buildReadBook('lib', {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'lib',
-      requires: [],
-    }),
-  },
-  'core/_code/markers.yaml': noMarkers,
+  ...libFiles,
   'core/_code/rules/r-lib.md': buildRule({
     about: undefined,
     statement: 'Keep every **thing** short.',
-    with: [],
   }),
-  'core/_code/vocabulary.yaml': emptyVocabularyFile,
-  'core/chapter.yaml': buildChapter([]),
-  'core/markers.yaml': noMarkers,
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'thing',
-        }),
-      ],
-      'fact-types': [],
-      parameters: [],
-    }),
-  },
+  'core/vocabulary.yaml': buildVocabulary({
+    concepts: [
+      buildConcept({
+        id: 'thing',
+      }),
+    ],
+  }),
 });
 
 const about = buildReadBook('std', {
   ...baseFiles,
-  'core/_code/presets/tool.yaml': {
-    yaml: buildMap({
-      'r-a': [
-        buildMap({
-          'a.json': buildMap({
-            k: buildMarker('src-file'),
-            l: buildMarker('artefact'),
-          }),
-        }),
-      ],
-      'r-b': [
-        buildMap({
-          'b.json': buildMap({
-            k: buildMarker('artefact'),
-          }),
-        }),
-      ],
-    }),
-  },
+  'core/_code/presets/tool.yaml': buildYamlFile(`
+    r-a: [{ a.json: { k: "\${marker.src-file}", l: "\${marker.artefact}" } }]
+    r-b: [{ b.json: { k: "\${marker.artefact}" } }]
+  `),
   'core/_code/rules/r-b.md': buildRule({
     about: undefined,
     statement: 'Keep it short.',
-    with: [],
   }),
+});
+
+const buildReference = (to: Reference['to']): Reference => ({
+  from: {
+    id: 'r-a',
+    kind: RecordKind.Rule,
+  },
+  to,
+  via: ReferenceVia.Statement,
 });
 
 describe('listPresetFindings', () => {
@@ -144,80 +86,39 @@ describe('listPresetFindings', () => {
       lib,
     ]);
     const values = BookValues.create(read);
-    const words = BookWords.create(read, values);
 
     // Act
     const found = listPresetFindings(read, {
       references: [
-        {
-          from: {
-            id: 'r-a',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'artefact',
-            kind: RecordKind.Concept,
-          },
-          via: ReferenceVia.Statement,
-        },
-        {
-          from: {
-            id: 'r-a',
-            kind: RecordKind.Rule,
-          },
-          to: {
-            id: 'max-lines',
-            kind: RecordKind.Parameter,
-          },
-          via: ReferenceVia.Statement,
-        },
+        buildReference({
+          id: 'artefact',
+          kind: RecordKind.Concept,
+        }),
+        buildReference({
+          id: 'max-lines',
+          kind: RecordKind.Parameter,
+        }),
       ],
       values,
-      words,
+      words: BookWords.create(read, values),
     });
 
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        {
-          code: FindingCode.PresetReadsForeignMarker,
-          detail: [
-            'lib/thing',
-            ENTRY_FILE,
-          ],
-          family: LawFamily.PresetEntries,
-          subject: 'r-a',
-        },
-        {
-          code: FindingCode.JoinEmpty,
-          detail: [
-            'lib/thing',
-            ENTRY_FILE,
-          ],
-          family: LawFamily.PresetEntries,
-          subject: 'lib/r-lib',
-        },
-        {
-          code: FindingCode.JoinEmpty,
-          detail: [
-            'lib/thing',
-            ENTRY_FILE,
-          ],
-          family: LawFamily.PresetEntries,
-          subject: 'r-a',
-        },
+        buildEntryFinding(FindingCode.PresetReadsForeignMarker, 'r-a', 'lib/thing', ENTRY_FILE),
+        buildEntryFinding(FindingCode.JoinEmpty, 'lib/r-lib', 'lib/thing', ENTRY_FILE),
+        buildEntryFinding(FindingCode.JoinEmpty, 'r-a', 'lib/thing', ENTRY_FILE),
       ],
       notes: [
-        {
-          code: FindingCode.BaseLiteralIsName,
+        createFinding(LawFamily.Presets, FindingCode.BaseLiteralIsName, {
           detail: [
             'folder-name',
             'shared',
             'NOTES.txt:',
           ],
-          family: LawFamily.Presets,
           subject: 'core/presets/tool.yaml',
-        },
+        }),
       ],
     });
   });
@@ -226,7 +127,6 @@ describe('listPresetFindings', () => {
     // Arrange
     const { read } = buildJoinedBook(about, []);
     const values = BookValues.create(read);
-    const words = BookWords.create(read, values);
 
     // Act
     const found = listPresetFindings(read, {
@@ -243,42 +143,25 @@ describe('listPresetFindings', () => {
           via: ReferenceVia.Concept,
         },
         {
+          ...buildReference({
+            id: 'artefact',
+            kind: RecordKind.Marker,
+          }),
           from: {
             id: 'r-b',
             kind: RecordKind.Rule,
           },
-          to: {
-            id: 'artefact',
-            kind: RecordKind.Marker,
-          },
-          via: ReferenceVia.Statement,
         },
       ],
       values,
-      words,
+      words: BookWords.create(read, values),
     });
 
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        {
-          code: FindingCode.PresetReadsForeignMarker,
-          detail: [
-            'artefact',
-            ENTRY_FILE,
-          ],
-          family: LawFamily.PresetEntries,
-          subject: 'r-a',
-        },
-        {
-          code: FindingCode.PresetReadsForeignMarker,
-          detail: [
-            'artefact',
-            ENTRY_FILE,
-          ],
-          family: LawFamily.PresetEntries,
-          subject: 'r-b',
-        },
+        buildEntryFinding(FindingCode.PresetReadsForeignMarker, 'r-a', 'artefact', ENTRY_FILE),
+        buildEntryFinding(FindingCode.PresetReadsForeignMarker, 'r-b', 'artefact', ENTRY_FILE),
       ],
       notes: [],
     });

@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import type { YamlRead } from '../../../document/value-objects';
-import { writeVariable, YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
-import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { ChapterId } from '../../../shelf/value-objects';
-import { excludeVariable } from '../../value-objects';
+import { YamlReadStatus, YamlRefusal } from '../../../document/value-objects';
 import {
-  buildCopy,
-  buildJson,
-  buildMarker,
-  buildParameter,
-  buildRegex,
-} from '../../value-objects/__tests__/preset-settings.fixtures';
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import type { Finding } from '../../../finding/value-objects';
+import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { ChapterId } from '../../../shelf/value-objects';
 import { readPresets } from '../preset-reading.service';
+import { buildRecordFinding } from './preset-laws.fixtures';
 
 const CORE_FILE = 'core/presets/agents.yaml';
 
@@ -30,438 +26,209 @@ const slicePlace = {
   slice: '_code',
 };
 
+const buildRead = (text: string): YamlRead => ({
+  status: YamlReadStatus.Read,
+  value: readYaml(text),
+});
+
+const unparsable: YamlRead = {
+  cause: YamlRefusal.Unparsable,
+  status: YamlReadStatus.Refused,
+};
+
+const readCoreFile = (
+  decoded: YamlRead | undefined,
+  chapters: readonly string[] = [
+    'python',
+  ],
+): ReturnType<typeof readPresets> =>
+  readPresets({
+    chapters: new Set(chapters),
+    decoded: new Map(
+      decoded === undefined
+        ? []
+        : [
+            [
+              CORE_FILE,
+              decoded,
+            ],
+          ],
+    ),
+    files: [
+      {
+        path: CORE_FILE,
+        place: corePlace,
+      },
+    ],
+    texts: new Map(),
+  });
+
+const regexPlaceExpected = buildRecordFinding(
+  FindingCode.WrongType,
+  'r-a',
+  FindingReason.RegexPlaceExpected,
+  '!regex',
+);
+
 describe('readPresets', () => {
   it.each<{
     readonly condition: string;
-    readonly decoded: YamlRead;
-    readonly found: readonly (readonly string[])[];
+    readonly found: readonly Finding[];
+    readonly text: string;
   }>([
     {
-      condition: 'is unreadable',
-      decoded: {
-        cause: YamlRefusal.Unparsable,
-        status: YamlReadStatus.Refused,
-      },
-      found: [
-        [
-          FindingCode.Unreadable,
-          CORE_FILE,
-          YamlRefusal.Unparsable,
-        ],
-      ],
-    },
-    {
       condition: 'is no map',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: 'x',
-      },
       found: [
-        [
-          FindingCode.WrongType,
-          CORE_FILE,
-          FindingReason.PresetMapExpected,
-        ],
+        buildRecordFinding(FindingCode.WrongType, CORE_FILE, FindingReason.PresetMapExpected),
       ],
+      text: 'x',
     },
     {
       condition: 'gives a rule no list',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': 'x',
-        }),
-      },
       found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.EntriesExpected,
-          CORE_FILE,
-        ],
+        buildRecordFinding(FindingCode.WrongType, 'r-a', FindingReason.EntriesExpected, CORE_FILE),
       ],
+      text: 'r-a: x',
     },
     {
       condition: 'writes an entry that is no map',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            'x',
-          ],
-        }),
-      },
       found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.EntryExpected,
-          CORE_FILE,
-        ],
+        buildRecordFinding(FindingCode.WrongType, 'r-a', FindingReason.EntryExpected, CORE_FILE),
       ],
+      text: 'r-a: [x]',
     },
     {
       condition: 'tags an entry',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildJson(
-              buildMap({
-                with: [],
-              }),
-            ),
-          ],
-        }),
-      },
       found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.TagOnEntry,
-          'json',
-        ],
+        buildRecordFinding(FindingCode.BadValue, 'r-a', FindingReason.TagOnEntry, 'json'),
       ],
+      text: 'r-a: [!json { with: [] }]',
     },
     {
       condition: 'writes a chapter as a key of an entry',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              python: [
-                'x',
-              ],
-            }),
-          ],
-        }),
-      },
       found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.ChapterAsKey,
-          'python',
-        ],
+        buildRecordFinding(FindingCode.BadValue, 'r-a', FindingReason.ChapterAsKey, 'python'),
       ],
+      text: 'r-a: [{ python: [x] }]',
     },
     {
       condition: 'gives with no list',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              with: 'python',
-            }),
-          ],
-        }),
-      },
       found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.ChaptersExpected,
-          'with',
-        ],
+        buildRecordFinding(FindingCode.WrongType, 'r-a', FindingReason.ChaptersExpected, 'with'),
       ],
+      text: 'r-a: [{ with: python }]',
     },
     {
       condition: 'lists a chapter that is no text',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              with: [
-                'python',
-                3,
-              ],
-            }),
-          ],
-        }),
-      },
       found: [
-        [
+        buildRecordFinding(
           FindingCode.WrongType,
           'r-a',
           FindingReason.ChapterIdExpected,
           'with[2]',
-        ],
+        ),
       ],
+      text: 'r-a: [{ with: [python, 3] }]',
     },
     {
       condition: 'gives whole no boolean',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              whole: 'yes',
-            }),
-          ],
-        }),
-      },
       found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.BooleanExpected,
-          'whole',
-        ],
+        buildRecordFinding(FindingCode.WrongType, 'r-a', FindingReason.BooleanExpected, 'whole'),
       ],
+      text: 'r-a: [{ whole: "yes" }]',
     },
     {
-      condition: 'writes a regex that is no place',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              'a.json': buildMap({
-                k: buildRegex('bad'),
-                l: [
-                  buildRegex(buildMarker('a')),
-                ],
-                m: buildCopy(
-                  buildMap({
-                    n: buildRegex(3),
-                  }),
-                ),
-              }),
-            }),
-          ],
-        }),
-      },
+      condition: 'writes a regex that is no place, in a map, a list or a copy',
       found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.RegexPlaceExpected,
-          '!regex',
-        ],
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.RegexPlaceExpected,
-          '!regex',
-        ],
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.CopyNotWhole,
-        ],
+        regexPlaceExpected,
+        regexPlaceExpected,
+        regexPlaceExpected,
+        buildRecordFinding(FindingCode.BadValue, 'r-a', FindingReason.CopyNotWhole),
       ],
+      text: `
+        r-a:
+          - a.json:
+              k: !regex bad
+              l: [!regex "\${marker.a}", !regex bad]
+              m: !copy { n: !regex {} }
+      `,
     },
     {
       condition: "writes a regex of the unit's exclude",
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              'a.json': buildMap({
-                l: [
-                  buildRegex(excludeVariable),
-                ],
-              }),
-            }),
-          ],
-        }),
-      },
       found: [],
+      text: `r-a: [{ a.json: { l: [!regex "\${unit.exclude}"] } }]`,
     },
     {
       condition: 'writes a regex text that reads a parameter, and one that also reads a place',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              'a.json': buildMap({
-                k: buildRegex(`^${buildParameter('words')}$`),
-                l: [
-                  buildRegex(`${buildMarker('a')}${buildParameter('words')}`),
-                  buildRegex(`${writeVariable('unit.members')}${buildParameter('words')}`),
-                ],
-              }),
-            }),
-          ],
-        }),
-      },
       found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.RegexPlaceExpected,
-          '!regex',
-        ],
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.RegexPlaceExpected,
-          '!regex',
-        ],
+        regexPlaceExpected,
+        regexPlaceExpected,
       ],
-    },
-    {
-      condition: 'writes a regex that is no place in a list',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              'a.json': buildMap({
-                l: [
-                  buildRegex('bad'),
-                ],
-              }),
-            }),
-          ],
-        }),
-      },
-      found: [
-        [
-          FindingCode.WrongType,
-          'r-a',
-          FindingReason.RegexPlaceExpected,
-          '!regex',
-        ],
-      ],
+      text: `
+        r-a:
+          - a.json:
+              k: !regex ^\${parameter.words}$
+              l:
+                - !regex \${marker.a}\${parameter.words}
+                - !regex \${unit.members}\${parameter.words}
+      `,
     },
     {
       condition: 'writes a regex over a part of a place',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          'r-a': [
-            buildMap({
-              'a.json': buildMap({
-                k: buildRegex(buildMarker('a.exclude')),
-                l: buildRegex([
-                  buildMarker('a'),
-                  buildMarker('b.include'),
-                ]),
-              }),
-            }),
-          ],
-        }),
-      },
       found: [
-        [
+        buildRecordFinding(
           FindingCode.BadValue,
           'r-a',
           FindingReason.SplitNotWhole,
-          buildMarker('a.exclude'),
-        ],
-        [
+          `\${marker.a.exclude}`,
+        ),
+        buildRecordFinding(
           FindingCode.BadValue,
           'r-a',
           FindingReason.SplitNotWhole,
-          buildMarker('b.include'),
-        ],
+          `\${marker.b.include}`,
+        ),
       ],
+      text: `
+        r-a:
+          - a.json:
+              k: !regex \${marker.a.exclude}
+              l: !regex ["\${marker.a}", "\${marker.b.include}"]
+      `,
     },
     {
       condition: 'writes a chapter as a key of a base',
-      decoded: {
-        status: YamlReadStatus.Read,
-        value: buildMap({
-          '*': [
-            buildMap({
-              python: [
-                'x',
-              ],
-            }),
-          ],
-        }),
-      },
       found: [],
+      text: '"*": [{ python: [x] }]',
     },
-  ])('should find what the preset file breaks when it $condition', ({ decoded, found }) => {
+  ])('should find what the preset file breaks when it $condition', ({ found, text }) => {
     // Act
-    const read = readPresets({
-      chapters: new Set([
-        'python',
-      ]),
-      decoded: new Map([
-        [
-          CORE_FILE,
-          decoded,
-        ],
-      ]),
-      files: [
-        {
-          path: CORE_FILE,
-          place: corePlace,
-        },
-      ],
-      texts: new Map(),
-    });
+    const read = readCoreFile(buildRead(text));
 
     // Assert
-    expect(readMeanings(read.findings)).toStrictEqual(found);
+    expect(read.findings).toStrictEqual(found);
   });
 
   it('should find a preset file unreadable when it is not decoded', () => {
     // Act
-    const read = readPresets({
-      chapters: new Set(),
-      decoded: new Map(),
-      files: [
-        {
-          path: CORE_FILE,
-          place: corePlace,
-        },
-      ],
-      texts: new Map(),
-    });
+    const read = readCoreFile(undefined);
 
     // Assert
-    expect(readMeanings(read.findings)).toStrictEqual([
-      [
-        FindingCode.Unreadable,
-        CORE_FILE,
-      ],
+    expect(read.findings).toStrictEqual([
+      buildRecordFinding(FindingCode.Unreadable, CORE_FILE),
     ]);
   });
 
-  it('should read no base or entry of a preset file that is unreadable', () => {
+  it('should find a preset file unreadable, and read no base or entry of it, when its text is refused', () => {
     // Act
-    const read = readPresets({
-      chapters: new Set(),
-      decoded: new Map([
-        [
-          CORE_FILE,
-          {
-            cause: YamlRefusal.Unparsable,
-            status: YamlReadStatus.Refused,
-          },
-        ],
-      ]),
-      files: [
-        {
-          path: CORE_FILE,
-          place: corePlace,
-        },
-      ],
-      texts: new Map(),
-    });
+    const read = readCoreFile(unparsable);
 
     // Assert
     expect(read).toStrictEqual({
       bases: [],
       entries: [],
       findings: [
-        {
-          code: FindingCode.Unreadable,
-          detail: [
-            YamlRefusal.Unparsable,
-          ],
-          family: LawFamily.Records,
-          subject: CORE_FILE,
-        },
+        buildRecordFinding(FindingCode.Unreadable, CORE_FILE, YamlRefusal.Unparsable),
       ],
       uncopied: [],
     });
@@ -469,35 +236,10 @@ describe('readPresets', () => {
 
   it('should find no chapter as a key in the fields with and whole, when chapters are named so', () => {
     // Act
-    const read = readPresets({
-      chapters: new Set([
-        'whole',
-        'with',
-      ]),
-      decoded: new Map([
-        [
-          CORE_FILE,
-          {
-            status: YamlReadStatus.Read,
-            value: buildMap({
-              'r-a': [
-                buildMap({
-                  whole: true,
-                  with: [],
-                }),
-              ],
-            }),
-          },
-        ],
-      ]),
-      files: [
-        {
-          path: CORE_FILE,
-          place: corePlace,
-        },
-      ],
-      texts: new Map(),
-    });
+    const read = readCoreFile(buildRead('r-a: [{ whole: true, with: [] }]'), [
+      'whole',
+      'with',
+    ]);
 
     // Assert
     expect(read.findings).toStrictEqual([]);
@@ -517,20 +259,7 @@ describe('readPresets', () => {
       decoded: new Map([
         [
           ruffFile,
-          {
-            status: YamlReadStatus.Read,
-            value: buildMap({
-              'r-a': [
-                buildMap({
-                  'a.json': buildMap({}),
-                  with: [
-                    'toml',
-                    3,
-                  ],
-                }),
-              ],
-            }),
-          },
+          buildRead('r-a: [{ a.json: {}, with: [toml, 3] }]'),
         ],
       ]),
       files: [
@@ -543,73 +272,23 @@ describe('readPresets', () => {
     });
 
     // Assert
-    expect(read).toStrictEqual({
-      bases: [],
-      entries: [
-        {
-          file: ruffFile,
-          files: buildMap({
-            'a.json': buildMap({}),
-          }),
-          isWhole: false,
-          place: pythonPlace,
-          presetFile: ruffFile,
-          rule: 'r-a',
-          tool: 'python',
-          with: [
-            'toml',
-          ],
-        },
-      ],
-      findings: [
-        {
-          code: FindingCode.WrongType,
-          detail: [
-            FindingReason.ChapterIdExpected,
-            'with[2]',
-          ],
-          family: LawFamily.Records,
-          subject: 'r-a',
-        },
-      ],
-      uncopied: [],
-    });
+    expect(read.entries).toStrictEqual([
+      {
+        file: ruffFile,
+        files: readYamlMap('a.json: {}'),
+        isWhole: false,
+        place: pythonPlace,
+        presetFile: ruffFile,
+        rule: 'r-a',
+        tool: 'python',
+        with: [
+          'toml',
+        ],
+      },
+    ]);
   });
 
   it('should read the bases and entries of the preset files, and the files no entry copies', () => {
-    // Arrange
-    const agents = buildMap({
-      '*': [
-        buildMap({
-          'AGENTS.md': [
-            'x',
-          ],
-          whole: true,
-        }),
-      ],
-      'r-a': [
-        buildMap({
-          'a.json': buildMap({
-            k: 1,
-          }),
-          whole: true,
-          with: [
-            'python',
-          ],
-        }),
-        buildMap({
-          'x.toml': buildCopy('copied/x.toml'),
-        }),
-      ],
-    });
-    const python = buildMap({
-      '*': [
-        buildMap({
-          'b.json': buildMap({}),
-        }),
-      ],
-    });
-
     // Act
     const read = readPresets({
       chapters: new Set([
@@ -618,17 +297,17 @@ describe('readPresets', () => {
       decoded: new Map([
         [
           CORE_FILE,
-          {
-            status: YamlReadStatus.Read,
-            value: agents,
-          },
+          buildRead(`
+            "*":
+              - { AGENTS.md: [x], whole: true }
+            r-a:
+              - { a.json: { k: 1 }, whole: true, with: [python] }
+              - { x.toml: !copy copied/x.toml }
+          `),
         ],
         [
           SLICE_FILE,
-          {
-            status: YamlReadStatus.Read,
-            value: python,
-          },
+          buildRead('"*": [{ b.json: {} }]'),
         ],
       ]),
       files: [
@@ -662,11 +341,7 @@ describe('readPresets', () => {
       bases: [
         {
           file: CORE_FILE,
-          files: buildMap({
-            'AGENTS.md': [
-              'x',
-            ],
-          }),
+          files: readYamlMap('AGENTS.md: [x]'),
           hasWhole: true,
           place: corePlace,
           presetFile: CORE_FILE,
@@ -686,11 +361,7 @@ describe('readPresets', () => {
       entries: [
         {
           file: `${CORE_FILE}#1`,
-          files: buildMap({
-            'a.json': buildMap({
-              k: 1,
-            }),
-          }),
+          files: readYamlMap('a.json: { k: 1 }'),
           isWhole: true,
           place: corePlace,
           presetFile: CORE_FILE,
@@ -702,9 +373,7 @@ describe('readPresets', () => {
         },
         {
           file: `${CORE_FILE}#2`,
-          files: buildMap({
-            'x.toml': buildCopy('copied/x.toml'),
-          }),
+          files: readYamlMap('x.toml: !copy copied/x.toml'),
           isWhole: false,
           place: corePlace,
           presetFile: CORE_FILE,

@@ -3,9 +3,8 @@ import { describe, expect, it } from 'bun:test';
 import {
   buildChapterFile,
   buildJoinedBook,
-  buildMap,
   buildReadBook,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildMarkers,
@@ -13,16 +12,10 @@ import {
   readStdWith,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import type { YamlValue } from '../../../document/value-objects';
-import { writeVariable } from '../../../document/value-objects';
 import type { PlaceTranslation } from '../../../place/value-objects';
 import { TranslationStatus } from '../../../place/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import { translateBookPlace } from '../place-translation.service';
-
-const moduleRegex = String.raw`^(?:(?:|.*?/)[^/]*\.py(?:/|$))`;
-const NEVER_REGEX = '^(?!)';
-
-const moduleMark = writeVariable('marker.module');
 
 describe('translateBookPlace', () => {
   it.each<{
@@ -36,18 +29,18 @@ describe('translateBookPlace', () => {
       declared: [
         ChapterId.create('python'),
       ],
-      place: moduleMark,
+      place: `\${marker.module}`,
       translation: {
-        regex: moduleRegex,
+        regex: String.raw`^(?:(?:|.*?/)[^/]*\.py(?:/|$))`,
         status: TranslationStatus.Translated,
       },
     },
     {
       condition: 'the unit holds no chapter of a marker of the concept',
       declared: [],
-      place: moduleMark,
+      place: `\${marker.module}`,
       translation: {
-        regex: NEVER_REGEX,
+        regex: '^(?!)',
         status: TranslationStatus.Translated,
       },
     },
@@ -64,11 +57,8 @@ describe('translateBookPlace', () => {
   ])(
     'should translate the place into a regex when $condition',
     ({ declared, place, translation }) => {
-      // Arrange
-      const read = readStdWith();
-
       // Act
-      const translated = translateBookPlace(read, {
+      const translated = translateBookPlace(readStdWith(), {
         declared,
         place,
       });
@@ -77,46 +67,23 @@ describe('translateBookPlace', () => {
       expect(translated).toStrictEqual(translation);
     },
   );
-});
 
-describe('translateBookPlace over a required slice', () => {
   it("should translate a required book's concept by the markers of the slices its book requires alone", () => {
     // Arrange
     const std = readStdWith({
-      'core/_code/markers.yaml': buildMarkers([
-        buildMap({
-          concept: 'code',
-          glob: [
-            'src/*.ts',
-          ],
-          id: 'code.source',
-        }),
-      ]),
-      'core/_workflow/markers.yaml': buildMarkers([
-        buildMap({
-          concept: 'code',
-          glob: [
-            'ci/*.ts',
-          ],
-          id: 'code.pipeline',
-        }),
-      ]),
+      'core/_code/markers.yaml': buildYamlFile(
+        '- { id: code.source, concept: code, glob: [src/*.ts] }',
+      ),
+      'core/_workflow/markers.yaml': buildYamlFile(
+        '- { id: code.pipeline, concept: code, glob: [ci/*.ts] }',
+      ),
       'core/_workflow/vocabulary.yaml': buildVocabulary({}),
     });
     const own = buildReadBook('own', {
-      'book.yaml': {
-        yaml: buildMap({
-          id: 'own',
-          requires: [
-            'std:code',
-          ],
-        }),
-      },
+      'book.yaml': buildYamlFile('{ id: own, requires: ["std:code"] }'),
       'core/chapter.yaml': buildChapterFile({}),
       'core/markers.yaml': buildMarkers(),
-      'core/vocabulary.yaml': {
-        yaml: emptyVocabulary,
-      },
+      'core/vocabulary.yaml': buildVocabulary({}),
     });
     const { read } = buildJoinedBook(own, [
       std,
@@ -125,7 +92,7 @@ describe('translateBookPlace over a required slice', () => {
     // Act
     const translated = translateBookPlace(read, {
       declared: [],
-      place: writeVariable('marker.std/code'),
+      place: `\${marker.std/code}`,
     });
 
     // Assert

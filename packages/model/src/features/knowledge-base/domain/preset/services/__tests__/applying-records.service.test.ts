@@ -1,24 +1,23 @@
 import { describe, expect, it } from 'bun:test';
 
 import {
-  buildChapterFile,
-  buildMap,
   buildReadBook,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import { listApplyingUnit, listShelfBooks } from '../applying-records.service';
-import { buildRule, emptyVocabularyFile, noMarkers } from './preset-laws.fixtures';
+import { buildRule, libFiles } from './preset-laws.fixtures';
 import {
   BASE_FILE,
   buildFolder,
   buildRecord,
+  buildUnit,
   CORE_BASE_FILE,
   ENTRY_FILE,
-  library,
+  readLibrary,
 } from './unit-files.fixtures';
 
-const books = listShelfBooks(library);
+const books = listShelfBooks(readLibrary());
 
 const OTHER_BASE_FILE = 'core/presets/zz.yaml';
 
@@ -26,55 +25,31 @@ const OTHER_ENTRY_FILE = 'core/_code/presets/zz.yaml';
 
 const otherLibrary = [
   buildReadBook('aa', {
-    'book.yaml': {
-      yaml: buildMap({
-        id: 'aa',
-        requires: [],
-      }),
-    },
-    'core/_code/markers.yaml': noMarkers,
+    ...libFiles,
+    'book.yaml': buildYamlFile('{ id: aa, requires: [] }'),
     'core/_code/rules/r-z.md': buildRule({
       about: undefined,
       statement: 'Keep it.',
-      with: [],
     }),
-    'core/_code/vocabulary.yaml': emptyVocabularyFile,
-    'core/chapter.yaml': buildChapterFile({
-      requires: [],
-    }),
-    'core/markers.yaml': noMarkers,
-    'core/vocabulary.yaml': {
-      yaml: emptyVocabulary,
-    },
-    [OTHER_BASE_FILE]: {
-      yaml: buildMap({
-        '*': [
-          buildMap({
-            'aa.json': buildMap({}),
-            with: [],
-          }),
-        ],
-      }),
-    },
-    [OTHER_ENTRY_FILE]: {
-      yaml: buildMap({
-        'r-z': [
-          buildMap({
-            'aa.json': buildMap({}),
-            with: [],
-          }),
-        ],
-      }),
-    },
+    [OTHER_BASE_FILE]: buildYamlFile('"*": [{ aa.json: {}, with: [] }]'),
+    [OTHER_ENTRY_FILE]: buildYamlFile('r-z: [{ aa.json: {}, with: [] }]'),
   }),
-  ...library,
+  ...readLibrary(),
 ];
+
+const ruffUnit = buildUnit('', [
+  'ruff',
+]);
+
+const ruffRecord = buildRecord([
+  'ruff',
+]);
 
 describe('listShelfBooks', () => {
   it('should read each book of the library that has an id with its required books', () => {
     // Act
     const shelved = listShelfBooks([
-      ...library,
+      ...readLibrary(),
       buildReadBook('nameless', {}),
     ]);
 
@@ -129,14 +104,7 @@ describe('listApplyingUnit', () => {
     'should list the bases, then the entries, that apply in a unit $condition',
     ({ chapters, files }) => {
       // Act
-      const unit = listApplyingUnit(
-        {
-          folder: buildFolder(''),
-          library,
-          record: buildRecord(chapters),
-        },
-        books,
-      );
+      const unit = listApplyingUnit(buildUnit('', chapters), books);
 
       // Assert
       expect(unit.writers.map(({ record }) => record.file)).toStrictEqual([
@@ -167,20 +135,14 @@ describe('listApplyingUnit', () => {
   ])(
     "should list std's base and entries of ruff only while std's own ruff is on, when $book's ruff is turned off",
     ({ book, files }) => {
-      // Arrange
-      const declared = buildRecord([
-        'ruff',
-      ]);
-
       // Act
       const unit = listApplyingUnit(
         {
-          folder: buildFolder(''),
-          library,
+          ...ruffUnit,
           record: {
-            ...declared,
+            ...ruffRecord,
             overrides: [
-              ...declared.overrides,
+              ...ruffRecord.overrides,
               {
                 chapter: `${book}/ruff`,
                 level: 'off',
@@ -200,20 +162,15 @@ describe('listApplyingUnit', () => {
   );
 
   it('should list the bases of every book, by chapter, then by book, before the entries of every book', () => {
-    // Arrange
-    const declared = buildRecord([
-      'ruff',
-    ]);
-
     // Act
     const unit = listApplyingUnit(
       {
-        folder: buildFolder(''),
+        ...ruffUnit,
         library: otherLibrary,
         record: {
-          ...declared,
+          ...ruffRecord,
           books: [
-            ...declared.books,
+            ...ruffRecord.books,
             {
               book: buildBookId('aa'),
               slice: '_code',
@@ -240,7 +197,7 @@ describe('listApplyingUnit', () => {
     const unit = listApplyingUnit(
       {
         folder: buildFolder('gone'),
-        library,
+        library: [],
         record: undefined,
       },
       books,

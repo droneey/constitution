@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { presetsVariable } from '../../value-objects';
+import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import type { Finding } from '../../../finding/value-objects';
 import {
-  buildMarker,
-  buildParameter,
-  buildRegex,
-} from '../../value-objects/__tests__/preset-settings.fixtures';
+  createFinding,
+  FindingCode,
+  FindingReason,
+  LawFamily,
+} from '../../../finding/value-objects';
+import { presetsVariable } from '../../value-objects';
 import {
   listEntryNameFindings,
   listFileFindings,
@@ -18,16 +18,36 @@ import {
 } from '../entry-place-laws.service';
 import {
   buildBase,
-  buildChapter,
   buildEntry,
   buildJoinedPresetBook,
   buildPresetBook,
   buildRule,
+  buildRuleEntry,
   emptyVocabularyFile,
   noMarkers,
 } from './preset-laws.fixtures';
 
+const CORE_ENTRY = 'core/_code/presets/tool.yaml#r-a';
+
+const RUFF_ENTRY = 'ruff/_code/presets/tool.yaml#r-a';
+
 const book = buildPresetBook({});
+
+const prepareFinding =
+  (family: LawFamily, code: FindingCode) =>
+  (subject: string, ...detail: readonly string[]): Finding =>
+    createFinding(family, code, {
+      detail,
+      subject,
+    });
+
+const buildMisplacedRecord = prepareFinding(LawFamily.Books, FindingCode.RecordMisplaced);
+
+const buildMisplaced = prepareFinding(LawFamily.Books, FindingCode.Misplaced);
+
+const buildWithImplied = prepareFinding(LawFamily.With, FindingCode.WithImplied);
+
+const buildLayoutRestated = prepareFinding(LawFamily.Lints, FindingCode.LayoutRestated);
 
 describe('listSliceFindings', () => {
   it('should find an entry at a chapter level or in another slice than its rule, and a base in a slice', () => {
@@ -35,48 +55,21 @@ describe('listSliceFindings', () => {
     const presets = {
       bases: [
         buildBase({
-          chapter: 'core',
-          files: buildMap({}),
-          hasWhole: false,
           slice: '_code',
-          with: [],
         }),
-        buildBase({
-          chapter: 'core',
-          files: buildMap({}),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
+        buildBase({}),
       ],
       entries: [
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
-          rule: 'r-a',
           slice: undefined,
-          with: [],
         }),
+        buildEntry({}),
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
-          rule: 'r-a',
-          slice: '_code',
-          with: [],
-        }),
-        buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
-          rule: 'r-a',
           slice: '_other',
-          with: [],
         }),
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
           rule: 'r-nope',
           slice: '_other',
-          with: [],
         }),
       ],
     };
@@ -86,80 +79,43 @@ describe('listSliceFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.RecordMisplaced,
-        detail: [
-          'r-a',
-          FindingReason.ChapterLevel,
-        ],
-        family: LawFamily.Books,
-        subject: 'core/presets/tool.yaml#r-a',
-      },
-      {
-        code: FindingCode.RecordMisplaced,
-        detail: [
-          'r-a',
-          'code',
-        ],
-        family: LawFamily.Books,
-        subject: 'core/_other/presets/tool.yaml#r-a',
-      },
-      {
-        code: FindingCode.RecordMisplaced,
-        detail: [
-          '*',
-          'code',
-        ],
-        family: LawFamily.Books,
-        subject: 'core/_code/presets/tool.yaml#',
-      },
+      buildMisplacedRecord('core/presets/tool.yaml#r-a', 'r-a', FindingReason.ChapterLevel),
+      buildMisplacedRecord('core/_other/presets/tool.yaml#r-a', 'r-a', 'code'),
+      buildMisplacedRecord('core/_code/presets/tool.yaml#', '*', 'code'),
     ]);
   });
 });
 
 describe('listMisplacedFindings', () => {
-  it('should find an entry or a base whose condition is more specific than its chapter', () => {
+  it('should find an entry or a base whose condition is more specific than its chapter, never less', () => {
     // Arrange
+    const onPython = {
+      with: [
+        'python',
+      ],
+    };
     const presets = {
       bases: [
+        buildBase(onPython),
         buildBase({
-          chapter: 'core',
-          files: buildMap({}),
-          hasWhole: false,
-          slice: undefined,
-          with: [
-            'python',
-          ],
+          ...onPython,
+          slice: '_code',
         }),
         buildBase({
-          chapter: 'core',
-          files: buildMap({}),
-          hasWhole: false,
-          slice: '_code',
-          with: [
-            'python',
-          ],
+          ...onPython,
+          chapter: 'ruff',
         }),
       ],
       entries: [
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
-          rule: 'r-a',
-          slice: '_code',
           with: [
             'python',
             'nope',
           ],
         }),
         buildEntry({
+          ...onPython,
           chapter: 'ruff',
-          files: buildMap({}),
-          rule: 'r-a',
-          slice: '_code',
-          with: [
-            'python',
-          ],
         }),
       ],
     };
@@ -169,73 +125,25 @@ describe('listMisplacedFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.Misplaced,
-        detail: [
-          'r-a',
-          'core',
-          'python',
-        ],
-        family: LawFamily.Books,
-        subject: 'core/_code/presets/tool.yaml#r-a',
-      },
-      {
-        code: FindingCode.Misplaced,
-        detail: [
-          '*',
-          'core',
-          'python',
-        ],
-        family: LawFamily.Books,
-        subject: 'core/presets/tool.yaml#python',
-      },
+      buildMisplaced(CORE_ENTRY, 'r-a', 'core', 'python'),
+      buildMisplaced('core/presets/tool.yaml#python', '*', 'core', 'python'),
     ]);
-  });
-
-  it('should find no base whose condition is less specific than its chapter', () => {
-    // Arrange
-    const presets = {
-      bases: [
-        buildBase({
-          chapter: 'ruff',
-          files: buildMap({}),
-          hasWhole: false,
-          slice: undefined,
-          with: [
-            'python',
-          ],
-        }),
-      ],
-      entries: [],
-    };
-
-    // Act
-    const findings = listMisplacedFindings(book, presets);
-
-    // Assert
-    expect(findings).toStrictEqual([]);
   });
 });
 
 describe('listWithImpliedFindings', () => {
-  it('should find each condition its chapter or another condition already implies once', () => {
+  it('should find each condition its chapter or another condition already implies once, and no other', () => {
     // Arrange
     const entries = [
       buildEntry({
         chapter: 'ruff',
-        files: buildMap({}),
-        rule: 'r-a',
-        slice: '_code',
         with: [
           'python',
           'ruff',
+          'toml',
         ],
       }),
       buildEntry({
-        chapter: 'core',
-        files: buildMap({}),
-        rule: 'r-a',
-        slice: '_code',
         with: [
           'ruff',
           'python',
@@ -248,50 +156,11 @@ describe('listWithImpliedFindings', () => {
     const findings = listWithImpliedFindings(book, entries);
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.WithImplied,
-        'ruff/_code/presets/tool.yaml#r-a',
-        'r-a',
-        'python',
-        'ruff',
-      ],
-      [
-        FindingCode.WithImplied,
-        'ruff/_code/presets/tool.yaml#r-a',
-        'r-a',
-        'ruff',
-        'ruff',
-      ],
-      [
-        FindingCode.WithImplied,
-        'core/_code/presets/tool.yaml#r-a',
-        'r-a',
-        'python',
-        'ruff',
-      ],
+    expect(findings).toStrictEqual([
+      buildWithImplied(RUFF_ENTRY, 'r-a', 'python', 'ruff'),
+      buildWithImplied(RUFF_ENTRY, 'r-a', 'ruff', 'ruff'),
+      buildWithImplied(CORE_ENTRY, 'r-a', 'python', 'ruff'),
     ]);
-  });
-
-  it('should find no condition that neither its chapter nor another condition implies', () => {
-    // Arrange
-    const entries = [
-      buildEntry({
-        chapter: 'ruff',
-        files: buildMap({}),
-        rule: 'r-a',
-        slice: '_code',
-        with: [
-          'toml',
-        ],
-      }),
-    ];
-
-    // Act
-    const findings = listWithImpliedFindings(book, entries);
-
-    // Assert
-    expect(findings).toStrictEqual([]);
   });
 });
 
@@ -301,10 +170,6 @@ describe('listEntryNameFindings', () => {
     const presets = {
       bases: [
         buildBase({
-          chapter: 'core',
-          files: buildMap({}),
-          hasWhole: false,
-          slice: undefined,
           with: [
             'ghost',
           ],
@@ -312,16 +177,13 @@ describe('listEntryNameFindings', () => {
       ],
       entries: [
         buildEntry({
-          chapter: 'core',
-          files: buildMap({
-            'a.json': buildMap({
-              k: `${buildParameter('max-lines')} ${buildParameter('nope')}`,
-              l: buildMarker('src-file'),
-              m: buildMarker('nope'),
-            }),
-          }),
+          files: readYamlMap(`
+            a.json:
+              k: \${parameter.max-lines} \${parameter.nope}
+              l: \${marker.src-file}
+              m: \${marker.nope}
+          `),
           rule: 'r-nope',
-          slice: '_code',
           with: [
             'python',
             'gone',
@@ -335,124 +197,44 @@ describe('listEntryNameFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'tool',
-          'entry',
-          'r-nope',
-        ],
-        family: LawFamily.Names,
-        subject: 'core',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'tool',
-          'preset',
-          'nope',
-        ],
-        family: LawFamily.Parameters,
-        subject: 'core',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'tool',
-          'preset',
-          'nope',
-        ],
-        family: LawFamily.Terms,
-        subject: 'core',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'tool',
-          'with',
-          'gone',
-        ],
-        family: LawFamily.Names,
-        subject: 'core',
-      },
-      {
-        code: FindingCode.NamesNothing,
-        detail: [
-          'tool',
-          'with',
-          'ghost',
-        ],
-        family: LawFamily.Names,
-        subject: 'core',
-      },
+      prepareFinding(LawFamily.Names, FindingCode.NamesNothing)('core', 'tool', 'entry', 'r-nope'),
+      prepareFinding(LawFamily.Parameters, FindingCode.NamesNothing)(
+        'core',
+        'tool',
+        'preset',
+        'nope',
+      ),
+      prepareFinding(LawFamily.Terms, FindingCode.NamesNothing)('core', 'tool', 'preset', 'nope'),
+      prepareFinding(LawFamily.Names, FindingCode.NamesNothing)('core', 'tool', 'with', 'gone'),
+      prepareFinding(LawFamily.Names, FindingCode.NamesNothing)('core', 'tool', 'with', 'ghost'),
     ]);
   });
 
   it("should find an entry of a required book's rule that lies outside what its place sees", () => {
     // Arrange
     const joined = buildJoinedPresetBook(
+      {},
       {
-        'book.yaml': {
-          yaml: buildMap({
-            id: 'std',
-            requires: [
-              'lib:code',
-            ],
-          }),
-        },
-      },
-      {
-        lib: {
-          'book.yaml': {
-            yaml: buildMap({
-              id: 'lib',
-              requires: [],
-            }),
-          },
-          'core/_code/markers.yaml': noMarkers,
-          'core/_code/rules/r-in.md': buildRule({
-            about: 'code',
-            statement: 'Keep it in.',
-            with: [],
-          }),
-          'core/_code/vocabulary.yaml': emptyVocabularyFile,
-          'core/_other/markers.yaml': noMarkers,
-          'core/_other/rules/r-out.md': buildRule({
-            about: 'code',
-            statement: 'Keep it out.',
-            with: [],
-          }),
-          'core/_other/vocabulary.yaml': emptyVocabularyFile,
-          'core/chapter.yaml': buildChapter([]),
-          'core/markers.yaml': noMarkers,
-          'core/vocabulary.yaml': emptyVocabularyFile,
-        },
+        'core/_code/rules/r-in.md': buildRule({
+          statement: 'Keep it in.',
+        }),
+        'core/_other/markers.yaml': noMarkers,
+        'core/_other/rules/r-out.md': buildRule({
+          statement: 'Keep it out.',
+        }),
+        'core/_other/vocabulary.yaml': emptyVocabularyFile,
       },
     );
     const presets = {
       bases: [],
       entries: [
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
           rule: 'lib/r-in',
-          slice: '_code',
-          with: [],
         }),
         buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
           rule: 'lib/r-out',
-          slice: '_code',
-          with: [],
         }),
-        buildEntry({
-          chapter: 'core',
-          files: buildMap({}),
-          rule: 'r-a',
-          slice: '_code',
-          with: [],
-        }),
+        buildEntry({}),
       ],
     };
 
@@ -461,15 +243,11 @@ describe('listEntryNameFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.EntryOutsideScope,
-        detail: [
-          'lib/r-out',
-          'lib/core:other',
-        ],
-        family: LawFamily.Names,
-        subject: 'core/_code/presets/tool.yaml#lib/r-out',
-      },
+      prepareFinding(LawFamily.Names, FindingCode.EntryOutsideScope)(
+        'core/_code/presets/tool.yaml#lib/r-out',
+        'lib/r-out',
+        'lib/core:other',
+      ),
     ]);
   });
 });
@@ -481,38 +259,21 @@ describe('listFileFindings', () => {
       bases: [
         buildBase({
           chapter: 'ruff',
-          files: buildMap({
-            'a.txt': [
-              'see .droneey here',
-              3,
-            ],
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
+          files: readYamlMap('a.txt: [see .droneey here, 3]'),
         }),
         buildBase({
           chapter: 'ruff',
-          files: buildMap({
-            'b.txt': '.droneey',
-          }),
-          hasWhole: false,
+          files: readYamlMap('b.txt: .droneey'),
           slice: '_code',
-          with: [],
         }),
       ],
       entries: [
         buildEntry({
           chapter: 'ruff',
-          files: buildMap({
-            [`${presetsVariable}/python/x.json !json`]: buildMap({}),
-            [`${presetsVariable}/ruff/y.json`]: buildMap({
-              '.droneey': buildRegex('.droneey'),
-            }),
-          }),
-          rule: 'r-a',
-          slice: '_code',
-          with: [],
+          files: readYamlMap(`
+            ${presetsVariable}/python/x.json !json: {}
+            ${presetsVariable}/ruff/y.json: { .droneey: !regex .droneey }
+          `),
         }),
       ],
     };
@@ -522,35 +283,18 @@ describe('listFileFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.PresetFileMisplaced,
-        detail: [
-          'r-a',
-          `${presetsVariable}/python/x.json`,
-        ],
-        family: LawFamily.Books,
-        subject: 'ruff/_code/presets/tool.yaml#r-a',
-      },
-      {
-        code: FindingCode.LayoutRestated,
-        detail: [
-          'entry',
-          '.droneey',
-          'ruff/_code/presets/tool.yaml#r-a',
-        ],
-        family: LawFamily.Lints,
-        subject: 'r-a',
-      },
-      {
-        code: FindingCode.LayoutRestated,
-        detail: [
-          'base',
-          'see .droneey here',
-          'ruff/presets/tool.yaml#',
-        ],
-        family: LawFamily.Lints,
-        subject: 'ruff/presets/tool.yaml#',
-      },
+      prepareFinding(LawFamily.Books, FindingCode.PresetFileMisplaced)(
+        RUFF_ENTRY,
+        'r-a',
+        `${presetsVariable}/python/x.json`,
+      ),
+      buildLayoutRestated('r-a', 'entry', '.droneey', RUFF_ENTRY),
+      buildLayoutRestated(
+        'ruff/presets/tool.yaml#',
+        'base',
+        'see .droneey here',
+        'ruff/presets/tool.yaml#',
+      ),
     ]);
   });
 
@@ -559,15 +303,7 @@ describe('listFileFindings', () => {
     const presets = {
       bases: [],
       entries: [
-        buildEntry({
-          chapter: 'ruff',
-          files: buildMap({
-            'a.txt': `.droneey ${'x'.repeat(80)}`,
-          }),
-          rule: 'r-a',
-          slice: '_code',
-          with: [],
-        }),
+        buildRuleEntry('r-a', `a.txt: .droneey ${'x'.repeat(80)}`),
       ],
     };
 
@@ -576,16 +312,7 @@ describe('listFileFindings', () => {
 
     // Assert
     expect(findings).toStrictEqual([
-      {
-        code: FindingCode.LayoutRestated,
-        detail: [
-          'entry',
-          `.droneey ${'x'.repeat(71)}`,
-          'ruff/_code/presets/tool.yaml#r-a',
-        ],
-        family: LawFamily.Lints,
-        subject: 'r-a',
-      },
+      buildLayoutRestated('r-a', 'entry', `.droneey ${'x'.repeat(71)}`, CORE_ENTRY),
     ]);
   });
 });

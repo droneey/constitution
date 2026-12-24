@@ -1,6 +1,52 @@
 import fc from 'fast-check';
+import { isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
 
-import type { YamlValue } from '../yaml-value.value-object';
+import { requireDefined } from '../../../shared/utils';
+import type { YamlMap } from '../yaml-value.value-object';
+import { YamlValue } from '../yaml-value.value-object';
+
+const buildNode = (node: unknown): YamlValue => {
+  if (isMap(node)) {
+    return new Map(
+      node.items.map((pair) => [
+        String(pair.key),
+        readNode(pair.value),
+      ]),
+    );
+  }
+
+  if (isSeq(node)) {
+    return node.items.map(readNode);
+  }
+
+  return isScalar<YamlValue>(node) ? (node.value ?? undefined) : undefined;
+};
+
+function readNode(node: unknown): YamlValue {
+  const built = buildNode(node);
+
+  return isNode(node) && node.tag?.startsWith('!') === true
+    ? {
+        tag: node.tag.slice(1),
+        value: built,
+      }
+    : built;
+}
+
+// Why: a book is written in YAML, so a spec writes a value of it as a book does.
+const readYaml = (text: string): YamlValue => {
+  const document = parseDocument(text);
+  const [error] = document.errors;
+
+  if (error !== undefined) {
+    throw error;
+  }
+
+  return readNode(document.contents);
+};
+
+const readYamlMap = (text: string): YamlMap =>
+  requireDefined(YamlValue.readAsMap(readYaml(text)), 'the text of a map holds no map');
 
 const WORD_ALPHABET = 'abc-_/.!$@*: 0{}';
 
@@ -60,4 +106,4 @@ const buildRecords = (fields: readonly string[]): fc.Arbitrary<YamlValue> =>
       ),
   );
 
-export { buildRecords, yamlValues };
+export { buildRecords, readYaml, readYamlMap, yamlValues };

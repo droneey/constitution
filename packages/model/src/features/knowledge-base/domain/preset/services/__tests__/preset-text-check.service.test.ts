@@ -1,333 +1,238 @@
 import { describe, expect, it } from 'bun:test';
 
-import { writeVariable } from '../../../document/value-objects';
-import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
-import { readMeanings } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { excludeVariable, membersVariable, presetsVariable } from '../../value-objects';
-import { checkPresetText, createBadValueFinding, TextPlace } from '../preset-text-check.service';
+import type { Finding } from '../../../finding/value-objects';
+import { FindingCode, FindingReason } from '../../../finding/value-objects';
+import { checkPresetText, TextPlace } from '../preset-text-check.service';
+import { buildRecordFinding } from './preset-laws.fixtures';
 
-const unitTop = writeVariable('unit.top');
-
-const unitLeaf = writeVariable('unit.leaf');
-
-describe('createBadValueFinding', () => {
-  it('should give a bad-value finding of the records on its subject', () => {
-    // Act
-    const finding = createBadValueFinding('r-a', [
-      FindingReason.SlotGone,
-    ]);
-
-    // Assert
-    expect(finding).toStrictEqual({
-      code: FindingCode.BadValue,
-      detail: [
-        FindingReason.SlotGone,
-      ],
-      family: LawFamily.Records,
-      subject: 'r-a',
-    });
-  });
-});
+const buildBadValue = (...detail: readonly string[]): Finding =>
+  buildRecordFinding(FindingCode.BadValue, 'r-a', ...detail);
 
 describe('checkPresetText', () => {
   it.each<{
     readonly condition: string;
-    readonly detail: readonly string[];
+    readonly finding: Finding;
     readonly text: string;
     readonly where: TextPlace;
   }>([
     {
       condition: 'a file key keeps a guard on the workspace root',
-      detail: [
-        FindingReason.GuardMembers,
-        `a.json ? ${writeVariable('workspace.isRoot')}`,
-        'a.json',
-      ],
-      text: `a.json ? ${writeVariable('workspace.isRoot')}`,
+      finding: buildBadValue(FindingReason.GuardMembers, `a.json ? \${workspace.isRoot}`, 'a.json'),
+      text: `a.json ? \${workspace.isRoot}`,
       where: TextPlace.File,
     },
     {
       condition: 'a file key holds a question mark',
-      detail: [
-        FindingReason.QuestionMarkInFileKey,
-        'a?b.json',
-      ],
+      finding: buildBadValue(FindingReason.QuestionMarkInFileKey, 'a?b.json'),
       text: 'a?b.json',
       where: TextPlace.File,
     },
     {
       condition: 'a file key writes two unit starts',
-      detail: [
-        FindingReason.UnitStartTwice,
-        `${unitTop}/${unitLeaf}/a`,
-      ],
-      text: `${unitTop}/${unitLeaf}/a`,
+      finding: buildBadValue(FindingReason.UnitStartTwice, `\${unit.top}/\${unit.leaf}/a`),
+      text: `\${unit.top}/\${unit.leaf}/a`,
       where: TextPlace.File,
     },
     {
       condition: 'a file key writes a unit start after its first folder',
-      detail: [
-        FindingReason.UnitStartNotFirst,
-        `x/${unitLeaf}/a`,
-        unitLeaf,
-      ],
-      text: `x/${unitLeaf}/a`,
+      finding: buildBadValue(FindingReason.UnitStartNotFirst, `x/\${unit.leaf}/a`, `\${unit.leaf}`),
+      text: `x/\${unit.leaf}/a`,
       where: TextPlace.File,
     },
     {
       condition: 'a file key names no path after its unit start',
-      detail: [
-        FindingReason.UnitStartNotFirst,
-        `${unitTop}/`,
-        unitTop,
-      ],
-      text: `${unitTop}/`,
+      finding: buildBadValue(FindingReason.UnitStartNotFirst, `\${unit.top}/`, `\${unit.top}`),
+      text: `\${unit.top}/`,
       where: TextPlace.File,
     },
     {
       condition: 'a file key names only a space after its unit start',
-      detail: [
-        FindingReason.UnitStartNotFirst,
-        `${unitTop}/ `,
-        unitTop,
-      ],
-      text: `${unitTop}/ `,
+      finding: buildBadValue(FindingReason.UnitStartNotFirst, `\${unit.top}/ `, `\${unit.top}`),
+      text: `\${unit.top}/ `,
       where: TextPlace.File,
     },
     {
       condition: 'a file key writes no slash after its unit start',
-      detail: [
-        FindingReason.UnitStartNotFirst,
-        `${unitTop}.json`,
-        unitTop,
-      ],
-      text: `${unitTop}.json`,
+      finding: buildBadValue(FindingReason.UnitStartNotFirst, `\${unit.top}.json`, `\${unit.top}`),
+      text: `\${unit.top}.json`,
       where: TextPlace.File,
     },
     {
       condition: 'a file key reads the gone run plan',
-      detail: [
-        FindingReason.GoneRun,
-        writeVariable('constitution.run'),
-      ],
-      text: writeVariable('constitution.run'),
+      finding: buildBadValue(FindingReason.GoneRun, `\${constitution.run}`),
+      text: `\${constitution.run}`,
       where: TextPlace.File,
     },
     {
       condition: 'a file key starts the gone run plan at a unit',
-      detail: [
-        FindingReason.GoneRun,
-        writeVariable('constitution.run'),
-      ],
-      text: `${unitTop}/${writeVariable('constitution.run')}`,
+      finding: buildBadValue(FindingReason.GoneRun, `\${constitution.run}`),
+      text: `\${unit.top}/\${constitution.run}`,
       where: TextPlace.File,
     },
     {
       condition: 'a value reads the members twice',
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListInScalar,
-        `${membersVariable} ${membersVariable}`,
-        membersVariable,
-      ],
-      text: `${membersVariable} ${membersVariable}`,
+        `\${unit.members} \${unit.members}`,
+        `\${unit.members}`,
+      ),
+      text: `\${unit.members} \${unit.members}`,
       where: TextPlace.Value,
     },
     {
       condition: "a value reads the unit's exclude",
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListInScalar,
-        `x/${excludeVariable}`,
-        excludeVariable,
-      ],
-      text: `x/${excludeVariable}`,
+        `x/\${unit.exclude}`,
+        `\${unit.exclude}`,
+      ),
+      text: `x/\${unit.exclude}`,
       where: TextPlace.Value,
     },
     {
       condition: "a file key reads the unit's exclude",
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListInFileKey,
-        `${excludeVariable}.json`,
-        excludeVariable,
-      ],
-      text: `${excludeVariable}.json`,
+        `\${unit.exclude}.json`,
+        `\${unit.exclude}`,
+      ),
+      text: `\${unit.exclude}.json`,
       where: TextPlace.File,
     },
     {
       condition: 'a key keeps a guard',
-      detail: [
-        FindingReason.GuardInKey,
-        'a ? b',
-      ],
+      finding: buildBadValue(FindingReason.GuardInKey, 'a ? b'),
       text: 'a ? b',
       where: TextPlace.Key,
     },
     {
       condition: 'a key keeps a guard and a trailing space',
-      detail: [
-        FindingReason.GuardInKey,
-        'a ? b',
-      ],
+      finding: buildBadValue(FindingReason.GuardInKey, 'a ? b'),
       text: 'a ? b ',
       where: TextPlace.Key,
     },
     {
       condition: 'a file key keeps a guard and a trailing space',
-      detail: [
-        FindingReason.GuardMembers,
-        `a.json ? ${writeVariable('workspace.isRoot')}`,
-        'a.json',
-      ],
-      text: `a.json ? ${writeVariable('workspace.isRoot')} `,
+      finding: buildBadValue(FindingReason.GuardMembers, `a.json ? \${workspace.isRoot}`, 'a.json'),
+      text: `a.json ? \${workspace.isRoot} `,
       where: TextPlace.File,
     },
     {
       condition: 'a value writes a unit start',
-      detail: [
-        FindingReason.UnitStartOutsideFileKey,
-        `${unitTop}/x`,
-      ],
-      text: `${unitTop}/x`,
+      finding: buildBadValue(FindingReason.UnitStartOutsideFileKey, `\${unit.top}/x`),
+      text: `\${unit.top}/x`,
       where: TextPlace.Value,
     },
     {
       condition: 'a long value writes a unit start',
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitStartOutsideFileKey,
-        `${unitTop}/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy`,
-      ],
-      text: `${unitTop}/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyy`,
+        `\${unit.top}/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy`,
+      ),
+      text: `\${unit.top}/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyy`,
       where: TextPlace.Value,
     },
     {
       condition: "a key reads the unit's members",
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListInSettingKey,
-        membersVariable,
-        membersVariable,
-      ],
-      text: membersVariable,
+        `\${unit.members}`,
+        `\${unit.members}`,
+      ),
+      text: `\${unit.members}`,
       where: TextPlace.Key,
     },
     {
       condition: "a key reads the unit's exclude",
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListInSettingKey,
-        excludeVariable,
-        excludeVariable,
-      ],
-      text: excludeVariable,
+        `\${unit.exclude}`,
+        `\${unit.exclude}`,
+      ),
+      text: `\${unit.exclude}`,
       where: TextPlace.Key,
     },
     {
       condition: 'an item reads the members twice',
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListTwice,
-        `${membersVariable} ${membersVariable}`,
-        membersVariable,
-      ],
-      text: `${membersVariable} ${membersVariable}`,
+        `\${unit.members} \${unit.members}`,
+        `\${unit.members}`,
+      ),
+      text: `\${unit.members} \${unit.members}`,
       where: TextPlace.Item,
     },
     {
       condition: 'an item reads the exclude twice',
-      detail: [
+      finding: buildBadValue(
         FindingReason.UnitListTwice,
-        `${excludeVariable}/${excludeVariable}`,
-        excludeVariable,
-      ],
-      text: `${excludeVariable}/${excludeVariable}`,
+        `\${unit.exclude}/\${unit.exclude}`,
+        `\${unit.exclude}`,
+      ),
+      text: `\${unit.exclude}/\${unit.exclude}`,
       where: TextPlace.Item,
     },
     {
       condition: 'a key writes a retired tag',
-      detail: [
-        FindingReason.TagTextRetired,
-        'text',
-      ],
+      finding: buildBadValue(FindingReason.TagTextRetired, 'text'),
       text: 'a !text',
       where: TextPlace.Key,
     },
     {
       condition: 'a file key writes an unknown tag',
-      detail: [
-        FindingReason.TagUnknownOnKey,
-        'zzz',
-      ],
+      finding: buildBadValue(FindingReason.TagUnknownOnKey, 'zzz'),
       text: 'a.json !zzz',
       where: TextPlace.File,
     },
     {
       condition: 'a key names a slot',
-      detail: [
-        FindingReason.SlotGone,
-      ],
+      finding: buildBadValue(FindingReason.SlotGone),
       text: 'tool@slot-a',
       where: TextPlace.Key,
     },
     {
       condition: "a value reads the workspace's members",
-      detail: [
-        FindingReason.GoneMembers,
-        writeVariable('workspace.members'),
-      ],
-      text: writeVariable('workspace.members'),
+      finding: buildBadValue(FindingReason.GoneMembers, `\${workspace.members}`),
+      text: `\${workspace.members}`,
       where: TextPlace.Value,
     },
     {
       condition: 'a value reads a gone workspace value',
-      detail: [
-        FindingReason.GoneNamespace,
-        writeVariable('workspace.other'),
-      ],
-      text: writeVariable('workspace.other'),
+      finding: buildBadValue(FindingReason.GoneNamespace, `\${workspace.other}`),
+      text: `\${workspace.other}`,
       where: TextPlace.Value,
     },
     {
       condition: 'an item reads an unknown constitution value',
-      detail: [
-        FindingReason.NotGeneratorValue,
-        writeVariable('constitution.nope'),
-      ],
-      text: writeVariable('constitution.nope'),
+      finding: buildBadValue(FindingReason.NotGeneratorValue, `\${constitution.nope}`),
+      text: `\${constitution.nope}`,
       where: TextPlace.Item,
     },
     {
       condition: 'a marker names a part no place has',
-      detail: [
-        FindingReason.SplitPartUnknown,
-        writeVariable('marker.src-file.other'),
-      ],
-      text: writeVariable('marker.src-file.other'),
+      finding: buildBadValue(FindingReason.SplitPartUnknown, `\${marker.src-file.other}`),
+      text: `\${marker.src-file.other}`,
       where: TextPlace.Item,
     },
     {
       condition: 'an item writes text around a part of a place',
-      detail: [
-        FindingReason.SplitNotWhole,
-        `!${writeVariable('marker.src-file.include')}`,
-      ],
-      text: `!${writeVariable('marker.src-file.include')}`,
+      finding: buildBadValue(FindingReason.SplitNotWhole, `!\${marker.src-file.include}`),
+      text: `!\${marker.src-file.include}`,
       where: TextPlace.Item,
     },
     {
       condition: 'a key reads a part of a place',
-      detail: [
-        FindingReason.SplitNotWhole,
-        writeVariable('marker.src-file.exclude'),
-      ],
-      text: writeVariable('marker.src-file.exclude'),
+      finding: buildBadValue(FindingReason.SplitNotWhole, `\${marker.src-file.exclude}`),
+      text: `\${marker.src-file.exclude}`,
       where: TextPlace.Key,
     },
     {
       condition: 'a scalar value reads a part of a place',
-      detail: [
-        FindingReason.SplitNotWhole,
-        writeVariable('marker.src-file.include'),
-      ],
-      text: writeVariable('marker.src-file.include'),
+      finding: buildBadValue(FindingReason.SplitNotWhole, `\${marker.src-file.include}`),
+      text: `\${marker.src-file.include}`,
       where: TextPlace.Value,
     },
-  ])('should find one bad value when $condition', ({ detail, text, where }) => {
+  ])('should find one bad value when $condition', ({ finding, text, where }) => {
     // Act
     const findings = checkPresetText({
       subject: 'r-a',
@@ -336,76 +241,48 @@ describe('checkPresetText', () => {
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual([
-      [
-        FindingCode.BadValue,
-        'r-a',
-        ...detail,
-      ],
+    expect(findings).toStrictEqual([
+      finding,
     ]);
   });
 
   it.each<{
     readonly condition: string;
-    readonly found: readonly (readonly string[])[];
+    readonly found: readonly Finding[];
     readonly text: string;
     readonly where: TextPlace;
   }>([
     {
       condition: 'a guarded file key writes two unit starts',
       found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
+        buildBadValue(
           FindingReason.GuardMembers,
-          `${unitTop}/${unitLeaf}/a ? ${writeVariable('workspace.isRoot')}`,
-          `${unitTop}/${unitLeaf}/a`,
-        ],
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.UnitStartTwice,
-          `${unitTop}/${unitLeaf}/a`,
-        ],
+          `\${unit.top}/\${unit.leaf}/a ? \${workspace.isRoot}`,
+          `\${unit.top}/\${unit.leaf}/a`,
+        ),
+        buildBadValue(FindingReason.UnitStartTwice, `\${unit.top}/\${unit.leaf}/a`),
       ],
-      text: `${unitTop}/${unitLeaf}/a ? ${writeVariable('workspace.isRoot')}`,
+      text: `\${unit.top}/\${unit.leaf}/a ? \${workspace.isRoot}`,
       where: TextPlace.File,
     },
     {
       condition: 'a guarded file key writes a retired tag',
       found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
+        buildBadValue(
           FindingReason.GuardMembers,
-          `a.json !text ? ${writeVariable('workspace.isRoot')}`,
+          `a.json !text ? \${workspace.isRoot}`,
           'a.json !text',
-        ],
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.TagTextRetired,
-          'text',
-        ],
+        ),
+        buildBadValue(FindingReason.TagTextRetired, 'text'),
       ],
-      text: `a.json !text ? ${writeVariable('workspace.isRoot')}`,
+      text: `a.json !text ? \${workspace.isRoot}`,
       where: TextPlace.File,
     },
     {
       condition: 'a guarded key writes a retired tag',
       found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.GuardInKey,
-          'a !text ? b',
-        ],
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.TagTextRetired,
-          'text',
-        ],
+        buildBadValue(FindingReason.GuardInKey, 'a !text ? b'),
+        buildBadValue(FindingReason.TagTextRetired, 'text'),
       ],
       text: 'a !text ? b',
       where: TextPlace.Key,
@@ -413,17 +290,8 @@ describe('checkPresetText', () => {
     {
       condition: 'a key that names a slot writes a retired tag',
       found: [
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.TagTextRetired,
-          'text',
-        ],
-        [
-          FindingCode.BadValue,
-          'r-a',
-          FindingReason.SlotGone,
-        ],
+        buildBadValue(FindingReason.TagTextRetired, 'text'),
+        buildBadValue(FindingReason.SlotGone),
       ],
       text: 'tool@slot-a !text',
       where: TextPlace.Key,
@@ -437,7 +305,7 @@ describe('checkPresetText', () => {
     });
 
     // Assert
-    expect(readMeanings(findings)).toStrictEqual(found);
+    expect(findings).toStrictEqual(found);
   });
 
   it.each<{
@@ -447,7 +315,7 @@ describe('checkPresetText', () => {
   }>([
     {
       condition: 'a file key writes a path after its unit start',
-      text: `${unitTop}/a.json`,
+      text: `\${unit.top}/a.json`,
       where: TextPlace.File,
     },
     {
@@ -457,12 +325,12 @@ describe('checkPresetText', () => {
     },
     {
       condition: 'an item reads the members once',
-      text: membersVariable,
+      text: `\${unit.members}`,
       where: TextPlace.Item,
     },
     {
       condition: 'a value reads a marker',
-      text: writeVariable('marker.src-file'),
+      text: `\${marker.src-file}`,
       where: TextPlace.Value,
     },
     {
@@ -472,8 +340,13 @@ describe('checkPresetText', () => {
     },
     {
       condition: 'an item is a whole part of a qualified place',
-      text: writeVariable('marker.book/src-file.exclude'),
+      text: `\${marker.book/src-file.exclude}`,
       where: TextPlace.Item,
+    },
+    {
+      condition: 'a value reads parameters, other namespaces and generator values',
+      text: `\${parameter.x} \${env.HOME} \${constitution.presets}`,
+      where: TextPlace.Value,
     },
   ])('should find nothing when $condition', ({ text, where }) => {
     // Act
@@ -481,21 +354,6 @@ describe('checkPresetText', () => {
       subject: 'r-a',
       text,
       where,
-    });
-
-    // Assert
-    expect(findings).toStrictEqual([]);
-  });
-
-  it('should find nothing in a value that reads parameters, other namespaces and generator values', () => {
-    // Arrange
-    const text = `${writeVariable('parameter.x')} ${writeVariable('env.HOME')} ${presetsVariable}`;
-
-    // Act
-    const findings = checkPresetText({
-      subject: 'r-a',
-      text,
-      where: TextPlace.Value,
     });
 
     // Assert

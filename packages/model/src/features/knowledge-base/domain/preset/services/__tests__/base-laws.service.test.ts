@@ -1,40 +1,31 @@
 import { describe, expect, it } from 'bun:test';
 
-import { buildMap } from '../../../book/value-objects/__tests__/read-book.fixtures';
-import { writeVariable } from '../../../document/value-objects';
-import type { Finding } from '../../../finding/value-objects';
-import { FindingCode, LawFamily } from '../../../finding/value-objects';
+import { buildMap, buildYamlFile } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import {
-  buildMarker,
-  buildParameter,
-  buildRegex,
-} from '../../value-objects/__tests__/preset-settings.fixtures';
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import type { Finding } from '../../../finding/value-objects';
+import { createFinding, FindingCode, LawFamily } from '../../../finding/value-objects';
+import type { PresetBase } from '../../value-objects';
 import { listBasesFindings } from '../base-laws.service';
 import {
   buildBase,
-  buildChapter,
   buildEntry,
   buildJoinedPresetBook,
   buildPresetBook,
-  emptyVocabularyFile,
-  noMarkers,
 } from './preset-laws.fixtures';
 
 const RUFF_BASE = 'ruff/presets/tool.yaml#python';
 
-const ruffChapter = {
-  yaml: buildMap({
-    requires: [
-      'python',
-    ],
-    sets: buildMap({
-      'max-lines': buildMap({
-        in: [],
-        value: 120,
-      }),
-    }),
-  }),
-};
+const PYTHON_BASE = 'python/presets/tool.yaml#';
+
+const TOML_BASE = 'toml/presets/tool.yaml#';
+
+const ruffChapter = buildYamlFile(
+  '{ requires: [python], sets: { max-lines: { in: [], value: 120 } } }',
+);
 
 const book = buildPresetBook({
   'implementations/@ruff/chapter.yaml': ruffChapter,
@@ -42,161 +33,90 @@ const book = buildPresetBook({
 
 const literalBook = buildJoinedPresetBook(
   {
-    'book.yaml': {
-      yaml: buildMap({
-        id: 'std',
-        requires: [
-          'lib:code',
-        ],
-      }),
-    },
-    'core/_code/vocabulary.yaml': {
-      yaml: buildMap({
-        concepts: [],
-        'fact-types': [],
-        parameters: [
-          buildMap({
-            default: 77,
-            id: 'z-width',
-            tighten: 'lower',
-            type: 'number',
-          }),
-          buildMap({
-            default: 77,
-            id: 'a-width',
-            tighten: 'lower',
-            type: 'number',
-          }),
-          buildMap({
-            default: 'true',
-            id: 'flag-word',
-            tighten: undefined,
-            type: 'text',
-          }),
-        ],
-      }),
-    },
+    'core/_code/vocabulary.yaml': buildVocabulary({
+      parameters: readYaml(`
+        - { id: z-width, type: number, default: 77, tighten: lower }
+        - { id: a-width, type: number, default: 77, tighten: lower }
+        - { id: flag-word, type: text, default: "true", tighten: ~ }
+      `),
+    }),
     'implementations/@ruff/chapter.yaml': ruffChapter,
-    'languages/@toml/vocabulary.yaml': {
-      yaml: buildMap({
-        concepts: [],
-        'fact-types': [],
-        parameters: [
-          buildMap({
-            default: 99,
-            id: 'toml-width',
-            tighten: 'lower',
-            type: 'number',
-          }),
-        ],
-      }),
-    },
+    'languages/@toml/vocabulary.yaml': buildVocabulary({
+      parameters: readYaml('- { id: toml-width, type: number, default: 99, tighten: lower }'),
+    }),
   },
   {
-    lib: {
-      'book.yaml': {
-        yaml: buildMap({
-          id: 'lib',
-          requires: [],
-        }),
-      },
-      'core/_code/markers.yaml': noMarkers,
-      'core/_code/vocabulary.yaml': emptyVocabularyFile,
-      'core/chapter.yaml': buildChapter([]),
-      'core/markers.yaml': noMarkers,
-      'core/vocabulary.yaml': {
-        yaml: buildMap({
-          concepts: [],
-          'fact-types': [],
-          parameters: [
-            buildMap({
-              default: 98,
-              id: 'width',
-              tighten: 'lower',
-              type: 'number',
-            }),
-          ],
-        }),
-      },
-    },
+    'core/vocabulary.yaml': buildVocabulary({
+      parameters: readYaml('- { id: width, type: number, default: 98, tighten: lower }'),
+    }),
   },
 );
 
-const createFinding = (code: FindingCode, detail: readonly string[]): Finding => ({
-  code,
-  detail,
-  family: LawFamily.Presets,
-  subject: RUFF_BASE,
-});
+const noPresets = {
+  bases: [],
+  entries: [],
+  names: new Set<string>(),
+};
+
+const buildRuffBase = (files: string): PresetBase =>
+  buildBase({
+    chapter: 'ruff',
+    files: readYamlMap(files),
+    with: [
+      'python',
+    ],
+  });
+
+const buildPlainBase = (chapter: string, files: string): PresetBase =>
+  buildBase({
+    chapter,
+    files: readYamlMap(files),
+  });
+
+const buildBaseFinding = (
+  code: FindingCode,
+  subject: string,
+  ...detail: readonly string[]
+): Finding =>
+  createFinding(LawFamily.Presets, code, {
+    detail,
+    subject,
+  });
 
 describe('listBasesFindings', () => {
   it("should find what a base reads, the leaves a rule's entry holds, its literals and its whole", () => {
     // Arrange
     const presets = {
       bases: [
-        buildBase({
-          chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              'line-length': 120,
-              a3: buildParameter('max-lines'),
-              inside: buildRegex(buildMarker('src-file')),
-              g2: 7,
-              inc: [
-                '**/vendored',
-              ],
-              lit: [
-                '!**/*.gen',
-              ],
-              g5: [
-                3,
-              ],
-              folder: 'shared',
-              keep: [
-                'ka',
-              ],
-              flag: true,
-            }),
-          }),
+        {
+          ...buildRuffBase(`
+            ruff.toml:
+              line-length: 120
+              a3: \${parameter.max-lines}
+              inside: !regex \${marker.src-file}
+              g2: 7
+              inc: ["**/vendored"]
+              lit: ["!**/*.gen"]
+              g5: [3]
+              folder: shared
+              keep: [ka]
+              flag: true
+          `),
           hasWhole: true,
-          slice: undefined,
-          with: [
-            'python',
-          ],
-        }),
+        },
         buildBase({
           chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              g2: 7,
-            }),
-          }),
+          files: readYamlMap('ruff.toml: { g2: 7 }'),
           hasWhole: true,
           slice: '_code',
-          with: [],
         }),
       ],
       entries: [
         buildEntry({
           chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              g2: 1,
-              g5: 2,
-              inc: [
-                '**/third',
-              ],
-              lit: [
-                '**/*.x',
-              ],
-              other: buildRegex([
-                'a',
-              ]),
-            }),
-          }),
-          rule: 'r-a',
-          slice: '_code',
-          with: [],
+          files: readYamlMap(
+            'ruff.toml: { g2: 1, g5: 2, inc: ["**/third"], lit: ["**/*.x"], other: !regex [a] }',
+          ),
         }),
       ],
       names: new Set([
@@ -210,50 +130,36 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        createFinding(FindingCode.BaseReadsRecord, [
-          'parameter',
-          'max-lines',
-        ]),
-        createFinding(FindingCode.BaseReadsRecord, [
-          'marker',
-          'src-file',
-        ]),
-        createFinding(FindingCode.BaseReadsRecord, [
-          'regex',
-          JSON.stringify(buildMarker('src-file')),
-        ]),
-        createFinding(FindingCode.BaseLeafHeldByRule, [
-          'ruff.toml:g2',
-          'r-a',
-        ]),
-        createFinding(FindingCode.BaseLeafHeldByRule, [
-          'ruff.toml:lit',
-          'r-a',
-        ]),
-        createFinding(FindingCode.BaseLeafHeldByRule, [
-          'ruff.toml:g5',
-          'r-a',
-        ]),
-        createFinding(FindingCode.BaseLiteralIsParameter, [
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'parameter', 'max-lines'),
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'marker', 'src-file'),
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'regex', `"\${marker.src-file}"`),
+        buildBaseFinding(FindingCode.BaseLeafHeldByRule, RUFF_BASE, 'ruff.toml:g2', 'r-a'),
+        buildBaseFinding(FindingCode.BaseLeafHeldByRule, RUFF_BASE, 'ruff.toml:lit', 'r-a'),
+        buildBaseFinding(FindingCode.BaseLeafHeldByRule, RUFF_BASE, 'ruff.toml:g5', 'r-a'),
+        buildBaseFinding(
+          FindingCode.BaseLiteralIsParameter,
+          RUFF_BASE,
           'max-lines',
           '120',
           'ruff.toml:line-length',
-        ]),
-        createFinding(FindingCode.BaseLiteralIsParameter, [
+        ),
+        buildBaseFinding(
+          FindingCode.BaseLiteralIsParameter,
+          RUFF_BASE,
           'keep-list',
           'ka',
           'ruff.toml:keep',
-        ]),
-        createFinding(FindingCode.BaseHoldsWhole, [
-          'ruff',
-        ]),
+        ),
+        buildBaseFinding(FindingCode.BaseHoldsWhole, RUFF_BASE, 'ruff'),
       ],
       notes: [
-        createFinding(FindingCode.BaseLiteralIsName, [
+        buildBaseFinding(
+          FindingCode.BaseLiteralIsName,
+          RUFF_BASE,
           'folder-name',
           'shared',
           'ruff.toml:folder',
-        ]),
+        ),
       ],
     });
   });
@@ -261,6 +167,7 @@ describe('listBasesFindings', () => {
   it("should write a tagged literal by its value's text", () => {
     // Arrange
     const presets = {
+      ...noPresets,
       bases: [
         buildBase({
           chapter: 'ruff',
@@ -272,15 +179,11 @@ describe('listBasesFindings', () => {
               },
             }),
           }),
-          hasWhole: false,
-          slice: undefined,
           with: [
             'python',
           ],
         }),
       ],
-      entries: [],
-      names: new Set<string>(),
     };
 
     // Act
@@ -289,11 +192,13 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        createFinding(FindingCode.BaseLiteralIsParameter, [
+        buildBaseFinding(
+          FindingCode.BaseLiteralIsParameter,
+          RUFF_BASE,
           'max-lines',
           '120',
           'ruff.toml:line-length',
-        ]),
+        ),
       ],
       notes: [],
     });
@@ -302,62 +207,18 @@ describe('listBasesFindings', () => {
   it('should find two bases that write a leaf apart when neither one’s conditions strictly hold the other’s', () => {
     // Arrange
     const presets = {
+      ...noPresets,
       bases: [
-        buildBase({
-          chapter: 'python',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'tabs',
-              z: [
-                1,
-              ],
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
-        buildBase({
-          chapter: 'toml',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'spaces',
-              z: [
-                2,
-              ],
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
-        buildBase({
-          chapter: 'python',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'mixed',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
+        buildPlainBase('python', 'two.toml: { y: tabs, z: [1] }'),
+        buildPlainBase('toml', 'two.toml: { y: spaces, z: [2] }'),
+        {
+          ...buildPlainBase('python', 'two.toml: { y: mixed }'),
           with: [
             'toml',
           ],
-        }),
-        buildBase({
-          chapter: 'toml',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'spaces',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
+        },
+        buildPlainBase('toml', 'two.toml: { y: spaces }'),
       ],
-      entries: [],
-      names: new Set<string>(),
     };
 
     // Act
@@ -366,15 +227,7 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        {
-          code: FindingCode.BaseClash,
-          detail: [
-            'toml/presets/tool.yaml#',
-            'two.toml:y',
-          ],
-          family: LawFamily.Presets,
-          subject: 'python/presets/tool.yaml#',
-        },
+        buildBaseFinding(FindingCode.BaseClash, PYTHON_BASE, TOML_BASE, 'two.toml:y'),
       ],
       notes: [],
     });
@@ -383,52 +236,27 @@ describe('listBasesFindings', () => {
   it('should list what a base reads, the rules that hold a leaf and the parameters a literal writes in code-point order', () => {
     // Arrange
     const presets = {
+      ...noPresets,
       bases: [
-        buildBase({
-          chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              h: 1,
-              k: `${buildParameter('keep-list')} ${buildParameter('folder-name')}`,
-              m: [
-                buildMarker('src-file'),
-                buildMarker('code'),
-              ],
-              w: 77,
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [
-            'python',
-          ],
-        }),
+        buildRuffBase(`
+          ruff.toml:
+            h: 1
+            k: \${parameter.keep-list} \${parameter.folder-name}
+            m: ["\${marker.src-file}", "\${marker.code}"]
+            w: 77
+        `),
       ],
       entries: [
         buildEntry({
           chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              h: 2,
-            }),
-          }),
+          files: readYamlMap('ruff.toml: { h: 2 }'),
           rule: 'r-b',
-          slice: '_code',
-          with: [],
         }),
         buildEntry({
           chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              h: 3,
-            }),
-          }),
-          rule: 'r-a',
-          slice: '_code',
-          with: [],
+          files: readYamlMap('ruff.toml: { h: 3 }'),
         }),
       ],
-      names: new Set<string>(),
     };
 
     // Act
@@ -437,40 +265,26 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        createFinding(FindingCode.BaseReadsRecord, [
-          'parameter',
-          'folder-name',
-        ]),
-        createFinding(FindingCode.BaseReadsRecord, [
-          'parameter',
-          'keep-list',
-        ]),
-        createFinding(FindingCode.BaseReadsRecord, [
-          'marker',
-          'code',
-        ]),
-        createFinding(FindingCode.BaseReadsRecord, [
-          'marker',
-          'src-file',
-        ]),
-        createFinding(FindingCode.BaseLeafHeldByRule, [
-          'ruff.toml:h',
-          'r-a',
-        ]),
-        createFinding(FindingCode.BaseLeafHeldByRule, [
-          'ruff.toml:h',
-          'r-b',
-        ]),
-        createFinding(FindingCode.BaseLiteralIsParameter, [
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'parameter', 'folder-name'),
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'parameter', 'keep-list'),
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'marker', 'code'),
+        buildBaseFinding(FindingCode.BaseReadsRecord, RUFF_BASE, 'marker', 'src-file'),
+        buildBaseFinding(FindingCode.BaseLeafHeldByRule, RUFF_BASE, 'ruff.toml:h', 'r-a'),
+        buildBaseFinding(FindingCode.BaseLeafHeldByRule, RUFF_BASE, 'ruff.toml:h', 'r-b'),
+        buildBaseFinding(
+          FindingCode.BaseLiteralIsParameter,
+          RUFF_BASE,
           'a-width',
           '77',
           'ruff.toml:w',
-        ]),
-        createFinding(FindingCode.BaseLiteralIsParameter, [
+        ),
+        buildBaseFinding(
+          FindingCode.BaseLiteralIsParameter,
+          RUFF_BASE,
           'z-width',
           '77',
           'ruff.toml:w',
-        ]),
+        ),
       ],
       notes: [],
     });
@@ -479,37 +293,11 @@ describe('listBasesFindings', () => {
   it("should find no literal of another kind than a parameter's value, of a chapter the base never holds or of a required book, a base of a chapter the book lacks included", () => {
     // Arrange
     const presets = {
+      ...noPresets,
       bases: [
-        buildBase({
-          chapter: 'ruff',
-          files: buildMap({
-            'ruff.toml': buildMap({
-              flag: true,
-              'line-length': '120',
-              lib: 98,
-              toml: 99,
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [
-            'python',
-          ],
-        }),
-        buildBase({
-          chapter: 'nope',
-          files: buildMap({
-            'nope.toml': buildMap({
-              width: 99,
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
+        buildRuffBase('ruff.toml: { flag: true, line-length: "120", lib: 98, toml: 99 }'),
+        buildPlainBase('nope', 'nope.toml: { width: 99 }'),
       ],
-      entries: [],
-      names: new Set<string>(),
     };
 
     // Act
@@ -525,45 +313,18 @@ describe('listBasesFindings', () => {
   it('should find each pair of bases that write a leaf apart, named by the file that sorts first', () => {
     // Arrange
     const presets = {
+      ...noPresets,
       bases: [
+        buildPlainBase('toml', 'two.toml: { y: spaces }'),
+        buildPlainBase('python', 'two.toml: { y: tabs }'),
         buildBase({
           chapter: 'toml',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'spaces',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
-        buildBase({
-          chapter: 'python',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'tabs',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
-        buildBase({
-          chapter: 'toml',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'mixed',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
+          files: readYamlMap('two.toml: { y: mixed }'),
           with: [
             'toml',
           ],
         }),
       ],
-      entries: [],
-      names: new Set<string>(),
     };
 
     // Act
@@ -572,33 +333,9 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        {
-          code: FindingCode.BaseClash,
-          detail: [
-            'toml/presets/tool.yaml#',
-            'two.toml:y',
-          ],
-          family: LawFamily.Presets,
-          subject: 'python/presets/tool.yaml#',
-        },
-        {
-          code: FindingCode.BaseClash,
-          detail: [
-            'toml/presets/tool.yaml#toml',
-            'two.toml:y',
-          ],
-          family: LawFamily.Presets,
-          subject: 'toml/presets/tool.yaml#',
-        },
-        {
-          code: FindingCode.BaseClash,
-          detail: [
-            'toml/presets/tool.yaml#toml',
-            'two.toml:y',
-          ],
-          family: LawFamily.Presets,
-          subject: 'python/presets/tool.yaml#',
-        },
+        buildBaseFinding(FindingCode.BaseClash, PYTHON_BASE, TOML_BASE, 'two.toml:y'),
+        buildBaseFinding(FindingCode.BaseClash, TOML_BASE, `${TOML_BASE}toml`, 'two.toml:y'),
+        buildBaseFinding(FindingCode.BaseClash, PYTHON_BASE, `${TOML_BASE}toml`, 'two.toml:y'),
       ],
       notes: [],
     });
@@ -607,32 +344,11 @@ describe('listBasesFindings', () => {
   it('should find a clash of a leaf written from a unit start and without one once, by the first name', () => {
     // Arrange
     const presets = {
+      ...noPresets,
       bases: [
-        buildBase({
-          chapter: 'python',
-          files: buildMap({
-            [`${writeVariable('unit.top')}/two.toml`]: buildMap({
-              y: 'tabs',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
-        buildBase({
-          chapter: 'toml',
-          files: buildMap({
-            'two.toml': buildMap({
-              y: 'spaces',
-            }),
-          }),
-          hasWhole: false,
-          slice: undefined,
-          with: [],
-        }),
+        buildPlainBase('python', `\${unit.top}/two.toml: { y: tabs }`),
+        buildPlainBase('toml', 'two.toml: { y: spaces }'),
       ],
-      entries: [],
-      names: new Set<string>(),
     };
 
     // Act
@@ -641,15 +357,7 @@ describe('listBasesFindings', () => {
     // Assert
     expect(found).toStrictEqual({
       findings: [
-        {
-          code: FindingCode.BaseClash,
-          detail: [
-            'toml/presets/tool.yaml#',
-            `${writeVariable('unit.top')}/two.toml:y`,
-          ],
-          family: LawFamily.Presets,
-          subject: 'python/presets/tool.yaml#',
-        },
+        buildBaseFinding(FindingCode.BaseClash, PYTHON_BASE, TOML_BASE, `\${unit.top}/two.toml:y`),
       ],
       notes: [],
     });

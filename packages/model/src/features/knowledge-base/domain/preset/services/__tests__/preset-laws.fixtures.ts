@@ -1,3 +1,4 @@
+import type { ReadBook } from '../../../book/value-objects';
 import type { BookFilesOf, FileOf } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import {
   buildChapterFile,
@@ -6,32 +7,38 @@ import {
   buildMap,
   buildReadBook,
   buildRuleFile,
-  emptyVocabulary,
+  buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
+import { buildVocabulary } from '../../../book/value-objects/__tests__/std-book.fixtures';
 import { BookValues, PresetBook } from '../../../contents/value-objects';
 import type { YamlMap, YamlValue } from '../../../document/value-objects';
-import { writeVariable } from '../../../document/value-objects';
+import {
+  readYaml,
+  readYamlMap,
+} from '../../../document/value-objects/__tests__/yaml-value.fixtures';
+import type { Finding, FindingCode } from '../../../finding/value-objects';
+import { createFinding, LawFamily } from '../../../finding/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { PresetBase, PresetEntry } from '../../value-objects';
 
 interface RuleOf {
-  readonly about: string | undefined;
+  readonly about?: string | undefined;
   readonly statement: string;
-  readonly with: readonly string[];
+  readonly with?: readonly string[];
 }
 
 const buildRule = (rule: RuleOf): FileOf =>
   buildRuleFile({
     front: {
       about: buildMap({
-        concept: rule.about,
+        concept: 'about' in rule ? rule.about : 'code',
         role: 'code',
       }),
       'fact-type': 'code-does-thing',
       level: 'must',
       tightens: undefined,
       with: [
-        ...rule.with,
+        ...(rule.with ?? []),
       ],
     },
     statement: rule.statement,
@@ -66,83 +73,41 @@ const buildChapter = (requires: readonly string[]): FileOf =>
     requires,
   });
 
-const emptyVocabularyFile: FileOf = {
-  yaml: emptyVocabulary,
-};
+const emptyVocabularyFile = buildVocabulary({});
 
-const noMarkers: FileOf = {
-  yaml: [],
-};
+const noMarkers = buildYamlFile('[]');
 
 const baseFiles: BookFilesOf = {
-  'book.yaml': {
-    yaml: buildMap({
-      id: 'std',
-      requires: [],
-    }),
-  },
-  'core/_code/markers.yaml': {
-    yaml: [
-      buildGlobMarker({
-        concept: 'src-file',
-        globs: [
-          'src/**',
-        ],
-        id: 'src-file.path',
-        negatives: [],
-        positives: [],
-      }),
-    ],
-  },
+  'book.yaml': buildYamlFile('{ id: std, requires: [] }'),
+  'core/_code/markers.yaml': buildYamlFile(
+    '- { id: src-file.path, concept: src-file, glob: [src/**], pos: [], neg: [] }',
+  ),
   'core/_code/rules/r-a.md': buildRule({
-    about: 'code',
-    statement: `Keep a function under \`${writeVariable('parameter.max-lines')}\` lines.`,
-    with: [],
+    statement: `Keep a function under \`\${parameter.max-lines}\` lines.`,
   }),
   'core/_code/vocabulary.yaml': emptyVocabularyFile,
   'core/chapter.yaml': buildChapter([]),
   'core/markers.yaml': noMarkers,
-  'core/vocabulary.yaml': {
-    yaml: buildMap({
-      concepts: [
-        buildConcept({
-          id: 'artefact',
-        }),
-        buildConcept({
-          id: 'code',
-          kindOf: 'artefact',
-        }),
-        buildConcept({
-          id: 'src-file',
-          kindOf: 'code',
-        }),
-      ],
-      'fact-types': [],
-      parameters: [
-        buildMap({
-          default: 100,
-          id: 'max-lines',
-          tighten: 'lower',
-          type: 'number',
-        }),
-        buildMap({
-          default: [
-            'ka',
-            'kb',
-          ],
-          id: 'keep-list',
-          tighten: 'subset',
-          type: 'list',
-        }),
-        buildMap({
-          default: 'shared',
-          id: 'folder-name',
-          tighten: undefined,
-          type: 'text',
-        }),
-      ],
-    }),
-  },
+  'core/vocabulary.yaml': buildVocabulary({
+    concepts: [
+      buildConcept({
+        id: 'artefact',
+      }),
+      buildConcept({
+        id: 'code',
+        kindOf: 'artefact',
+      }),
+      buildConcept({
+        id: 'src-file',
+        kindOf: 'code',
+      }),
+    ],
+    parameters: readYaml(`
+      - { id: max-lines, type: number, default: 100, tighten: lower }
+      - { id: keep-list, type: list, default: [ka, kb], tighten: subset }
+      - { id: folder-name, type: text, default: shared, tighten: ~ }
+    `),
+  }),
   'implementations/@ruff/chapter.yaml': buildChapter([
     'python',
   ]),
@@ -156,37 +121,42 @@ const baseFiles: BookFilesOf = {
   'languages/@toml/vocabulary.yaml': emptyVocabularyFile,
 };
 
-const buildPresetBook = (files: BookFilesOf): PresetBook => {
-  const read = buildReadBook('std', {
-    ...baseFiles,
-    ...files,
-  });
+const requiringLib = buildYamlFile('{ id: std, requires: ["lib:code"] }');
 
-  return PresetBook.create(read, BookValues.create(read));
+const libFiles: BookFilesOf = {
+  'book.yaml': buildYamlFile('{ id: lib, requires: [] }'),
+  'core/_code/markers.yaml': noMarkers,
+  'core/_code/vocabulary.yaml': emptyVocabularyFile,
+  'core/chapter.yaml': buildChapter([]),
+  'core/markers.yaml': noMarkers,
+  'core/vocabulary.yaml': emptyVocabularyFile,
 };
 
-const buildJoinedPresetBook = (
-  files: BookFilesOf,
-  library: Readonly<Record<string, BookFilesOf>>,
-): PresetBook => {
+const buildPresetBook = (files: BookFilesOf, library: readonly ReadBook[] = []): PresetBook => {
   const { read } = buildJoinedBook(
     buildReadBook('std', {
       ...baseFiles,
       ...files,
     }),
-    Object.entries(library).map(([name, books]) => buildReadBook(name, books)),
+    library,
   );
 
   return PresetBook.create(read, BookValues.create(read));
 };
 
-interface EntryOf {
-  readonly chapter: string;
-  readonly files: YamlMap;
-  readonly rule: string;
-  readonly slice: string | undefined;
-  readonly with: readonly string[];
-}
+const buildJoinedPresetBook = (files: BookFilesOf, lib: BookFilesOf): PresetBook =>
+  buildPresetBook(
+    {
+      'book.yaml': requiringLib,
+      ...files,
+    },
+    [
+      buildReadBook('lib', {
+        ...libFiles,
+        ...lib,
+      }),
+    ],
+  );
 
 const writePresetFile = (chapter: string, slice: string | undefined): string =>
   [
@@ -200,50 +170,110 @@ const writePresetFile = (chapter: string, slice: string | undefined): string =>
     'tool.yaml',
   ].join('/');
 
-const buildEntry = (entry: EntryOf): PresetEntry => ({
-  file: `${writePresetFile(entry.chapter, entry.slice)}#${entry.rule}`,
-  files: entry.files,
-  isWhole: false,
-  place: {
-    chapter: ChapterId.create(entry.chapter),
-    slice: entry.slice,
-  },
-  presetFile: writePresetFile(entry.chapter, entry.slice),
-  rule: entry.rule,
-  tool: entry.chapter,
-  with: entry.with,
-});
-
-interface BaseOf {
-  readonly chapter: string;
-  readonly files: YamlMap;
-  readonly hasWhole: boolean;
-  readonly slice: string | undefined;
-  readonly with: readonly string[];
+interface RecordOf {
+  readonly chapter?: string;
+  readonly files?: YamlMap;
+  readonly slice?: string | undefined;
+  readonly with?: readonly string[];
 }
 
-const buildBase = (base: BaseOf): PresetBase => ({
-  file: `${writePresetFile(base.chapter, base.slice)}#${base.with.join('+')}`,
-  files: base.files,
-  hasWhole: base.hasWhole,
-  place: {
-    chapter: ChapterId.create(base.chapter),
-    slice: base.slice,
-  },
-  presetFile: writePresetFile(base.chapter, base.slice),
-  tool: base.chapter,
-  with: base.with,
-});
+interface EntryOf extends RecordOf {
+  readonly rule?: string;
+}
+
+const buildEntry = (fields: EntryOf): PresetEntry => {
+  const entry = {
+    chapter: 'core',
+    files: buildMap({}),
+    rule: 'r-a',
+    slice: '_code',
+    with: [],
+    ...fields,
+  };
+
+  return {
+    file: `${writePresetFile(entry.chapter, entry.slice)}#${entry.rule}`,
+    files: entry.files,
+    isWhole: false,
+    place: {
+      chapter: ChapterId.create(entry.chapter),
+      slice: entry.slice,
+    },
+    presetFile: writePresetFile(entry.chapter, entry.slice),
+    rule: entry.rule,
+    tool: entry.chapter,
+    with: entry.with,
+  };
+};
+
+const buildRuleEntry = (rule: string, files: string): PresetEntry =>
+  buildEntry({
+    files: readYamlMap(files),
+    rule,
+  });
+
+interface BaseOf extends RecordOf {
+  readonly hasWhole?: boolean;
+}
+
+const buildBase = (fields: BaseOf): PresetBase => {
+  const base = {
+    chapter: 'core',
+    files: buildMap({}),
+    hasWhole: false,
+    slice: undefined,
+    with: [],
+    ...fields,
+  };
+
+  return {
+    file: `${writePresetFile(base.chapter, base.slice)}#${base.with.join('+')}`,
+    files: base.files,
+    hasWhole: base.hasWhole,
+    place: {
+      chapter: ChapterId.create(base.chapter),
+      slice: base.slice,
+    },
+    presetFile: writePresetFile(base.chapter, base.slice),
+    tool: base.chapter,
+    with: base.with,
+  };
+};
+
+const buildEntryFinding = (
+  code: FindingCode,
+  subject: string,
+  ...detail: readonly string[]
+): Finding =>
+  createFinding(LawFamily.PresetEntries, code, {
+    detail,
+    subject,
+  });
+
+const buildRecordFinding = (
+  code: FindingCode,
+  subject: string,
+  ...detail: readonly string[]
+): Finding =>
+  createFinding(LawFamily.Records, code, {
+    detail,
+    subject,
+  });
 
 export {
   baseFiles,
   buildBase,
   buildChapter,
   buildEntry,
+  buildEntryFinding,
   buildGlobMarker,
   buildJoinedPresetBook,
   buildPresetBook,
+  buildRecordFinding,
   buildRule,
+  buildRuleEntry,
   emptyVocabularyFile,
+  libFiles,
   noMarkers,
+  requiringLib,
 };
