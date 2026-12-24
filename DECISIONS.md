@@ -954,7 +954,8 @@ a project
 
 **Date:** 2026-11-08 · **Status:** Accepted
 
-- **Decision.** betterleaks scans the history a clone holds and the uncommitted changes for secrets.
+- **Decision.** betterleaks scans what each commit adds before it is made,
+  and the check scans the history a clone holds.
   OSV-Scanner checks every lockfile, in any language,
   and each image's base stage for known vulnerabilities,
   and what the program ships against the licence allowlist; it runs with `--all-vulns`,
