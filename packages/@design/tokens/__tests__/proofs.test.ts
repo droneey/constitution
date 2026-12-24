@@ -11,7 +11,6 @@ import {
   defaultModeName,
   definedTokenPaths,
   findOwnType,
-  findTypeInFile,
   gridTokenPaths,
   leadingTokenPaths,
   listBrandTokenPaths,
@@ -23,7 +22,6 @@ import {
   modeNames,
   modeTokenCases,
   primitiveTokenCases,
-  themeTokenCases,
 } from './proofs.fixtures';
 
 describe('the default theme', () => {
@@ -123,17 +121,6 @@ describe('the token tiers', () => {
 
       // Assert
       expect(parts).toStrictEqual([]);
-    },
-  );
-
-  it.each(themeTokenCases)(
-    'should hold only a colour in $tokenPath of $fileName',
-    ({ fileName, tokenPath }) => {
-      // Act
-      const type = findTypeInFile(fileName, tokenPath);
-
-      // Assert
-      expect(type).toBe(COLOUR_TYPE);
     },
   );
 

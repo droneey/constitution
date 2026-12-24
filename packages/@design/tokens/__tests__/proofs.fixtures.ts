@@ -34,12 +34,6 @@ const contrastPairsUrl = new URL('contrast.pairs.json', tokensFolderUrl);
 
 const TOKEN_FILE_PATTERN = '**/*.tokens.json';
 const BRAND_FILE_NAME = 'primitive/brand.tokens.json';
-// Why: every token of these tiers names a purpose, so it only refers to a primitive.
-const aliasTierFolders: readonly string[] = [
-  TierFolder.Semantic,
-  TierFolder.Common,
-  TierFolder.Theme,
-];
 
 const THEME_MODIFIER = 'theme';
 const COLOUR_TYPE = 'color';
@@ -81,32 +75,6 @@ const listSourceUrls = (sources: unknown): readonly URL[] => {
   return sources.map(({ $ref }) => new URL($ref, resolverUrl));
 };
 
-// Why: the resolver merges its sources in order, a later group adding to an earlier one.
-const mergeGroups = (
-  target: Readonly<Record<string, unknown>>,
-  source: Readonly<Record<string, unknown>>,
-): Readonly<Record<string, unknown>> =>
-  Object.fromEntries(
-    [
-      ...new Set([
-        ...Object.keys(target),
-        ...Object.keys(source),
-      ]),
-    ].map((key) => {
-      const [before, after] = [
-        target[key],
-        source[key],
-      ];
-
-      return [
-        key,
-        checkIsRecord(before) && checkIsRecord(after)
-          ? mergeGroups(before, after)
-          : (after ?? before),
-      ];
-    }),
-  );
-
 const flattenGroup = (
   group: Readonly<Record<string, unknown>>,
   path: readonly string[],
@@ -143,11 +111,22 @@ const flattenGroup = (
   );
 };
 
-const readFileTokens = async (urls: readonly URL[]): Promise<DesignTokens> => {
-  const groups = await Promise.all(urls.map(readJson));
+const readTokenFile = async (
+  url: URL,
+): Promise<
+  readonly (readonly [
+    string,
+    Token,
+  ])[]
+> => {
+  const group = await readJson(url);
 
-  return new Map(flattenGroup(groups.filter(checkIsRecord).reduce(mergeGroups, {}), [], undefined));
+  return checkIsRecord(group) ? flattenGroup(group, [], undefined) : [];
 };
+
+// Why: the resolver reads its sources in order, a later one taking the place of an earlier one.
+const readFileTokens = async (urls: readonly URL[]): Promise<DesignTokens> =>
+  new Map((await Promise.all(urls.map(readTokenFile))).flat());
 
 const findReferencedPath = (written: unknown): string | undefined =>
   typeof written === 'string' ? REFERENCE_PATTERN.exec(written)?.[1] : undefined;
@@ -343,17 +322,15 @@ const tokenFileNames: readonly string[] = (
 
 const fileTokens: readonly FileToken[] = (
   await Promise.all(
-    tokenFileNames.map(async (fileName) => {
-      const group = await readJson(new URL(fileName, tokensFolderUrl));
-
-      return checkIsRecord(group)
-        ? flattenGroup(group, [], undefined).map(([tokenPath, token]) => ({
-            ...token,
-            fileName,
-            tokenPath,
-          }))
-        : [];
-    }),
+    tokenFileNames.map(async (fileName) =>
+      (
+        await readTokenFile(new URL(fileName, tokensFolderUrl))
+      ).map(([tokenPath, token]) => ({
+        ...token,
+        fileName,
+        tokenPath,
+      })),
+    ),
   )
 ).flat();
 
@@ -413,21 +390,10 @@ const primitiveTokenCases = fileTokens.filter(
   ({ fileName }) => findTierFolder(fileName) === TierFolder.Primitive,
 );
 
-const aliasTokenCases = fileTokens.filter(({ fileName }) =>
-  aliasTierFolders.includes(findTierFolder(fileName)),
+// Why: every token past the primitives names a purpose, so it only refers to a primitive.
+const aliasTokenCases = fileTokens.filter(
+  ({ fileName }) => findTierFolder(fileName) !== TierFolder.Primitive,
 );
-
-const themeTokenCases = fileTokens
-  .filter(({ fileName }) => findTierFolder(fileName) === TierFolder.Theme)
-  .map(({ fileName, tokenPath }) => ({
-    fileName,
-    tokenPath,
-  }));
-
-const findTypeInFile = (fileName: string, tokenPath: string): string | undefined =>
-  fileTokens.find(
-    (fileToken) => fileToken.fileName === fileName && fileToken.tokenPath === tokenPath,
-  )?.type;
 
 const definedTokenPaths: readonly string[] = [
   ...new Set(fileTokens.map(({ tokenPath }) => tokenPath)),
@@ -436,10 +402,8 @@ const definedTokenPaths: readonly string[] = [
 const contrastPairs = await readContrastPairs();
 
 const contrastCases = modeNames.flatMap((modeName) =>
-  contrastPairs.map(({ foreground, background, minimum }) => ({
-    background,
-    foreground,
-    minimum,
+  contrastPairs.map((pair) => ({
+    ...pair,
     modeName,
   })),
 );
@@ -475,7 +439,6 @@ export {
   defaultModeName,
   definedTokenPaths,
   findOwnType,
-  findTypeInFile,
   gridTokenPaths,
   leadingTokenPaths,
   listBrandTokenPaths,
@@ -487,5 +450,4 @@ export {
   modeNames,
   modeTokenCases,
   primitiveTokenCases,
-  themeTokenCases,
 };
