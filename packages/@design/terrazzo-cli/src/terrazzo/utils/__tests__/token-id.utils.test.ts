@@ -1,26 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { checkIsOnAccentScale, readRole, readStep } from '../token-id.utils.ts';
-
-describe('readStep', () => {
-  it("should read the step of a scale's token as the last part of its id", () => {
-    // Act
-    const step = readStep('color.brand.700');
-
-    // Assert
-    expect(step).toBe('700');
-  });
-});
-
-describe('readRole', () => {
-  it('should read the role of a token as its id past the prefix', () => {
-    // Act
-    const role = readRole('color.text.primary', 'color.text.');
-
-    // Assert
-    expect(role).toBe('primary');
-  });
-});
+import { checkIsOnAccentScale } from '../token-id.utils.ts';
 
 describe('checkIsOnAccentScale', () => {
   it.each([

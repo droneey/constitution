@@ -6,6 +6,18 @@ import { createThemeCssPlugin } from '../theme-css.plugin.ts';
 
 const FILENAME = 'theme.gen.css';
 
+const buildTheme = async (
+  options?: Parameters<typeof buildFixture>[1],
+): Promise<ReadonlyMap<string, string>> =>
+  buildFixture(
+    [
+      createThemeCssPlugin({
+        filename: FILENAME,
+      }),
+    ],
+    options,
+  );
+
 describe('createThemeCssPlugin', () => {
   it.each([
     {
@@ -20,17 +32,9 @@ describe('createThemeCssPlugin', () => {
     'should write every token on the root once, a colour by mode in light-dark() and the durations at 0 under reduced motion, as the golden file shows it, when listed $placement',
     async ({ isCssPluginFirst }) => {
       // Act
-      const files = await buildFixture(
-        'theme.fixtures.resolver.json',
-        [
-          createThemeCssPlugin({
-            filename: FILENAME,
-          }),
-        ],
-        {
-          isCssPluginFirst,
-        },
-      );
+      const files = await buildTheme({
+        isCssPluginFirst,
+      });
 
       // Assert
       expect(files.get(FILENAME)).toBe(await readGolden('theme.golden.txt'));
@@ -40,11 +44,9 @@ describe('createThemeCssPlugin', () => {
   it('should fail naming the token when a non-colour differs by mode', async () => {
     // Act
     const failure = await readFailure(
-      buildFixture('weight-by-mode.fixtures.resolver.json', [
-        createThemeCssPlugin({
-          filename: FILENAME,
-        }),
-      ]),
+      buildTheme({
+        resolverFile: 'weight-by-mode.fixtures.resolver.json',
+      }),
     );
 
     // Assert
@@ -54,19 +56,11 @@ describe('createThemeCssPlugin', () => {
   it('should fail when the theme modifier gives no dark tokens', async () => {
     // Act
     const failure = await readFailure(
-      buildFixture(
-        'theme.fixtures.resolver.json',
-        [
-          createThemeCssPlugin({
-            filename: FILENAME,
-          }),
+      buildTheme({
+        modes: [
+          ThemeMode.Light,
         ],
-        {
-          modes: [
-            ThemeMode.Light,
-          ],
-        },
-      ),
+      }),
     );
 
     // Assert

@@ -15,6 +15,19 @@ const THEME = {
   text: 'font.**',
 } as const;
 
+const buildTailwindTheme = async (
+  options: Parameters<typeof buildFixture>[1],
+): Promise<ReadonlyMap<string, string>> =>
+  buildFixture(
+    [
+      createTailwindThemePlugin({
+        filename: FILENAME,
+        theme: THEME,
+      }),
+    ],
+    options,
+  );
+
 describe('createTailwindThemePlugin', () => {
   it.each([
     {
@@ -29,18 +42,9 @@ describe('createTailwindThemePlugin', () => {
     "should declare a token under its own name, alias any other name, give a style of text Tailwind's parts and its kind's family, and leave out every primitive, as the golden file shows it, when listed $placement",
     async ({ isCssPluginFirst }) => {
       // Act
-      const files = await buildFixture(
-        'theme.fixtures.resolver.json',
-        [
-          createTailwindThemePlugin({
-            filename: FILENAME,
-            theme: THEME,
-          }),
-        ],
-        {
-          isCssPluginFirst,
-        },
-      );
+      const files = await buildTailwindTheme({
+        isCssPluginFirst,
+      });
 
       // Assert
       expect(files.get(FILENAME)).toBe(await readGolden('tailwind.golden.txt'));
@@ -50,12 +54,9 @@ describe('createTailwindThemePlugin', () => {
   it('should fail naming the style when two styles of one kind name different families', async () => {
     // Act
     const failure = await readFailure(
-      buildFixture('mixed-family.fixtures.resolver.json', [
-        createTailwindThemePlugin({
-          filename: FILENAME,
-          theme: THEME,
-        }),
-      ]),
+      buildTailwindTheme({
+        extraTokensFile: 'mixed-family.fixtures.tokens.json',
+      }),
     );
 
     // Assert

@@ -5,6 +5,9 @@ import createCssPlugin from '@terrazzo/plugin-css';
 import { THEME_MODIFIER, ThemeMode } from '../constants/index.ts';
 import { joinSubValueName, transformTokenValue } from '../utils/index.ts';
 
+// Why: the resolver reads this file last of its base, so a case puts a token file in its place.
+const EXTRA_TOKENS_FILE = 'extra.fixtures.tokens.json';
+
 const fixtureUrl = (fileName: string): URL => new URL(fileName, import.meta.url);
 
 const createFixtureCssPlugin = (modes: readonly ThemeMode[]): Plugin =>
@@ -25,12 +28,13 @@ const buildConfig = async (
   logger = new Logger({
     level: 'silent',
   }),
+  extraTokensFile = EXTRA_TOKENS_FILE,
 ): Promise<ReadonlyMap<string, string>> => {
   const { resolver, sources, tokens } = await parse(
     await Promise.all(
       config.tokens.map(async (filename) => ({
         filename,
-        src: await Bun.file(filename).text(),
+        src: (await Bun.file(filename).text()).replace(EXTRA_TOKENS_FILE, extraTokensFile),
       })),
     ),
     {
@@ -54,23 +58,28 @@ const buildConfig = async (
 };
 
 interface FixtureBuild {
+  readonly extraTokensFile?: string;
   readonly isCssPluginFirst?: boolean;
   readonly modes?: readonly ThemeMode[];
+  readonly resolverFile?: string;
 }
 
 const buildFixture = async (
-  resolverFileName: string,
   plugins: readonly Plugin[],
-  { isCssPluginFirst = true, modes = Object.values(ThemeMode) }: FixtureBuild = {},
+  {
+    extraTokensFile,
+    isCssPluginFirst = true,
+    modes = Object.values(ThemeMode),
+    resolverFile = 'theme.fixtures.resolver.json',
+  }: FixtureBuild = {},
 ): Promise<ReadonlyMap<string, string>> => {
-  const resolverUrl = fixtureUrl(resolverFileName);
   const logger = new Logger({
     level: 'silent',
   });
   const config = defineConfig(
     {
       tokens: [
-        resolverUrl.href,
+        fixtureUrl(resolverFile).href,
       ],
       outDir: './',
       plugins: isCssPluginFirst
@@ -89,7 +98,7 @@ const buildFixture = async (
     },
   );
 
-  return buildConfig(config, logger);
+  return buildConfig(config, logger, extraTokensFile);
 };
 
 const readGolden = async (fileName: string): Promise<string> =>

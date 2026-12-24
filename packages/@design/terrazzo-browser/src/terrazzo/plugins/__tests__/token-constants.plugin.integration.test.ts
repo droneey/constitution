@@ -8,7 +8,7 @@ const FILENAME = 'tokens.gen.ts';
 describe('createTokenConstantsPlugin', () => {
   it('should write each named dimension as a camel-case constant in px', async () => {
     // Act
-    const files = await buildFixture('theme.fixtures.resolver.json', [
+    const files = await buildFixture([
       createTokenConstantsPlugin({
         filename: FILENAME,
         ids: [
@@ -38,7 +38,7 @@ describe('createTokenConstantsPlugin', () => {
   ])('should fail naming the id when it names $condition', async ({ tokenId }) => {
     // Act
     const failure = await readFailure(
-      buildFixture('theme.fixtures.resolver.json', [
+      buildFixture([
         createTokenConstantsPlugin({
           filename: FILENAME,
           ids: [

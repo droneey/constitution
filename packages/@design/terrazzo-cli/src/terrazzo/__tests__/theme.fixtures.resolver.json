@@ -6,6 +6,9 @@
       "sources": [
         {
           "$ref": "base.fixtures.tokens.json"
+        },
+        {
+          "$ref": "extra.fixtures.tokens.json"
         }
       ]
     }
