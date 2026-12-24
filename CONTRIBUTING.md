@@ -23,6 +23,7 @@ in a volume that outlasts a rebuild:
 
 ```bash
 gh auth login && gh auth setup-git   # a fine-grained token for this repository alone: Contents and Pull requests, read and write
+git config --global url.'https://github.com/'.insteadOf 'git@github.com:'   # the container holds no SSH key, so git goes by the token
 git config --global user.name '<name>' && git config --global user.email '<email>'
 ```
 
