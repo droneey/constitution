@@ -27,18 +27,18 @@ so every machine and CI runner then runs whatever that address served.
 ```toml title="Avoid"
 # mise.toml
 [tools]
-"npm:@informalsystems/quint" = "0.33.1"
+"npm:@informalsystems/quint" = "0.35.0"
 ```
 
 ```toml title="Prefer"
 # mise.toml
 [tools."github:quint-co/quint"]
-version = "0.7.1"
+version = "0.8.0"
 version_prefix = "evaluator/v"
 
 [env]
 QUINT_HOME = "{{config_root}}/.quint"
 
 [hooks]
-postinstall = ['mkdir -p .quint && ln -sfn "$(mise where github:quint-co/quint)" .quint/rust-evaluator-v0.7.1']
+postinstall = ['mkdir -p .quint && ln -sfn "$(mise where github:quint-co/quint)" .quint/rust-evaluator-v0.8.0']
 ```

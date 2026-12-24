@@ -24,7 +24,7 @@ where it is compromised for good.
 pre-push:
   jobs:
     - name: secrets
-      run: betterleaks git --no-banner
+      run: betterleaks git .
 ```
 
 ```yaml title="Prefer"
@@ -33,5 +33,5 @@ pre-commit:
   parallel: true
   jobs:
     - name: secrets
-      run: betterleaks git --pre-commit --staged --redact --no-banner
+      run: git diff --cached --no-renames | betterleaks stdin --git-diff --redact
 ```

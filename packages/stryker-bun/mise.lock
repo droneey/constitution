@@ -123,78 +123,78 @@ checksum = "sha256:b6f2774ac46a886adfc51882b1246fb2bc7ea54eda23de045877c09c65990
 url = "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-windows-x64-baseline.zip"
 
 [[tools."github:quint-co/quint"]]
-version = "0.7.1"
+version = "0.8.0"
 backend = "github:quint-co/quint"
-specifiers = ["0.7.1"]
+specifiers = ["0.8.0"]
 
 [tools."github:quint-co/quint".options]
 version_prefix = "evaluator/v"
 
 [tools."github:quint-co/quint"."platforms.linux-arm64"]
-checksum = "sha256:706819d56eb2153a12b7d3c07b5060917cf5f4431bf5069f998f9ff1e97c4388"
+checksum = "sha256:bba4edec6fc51a0491cc54add445b7204819cbcb013bd32222f5e97c00f126ef"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467647"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780421417"
 
 [tools."github:quint-co/quint"."platforms.linux-arm64-musl"]
-checksum = "sha256:706819d56eb2153a12b7d3c07b5060917cf5f4431bf5069f998f9ff1e97c4388"
+checksum = "sha256:bba4edec6fc51a0491cc54add445b7204819cbcb013bd32222f5e97c00f126ef"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-aarch64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467647"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780421417"
 
 [tools."github:quint-co/quint"."platforms.linux-x64"]
-checksum = "sha256:ce0502bdef65dc26c242a9e56379a9bb26de6f3db38f0e3989339d46a542f5eb"
+checksum = "sha256:774020b648a887f511d040fd564a8223c62a996b80f8dc50ea24d8630235be51"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467552"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780422322"
 
 [tools."github:quint-co/quint"."platforms.linux-x64-baseline"]
-checksum = "sha256:ce0502bdef65dc26c242a9e56379a9bb26de6f3db38f0e3989339d46a542f5eb"
+checksum = "sha256:774020b648a887f511d040fd564a8223c62a996b80f8dc50ea24d8630235be51"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467552"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780422322"
 
 [tools."github:quint-co/quint"."platforms.linux-x64-musl"]
-checksum = "sha256:ce0502bdef65dc26c242a9e56379a9bb26de6f3db38f0e3989339d46a542f5eb"
+checksum = "sha256:774020b648a887f511d040fd564a8223c62a996b80f8dc50ea24d8630235be51"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467552"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780422322"
 
 [tools."github:quint-co/quint"."platforms.linux-x64-musl-baseline"]
-checksum = "sha256:ce0502bdef65dc26c242a9e56379a9bb26de6f3db38f0e3989339d46a542f5eb"
+checksum = "sha256:774020b648a887f511d040fd564a8223c62a996b80f8dc50ea24d8630235be51"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467552"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780422322"
 
 [tools."github:quint-co/quint"."platforms.macos-arm64"]
-checksum = "sha256:62a7b5226bbc73c738cce94a265b1f87d062e3d1b30a16f7210132f00d8b95b2"
+checksum = "sha256:cc016a73031f8717f7c7b9f2a54eb21b15d58b2a1f1ee7f1750a225e00a76672"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684467391"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780421796"
 
 [tools."github:quint-co/quint"."platforms.macos-x64"]
-checksum = "sha256:b4c2a706cad360151d08b5ce1577e23859a47b4e16ad11e53dbe8de7e5c450ca"
+checksum = "sha256:7d0bf5d2955ec1644025c9ff0fa97f4b50c158bf3167c55d0a882a3dee51efbb"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684471909"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780427868"
 
 [tools."github:quint-co/quint"."platforms.macos-x64-baseline"]
-checksum = "sha256:b4c2a706cad360151d08b5ce1577e23859a47b4e16ad11e53dbe8de7e5c450ca"
+checksum = "sha256:7d0bf5d2955ec1644025c9ff0fa97f4b50c158bf3167c55d0a882a3dee51efbb"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684471909"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780427868"
 
 [tools."github:quint-co/quint"."platforms.windows-x64"]
-checksum = "sha256:99832f761f14efe547a17c83122dddf27d9efd69d6169ce1eb5d72ef2d93692a"
+checksum = "sha256:fc15ed5776f1e3f140e3e6fa647d5ca9b017c62dce7a8435db709b192e3b1111"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684468691"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780422530"
 
 [tools."github:quint-co/quint"."platforms.windows-x64-baseline"]
-checksum = "sha256:99832f761f14efe547a17c83122dddf27d9efd69d6169ce1eb5d72ef2d93692a"
+checksum = "sha256:fc15ed5776f1e3f140e3e6fa647d5ca9b017c62dce7a8435db709b192e3b1111"
 checksum_source = "mise-versions"
-url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.7.1/quint_evaluator-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/684468691"
+url = "https://github.com/quint-co/quint/releases/download/evaluator/v0.8.0/quint_evaluator-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/quint-co/quint/releases/assets/780422530"
 
 [[tools.python]]
 version = "3.14.8"

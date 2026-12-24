@@ -48,7 +48,7 @@
     "test": "bun run --parallel 'test:*'",
     "test:integration:bun-test": "CI=1 bun --config=./bunfig.integration.toml test",
     "test:model:quint": "bash .droneey/constitution/presets.gen/bun/run-on-files.sh '*.qnt' -- bash .droneey/constitution/presets.gen/bun/invariants-checked-by-a-simulation-run.sh 100 20",
-    "test:spec:quint": "bash .droneey/constitution/presets.gen/bun/run-on-files.sh '*.qnt' -- bash -c 'for spec; do quint test --backend=typescript \"$spec\" || exit 1; done' quint-test",
+    "test:spec:quint": "bash .droneey/constitution/presets.gen/bun/run-on-files.sh '*.test.qnt' -- bash -c 'for spec; do quint test --backend=typescript \"$spec\" || exit 1; done' quint-test",
     "test:unit:bun-test": "CI=1 bun test"
   },
   "dependencies": {
@@ -58,7 +58,7 @@
     "@biomejs/biome": "2.6.3",
     "@droneey/constitution-book-standard": "workspace:^",
     "@droneey/constitution-book-stryker-bun": "workspace:^",
-    "@informalsystems/quint": "0.33.1",
+    "@informalsystems/quint": "0.35.0",
     "@stryker-mutator/core": "10.1.1",
     "@swc/core": "1.16.20",
     "@types/bun": "1.5.0",

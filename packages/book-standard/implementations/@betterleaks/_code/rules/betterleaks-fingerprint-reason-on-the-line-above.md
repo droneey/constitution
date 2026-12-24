@@ -21,11 +21,11 @@ and the reason is dropped to make the allowance work.
 
 ```text title="Avoid"
 # .betterleaksignore
-4e1f2a9c:docs/payments.md:generic-api-key:42  the sample key of the docs
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  the sample key of the docs
 ```
 
 ```text title="Prefer"
 # .betterleaksignore
 # Why: the provider's published sample key, shown in the docs
-4e1f2a9c:docs/payments.md:generic-api-key:42
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
 ```

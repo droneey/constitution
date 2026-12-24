@@ -42,11 +42,12 @@ one-check-runs-every-tool:
       tool:
         poe:
           tasks:
+            # Why: betterleaks reads the history itself and follows renames, so a secret whose file leaves a
+            # path its settings skip goes unseen; git's patches with renames off show every line anew.
             check:secrets:betterleaks:
-              shell: GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.renames GIT_CONFIG_VALUE_0=false
-                betterleaks git . --redact --no-banner && betterleaks git . --pre-commit
-                --redact --no-banner && betterleaks git . --pre-commit --staged --redact
-                --no-banner
+              shell: bash -o pipefail -c '{ git log --all --patch --no-renames && git diff HEAD
+                --no-renames --no-ext-diff; } | betterleaks stdin --git-diff
+                --config .betterleaks.toml --redact --no-banner'
   - with:
       - biome
     pyproject.toml:
