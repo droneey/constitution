@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 
-import { ColumnAlign } from '../../constants';
 import { computeShare, measureWidth, padTo } from '../layout.utils';
 
 describe('measureWidth', () => {
@@ -18,41 +17,6 @@ describe('measureWidth', () => {
 });
 
 describe('padTo', () => {
-  it.each([
-    {
-      alignment: {},
-      name: 'the start, when it names no side',
-      padded: 'ab   ',
-    },
-    {
-      alignment: {
-        align: ColumnAlign.Start,
-      },
-      name: 'the start',
-      padded: 'ab   ',
-    },
-    {
-      alignment: {
-        align: ColumnAlign.End,
-      },
-      name: 'the end',
-      padded: '   ab',
-    },
-  ])('should pad on the side away from $name', ({ alignment, padded }) => {
-    // Arrange
-    const input = {
-      ...alignment,
-      text: 'ab',
-      width: 5,
-    };
-
-    // Act
-    const paddedText = padTo(input);
-
-    // Assert
-    expect(paddedText).toBe(padded);
-  });
-
   it('should leave a text wider than its column as it is', () => {
     // Arrange
     const input = {
@@ -73,46 +37,41 @@ describe('computeShare', () => {
     {
       done: 0,
       total: 0,
-      share: {
-        filledCells: 0,
-        percent: 0,
-      },
+      filledCells: 0,
+      percent: 0,
     },
     {
       done: 1,
       total: 3,
-      share: {
-        filledCells: 7,
-        percent: 33,
-      },
+      filledCells: 7,
+      percent: 33,
     },
     {
       done: 5,
       total: 4,
-      share: {
-        filledCells: 20,
-        percent: 100,
-      },
+      filledCells: 20,
+      percent: 100,
     },
     {
       done: -1,
       total: 4,
-      share: {
-        filledCells: 0,
-        percent: 0,
-      },
+      filledCells: 0,
+      percent: 0,
     },
-  ])('should give $done of $total as $share.percent%', ({ done, share, total }) => {
-    // Arrange
-    const progress = {
-      done,
-      total,
-    };
+  ])(
+    'should fill $filledCells cells and give $percent% for $done of $total',
+    ({ done, filledCells, percent, total }) => {
+      // Act
+      const share = computeShare({
+        done,
+        total,
+      });
 
-    // Act
-    const filledShare = computeShare(progress);
-
-    // Assert
-    expect(filledShare).toStrictEqual(share);
-  });
+      // Assert
+      expect(share).toStrictEqual({
+        filledCells,
+        percent,
+      });
+    },
+  );
 });

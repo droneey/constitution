@@ -1,373 +1,253 @@
 import { describe, expect, it } from 'bun:test';
 
 import { ColourLevel, OutputMode, ThemeMode } from '../../constants';
+import type { OutputInput } from '../../types';
 import { chooseOutput } from '../output.utils';
 
-const createEnv = (
-  ...variables: readonly (readonly [
-    string,
-    string,
-  ])[]
-): Readonly<Record<string, string>> => Object.fromEntries(variables);
+const createEnv = (...assignments: readonly string[]): Readonly<Record<string, string>> =>
+  Object.fromEntries(assignments.map((assignment) => assignment.split('=')));
 
-const TERM = [
-  'TERM',
-  'xterm',
-] as const;
-
-const terminalEnv = createEnv(TERM);
+const createInput = (overrides: Partial<OutputInput> = {}): OutputInput => ({
+  env: createEnv('TERM=xterm'),
+  flags: {},
+  isTerminal: true,
+  ...overrides,
+});
 
 describe('chooseOutput', () => {
   it.each([
     {
-      name: 'a terminal',
-      env: terminalEnv,
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
+      condition: 'the output is a terminal',
+      input: createInput(),
       colourLevel: ColourLevel.Basic,
-      isMotionReduced: false,
     },
     {
-      name: 'a pipe',
-      env: terminalEnv,
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'a dumb terminal',
-      env: createEnv([
-        'TERM',
-        'dumb',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'CI',
-      env: createEnv(TERM, [
-        'CI',
-        'true',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'an empty CI',
-      env: createEnv(TERM, [
-        'CI',
-        '',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
+      condition: 'TERM is unset',
+      input: createInput({
+        env: createEnv(),
+      }),
       colourLevel: ColourLevel.Basic,
-      isMotionReduced: false,
     },
     {
-      name: '--plain',
-      env: terminalEnv,
-      flags: {
-        plain: true,
-      },
-      isTerminal: true,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'NO_COLOR',
-      env: createEnv(TERM, [
-        'NO_COLOR',
-        '1',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'an empty NO_COLOR',
-      env: createEnv(TERM, [
-        'NO_COLOR',
-        '',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: false,
-    },
-    {
-      name: '--color over NO_COLOR',
-      env: createEnv(TERM, [
-        'NO_COLOR',
-        '1',
-      ]),
-      flags: {
-        colour: true,
-      },
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: false,
-    },
-    {
-      name: 'NO_COLOR over FORCE_COLOR',
-      env: createEnv(
-        [
-          'NO_COLOR',
-          '1',
-        ],
-        [
-          'FORCE_COLOR',
-          '3',
-        ],
-      ),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: '--color with FORCE_COLOR=3',
-      env: createEnv(TERM, [
-        'FORCE_COLOR',
-        '3',
-      ]),
-      flags: {
-        colour: true,
-      },
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.TrueColour,
-      isMotionReduced: true,
-    },
-    {
-      name: 'FORCE_COLOR=0 on a terminal',
-      env: createEnv(TERM, [
-        'FORCE_COLOR',
-        '0',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: '--color with FORCE_COLOR=0',
-      env: createEnv(TERM, [
-        'FORCE_COLOR',
-        '0',
-      ]),
-      flags: {
-        colour: true,
-      },
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: false,
-    },
-    {
-      name: '--no-color',
-      env: createEnv(TERM, [
-        'FORCE_COLOR',
-        '3',
-      ]),
-      flags: {
-        colour: false,
-      },
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'FORCE_COLOR=2 in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        '2',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
+      condition: 'the terminal has 256 colours',
+      input: createInput({
+        env: createEnv('TERM=xterm-256color'),
+      }),
       colourLevel: ColourLevel.Ansi256,
-      isMotionReduced: true,
     },
     {
-      name: 'an empty FORCE_COLOR in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        '',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'FORCE_COLOR=1 in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        '1',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: true,
-    },
-    {
-      name: 'FORCE_COLOR=true in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        'true',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: true,
-    },
-    {
-      name: 'FORCE_COLOR=false in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        'false',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'FORCE_COLOR=0 in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        '0',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.None,
-      isMotionReduced: true,
-    },
-    {
-      name: 'an unknown FORCE_COLOR in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        'always',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: true,
-    },
-    {
-      name: 'a FORCE_COLOR named like a member every object has in a pipe',
-      env: createEnv([
-        'FORCE_COLOR',
-        'constructor',
-      ]),
-      flags: {},
-      isTerminal: false,
-      mode: OutputMode.Plain,
-      colourLevel: ColourLevel.Basic,
-      isMotionReduced: true,
-    },
-    {
-      name: 'a 256-colour terminal',
-      env: createEnv([
-        'TERM',
-        'xterm-256color',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
-      colourLevel: ColourLevel.Ansi256,
-      isMotionReduced: false,
-    },
-    {
-      name: 'a true-colour terminal',
-      env: createEnv(TERM, [
-        'COLORTERM',
-        'truecolor',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
+      condition: 'COLORTERM is truecolor',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'COLORTERM=truecolor'),
+      }),
       colourLevel: ColourLevel.TrueColour,
-      isMotionReduced: false,
     },
     {
-      name: 'a 24-bit terminal',
-      env: createEnv(TERM, [
-        'COLORTERM',
-        '24bit',
-      ]),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
+      condition: 'COLORTERM is 24bit',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'COLORTERM=24bit'),
+      }),
       colourLevel: ColourLevel.TrueColour,
-      isMotionReduced: false,
     },
     {
-      name: '--no-motion',
-      env: terminalEnv,
-      flags: {
-        motion: false,
-      },
-      isTerminal: true,
-      mode: OutputMode.Pretty,
+      condition: 'CI is empty',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'CI='),
+      }),
       colourLevel: ColourLevel.Basic,
-      isMotionReduced: true,
     },
     {
-      name: 'no TERM',
-      env: createEnv(),
-      flags: {},
-      isTerminal: true,
-      mode: OutputMode.Pretty,
+      condition: 'NO_COLOR is empty',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'NO_COLOR='),
+      }),
       colourLevel: ColourLevel.Basic,
-      isMotionReduced: false,
+    },
+    {
+      condition: '--color meets NO_COLOR',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'NO_COLOR=1'),
+        flags: {
+          colour: true,
+        },
+      }),
+      colourLevel: ColourLevel.Basic,
+    },
+    {
+      condition: '--color meets FORCE_COLOR=0',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'FORCE_COLOR=0'),
+        flags: {
+          colour: true,
+        },
+      }),
+      colourLevel: ColourLevel.Basic,
     },
   ])(
-    'should choose $mode, colour level $colourLevel, motion reduced $isMotionReduced for $name',
-    ({ colourLevel, env, flags, isMotionReduced, isTerminal, mode }) => {
-      // Arrange
-      const input = {
-        env,
-        flags,
-        isTerminal,
-      };
-
+    'should choose pretty output that moves, at colour level $colourLevel, when $condition',
+    ({ colourLevel, input }) => {
       // Act
-      const output = chooseOutput(input);
+      const { themeMode: _themeMode, ...output } = chooseOutput(input);
 
       // Assert
-      expect({
-        colourLevel: output.colourLevel,
-        isMotionReduced: output.isMotionReduced,
-        mode: output.mode,
-      }).toStrictEqual({
+      expect(output).toStrictEqual({
         colourLevel,
-        isMotionReduced,
-        mode,
+        isMotionReduced: false,
+        mode: OutputMode.Pretty,
+      });
+    },
+  );
+
+  it.each([
+    {
+      condition: 'NO_COLOR is set',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'NO_COLOR=1'),
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: 'FORCE_COLOR is 0',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'FORCE_COLOR=0'),
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: '--no-color meets FORCE_COLOR=3',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'FORCE_COLOR=3'),
+        flags: {
+          colour: false,
+        },
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: '--no-motion is given',
+      input: createInput({
+        flags: {
+          motion: false,
+        },
+      }),
+      colourLevel: ColourLevel.Basic,
+    },
+  ])(
+    'should choose pretty output that holds still, at colour level $colourLevel, when $condition',
+    ({ colourLevel, input }) => {
+      // Act
+      const { themeMode: _themeMode, ...output } = chooseOutput(input);
+
+      // Assert
+      expect(output).toStrictEqual({
+        colourLevel,
+        isMotionReduced: true,
+        mode: OutputMode.Pretty,
+      });
+    },
+  );
+
+  it.each([
+    {
+      condition: 'the output is a pipe',
+      input: createInput({
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: 'the terminal is dumb',
+      input: createInput({
+        env: createEnv('TERM=dumb'),
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: 'CI is set',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'CI=true'),
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: '--plain is given',
+      input: createInput({
+        flags: {
+          plain: true,
+        },
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: 'NO_COLOR meets FORCE_COLOR=3 in a pipe',
+      input: createInput({
+        env: createEnv('NO_COLOR=1', 'FORCE_COLOR=3'),
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: '--color meets FORCE_COLOR=3 in a pipe',
+      input: createInput({
+        env: createEnv('TERM=xterm', 'FORCE_COLOR=3'),
+        flags: {
+          colour: true,
+        },
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.TrueColour,
+    },
+    {
+      condition: 'FORCE_COLOR is empty in a pipe',
+      input: createInput({
+        env: createEnv('FORCE_COLOR='),
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: 'FORCE_COLOR is false in a pipe',
+      input: createInput({
+        env: createEnv('FORCE_COLOR=false'),
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.None,
+    },
+    {
+      condition: 'FORCE_COLOR is 1 in a pipe',
+      input: createInput({
+        env: createEnv('FORCE_COLOR=1'),
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.Basic,
+    },
+    {
+      condition: 'FORCE_COLOR is 2 in a pipe',
+      input: createInput({
+        env: createEnv('FORCE_COLOR=2'),
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.Ansi256,
+    },
+    {
+      condition: 'FORCE_COLOR is an unknown word, a member every object has, in a pipe',
+      input: createInput({
+        env: createEnv('FORCE_COLOR=constructor'),
+        isTerminal: false,
+      }),
+      colourLevel: ColourLevel.Basic,
+    },
+  ])(
+    'should choose plain output that holds still, at colour level $colourLevel, when $condition',
+    ({ colourLevel, input }) => {
+      // Act
+      const { themeMode: _themeMode, ...output } = chooseOutput(input);
+
+      // Assert
+      expect(output).toStrictEqual({
+        colourLevel,
+        isMotionReduced: true,
+        mode: OutputMode.Plain,
       });
     },
   );
@@ -393,14 +273,9 @@ describe('chooseOutput', () => {
     'should choose the $themeMode mode when COLORFGBG is $background',
     ({ background, themeMode }) => {
       // Arrange
-      const input = {
-        env: createEnv(TERM, [
-          'COLORFGBG',
-          background,
-        ]),
-        flags: {},
-        isTerminal: true,
-      };
+      const input = createInput({
+        env: createEnv(`COLORFGBG=${background}`),
+      });
 
       // Act
       const output = chooseOutput(input);

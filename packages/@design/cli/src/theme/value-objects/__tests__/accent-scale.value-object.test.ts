@@ -11,6 +11,12 @@ const createBrandFile = (steps: Readonly<Record<string, unknown>>): unknown => (
   },
 });
 
+const createStep = (hex: unknown): unknown => ({
+  $value: {
+    hex,
+  },
+});
+
 describe('AccentScale.create', () => {
   it.each<{
     readonly condition: string;
@@ -55,33 +61,20 @@ describe('AccentScale.create', () => {
     },
   );
 
-  it.each<{
-    readonly condition: string;
-    readonly brandFile: unknown;
-    readonly paths: readonly string[];
-  }>([
+  it.each([
     {
       condition: 'the file is empty, as JSON can be',
       brandFile: JSON.parse('null'),
-      paths: [
-        'color.brand',
-      ],
     },
     {
       condition: 'the file holds no colours',
       brandFile: {},
-      paths: [
-        'color.brand',
-      ],
     },
     {
       condition: 'the colours hold no scale',
       brandFile: {
         color: {},
       },
-      paths: [
-        'color.brand',
-      ],
     },
     {
       condition: 'the scale is a list',
@@ -90,128 +83,92 @@ describe('AccentScale.create', () => {
           brand: [],
         },
       },
-      paths: [
-        'color.brand',
-      ],
     },
-    {
-      condition: 'a step is left empty, as JSON can',
-      brandFile: createBrandFile({
-        '300': JSON.parse('null'),
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: 'a step is no token',
-      brandFile: createBrandFile({
-        '300': '#e5bf6d',
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: "a step's value is no colour",
-      brandFile: createBrandFile({
-        '300': {
-          $value: '#e5bf6d',
-        },
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: "a colour's sRGB colour is no text, though it reads as one",
-      brandFile: createBrandFile({
-        '300': {
-          $value: {
-            hex: [
-              '#e5bf6d',
-            ],
-          },
-        },
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: "a colour's sRGB colour is a name",
-      brandFile: createBrandFile({
-        '300': {
-          $value: {
-            hex: 'red',
-          },
-        },
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: "a colour's sRGB colour follows other text",
-      brandFile: createBrandFile({
-        '300': {
-          $value: {
-            hex: 'rgb#e5bf6d',
-          },
-        },
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: "a colour's sRGB colour has a digit too many",
-      brandFile: createBrandFile({
-        '300': {
-          $value: {
-            hex: '#e5bf6d0',
-          },
-        },
-      }),
-      paths: [
-        'color.brand.300',
-      ],
-    },
-    {
-      condition: 'two steps are malformed',
-      brandFile: createBrandFile({
-        '300': JSON.parse('null'),
-        '600': {
-          $value: {
-            hex: '#835c00',
-          },
-        },
-        '700': {
-          $value: {
-            hex: 'red',
-          },
-        },
-      }),
-      paths: [
-        'color.brand.300',
-        'color.brand.700',
-      ],
-    },
-  ])('should refuse the brand file when $condition', ({ brandFile, paths }) => {
+  ])('should refuse the brand file when $condition', ({ brandFile }) => {
     // Act
     const creating = (): unknown => AccentScale.create(brandFile);
 
     // Assert
-    expect(creating).toThrow(new MalformedAccentError(paths));
+    expect(creating).toThrow(
+      new MalformedAccentError([
+        'color.brand',
+      ]),
+    );
+  });
+
+  it.each([
+    {
+      condition: 'is left empty, as JSON can',
+      step: JSON.parse('null'),
+    },
+    {
+      condition: 'is no token',
+      step: '#e5bf6d',
+    },
+    {
+      condition: 'has a value that is no colour',
+      step: {
+        $value: '#e5bf6d',
+      },
+    },
+    {
+      condition: 'has an sRGB colour that is no text, though it reads as one',
+      step: createStep([
+        '#e5bf6d',
+      ]),
+    },
+    {
+      condition: 'has an sRGB colour that is a name',
+      step: createStep('red'),
+    },
+    {
+      condition: 'has an sRGB colour that follows other text',
+      step: createStep('rgb#e5bf6d'),
+    },
+    {
+      condition: 'has an sRGB colour with a digit too many',
+      step: createStep('#e5bf6d0'),
+    },
+  ])('should refuse the brand file when a step $condition', ({ step }) => {
+    // Arrange
+    const brandFile = createBrandFile({
+      '300': step,
+    });
+
+    // Act
+    const creating = (): unknown => AccentScale.create(brandFile);
+
+    // Assert
+    expect(creating).toThrow(
+      new MalformedAccentError([
+        'color.brand.300',
+      ]),
+    );
+  });
+
+  it('should name each malformed step, and no other, when two are malformed', () => {
+    // Arrange
+    const brandFile = createBrandFile({
+      '300': JSON.parse('null'),
+      '600': createStep('#835c00'),
+      '700': createStep('red'),
+    });
+
+    // Act
+    const creating = (): unknown => AccentScale.create(brandFile);
+
+    // Assert
+    expect(creating).toThrow(
+      new MalformedAccentError([
+        'color.brand.300',
+        'color.brand.700',
+      ]),
+    );
   });
 });
 
 describe('AccentScale.checkIsAccentScale', () => {
-  it.each<{
-    readonly condition: string;
-    readonly candidate: unknown;
-    readonly isScale: boolean;
-  }>([
+  it.each([
     {
       condition: 'each step holds an sRGB colour',
       candidate: {

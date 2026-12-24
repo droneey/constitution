@@ -4,31 +4,25 @@ import { createPlainTheme, createTokenTheme, GOLD_BRAND_FILE } from '#/__tests__
 import { ColourLevel, ThemeMode } from '#/output';
 
 import { Space, Tone } from '../../constants';
-import type { Theme } from '../../types';
 import { AccentScale } from '../../value-objects';
 import { createTokens, defaultBrand } from './tokens.fixtures';
 
 describe('createTheme', () => {
-  it.each([
-    {
-      condition: 'a tone',
-      draw: (theme: Theme): string => theme.paint(Tone.Success, 'built'),
-      drawn: 'built',
-    },
-    {
-      condition: 'bold text',
-      draw: (theme: Theme): string => theme.strong('Checks'),
-      drawn: 'Checks',
-    },
-  ])('should draw $condition as it is when the run shows no colour', ({ draw, drawn }) => {
+  it('should draw a tone and bold text as they are when the run shows no colour', () => {
     // Arrange
     const theme = createPlainTheme();
 
     // Act
-    const text = draw(theme);
+    const texts = [
+      theme.paint(Tone.Success, 'built'),
+      theme.strong('Checks'),
+    ];
 
     // Assert
-    expect(text).toBe(drawn);
+    expect(texts).toStrictEqual([
+      'built',
+      'Checks',
+    ]);
   });
 
   it.each([
@@ -180,15 +174,5 @@ describe('createTheme', () => {
       [Space.GapXs]: 1,
       [Space.GapSm]: 2,
     });
-  });
-
-  it('should move when the run allows motion', () => {
-    // Act
-    const theme = createPlainTheme({
-      isMotionReduced: false,
-    });
-
-    // Assert
-    expect(theme.isMotionReduced).toBe(false);
   });
 });

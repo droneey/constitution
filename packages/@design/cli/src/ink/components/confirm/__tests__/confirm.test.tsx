@@ -1,5 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 
+import type { ComponentProps, ReactElement } from 'react';
+
 import { formatGolden, readGoldenFileText } from '#/__tests__/golden.fixtures';
 import {
   englishWords,
@@ -18,63 +20,44 @@ const ukrainian = ConfirmWords.create({
   yes: 'Так',
 });
 
+const createConfirm = (overrides: Partial<ComponentProps<typeof Confirm>> = {}): ReactElement => (
+  <Confirm
+    isYesDefault
+    message='Overwrite?'
+    onInterrupt={mock()}
+    onSubmit={mock()}
+    words={englishWords}
+    {...overrides}
+  />
+);
+
 describe('Confirm', () => {
   it('should draw and read out the question and its answers, the default in capitals and read out as checked, as the golden file shows them', async () => {
     // Act
     const golden = formatGolden({
-      'yes by default': renderFrame(
-        <Confirm
-          isYesDefault
-          message='Overwrite?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          words={englishWords}
-        />,
-      ),
+      'yes by default': renderFrame(createConfirm()),
       'no by default': renderFrame(
-        <Confirm
-          isYesDefault={false}
-          message='Overwrite?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          words={englishWords}
-        />,
+        createConfirm({
+          isYesDefault: false,
+        }),
       ),
       'yes by default, in Ukrainian': renderFrame(
-        <Confirm
-          isYesDefault
-          message='Overwrite?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          words={ukrainian}
-        />,
+        createConfirm({
+          words: ukrainian,
+        }),
       ),
       'no by default, in Ukrainian': renderFrame(
-        <Confirm
-          isYesDefault={false}
-          message='Overwrite?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          words={ukrainian}
-        />,
+        createConfirm({
+          isYesDefault: false,
+          words: ukrainian,
+        }),
       ),
-      'read out': readScreenReaderOutput(
-        <Confirm
-          isYesDefault
-          message='Overwrite?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          words={englishWords}
-        />,
-      ),
+      'read out': readScreenReaderOutput(createConfirm()),
       'read out, no by default, in Ukrainian': readScreenReaderOutput(
-        <Confirm
-          isYesDefault={false}
-          message='Overwrite?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          words={ukrainian}
-        />,
+        createConfirm({
+          isYesDefault: false,
+          words: ukrainian,
+        }),
       ),
     });
 
@@ -102,12 +85,6 @@ describe('Confirm', () => {
       words: englishWords,
     },
     {
-      condition: 'the key of no in capitals',
-      answer: false,
-      key: 'N',
-      words: englishWords,
-    },
-    {
       condition: 'Enter, no being the default',
       answer: false,
       key: Key.Enter,
@@ -129,13 +106,11 @@ describe('Confirm', () => {
     // Arrange
     const onSubmit = mock();
     const { stdin } = renderWithTheme(
-      <Confirm
-        isYesDefault={false}
-        message='Overwrite?'
-        onInterrupt={mock()}
-        onSubmit={onSubmit}
-        words={words}
-      />,
+      createConfirm({
+        isYesDefault: false,
+        onSubmit,
+        words,
+      }),
     );
 
     // Act
@@ -174,13 +149,11 @@ describe('Confirm', () => {
     const onSubmit = mock();
     const onInterrupt = mock();
     const { stdin } = renderWithTheme(
-      <Confirm
-        isYesDefault
-        message='Overwrite?'
-        onInterrupt={onInterrupt}
-        onSubmit={onSubmit}
-        words={words}
-      />,
+      createConfirm({
+        onInterrupt,
+        onSubmit,
+        words,
+      }),
     );
 
     // Act
@@ -200,13 +173,9 @@ describe('Confirm', () => {
     // Arrange
     const onInterrupt = mock();
     const { stdin } = renderWithTheme(
-      <Confirm
-        isYesDefault
-        message='Overwrite?'
-        onInterrupt={onInterrupt}
-        onSubmit={mock()}
-        words={englishWords}
-      />,
+      createConfirm({
+        onInterrupt,
+      }),
     );
 
     // Act

@@ -1,5 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 
+import type { ComponentProps, ReactElement } from 'react';
+
 import { formatGolden, readGoldenFileText } from '#/__tests__/golden.fixtures';
 import {
   Key,
@@ -11,17 +13,22 @@ import {
 
 import { TextInput } from '../text-input';
 
+const createTextInput = (
+  overrides: Partial<ComponentProps<typeof TextInput>> = {},
+): ReactElement => (
+  <TextInput
+    message='Name?'
+    onInterrupt={mock()}
+    onSubmit={mock()}
+    placeholder='my-project'
+    {...overrides}
+  />
+);
+
 describe('TextInput', () => {
   it('should show the placeholder until a key is pressed, then what was typed, and read out the question as a text box, as the golden file shows them', async () => {
     // Arrange
-    const typed = renderWithTheme(
-      <TextInput
-        message='Name?'
-        onInterrupt={mock()}
-        onSubmit={mock()}
-        placeholder='my-project'
-      />,
-    );
+    const typed = renderWithTheme(createTextInput());
 
     await pressKeys(typed.stdin, [
       'a',
@@ -30,23 +37,9 @@ describe('TextInput', () => {
 
     // Act
     const golden = formatGolden({
-      'the placeholder before a key': renderFrame(
-        <TextInput
-          message='Name?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          placeholder='my-project'
-        />,
-      ),
+      'the placeholder before a key': renderFrame(createTextInput()),
       'what was typed': typed.lastFrame(),
-      'read out': readScreenReaderOutput(
-        <TextInput
-          message='Name?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-          placeholder='my-project'
-        />,
-      ),
+      'read out': readScreenReaderOutput(createTextInput()),
     });
 
     // Assert
@@ -55,64 +48,39 @@ describe('TextInput', () => {
     );
   });
 
-  it.each([
-    {
-      condition: 'a Backspace takes the last character',
-      keys: [
-        'a',
-        'b',
-        'x',
-        Key.Backspace,
-        Key.Enter,
-      ],
-      answer: 'ab',
-    },
-    {
-      condition: 'a Backspace takes a character beyond the basic plane whole',
-      keys: [
-        'a',
-        '\u{1D4CE}',
-        Key.Backspace,
-        Key.Enter,
-      ],
-      answer: 'a',
-    },
-  ])(
-    'should give what was typed when Enter is pressed and $condition',
-    async ({ answer, keys }) => {
-      // Arrange
-      const onSubmit = mock();
-      const { stdin } = renderWithTheme(
-        <TextInput
-          message='Name?'
-          onInterrupt={mock()}
-          onSubmit={onSubmit}
-          placeholder='my-project'
-        />,
-      );
+  it('should give what was typed, a Backspace taking its last character whole though beyond the basic plane, when Enter is pressed', async () => {
+    // Arrange
+    const onSubmit = mock();
+    const { stdin } = renderWithTheme(
+      createTextInput({
+        onSubmit,
+      }),
+    );
 
-      // Act
-      await pressKeys(stdin, keys);
+    // Act
+    await pressKeys(stdin, [
+      'a',
+      'b',
+      '\u{1D4CE}',
+      Key.Backspace,
+      Key.Enter,
+    ]);
 
-      // Assert
-      expect(onSubmit.mock.calls).toStrictEqual([
-        [
-          answer,
-        ],
-      ]);
-    },
-  );
+    // Assert
+    expect(onSubmit.mock.calls).toStrictEqual([
+      [
+        'ab',
+      ],
+    ]);
+  });
 
   it('should interrupt when Ctrl-C is pressed', async () => {
     // Arrange
     const onInterrupt = mock();
     const { stdin } = renderWithTheme(
-      <TextInput
-        message='Name?'
-        onInterrupt={onInterrupt}
-        onSubmit={mock()}
-        placeholder='my-project'
-      />,
+      createTextInput({
+        onInterrupt,
+      }),
     );
 
     // Act
@@ -129,12 +97,10 @@ describe('TextInput', () => {
     const onInterrupt = mock();
     const onSubmit = mock();
     const { stdin } = renderWithTheme(
-      <TextInput
-        message='Name?'
-        onInterrupt={onInterrupt}
-        onSubmit={onSubmit}
-        placeholder='my-project'
-      />,
+      createTextInput({
+        onInterrupt,
+        onSubmit,
+      }),
     );
 
     // Act

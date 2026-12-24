@@ -1,5 +1,7 @@
 import { describe, expect, it, mock } from 'bun:test';
 
+import type { ComponentProps, ReactElement } from 'react';
+
 import { formatGolden, readGoldenFileText } from '#/__tests__/golden.fixtures';
 import { collectMarkedSpans, createMarkingTheme } from '#/__tests__/theme.fixtures';
 import {
@@ -12,52 +14,42 @@ import {
 
 import { Select } from '../select';
 
+const BUN = {
+  label: 'Bun',
+  value: 'bun',
+} as const;
+const NODE = {
+  label: 'Node.js',
+  value: 'node',
+} as const;
 const THREE_CHOICES = [
-  {
-    label: 'Bun',
-    value: 'bun',
-  },
-  {
-    label: 'Node.js',
-    value: 'node',
-  },
+  BUN,
+  NODE,
   {
     label: 'Deno',
     value: 'deno',
   },
 ] as const;
 
-const CHOICES = [
-  {
-    label: 'Bun',
-    value: 'bun',
-  },
-  {
-    label: 'Node.js',
-    value: 'node',
-  },
-] as const;
+const createSelect = (overrides: Partial<ComponentProps<typeof Select>> = {}): ReactElement => (
+  <Select
+    choices={[
+      BUN,
+      NODE,
+    ]}
+    message='Runtime?'
+    onInterrupt={mock()}
+    onSubmit={mock()}
+    {...overrides}
+  />
+);
 
 describe('Select', () => {
   it('should point at the first answer when it opens, and read out the question, its answers and the one selected, as the golden file shows them', async () => {
     // Act
     const golden = formatGolden({
-      opened: renderFrame(
-        <Select
-          choices={CHOICES}
-          message='Runtime?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-        />,
-      ),
-      'read out': readScreenReaderOutput(
-        <Select
-          choices={CHOICES}
-          message='Runtime?'
-          onInterrupt={mock()}
-          onSubmit={mock()}
-        />,
-      ),
+      opened: renderFrame(createSelect()),
+      'read out': readScreenReaderOutput(createSelect()),
     });
 
     // Assert
@@ -67,35 +59,42 @@ describe('Select', () => {
   it.each([
     {
       condition: 'Down moves to the next answer',
-      keys: [
+      moves: [
         Key.Down,
-        Key.Enter,
       ],
       answer: 'node',
     },
     {
       condition: 'Down past the last answer wraps to the first',
-      keys: [
+      moves: [
         Key.Down,
         Key.Down,
-        Key.Enter,
+        Key.Down,
       ],
       answer: 'bun',
     },
-  ])('should give the answer the pointer is on when $condition', async ({ answer, keys }) => {
+    {
+      condition: 'Up from the first answer wraps to the last',
+      moves: [
+        Key.Up,
+      ],
+      answer: 'deno',
+    },
+  ])('should give the answer the pointer is on when $condition', async ({ answer, moves }) => {
     // Arrange
     const onSubmit = mock();
     const { stdin } = renderWithTheme(
-      <Select
-        choices={CHOICES}
-        message='Runtime?'
-        onInterrupt={mock()}
-        onSubmit={onSubmit}
-      />,
+      createSelect({
+        choices: THREE_CHOICES,
+        onSubmit,
+      }),
     );
 
     // Act
-    await pressKeys(stdin, keys);
+    await pressKeys(stdin, [
+      ...moves,
+      Key.Enter,
+    ]);
 
     // Assert
     expect(onSubmit.mock.calls).toStrictEqual([
@@ -105,84 +104,52 @@ describe('Select', () => {
     ]);
   });
 
-  it('should wrap from the first answer to the last when Up is pressed', async () => {
-    // Arrange
-    const onSubmit = mock();
-    const { stdin } = renderWithTheme(
-      <Select
-        choices={THREE_CHOICES}
-        message='Runtime?'
-        onInterrupt={mock()}
-        onSubmit={onSubmit}
-      />,
-    );
-
-    // Act
-    await pressKeys(stdin, [
-      Key.Up,
-      Key.Enter,
-    ]);
-
-    // Assert
-    expect(onSubmit.mock.calls).toStrictEqual([
-      [
-        'deno',
-      ],
-    ]);
-  });
-
   it.each([
     {
       condition: 'Enter falls on the last answer',
-      keys: [
-        Key.Enter,
-      ],
+      moves: [],
       answer: 'node',
     },
     {
       condition: 'Down from the last answer wraps to the first',
-      keys: [
+      moves: [
         Key.Down,
-        Key.Enter,
       ],
       answer: 'bun',
     },
     {
       condition: 'Up from the last answer moves to the one before',
-      keys: [
+      moves: [
         Key.Up,
-        Key.Enter,
       ],
       answer: 'bun',
     },
   ])(
     'should keep the pointer on the list when the answers shrink below it and $condition',
-    async ({ answer, keys }) => {
+    async ({ answer, moves }) => {
       // Arrange
       const onSubmit = mock();
       const { rerender, stdin } = renderWithTheme(
-        <Select
-          choices={THREE_CHOICES}
-          message='Runtime?'
-          onInterrupt={mock()}
-          onSubmit={onSubmit}
-        />,
+        createSelect({
+          choices: THREE_CHOICES,
+          onSubmit,
+        }),
       );
 
       await pressKeys(stdin, [
         Key.Up,
       ]);
       rerender(
-        <Select
-          choices={CHOICES}
-          message='Runtime?'
-          onInterrupt={mock()}
-          onSubmit={onSubmit}
-        />,
+        createSelect({
+          onSubmit,
+        }),
       );
 
       // Act
-      await pressKeys(stdin, keys);
+      await pressKeys(stdin, [
+        ...moves,
+        Key.Enter,
+      ]);
 
       // Assert
       expect(onSubmit.mock.calls).toStrictEqual([
@@ -198,12 +165,10 @@ describe('Select', () => {
     const onSubmit = mock();
     const onInterrupt = mock();
     const { stdin } = renderWithTheme(
-      <Select
-        choices={CHOICES}
-        message='Runtime?'
-        onInterrupt={onInterrupt}
-        onSubmit={onSubmit}
-      />,
+      createSelect({
+        onInterrupt,
+        onSubmit,
+      }),
     );
 
     // Act
@@ -222,15 +187,7 @@ describe('Select', () => {
     const theme = createMarkingTheme();
 
     // Act
-    const frame = renderFrame(
-      <Select
-        choices={CHOICES}
-        message='Runtime?'
-        onInterrupt={mock()}
-        onSubmit={mock()}
-      />,
-      theme,
-    );
+    const frame = renderFrame(createSelect(), theme);
 
     // Assert
     expect(collectMarkedSpans(frame)).toStrictEqual([
@@ -253,12 +210,9 @@ describe('Select', () => {
     // Arrange
     const onInterrupt = mock();
     const { stdin } = renderWithTheme(
-      <Select
-        choices={CHOICES}
-        message='Runtime?'
-        onInterrupt={onInterrupt}
-        onSubmit={mock()}
-      />,
+      createSelect({
+        onInterrupt,
+      }),
     );
 
     // Act
