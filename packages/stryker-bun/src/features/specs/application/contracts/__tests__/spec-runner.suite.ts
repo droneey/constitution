@@ -3,6 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { SpecRunStatus } from '../../../domain/spec-run/value-objects';
 import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 import type { SpecRunnerPort } from '../spec-runner.port.ts';
+import { createCallContext, createSpecsToRun } from './spec-runner.fixtures.ts';
 
 const SPEC_SCENARIO = {
   caseTitle: 'should hold',
@@ -10,8 +11,6 @@ const SPEC_SCENARIO = {
   passingPath: UnitRelativePath.create('src/__tests__/pass.test.ts'),
   timingOutPath: UnitRelativePath.create('src/__tests__/time-out.test.ts'),
 } as const;
-
-const TIMEOUT_MS = 30_000;
 
 interface SpecRunnerSuiteInput {
   readonly createRunner: () => SpecRunnerPort;
@@ -27,7 +26,7 @@ const runSpecRunnerSuite = (input: SpecRunnerSuiteInput): void => {
         specPaths: [
           SPEC_SCENARIO.passingPath,
         ],
-        timeoutMs: TIMEOUT_MS,
+        timeoutMs: 30_000,
       },
       {
         condition: 'a spec fails',
@@ -36,7 +35,7 @@ const runSpecRunnerSuite = (input: SpecRunnerSuiteInput): void => {
           SPEC_SCENARIO.passingPath,
           SPEC_SCENARIO.failingPath,
         ],
-        timeoutMs: TIMEOUT_MS,
+        timeoutMs: 30_000,
       },
       {
         condition: 'a spec outlasts the time of the run',
@@ -64,10 +63,7 @@ const runSpecRunnerSuite = (input: SpecRunnerSuiteInput): void => {
             isCoverageRecorded: false,
             specPaths,
           },
-          {
-            signal: new AbortController().signal,
-            timeoutMs,
-          },
+          createCallContext(timeoutMs),
         );
 
         // Assert
@@ -81,16 +77,10 @@ const runSpecRunnerSuite = (input: SpecRunnerSuiteInput): void => {
 
       // Act
       const run = await runner.runSpecs(
-        {
+        createSpecsToRun(SPEC_SCENARIO.passingPath, {
           isCoverageRecorded: true,
-          specPaths: [
-            SPEC_SCENARIO.passingPath,
-          ],
-        },
-        {
-          signal: new AbortController().signal,
-          timeoutMs: TIMEOUT_MS,
-        },
+        }),
+        createCallContext(),
       );
 
       // Assert

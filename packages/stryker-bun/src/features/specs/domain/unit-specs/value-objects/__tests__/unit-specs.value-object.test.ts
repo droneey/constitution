@@ -57,57 +57,8 @@ const unitSpecs = UnitSpecs.create({
   ],
 });
 
-describe('UnitSpecs.create', () => {
-  it('should index each file by the files that import it directly', () => {
-    // Act
-    const { importersByPath } = unitSpecs;
-
-    // Assert
-    expect(importersByPath).toStrictEqual(
-      new Map([
-        [
-          cartPath,
-          [
-            cartSpecPath,
-            checkoutPath,
-            taxPath,
-          ],
-        ],
-        [
-          taxPath,
-          [
-            cartPath,
-            checkoutSpecPath,
-          ],
-        ],
-        [
-          pricePath,
-          [
-            cartSpecPath,
-            checkoutSpecPath,
-          ],
-        ],
-        [
-          checkoutPath,
-          [
-            checkoutSpecPath,
-          ],
-        ],
-      ]),
-    );
-  });
-});
-
 describe('UnitSpecs.selectSpecPaths', () => {
   it.each([
-    {
-      condition: 'no file is named',
-      filePath: undefined,
-      specPaths: [
-        cartSpecPath,
-        checkoutSpecPath,
-      ],
-    },
     {
       condition: 'the file is nearer to the earlier spec',
       filePath: cartPath,

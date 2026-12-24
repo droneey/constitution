@@ -1,10 +1,9 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
-import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
+import { layFiles } from '#/__tests__/temp-folder.fixtures.ts';
 
 import {
   IMPORT_SCENARIO,
@@ -13,9 +12,6 @@ import {
 import { DefectError } from '../../../application/errors';
 import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 import { createTranspilerImportGraphAdapter } from '../transpiler-import-graph.adapter.ts';
-
-const outerFolderPath = layTempFolder(afterAll);
-const unitFolderPath = join(outerFolderPath, 'unit');
 
 const SOURCE_LIMIT_BYTES = 1_048_576;
 
@@ -50,13 +46,7 @@ const unitFiles: Readonly<Record<string, string>> = {
     "import { gone } from './gone.ts';\nimport { rate } from './rate.ts';\n\nexport const stale = [gone, rate];\n",
 };
 
-for (const [filePath, text] of Object.entries(unitFiles)) {
-  mkdirSync(dirname(join(outerFolderPath, filePath)), {
-    recursive: true,
-  });
-  writeFileSync(join(outerFolderPath, filePath), text);
-}
-
+const unitFolderPath = join(layFiles(unitFiles, afterAll), 'unit');
 const startFolderPath = process.cwd();
 
 // Why: Stryker runs the program in the unit,

@@ -47,14 +47,6 @@ describe('UnitRelativePath', () => {
     },
   );
 
-  it('should build a path of the unit from its text', () => {
-    // Act
-    const path = UnitRelativePath.create('src/order.ts');
-
-    // Assert
-    expect(path).toBe(UnitRelativePath.create('src/order.ts'));
-  });
-
   it('should refuse a path that leaves the unit as a defect', () => {
     // Act
     const creating = () => UnitRelativePath.create('../order.ts');

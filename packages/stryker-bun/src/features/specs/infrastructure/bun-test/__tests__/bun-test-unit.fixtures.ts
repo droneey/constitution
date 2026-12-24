@@ -1,9 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { INSTRUMENTER_CONSTANTS } from '@stryker-mutator/api/core';
 
-import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
+import { layFiles } from '#/__tests__/temp-folder.fixtures.ts';
 import { recognise } from '#/libs/errors';
 
 import { SPEC_SCENARIO } from '../../../application/contracts/__tests__/spec-runner.suite.ts';
@@ -33,33 +33,23 @@ const COVERED_UNIT: Files = {
     "const ns = (globalThis.__stryker__ ??= {});\nconst coverage = (ns.mutantCoverage ??= { perTest: {}, static: {} });\nconst cover = (id) => {\n  const hits = ns.currentTestId ? (coverage.perTest[ns.currentTestId] ??= {}) : coverage.static;\n  hits[id] = (hits[id] ?? 0) + 1;\n};\n\ncover('price-load');\n\nexport const price = () => {\n  cover('price-call');\n};\n\nexport const discount = () => {\n  cover('discount-call');\n};\n",
 } as const;
 
-const runawaySpecPath = UnitRelativePath.create('src/__tests__/runaway.test.ts');
-
-// Why: the spec imitates Stryker's instrumented code, which counts each hit of the active mutant
-// when the runner names a hit count, in a loop the active mutant would keep going a thousand times.
-const RUNAWAY_UNIT: Files = {
-  'bunfig.mutation.toml': '[test]\n',
-  [runawaySpecPath]:
-    "import { test } from 'bun:test';\n\nconst ns = (globalThis.__stryker__ ??= {});\nns.activeMutant ??= process.env.__STRYKER_ACTIVE_MUTANT__;\nconst isActive = (id) => {\n  if (ns.activeMutant !== id) {\n    return false;\n  }\n  if (ns.hitCount !== undefined && ++ns.hitCount > ns.hitLimit) {\n    throw new Error('Stryker: Hit count limit reached');\n  }\n  return true;\n};\n\ntest('should hold', () => {\n  for (let hit = 0; hit < 1000 && isActive('1'); hit += 1) {}\n});\n",
-} as const;
-
+const emptyingSpecPath = UnitRelativePath.create('src/__tests__/emptying.test.ts');
 const litteringSpecPath = UnitRelativePath.create('src/__tests__/littering.test.ts');
+const runawaySpecPath = UnitRelativePath.create('src/__tests__/runaway.test.ts');
 const stuckLitteringSpecPath = UnitRelativePath.create('src/__tests__/stuck-littering.test.ts');
 
 const renderLitteringSpec = (end: string): string =>
   `import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';\nimport { join } from 'node:path';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  mkdirSync(join(process.env.TMPDIR, 'left/shut'), { recursive: true });\n  writeFileSync(join(process.env.TMPDIR, 'left/shut/file'), '');\n  chmodSync(join(process.env.TMPDIR, 'left/shut'), 0);\n  writeFileSync('littered', '');\n  ${end}\n}, 60_000);\n`;
 
-const emptyingSpecPath = UnitRelativePath.create('src/__tests__/emptying.test.ts');
-
-const EMPTYING_UNIT: Files = {
+// Why: the runaway spec imitates Stryker's instrumented code, which counts each hit of the active
+// mutant when the runner names a hit count, in a loop that mutant would keep going a thousand times.
+const MISBEHAVING_UNIT: Files = {
   'bunfig.mutation.toml': '[test]\n',
   [emptyingSpecPath]:
     "import { rmSync } from 'node:fs';\nimport { test } from 'bun:test';\n\ntest('should hold', () => {\n  rmSync(process.env.TMPDIR, { recursive: true });\n});\n",
-} as const;
-
-const LITTERING_UNIT: Files = {
-  'bunfig.mutation.toml': '[test]\n',
   [litteringSpecPath]: renderLitteringSpec("throw new Error('broken');"),
+  [runawaySpecPath]:
+    "import { test } from 'bun:test';\n\nconst ns = (globalThis.__stryker__ ??= {});\nns.activeMutant ??= process.env.__STRYKER_ACTIVE_MUTANT__;\nconst isActive = (id) => {\n  if (ns.activeMutant !== id) {\n    return false;\n  }\n  if (ns.hitCount !== undefined && ++ns.hitCount > ns.hitLimit) {\n    throw new Error('Stryker: Hit count limit reached');\n  }\n  return true;\n};\n\ntest('should hold', () => {\n  for (let hit = 0; hit < 1000 && isActive('1'); hit += 1) {}\n});\n",
   [stuckLitteringSpecPath]: renderLitteringSpec('await Bun.sleep(60_000);'),
 } as const;
 
@@ -97,19 +87,6 @@ const selectUnitCoverage = (run: SpecRun): MutantCoverage | undefined => {
   };
 };
 
-const layUnit = (files: Files): string => {
-  const unitFolderPath = layTempFolder();
-
-  for (const [filePath, text] of Object.entries(files)) {
-    mkdirSync(dirname(join(unitFolderPath, filePath)), {
-      recursive: true,
-    });
-    writeFileSync(join(unitFolderPath, filePath), text);
-  }
-
-  return unitFolderPath;
-};
-
 const deadPid = Bun.spawnSync(
   [
     'true',
@@ -134,25 +111,17 @@ const WORKER_UNIT: Files = {
   'worker.ts': `import { createBunTestSpecRunnerAdapter } from '${adapterPath}';\n\nawait createBunTestSpecRunnerAdapter({ environment: process.env, tempFolderPath: process.cwd(), unitFolderPath: process.cwd() }).runSpecs({ isCoverageRecorded: false, specPaths: [process.argv[2]] }, { signal: new AbortController().signal, timeoutMs: 60_000 });\n`,
 } as const;
 
-const passedOnVariables = (): Readonly<Record<string, string>> =>
+const passedOnVariables = (): Readonly<Record<string, string | undefined>> =>
   Object.fromEntries(
     [
       'HOME',
       'PATH',
       'TMPDIR',
       INSTRUMENTER_CONSTANTS.ACTIVE_MUTANT_ENV_VARIABLE,
-    ].flatMap((name) => {
-      const variable = process.env[name];
-
-      return variable === undefined
-        ? []
-        : [
-            [
-              name,
-              variable,
-            ],
-          ];
-    }),
+    ].map((name) => [
+      name,
+      process.env[name],
+    ]),
   );
 
 const checkIsAlive = (pid: number): boolean => {
@@ -205,7 +174,7 @@ const startWorker = (unitFolderPath: string, specPath: string) =>
 const crashWorkerDuringRun = async (): Promise<{
   readonly isRunLeftBehind: boolean;
 }> => {
-  const unitFolderPath = layUnit(WORKER_UNIT);
+  const unitFolderPath = layFiles(WORKER_UNIT);
   const pidPath = join(unitFolderPath, RUN_PID_FILE_NAME);
   const worker = startWorker(unitFolderPath, HELD_SPEC_PATH);
 
@@ -230,12 +199,9 @@ export {
   COVERED_UNIT,
   crashWorkerDuringRun,
   deadPid,
-  EMPTYING_UNIT,
   emptyingSpecPath,
-  LITTERING_UNIT,
-  layUnit,
   litteringSpecPath,
-  RUNAWAY_UNIT,
+  MISBEHAVING_UNIT,
   runawaySpecPath,
   selectUnitCoverage,
   stuckLitteringSpecPath,

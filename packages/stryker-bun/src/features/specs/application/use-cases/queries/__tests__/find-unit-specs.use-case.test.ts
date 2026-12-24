@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
 
+import type { ImportEdges } from '../../../../domain/unit-specs/value-objects';
 import { UnitRelativePath, UnitSpecs } from '../../../../domain/unit-specs/value-objects';
 import { createImportGraphFake } from '../../../contracts/__tests__/import-graph.fake.ts';
 import { createSpecFinderFake } from '../../../contracts/__tests__/spec-finder.fake.ts';
@@ -14,24 +15,43 @@ const orderPath = UnitRelativePath.create('src/order.ts');
 const pricePath = UnitRelativePath.create('src/price.ts');
 const shopPath = UnitRelativePath.create('src/shop.ts');
 
-const importGraph = createImportGraphFake({
-  [orderSpecPath]: [
-    orderPath,
+const reachedEdges: ImportEdges = new Map([
+  [
+    orderSpecPath,
+    [
+      orderPath,
+    ],
   ],
-  [shopSpecPath]: [
+  [
+    shopSpecPath,
+    [
+      shopPath,
+      pricePath,
+    ],
+  ],
+  [
+    orderPath,
+    [
+      pricePath,
+    ],
+  ],
+  [
     shopPath,
+    [
+      pricePath,
+      orderPath,
+    ],
+  ],
+  [
     pricePath,
+    [
+      orderPath,
+    ],
   ],
-  [orderPath]: [
-    pricePath,
-  ],
-  [pricePath]: [
-    orderPath,
-  ],
-  [shopPath]: [
-    pricePath,
-    orderPath,
-  ],
+]);
+
+const importGraph = createImportGraphFake({
+  ...Object.fromEntries(reachedEdges),
   'src/lonely.ts': [
     pricePath,
   ],
@@ -54,40 +74,7 @@ describe('createFindUnitSpecs', () => {
     // Assert
     expect(unitSpecs).toStrictEqual(
       UnitSpecs.create({
-        edges: new Map([
-          [
-            orderSpecPath,
-            [
-              orderPath,
-            ],
-          ],
-          [
-            shopSpecPath,
-            [
-              shopPath,
-              pricePath,
-            ],
-          ],
-          [
-            orderPath,
-            [
-              pricePath,
-            ],
-          ],
-          [
-            shopPath,
-            [
-              pricePath,
-              orderPath,
-            ],
-          ],
-          [
-            pricePath,
-            [
-              orderPath,
-            ],
-          ],
-        ]),
+        edges: reachedEdges,
         specPaths: [
           orderSpecPath,
           shopSpecPath,

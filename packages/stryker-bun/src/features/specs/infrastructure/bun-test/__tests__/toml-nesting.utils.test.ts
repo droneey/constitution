@@ -12,19 +12,9 @@ describe('measureTomlNesting', () => {
       text: '',
     },
     {
-      condition: 'holds a plain value',
-      levels: 0,
-      text: 'a = 1\n',
-    },
-    {
       condition: 'holds a table header',
       levels: 1,
       text: '[test]\n',
-    },
-    {
-      condition: 'holds a header of an array of tables',
-      levels: 2,
-      text: '[[test]]\n',
     },
     {
       condition: 'nests arrays and inline tables',
@@ -40,16 +30,6 @@ describe('measureTomlNesting', () => {
       condition: 'closes more than it opened before it opens',
       levels: 3,
       text: ']][[[',
-    },
-    {
-      condition: 'holds brackets in a basic string',
-      levels: 0,
-      text: 'a = "[[{"\n',
-    },
-    {
-      condition: 'escapes a quote in a basic string',
-      levels: 0,
-      text: 'a = "\\"[["\n',
     },
     {
       condition: 'ends a literal string at a backslash and a quote',

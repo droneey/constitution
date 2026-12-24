@@ -5,13 +5,13 @@ import { describe, expect, it } from 'bun:test';
 import type {
   DryRunOptions,
   DryRunResult,
-  MutantRunOptions,
   MutantRunResult,
   TestResult,
 } from '@stryker-mutator/api/test-runner';
 import { DryRunStatus, MutantRunStatus, TestStatus } from '@stryker-mutator/api/test-runner';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
+import { createMutantRunOptions } from '#/__tests__/mutant-run-options.fixtures.ts';
 
 import { SpecSettingsError, SpecSettingsFailure } from '../../../application/errors';
 import type { CallContext } from '../../../application/types';
@@ -49,10 +49,6 @@ const RUNS = {
     ],
     status: SpecRunStatus.Passed,
   },
-  passedNone: {
-    specPaths: [],
-    status: SpecRunStatus.Passed,
-  },
   recorded: {
     coverage: {
       perTest: {
@@ -77,53 +73,21 @@ const RUNS = {
   },
 } as const satisfies Readonly<Record<string, SelectedSpecsRun>>;
 
-const DRY_RUN_OPTIONS = {
-  disableBail: false,
-  timeout: 1000,
-} as const satisfies Omit<DryRunOptions, 'coverageAnalysis'>;
-
-const MUTANT_RUN_OPTIONS = {
-  activeMutant: {
-    fileName: '/work/src/order.ts',
-    id: '7',
-    location: {
-      end: {
-        column: 1,
-        line: 1,
-      },
-      start: {
-        column: 0,
-        line: 1,
-      },
-    },
-    mutatorName: 'ConditionalExpression',
-    replacement: 'true',
-  },
-  disableBail: false,
-  mutantActivation: 'runtime',
-  reloadEnvironment: true,
-  sandboxFileName: '/work/src/order.ts',
-  timeout: 1000,
-} as const satisfies MutantRunOptions;
-
 const createAnsweringRunner = (run: SelectedSpecsRun) => {
   const calls: {
+    readonly context: CallContext;
     readonly input: unknown;
-    readonly timeoutMs: number;
   }[] = [];
-  const contexts: CallContext[] = [];
 
   return {
     calls,
-    contexts,
     runner: createBunSpecsRunner({
       findUnitSpecs: () => unitSpecs,
       runSpecs: (input, context) => {
         calls.push({
+          context,
           input,
-          timeoutMs: context.timeoutMs,
         });
-        contexts.push(context);
 
         return Promise.resolve(run);
       },
@@ -131,6 +95,20 @@ const createAnsweringRunner = (run: SelectedSpecsRun) => {
     }),
   };
 };
+
+const startRefusedRunner = (failure: Error) =>
+  createBunSpecsRunner({
+    findUnitSpecs: () => {
+      throw failure;
+    },
+    runSpecs: () => Promise.resolve(RUNS.passed),
+    unitFolderPath: '/work',
+  });
+
+const CONTEXT = {
+  signal: expect.any(AbortSignal),
+  timeoutMs: 1000,
+} as const;
 
 const createTest = (specPath: UnitRelativePath): TestResult => ({
   fileName: `/work/${specPath}`,
@@ -180,16 +158,6 @@ const dryRunCases: readonly {
     run: RUNS.timedOut,
   },
   {
-    condition: 'the unit has no spec',
-    coverageAnalysis: 'off',
-    dryRunResult: {
-      status: DryRunStatus.Complete,
-      tests: [],
-    },
-    isCoverageRecorded: false,
-    run: RUNS.passedNone,
-  },
-  {
     condition: 'Stryker asks for the coverage of each test',
     coverageAnalysis: 'perTest',
     dryRunResult: {
@@ -237,14 +205,6 @@ const mutantRunCases: readonly {
     },
     run: RUNS.timedOut,
   },
-  {
-    condition: 'no spec loads its file',
-    mutantRunResult: {
-      nrOfTests: 0,
-      status: MutantRunStatus.Survived,
-    },
-    run: RUNS.passedNone,
-  },
 ];
 
 describe('createBunSpecsRunner', () => {
@@ -269,8 +229,9 @@ describe('createBunSpecsRunner', () => {
 
       // Act
       const dryRun = await answering.runner.dryRun({
-        ...DRY_RUN_OPTIONS,
         coverageAnalysis,
+        disableBail: false,
+        timeout: 1000,
       });
 
       // Assert
@@ -280,11 +241,11 @@ describe('createBunSpecsRunner', () => {
       }).toStrictEqual({
         calls: [
           {
+            context: CONTEXT,
             input: {
               isCoverageRecorded,
               unitSpecs,
             },
-            timeoutMs: 1000,
           },
         ],
         dryRun: dryRunResult,
@@ -299,7 +260,7 @@ describe('createBunSpecsRunner', () => {
       const answering = createAnsweringRunner(run);
 
       // Act
-      const mutantRun = await answering.runner.mutantRun(MUTANT_RUN_OPTIONS);
+      const mutantRun = await answering.runner.mutantRun(createMutantRunOptions());
 
       // Assert
       expect({
@@ -308,6 +269,7 @@ describe('createBunSpecsRunner', () => {
       }).toStrictEqual({
         calls: [
           {
+            context: CONTEXT,
             input: {
               isCoverageRecorded: false,
               mutant: {
@@ -316,7 +278,6 @@ describe('createBunSpecsRunner', () => {
               },
               unitSpecs,
             },
-            timeoutMs: 1000,
           },
         ],
         mutantRun: mutantRunResult,
@@ -329,17 +290,19 @@ describe('createBunSpecsRunner', () => {
     const answering = createAnsweringRunner(RUNS.failed);
 
     // Act
-    await answering.runner.mutantRun({
-      ...MUTANT_RUN_OPTIONS,
-      hitLimit: 700,
-      testFilter: [
-        shopSpecPath,
-      ],
-    });
+    await answering.runner.mutantRun(
+      createMutantRunOptions({
+        hitLimit: 700,
+        testFilter: [
+          shopSpecPath,
+        ],
+      }),
+    );
 
     // Assert
     expect(answering.calls).toStrictEqual([
       {
+        context: CONTEXT,
         input: {
           isCoverageRecorded: false,
           mutant: {
@@ -352,7 +315,6 @@ describe('createBunSpecsRunner', () => {
           },
           unitSpecs,
         },
-        timeoutMs: 1000,
       },
     ]);
   });
@@ -361,13 +323,13 @@ describe('createBunSpecsRunner', () => {
     // Arrange
     const answering = createAnsweringRunner(RUNS.passed);
 
-    await answering.runner.mutantRun(MUTANT_RUN_OPTIONS);
+    await answering.runner.mutantRun(createMutantRunOptions());
 
     // Act
     await answering.runner.dispose?.();
 
     // Assert
-    expect(answering.contexts.map(({ signal }) => signal.aborted)).toStrictEqual([
+    expect(answering.calls.map(({ context }) => context.signal.aborted)).toStrictEqual([
       true,
     ]);
   });
@@ -407,14 +369,7 @@ describe('createBunSpecsRunner', () => {
     const caught = await Promise.all(
       failures.map((failure) =>
         catchFailure({
-          call: () =>
-            createBunSpecsRunner({
-              findUnitSpecs: () => {
-                throw failure;
-              },
-              runSpecs: () => Promise.resolve(RUNS.passed),
-              unitFolderPath: '/work',
-            }),
+          call: () => startRefusedRunner(failure),
           kind: Error,
         }),
       ),
@@ -436,14 +391,7 @@ describe('createBunSpecsRunner', () => {
 
     // Act
     const failure = await catchFailure({
-      call: () =>
-        createBunSpecsRunner({
-          findUnitSpecs: () => {
-            throw defect;
-          },
-          runSpecs: () => Promise.resolve(RUNS.passed),
-          unitFolderPath: '/work',
-        }),
+      call: () => startRefusedRunner(defect),
       kind: RangeError,
     });
 

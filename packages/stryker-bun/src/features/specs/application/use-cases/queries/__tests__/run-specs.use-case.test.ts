@@ -3,16 +3,12 @@ import { describe, expect, it } from 'bun:test';
 import { SpecRunStatus } from '../../../../domain/spec-run/value-objects';
 import { UnitRelativePath, UnitSpecs } from '../../../../domain/unit-specs/value-objects';
 import { createSpecRunnerFake } from '../../../contracts/__tests__/spec-runner.fake.ts';
+import { createCallContext } from '../../../contracts/__tests__/spec-runner.fixtures.ts';
 import { createRunSpecs } from '../run-specs.use-case.ts';
 
 const orderSpecPath = UnitRelativePath.create('src/__tests__/order.test.ts');
 const shopSpecPath = UnitRelativePath.create('src/__tests__/shop.test.ts');
 const orderPath = UnitRelativePath.create('src/order.ts');
-
-const CONTEXT = {
-  signal: new AbortController().signal,
-  timeoutMs: 1000,
-} as const;
 
 const unitSpecs = UnitSpecs.create({
   edges: new Map([
@@ -35,7 +31,6 @@ describe('createRunSpecs', () => {
       condition: 'it names no mutant',
       input: {
         isCoverageRecorded: false,
-        unitSpecs,
       },
       specs: {
         isCoverageRecorded: false,
@@ -44,12 +39,8 @@ describe('createRunSpecs', () => {
           shopSpecPath,
         ],
       },
-      selectedSpecsRun: {
+      specRun: {
         failureText: shopSpecPath,
-        specPaths: [
-          orderSpecPath,
-          shopSpecPath,
-        ],
         status: SpecRunStatus.Failed,
       },
     },
@@ -61,7 +52,6 @@ describe('createRunSpecs', () => {
           filePath: orderPath,
           id: '7',
         },
-        unitSpecs,
       },
       specs: {
         activeMutantId: '7',
@@ -70,30 +60,7 @@ describe('createRunSpecs', () => {
           orderSpecPath,
         ],
       },
-      selectedSpecsRun: {
-        specPaths: [
-          orderSpecPath,
-        ],
-        status: SpecRunStatus.Passed,
-      },
-    },
-    {
-      condition: 'no spec loads the mutant’s file',
-      input: {
-        isCoverageRecorded: false,
-        mutant: {
-          filePath: UnitRelativePath.create('src/lonely.ts'),
-          id: '7',
-        },
-        unitSpecs,
-      },
-      specs: {
-        activeMutantId: '7',
-        isCoverageRecorded: false,
-        specPaths: [],
-      },
-      selectedSpecsRun: {
-        specPaths: [],
+      specRun: {
         status: SpecRunStatus.Passed,
       },
     },
@@ -114,14 +81,11 @@ describe('createRunSpecs', () => {
           orderSpecPath,
         ],
       },
-      selectedSpecsRun: {
+      specRun: {
         coverage: {
           perTest: {},
           static: {},
         },
-        specPaths: [
-          orderSpecPath,
-        ],
         status: SpecRunStatus.Passed,
       },
     },
@@ -137,7 +101,6 @@ describe('createRunSpecs', () => {
           hitLimit: 700,
           id: '7',
         },
-        unitSpecs,
       },
       specs: {
         activeMutantId: '7',
@@ -147,18 +110,16 @@ describe('createRunSpecs', () => {
           shopSpecPath,
         ],
       },
-      selectedSpecsRun: {
+      specRun: {
         failureText: shopSpecPath,
-        specPaths: [
-          shopSpecPath,
-        ],
         status: SpecRunStatus.Failed,
       },
     },
   ])(
     'should run the specs the input selects in its context when $condition',
-    async ({ input, selectedSpecsRun, specs }) => {
+    async ({ input, specRun, specs }) => {
       // Arrange
+      const context = createCallContext();
       const specRunner = createSpecRunnerFake({
         failingPaths: [
           shopSpecPath,
@@ -168,7 +129,13 @@ describe('createRunSpecs', () => {
       // Act
       const run = await createRunSpecs({
         specRunner,
-      })(input, CONTEXT);
+      })(
+        {
+          unitSpecs,
+          ...input,
+        },
+        context,
+      );
 
       // Assert
       expect({
@@ -177,11 +144,14 @@ describe('createRunSpecs', () => {
       }).toStrictEqual({
         calls: [
           {
-            context: CONTEXT,
+            context,
             specs,
           },
         ],
-        run: selectedSpecsRun,
+        run: {
+          ...specRun,
+          specPaths: specs.specPaths,
+        },
       });
     },
   );

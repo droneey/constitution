@@ -3,10 +3,10 @@ import { basename, join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
 
-import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
+import { layFiles, layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
 
 import { holdRunFolder, removeAbandonedRunFolders } from '../run-folder.utils.ts';
-import { deadPid, layUnit } from './bun-test-unit.fixtures.ts';
+import { deadPid } from './bun-test-unit.fixtures.ts';
 
 const SYSTEM_PID = 1;
 
@@ -21,7 +21,7 @@ describe('holdRunFolder', () => {
 
   it('should leave alone what a link leads to when a spec put one in place of the folder', () => {
     // Arrange
-    const tempFolderPath = layUnit({
+    const tempFolderPath = layFiles({
       'shop/file': '',
     });
     const shopPath = join(tempFolderPath, 'shop');
@@ -52,7 +52,7 @@ describe('holdRunFolder', () => {
 describe('removeAbandonedRunFolders', () => {
   it('should remove only the run folders whose worker is dead, a shut one included', () => {
     // Arrange
-    const tempFolderPath = layUnit({
+    const tempFolderPath = layFiles({
       [`shop-stryker-bun-run-${deadPid}-a/file`]: '',
       [`stryker-bun-run-${deadPid}-a/shut/file`]: '',
       [`stryker-bun-run-${deadPid}-b/file`]: '',

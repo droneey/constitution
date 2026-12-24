@@ -9,56 +9,39 @@ const UNIT_FOLDER_PATH = '/work/unit';
 
 const SPEC_PATH = 'src/__tests__/order.test.ts';
 
-interface WrittenFile {
-  readonly path: string;
-  readonly text: string;
+interface Hooks {
+  afterAll?: () => void;
+  afterEach?: () => void;
+  beforeEach?: () => void;
 }
 
-type Hook = () => void;
-
 const startRecording = (globalScope: StrykerScope) => {
-  const afterAllHooks: Hook[] = [];
-  const afterEachHooks: Hook[] = [];
-  const beforeEachHooks: Hook[] = [];
-  const writtenFiles: WrittenFile[] = [];
+  const hooks: Hooks = {};
+  const writtenFiles: unknown[] = [];
 
   recordCoverage({
     afterAll: (run) => {
-      afterAllHooks.push(run);
+      hooks.afterAll = run;
     },
     afterEach: (run) => {
-      afterEachHooks.push(run);
+      hooks.afterEach = run;
     },
     beforeEach: (run) => {
-      beforeEachHooks.push(run);
+      hooks.beforeEach = run;
     },
     globalScope,
     readMainPath: () => `${UNIT_FOLDER_PATH}/${SPEC_PATH}`,
     unitFolderPath: UNIT_FOLDER_PATH,
     writeFile: (path, text) => {
       writtenFiles.push({
+        coverage: JSON.parse(text),
         path,
-        text,
       });
     },
   });
 
-  const runHooks = (runs: readonly Hook[]): void => {
-    for (const run of runs) {
-      run();
-    }
-  };
-
   return {
-    endCase: () => {
-      runHooks(afterEachHooks);
-    },
-    endRun: () => {
-      runHooks(afterAllHooks);
-    },
-    startCase: () => {
-      runHooks(beforeEachHooks);
-    },
+    hooks,
     writtenFiles,
   };
 };
@@ -70,7 +53,7 @@ describe('recordCoverage', () => {
     const recording = startRecording(globalScope);
 
     // Act
-    recording.startCase();
+    recording.hooks.beforeEach?.();
 
     // Assert
     expect(globalScope.__stryker__?.currentTestId).toBe(SPEC_PATH);
@@ -83,10 +66,10 @@ describe('recordCoverage', () => {
       __stryker__: namespace,
     });
 
-    recording.startCase();
+    recording.hooks.beforeEach?.();
 
     // Act
-    recording.endCase();
+    recording.hooks.afterEach?.();
 
     // Assert
     expect(namespace).toStrictEqual({
@@ -137,17 +120,10 @@ describe('recordCoverage', () => {
       });
 
       // Act
-      recording.endRun();
+      recording.hooks.afterAll?.();
 
       // Assert
-      expect(
-        recording.writtenFiles.map(
-          ({ path, text }): Readonly<Record<string, unknown>> => ({
-            coverage: JSON.parse(text),
-            path,
-          }),
-        ),
-      ).toStrictEqual([
+      expect(recording.writtenFiles).toStrictEqual([
         {
           coverage,
           path: `${UNIT_FOLDER_PATH}/.stryker-bun-coverage.json`,

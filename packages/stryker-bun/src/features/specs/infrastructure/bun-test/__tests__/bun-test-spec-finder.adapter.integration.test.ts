@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync } from 'node:fs';
+import { symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -7,13 +7,15 @@ import { describe, expect, it } from 'bun:test';
 import fc from 'fast-check';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
+import { layFiles } from '#/__tests__/temp-folder.fixtures.ts';
 
 import { runSpecFinderSuite } from '../../../application/contracts/__tests__/spec-finder.suite.ts';
+import type { SpecSettingsDetails } from '../../../application/errors';
 import { DefectError, SpecSettingsError, SpecSettingsFailure } from '../../../application/errors';
 import { UnitRelativePath } from '../../../domain/unit-specs/value-objects';
 import { createBunTestSpecFinderAdapter } from '../bun-test-spec-finder.adapter.ts';
 import type { Files } from './bun-test-unit.fixtures.ts';
-import { layUnit, UNIT } from './bun-test-unit.fixtures.ts';
+import { UNIT } from './bun-test-unit.fixtures.ts';
 
 const CONFIG_LIMIT_BYTES = 1_048_576;
 
@@ -25,8 +27,20 @@ const createConfigTextOfSize = (sizeBytes: number): string =>
 
 const createFinderIn = (files: Files) =>
   createBunTestSpecFinderAdapter({
-    unitFolderPath: layUnit(files),
+    unitFolderPath: layFiles(files),
   });
+
+const createFinderReading = (configText: string) =>
+  createFinderIn({
+    ...UNIT,
+    'bunfig.mutation.toml': configText,
+  });
+
+const createMalformed = (...problemPaths: readonly string[]): SpecSettingsDetails => ({
+  code: SpecSettingsFailure.Malformed,
+  fileName: 'bunfig.mutation.toml',
+  problemPaths,
+});
 
 runSpecFinderSuite({
   createFinder: () => createFinderIn(UNIT),
@@ -36,10 +50,7 @@ runSpecFinderSuite({
 describe('createBunTestSpecFinderAdapter', () => {
   it('should find the specs under the root the configuration names', () => {
     // Arrange
-    const finder = createFinderIn({
-      ...UNIT,
-      'bunfig.mutation.toml': '[test]\nroot = "tests"\n',
-    });
+    const finder = createFinderReading('[test]\nroot = "tests"\n');
 
     // Act
     const specPaths = finder.findSpecPaths();
@@ -52,10 +63,7 @@ describe('createBunTestSpecFinderAdapter', () => {
 
   it('should read a configuration as large as its limit', () => {
     // Arrange
-    const finder = createFinderIn({
-      ...UNIT,
-      'bunfig.mutation.toml': createConfigTextOfSize(CONFIG_LIMIT_BYTES),
-    });
+    const finder = createFinderReading(createConfigTextOfSize(CONFIG_LIMIT_BYTES));
 
     // Act
     const specPaths = finder.findSpecPaths();
@@ -66,7 +74,7 @@ describe('createBunTestSpecFinderAdapter', () => {
 
   it('should refuse a root whose link leads outside the unit as malformed', async () => {
     // Arrange
-    const unitFolderPath = layUnit({
+    const unitFolderPath = layFiles({
       ...UNIT,
       'bunfig.mutation.toml': '[test]\nroot = "specs"\n',
     });
@@ -75,36 +83,25 @@ describe('createBunTestSpecFinderAdapter', () => {
 
     // Act
     const failure = await catchFailure({
-      call: () =>
-        createBunTestSpecFinderAdapter({
-          unitFolderPath,
-        }).findSpecPaths(),
+      call: createBunTestSpecFinderAdapter({
+        unitFolderPath,
+      }).findSpecPaths,
       kind: SpecSettingsError,
     });
 
     // Assert
-    expect(failure?.details).toStrictEqual({
-      code: SpecSettingsFailure.Malformed,
-      fileName: 'bunfig.mutation.toml',
-      problemPaths: [
-        'test.root',
-      ],
-    });
+    expect(failure?.details).toStrictEqual(createMalformed('test.root'));
   });
 
   it('should fail with a defect of its own when the configuration is no file', async () => {
     // Arrange
-    const { 'bunfig.mutation.toml': _configText, ...filesWithoutConfig } = UNIT;
-    const unitFolderPath = layUnit(filesWithoutConfig);
-
-    mkdirSync(join(unitFolderPath, 'bunfig.mutation.toml'));
+    const finder = createFinderIn({
+      'bunfig.mutation.toml/file': '',
+    });
 
     // Act
     const failure = await catchFailure({
-      call: () =>
-        createBunTestSpecFinderAdapter({
-          unitFolderPath,
-        }).findSpecPaths(),
+      call: finder.findSpecPaths,
       kind: DefectError,
     });
 
@@ -114,12 +111,11 @@ describe('createBunTestSpecFinderAdapter', () => {
 
   it('should fail with its own code when the unit holds no configuration of its mutation specs', async () => {
     // Arrange
-    const { 'bunfig.mutation.toml': _configText, ...filesWithoutConfig } = UNIT;
-    const finder = createFinderIn(filesWithoutConfig);
+    const finder = createFinderIn({});
 
     // Act
     const failure = await catchFailure({
-      call: () => finder.findSpecPaths(),
+      call: finder.findSpecPaths,
       kind: SpecSettingsError,
     });
 
@@ -144,62 +140,31 @@ describe('createBunTestSpecFinderAdapter', () => {
       cause: undefined,
       condition: 'holds a test that is no table',
       configText: 'test = 1\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test',
-        ],
-      },
+      details: createMalformed('test'),
     },
     {
       cause: undefined,
       condition: 'leaves out specs by a pattern that is no text and names a root that is no text',
       configText: '[test]\npathIgnorePatterns = [1]\nroot = 2\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test.pathIgnorePatterns.0',
-          'test.root',
-        ],
-      },
+      details: createMalformed('test.pathIgnorePatterns.0', 'test.root'),
     },
     {
       cause: undefined,
       condition: 'names a root outside the unit',
       configText: '[test]\nroot = ".."\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test.root',
-        ],
-      },
+      details: createMalformed('test.root'),
     },
     {
       cause: undefined,
       condition: 'names a root that is no folder',
       configText: '[test]\nroot = "bunfig.mutation.toml"\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test.root',
-        ],
-      },
+      details: createMalformed('test.root'),
     },
     {
       cause: undefined,
       condition: 'names a root the unit does not hold',
       configText: '[test]\nroot = "specs"\n',
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test.root',
-        ],
-      },
+      details: createMalformed('test.root'),
     },
     {
       cause: undefined,
@@ -215,13 +180,7 @@ describe('createBunTestSpecFinderAdapter', () => {
       cause: undefined,
       condition: 'nests as deep as its limit',
       configText: `[test]\nroot = ${'['.repeat(NESTING_LIMIT_LEVELS)}${']'.repeat(NESTING_LIMIT_LEVELS)}\n`,
-      details: {
-        code: SpecSettingsFailure.Malformed,
-        fileName: 'bunfig.mutation.toml',
-        problemPaths: [
-          'test.root',
-        ],
-      },
+      details: createMalformed('test.root'),
     },
     {
       cause: undefined,
@@ -237,14 +196,11 @@ describe('createBunTestSpecFinderAdapter', () => {
     'should fail with its own code and what it found when the configuration of its mutation specs $condition',
     async ({ cause, configText, details }) => {
       // Arrange
-      const finder = createFinderIn({
-        ...UNIT,
-        'bunfig.mutation.toml': configText,
-      });
+      const finder = createFinderReading(configText);
 
       // Act
       const failure = await catchFailure({
-        call: () => finder.findSpecPaths(),
+        call: finder.findSpecPaths,
         kind: SpecSettingsError,
       });
 
@@ -288,10 +244,7 @@ const configTexts = fc
   .map((lines) => `${lines.join('\n')}\n`);
 
 const checkFindsSpecsOrRefusesSettings = (configText: string): boolean => {
-  const finder = createFinderIn({
-    ...UNIT,
-    'bunfig.mutation.toml': configText,
-  });
+  const finder = createFinderReading(configText);
 
   try {
     return finder.findSpecPaths().every(UnitRelativePath.checkIs);

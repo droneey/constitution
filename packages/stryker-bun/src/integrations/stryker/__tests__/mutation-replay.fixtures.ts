@@ -1,16 +1,12 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type {
-  DryRunResult,
-  MutantRunOptions,
-  MutantRunResult,
-  TestRunner,
-} from '@stryker-mutator/api/test-runner';
+import type { DryRunResult, MutantRunResult, TestRunner } from '@stryker-mutator/api/test-runner';
 import { DryRunStatus, MutantRunStatus } from '@stryker-mutator/api/test-runner';
 import { z } from 'zod';
 
+import { createMutantRunOptions } from '#/__tests__/mutant-run-options.fixtures.ts';
+import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
 import type { SpecRunnerPort } from '#/features/specs/application/contracts';
 import { createImportGraphFake } from '#/features/specs/application/contracts/__tests__/import-graph.fake.ts';
 import { createSpecFinderFake } from '#/features/specs/application/contracts/__tests__/spec-finder.fake.ts';
@@ -139,58 +135,42 @@ const createWorker = (): Worker => ({
 });
 
 const drawTraces = (): readonly (readonly ModelState[])[] => {
-  const folderPath = mkdtempSync(join(tmpdir(), 'stryker-bun-traces-'));
+  const folderPath = layTempFolder();
+  const run = Bun.spawnSync(
+    [
+      'quint',
+      'run',
+      modelPath,
+      '--mbt',
+      `--seed=${SEED}`,
+      `--max-samples=${TRACES}`,
+      `--n-traces=${TRACES}`,
+      `--max-steps=${STEPS}`,
+      `--out-itf=${join(folderPath, 'trace{seq}.itf.json')}`,
+    ],
+    {
+      // Why: Quint needs only its own binary on PATH and the evaluator the lockfile checks under
+      // QUINT_HOME, or its own under HOME where none is set.
+      env: Object.fromEntries(
+        [
+          'HOME',
+          'PATH',
+          'QUINT_HOME',
+        ].map((name) => [
+          name,
+          process.env[name],
+        ]),
+      ),
+    },
+  );
 
-  try {
-    const run = Bun.spawnSync(
-      [
-        'quint',
-        'run',
-        modelPath,
-        '--mbt',
-        `--seed=${SEED}`,
-        `--max-samples=${TRACES}`,
-        `--n-traces=${TRACES}`,
-        `--max-steps=${STEPS}`,
-        `--out-itf=${join(folderPath, 'trace{seq}.itf.json')}`,
-      ],
-      {
-        // Why: Quint needs only its own binary on PATH and the evaluator the lockfile checks under
-        // QUINT_HOME, or its own under HOME where none is set.
-        env: Object.fromEntries(
-          [
-            'HOME',
-            'PATH',
-            'QUINT_HOME',
-          ].flatMap((name) => {
-            const variable = process.env[name];
-
-            return variable === undefined
-              ? []
-              : [
-                  [
-                    name,
-                    variable,
-                  ],
-                ];
-          }),
-        ),
-      },
-    );
-
-    if (run.exitCode !== 0) {
-      throw new Error(`quint run failed: ${run.stderr.toString('utf8')}`);
-    }
-
-    return readdirSync(folderPath).map(
-      (name) => traceSchema.parse(JSON.parse(readFileSync(join(folderPath, name), 'utf8'))).states,
-    );
-  } finally {
-    rmSync(folderPath, {
-      force: true,
-      recursive: true,
-    });
+  if (run.exitCode !== 0) {
+    throw new Error(`quint run failed: ${run.stderr.toString('utf8')}`);
   }
+
+  return readdirSync(folderPath).map(
+    (name) => traceSchema.parse(JSON.parse(readFileSync(join(folderPath, name), 'utf8'))).states,
+  );
 };
 
 const dryAnswers: Readonly<Record<DryRunStatus, string>> = {
@@ -208,30 +188,6 @@ const mutantAnswers: Readonly<Record<MutantRunStatus, string>> = {
 
 const buildSpecPath = (mutant: string): UnitRelativePath =>
   UnitRelativePath.create(`src/__tests__/${mutant}.test.ts`);
-
-const buildMutantRunOptions = (mutant: string): MutantRunOptions => ({
-  activeMutant: {
-    fileName: `${UNIT_FOLDER_PATH}/src/${mutant}.ts`,
-    id: mutant,
-    location: {
-      end: {
-        column: 1,
-        line: 1,
-      },
-      start: {
-        column: 0,
-        line: 1,
-      },
-    },
-    mutatorName: 'BooleanLiteral',
-    replacement: 'false',
-  },
-  disableBail: false,
-  mutantActivation: 'runtime',
-  reloadEnvironment: true,
-  sandboxFileName: `${UNIT_FOLDER_PATH}/src/${mutant}.ts`,
-  timeout: 1000,
-});
 
 // Why: the port answers a run of no spec at once, as `bun test` is never started for one.
 const createHeldSpecRunner = (worker: Worker): SpecRunnerPort => ({
@@ -306,7 +262,14 @@ const beginRun = (worker: Worker, mutant: string): Promise<string> | undefined =
           timeout: 1000,
         })
         .then(readDryAnswer)
-    : worker.runner?.mutantRun(buildMutantRunOptions(mutant)).then(readMutantAnswer);
+    : worker.runner
+        ?.mutantRun(
+          createMutantRunOptions({
+            filePath: `${UNIT_FOLDER_PATH}/src/${mutant}.ts`,
+            mutantId: mutant,
+          }),
+        )
+        .then(readMutantAnswer);
 
 const takeStep = async (
   workers: Map<string, Worker>,

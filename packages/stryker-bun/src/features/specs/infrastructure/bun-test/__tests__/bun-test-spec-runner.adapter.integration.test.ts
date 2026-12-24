@@ -4,8 +4,12 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'bun:test';
 
 import { catchFailure } from '#/__tests__/failure.fixtures.ts';
-import { layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
+import { layFiles, layTempFolder } from '#/__tests__/temp-folder.fixtures.ts';
 
+import {
+  createCallContext,
+  createSpecsToRun,
+} from '../../../application/contracts/__tests__/spec-runner.fixtures.ts';
 import {
   runSpecRunnerSuite,
   SPEC_SCENARIO,
@@ -19,26 +23,20 @@ import type { Files } from './bun-test-unit.fixtures.ts';
 import {
   COVERED_UNIT,
   crashWorkerDuringRun,
-  EMPTYING_UNIT,
   emptyingSpecPath,
-  LITTERING_UNIT,
-  layUnit,
   litteringSpecPath,
-  RUNAWAY_UNIT,
+  MISBEHAVING_UNIT,
   runawaySpecPath,
   selectUnitCoverage,
   stuckLitteringSpecPath,
   UNIT,
 } from './bun-test-unit.fixtures.ts';
 
-const CONTEXT = {
-  signal: new AbortController().signal,
-  timeoutMs: 30_000,
-} as const;
+const pricePath = UnitRelativePath.create('src/__tests__/price.test.ts');
 
 const createRunnerIn = (files: Files) => {
   const tempFolderPath = layTempFolder();
-  const unitFolderPath = layUnit(files);
+  const unitFolderPath = layFiles(files);
 
   return {
     runner: createBunTestSpecRunnerAdapter({
@@ -68,14 +66,10 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
     // Act
     const run = await runner.runSpecs(
-      {
+      createSpecsToRun(SPEC_SCENARIO.failingPath, {
         activeMutantId: '1',
-        isCoverageRecorded: false,
-        specPaths: [
-          SPEC_SCENARIO.failingPath,
-        ],
-      },
-      CONTEXT,
+      }),
+      createCallContext(),
     );
 
     // Assert
@@ -92,14 +86,13 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
     // Act
     await runner.runSpecs(
-      {
-        isCoverageRecorded: false,
+      createSpecsToRun(SPEC_SCENARIO.failingPath, {
         specPaths: [
           SPEC_SCENARIO.failingPath,
           UnitRelativePath.create('src/__tests__/later.test.ts'),
         ],
-      },
-      CONTEXT,
+      }),
+      createCallContext(),
     );
 
     // Assert
@@ -112,14 +105,14 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
     // Act
     const run = await runner.runSpecs(
-      {
+      createSpecsToRun(pricePath, {
         isCoverageRecorded: true,
         specPaths: [
-          UnitRelativePath.create('src/__tests__/price.test.ts'),
+          pricePath,
           UnitRelativePath.create('src/__tests__/idle.test.ts'),
         ],
-      },
-      CONTEXT,
+      }),
+      createCallContext(),
     );
 
     // Assert
@@ -148,15 +141,7 @@ describe('createBunTestSpecRunnerAdapter', () => {
     const { runner, unitFolderPath } = createRunnerIn(COVERED_UNIT);
 
     // Act
-    const run = await runner.runSpecs(
-      {
-        isCoverageRecorded: false,
-        specPaths: [
-          UnitRelativePath.create('src/__tests__/price.test.ts'),
-        ],
-      },
-      CONTEXT,
-    );
+    const run = await runner.runSpecs(createSpecsToRun(pricePath), createCallContext());
 
     // Assert
     expect({
@@ -182,13 +167,10 @@ describe('createBunTestSpecRunnerAdapter', () => {
     const failure = await catchFailure({
       call: () =>
         runner.runSpecs(
-          {
+          createSpecsToRun(UnitRelativePath.create('src/__tests__/spoil.test.ts'), {
             isCoverageRecorded: true,
-            specPaths: [
-              UnitRelativePath.create('src/__tests__/spoil.test.ts'),
-            ],
-          },
-          CONTEXT,
+          }),
+          createCallContext(),
         ),
       kind: DefectError,
     });
@@ -200,33 +182,28 @@ describe('createBunTestSpecRunnerAdapter', () => {
   it.each([
     {
       condition: 'the active mutant runs past its hit limit',
-      specs: {
-        activeMutantId: '1',
+      limits: {
         hitLimit: 10,
-        isCoverageRecorded: false,
-        specPaths: [
-          runawaySpecPath,
-        ],
       },
       status: SpecRunStatus.TimedOut,
     },
     {
       condition: 'the run has no hit limit',
-      specs: {
-        activeMutantId: '1',
-        isCoverageRecorded: false,
-        specPaths: [
-          runawaySpecPath,
-        ],
-      },
+      limits: {},
       status: SpecRunStatus.Passed,
     },
-  ])('should end the run as timed out at once only when $condition', async ({ specs, status }) => {
+  ])('should end the run as timed out at once only when $condition', async ({ limits, status }) => {
     // Arrange
-    const { runner } = createRunnerIn(RUNAWAY_UNIT);
+    const { runner } = createRunnerIn(MISBEHAVING_UNIT);
 
     // Act
-    const run = await runner.runSpecs(specs, CONTEXT);
+    const run = await runner.runSpecs(
+      createSpecsToRun(runawaySpecPath, {
+        activeMutantId: '1',
+        ...limits,
+      }),
+      createCallContext(),
+    );
 
     // Assert
     expect(run.status).toBe(status);
@@ -249,21 +226,10 @@ describe('createBunTestSpecRunnerAdapter', () => {
     'should leave no temporary folder of the specs, a shut one included, when $condition',
     async ({ specPath, status, timeoutMs }) => {
       // Arrange
-      const { runner, tempFolderPath, unitFolderPath } = createRunnerIn(LITTERING_UNIT);
+      const { runner, tempFolderPath, unitFolderPath } = createRunnerIn(MISBEHAVING_UNIT);
 
       // Act
-      const run = await runner.runSpecs(
-        {
-          isCoverageRecorded: false,
-          specPaths: [
-            specPath,
-          ],
-        },
-        {
-          ...CONTEXT,
-          timeoutMs,
-        },
-      );
+      const run = await runner.runSpecs(createSpecsToRun(specPath), createCallContext(timeoutMs));
 
       // Assert
       expect({
@@ -280,18 +246,10 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
   it('should give the verdict of the specs when their temporary folder cannot be removed', async () => {
     // Arrange
-    const { runner } = createRunnerIn(EMPTYING_UNIT);
+    const { runner } = createRunnerIn(MISBEHAVING_UNIT);
 
     // Act
-    const run = await runner.runSpecs(
-      {
-        isCoverageRecorded: false,
-        specPaths: [
-          emptyingSpecPath,
-        ],
-      },
-      CONTEXT,
-    );
+    const run = await runner.runSpecs(createSpecsToRun(emptyingSpecPath), createCallContext());
 
     // Assert
     expect(run.status).toBe(SpecRunStatus.Passed);
@@ -307,16 +265,7 @@ describe('createBunTestSpecRunnerAdapter', () => {
 
     // Act
     const failure = await catchFailure({
-      call: () =>
-        runner.runSpecs(
-          {
-            isCoverageRecorded: false,
-            specPaths: [
-              SPEC_SCENARIO.passingPath,
-            ],
-          },
-          CONTEXT,
-        ),
+      call: () => runner.runSpecs(createSpecsToRun(SPEC_SCENARIO.passingPath), createCallContext()),
       kind: DefectError,
     });
 

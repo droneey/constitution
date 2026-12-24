@@ -6,10 +6,9 @@ import { describe, expect, it, onTestFinished } from 'bun:test';
 
 import { DryRunStatus, MutantRunStatus, TestStatus } from '@stryker-mutator/api/test-runner';
 
-import {
-  deadPid,
-  layUnit,
-} from '#/features/specs/infrastructure/bun-test/__tests__/bun-test-unit.fixtures.ts';
+import { createMutantRunOptions } from '#/__tests__/mutant-run-options.fixtures.ts';
+import { layFiles } from '#/__tests__/temp-folder.fixtures.ts';
+import { deadPid } from '#/features/specs/infrastructure/bun-test/__tests__/bun-test-unit.fixtures.ts';
 
 import { strykerPlugins } from '../main.ts';
 
@@ -23,7 +22,7 @@ const UNIT: Readonly<Record<string, string>> = {
 // Why: Stryker starts the program in the unit.
 const enterUnit = (): string => {
   const startFolderPath = process.cwd();
-  const unitFolderPath = layUnit(UNIT);
+  const unitFolderPath = layFiles(UNIT);
 
   process.chdir(unitFolderPath);
   onTestFinished(() => {
@@ -46,32 +45,16 @@ describe('the Stryker entry', () => {
         disableBail: false,
         timeout: 30_000,
       }),
-      mutantRun: await runner.mutantRun({
-        activeMutant: {
-          fileName: join(unitFolderPath, 'src/price.ts'),
-          id: '1',
-          location: {
-            end: {
-              column: 1,
-              line: 1,
-            },
-            start: {
-              column: 0,
-              line: 1,
-            },
-          },
-          mutatorName: 'NumberLiteral',
-          replacement: '0',
-        },
-        disableBail: false,
-        mutantActivation: 'runtime',
-        reloadEnvironment: true,
-        sandboxFileName: join(unitFolderPath, 'src/price.ts'),
-        testFilter: [
-          'src/__tests__/price.test.ts',
-        ],
-        timeout: 30_000,
-      }),
+      mutantRun: await runner.mutantRun(
+        createMutantRunOptions({
+          filePath: join(unitFolderPath, 'src/price.ts'),
+          mutantId: '1',
+          testFilter: [
+            'src/__tests__/price.test.ts',
+          ],
+          timeout: 30_000,
+        }),
+      ),
     };
 
     // Assert

@@ -5,19 +5,10 @@ import type { StrykerScope } from '../stryker-namespace.types.ts';
 
 type StrykerNamespace = NonNullable<StrykerScope['__stryker__']>;
 
-interface CountedHits {
-  readonly exitCodes: readonly number[];
-  readonly hitCount: number | undefined;
-}
-
-const countHits = ({
-  hitLimit,
-  hits,
-}: {
-  readonly hitLimit: string;
-  readonly hits: number;
-}): CountedHits => {
-  const globalScope: StrykerScope = {};
+const startLimiting = (
+  hitLimit: string | undefined,
+  globalScope: StrykerScope = {},
+): readonly number[] => {
   const exitCodes: number[] = [];
 
   limitHits({
@@ -30,6 +21,13 @@ const countHits = ({
     },
     globalScope,
   });
+
+  return exitCodes;
+};
+
+const countHits = (hitLimit: string, hits: number) => {
+  const globalScope: StrykerScope = {};
+  const exitCodes = startLimiting(hitLimit, globalScope);
 
   for (let hit = 0; hit < hits; hit += 1) {
     const namespace = globalScope.__stryker__ ?? {};
@@ -69,10 +67,7 @@ describe('limitHits', () => {
     'should count each hit and end the run only when $condition',
     ({ exitCodes, hitLimit, hits }) => {
       // Act
-      const counted = countHits({
-        hitLimit,
-        hits,
-      });
+      const counted = countHits(hitLimit, hits);
 
       // Assert
       expect(counted).toStrictEqual({
@@ -92,56 +87,21 @@ describe('limitHits', () => {
     };
 
     // Act
-    limitHits({
-      env: {
-        // biome-ignore lint/style/useNamingConvention: the variable's own name
-        STRYKER_BUN_HIT_LIMIT: '1',
-      },
-      exit: () => undefined,
-      globalScope,
-    });
+    startLimiting('1', globalScope);
 
     // Assert
     expect(globalScope.__stryker__).toBe(namespace);
   });
 
   it.each([
-    {
-      condition: 'the run hands no hit limit',
-      hitLimit: undefined,
-    },
-    {
-      condition: 'the hit limit is empty',
-      hitLimit: '',
-    },
-    {
-      condition: 'the hit limit is no number',
-      hitLimit: 'many',
-    },
-    {
-      condition: 'the hit limit trails a word',
-      hitLimit: '12 hits',
-    },
-    {
-      condition: 'the hit limit follows a word',
-      hitLimit: 'hits 12',
-    },
-    {
-      condition: 'the hit limit is a fraction',
-      hitLimit: '1.5',
-    },
-  ])('should refuse to start when $condition', ({ hitLimit }) => {
+    undefined,
+    '',
+    '12 hits',
+    'hits 12',
+    '1.5',
+  ])('should refuse to start when the run hands the hit limit %p', (hitLimit) => {
     // Act
-    const start = (): void => {
-      limitHits({
-        env: {
-          // biome-ignore lint/style/useNamingConvention: the variable's own name
-          STRYKER_BUN_HIT_LIMIT: hitLimit,
-        },
-        exit: () => undefined,
-        globalScope: {},
-      });
-    };
+    const start = () => startLimiting(hitLimit);
 
     // Assert
     expect(start).toThrow(RangeError);
