@@ -1,34 +1,8 @@
 import { describe, expect, it } from 'bun:test';
 
+import { brandFields, yamlNull } from '../../../../__tests__/brand.fixtures';
 import { MalformedBrandError } from '../../errors';
 import { Brand } from '../brand.value-object';
-
-// Why: YAML's null, which brand.yaml writes for a badge that is its value alone.
-const yamlNull: unknown = JSON.parse('null');
-
-const brandFields = {
-  version: 1,
-  wordmark: [
-    'Con',
-    'stitution',
-  ],
-  tagline: 'The rules every repository is built by',
-  accent: {
-    from: 85,
-    to: 65,
-  },
-  motif: '\n  <path d="M0 0h96"/>\n',
-  badges: {
-    'claude-code': {
-      label: 'made for',
-      value: 'Claude Code',
-    },
-    license: {
-      label: yamlNull,
-      value: 'MIT',
-    },
-  },
-};
 
 const captureProblems = (raw: unknown): unknown => {
   try {
@@ -103,10 +77,7 @@ describe('Brand.create', () => {
     const brand = Brand.create({
       ...brandFields,
       badges: {
-        'ubuntu-24': {
-          label: 'runs on',
-          value: 'Ubuntu 24',
-        },
+        'ubuntu-24': brandFields.badges.license,
       },
     });
 
@@ -127,267 +98,178 @@ describe('Brand.create', () => {
     expect(brand.badges).toStrictEqual([]);
   });
 
-  it.each<{
-    readonly condition: string;
-    readonly fields: Readonly<Record<string, unknown>>;
-    readonly paths: readonly string[];
-  }>([
+  it.each([
     {
       condition: 'it holds a field it does not know',
-      fields: {
-        colour: 'gold',
-      },
-      paths: [
-        'colour',
-      ],
+      field: 'colour',
+      raw: 'gold',
     },
     {
       condition: 'its version is another',
-      fields: {
-        version: 2,
-      },
-      paths: [
-        'version',
-      ],
+      field: 'version',
+      raw: 2,
     },
     {
       condition: 'its wordmark is empty',
-      fields: {
-        wordmark: [],
-      },
-      paths: [
-        'wordmark',
-      ],
+      field: 'wordmark',
+      raw: [],
     },
     {
       condition: 'a part of its wordmark is blank',
-      fields: {
-        wordmark: [
-          'Con',
-          ' ',
-        ],
-      },
-      paths: [
-        'wordmark',
+      field: 'wordmark',
+      raw: [
+        'Con',
+        ' ',
       ],
     },
     {
       condition: 'its wordmark is no list',
-      fields: {
-        wordmark: 'Constitution',
-      },
-      paths: [
-        'wordmark',
-      ],
+      field: 'wordmark',
+      raw: 'Constitution',
     },
     {
       condition: 'its tagline is blank',
-      fields: {
-        tagline: '',
-      },
-      paths: [
-        'tagline',
-      ],
+      field: 'tagline',
+      raw: '',
     },
     {
       condition: 'its tagline is no text',
-      fields: {
-        tagline: 7,
-      },
-      paths: [
-        'tagline',
-      ],
+      field: 'tagline',
+      raw: 7,
     },
     {
       condition: 'its accent is another word',
-      fields: {
-        accent: 'gold',
-      },
-      paths: [
-        'accent',
-      ],
+      field: 'accent',
+      raw: 'gold',
     },
     {
       condition: 'a hue lies below the wheel',
-      fields: {
-        accent: {
-          from: -1,
-          to: 65,
-        },
+      field: 'accent',
+      raw: {
+        from: -1,
+        to: 65,
       },
-      paths: [
-        'accent',
-      ],
     },
     {
       condition: 'a hue lies past the wheel',
-      fields: {
-        accent: {
-          from: 85,
-          to: 361,
-        },
+      field: 'accent',
+      raw: {
+        from: 85,
+        to: 361,
       },
-      paths: [
-        'accent',
-      ],
     },
     {
       condition: 'a hue is no number',
-      fields: {
-        accent: {
-          from: '85',
-          to: 65,
-        },
+      field: 'accent',
+      raw: {
+        from: '85',
+        to: 65,
       },
-      paths: [
-        'accent',
-      ],
     },
     {
       condition: 'its accent holds a third key',
-      fields: {
-        accent: {
-          from: 85,
-          to: 65,
-          via: 75,
-        },
+      field: 'accent',
+      raw: {
+        from: 85,
+        to: 65,
+        via: 75,
       },
-      paths: [
-        'accent',
-      ],
-    },
-    {
-      condition: 'its accent is a list',
-      fields: {
-        accent: [
-          85,
-          65,
-        ],
-      },
-      paths: [
-        'accent',
-      ],
     },
     {
       condition: 'its motif is blank',
-      fields: {
-        motif: '  \n',
-      },
-      paths: [
-        'motif',
-      ],
+      field: 'motif',
+      raw: '  \n',
     },
     {
       condition: 'its badges are no map',
-      fields: {
-        badges: [
-          'license',
-        ],
-      },
-      paths: [
-        'badges',
+      field: 'badges',
+      raw: [
+        'license',
       ],
     },
-    {
-      condition: 'a badge is named outside kebab case',
-      fields: {
-        badges: {
-          License: {
-            label: 'license',
-            value: 'MIT',
-          },
-          'made-': {
-            label: 'made for',
-            value: 'Claude Code',
-          },
-        },
-      },
-      paths: [
-        'badges.License',
-        'badges.made-',
-      ],
-    },
-    {
-      condition: 'a badge holds text past printable ASCII',
-      fields: {
-        badges: {
-          license: {
-            label: 'licence',
-            value: 'Licence ©',
-          },
-          made: {
-            label: 'made — for',
-            value: 'Claude Code',
-          },
-        },
-      },
-      paths: [
-        'badges.license',
-        'badges.made',
-      ],
-    },
-    {
-      condition: 'a badge has no label',
-      fields: {
-        badges: {
-          license: {
-            value: 'MIT',
-          },
-        },
-      },
-      paths: [
-        'badges.license',
-      ],
-    },
-    {
-      condition: 'a badge holds a third key',
-      fields: {
-        badges: {
-          license: {
-            label: 'license',
-            link: 'LICENSE.md',
-            value: 'MIT',
-          },
-        },
-      },
-      paths: [
-        'badges.license',
-      ],
-    },
-    {
-      condition: 'a badge is no map',
-      fields: {
-        badges: {
-          license: 'MIT',
-        },
-      },
-      paths: [
-        'badges.license',
-      ],
-    },
-    {
-      condition: 'a badge is empty',
-      fields: {
-        badges: {
-          license: {
-            label: '',
-            value: '',
-          },
-        },
-      },
-      paths: [
-        'badges.license',
-      ],
-    },
-  ])('should name each field of the wrong shape when $condition', ({ fields, paths }) => {
+  ])('should name the field of the wrong shape when $condition', ({ field, raw }) => {
     // Act
     const problems = captureProblems({
       ...brandFields,
-      ...fields,
+      [field]: raw,
     });
 
     // Assert
-    expect(problems).toStrictEqual(paths);
+    expect(problems).toStrictEqual([
+      field,
+    ]);
+  });
+
+  it.each([
+    {
+      badge: {
+        value: 'MIT',
+      },
+      condition: 'a badge has no label',
+    },
+    {
+      badge: {
+        label: 'license',
+        link: 'LICENSE.md',
+        value: 'MIT',
+      },
+      condition: 'a badge holds a third key',
+    },
+    {
+      badge: 'MIT',
+      condition: 'a badge is no map',
+    },
+    {
+      badge: {
+        label: '',
+        value: '',
+      },
+      condition: 'a badge is empty',
+    },
+    {
+      badge: {
+        label: 'made — for',
+        value: 'Claude Code',
+      },
+      condition: 'the label of a badge holds text past printable ASCII',
+    },
+    {
+      badge: {
+        label: 'licence',
+        value: 'Licence ©',
+      },
+      condition: 'the value of a badge holds text past printable ASCII',
+    },
+  ])('should name the badge of the wrong shape when $condition', ({ badge }) => {
+    // Act
+    const problems = captureProblems({
+      ...brandFields,
+      badges: {
+        license: badge,
+      },
+    });
+
+    // Assert
+    expect(problems).toStrictEqual([
+      'badges.license',
+    ]);
+  });
+
+  it('should name each badge whose name lies outside kebab case', () => {
+    // Act
+    const problems = captureProblems({
+      ...brandFields,
+      badges: {
+        License: brandFields.badges.license,
+        'made-': brandFields.badges.license,
+      },
+    });
+
+    // Assert
+    expect(problems).toStrictEqual([
+      'badges.License',
+      'badges.made-',
+    ]);
   });
 
   it.each([

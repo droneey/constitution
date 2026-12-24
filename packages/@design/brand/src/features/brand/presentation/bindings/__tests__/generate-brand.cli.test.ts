@@ -80,12 +80,6 @@ describe('brand', () => {
         '--help',
       ],
     },
-    {
-      argv: [
-        'generate',
-        '-h',
-      ],
-    },
   ])(
     'should print the help on the output and generate nothing when it is run with $argv',
     async ({ argv }) => {

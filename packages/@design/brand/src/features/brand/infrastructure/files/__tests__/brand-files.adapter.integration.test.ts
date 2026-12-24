@@ -8,6 +8,17 @@ import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 import { UnreadableBrandError } from '../../../application/errors';
 import { createBrandFiles } from '../brand-files.adapter';
 
+const files = [
+  {
+    path: 'brand.tokens.json',
+    text: '{}\n',
+  },
+  {
+    path: 'badges/license.svg',
+    text: '<svg/>',
+  },
+];
+
 const unit = {
   folder: '',
 };
@@ -77,16 +88,7 @@ describe('createBrandFiles', () => {
 
   it('should write each file into .droneey/brand, its folders made', async () => {
     // Act
-    await createBrandFiles(unit).writeBrand([
-      {
-        path: 'brand.tokens.json',
-        text: '{}\n',
-      },
-      {
-        path: 'badges/license.svg',
-        text: '<svg/>',
-      },
-    ]);
+    await createBrandFiles(unit).writeBrand(files);
 
     // Assert
     expect(await listGenerated()).toStrictEqual([
@@ -102,16 +104,7 @@ describe('createBrandFiles', () => {
   it('should replace what it held, removing each file it no longer writes', async () => {
     // Arrange
     const brandFiles = createBrandFiles(unit);
-    await brandFiles.writeBrand([
-      {
-        path: 'brand.tokens.json',
-        text: '{}\n',
-      },
-      {
-        path: 'badges/license.svg',
-        text: '<svg/>',
-      },
-    ]);
+    await brandFiles.writeBrand(files);
 
     // Act
     await brandFiles.writeBrand([

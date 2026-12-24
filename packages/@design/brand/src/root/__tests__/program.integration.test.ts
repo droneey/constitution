@@ -36,9 +36,7 @@ const unit = {
   folder: '',
 };
 
-const runBrand = async (
-  argv: readonly string[],
-): Promise<{
+const runGenerate = async (): Promise<{
   readonly code: ExitCode;
   readonly errors: string;
   readonly output: string;
@@ -48,7 +46,9 @@ const runBrand = async (
     output: '',
   };
   const code = await runProgram({
-    argv,
+    argv: [
+      'generate',
+    ],
     cwd: unit.folder,
     write: (text) => {
       streams.output += text;
@@ -64,8 +64,12 @@ const runBrand = async (
   };
 };
 
-const readTokens = async (): Promise<Readonly<Record<string, unknown>>> =>
-  Bun.file(join(unit.folder, '.droneey/brand/brand.tokens.json')).json();
+const generateTokens = async (): Promise<Readonly<Record<string, unknown>>> => {
+  await Bun.write(join(unit.folder, 'brand.yaml'), BRAND);
+  await runGenerate();
+
+  return Bun.file(join(unit.folder, '.droneey/brand/brand.tokens.json')).json();
+};
 
 beforeEach(() => {
   unit.folder = layTempFolder();
@@ -77,9 +81,7 @@ describe('brand generate', () => {
     await Bun.write(join(unit.folder, 'brand.yaml'), BRAND);
 
     // Act
-    const run = await runBrand([
-      'generate',
-    ]);
+    const run = await runGenerate();
 
     // Assert
     expect(run).toStrictEqual({
@@ -105,13 +107,10 @@ describe('brand generate', () => {
 
   it('should write exactly the steps of the default scale of @droneey/design-tokens', async () => {
     // Arrange
-    await Bun.write(join(unit.folder, 'brand.yaml'), BRAND);
-    await runBrand([
-      'generate',
-    ]);
+    const brandTokens = await generateTokens();
 
     // Act
-    const paths = listTokenPaths(await readTokens());
+    const paths = listTokenPaths(brandTokens);
 
     // Assert
     expect(paths).toStrictEqual(await readDefaultBrandPaths());
@@ -119,11 +118,7 @@ describe('brand generate', () => {
 
   it('should keep every contrast pair the tokens prove, with the generated scale in place of the default', async () => {
     // Arrange
-    await Bun.write(join(unit.folder, 'brand.yaml'), BRAND);
-    await runBrand([
-      'generate',
-    ]);
-    const brandTokens = await readTokens();
+    const brandTokens = await generateTokens();
     const pairs = await readContrastPairs();
 
     // Act
@@ -145,9 +140,7 @@ describe('brand generate', () => {
 
   it('should end as a failure, naming the file, when the unit holds no brand', async () => {
     // Act
-    const run = await runBrand([
-      'generate',
-    ]);
+    const run = await runGenerate();
 
     // Assert
     expect(run.code).toBe(ExitCode.Failure);

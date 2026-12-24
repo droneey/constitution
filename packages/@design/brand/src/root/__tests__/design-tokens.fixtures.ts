@@ -22,20 +22,19 @@ interface ContrastPair {
 const checkIsGroup = (raw: unknown): raw is Group =>
   typeof raw === 'object' && raw !== null && !Array.isArray(raw);
 
-const readGroup = async (url: URL): Promise<Group> => {
-  const group: unknown = await Bun.file(url).json();
+const requireGroup = (raw: unknown, name: string): Group => {
+  if (!checkIsGroup(raw)) {
+    throw new TypeError(`no group of tokens: ${name}`);
+  }
 
-  return checkIsGroup(group) ? group : {};
+  return raw;
 };
 
-const readGroupAt = (group: unknown, path: readonly string[]): Group => {
-  const found = path.reduce<unknown>(
-    (parent, key) => (checkIsGroup(parent) ? parent[key] : undefined),
-    group,
-  );
+const readGroup = async (url: URL): Promise<Group> =>
+  requireGroup(await Bun.file(url).json(), url.pathname);
 
-  return checkIsGroup(found) ? found : {};
-};
+const readGroupAt = (group: Group, path: readonly string[]): Group =>
+  path.reduce((parent, key) => requireGroup(parent[key], path.join('.')), group);
 
 const listRefs = (sources: unknown): readonly string[] =>
   (Array.isArray(sources) ? sources : []).flatMap((source) =>
@@ -108,15 +107,13 @@ const resolveValue = (tokens: Tokens, path: string): unknown => {
 
 const findColour = (tokens: Tokens, path: string): PlainColorObject => {
   const colour = resolveValue(tokens, path);
-  const components =
-    checkIsGroup(colour) && Array.isArray(colour.components)
-      ? colour.components
-      : [
-          0,
-          0,
-          0,
-        ];
-  const alpha = checkIsGroup(colour) && typeof colour.alpha === 'number' ? colour.alpha : 1;
+
+  if (!checkIsGroup(colour) || !Array.isArray(colour.components)) {
+    throw new TypeError(`no colour: ${path}`);
+  }
+
+  const { components } = colour;
+  const alpha = typeof colour.alpha === 'number' ? colour.alpha : 1;
   const opaque = toGamut(
     to(
       {
@@ -146,9 +143,13 @@ const computeContrast = (tokens: Tokens, { background, foreground }: ContrastPai
   contrastWCAG21(findColour(tokens, foreground), findColour(tokens, background));
 
 const readContrastPairs = async (): Promise<readonly ContrastPair[]> => {
-  const pairs = (await readGroup(new URL('contrast.pairs.json', resolverUrl))).pairs;
+  const { pairs } = await readGroup(new URL('contrast.pairs.json', resolverUrl));
 
-  return Array.isArray(pairs) ? pairs : [];
+  if (!Array.isArray(pairs) || pairs.length === 0) {
+    throw new TypeError('no contrast pairs');
+  }
+
+  return pairs;
 };
 
 const readDefaultBrandPaths = async (): Promise<readonly string[]> =>
