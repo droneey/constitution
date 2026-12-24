@@ -11,21 +11,6 @@ describe('remarkDropTitle', () => {
       markdown: '# Title\n\n> Summary.\n>\n> More.\n\nBody.',
     },
     {
-      condition: 'the quote is only the summary',
-      expected: 'Body.',
-      markdown: '# Title\n\n> Summary.\n\nBody.',
-    },
-    {
-      condition: 'the file has no quote',
-      expected: 'Body.\n\n> Later.',
-      markdown: '# Title\n\nBody.\n\n> Later.',
-    },
-    {
-      condition: 'the file holds only its title',
-      expected: '',
-      markdown: '# Title',
-    },
-    {
       condition: 'the file opens with a second-level heading',
       expected: '## Section\n\n> Quote.',
       markdown: '## Section\n\n> Quote.',

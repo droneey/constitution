@@ -1,6 +1,11 @@
 import { afterAll, describe, expect, it } from 'bun:test';
 
-import type { Statement } from '@droneey/constitution-model';
+import type {
+  InlinePart,
+  Statement,
+  StatementPart,
+  ValuesInForce,
+} from '@droneey/constitution-model';
 import {
   Level,
   ParameterStatus,
@@ -15,103 +20,75 @@ import { enterRepository } from '../../../__tests__/repository.fixtures';
 import type { SiteBook } from '../book.adapter';
 import { readStandardBook } from '../book.adapter';
 import { buildBookPages, buildBookTerms } from '../book-pages.adapter';
-import { createBookFolderFixture } from './book.fixtures';
+import { bookFolderFixture } from './book.fixtures';
 
-const { repository } = enterRepository({
-  files: createBookFolderFixture('packages/book-standard'),
-  setRemoval: afterAll,
-});
+const repository = enterRepository(bookFolderFixture, afterAll);
 
 const book = readStandardBook(repository.root);
 
+const createText = (text: string): InlinePart & StatementPart => ({
+  kind: PartKind.Text,
+  text,
+});
+
+const createTerm = (written: string, concepts: readonly string[]): StatementPart => ({
+  concepts,
+  kind: PartKind.Term,
+  written,
+});
+
+const createParameter = (parameter: string, inForce: ValuesInForce): InlinePart => ({
+  inForce,
+  kind: PartKind.Parameter,
+  parameter,
+});
+
+const createCode = (...parts: readonly InlinePart[]): StatementPart => ({
+  kind: PartKind.Code,
+  parts,
+});
+
 const loose: Statement = {
   demand: [
-    {
-      concepts: [],
-      kind: PartKind.Term,
-      written: 'loose',
-    },
-    {
-      kind: PartKind.Text,
-      text: ' and ',
-    },
-    {
-      concepts: [
-        'std/ghost',
-      ],
-      kind: PartKind.Term,
-      written: 'ghost',
-    },
-    {
-      kind: PartKind.Text,
-      text: ' within ',
-    },
-    {
-      kind: PartKind.Code,
-      parts: [
-        {
-          inForce: {
-            status: ParameterStatus.Unknown,
-          },
-          kind: PartKind.Parameter,
-          parameter: 'width',
-        },
-      ],
-    },
-    {
-      kind: PartKind.Text,
-      text: ' or ',
-    },
-    {
-      kind: PartKind.Code,
-      parts: [
-        {
-          inForce: {
-            status: ParameterStatus.Known,
-            values: [],
-          },
-          kind: PartKind.Parameter,
-          parameter: 'unset',
-        },
-      ],
-    },
-    {
-      kind: PartKind.Text,
-      text: ' under ',
-    },
-    {
-      kind: PartKind.Code,
-      parts: [
-        {
-          inForce: {
-            status: ParameterStatus.Known,
-            values: [
-              {
-                items: [
-                  'src',
-                  'lib',
-                ],
-                kind: ValueKind.List,
-              },
-              {
-                kind: ValueKind.Text,
-                text: 'app',
-              },
+    createTerm('loose', []),
+    createText(' and '),
+    createTerm('ghost', [
+      'std/ghost',
+    ]),
+    createText(' within '),
+    createCode(
+      createParameter('width', {
+        status: ParameterStatus.Unknown,
+      }),
+    ),
+    createText(' or '),
+    createCode(
+      createParameter('unset', {
+        status: ParameterStatus.Known,
+        values: [],
+      }),
+    ),
+    createText(' under '),
+    createCode(
+      createParameter('folders', {
+        status: ParameterStatus.Known,
+        values: [
+          {
+            items: [
+              'src',
+              'lib',
             ],
+            kind: ValueKind.List,
           },
-          kind: PartKind.Parameter,
-          parameter: 'folders',
-        },
-        {
-          kind: PartKind.Text,
-          text: '/',
-        },
-      ],
-    },
-    {
-      kind: PartKind.Text,
-      text: '.',
-    },
+          {
+            kind: ValueKind.Text,
+            text: 'app',
+          },
+        ],
+      }),
+      createText('/'),
+    ),
+    createText('.'),
   ],
   exempt: undefined,
   status: StatementStatus.Read,
@@ -241,37 +218,13 @@ describe('buildBookTerms', () => {
 
     // Assert
     expect(
-      terms.map(({ definition, kindOf, preferred }) => [
-        preferred,
-        kindOf,
-        definition,
-      ]),
+      terms.map(({ definition, kindOf, preferred }) => `${preferred} of ${kindOf}: ${definition}`),
     ).toStrictEqual([
-      [
-        'artefact',
-        'ghost',
-        '',
-      ],
-      [
-        'code',
-        'ghost',
-        '',
-      ],
-      [
-        'function',
-        'ghost',
-        '',
-      ],
-      [
-        'query',
-        'ghost',
-        '',
-      ],
-      [
-        'record',
-        'ghost',
-        '',
-      ],
+      'artefact of ghost: ',
+      'code of ghost: ',
+      'function of ghost: ',
+      'query of ghost: ',
+      'record of ghost: ',
     ]);
   });
 });

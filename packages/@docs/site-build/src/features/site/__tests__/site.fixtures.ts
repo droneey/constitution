@@ -1,3 +1,4 @@
+import type { SiteLayout } from '../domain/layout/types';
 import type { BookPage, BookTerm } from '../domain/page/types';
 
 export const createBookPageFixture = (overrides: Partial<BookPage> = {}): BookPage => ({
@@ -20,3 +21,10 @@ export const createBookTermFixture = (overrides: Partial<BookTerm> = {}): BookTe
   preferred: 'unit',
   ...overrides,
 });
+
+export const emptyLayoutFixture: SiteLayout = {
+  documents: {},
+  folders: [],
+  glossary: 'glossary',
+  quickStart: 'quick-start',
+};

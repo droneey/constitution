@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'bun:test';
 
 import { enterRepository } from '#/features/site/__tests__/repository.fixtures';
-import { createBookFolderFixture } from '#/features/site/infrastructure/model/__tests__/book.fixtures';
+import { bookFolderFixture } from '#/features/site/infrastructure/model/__tests__/book.fixtures';
 
+import type { SiteBuildSettings } from '../site-build';
 import { createSiteModulesPlugin, createSiteSourceConfig } from '../site-build';
+
+const enterSite = (): SiteBuildSettings => {
+  const { docsRoute, root, url } = enterRepository({
+    ...bookFolderFixture,
+    'packages/book-standard/package.json': '{ "version": "1.2.3" }',
+  });
+
+  return {
+    docsRoute,
+    repositoryRoot: root,
+    repositoryUrl: url,
+  };
+};
 
 describe('createSiteModulesPlugin', () => {
   it("should serve the pages of the standard book under the repository's root", () => {
     // Arrange
-    const { repository } = enterRepository({
-      files: createBookFolderFixture('packages/book-standard'),
-    });
-    const plugin = createSiteModulesPlugin({
-      docsRoute: repository.docsRoute,
-      repositoryRoot: repository.root,
-      repositoryUrl: repository.url,
-    });
+    const plugin = createSiteModulesPlugin(enterSite());
 
     // Act
     const markdown = plugin.load('\0@droneey/docs-site-build/modules/body/core/_code.md');
@@ -28,16 +35,7 @@ describe('createSiteModulesPlugin', () => {
 
   it("should serve the site under the release of the standard book's package", () => {
     // Arrange
-    const { repository } = enterRepository({
-      files: {
-        'packages/book-standard/package.json': '{ "version": "1.2.3" }',
-      },
-    });
-    const plugin = createSiteModulesPlugin({
-      docsRoute: repository.docsRoute,
-      repositoryRoot: repository.root,
-      repositoryUrl: repository.url,
-    });
+    const plugin = createSiteModulesPlugin(enterSite());
 
     // Act
     const config = plugin.config();
@@ -52,21 +50,12 @@ describe('createSiteModulesPlugin', () => {
 describe('createSiteSourceConfig', () => {
   it("should collect the guides of the repository's docs folder", () => {
     // Arrange
-    const { repository } = enterRepository({
-      files: {
-        ...createBookFolderFixture('packages/book-standard'),
-        'packages/book-standard/package.json': '{ "version": "1.2.3" }',
-      },
-    });
+    const settings = enterSite();
 
     // Act
-    const { guide } = createSiteSourceConfig({
-      docsRoute: repository.docsRoute,
-      repositoryRoot: repository.root,
-      repositoryUrl: repository.url,
-    });
+    const { guide } = createSiteSourceConfig(settings);
 
     // Assert
-    expect(guide.docs.dir).toBe(`${repository.root}/docs`);
+    expect(guide.docs.dir).toBe(`${settings.repositoryRoot}/docs`);
   });
 });

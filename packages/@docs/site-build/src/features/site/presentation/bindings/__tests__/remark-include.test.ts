@@ -9,7 +9,8 @@ import type { Processor } from 'unified';
 import { unified } from 'unified';
 import { VFile } from 'vfile';
 
-import { captureFailure } from '../../../__tests__/repository.fixtures';
+import { captureFailure } from '#/__tests__/failure.fixtures';
+
 import type { ReadPageMarkdownUseCase } from '../../../application/use-cases/queries';
 import { SourceFailure } from '../../../domain/source/errors';
 import { parseTree, stripPositions } from '../../utils/__tests__/mdast.fixtures';
@@ -17,29 +18,29 @@ import { remarkInclude } from '../remark-include';
 
 const targetText = [
   '# Target',
-  '',
   '> What the target says.',
-  '',
   "## In a project's own files",
-  '',
   'See [the other](other.md#part), [a deeper one](deeper/other.md), [this one](#local), [a site](https://example.com) and ![a mark](mark.svg).',
-  '',
   'Levels.',
-  '',
   '[ref]: other.md',
-  '',
   '### Levels',
-  '',
   'Deep.',
-  '',
   '## Next',
-  '',
   'Left out.',
-  '',
   '## ?',
-  '',
   'Asked.',
-].join('\n');
+].join('\n\n');
+
+const ownFilesRebased = [
+  'See [the other](reference/other.md#part), [a deeper one](reference/deeper/other.md), [this one](reference/target.md#local), [a site](https://example.com) and ![a mark](reference/mark.svg).',
+  'Levels.',
+  '[ref]: reference/other.md',
+].join('\n\n');
+
+const HOST_OF_SECTION =
+  '## Part\n\n[Own files](reference/target.md#in-a-projects-own-files "include")\n\nAfter.';
+
+const HOST_OF_NESTED = '[Inner](nested.md#inner "include")';
 
 const ROOT = '/repository';
 
@@ -85,113 +86,63 @@ describe('remarkInclude', () => {
       condition: 'the link names a section, under a heading of its depth',
       expected: [
         '## Part',
-        '',
-        'See [the other](reference/other.md#part), [a deeper one](reference/deeper/other.md), [this one](reference/target.md#local), [a site](https://example.com) and ![a mark](reference/mark.svg).',
-        '',
-        'Levels.',
-        '',
-        '[ref]: reference/other.md',
-        '',
+        ownFilesRebased,
         '### Levels',
-        '',
         'Deep.',
-        '',
         'After.',
       ],
-      host: [
-        '## Part',
-        '',
-        '[Own files](reference/target.md#in-a-projects-own-files "include")',
-        '',
-        'After.',
-      ],
+      host: HOST_OF_SECTION,
     },
     {
       condition: 'the link names a whole file, under a deeper heading',
       expected: [
         '### Deep',
-        '',
         "#### In a project's own files",
-        '',
-        'See [the other](reference/other.md#part), [a deeper one](reference/deeper/other.md), [this one](reference/target.md#local), [a site](https://example.com) and ![a mark](reference/mark.svg).',
-        '',
-        'Levels.',
-        '',
-        '[ref]: reference/other.md',
-        '',
+        ownFilesRebased,
         '##### Levels',
-        '',
         'Deep.',
-        '',
         '#### Next',
-        '',
         'Left out.',
-        '',
         '#### ?',
-        '',
         'Asked.',
       ],
-      host: [
-        '### Deep',
-        '',
-        '[Target](reference/target.md "include")',
-      ],
+      host: '### Deep\n\n[Target](reference/target.md "include")',
     },
     {
       condition: 'the link stands so deep that a heading would go past the deepest',
       expected: [
         '##### Deeper',
-        '',
         "###### In a project's own files",
-        '',
-        'See [the other](reference/other.md#part), [a deeper one](reference/deeper/other.md), [this one](reference/target.md#local), [a site](https://example.com) and ![a mark](reference/mark.svg).',
-        '',
-        'Levels.',
-        '',
-        '[ref]: reference/other.md',
-        '',
+        ownFilesRebased,
         '###### Levels',
-        '',
         'Deep.',
-        '',
         '###### Next',
-        '',
         'Left out.',
-        '',
         '###### ?',
-        '',
         'Asked.',
       ],
-      host: [
-        '##### Deeper',
-        '',
-        '[Target](reference/target.md "include")',
-      ],
+      host: '##### Deeper\n\n[Target](reference/target.md "include")',
     },
     {
       condition: 'the link stands under no heading',
       expected: [
         'Deep.',
       ],
-      host: [
-        '[Levels](reference/target.md#levels "include")',
-      ],
+      host: '[Levels](reference/target.md#levels "include")',
     },
     {
       condition: 'the included file includes another in its turn',
       expected: [
         'Deep.',
       ],
-      host: [
-        '[Inner](nested.md#inner "include")',
-      ],
+      host: HOST_OF_NESTED,
     },
   ])('should put the linked text in its place when $condition', ({ expected, host }) => {
     // Act
-    const tree = include(host.join('\n'), HOST);
+    const tree = include(host, HOST);
 
     // Assert
-    expect(tree).toStrictEqual(parseTree(expected.join('\n')));
+    expect(tree).toStrictEqual(parseTree(expected.join('\n\n')));
   });
 
   it.each([
@@ -199,35 +150,21 @@ describe('remarkInclude', () => {
       condition: 'the link names a section',
       expected: [
         '## Part',
-        '',
         'See [the other](other.md#part), [a deeper one](deeper/other.md), [this one](#local), [a site](https://example.com) and ![a mark](mark.svg).',
-        '',
         'Levels.',
-        '',
         '[ref]: other.md',
-        '',
         '### Levels',
-        '',
         'Deep.',
-        '',
         'After.',
       ],
-      host: [
-        '## Part',
-        '',
-        '[Own files](reference/target.md#in-a-projects-own-files "include")',
-        '',
-        'After.',
-      ],
+      host: HOST_OF_SECTION,
     },
     {
       condition: 'the included file includes another in its turn',
       expected: [
         'Deep.',
       ],
-      host: [
-        '[Inner](nested.md#inner "include")',
-      ],
+      host: HOST_OF_NESTED,
     },
   ])(
     'should put the linked source in its place in the text for language models when $condition',
@@ -235,9 +172,9 @@ describe('remarkInclude', () => {
       // Arrange
       const file = new VFile({
         path: join(ROOT, HOST),
-        value: host.join('\n'),
+        value: host,
       });
-      const tree = fromMarkdown(host.join('\n'));
+      const tree = fromMarkdown(host);
 
       // Act
       remarkInclude.call(parser, {
@@ -245,7 +182,7 @@ describe('remarkInclude', () => {
       })(tree, file);
 
       // Assert
-      expect(createStringifier(file).stringify(tree)).toBe(expected.join('\n'));
+      expect(createStringifier(file).stringify(tree)).toBe(expected.join('\n\n'));
     },
   );
 
@@ -283,7 +220,7 @@ describe('remarkInclude', () => {
       condition: 'the linked file is missing',
       details: {
         anchor: '',
-        path: 'docs/reference/missing.md',
+        path: join(ROOT, 'docs/reference/missing.md'),
       },
       host: '[Missing](reference/missing.md "include")',
     },
@@ -291,7 +228,7 @@ describe('remarkInclude', () => {
       condition: 'the linked file has no heading of the anchor',
       details: {
         anchor: 'missing',
-        path: 'docs/reference/target.md',
+        path: join(ROOT, 'docs/reference/target.md'),
       },
       host: '[Missing](reference/target.md#missing "include")',
     },
@@ -303,10 +240,7 @@ describe('remarkInclude', () => {
     expect(failure).toStrictEqual({
       cause: undefined,
       code: SourceFailure.IncludeUnresolved,
-      details: {
-        anchor: details.anchor,
-        path: join(ROOT, details.path),
-      },
+      details,
     });
   });
 

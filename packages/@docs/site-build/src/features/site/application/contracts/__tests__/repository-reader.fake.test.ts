@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'bun:test';
-
+import { emptyLayoutFixture } from '../../../__tests__/site.fixtures';
 import { AbsolutePath } from '../../../domain/source/value-objects';
-import { createRepositoryReaderFake, emptyLayoutFixture } from './repository-reader.fake';
+import { createRepositoryReaderFake } from './repository-reader.fake';
 import { describeRepositoryReader } from './repository-reader.suite';
 
 const guideFile = AbsolutePath.create('/repository/docs/guides/upgrade.md');
@@ -69,36 +68,3 @@ describeRepositoryReader('the repository reader fake', () => ({
   },
   tagline: 'The rules every repository is built by',
 }));
-
-describe('createRepositoryReaderFake', () => {
-  it('should read an empty repository when given none', () => {
-    // Arrange
-    const repositoryReader = createRepositoryReaderFake();
-
-    // Act
-    const read = {
-      description: repositoryReader.readEntryDescription('glossary'),
-      documentIcon: repositoryReader.findDocumentIcon(documentFile),
-      guideIcon: repositoryReader.findGuideIcon(guideFile),
-      layout: repositoryReader.readLayout(),
-      link: repositoryReader.resolveLink(guideFile, '../../DECISIONS.md'),
-      markdown: repositoryReader.readMarkdown(guideFile),
-      release: repositoryReader.readRelease(),
-      summary: repositoryReader.readSectionSummary('Quick start'),
-      tagline: repositoryReader.readTagline(),
-    };
-
-    // Assert
-    expect(read).toStrictEqual({
-      description: undefined,
-      documentIcon: undefined,
-      guideIcon: undefined,
-      layout: emptyLayoutFixture,
-      link: undefined,
-      markdown: undefined,
-      release: '0.0.0',
-      summary: undefined,
-      tagline: '',
-    });
-  });
-});

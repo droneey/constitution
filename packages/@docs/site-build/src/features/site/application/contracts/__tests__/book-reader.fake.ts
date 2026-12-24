@@ -6,17 +6,7 @@ interface BookFake {
   readonly terms?: readonly BookTerm[];
 }
 
-export const createBookReaderFake = (book: BookFake | Error = {}): BookReaderPort => {
-  const read = (): BookFake => {
-    if (book instanceof Error) {
-      throw book;
-    }
-
-    return book;
-  };
-
-  return {
-    listPages: () => read().pages ?? [],
-    listTerms: () => read().terms ?? [],
-  };
-};
+export const createBookReaderFake = ({ pages = [], terms = [] }: BookFake): BookReaderPort => ({
+  listPages: () => pages,
+  listTerms: () => terms,
+});

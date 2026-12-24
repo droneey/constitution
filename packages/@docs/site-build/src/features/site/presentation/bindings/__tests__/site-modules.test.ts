@@ -8,57 +8,30 @@ import { z } from 'zod';
 
 import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 
+import { createBookPageFixture, emptyLayoutFixture } from '../../../__tests__/site.fixtures';
 import type { ListBookPagesUseCase } from '../../../application/use-cases/queries';
-import type { SiteLayout } from '../../../domain/layout/types';
-import type { BookPage } from '../../../domain/page/types';
 import { createSiteModules } from '../site-modules';
 
-const pagesFixture: readonly BookPage[] = [
-  {
-    description: 'The chapter every program holds: 1 rule.',
+const pages = [
+  createBookPageFixture({
     markdown: '# Core\n\n> The chapter every program holds: 1 rule.\n',
     path: 'core/index.md',
-    slugs: [
-      'core',
-    ],
-    title: 'Core',
-  },
-  {
-    description: 'The code slice of core: 1 rule.',
-    markdown: '# Code\n\n> The code slice of core: 1 rule.\n\n### name-says-what\n',
-    path: 'core/_code.md',
-    slugs: [
-      'core:code',
-    ],
-    title: 'Code',
-  },
+  }),
+  createBookPageFixture(),
 ];
 
-const layoutFixture: SiteLayout = {
+const siteLayout = {
+  ...emptyLayoutFixture,
   documents: {
     'DECISIONS.md': 'decisions',
   },
-  folders: [
-    {
-      data: {
-        pages: [
-          'index',
-        ],
-        title: 'Constitution',
-      },
-      path: 'meta.json',
-      type: 'meta',
-    },
-  ],
-  glossary: 'glossary',
-  quickStart: 'quick-start',
 };
 
-const createPlugin = (listBookPages: ListBookPagesUseCase = () => pagesFixture) =>
+const createPlugin = (listBookPages: ListBookPagesUseCase = () => pages) =>
   createSiteModules({
     listBookPages,
     readRelease: () => '1.2.3',
-    readSiteLayout: () => layoutFixture,
+    readSiteLayout: () => siteLayout,
   });
 
 // Why: a served module is imported from a file of its own,
@@ -91,62 +64,47 @@ const bodiesModel = z.record(z.string(), bodyModuleModel);
 
 describe('createSiteModules', () => {
   it.each([
-    {
-      condition: "the book's pages",
-      expected: '\0@droneey/docs-site-build/modules/pages',
-      id: '@droneey/docs-site-build/modules/pages',
-    },
-    {
-      condition: "the book's bodies",
-      expected: '\0@droneey/docs-site-build/modules/bodies',
-      id: '@droneey/docs-site-build/modules/bodies',
-    },
-    {
-      condition: "a page's body",
-      expected: '\0@droneey/docs-site-build/modules/body/core/_code.md',
-      id: '@droneey/docs-site-build/modules/body/core/_code.md',
-    },
-    {
-      condition: "the sidebar's layout",
-      expected: '\0@droneey/docs-site-build/modules/layout',
-      id: '@droneey/docs-site-build/modules/layout',
-    },
-    {
-      condition: 'another import of the site',
-      expected: undefined,
-      id: '@droneey/docs-site-build/modules/names',
-    },
-    {
-      condition: 'a file of the site',
-      expected: undefined,
-      id: '/site/src/root/wiring.ts',
-    },
-  ])(
-    'should resolve the module as one no file holds only when it names $condition',
-    ({ expected, id }) => {
-      // Arrange
-      const plugin = createPlugin();
+    'pages',
+    'bodies',
+    'body/core/_code.md',
+    'layout',
+  ])('should resolve the module of %s as one no file holds', (name) => {
+    // Arrange
+    const plugin = createPlugin();
 
-      // Act
-      const resolved = plugin.resolveId(id);
+    // Act
+    const resolved = plugin.resolveId(`@droneey/docs-site-build/modules/${name}`);
 
-      // Assert
-      expect(resolved).toBe(expected);
-    },
-  );
+    // Assert
+    expect(resolved).toBe(`\0@droneey/docs-site-build/modules/${name}`);
+  });
+
+  it.each([
+    '@droneey/docs-site-build/modules/names',
+    '/site/src/root/wiring.ts',
+  ])('should leave %s to the other resolvers', (id) => {
+    // Arrange
+    const plugin = createPlugin();
+
+    // Act
+    const resolved = plugin.resolveId(id);
+
+    // Assert
+    expect(resolved).toBeUndefined();
+  });
 
   it("should serve each page's address, title, description and Markdown, with the module of its body", async () => {
     // Arrange
     const plugin = createPlugin();
 
     // Act
-    const pages = pagesModel.parse(
+    const served = pagesModel.parse(
       await loadExported('pages', plugin.load('\0@droneey/docs-site-build/modules/pages')),
     );
 
     // Assert
-    expect(pages).toStrictEqual(
-      pagesFixture.map((page) => ({
+    expect(served).toStrictEqual(
+      pages.map((page) => ({
         ...page,
         body: `@droneey/docs-site-build/modules/body/${page.path}`,
       })),
@@ -180,7 +138,7 @@ describe('createSiteModules', () => {
     );
 
     // Assert
-    expect(layout).toStrictEqual(layoutFixture);
+    expect(layout).toStrictEqual(siteLayout);
   });
 
   it("should serve the site under the standard book's release", () => {
@@ -207,7 +165,7 @@ describe('createSiteModules', () => {
   it.each([
     {
       condition: "a page's body",
-      expected: pagesFixture[1]?.markdown,
+      expected: createBookPageFixture().markdown,
       id: '\0@droneey/docs-site-build/modules/body/core/_code.md',
     },
     {
@@ -232,7 +190,7 @@ describe('createSiteModules', () => {
     const plugin = createPlugin(() => {
       builds += 1;
 
-      return pagesFixture;
+      return pages;
     });
 
     // Act

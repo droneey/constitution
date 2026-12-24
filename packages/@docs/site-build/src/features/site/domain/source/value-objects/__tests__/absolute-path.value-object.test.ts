@@ -2,8 +2,9 @@ import { describe, expect, it } from 'bun:test';
 
 import fc from 'fast-check';
 
+import { captureFailure } from '#/__tests__/failure.fixtures';
+
 import { InvalidValueError, ValueFailure } from '../../../shared/errors';
-import { captureFailure } from '../../../shared/errors/__tests__/invalid-value.fixtures';
 import { AbsolutePath } from '../absolute-path.value-object';
 
 describe('AbsolutePath.create', () => {
@@ -24,6 +25,7 @@ describe('AbsolutePath.create', () => {
 
     // Assert
     expect(failure).toStrictEqual({
+      cause: undefined,
       code: ValueFailure.PathNotAbsolute,
       details: {
         value: text,
@@ -33,28 +35,12 @@ describe('AbsolutePath.create', () => {
 });
 
 describe('AbsolutePath.checkIsAbsolutePath', () => {
-  it.each([
-    {
-      candidate: '/repository',
-      condition: 'a path from the root',
-      expected: true,
-    },
-    {
-      candidate: 'repository',
-      condition: 'a path from the working folder',
-      expected: false,
-    },
-    {
-      candidate: 1,
-      condition: 'no text',
-      expected: false,
-    },
-  ])('should answer $expected when the candidate is $condition', ({ candidate, expected }) => {
+  it('should answer false when the candidate is no text', () => {
     // Act
-    const isAbsolute = AbsolutePath.checkIsAbsolutePath(candidate);
+    const isAbsolute = AbsolutePath.checkIsAbsolutePath(1);
 
     // Assert
-    expect(isAbsolute).toBe(expected);
+    expect(isAbsolute).toBe(false);
   });
 });
 

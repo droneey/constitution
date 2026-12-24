@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
-import {
-  createRepositoryReaderFake,
-  emptyLayoutFixture,
-} from '../../../contracts/__tests__/repository-reader.fake';
+import { emptyLayoutFixture } from '../../../../__tests__/site.fixtures';
+import { createRepositoryReaderFake } from '../../../contracts/__tests__/repository-reader.fake';
 import { createReadSiteLayout } from '../read-site-layout.use-case';
 
 describe('createReadSiteLayout', () => {

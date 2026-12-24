@@ -3,19 +3,14 @@ import { describeBookReader } from '../../../application/contracts/__tests__/boo
 import { readStandardBook } from '../book.adapter';
 import { buildBookPages, buildBookTerms } from '../book-pages.adapter';
 import { createModelBookReader } from '../model-book-reader.adapter';
-import { createBookFolderFixture } from './book.fixtures';
+import { bookFolderFixture } from './book.fixtures';
 
 describeBookReader('the model book reader', () => {
-  const { repository } = enterRepository({
-    files: createBookFolderFixture('packages/book-standard'),
-  });
+  const repository = enterRepository(bookFolderFixture);
   const book = readStandardBook(repository.root);
 
   return {
-    bookReader: createModelBookReader({
-      docsRoute: repository.docsRoute,
-      root: repository.root,
-    }),
+    bookReader: createModelBookReader(repository),
     pages: buildBookPages(book, repository.docsRoute),
     terms: buildBookTerms(book, repository.docsRoute),
   };

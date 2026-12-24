@@ -63,18 +63,8 @@ describe('remarkRuleCards', () => {
       condition: 'two rules follow each other',
       markdown: '### first-rule\n\n**MUST**\n\nFirst.\n\n### second-rule\n\n**SHOULD**\n\nSecond.',
       outline: [
-        {
-          body: [
-            'First.',
-          ],
-          rule: 'first-rule',
-        },
-        {
-          body: [
-            'Second.',
-          ],
-          rule: 'second-rule',
-        },
+        '[first-rule] First.',
+        '[second-rule] Second.',
       ],
     },
     {
@@ -82,12 +72,7 @@ describe('remarkRuleCards', () => {
       markdown: 'Intro.\n\n### first-rule\n\n**MUST**\n\nFirst.\n\n### Kinds\n\nPlain.',
       outline: [
         'Intro.',
-        {
-          body: [
-            'First.',
-          ],
-          rule: 'first-rule',
-        },
+        '[first-rule] First.',
         'Kinds',
         'Plain.',
       ],
@@ -97,14 +82,7 @@ describe('remarkRuleCards', () => {
       markdown:
         '### first-rule\n\n**MUST**\n\nFirst.\n\n#### Deeper\n\nMore.\n\n## Other\n\nAfter.',
       outline: [
-        {
-          body: [
-            'First.',
-            'Deeper',
-            'More.',
-          ],
-          rule: 'first-rule',
-        },
+        '[first-rule] First. Deeper More.',
         'Other',
         'After.',
       ],

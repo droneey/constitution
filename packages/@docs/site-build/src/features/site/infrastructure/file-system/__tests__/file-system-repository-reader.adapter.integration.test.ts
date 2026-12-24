@@ -12,27 +12,21 @@ import { buildSiteLayout } from '../folders.adapter';
 
 const readmeText = [
   '# Constitution',
-  '',
   '## Quick start',
-  '',
   '> Install, pin, ratify.',
-  '',
   '## Documentation',
-  '',
   '### Start',
-  '',
   '- [Glossary](PROJECT.md#glossary) — the words the rules use',
-].join('\n');
+].join('\n\n');
 
 describeRepositoryReader('the file-system repository reader', () => {
-  const { repository, root } = enterRepository({
-    files: {
-      'DECISIONS.md': '# Decisions\n',
-      'README.md': readmeText,
-      'docs/guides/upgrade.md': '# Upgrade\n',
-      'packages/book-standard/package.json': '{ "version": "1.2.3" }',
-    },
+  const repository = enterRepository({
+    'DECISIONS.md': '# Decisions\n',
+    'README.md': readmeText,
+    'docs/guides/upgrade.md': '# Upgrade\n',
+    'packages/book-standard/package.json': '{ "version": "1.2.3" }',
   });
+  const { root } = repository;
   const brand = parse(
     readFileSync(
       fileURLToPath(import.meta.resolve('@droneey/constitution-brand/brand.yaml')),
@@ -66,11 +60,7 @@ describeRepositoryReader('the file-system repository reader', () => {
     },
     missingFile: AbsolutePath.create(join(root, 'docs/missing.md')),
     release: '1.2.3',
-    repositoryReader: createFileSystemRepositoryReader({
-      docsRoute: repository.docsRoute,
-      root,
-      url: repository.url,
-    }),
+    repositoryReader: createFileSystemRepositoryReader(repository),
     summary: {
       answer: 'Install, pin, ratify.',
       asked: 'Quick start',

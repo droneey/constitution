@@ -33,18 +33,13 @@ const readId = (card: Nodes): string => {
 const checkIsAuthored = (node: RootContent): boolean =>
   Object.keys(node.data?.hProperties ?? {}).length === 0;
 
-interface CardOutline {
-  readonly body: readonly string[];
-  readonly rule: string;
-}
-
-const describeOutline = (tree: Root): ReadonlyArray<CardOutline | string> =>
+const describeOutline = (tree: Root): readonly string[] =>
   tree.children.map((node) =>
     node.type === 'ruleCard'
-      ? {
-          body: node.children.filter(checkIsAuthored).map((child) => plainText(child)),
-          rule: readId(node),
-        }
+      ? [
+          `[${readId(node)}]`,
+          ...node.children.filter(checkIsAuthored).map((child) => plainText(child)),
+        ].join(' ')
       : plainText(node),
   );
 

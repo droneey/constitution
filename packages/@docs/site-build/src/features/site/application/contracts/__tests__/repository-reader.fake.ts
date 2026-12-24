@@ -1,3 +1,4 @@
+import { emptyLayoutFixture } from '../../../__tests__/site.fixtures';
 import type { SiteLayout } from '../../../domain/layout/types';
 import type { RepositoryReaderPort } from '../repository-reader.port';
 
@@ -15,19 +16,10 @@ interface RepositoryFake {
   readonly tagline?: string;
 }
 
-export const emptyLayoutFixture: SiteLayout = {
-  documents: {},
-  folders: [],
-  glossary: 'glossary',
-  quickStart: 'quick-start',
-};
-
 const find = (entries: Entries | undefined, key: string): string | undefined =>
   new Map(Object.entries(entries ?? {})).get(key);
 
-export const createRepositoryReaderFake = (
-  repository: RepositoryFake = {},
-): RepositoryReaderPort => ({
+export const createRepositoryReaderFake = (repository: RepositoryFake): RepositoryReaderPort => ({
   findDocumentIcon: (file) => find(repository.documentIcons, file),
   findGuideIcon: (file) => find(repository.guideIcons, file),
   readEntryDescription: (page) => find(repository.descriptions, page),

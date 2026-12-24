@@ -87,10 +87,9 @@ const files: Readonly<Record<string, string>> = {
   ),
 };
 
-export const createBookFolderFixture = (folder: string): Readonly<Record<string, string>> =>
-  Object.fromEntries(
-    Object.entries(files).map(([path, text]) => [
-      `${folder}/${path}`,
-      text,
-    ]),
-  );
+export const bookFolderFixture: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(files).map(([path, text]) => [
+    `packages/book-standard/${path}`,
+    text,
+  ]),
+);

@@ -5,23 +5,17 @@ import { buildSiteLayout } from '../folders.adapter';
 
 const readmeText = [
   '## Documentation',
-  '',
   '### Guides',
-  '',
   '- [Upgrade](docs/guides/upgrade.md)',
-  '',
   '### The book',
-  '',
   '- [Core](packages/book-standard/core)',
-].join('\n');
+].join('\n\n');
 
 describe('buildSiteLayout', () => {
   it("should lay the root out by the README's sidebar and title each layer of the book with its icon", () => {
     // Arrange
-    const { repository } = enterRepository({
-      files: {
-        'README.md': readmeText,
-      },
+    const repository = enterRepository({
+      'README.md': readmeText,
     });
 
     // Act

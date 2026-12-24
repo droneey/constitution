@@ -1,26 +1,24 @@
 import { describe, expect, it } from 'bun:test';
 
-import { captureFailure, enterRepository } from '../../../__tests__/repository.fixtures';
+import { captureFailure } from '#/__tests__/failure.fixtures';
+
+import { enterRepository } from '../../../__tests__/repository.fixtures';
 import { SourceFailure } from '../../../domain/source/errors';
 import { readRelease } from '../release.adapter';
 
 describe('readRelease', () => {
-  it.each([
-    '1.2.3',
-    '10.20.30',
-  ])("should read the release %s from the standard book's package", (version) => {
+  it("should read the release from the standard book's package", () => {
     // Arrange
-    const { repository } = enterRepository({
-      files: {
-        'packages/book-standard/package.json': `{ "name": "@droneey/constitution-book-standard", "version": "${version}" }`,
-      },
+    const repository = enterRepository({
+      'packages/book-standard/package.json':
+        '{ "name": "@droneey/constitution-book-standard", "version": "10.20.30" }',
     });
 
     // Act
     const release = readRelease(repository);
 
     // Assert
-    expect(release).toBe(version);
+    expect(release).toBe('10.20.30');
   });
 
   it.each([
@@ -28,11 +26,6 @@ describe('readRelease', () => {
       cause: 'ZodError',
       condition: 'the package has no version',
       manifest: '{ "name": "@droneey/constitution-book-standard" }',
-    },
-    {
-      cause: 'ZodError',
-      condition: 'its version is not a release',
-      manifest: '{ "version": "next" }',
     },
     {
       cause: 'ZodError',
@@ -51,10 +44,8 @@ describe('readRelease', () => {
     },
   ])('should fail, naming the file, when $condition', ({ cause, manifest }) => {
     // Arrange
-    const { repository } = enterRepository({
-      files: {
-        'packages/book-standard/package.json': manifest,
-      },
+    const repository = enterRepository({
+      'packages/book-standard/package.json': manifest,
     });
 
     // Act

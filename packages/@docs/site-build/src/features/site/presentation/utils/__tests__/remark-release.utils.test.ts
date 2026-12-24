@@ -6,19 +6,14 @@ import { parseTree } from './mdast.fixtures';
 describe('remarkRelease', () => {
   it.each([
     {
-      condition: 'a block of code leaves the placeholder',
-      expected: '```toml\nversion = "1.2.3"\n```',
-      markdown: '```toml\nversion = "<version>"\n```',
+      condition: 'a block of code leaves the placeholder twice',
+      expected: '```toml\nversion = "1.2.3" # 1.2.3\n```',
+      markdown: '```toml\nversion = "<version>" # <version>\n```',
     },
     {
       condition: 'inline code leaves the placeholder',
       expected: 'It reads `pins 1.2.3`.',
       markdown: 'It reads `pins <version>`.',
-    },
-    {
-      condition: 'the code leaves it twice',
-      expected: '```\n1.2.3 and 1.2.3\n```',
-      markdown: '```\n<version> and <version>\n```',
     },
   ])('should name the release where $condition', ({ expected, markdown }) => {
     // Arrange

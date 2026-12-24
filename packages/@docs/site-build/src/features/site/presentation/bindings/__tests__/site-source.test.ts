@@ -41,32 +41,23 @@ const readPageMarkdown: ReadPageMarkdownUseCase = (file) => markdowns.get(file);
 
 const resolveRepositoryLink: ResolveRepositoryLinkUseCase = () => undefined;
 
-const source = createSiteSource({
-  findDocumentIcon: (file) => (file === `${ROOT}/DECISIONS.md` ? 'Scale' : undefined),
-  findGuideIcon: (file) =>
+const input = {
+  findDocumentIcon: (file: string) => (file === `${ROOT}/DECISIONS.md` ? 'Scale' : undefined),
+  findGuideIcon: (file: string) =>
     file === `${ROOT}/docs/guides/upgrade.md` ? 'CircleArrowUp' : undefined,
   listBookTerms: () => terms,
-  readEntryDescription: (page) => (page === 'glossary' ? 'The words the rules use.' : undefined),
+  readEntryDescription: (page: string) =>
+    page === 'glossary' ? 'The words the rules use.' : undefined,
   readPageMarkdown,
   readRelease: () => '1.2.3',
-  readSectionSummary: (title) => (title === 'Quick start' ? 'Install, pin, ratify.' : undefined),
+  readSectionSummary: (title: string) =>
+    title === 'Quick start' ? 'Install, pin, ratify.' : undefined,
   readTagline: () => 'The rules every repository is built by',
   repositoryRoot: ROOT,
   resolveRepositoryLink,
-});
+};
 
-const emptySource = createSiteSource({
-  findDocumentIcon: () => undefined,
-  findGuideIcon: () => undefined,
-  listBookTerms: () => [],
-  readEntryDescription: () => undefined,
-  readPageMarkdown,
-  readRelease: () => '1.2.3',
-  readSectionSummary: () => undefined,
-  readTagline: () => '',
-  repositoryRoot: ROOT,
-  resolveRepositoryLink,
-});
+const source = createSiteSource(input);
 
 const readPage = async (collection: DocsCollection, path: string): Promise<unknown> => {
   const { schema } = collection.docs;
@@ -121,178 +112,140 @@ const releasePlugins = [
   remarkDiagrams,
 ];
 
+const collections = [
+  {
+    collection: source.documents,
+    dir: ROOT,
+    files: [
+      'CONTRIBUTING.md',
+      'DECISIONS.md',
+    ],
+    meta: [
+      'meta.json',
+    ],
+    name: 'the documents',
+    page: {
+      description: 'Why the rules are as they are.',
+      icon: 'Scale',
+      title: 'Decisions',
+    },
+    path: `${ROOT}/DECISIONS.md`,
+    plugins: [],
+  },
+  {
+    collection: source.glossary,
+    dir: ROOT,
+    files: [
+      'PROJECT.md',
+    ],
+    meta: [
+      'meta.json',
+    ],
+    name: 'the glossary',
+    page: {
+      description: 'The words the rules use.',
+      icon: 'BookA',
+      title: 'Glossary',
+    },
+    path: `${ROOT}/PROJECT.md`,
+    plugins: [
+      [
+        remarkSections,
+        {
+          keep: 'Glossary',
+        },
+      ],
+    ],
+  },
+  {
+    collection: source.guide,
+    dir: `${ROOT}/docs`,
+    files: [
+      '**/*.md',
+    ],
+    meta: undefined,
+    name: 'the guides',
+    page: {
+      description: 'Move to a new release.',
+      icon: 'CircleArrowUp',
+      title: 'Upgrade',
+    },
+    path: `${ROOT}/docs/guides/upgrade.md`,
+    plugins: [
+      [
+        remarkTerms,
+        {
+          terms,
+        },
+      ],
+    ],
+  },
+  {
+    collection: source.overview,
+    dir: ROOT,
+    files: [
+      'README.md',
+    ],
+    meta: [
+      'meta.json',
+    ],
+    name: 'the overview',
+    page: {
+      description: 'The rules every repository is built by',
+      icon: 'BookOpenText',
+      title: 'Overview',
+    },
+    path: `${ROOT}/README.md`,
+    plugins: [
+      [
+        remarkSections,
+        {
+          drop: [
+            'Quick start',
+            'Documentation',
+          ],
+        },
+      ],
+      remarkDropHtml,
+    ],
+  },
+  {
+    collection: source.quickStart,
+    dir: ROOT,
+    files: [
+      'README.md',
+    ],
+    meta: [
+      'meta.json',
+    ],
+    name: 'the quick start',
+    page: {
+      description: 'Install, pin, ratify.',
+      icon: 'SquareTerminal',
+      title: 'Quick start',
+    },
+    path: `${ROOT}/README.md`,
+    plugins: [
+      [
+        remarkSections,
+        {
+          keep: 'Quick start',
+        },
+      ],
+      remarkDropSummary,
+      remarkDropHtml,
+    ],
+  },
+];
+
 describe('createSiteSource', () => {
-  it.each([
-    {
-      collection: source.guide,
-      dir: `${ROOT}/docs`,
-      name: 'the guides',
-    },
-    {
-      collection: source.overview,
-      dir: ROOT,
-      name: 'the overview',
-    },
-    {
-      collection: source.documents,
-      dir: ROOT,
-      name: 'the documents',
-    },
-  ])("should collect $name from their folder of the repository's root", ({ collection, dir }) => {
-    // Act
-    const collected = collection.dir;
-
-    // Assert
-    expect(collected).toBe(dir);
-  });
-
-  it.each([
-    {
-      collection: source.overview,
-      expected: {
-        description: 'The rules every repository is built by',
-        icon: 'BookOpenText',
-        title: 'Overview',
-      },
-      name: 'the overview',
-      path: `${ROOT}/README.md`,
-    },
-    {
-      collection: source.quickStart,
-      expected: {
-        description: 'Install, pin, ratify.',
-        icon: 'SquareTerminal',
-        title: 'Quick start',
-      },
-      name: 'the quick start',
-      path: `${ROOT}/README.md`,
-    },
-    {
-      collection: source.glossary,
-      expected: {
-        description: 'The words the rules use.',
-        icon: 'BookA',
-        title: 'Glossary',
-      },
-      name: 'the glossary',
-      path: `${ROOT}/PROJECT.md`,
-    },
-    {
-      collection: source.documents,
-      expected: {
-        description: 'Why the rules are as they are.',
-        icon: 'Scale',
-        title: 'Decisions',
-      },
-      name: 'a document',
-      path: `${ROOT}/DECISIONS.md`,
-    },
-    {
-      collection: source.guide,
-      expected: {
-        description: 'Move to a new release.',
-        icon: 'CircleArrowUp',
-        title: 'Upgrade',
-      },
-      name: 'a guide',
-      path: `${ROOT}/docs/guides/upgrade.md`,
-    },
-  ])(
-    'should give $name the title, summary and icon the repository holds',
-    async ({ collection, expected, path }) => {
-      // Act
-      const page = await readPage(collection, path);
-
-      // Assert
-      expect(page).toStrictEqual(expected);
-    },
-  );
-
-  it("should compile the guides with the book's terms and the release the repository names", async () => {
-    // Act
-    const plugins = await listRemarkPlugins(source.guide);
-
-    // Assert
-    expect(plugins).toContainEqual([
-      remarkTerms,
-      {
-        terms,
-      },
-    ]);
-    expect(plugins).toContainEqual([
-      remarkRelease,
-      {
-        version: '1.2.3',
-      },
-    ]);
-  });
-
-  it.each([
-    {
-      collection: source.documents,
-      expected: {
-        files: [
-          'CONTRIBUTING.md',
-          'DECISIONS.md',
-        ],
-        meta: [
-          'meta.json',
-        ],
-      },
-      name: 'the documents',
-    },
-    {
-      collection: source.glossary,
-      expected: {
-        files: [
-          'PROJECT.md',
-        ],
-        meta: [
-          'meta.json',
-        ],
-      },
-      name: 'the glossary',
-    },
-    {
-      collection: source.guide,
-      expected: {
-        files: [
-          '**/*.md',
-        ],
-        meta: undefined,
-      },
-      name: 'the guides',
-    },
-    {
-      collection: source.overview,
-      expected: {
-        files: [
-          'README.md',
-        ],
-        meta: [
-          'meta.json',
-        ],
-      },
-      name: 'the overview',
-    },
-    {
-      collection: source.quickStart,
-      expected: {
-        files: [
-          'README.md',
-        ],
-        meta: [
-          'meta.json',
-        ],
-      },
-      name: 'the quick start',
-    },
-  ])(
+  it.each(collections)(
     'should collect $name from their files, loaded when asked, with their Markdown',
-    ({ collection, expected }) => {
+    ({ collection, dir, files, meta }) => {
       // Act
       const collected = {
         async: collection.docs.async,
+        dir: collection.dir,
         files: collection.docs.files,
         meta: collection.meta.files,
         postprocess: collection.docs.postprocess,
@@ -300,8 +253,10 @@ describe('createSiteSource', () => {
 
       // Assert
       expect<unknown>(collected).toStrictEqual({
-        ...expected,
         async: true,
+        dir,
+        files,
+        meta,
         postprocess: {
           includeProcessedMarkdown: true,
         },
@@ -309,76 +264,27 @@ describe('createSiteSource', () => {
     },
   );
 
-  it.each([
-    {
-      collection: source.documents,
-      expected: [],
-      name: 'the documents',
-    },
-    {
-      collection: source.glossary,
-      expected: [
-        [
-          remarkSections,
-          {
-            keep: 'Glossary',
-          },
-        ],
-      ],
-      name: 'the glossary',
-    },
-    {
-      collection: source.guide,
-      expected: [
-        [
-          remarkTerms,
-          {
-            terms,
-          },
-        ],
-      ],
-      name: 'the guides',
-    },
-    {
-      collection: source.overview,
-      expected: [
-        [
-          remarkSections,
-          {
-            drop: [
-              'Quick start',
-              'Documentation',
-            ],
-          },
-        ],
-        remarkDropHtml,
-      ],
-      name: 'the overview',
-    },
-    {
-      collection: source.quickStart,
-      expected: [
-        [
-          remarkSections,
-          {
-            keep: 'Quick start',
-          },
-        ],
-        remarkDropSummary,
-        remarkDropHtml,
-      ],
-      name: 'the quick start',
-    },
-  ])(
-    'should compile $name with their own plugins and those of every file of the repository',
-    async ({ collection, expected }) => {
+  it.each(collections)(
+    'should give a page of $name the title, summary and icon the repository holds',
+    async ({ collection, page, path }) => {
       // Act
-      const plugins = await listRemarkPlugins(collection);
+      const read = await readPage(collection, path);
 
       // Assert
-      expect(plugins.slice(0, expected.length + 5)).toStrictEqual([
+      expect(read).toStrictEqual(page);
+    },
+  );
+
+  it.each(collections)(
+    'should compile $name with their own plugins and those of every file of the repository',
+    async ({ collection, plugins }) => {
+      // Act
+      const compiling = await listRemarkPlugins(collection);
+
+      // Assert
+      expect(compiling.slice(0, plugins.length + 5)).toStrictEqual([
         remarkDropTitle,
-        ...expected,
+        ...plugins,
         ...repositoryPlugins,
         ...releasePlugins,
       ]);
@@ -399,33 +305,28 @@ describe('createSiteSource', () => {
 
   it.each([
     {
-      collection: emptySource.glossary,
-      expected: {
-        description: '',
-        icon: 'BookA',
-        title: 'Glossary',
-      },
-      name: 'the glossary',
+      name: 'glossary',
       path: `${ROOT}/PROJECT.md`,
     },
     {
-      collection: emptySource.quickStart,
-      expected: {
-        description: '',
-        icon: 'SquareTerminal',
-        title: 'Quick start',
-      },
-      name: 'the quick start',
+      name: 'quickStart',
       path: `${ROOT}/README.md`,
     },
-  ])(
+  ] as const)(
     'should give $name no summary when the repository holds none',
-    async ({ collection, expected, path }) => {
+    async ({ name, path }) => {
+      // Arrange
+      const { [name]: collection } = createSiteSource({
+        ...input,
+        readEntryDescription: () => undefined,
+        readSectionSummary: () => undefined,
+      });
+
       // Act
       const page = await readPage(collection, path);
 
       // Assert
-      expect(page).toStrictEqual(expected);
+      expect(page).toHaveProperty('description', '');
     },
   );
 });

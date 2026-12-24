@@ -5,30 +5,21 @@ import { parseTree } from './mdast.fixtures';
 
 const readme = [
   '# The Constitution',
-  '',
   'Intro.',
-  '',
-  '## Quick start',
-  '',
+  '## <img src="mark.svg" alt=""> Quick start',
   'Install it.',
-  '',
   '### Then',
-  '',
   'Run the check.',
-  '',
   '## Documentation',
-  '',
   '- [Guide](docs/guide.md)',
-  '',
   '## Licence',
-  '',
   'Free.',
-].join('\n');
+].join('\n\n');
 
 describe('remarkSections', () => {
   it.each([
     {
-      condition: 'the page drops two sections',
+      condition: 'the page drops two sections, one with a mark in its heading',
       expected: '# The Constitution\n\nIntro.\n\n## Licence\n\nFree.',
       options: {
         drop: [
@@ -43,7 +34,7 @@ describe('remarkSections', () => {
       options: {},
     },
     {
-      condition: 'the page keeps one section',
+      condition: 'the page keeps one section, with a mark in its heading',
       expected: 'Install it.\n\n### Then\n\nRun the check.',
       options: {
         keep: 'Quick start',
@@ -104,34 +95,4 @@ describe('remarkSections', () => {
       expect(tree).toStrictEqual(parseTree(expected));
     },
   );
-
-  it.each([
-    {
-      condition: 'the page drops a section whose heading holds a mark',
-      expected: 'Intro.\n\n## <img src="mark.svg" alt=""> Licence\n\nFree.',
-      options: {
-        drop: [
-          'Quick start',
-        ],
-      },
-    },
-    {
-      condition: 'the page keeps a section whose heading holds a mark',
-      expected: 'Install it.',
-      options: {
-        keep: 'Quick start',
-      },
-    },
-  ])('should read a heading by its text without HTML when $condition', ({ expected, options }) => {
-    // Arrange
-    const tree = parseTree(
-      'Intro.\n\n## <img src="mark.svg" alt=""> Quick start\n\nInstall it.\n\n## <img src="mark.svg" alt=""> Licence\n\nFree.',
-    );
-
-    // Act
-    remarkSections(options)(tree);
-
-    // Assert
-    expect(tree).toStrictEqual(parseTree(expected));
-  });
 });

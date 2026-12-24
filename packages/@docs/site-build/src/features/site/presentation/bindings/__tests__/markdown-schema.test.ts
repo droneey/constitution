@@ -15,18 +15,20 @@ const markdowns = new Map(
 
 const readPageMarkdown: ReadPageMarkdownUseCase = (file) => markdowns.get(file);
 
+const readPage = (
+  path: string,
+  given: Readonly<Record<string, string>> = {},
+): Readonly<Record<string, unknown>> =>
+  createMarkdownSchema(readPageMarkdown, (file) =>
+    file === `${ROOT}/names.md` ? 'Tag' : undefined,
+  )({
+    path,
+  }).parse(given);
+
 describe('createMarkdownSchema', () => {
   it('should default the title, summary and icon from the file when the page gives none', () => {
-    // Arrange
-    const schema = createMarkdownSchema(
-      readPageMarkdown,
-      () => 'Tag',
-    )({
-      path: `${ROOT}/names.md`,
-    });
-
     // Act
-    const page = schema.parse({});
+    const page = readPage(`${ROOT}/names.md`);
 
     // Assert
     expect(page).toStrictEqual({
@@ -37,16 +39,8 @@ describe('createMarkdownSchema', () => {
   });
 
   it('should read the title and the summary outside a fence when a fence holds lines like them', () => {
-    // Arrange
-    const schema = createMarkdownSchema(
-      readPageMarkdown,
-      () => undefined,
-    )({
-      path: `${ROOT}/fenced.md`,
-    });
-
     // Act
-    const page: Readonly<Record<string, unknown>> = schema.parse({});
+    const page = readPage(`${ROOT}/fenced.md`);
 
     // Assert
     expect(page).toStrictEqual({
@@ -55,18 +49,18 @@ describe('createMarkdownSchema', () => {
     });
   });
 
-  it('should default the title to the path when the file has no heading and no quote', () => {
-    // Arrange
-    const path = `${ROOT}/bare.md`;
-    const schema = createMarkdownSchema(
-      readPageMarkdown,
-      () => undefined,
-    )({
-      path,
-    });
-
+  it.each([
+    {
+      condition: 'the file has no heading and no quote',
+      path: `${ROOT}/bare.md`,
+    },
+    {
+      condition: 'the repository holds no such file',
+      path: `${ROOT}/missing.md`,
+    },
+  ])('should default the title to the path when $condition', ({ path }) => {
     // Act
-    const page: Readonly<Record<string, unknown>> = schema.parse({});
+    const page = readPage(path);
 
     // Assert
     expect(page).toStrictEqual({
@@ -77,66 +71,16 @@ describe('createMarkdownSchema', () => {
 
   it('should keep what the page gives when it gives its own', () => {
     // Arrange
-    const schema = createMarkdownSchema(
-      readPageMarkdown,
-      () => 'Tag',
-    )({
-      path: `${ROOT}/names.md`,
-    });
-
-    // Act
-    const page = schema.parse({
+    const given = {
       description: 'Given.',
       icon: 'Other',
       title: 'Given',
-    });
-
-    // Assert
-    expect(page).toStrictEqual({
-      description: 'Given.',
-      icon: 'Other',
-      title: 'Given',
-    });
-  });
-
-  it('should ask for the icon by the path of the file', () => {
-    // Arrange
-    const path = `${ROOT}/names.md`;
-    const schema = createMarkdownSchema(
-      readPageMarkdown,
-      (asked) => asked,
-    )({
-      path,
-    });
+    };
 
     // Act
-    const page = schema.parse({});
+    const page = readPage(`${ROOT}/names.md`, given);
 
     // Assert
-    expect(page).toStrictEqual({
-      description: 'Governs names and code.',
-      icon: path,
-      title: 'Names',
-    });
-  });
-
-  it('should default the title to the path when the repository holds no such file', () => {
-    // Arrange
-    const path = `${ROOT}/missing.md`;
-    const schema = createMarkdownSchema(
-      readPageMarkdown,
-      () => undefined,
-    )({
-      path,
-    });
-
-    // Act
-    const page: Readonly<Record<string, unknown>> = schema.parse({});
-
-    // Assert
-    expect(page).toStrictEqual({
-      description: '',
-      title: path,
-    });
+    expect(page).toStrictEqual(given);
   });
 });

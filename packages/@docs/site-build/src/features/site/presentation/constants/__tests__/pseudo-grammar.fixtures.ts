@@ -3,7 +3,7 @@ import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
 import { PSEUDO } from '../pseudo-grammar.constants';
 
-export const readScopes = async (code: string): Promise<string[][]> => {
+export const readScopes = async (code: string): Promise<string[]> => {
   const highlighter = await createHighlighterCore({
     engine: createJavaScriptRegexEngine(),
     langs: [
@@ -28,10 +28,10 @@ export const readScopes = async (code: string): Promise<string[][]> => {
     })
     .flatMap((line) =>
       line.flatMap((token) =>
-        (token.explanation ?? []).map((piece) => [
-          piece.content,
-          ...piece.scopes.map((scope) => scope.scopeName),
-        ]),
+        (token.explanation ?? []).map(
+          ({ content, scopes }) =>
+            `${content} | ${scopes.map(({ scopeName }) => scopeName).join(' ')}`,
+        ),
       ),
     );
 };
