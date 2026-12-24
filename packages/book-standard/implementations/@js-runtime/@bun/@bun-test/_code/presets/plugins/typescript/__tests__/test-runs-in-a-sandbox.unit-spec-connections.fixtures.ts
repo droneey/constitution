@@ -17,155 +17,39 @@ function reach(): string {
   return 'reached';
 }
 
-const targets: readonly (readonly [
+type Target = readonly [
   object,
   string,
   string,
-])[] = [
-  [
-    globalThis,
-    'WebSocket',
-    'WebSocket',
-  ],
-  [
+];
+
+function listTargets(prefix: string, owner: object, names: string): readonly Target[] {
+  return names.split(' ').map((name) => [
+    owner,
+    name,
+    `${prefix}${name}`,
+  ]);
+}
+
+const resolverNames = 'getServers lookup lookupService resolve resolveMx reverse';
+
+const targets: readonly Target[] = [
+  ...listTargets('', globalThis, 'WebSocket'),
+  ...listTargets(
+    'Bun.',
     Bun,
-    'SQL',
-    'Bun.SQL',
-  ],
-  [
-    Bun,
-    'FetchSession',
-    'Bun.FetchSession',
-  ],
-  [
-    Bun,
-    'RedisClient',
-    'Bun.RedisClient',
-  ],
-  [
-    Bun,
-    'S3Client',
-    'Bun.S3Client',
-  ],
-  [
-    Bun,
-    'redis',
-    'Bun.redis',
-  ],
-  [
-    Bun,
-    'postgres',
-    'Bun.postgres',
-  ],
-  [
-    Bun.dns,
-    'prefetch',
-    'Bun.dns.prefetch',
-  ],
-  [
-    dns,
-    'Resolver',
-    'dns.Resolver',
-  ],
-  [
-    dnsPromises,
-    'Resolver',
-    'dns/promises.Resolver',
-  ],
-  [
-    Bun,
-    's3',
-    'Bun.s3',
-  ],
-  [
-    Bun,
-    'sql',
-    'Bun.sql',
-  ],
-  [
-    Bun,
-    'connect',
-    'Bun.connect',
-  ],
-  [
-    Bun,
-    'udpSocket',
-    'Bun.udpSocket',
-  ],
-  [
-    dgram,
-    'createSocket',
-    'dgram.createSocket',
-  ],
-  [
-    http2,
-    'connect',
-    'http2.connect',
-  ],
-  [
-    net.Socket.prototype,
-    'connect',
-    'net.Socket.prototype.connect',
-  ],
-  [
-    net,
-    'connect',
-    'net.connect',
-  ],
-  [
-    net,
-    'createConnection',
-    'net.createConnection',
-  ],
-  [
-    tls,
-    'connect',
-    'tls.connect',
-  ],
-  [
-    http,
-    'request',
-    'http.request',
-  ],
-  [
-    http,
-    'get',
-    'http.get',
-  ],
-  [
-    https,
-    'request',
-    'https.request',
-  ],
-  [
-    https,
-    'get',
-    'https.get',
-  ],
-  ...[
-    'lookup',
-    'lookupService',
-    'resolve',
-    'resolveMx',
-    'reverse',
-    'getServers',
-  ].flatMap((name) => [
-    [
-      dns,
-      name,
-      `dns.${name}`,
-    ] as const,
-    [
-      dnsPromises,
-      name,
-      `dns/promises.${name}`,
-    ] as const,
-    [
-      Bun.dns,
-      name,
-      `Bun.dns.${name}`,
-    ] as const,
-  ]),
+    'FetchSession RedisClient S3Client SQL connect postgres redis s3 sql udpSocket',
+  ),
+  ...listTargets('Bun.dns.', Bun.dns, `prefetch ${resolverNames}`),
+  ...listTargets('dgram.', dgram, 'createSocket'),
+  ...listTargets('dns.', dns, `Resolver ${resolverNames}`),
+  ...listTargets('dns/promises.', dnsPromises, `Resolver ${resolverNames}`),
+  ...listTargets('http.', http, 'get request'),
+  ...listTargets('http2.', http2, 'connect'),
+  ...listTargets('https.', https, 'get request'),
+  ...listTargets('net.', net, 'connect createConnection'),
+  ...listTargets('net.Socket.prototype.', net.Socket.prototype, 'connect'),
+  ...listTargets('tls.', tls, 'connect'),
 ];
 
 const originals = targets.map(([owner, name]) => Reflect.get(owner, name));

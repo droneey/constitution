@@ -1,389 +1,131 @@
-import { rmSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
 
-import { argumentsOf, callsOf, layFakes, layRepo, runScript } from './shell-script.fixtures.ts';
+import type { RepoState } from './shell-script.fixtures.ts';
+import { callsOf, layFakes, layRepo, runScript } from './shell-script.fixtures.ts';
 
 const script = path.resolve(import.meta.dir, '..', 'run-on-files.sh');
 
-describe('run-on-files.sh', () => {
-  it.each([
-    {
-      args: [],
-      condition: 'it is given no argument',
-    },
-    {
-      args: [
-        '*.sh',
-      ],
-      condition: 'it is given patterns but no separator',
-    },
-    {
-      args: [
-        '--',
-        'tool',
-      ],
-      condition: 'it is given no pattern',
-    },
-    {
-      args: [
-        '*.sh',
-        '--',
-      ],
-      condition: 'it is given no command',
-    },
-    {
-      args: [
-        '*.sh',
-        '--',
-        '--',
-        'vendor',
-      ],
-      condition: 'it is given an empty command before the folders',
-    },
-  ])('should refuse with a usage error when $condition', ({ args }) => {
-    // Arrange
-    const repo = layRepo({}, []);
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(script, args, {
-      cwd: repo,
-      fakes,
-    });
-
-    // Assert
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain('usage');
-    expect(callsOf(fakes, 'tool')).toEqual([]);
+function runOnFiles(
+  commandLine: string,
+  repo: RepoState,
+  tool = 'exit 0',
+): {
+  readonly calls: readonly (readonly string[])[];
+  readonly status: number | null;
+  readonly stderr: string;
+} {
+  const fakes = layFakes({
+    tool,
+  });
+  const { status, stderr } = runScript(script, commandLine, {
+    cwd: layRepo(repo),
+    fakes,
   });
 
-  it('should refuse with a usage error when a pattern list holds no pattern', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+  return {
+    calls: callsOf(fakes, 'tool'),
+    status,
+    stderr,
+  };
+}
+
+describe('run-on-files.sh', () => {
+  it.each(
+    Object.entries({
+      'a pattern list holds no pattern': '@empty.list -- tool',
+      'it is given an empty command before the folders': '*.sh -- -- vendor',
+      'it is given no argument': '',
+      'it is given no command': '*.sh --',
+      'it is given no pattern': '-- tool',
+      'it is given patterns but no separator': '*.sh',
+    }),
+  )('should refuse with a usage error when %s', (_condition, commandLine) => {
+    // Act
+    const { calls, status, stderr } = runOnFiles(commandLine, {
+      files: {
+        'a.sh': '',
         'empty.list': '\n\n',
       },
-      [],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
     });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '@empty.list',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
 
     // Assert
-    expect(run.status).toBe(2);
-    expect(callsOf(fakes, 'tool')).toEqual([]);
+    expect(status).toBe(2);
+    expect(stderr).toContain('usage');
+    expect(calls).toEqual([]);
   });
 
-  it('should run the command on the files git keeps that match the pattern', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+  it.each<
+    RepoState & {
+      readonly commandLine?: string;
+      readonly condition: string;
+      readonly handed: string[];
+    }
+  >([
+    {
+      condition: 'files of any folder match the pattern',
+      files: {
         'a.sh': '',
         'b.txt': '',
         'sub/c.sh': '',
       },
-      [
+      handed: [
         'a.sh',
-        'b.txt',
         'sub/c.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.sh',
-      'sub/c.sh',
-    ]);
-  });
-
-  it('should run the command on the files of every pattern', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    },
+    {
+      commandLine: '*.sh *.bash -- tool',
+      condition: 'it is given several patterns',
+      files: {
         'a.bash': '',
         'b.sh': '',
         'c.txt': '',
       },
-      [
+      handed: [
         'a.bash',
         'b.sh',
-        'c.txt',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '*.bash',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.bash',
-      'b.sh',
-    ]);
-  });
-
-  it('should hand the command its own arguments before the files', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        'a.sh': '',
-      },
-      [
-        'a.sh',
-      ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-        '-d',
-        '--color',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'tool')).toEqual([
-      [
-        '-d',
-        '--color',
-        'a.sh',
-      ],
-    ]);
-  });
-
-  it('should keep a file name with a space whole', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        'a b.sh': '',
-      },
-      [
-        'a b.sh',
-      ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'tool')).toEqual([
-      [
-        'a b.sh',
-      ],
-    ]);
-  });
-
-  it.each([
-    {
-      condition: 'the list ends with a newline',
-      list: '*.sh\n*.bash\n',
     },
     {
-      condition: 'the list ends with no newline',
-      list: '*.sh\n*.bash',
-    },
-    {
-      condition: 'the list holds blank lines',
-      list: '\n*.sh\n\n\n*.bash\n\n',
-    },
-  ])('should read the patterns of a list file when $condition', ({ list }) => {
-    // Arrange
-    const repo = layRepo(
-      {
-        'a.bash': '',
-        'b.sh': '',
-        'c.txt': '',
-        'patterns.list': list,
-      },
-      [
-        'a.bash',
-        'b.sh',
-        'c.txt',
-      ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '@patterns.list',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.bash',
-      'b.sh',
-    ]);
-  });
-
-  it('should read the patterns of a list file beside those it is given directly', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+      commandLine: '*.txt @patterns.list -- tool',
+      condition: 'a list file gives patterns beside those it is given directly',
+      files: {
         'a.bash': '',
         'b.sh': '',
         'c.txt': '',
         'patterns.list': '*.bash\n',
       },
-      [
+      handed: [
         'a.bash',
-        'b.sh',
         'c.txt',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.txt',
-        '@patterns.list',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
+    },
+    {
+      condition: 'a file name holds a space',
+      files: {
+        'a b.sh': '',
       },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.bash',
-      'c.txt',
-    ]);
-  });
-
-  it('should leave out the files of the folders after the second separator', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+      handed: [
+        'a b.sh',
+      ],
+    },
+    {
+      commandLine: '*.sh -- tool -- generated vendor',
+      condition: 'folders come after the second separator',
+      files: {
         'a.sh': '',
         'generated/b.sh': '',
         'vendor/c.sh': '',
       },
-      [
+      handed: [
         'a.sh',
-        'generated/b.sh',
-        'vendor/c.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-        '--',
-        'generated',
-        'vendor',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.sh',
-    ]);
-  });
-
-  it('should leave out the files of a unit below it', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    },
+    {
+      condition: 'a unit lies below it',
+      files: {
         'a.sh': '',
         'constitution.yaml': '',
         'packages/inner/b.sh': '',
@@ -391,282 +133,165 @@ describe('run-on-files.sh', () => {
         'packages/inner/deeper/c.sh': '',
         'packages/outer/d.sh': '',
       },
-      [
+      handed: [
         'a.sh',
-        'constitution.yaml',
-        'packages/inner/b.sh',
-        'packages/inner/constitution.yaml',
-        'packages/inner/deeper/c.sh',
         'packages/outer/d.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.sh',
-      'packages/outer/d.sh',
-    ]);
-  });
-
-  it('should leave out the files of a unit that is not yet tracked', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    },
+    {
+      condition: 'a unit below it is not yet tracked',
+      files: {
         'a.sh': '',
         'inner/b.sh': '',
         'inner/constitution.yaml': '',
       },
-      [
+      handed: [
         'a.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
+      tracked: [
+        'a.sh',
       ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'a.sh',
-    ]);
-  });
-
-  it('should include a file that is untracked and not ignored', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    },
+    {
+      condition: 'a file is untracked and not ignored',
+      files: {
         'new.sh': '',
         'old.sh': '',
       },
-      [
+      handed: [
+        'new.sh',
         'old.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
+      tracked: [
+        'old.sh',
       ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'new.sh',
-      'old.sh',
-    ]);
-  });
-
-  it('should leave out a file that git ignores', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    },
+    {
+      condition: 'git ignores a file',
+      files: {
         '.gitignore': 'ignored.sh\nbuild/\n',
         'build/b.sh': '',
         'ignored.sh': '',
         'kept.sh': '',
       },
-      [
+      handed: [
+        'kept.sh',
+      ],
+      tracked: [
         '.gitignore',
         'kept.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
+    },
+    {
+      condition: 'a file is deleted but not yet committed',
+      deleted: [
+        'gone.sh',
       ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'kept.sh',
-    ]);
-  });
-
-  it('should skip a file deleted but not yet committed', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+      files: {
         'gone.sh': '',
         'kept.sh': '',
       },
-      [
-        'gone.sh',
+      handed: [
         'kept.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
+    },
+  ])(
+    'should run the command on $handed when $condition',
+    ({ commandLine = '*.sh -- tool', handed, ...repo }) => {
+      // Act
+      const { calls, status } = runOnFiles(commandLine, repo);
+
+      // Assert
+      expect(status).toBe(0);
+      expect(calls.flat().sort()).toEqual(handed);
+    },
+  );
+
+  it.each(
+    Object.entries({
+      'ends with a newline': '*.sh\n*.bash\n',
+      'ends with no newline': '*.sh\n*.bash',
+      'holds blank lines': '\n*.sh\n\n\n*.bash\n\n',
+    }),
+  )('should read the patterns of a list file when the list %s', (_condition, list) => {
+    // Act
+    const { calls, status } = runOnFiles('@patterns.list -- tool', {
+      files: {
+        'a.bash': '',
+        'b.sh': '',
+        'c.txt': '',
+        'patterns.list': list,
+      },
     });
 
-    rmSync(path.join(repo, 'gone.sh'));
+    // Assert
+    expect(status).toBe(0);
+    expect(calls.flat().sort()).toEqual([
+      'a.bash',
+      'b.sh',
+    ]);
+  });
+
+  it('should hand the command its own arguments before the files', () => {
     // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
+    const { calls, status } = runOnFiles('*.sh -- tool -d --color', {
+      files: {
+        'a.sh': '',
       },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(argumentsOf(fakes, 'tool')).toEqual([
-      'kept.sh',
+    expect(status).toBe(0);
+    expect(calls).toEqual([
+      [
+        '-d',
+        '--color',
+        'a.sh',
+      ],
     ]);
   });
 
   it('should not run the command when no file matches', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    // Act
+    const { calls, status } = runOnFiles('*.sh -- tool', {
+      files: {
         'a.txt': '',
       },
-      [
-        'a.txt',
-      ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
     });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'tool')).toEqual([]);
+    expect(status).toBe(0);
+    expect(calls).toEqual([]);
   });
 
   it('should not run the command when every file that matches is deleted', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        'gone.sh': '',
-      },
-      [
+    // Act
+    const { calls, status } = runOnFiles('*.sh -- tool', {
+      deleted: [
         'gone.sh',
       ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 0',
+      files: {
+        'gone.sh': '',
+      },
     });
 
-    rmSync(path.join(repo, 'gone.sh'));
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'tool')).toEqual([]);
+    expect(status).toBe(0);
+    expect(calls).toEqual([]);
   });
 
   it('should fail when the command fails', () => {
     // Arrange
-    const repo = layRepo(
-      {
+    const repo = {
+      files: {
         'a.sh': '',
       },
-      [
-        'a.sh',
-      ],
-    );
-    const fakes = layFakes({
-      tool: 'exit 1',
-    });
+    };
+
     // Act
-    const run = runScript(
-      script,
-      [
-        '*.sh',
-        '--',
-        'tool',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { status } = runOnFiles('*.sh -- tool', repo, 'exit 1');
 
     // Assert
-    expect(run.status).not.toBe(0);
+    expect(status).not.toBe(0);
   });
 });

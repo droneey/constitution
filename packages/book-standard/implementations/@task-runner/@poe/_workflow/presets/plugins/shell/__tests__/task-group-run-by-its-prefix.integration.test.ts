@@ -11,248 +11,126 @@ import {
 
 const script = path.resolve(import.meta.dir, '..', 'task-group-run-by-its-prefix.sh');
 
-describe('task-group-run-by-its-prefix.sh', () => {
-  it('should run the tasks of the group and no other', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'check:lint checked:x\\ncheck test:unit\\nchecks\\n' ;;
-esac`,
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        'check',
-      ],
-      {
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
-      [
-        'check:lint',
-      ],
-    ]);
+function runGroup(
+  bodies: readonly string[],
+  { prefix = 'check', stdin = '' } = {},
+): {
+  readonly calls: readonly string[];
+  readonly status: number | null;
+  readonly taskStdin: string;
+} {
+  const fakes = layFakes({
+    poe: `case "$1" in\n${bodies.map((body) => `  ${body} ;;\n`).join('')}esac`,
+  });
+  const { status } = runScript(script, prefix, {
+    fakes,
+    stdin,
   });
 
-  it('should run the tasks of the group in the order of their names', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'check:types\\ncheck:format check:lint\\n' ;;
-esac`,
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        'check',
-      ],
-      {
-        fakes,
-      },
-    );
+  return {
+    calls: callsOf(fakes, 'poe').map((call) => call.join(' ')),
+    status,
+    taskStdin: stdinOf(fakes, 'poe'),
+  };
+}
 
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
-      [
-        'check:format',
-      ],
-      [
+describe('task-group-run-by-its-prefix.sh', () => {
+  it.each([
+    {
+      condition: 'names of other groups are listed beside its own',
+      listed: 'check:lint checked:x\\ncheck test:unit\\nchecks\\n',
+      ran: [
         'check:lint',
       ],
-      [
+    },
+    {
+      condition: 'its names are listed out of order',
+      listed: 'check:types\\ncheck:format check:lint\\n',
+      ran: [
+        'check:format',
+        'check:lint',
         'check:types',
       ],
-    ]);
-  });
-
-  it('should match the prefix as written when it holds a glob character', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'ab:x\\n' ;;
-esac`,
-    });
+    },
+    {
+      condition: 'the prefix holds a glob character that would match a name',
+      listed: 'ab:x\\n',
+      prefix: 'a*',
+      ran: [],
+    },
+    {
+      condition: 'no name carries the prefix',
+      listed: 'test:unit\\nbuild\\n',
+      ran: [],
+    },
+  ])('should run the tasks $ran of the group when $condition', ({ listed, prefix, ran }) => {
     // Act
-    const run = runScript(
-      script,
+    const { calls, status } = runGroup(
       [
-        'a*',
+        `_list_tasks) printf '${listed}'`,
       ],
       {
-        fakes,
+        prefix,
       },
     );
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
-    ]);
-  });
-
-  it('should run no task when none carries the prefix', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'test:unit\\nbuild\\n' ;;
-esac`,
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        'check',
-      ],
-      {
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
+    expect(status).toBe(0);
+    expect(calls).toEqual([
+      '_list_tasks',
+      ...ran,
     ]);
   });
 
   it('should stop and fail when a task fails', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'check:a\\ncheck:b\\ncheck:c\\n' ;;
-  check:b) exit 3 ;;
-esac`,
-    });
     // Act
-    const run = runScript(
-      script,
-      [
-        'check',
-      ],
-      {
-        fakes,
-      },
-    );
+    const { calls, status } = runGroup([
+      "_list_tasks) printf 'check:a\\ncheck:b\\ncheck:c\\n'",
+      'check:b) exit 3',
+    ]);
 
     // Assert
-    expect(run.status).toBe(1);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
-      [
-        'check:a',
-      ],
-      [
-        'check:b',
-      ],
+    expect(status).toBe(1);
+    expect(calls).toEqual([
+      '_list_tasks',
+      'check:a',
+      'check:b',
     ]);
   });
 
   it('should fail when the tasks cannot be listed', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) exit 4 ;;
-esac`,
-    });
     // Act
-    const run = runScript(
-      script,
-      [
-        'check',
-      ],
-      {
-        fakes,
-      },
-    );
+    const { calls, status } = runGroup([
+      '_list_tasks) exit 4',
+    ]);
 
     // Assert
-    expect(run.status).toBe(4);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
+    expect(status).toBe(4);
+    expect(calls).toEqual([
+      '_list_tasks',
     ]);
   });
 
-  it('should hand a task the standard input the script was given', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'check:a\\ncheck:b\\n' ;;
-  check:a) cat > "$LOG/poe.stdin" ;;
-esac`,
-    });
+  it('should hand a task the standard input and run every task after it when it reads all of it', () => {
     // Act
-    const run = runScript(
-      script,
+    const { calls, status, taskStdin } = runGroup(
       [
-        'check',
+        "_list_tasks) printf 'check:a\\ncheck:b\\ncheck:c\\n'",
+        'check:a) cat > "$LOG/poe.stdin"',
       ],
       {
-        fakes,
         stdin: 'the standard input\n',
       },
     );
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(stdinOf(fakes, 'poe')).toBe('the standard input\n');
-  });
-
-  it('should run every task of the group when one reads all of the standard input', () => {
-    // Arrange
-    const fakes = layFakes({
-      poe: `case "$1" in
-  _list_tasks) printf 'check:a\\ncheck:b\\ncheck:c\\n' ;;
-  check:a) cat > "$LOG/poe.stdin" ;;
-esac`,
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        'check',
-      ],
-      {
-        fakes,
-        stdin: 'check:b\ncheck:c\n',
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'poe')).toEqual([
-      [
-        '_list_tasks',
-      ],
-      [
-        'check:a',
-      ],
-      [
-        'check:b',
-      ],
-      [
-        'check:c',
-      ],
+    expect(status).toBe(0);
+    expect(taskStdin).toBe('the standard input\n');
+    expect(calls).toEqual([
+      '_list_tasks',
+      'check:a',
+      'check:b',
+      'check:c',
     ]);
   });
 });

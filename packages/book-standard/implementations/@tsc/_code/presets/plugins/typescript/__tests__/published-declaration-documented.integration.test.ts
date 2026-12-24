@@ -1,30 +1,21 @@
-import path from 'node:path';
-
 import { describe, expect, it } from 'bun:test';
 
-import { layFolder, runPluginAt, unitTsconfig } from './published-declarations.fixtures.ts';
+import { layUnit, runPluginAt } from './published-declarations.fixtures.ts';
 
 const plugin = 'published-declaration-documented.ts';
 
-function layUnit(index: readonly string[]): string {
-  return path.join(
-    layFolder({
-      'unit/package.json': JSON.stringify({
-        main: './src/index.ts',
-      }),
-      'unit/src/generated.ts': 'export const generated = 1;\n',
-      'unit/src/index.ts': index.join('\n'),
-      'unit/src/later.ts': 'export const later = 1;\n',
-      'unit/tsconfig.json': unitTsconfig,
-    }),
-    'unit',
-  );
+function layIndex(lines: readonly string[]): string {
+  return layUnit({
+    'src/generated.ts': 'export const generated = 1;\n',
+    'src/index.ts': lines.join('\n'),
+    'src/later.ts': 'export const later = 1;\n',
+  });
 }
 
 describe('published-declaration-documented', () => {
   it('should report each published name no declaration of which carries JSDoc, by file and line, and fail', async () => {
     // Arrange
-    const unit = layUnit([
+    const unit = layIndex([
       "export { generated } from './generated.ts';",
       "export { later } from './later.ts';",
       'export function bare(): void {}',
@@ -63,14 +54,14 @@ describe('published-declaration-documented', () => {
 
   it('should pass when every published name carries JSDoc', async () => {
     // Arrange
-    const unit = layUnit([
+    const unit = layIndex([
       '/** Documented. */',
       'export const documented = 1;',
       '',
     ]);
 
     // Act
-    const run = await runPluginAt(plugin, unit, []);
+    const run = await runPluginAt(plugin, unit);
 
     // Assert
     expect(run).toStrictEqual({

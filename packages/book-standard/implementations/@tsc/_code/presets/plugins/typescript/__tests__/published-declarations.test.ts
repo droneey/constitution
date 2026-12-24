@@ -5,25 +5,38 @@ import { listEntryFiles } from '../published-declarations.ts';
 const unit = '/unit';
 
 describe('listEntryFiles', () => {
-  it.each([
-    {
-      field: 'an `exports` string',
-      manifest: {
-        exports: './src/index.ts',
+  it.each<
+    [
+      string,
+      Record<string, unknown>,
+    ]
+  >(
+    Object.entries({
+      'a `bin` object': {
+        bin: {
+          a: './src/index.ts',
+        },
       },
-    },
-    {
-      field: 'a subpath of `exports`',
-      manifest: {
+      'a `bin` string': {
+        bin: './src/index.ts',
+      },
+      'a fallback array of `exports`': {
+        exports: {
+          '.': [
+            './src/index.ts',
+          ],
+        },
+      },
+      'a subpath of `exports`': {
         exports: {
           '.': './src/index.ts',
           './internal/*': null,
         },
       },
-    },
-    {
-      field: 'nested conditions of `exports`',
-      manifest: {
+      'an `exports` string': {
+        exports: './src/index.ts',
+      },
+      'nested conditions of `exports`': {
         exports: {
           '.': {
             import: {
@@ -32,46 +45,13 @@ describe('listEntryFiles', () => {
           },
         },
       },
-    },
-    {
-      field: 'a fallback array of `exports`',
-      manifest: {
-        exports: {
-          '.': [
-            './src/index.ts',
-          ],
-        },
-      },
-    },
-    {
-      field: '`main`',
-      manifest: {
-        main: './src/index.ts',
-      },
-    },
-    {
-      field: 'a `bin` string',
-      manifest: {
-        bin: './src/index.ts',
-      },
-    },
-    {
-      field: 'a `bin` object',
-      manifest: {
-        bin: {
-          a: './src/index.ts',
-        },
-      },
-    },
-  ])('should list the file of the project that $field names', ({ manifest }) => {
-    // Arrange
-    const fileNames = [
+    }),
+  )('should list the file of the project that %s names', (_field, manifest) => {
+    // Act
+    const entryFiles = listEntryFiles(unit, manifest, [
       '/unit/src/index.ts',
       '/unit/src/other.ts',
-    ];
-
-    // Act
-    const entryFiles = listEntryFiles(unit, manifest, fileNames);
+    ]);
 
     // Assert
     expect(entryFiles).toStrictEqual([
@@ -113,57 +93,29 @@ describe('listEntryFiles', () => {
     ]);
   });
 
-  it.each([
-    {
-      source: '/unit/src/index.ts',
-      target: './dist/index.js',
-    },
-    {
-      source: '/unit/src/index.ts',
-      target: './dist/index.d.ts',
-    },
-    {
-      source: '/unit/src/view.tsx',
-      target: './dist/view.js',
-    },
-    {
-      source: '/unit/src/view.tsx',
-      target: './dist/view.jsx',
-    },
-    {
-      source: '/unit/src/a/b.mts',
-      target: './dist/a/b.mjs',
-    },
-    {
-      source: '/unit/src/a/b.cts',
-      target: './dist/a/b.d.cts',
-    },
-    {
-      source: '/unit/src/a/b.ts',
-      target: './build/a/b.d.mts',
-    },
-    {
-      source: '/unit/lib/c.js',
-      target: './dist/c.cjs',
-    },
-    {
-      source: '/unit/src/a.d.ts.ts',
-      target: './dist/a.d.ts.js',
-    },
-  ])('should map the built target $target back to $source', ({ source, target }) => {
-    // Arrange
-    const fileNames = [
-      '/unit/src/other.ts',
-      source,
-    ];
-
+  it.each(
+    Object.entries({
+      './build/a/b.d.mts': '/unit/src/a/b.ts',
+      './dist/a.d.ts.js': '/unit/src/a.d.ts.ts',
+      './dist/a/b.d.cts': '/unit/src/a/b.cts',
+      './dist/a/b.mjs': '/unit/src/a/b.mts',
+      './dist/c.cjs': '/unit/lib/c.js',
+      './dist/index.d.ts': '/unit/src/index.ts',
+      './dist/index.js': '/unit/src/index.ts',
+      './dist/view.js': '/unit/src/view.tsx',
+      './dist/view.jsx': '/unit/src/view.tsx',
+    }),
+  )('should map the built target %s back to %s', (main, source) => {
     // Act
     const entryFiles = listEntryFiles(
       unit,
       {
-        main: target,
+        main,
       },
-      fileNames,
+      [
+        '/unit/src/other.ts',
+        source,
+      ],
     );
 
     // Assert

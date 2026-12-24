@@ -148,19 +148,11 @@ describe('test-runs-in-a-sandbox.unit-spec-connections', () => {
   });
 
   it.each([
-    {
-      input: 'data:text/plain,a',
-    },
-    {
-      input: 'DATA:text/plain,a',
-    },
-    {
-      input: 'blob:https://example.com/a',
-    },
-    {
-      input: new Request('data:text/plain,a'),
-    },
-  ])('should pass a fetch of $input on, as it holds its bytes in memory', async ({ input }) => {
+    'data:text/plain,a',
+    'DATA:text/plain,a',
+    'blob:https://example.com/a',
+    new Request('data:text/plain,a'),
+  ])('should pass a fetch of %s on, as it holds its bytes in memory', async (input) => {
     // Arrange
     const fetchInPlace = await loadPlugin();
     const init = {
@@ -187,16 +179,10 @@ describe('test-runs-in-a-sandbox.unit-spec-connections', () => {
   });
 
   it.each([
-    {
-      input: 'https://example.com/',
-    },
-    {
-      input: 'https://example.com/?data:',
-    },
-    {
-      input: new Request('https://example.com/'),
-    },
-  ])('should refuse a fetch of $input, as it reaches the network', async ({ input }) => {
+    'https://example.com/',
+    'https://example.com/?data:',
+    new Request('https://example.com/'),
+  ])('should refuse a fetch of %s, as it reaches the network', async (input) => {
     // Arrange
     const fetchInPlace = await loadPlugin();
 

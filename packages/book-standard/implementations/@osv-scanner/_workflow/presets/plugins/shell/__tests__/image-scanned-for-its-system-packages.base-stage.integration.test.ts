@@ -1,8 +1,8 @@
-import { rmSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
 
+import type { RepoState } from '../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 import {
   callsOf,
   layFakes,
@@ -16,177 +16,120 @@ const script = path.resolve(
   'image-scanned-for-its-system-packages.base-stage.sh',
 );
 
-const build = [
-  'build',
-  '--quiet',
-  '--target',
-  'base',
-  '--tag',
-  'audit-image:base',
-];
 const remove = [
   'rmi',
   'audit-image:base',
 ];
-const fakeTools = {
-  docker: 'exit 0',
-  'osv-scanner': 'exit 0',
-};
+const scan = [
+  'scan',
+  'image',
+  'audit-image:base',
+];
+
+function buildOf(dockerfile: string, context = '.'): string[] {
+  return [
+    'build',
+    '--quiet',
+    '--target',
+    'base',
+    '--tag',
+    'audit-image:base',
+    '--file',
+    dockerfile,
+    context,
+  ];
+}
+
+function scanImages(
+  commandLine: string,
+  {
+    docker = 'exit 0',
+    files = {
+      Dockerfile: '',
+    },
+    scanner = 'exit 0',
+    ...repo
+  }: Partial<RepoState> & {
+    readonly docker?: string;
+    readonly scanner?: string;
+  } = {},
+): {
+  readonly dockerCalls: readonly (readonly string[])[];
+  readonly scans: readonly (readonly string[])[];
+  readonly status: number | null;
+  readonly stderr: string;
+} {
+  const fakes = layFakes({
+    docker,
+    'osv-scanner': scanner,
+  });
+  const { status, stderr } = runScript(script, commandLine, {
+    cwd: layRepo({
+      ...repo,
+      files,
+    }),
+    fakes,
+  });
+
+  return {
+    dockerCalls: callsOf(fakes, 'docker'),
+    scans: callsOf(fakes, 'osv-scanner'),
+    status,
+    stderr,
+  };
+}
 
 describe('image-scanned-for-its-system-packages.base-stage.sh', () => {
-  it.each([
-    {
-      args: [],
-      condition: 'it is given no argument',
-    },
-    {
-      args: [
-        '--context',
-        'app',
-      ],
-      condition: 'it is given a context but no pattern',
-    },
-    {
-      args: [
-        '--',
-        '--format',
-        'json',
-      ],
-      condition: 'it is given flags but no pattern',
-    },
-  ])('should refuse with a usage error when $condition', ({ args }) => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
+  it.each(
+    Object.entries({
+      'a context but no pattern': '--context app',
+      'flags but no pattern': '-- --format json',
+      'no argument': '',
+    }),
+  )('should refuse with a usage error when it is given %s', (_condition, commandLine) => {
     // Act
-    const run = runScript(script, args, {
-      cwd: repo,
-      fakes,
-    });
+    const { dockerCalls, status, stderr } = scanImages(commandLine);
 
     // Assert
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain('usage');
-    expect(callsOf(fakes, 'docker')).toEqual([]);
+    expect(status).toBe(2);
+    expect(stderr).toContain('usage');
+    expect(dockerCalls).toEqual([]);
   });
 
   it('should build the base stage of a Dockerfile, scan its image and remove it', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
     // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { dockerCalls, scans, status } = scanImages('Dockerfile');
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'Dockerfile',
-        '.',
-      ],
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([
+      buildOf('Dockerfile'),
       remove,
     ]);
-    expect(callsOf(fakes, 'osv-scanner')).toEqual([
-      [
-        'scan',
-        'image',
-        'audit-image:base',
-      ],
+    expect(scans).toEqual([
+      scan,
     ]);
   });
 
   it('should build with the folder the context names', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
     // Act
-    const run = runScript(
-      script,
-      [
-        '--context',
-        'app',
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { dockerCalls, status } = scanImages('--context app Dockerfile');
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'Dockerfile',
-        'app',
-      ],
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([
+      buildOf('Dockerfile', 'app'),
       remove,
     ]);
   });
 
   it('should hand the scan the flags after the separator', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
     // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-        '--',
-        '--format',
-        'json',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { scans, status } = scanImages('Dockerfile -- --format json');
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'osv-scanner')).toEqual([
+    expect(status).toBe(0);
+    expect(scans).toEqual([
       [
         'scan',
         'image',
@@ -198,35 +141,17 @@ describe('image-scanned-for-its-system-packages.base-stage.sh', () => {
   });
 
   it('should hand the scan the settings of the unit when it has them', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    // Act
+    const { scans, status } = scanImages('Dockerfile -- --format json', {
+      files: {
         Dockerfile: '',
         'osv-scanner.toml': '',
       },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
-    // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-        '--',
-        '--format',
-        'json',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'osv-scanner')).toEqual([
+    expect(status).toBe(0);
+    expect(scans).toEqual([
       [
         'scan',
         'image',
@@ -239,392 +164,165 @@ describe('image-scanned-for-its-system-packages.base-stage.sh', () => {
     ]);
   });
 
-  it.each([
-    {
-      condition: 'the list ends with a newline',
-      list: 'Dockerfile\n*/Dockerfile\n',
-    },
-    {
-      condition: 'the list ends with no newline',
-      list: 'Dockerfile\n*/Dockerfile',
-    },
-    {
-      condition: 'the list holds blank lines',
-      list: '\nDockerfile\n\n*/Dockerfile\n\n',
-    },
-  ])('should read the patterns of a list file when $condition', ({ list }) => {
-    // Arrange
-    const repo = layRepo(
-      {
+  it.each(
+    Object.entries({
+      'ends with a newline': 'Dockerfile\n*/Dockerfile\n',
+      'ends with no newline': 'Dockerfile\n*/Dockerfile',
+      'holds blank lines': '\nDockerfile\n\n*/Dockerfile\n\n',
+    }),
+  )('should read the patterns of a list file when the list %s', (_condition, list) => {
+    // Act
+    const { dockerCalls, status } = scanImages('@patterns.list', {
+      files: {
         Dockerfile: '',
         'app/Dockerfile': '',
         'app/README.md': '',
         'patterns.list': list,
       },
-      [
-        'Dockerfile',
-        'app/Dockerfile',
-        'app/README.md',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
-    // Act
-    const run = runScript(
-      script,
-      [
-        '@patterns.list',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'Dockerfile',
-        '.',
-      ],
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([
+      buildOf('Dockerfile'),
       remove,
-      [
-        ...build,
-        '--file',
-        'app/Dockerfile',
-        '.',
-      ],
+      buildOf('app/Dockerfile'),
       remove,
     ]);
   });
 
   it('should build and scan each Dockerfile in turn', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    // Act
+    const { dockerCalls, scans, status } = scanImages('*Dockerfile', {
+      files: {
         'a/Dockerfile': '',
         'b/Dockerfile': '',
       },
-      [
-        'a/Dockerfile',
-        'b/Dockerfile',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'a/Dockerfile',
-        '.',
-      ],
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([
+      buildOf('a/Dockerfile'),
       remove,
-      [
-        ...build,
-        '--file',
-        'b/Dockerfile',
-        '.',
-      ],
+      buildOf('b/Dockerfile'),
       remove,
     ]);
-    expect(callsOf(fakes, 'osv-scanner')).toEqual([
-      [
-        'scan',
-        'image',
-        'audit-image:base',
-      ],
-      [
-        'scan',
-        'image',
-        'audit-image:base',
-      ],
+    expect(scans).toEqual([
+      scan,
+      scan,
     ]);
   });
 
   it('should build a Dockerfile that is untracked and not ignored', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [],
-    );
-    const fakes = layFakes(fakeTools);
     // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { dockerCalls, status } = scanImages('Dockerfile', {
+      tracked: [],
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'Dockerfile',
-        '.',
-      ],
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([
+      buildOf('Dockerfile'),
       remove,
     ]);
   });
 
-  it('should leave out a Dockerfile that git ignores', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+  it.each<
+    Partial<RepoState> & {
+      readonly condition: string;
+    }
+  >([
+    {
+      condition: 'git ignores the Dockerfile',
+      files: {
         '.gitignore': 'build/\n',
         'build/Dockerfile': '',
       },
-      [
+      tracked: [
         '.gitignore',
       ],
-    );
-    const fakes = layFakes(fakeTools);
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([]);
-  });
-
-  it('should skip a Dockerfile deleted but not yet committed', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
+    },
+    {
+      condition: 'the Dockerfile is deleted but not yet committed',
+      deleted: [
         'Dockerfile',
       ],
-    );
-    const fakes = layFakes(fakeTools);
-
-    rmSync(path.join(repo, 'Dockerfile'));
-    // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([]);
-    expect(callsOf(fakes, 'osv-scanner')).toEqual([]);
-  });
-
-  it('should build and scan nothing when no Dockerfile matches', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    },
+    {
+      condition: 'no Dockerfile matches',
+      files: {
         'README.md': '',
       },
-      [
-        'README.md',
-      ],
-    );
-    const fakes = layFakes(fakeTools);
+    },
+  ])('should build and scan nothing when $condition', (repo) => {
     // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { dockerCalls, scans, status } = scanImages('*Dockerfile', repo);
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([]);
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([]);
+    expect(scans).toEqual([]);
   });
 
   it('should keep the status of a failed scan and still remove the image', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes({
-      ...fakeTools,
-      'osv-scanner': 'exit 1',
-    });
     // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
+    const { dockerCalls, status } = scanImages('Dockerfile', {
+      scanner: 'exit 1',
+    });
 
     // Assert
-    expect(run.status).toBe(1);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'Dockerfile',
-        '.',
-      ],
+    expect(status).toBe(1);
+    expect(dockerCalls).toEqual([
+      buildOf('Dockerfile'),
       remove,
     ]);
   });
 
   it('should scan every Dockerfile and fail when only the first scan fails', () => {
-    // Arrange
-    const repo = layRepo(
-      {
+    // Act
+    const { scans, status } = scanImages('*Dockerfile', {
+      files: {
         'a/Dockerfile': '',
         'b/Dockerfile': '',
       },
-      [
-        'a/Dockerfile',
-        'b/Dockerfile',
-      ],
-    );
-    const fakes = layFakes({
-      ...fakeTools,
-      'osv-scanner': `if [ ! -e "$LOG/failed" ]; then
+      scanner: `if [ ! -e "$LOG/failed" ]; then
   touch "$LOG/failed"
   exit 1
 fi`,
     });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '*Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
 
     // Assert
-    expect(run.status).toBe(1);
-    expect(callsOf(fakes, 'osv-scanner')).toHaveLength(2);
+    expect(status).toBe(1);
+    expect(scans).toHaveLength(2);
   });
 
   it('should succeed when removing the image fails', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes({
-      ...fakeTools,
+    // Act
+    const { dockerCalls, status } = scanImages('Dockerfile', {
       docker: `case "$1" in
   rmi) echo 'no such image' >&2; exit 1 ;;
 esac`,
     });
-    // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'docker')).toEqual([
-      [
-        ...build,
-        '--file',
-        'Dockerfile',
-        '.',
-      ],
+    expect(status).toBe(0);
+    expect(dockerCalls).toEqual([
+      buildOf('Dockerfile'),
       remove,
     ]);
   });
 
   it('should fail without a scan when the build fails', () => {
-    // Arrange
-    const repo = layRepo(
-      {
-        Dockerfile: '',
-      },
-      [
-        'Dockerfile',
-      ],
-    );
-    const fakes = layFakes({
-      ...fakeTools,
+    // Act
+    const { scans, status } = scanImages('Dockerfile', {
       docker: `case "$1" in
   build) exit 9 ;;
 esac`,
     });
-    // Act
-    const run = runScript(
-      script,
-      [
-        'Dockerfile',
-      ],
-      {
-        cwd: repo,
-        fakes,
-      },
-    );
 
     // Assert
-    expect(run.status).toBe(9);
-    expect(callsOf(fakes, 'osv-scanner')).toEqual([]);
+    expect(status).toBe(9);
+    expect(scans).toEqual([]);
   });
 });

@@ -1,9 +1,8 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { onTestFinished, spyOn } from 'bun:test';
+import { spyOn } from 'bun:test';
 
+import { layFolder } from '../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 import type { PublishedUnit } from '../published-declarations.ts';
 import { readPublishedUnit } from '../published-declarations.ts';
 
@@ -22,7 +21,7 @@ const unitTsconfig = JSON.stringify({
 });
 
 // Why: the plugin reads its unit from the working folder, as a script run from the unit does.
-async function readUnitAt(unit: string, args: readonly string[]): Promise<PublishedUnit> {
+async function readUnitAt(unit: string, args: readonly string[] = []): Promise<PublishedUnit> {
   const before = process.cwd();
 
   process.chdir(unit);
@@ -46,7 +45,7 @@ let runs = 0;
 async function runPluginAt(
   plugin: string,
   unit: string,
-  args: readonly string[],
+  args: readonly string[] = [],
 ): Promise<PluginRun> {
   const before = {
     argv: process.argv,
@@ -80,25 +79,26 @@ async function runPluginAt(
   }
 }
 
-function layFolder(files: Readonly<Record<string, string>>): string {
-  const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'published-declarations-')));
+// Why: the unit lies one folder down, so a file named from `../` lies outside it.
+function layUnit(files: Readonly<Record<string, string>>): string {
+  const unit = {
+    'package.json': JSON.stringify({
+      main: './src/index.ts',
+    }),
+    'tsconfig.json': unitTsconfig,
+    ...files,
+  };
+  const folder = layFolder(
+    Object.fromEntries(
+      Object.entries(unit).map(([name, text]) => [
+        path.join('unit', name),
+        text,
+      ]),
+    ),
+  );
 
-  onTestFinished(() => {
-    rmSync(folder, {
-      force: true,
-      recursive: true,
-    });
-  });
-
-  for (const [name, text] of Object.entries(files)) {
-    mkdirSync(path.dirname(path.join(folder, name)), {
-      recursive: true,
-    });
-    writeFileSync(path.join(folder, name), text, 'utf8');
-  }
-
-  return folder;
+  return path.join(folder, 'unit');
 }
 
 export type { PluginRun };
-export { layFolder, readUnitAt, runPluginAt, unitTsconfig };
+export { layUnit, readUnitAt, runPluginAt };

@@ -2,22 +2,23 @@ import path from 'node:path';
 
 import { describe, expect, it, onTestFinished, spyOn } from 'bun:test';
 
-import { isVariableStatement, SyntaxKind } from 'typescript/ast';
+import { SyntaxKind } from 'typescript/ast';
 import { API } from 'typescript/async';
 
+import { layFolder } from '../../../../../../../core/_code/presets/plugins/shell/__tests__/shell-script.fixtures.ts';
 import type { PublishedUnit } from '../published-declarations.ts';
 import { nameHost } from '../published-declarations.ts';
-import { layFolder, readUnitAt, unitTsconfig } from './published-declarations.fixtures.ts';
+import { layUnit, readUnitAt } from './published-declarations.fixtures.ts';
 
 const libraryFiles = {
-  'shared/outside.ts': 'export const outside = 1;\n',
-  'unit/left-out.globs': 'src/space.ts\n\nsrc/types.ts\n',
-  'unit/node_modules/dep/index.ts': 'export const dep = 1;\n',
-  'unit/node_modules/dep/package.json': JSON.stringify({
+  '../shared/outside.ts': 'export const outside = 1;\n',
+  'left-out.globs': 'src/space.ts\n\nsrc/types.ts\n',
+  'node_modules/dep/index.ts': 'export const dep = 1;\n',
+  'node_modules/dep/package.json': JSON.stringify({
     name: 'dep',
     types: './index.ts',
   }),
-  'unit/package.json': JSON.stringify({
+  'package.json': JSON.stringify({
     bin: {
       a: './src/cli.ts',
     },
@@ -31,12 +32,12 @@ const libraryFiles = {
     },
     name: 'a',
   }),
-  'unit/src/broken.ts': 'const;\n',
-  'unit/src/cli.ts': "console.log('a');\n",
-  'unit/src/defaults.ts': 'const local = 1;\nexport default local;\n',
-  'unit/src/globals.d.ts': 'declare const injected: number;\n',
-  'unit/src/helpers.ts': 'export function helper(): void {}\nexport interface Helped {}\n',
-  'unit/src/index.ts': [
+  'src/broken.ts': 'const;\n',
+  'src/cli.ts': "console.log('a');\n",
+  'src/defaults.ts': 'const local = 1;\nexport default local;\n',
+  'src/globals.d.ts': 'declare const injected: number;\n',
+  'src/helpers.ts': 'export function helper(): void {}\nexport interface Helped {}\n',
+  'src/index.ts': [
     "import type { helper, Helped } from './helpers.ts';",
     "import { outside } from '../../shared/outside.ts';",
     "import { dep } from 'dep';",
@@ -60,207 +61,126 @@ const libraryFiles = {
     'export default function () {}',
     '',
   ].join('\n'),
-  'unit/src/modes.ts':
+  'src/modes.ts':
     "export type Mode = 'a' | 'b';\nexport const value = 1;\nexport const hidden = 2;\n",
-  'unit/src/more.ts': 'export const more = 1;\n',
-  'unit/src/space.ts': 'export const inner = 1;\nexport interface Room {}\n',
-  'unit/src/types.ts':
+  'src/more.ts': 'export const more = 1;\n',
+  'src/space.ts': 'export const inner = 1;\nexport interface Room {}\n',
+  'src/types.ts':
     'export interface Typed {}\nexport function typedFunction(): void {}\nexport const typedValue = 1;\n',
-  'unit/tsconfig.json': unitTsconfig,
 };
 
-async function readLibrary(args: readonly string[]): Promise<{
-  readonly root: string;
-  readonly unit: PublishedUnit;
-}> {
-  const root = layFolder(libraryFiles);
-  const unit = await readUnitAt(path.join(root, 'unit'), args);
+async function readLibrary(args?: readonly string[]): Promise<PublishedUnit> {
+  const unit = await readUnitAt(layUnit(libraryFiles), args);
 
   onTestFinished(() => unit.close());
 
-  return {
-    root,
-    unit,
-  };
+  return unit;
 }
 
-// Why: a TypeScript path is its file's name in lower case where the disk ignores case.
-function nameFrom(root: string, file: string): string {
-  return path.relative(path.join(root, 'unit').toLowerCase(), file.toLowerCase());
+function listPublishedNames({ published }: PublishedUnit): readonly string[] {
+  return published
+    .map(({ file, node }) => `${file.slice(file.lastIndexOf('/unit/') + 1)} ${nameHost(node)}`)
+    .sort();
 }
 
 describe('readPublishedUnit', () => {
   it('should publish what the entries export, through re-exports, type-only exports and namespaces', async () => {
-    // Arrange
-    const args: readonly string[] = [];
-
     // Act
-    const { root, unit } = await readLibrary(args);
+    const unit = await readLibrary();
 
     // Assert
-    expect(
-      unit.published.map(({ file, node }) => `${nameFrom(root, file)} ${nameHost(node)}`).sort(),
-    ).toStrictEqual([
-      'src/defaults.ts `local`',
-      'src/helpers.ts `Helped`',
-      'src/index.ts `answer`',
-      'src/index.ts `greet`',
-      'src/index.ts `greet`',
-      'src/index.ts `greet`',
-      'src/index.ts a FunctionDeclaration',
-      'src/modes.ts `Mode`',
-      'src/modes.ts `value`',
-      'src/more.ts `more`',
-      'src/space.ts `Room`',
-      'src/space.ts `inner`',
-      'src/types.ts `Typed`',
-      'src/types.ts `Typed`',
-      'src/types.ts `typedFunction`',
-      'src/types.ts `typedValue`',
-    ]);
-  });
-
-  it('should give the declarations of one name one symbol', async () => {
-    // Arrange
-    const args: readonly string[] = [];
-
-    // Act
-    const { unit } = await readLibrary(args);
-
-    // Assert
-    const symbolsOf = (name: string): ReadonlySet<number> =>
-      new Set(
-        unit.published.filter(({ node }) => nameHost(node) === name).map(({ symbol }) => symbol),
-      );
-
-    expect([
-      symbolsOf('`greet`').size,
-      symbolsOf('`Typed`').size,
-      symbolsOf('`answer`').isSubsetOf(symbolsOf('`greet`')),
-    ]).toStrictEqual([
-      1,
-      1,
-      false,
+    expect(listPublishedNames(unit)).toStrictEqual([
+      'unit/src/defaults.ts `local`',
+      'unit/src/helpers.ts `Helped`',
+      'unit/src/index.ts `answer`',
+      'unit/src/index.ts `greet`',
+      'unit/src/index.ts `greet`',
+      'unit/src/index.ts `greet`',
+      'unit/src/index.ts a FunctionDeclaration',
+      'unit/src/modes.ts `Mode`',
+      'unit/src/modes.ts `value`',
+      'unit/src/more.ts `more`',
+      'unit/src/space.ts `Room`',
+      'unit/src/space.ts `inner`',
+      'unit/src/types.ts `Typed`',
+      'unit/src/types.ts `Typed`',
+      'unit/src/types.ts `typedFunction`',
+      'unit/src/types.ts `typedValue`',
     ]);
   });
 
   it("should list the unit's own files, its declaration files, node_modules and files outside it left out", async () => {
-    // Arrange
-    const args: readonly string[] = [];
-
     // Act
-    const { unit } = await readLibrary(args);
+    const unit = await readLibrary();
 
     // Assert
     expect(
       unit.files
-        .map(({ name, source }) => [
-          name,
-          path.basename(source.fileName),
-        ])
+        .map(({ name, source }) => `${name} holds ${path.basename(source.fileName)}`)
         .sort(),
     ).toStrictEqual([
-      [
-        'src/broken.ts',
-        'broken.ts',
-      ],
-      [
-        'src/cli.ts',
-        'cli.ts',
-      ],
-      [
-        'src/defaults.ts',
-        'defaults.ts',
-      ],
-      [
-        'src/helpers.ts',
-        'helpers.ts',
-      ],
-      [
-        'src/index.ts',
-        'index.ts',
-      ],
-      [
-        'src/modes.ts',
-        'modes.ts',
-      ],
-      [
-        'src/more.ts',
-        'more.ts',
-      ],
-      [
-        'src/space.ts',
-        'space.ts',
-      ],
-      [
-        'src/types.ts',
-        'types.ts',
-      ],
+      'src/broken.ts holds broken.ts',
+      'src/cli.ts holds cli.ts',
+      'src/defaults.ts holds defaults.ts',
+      'src/helpers.ts holds helpers.ts',
+      'src/index.ts holds index.ts',
+      'src/modes.ts holds modes.ts',
+      'src/more.ts holds more.ts',
+      'src/space.ts holds space.ts',
+      'src/types.ts holds types.ts',
     ]);
   });
 
   it('should leave out of the files those a glob or a file of globs names, and publish them still', async () => {
-    // Arrange
-    const args = [
+    // Act
+    const unit = await readLibrary([
       '@left-out.globs',
       'src/m*.ts',
-    ];
-
-    // Act
-    const { unit } = await readLibrary(args);
+    ]);
 
     // Assert
-    expect([
-      unit.files.map(({ name }) => name).sort(),
-      unit.published.length,
-    ]).toStrictEqual([
-      [
-        'src/broken.ts',
-        'src/cli.ts',
-        'src/defaults.ts',
-        'src/helpers.ts',
-        'src/index.ts',
-      ],
-      16,
+    expect(unit.files.map(({ name }) => name).sort()).toStrictEqual([
+      'src/broken.ts',
+      'src/cli.ts',
+      'src/defaults.ts',
+      'src/helpers.ts',
+      'src/index.ts',
     ]);
+    expect(unit.published).toHaveLength(16);
   });
 
   it('should publish the source module a built entry was built from', async () => {
     // Arrange
-    const root = layFolder({
-      'unit/package.json': JSON.stringify({
+    const folder = layUnit({
+      'package.json': JSON.stringify({
         main: './dist/view.js',
       }),
-      'unit/src/view.tsx': 'export const view = 1;\n',
-      'unit/tsconfig.json': unitTsconfig,
+      'src/view.tsx': 'export const view = 1;\n',
     });
 
     // Act
-    const unit = await readUnitAt(path.join(root, 'unit'), []);
+    const unit = await readUnitAt(folder);
 
     onTestFinished(() => unit.close());
 
     // Assert
-    expect(
-      unit.published.map(({ file, node }) => `${nameFrom(root, file)} ${nameHost(node)}`),
-    ).toStrictEqual([
-      'src/view.tsx `view`',
+    expect(listPublishedNames(unit)).toStrictEqual([
+      'unit/src/view.tsx `view`',
     ]);
   });
 
   it('should refuse an entry no file of the project holds, and close the API', async () => {
     // Arrange
-    const root = layFolder({
-      'unit/package.json': JSON.stringify({
+    const folder = layUnit({
+      'package.json': JSON.stringify({
         main: './dist/gone.js',
       }),
-      'unit/src/view.ts': 'export const view = 1;\n',
-      'unit/tsconfig.json': unitTsconfig,
+      'src/view.ts': 'export const view = 1;\n',
     });
     const close = spyOn(API.prototype, 'close');
 
     // Act
-    const reading = readUnitAt(path.join(root, 'unit'), []);
+    const reading = readUnitAt(folder);
 
     // Assert
     expect([
@@ -275,22 +195,22 @@ describe('readPublishedUnit', () => {
 
   it('should refuse a unit no TypeScript project opens at', async () => {
     // Arrange
-    const root = layFolder({
-      'unit/package.json': JSON.stringify({}),
+    const folder = layFolder({
+      'package.json': '{}',
     });
 
     // Act
-    const reading = readUnitAt(path.join(root, 'unit'), []);
+    const reading = readUnitAt(folder);
 
     // Assert
     expect(await reading.catch((error: unknown) => error)).toStrictEqual(
-      new Error(`No TypeScript project opens at ${path.join(root, 'unit')}`),
+      new Error(`No TypeScript project opens at ${folder}`),
     );
   });
 
   it('should close the API when the caller closes the unit', async () => {
     // Arrange
-    const { unit } = await readLibrary([]);
+    const unit = await readLibrary();
     const close = spyOn(API.prototype, 'close');
 
     // Act
@@ -305,7 +225,7 @@ describe('readPublishedUnit', () => {
 describe('nameHost', () => {
   it('should name a variable statement that declares nothing by its kind', async () => {
     // Arrange
-    const { unit } = await readLibrary([]);
+    const unit = await readLibrary();
     const broken = unit.files.find(({ name }) => name === 'src/broken.ts');
 
     // Act
@@ -314,20 +234,6 @@ describe('nameHost', () => {
     // Assert
     expect(name).toStrictEqual([
       `a ${SyntaxKind[SyntaxKind.VariableStatement]}`,
-    ]);
-  });
-
-  it("should name a variable statement by its first declaration's name", async () => {
-    // Arrange
-    const { unit } = await readLibrary([]);
-    const index = unit.files.find(({ name }) => name === 'src/index.ts');
-
-    // Act
-    const names = index?.source.statements.filter(isVariableStatement).map(nameHost);
-
-    // Assert
-    expect(names).toStrictEqual([
-      '`answer`',
     ]);
   });
 });

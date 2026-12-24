@@ -1,29 +1,20 @@
-import path from 'node:path';
-
 import { describe, expect, it } from 'bun:test';
 
-import { layFolder, runPluginAt, unitTsconfig } from './published-declarations.fixtures.ts';
+import { layUnit, runPluginAt } from './published-declarations.fixtures.ts';
 
 const plugin = 'comment-is-of-a-known-kind.documentation.ts';
 
-function layUnit(index: readonly string[]): string {
-  return path.join(
-    layFolder({
-      'unit/package.json': JSON.stringify({
-        main: './src/index.ts',
-      }),
-      'unit/src/generated.ts': '/** Left out. */\nexport const generated = 1;\n',
-      'unit/src/index.ts': index.join('\n'),
-      'unit/tsconfig.json': unitTsconfig,
-    }),
-    'unit',
-  );
+function layIndex(lines: readonly string[]): string {
+  return layUnit({
+    'src/generated.ts': '/** Left out. */\nexport const generated = 1;\n',
+    'src/index.ts': lines.join('\n'),
+  });
 }
 
 describe('comment-is-of-a-known-kind.documentation', () => {
   it('should report each JSDoc on a declaration the package does not publish, and fail', async () => {
     // Arrange
-    const unit = layUnit([
+    const unit = layIndex([
       '/** One. */',
       'export type One = 1;',
       '/** A local. */',
@@ -65,7 +56,7 @@ describe('comment-is-of-a-known-kind.documentation', () => {
     ]);
 
     // Act
-    const run = await runPluginAt(plugin, unit, []);
+    const run = await runPluginAt(plugin, unit);
 
     // Assert
     expect(run).toStrictEqual({
@@ -84,7 +75,7 @@ describe('comment-is-of-a-known-kind.documentation', () => {
 
   it('should pass when every JSDoc stands on a published declaration or in a file left out', async () => {
     // Arrange
-    const unit = layUnit([
+    const unit = layIndex([
       '/** Published. */',
       'export const published = 1;',
       '',

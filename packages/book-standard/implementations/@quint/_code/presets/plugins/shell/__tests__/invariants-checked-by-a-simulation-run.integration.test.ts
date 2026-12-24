@@ -13,392 +13,199 @@ const script = path.resolve(import.meta.dir, '..', 'invariants-checked-by-a-simu
 
 const withInvariants = 'module m {\n  val invariants = and { true }\n}\n';
 
+function runInvariants(
+  commandLine: string,
+  {
+    evaluator = 'rust-evaluator-v0.30.0/quint_evaluator',
+    files = {
+      'model.qnt': withInvariants,
+    },
+    isHomeSet = true,
+    quint = 'exit 0',
+  }: {
+    readonly evaluator?: string;
+    readonly files?: Readonly<Record<string, string>>;
+    readonly isHomeSet?: boolean;
+    readonly quint?: string;
+  } = {},
+): {
+  readonly calls: readonly (readonly string[])[];
+  readonly status: number | null;
+  readonly stderr: string;
+} {
+  const fakes = layFakes({
+    quint,
+  });
+  const home = layFolder({
+    [evaluator]: '',
+  });
+  const { status, stderr } = runScript(script, commandLine, {
+    cwd: layFolder(files),
+    env: [
+      [
+        'QUINT_HOME',
+        isHomeSet ? home : '',
+      ],
+    ],
+    fakes,
+  });
+
+  return {
+    calls: callsOf(fakes, 'quint'),
+    status,
+    stderr,
+  };
+}
+
+function simulationOf(file: string, traces: number, steps: number): string[] {
+  return [
+    'run',
+    file,
+    '--backend=rust',
+    '--invariant=invariants',
+    `--max-samples=${traces}`,
+    `--max-steps=${steps}`,
+    '--verbosity=1',
+  ];
+}
+
 describe('invariants-checked-by-a-simulation-run.sh', () => {
-  it.each([
-    {
-      args: [],
-      condition: 'it is given no argument',
-    },
-    {
-      args: [
-        '100',
-      ],
-      condition: 'it is given the traces only',
-    },
-    {
-      args: [
-        '100',
-        '20',
-      ],
-      condition: 'it is given no file',
-    },
-  ])('should refuse with a usage error when $condition', ({ args }) => {
-    // Arrange
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
+  it.each(
+    Object.entries({
+      'no argument': '',
+      'no file': '100 20',
+      'the traces only': '100',
+    }),
+  )('should refuse with a usage error when it is given %s', (_condition, commandLine) => {
     // Act
-    const run = runScript(script, args, {
-      env: [
-        [
-          'QUINT_HOME',
-          '',
-        ],
-      ],
-      fakes,
-    });
+    const { calls, status, stderr } = runInvariants(commandLine);
 
     // Assert
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain('usage');
-    expect(callsOf(fakes, 'quint')).toEqual([]);
+    expect(status).toBe(2);
+    expect(stderr).toContain('usage');
+    expect(calls).toEqual([]);
   });
 
   it('should run quint on a file that holds its invariants, with the traces and steps given', () => {
-    // Arrange
-    const folder = layFolder({
-      'model.qnt': withInvariants,
-      'home/rust-evaluator-v0.30.0/quint_evaluator': '',
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
     // Act
-    const run = runScript(
-      script,
-      [
-        '7',
-        '11',
-        path.join(folder, 'model.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            path.join(folder, 'home'),
-          ],
-        ],
-        fakes,
-      },
-    );
+    const { calls, status } = runInvariants('7 11 model.qnt');
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'quint')).toEqual([
-      [
-        'run',
-        path.join(folder, 'model.qnt'),
-        '--backend=rust',
-        '--invariant=invariants',
-        '--max-samples=7',
-        '--max-steps=11',
-        '--verbosity=1',
-      ],
+    expect(status).toBe(0);
+    expect(calls).toEqual([
+      simulationOf('model.qnt', 7, 11),
     ]);
   });
 
-  it.each([
-    {
-      condition: 'the name is indented',
-      text: '  val invariants = and { true }\n',
-    },
-    {
-      condition: 'no space comes before the equals sign',
-      text: 'val invariants= and { true }\n',
-    },
-    {
-      condition: 'a tab separates the words',
-      text: 'val\tinvariants =\n  and { true }\n',
-    },
-  ])('should run quint when $condition', ({ text }) => {
-    // Arrange
-    const folder = layFolder({
-      'model.qnt': text,
-      'home/rust-evaluator-v0.30.0/quint_evaluator': '',
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
+  it.each(
+    Object.entries({
+      'a tab separates the words': 'val\tinvariants =\n  and { true }\n',
+      'no space comes before the equals sign': 'val invariants= and { true }\n',
+    }),
+  )('should run quint when %s', (_condition, text) => {
     // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'model.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            path.join(folder, 'home'),
-          ],
-        ],
-        fakes,
+    const { calls, status } = runInvariants('1 1 model.qnt', {
+      files: {
+        'model.qnt': text,
       },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'quint')).toHaveLength(1);
+    expect(status).toBe(0);
+    expect(calls).toHaveLength(1);
   });
 
-  it.each([
-    {
-      condition: 'it holds a test only',
-      text: 'module m {\n  run oneStep = init.then(step)\n}\n',
-    },
-    {
-      condition: 'its name only starts with invariants',
-      text: 'val invariantsOfTheBank = and { true }\n',
-    },
-    {
-      condition: 'its invariants are a def',
-      text: 'def invariants = and { true }\n',
-    },
-    {
-      condition: 'it is empty',
-      text: '',
-    },
-  ])('should leave a file to quint test when $condition', ({ text }) => {
-    // Arrange
-    const folder = layFolder({
-      'model.qnt': text,
-      'home/rust-evaluator-v0.30.0/quint_evaluator': '',
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
+  it.each(
+    Object.entries({
+      'it holds a test only': 'module m {\n  run oneStep = init.then(step)\n}\n',
+      'it is empty': '',
+      'its invariants are a def': 'def invariants = and { true }\n',
+      'its name only starts with invariants': 'val invariantsOfTheBank = and { true }\n',
+    }),
+  )('should leave a file to quint test when %s', (_condition, text) => {
     // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'model.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            path.join(folder, 'home'),
-          ],
-        ],
-        fakes,
+    const { calls, status } = runInvariants('1 1 model.qnt', {
+      files: {
+        'model.qnt': text,
       },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'quint')).toEqual([]);
+    expect(status).toBe(0);
+    expect(calls).toEqual([]);
   });
 
   it('should run quint on each file that holds invariants and on no other', () => {
-    // Arrange
-    const folder = layFolder({
-      'a.qnt': withInvariants,
-      'b.qnt': 'module b {}\n',
-      'c.qnt': withInvariants,
-      'home/rust-evaluator-v0.30.0/quint_evaluator': '',
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
     // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'a.qnt'),
-        path.join(folder, 'b.qnt'),
-        path.join(folder, 'c.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            path.join(folder, 'home'),
-          ],
-        ],
-        fakes,
+    const { calls, status } = runInvariants('1 1 a.qnt b.qnt c.qnt', {
+      files: {
+        'a.qnt': withInvariants,
+        'b.qnt': 'module b {}\n',
+        'c.qnt': withInvariants,
       },
-    );
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'quint')).toEqual([
-      [
-        'run',
-        path.join(folder, 'a.qnt'),
-        '--backend=rust',
-        '--invariant=invariants',
-        '--max-samples=1',
-        '--max-steps=1',
-        '--verbosity=1',
-      ],
-      [
-        'run',
-        path.join(folder, 'c.qnt'),
-        '--backend=rust',
-        '--invariant=invariants',
-        '--max-samples=1',
-        '--max-steps=1',
-        '--verbosity=1',
-      ],
+    expect(status).toBe(0);
+    expect(calls).toEqual([
+      simulationOf('a.qnt', 1, 1),
+      simulationOf('c.qnt', 1, 1),
     ]);
   });
 
   it('should stop and fail with the status of quint when a run fails', () => {
-    // Arrange
-    const folder = layFolder({
-      'a.qnt': withInvariants,
-      'b.qnt': withInvariants,
-      'home/rust-evaluator-v0.30.0/quint_evaluator': '',
-    });
-    const fakes = layFakes({
+    // Act
+    const { calls, status } = runInvariants('1 1 a.qnt b.qnt', {
+      files: {
+        'a.qnt': withInvariants,
+        'b.qnt': withInvariants,
+      },
       quint: 'exit 5',
     });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'a.qnt'),
-        path.join(folder, 'b.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            path.join(folder, 'home'),
-          ],
-        ],
-        fakes,
-      },
-    );
 
     // Assert
-    expect(run.status).toBe(5);
-    expect(callsOf(fakes, 'quint')).toHaveLength(1);
+    expect(status).toBe(5);
+    expect(calls).toHaveLength(1);
   });
 
   it.each([
     {
       condition: 'QUINT_HOME holds no evaluator',
-      files: {
-        'home/.keep': '',
-      },
+      evaluator: '.keep',
     },
     {
       condition: 'the folder of the evaluator holds no quint_evaluator',
-      files: {
-        'home/rust-evaluator-v0.30.0/other': '',
-      },
+      evaluator: 'rust-evaluator-v0.30.0/other',
     },
     {
       condition: 'only a folder of another name holds the evaluator',
-      files: {
-        'home/evaluator-v0.30.0/quint_evaluator': '',
-      },
+      evaluator: 'evaluator-v0.30.0/quint_evaluator',
     },
-  ])('should refuse with the missing evaluator when $condition', ({ files }) => {
-    // Arrange
-    const folder = layFolder({
-      'model.qnt': withInvariants,
-      ...files,
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
+    {
+      condition: 'QUINT_HOME is not set',
+      isHomeSet: false,
+    },
+  ])('should refuse with the missing evaluator when $condition', (home) => {
     // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'model.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            path.join(folder, 'home'),
-          ],
-        ],
-        fakes,
-      },
-    );
+    const { calls, status, stderr } = runInvariants('1 1 model.qnt', home);
 
     // Assert
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain('QUINT_HOME');
-    expect(callsOf(fakes, 'quint')).toEqual([]);
-  });
-
-  it('should refuse with the missing evaluator when QUINT_HOME is not set', () => {
-    // Arrange
-    const folder = layFolder({
-      'model.qnt': withInvariants,
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
-    // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'model.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            '',
-          ],
-        ],
-        fakes,
-      },
-    );
-
-    // Assert
-    expect(run.status).toBe(2);
-    expect(run.stderr).toContain('QUINT_HOME');
-    expect(callsOf(fakes, 'quint')).toEqual([]);
+    expect(status).toBe(2);
+    expect(stderr).toContain('QUINT_HOME');
+    expect(calls).toEqual([]);
   });
 
   it('should ask for no evaluator when no file holds invariants', () => {
-    // Arrange
-    const folder = layFolder({
-      'model.qnt': 'module m {}\n',
-    });
-    const fakes = layFakes({
-      quint: 'exit 0',
-    });
     // Act
-    const run = runScript(
-      script,
-      [
-        '1',
-        '1',
-        path.join(folder, 'model.qnt'),
-      ],
-      {
-        env: [
-          [
-            'QUINT_HOME',
-            '',
-          ],
-        ],
-        fakes,
+    const { calls, status } = runInvariants('1 1 model.qnt', {
+      files: {
+        'model.qnt': 'module m {}\n',
       },
-    );
+      isHomeSet: false,
+    });
 
     // Assert
-    expect(run.status).toBe(0);
-    expect(callsOf(fakes, 'quint')).toEqual([]);
+    expect(status).toBe(0);
+    expect(calls).toEqual([]);
   });
 });

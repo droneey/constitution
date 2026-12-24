@@ -17,6 +17,12 @@ export interface Fakes {
   readonly log: string;
 }
 
+export interface RepoState {
+  readonly deleted?: readonly string[];
+  readonly files: Readonly<Record<string, string>>;
+  readonly tracked?: readonly string[];
+}
+
 export interface ScriptOptions {
   readonly cwd?: string;
   readonly env?: readonly (readonly [
@@ -89,8 +95,9 @@ function git(folder: string, ...args: readonly string[]): void {
   }
 }
 
-// Why: a file left out of `tracked` stays untracked, and so shows what git does with it.
-function layRepo(files: Readonly<Record<string, string>>, tracked: readonly string[]): string {
+// Why: a file left out of `tracked` stays untracked, and so shows what git does with it,
+// and a file of `deleted` is gone from the folder but not from the commit.
+function layRepo({ deleted = [], files, tracked = Object.keys(files) }: RepoState): string {
   const folder = layFolder(files);
 
   git(folder, 'init', '--quiet');
@@ -99,6 +106,10 @@ function layRepo(files: Readonly<Record<string, string>>, tracked: readonly stri
   git(folder, 'config', 'commit.gpgsign', 'false');
   git(folder, 'add', '--force', '--', ...tracked);
   git(folder, 'commit', '--quiet', '--allow-empty', '--message', 'Lay the fixture');
+
+  for (const name of deleted) {
+    rmSync(path.join(folder, name));
+  }
 
   return folder;
 }
@@ -144,10 +155,6 @@ function callsOf(fakes: Fakes, name: string): string[][] {
     .map((line) => (line === '' ? [] : line.split(argumentSeparator)));
 }
 
-function argumentsOf(fakes: Fakes, name: string): string[] {
-  return callsOf(fakes, name).flat().sort();
-}
-
 function stdinOf(fakes: Fakes, name: string): string {
   const file = path.join(fakes.log, `${name}.stdin`);
 
@@ -168,16 +175,13 @@ function searchedFirst(fakes: Fakes | undefined): [
     : [];
 }
 
-function runScript(
-  script: string,
-  args: readonly string[],
-  options: ScriptOptions = {},
-): ScriptRun {
+// Why: a command line is one text, its arguments told apart by spaces, as a shell reads it.
+function runScript(script: string, commandLine: string, options: ScriptOptions = {}): ScriptRun {
   const done = Bun.spawnSync(
     [
       'bash',
       script,
-      ...args,
+      ...commandLine.split(' ').filter((arg) => arg !== ''),
     ],
     {
       cwd: options.cwd ?? process.cwd(),
@@ -198,4 +202,4 @@ function runScript(
   };
 }
 
-export { argumentsOf, callsOf, layFakes, layFolder, layRepo, runScript, stdinOf };
+export { callsOf, layFakes, layFolder, layRepo, runScript, stdinOf };
