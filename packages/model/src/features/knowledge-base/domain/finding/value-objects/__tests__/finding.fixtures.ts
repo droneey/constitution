@@ -15,7 +15,7 @@ const writeMeanings = (findings: readonly Finding[]): readonly string[] =>
       finding.code,
       finding.subject,
       ...finding.detail,
-    ].join(' '),
+    ].join(' | '),
   );
 
 const listOfCode = (findings: readonly Finding[], code: FindingCode): readonly Finding[] =>

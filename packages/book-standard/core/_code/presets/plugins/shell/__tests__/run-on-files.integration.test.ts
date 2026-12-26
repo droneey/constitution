@@ -203,7 +203,9 @@ describe('run-on-files.sh', () => {
 
       // Assert
       expect(status).toBe(0);
-      expect(calls.flat().sort()).toEqual(handed);
+      expect(calls.map((files) => files.toSorted())).toEqual([
+        handed,
+      ]);
     },
   );
 

@@ -90,22 +90,39 @@ describe('listUnitFiles', () => {
 
   it('should decline the file only the rule turned off writes, in the order of its files', () => {
     // Act
-    const [root] = listFixtureUnits().units;
+    const { units } = listFixtureUnits();
 
     // Assert
-    expect(root?.declined.map(writeKey)).toStrictEqual([
-      `${PRESETS_FOLDER}/ruff/x.txt`,
-      'clash.json',
-      'core.json',
-      'empty.json',
-      'escaped.txt',
-      'kept.txt',
-      'mixed.json',
-      'off.json',
-      'ruff.toml',
-      'split.json',
-      'tagged.json',
-      'top.json',
+    expect(units.map((unit) => unit.declined.map(writeKey))).toStrictEqual([
+      [
+        `${PRESETS_FOLDER}/ruff/x.txt`,
+        'clash.json',
+        'core.json',
+        'empty.json',
+        'escaped.txt',
+        'kept.txt',
+        'mixed.json',
+        'off.json',
+        'ruff.toml',
+        'split.json',
+        'tagged.json',
+        'top.json',
+      ],
+      [
+        `${PRESETS_FOLDER}/ruff/x.txt`,
+        'clash.json',
+        'core.json',
+        'empty.json',
+        'escaped.txt',
+        'folder.json',
+        'kept.txt',
+        'leaf.json',
+        'mixed.json',
+        'off.json',
+        'ruff.toml',
+        'split.json',
+        'tagged.json',
+      ],
     ]);
   });
 

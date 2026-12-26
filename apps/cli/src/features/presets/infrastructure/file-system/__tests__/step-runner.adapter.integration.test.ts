@@ -8,13 +8,13 @@ import { layFolder, readFolderText } from '#/__tests__/temp-folder.fixtures';
 import type { StepsRun } from '../../../application/contracts';
 import { RunStatus } from '../../../application/contracts';
 import { runStepRunnerSuite } from '../../../application/contracts/__tests__/step-runner.suite';
+import { MAX_TEXT_BYTES } from '../../../domain/generation/errors';
+import { Refusal, RefusalCode } from '../../../domain/generation/value-objects';
 import {
   removeStep,
   TEMPORARY_FOLDER,
   writeStep,
-} from '../../../application/contracts/__tests__/steps.fixtures';
-import { MAX_TEXT_BYTES } from '../../../domain/generation/errors';
-import { Refusal, RefusalCode } from '../../../domain/generation/value-objects';
+} from '../../../domain/protocol/value-objects/__tests__/step.fixtures';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createStepRunner } from '../step-runner.adapter';
 

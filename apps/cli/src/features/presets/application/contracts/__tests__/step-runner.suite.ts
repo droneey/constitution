@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { Step } from '../../../domain/protocol/value-objects';
+import {
+  removeStep,
+  writeStep,
+} from '../../../domain/protocol/value-objects/__tests__/step.fixtures';
 import type { ProjectFolder } from '../../../domain/shared/value-objects';
 import { RunStatus } from '..';
 import type { StepRunner } from '../step-runner.port';
-import { removeStep, writeStep } from './steps.fixtures';
 
 interface LaidRunner {
   readonly project: ProjectFolder;

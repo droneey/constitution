@@ -513,7 +513,7 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     expect(failure).toHaveProperty('cause.code', 'ENOTDIR');
   });
 
-  it('should keep the cause when a document loads a script that does not exist', async () => {
+  it('should fail with ScriptOutside, keeping the cause, when a document loads a script that does not exist', async () => {
     // Arrange
     const { staging } = await stageRelease(createReleaseFiles('/v0.97.0/assets/missing.js'));
 
@@ -521,6 +521,7 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     const failure = await catchRejection(staging.completeSite(createLayout(), signal));
 
     // Assert
+    expect(failure).toHaveProperty('code', SiteOutputFailure.ScriptOutside);
     expect(failure).toHaveProperty('cause.code', 'ENOENT');
   });
 

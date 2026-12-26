@@ -4,10 +4,9 @@ import type { ProjectPath } from '../../../shared/value-objects';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
 import type { FileChange } from '../protocol.value-object';
 import { Protocol } from '../protocol.value-object';
-import type { Step } from '../step.value-object';
-import { StepKind } from '../step.value-object';
+import { removeStep, TEMPORARY_FOLDER, writeStep } from './step.fixtures';
 
-const temporaryFolder = buildPath('.droneey/constitution/presets.gen/.tmp');
+const temporaryFolder = buildPath(TEMPORARY_FOLDER);
 
 const generated = buildPath('.droneey/constitution/presets.gen/j/a.json');
 
@@ -26,21 +25,6 @@ const plan = (
 ): FileChange => ({
   next,
   now,
-  path,
-  temporaryFolder,
-});
-
-const write = (path: ProjectPath, expected: string | undefined, text: string): Step => ({
-  expected,
-  kind: StepKind.WriteFile,
-  path,
-  temporaryFolder,
-  text,
-});
-
-const remove = (path: ProjectPath, expected: string | undefined): Step => ({
-  expected,
-  kind: StepKind.RemoveFile,
   path,
   temporaryFolder,
 });
@@ -70,11 +54,11 @@ describe('Protocol.listSteps', () => {
 
     // Assert
     expect(steps).toStrictEqual([
-      write(generated, '{"g": 0}\n', '{"g": 1}\n'),
-      write(file, undefined, '{}\n'),
-      remove(dropped, '{}\n'),
-      remove(extra, '{}\n'),
-      remove(link, undefined),
+      writeStep(generated, '{"g": 0}\n', '{"g": 1}\n'),
+      writeStep(file, undefined, '{}\n'),
+      removeStep(dropped, '{}\n'),
+      removeStep(extra, '{}\n'),
+      removeStep(link, undefined),
     ]);
   });
 
@@ -97,8 +81,8 @@ describe('Protocol.summarize', () => {
   it('should list a written file as written and a removed one as removed when a run is summed up', () => {
     // Act
     const summary = Protocol.summarize([
-      write(file, 'a', 'b'),
-      remove(extra, 'g'),
+      writeStep(file, 'a', 'b'),
+      removeStep(extra, 'g'),
     ]);
 
     // Assert

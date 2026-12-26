@@ -123,7 +123,7 @@ describe('BookValues.create', () => {
 });
 
 describe('BookValues.listSetters', () => {
-  it("should set each parameter by core's chapter first, then by the others", () => {
+  it("should set each parameter by core's chapter first, then by the others, skipping a value of no kind", () => {
     // Arrange
     const react = buildChapter('react', {
       depth: {
@@ -135,6 +135,10 @@ describe('BookValues.listSetters', () => {
       depth: {
         holdsIn: [],
         value: 2,
+      },
+      name: {
+        holdsIn: [],
+        value: true,
       },
     });
 
@@ -151,10 +155,17 @@ describe('BookValues.listSetters', () => {
     ]);
 
     // Assert
-    expect(setters.get('depth')).toStrictEqual([
-      buildSetter('core', buildNumber(2)),
-      buildBookSetter('base', 'react', buildNumber(3)),
-    ]);
+    expect(setters).toStrictEqual(
+      new Map([
+        [
+          'depth',
+          [
+            buildSetter('core', buildNumber(2)),
+            buildBookSetter('base', 'react', buildNumber(3)),
+          ],
+        ],
+      ]),
+    );
   });
 });
 

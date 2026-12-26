@@ -53,6 +53,27 @@ describe('request', () => {
     expect(failure).toStrictEqual(new ReleaseSourceError(ReleaseSourceFailure.Redirected));
   });
 
+  it('should join a body that comes in parts', async () => {
+    // Arrange
+    const { fetch } = createFetchFake({
+      [`${API}/a`]: {
+        body: [
+          'ab',
+          'cd',
+        ],
+      },
+    });
+
+    // Act
+    const answer = await send(fetch);
+
+    // Assert
+    expect(answer).toStrictEqual({
+      body: new TextEncoder().encode('abcd'),
+      status: 200,
+    });
+  });
+
   it('should cancel the rest of a body past its bound', async () => {
     // Arrange
     const cancelled: unknown[] = [];
@@ -239,5 +260,17 @@ describe('checkAnswered', () => {
 
     // Assert
     expect(check).toThrow(new ReleaseSourceError(code));
+  });
+
+  it('should pass the last of the statuses that mean success', () => {
+    // Act
+    const check = () =>
+      checkAnswered({
+        body: new Uint8Array(),
+        status: 299,
+      });
+
+    // Assert
+    expect(check).not.toThrow();
   });
 });

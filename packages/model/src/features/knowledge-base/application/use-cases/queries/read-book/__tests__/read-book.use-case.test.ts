@@ -33,7 +33,7 @@ describe('createReadBook', () => {
       condition: 'a rule file has no front matter',
       fake: bareRuled,
       found: [
-        'no-front-matter keep-bare',
+        'no-front-matter | keep-bare',
       ],
       name: 'std',
     },
@@ -41,10 +41,10 @@ describe('createReadBook', () => {
       condition: 'it cannot decode a file',
       fake: fakeLibrary,
       found: [
-        'book-record-missing broken',
-        'chapter-record-missing core core',
-        'record-file-missing core markers.yaml',
-        `unreadable core/vocabulary.yaml ${YamlRefusal.Unparsable}`,
+        'book-record-missing | broken',
+        'chapter-record-missing | core | core',
+        'record-file-missing | core | markers.yaml',
+        `unreadable | core/vocabulary.yaml | ${YamlRefusal.Unparsable}`,
       ],
       name: 'broken',
     },

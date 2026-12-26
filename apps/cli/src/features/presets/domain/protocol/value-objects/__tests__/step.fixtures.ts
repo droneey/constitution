@@ -1,6 +1,6 @@
-import type { Step } from '../../../domain/protocol/value-objects';
-import { StepKind } from '../../../domain/protocol/value-objects';
-import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
+import type { Step } from '../step.value-object';
+import { StepKind } from '../step.value-object';
 
 const TEMPORARY_FOLDER = '.droneey/constitution/presets.gen/.tmp';
 

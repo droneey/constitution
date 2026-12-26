@@ -95,10 +95,10 @@ describe('createCheckBook', () => {
 
     // Assert
     expect(writeMeanings(findings)).toStrictEqual([
-      'refers-outside-scope module.lib concept std/module std/python',
-      'names-nothing keep-plain rule fact_type code-does-thing',
-      'names-nothing keep-tiny rule fact_type code-does-thing',
-      'record-unused module.lib marker',
+      'refers-outside-scope | module.lib | concept | std/module | std/python',
+      'names-nothing | keep-plain | rule | fact_type | code-does-thing',
+      'names-nothing | keep-tiny | rule | fact_type | code-does-thing',
+      'record-unused | module.lib | marker',
     ]);
   });
 
@@ -111,10 +111,10 @@ describe('createCheckBook', () => {
 
     // Assert
     expect(writeMeanings(findings)).toStrictEqual([
-      'book-record-missing broken',
-      'chapter-record-missing core core',
-      'record-file-missing core markers.yaml',
-      `unreadable core/vocabulary.yaml ${YamlRefusal.Unparsable}`,
+      'book-record-missing | broken',
+      'chapter-record-missing | core | core',
+      'record-file-missing | core | markers.yaml',
+      `unreadable | core/vocabulary.yaml | ${YamlRefusal.Unparsable}`,
     ]);
   });
 

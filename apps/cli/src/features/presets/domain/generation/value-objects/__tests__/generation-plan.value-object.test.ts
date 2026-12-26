@@ -162,13 +162,13 @@ describe('GenerationPlan.create', () => {
     });
   });
 
-  it('should plan the generated files, and skip a unit read from no folder, when every file is written', () => {
+  it('should plan the generated files, a copy as text whatever its extension, and skip a unit read from no folder, when every file is written', () => {
     // Act
     const planned = plan({
       units: [
         buildUnit('', [
           buildSettings(`${PRESETS}/a.json`, readTree('{a: 1}')),
-          buildCopy(`${PRESETS}/a.js`, 'gen', 'a.js'),
+          buildCopy(`${PRESETS}/copied.json`, 'gen', 'a.js'),
         ]),
         buildUnit('/x', [
           buildSettings(`${PRESETS}/b.json`, new Map()),
@@ -190,7 +190,7 @@ describe('GenerationPlan.create', () => {
           {
             content: 'export {};\n',
             format: FileFormat.Text,
-            path: buildPath(`${PRESETS}/a.js`),
+            path: buildPath(`${PRESETS}/copied.json`),
             unit: buildPath(''),
           },
         ],
