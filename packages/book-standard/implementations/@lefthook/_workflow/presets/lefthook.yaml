@@ -2,10 +2,10 @@ staged-secret-scan-in-pre-commit:
   - ${constitution.presets}/lefthook/lefthook.yaml:
       pre-commit:
         jobs[name=secrets]:
-          # Why: betterleaks reads the history itself and follows renames, so a secret whose file leaves a
-          # path its settings skip goes unseen; git's patches with renames off show every line anew.
-          # The rest keeps a person's own git settings from changing what the patch shows.
-          run: bash -o pipefail -c 'git diff --cached --no-renames --no-ext-diff
+          # Why: with renames off, git's patch shows every line of a file that leaves a path the settings
+          # of betterleaks skip. The rest keeps a person's own git settings from hiding a line
+          # or changing what the patch shows.
+          run: bash -o pipefail -c 'git diff --cached --text --no-renames --no-ext-diff
             --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
             betterleaks stdin --git-diff --config .betterleaks.toml
             --ignore-file .betterleaksignore --redact --no-banner'

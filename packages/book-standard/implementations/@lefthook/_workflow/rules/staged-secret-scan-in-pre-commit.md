@@ -33,5 +33,9 @@ pre-commit:
   parallel: true
   jobs:
     - name: secrets
-      run: git diff --cached --no-renames --no-textconv | betterleaks stdin --git-diff --redact
+      run: >-
+        bash -o pipefail -c 'git diff --cached --text --no-renames --no-ext-diff
+        --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |
+        betterleaks stdin --git-diff --config .betterleaks.toml
+        --ignore-file .betterleaksignore --redact --no-banner'
 ```

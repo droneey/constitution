@@ -47,7 +47,7 @@ pre-commit:
         - packages/model/**
         - packages/stryker-bun/**
     - name: secrets
-      run: bash -o pipefail -c 'git diff --cached --no-renames --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --config .betterleaks.toml --ignore-file .betterleaksignore --redact --no-banner'
+      run: bash -o pipefail -c 'git diff --cached --text --no-renames --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ | betterleaks stdin --git-diff --config .betterleaks.toml --ignore-file .betterleaksignore --redact --no-banner'
 commit-msg:
   jobs:
     - name: commit-header-length
