@@ -210,12 +210,13 @@ describe('listBasesFindings', () => {
       bases: [
         buildPlainBase('python', 'two.toml: { y: tabs, z: [1] }'),
         buildPlainBase('toml', 'two.toml: { y: spaces, z: [2] }'),
-        {
-          ...buildPlainBase('python', 'two.toml: { y: mixed }'),
+        buildBase({
+          chapter: 'python',
+          files: readYamlMap('two.toml: { y: mixed }'),
           with: [
             'toml',
           ],
-        },
+        }),
         buildPlainBase('toml', 'two.toml: { y: spaces }'),
       ],
     };

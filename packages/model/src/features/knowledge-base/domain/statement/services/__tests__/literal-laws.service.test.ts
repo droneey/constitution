@@ -91,6 +91,10 @@ const typescript: ChapterRecord = {
         holdsIn: [],
         value: 300,
       },
+      style: {
+        holdsIn: [],
+        value: ' ',
+      },
     }),
   ),
 };

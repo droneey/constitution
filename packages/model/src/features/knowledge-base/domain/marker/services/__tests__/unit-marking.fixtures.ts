@@ -63,7 +63,7 @@ const markFiles: BookFilesOf = {
   'languages/@python/vocabulary.yaml': buildVocabulary(),
   'languages/@python/_code/markers.yaml': buildYamlFile(`
     - { id: dependency.py, concept: dependency, host: manifest, regex: ^dep }
-    - { id: code.header, concept: code, host: code, tree-sitter: { grammars: [python], query: (comment) } }
+    - { id: code.header, concept: code, host: code, tree-sitter: { grammars: [python], query: (comment) }, neg: [c = 1] }
   `),
   'languages/@python/_code/vocabulary.yaml': buildVocabulary(),
   'languages/@js/chapter.yaml': buildChapter(),

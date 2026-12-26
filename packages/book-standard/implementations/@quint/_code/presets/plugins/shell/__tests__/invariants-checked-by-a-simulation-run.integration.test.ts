@@ -122,7 +122,7 @@ describe('invariants-checked-by-a-simulation-run.sh', () => {
       'its invariants are a def': 'def invariants = and { true }\n',
       'its name only starts with invariants': 'val invariantsOfTheBank = and { true }\n',
     }),
-  )('should leave a file to quint test when %s', (_condition, text) => {
+  )('should not run quint when %s', (_condition, text) => {
     // Act
     const { calls, status } = runInvariants('1 1 model.qnt', {
       files: {

@@ -29,6 +29,11 @@ describe('readRelease', () => {
     },
     {
       cause: 'ZodError',
+      condition: 'its version is not a release',
+      manifest: '{ "version": "next" }',
+    },
+    {
+      cause: 'ZodError',
       condition: 'its version carries a prefix',
       manifest: '{ "version": "v1.2.3" }',
     },

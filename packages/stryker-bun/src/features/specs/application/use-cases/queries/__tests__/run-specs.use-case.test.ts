@@ -65,6 +65,24 @@ describe('createRunSpecs', () => {
       },
     },
     {
+      condition: 'no spec loads the mutant’s file',
+      input: {
+        isCoverageRecorded: false,
+        mutant: {
+          filePath: UnitRelativePath.create('src/lonely.ts'),
+          id: '7',
+        },
+      },
+      specs: {
+        activeMutantId: '7',
+        isCoverageRecorded: false,
+        specPaths: [],
+      },
+      specRun: {
+        status: SpecRunStatus.Passed,
+      },
+    },
+    {
       condition: 'it records the coverage of every spec',
       input: {
         isCoverageRecorded: true,

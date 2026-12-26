@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import { writeVariable } from '../../../domain/document/value-objects';
 import { FindingCode, LawFamily } from '../../../domain/finding/value-objects';
+import { RuleSection } from '../../../domain/rule/value-objects';
 import { describeFinding } from '../finding.renderer';
 
 const describeWritten = (written: string): string => {
@@ -66,7 +67,7 @@ describe('describeFinding', () => {
         'spoon: its definition marks `ladle`, which names no concept',
       'duplicate-id | platforms/@python | languages/@python':
         'spoon: the id is written again, at `platforms/@python`, `languages/@python`',
-      'empty-section | Examples': 'spoon: its `## Examples` is empty',
+      [`empty-section | ${RuleSection.Examples}`]: 'spoon: its `## Examples` is empty',
       'entry-literal-is-parameter | max-lines | 100 | core/presets/tool.yaml':
         'spoon: in `core/presets/tool.yaml`, its entry writes `100`, the value of parameter `max-lines`',
       'entry-literal-is-place | module | src/ | core/presets/tool.yaml':
@@ -119,7 +120,7 @@ describe('describeFinding', () => {
       'missing-field | id': 'spoon: misses the field `id`',
       'missing-field | glob | regex | tree-sitter | event':
         'spoon: writes none of `glob`, `regex`, `tree-sitter`, `event`',
-      'missing-section | Why': 'spoon: misses its `## Why`',
+      [`missing-section | ${RuleSection.Why}`]: 'spoon: misses its `## Why`',
       'names-a-specific-chapter | react | with':
         'spoon: its `with` names the specific chapter `react`',
       'names-nothing | rule | about | ladle':
