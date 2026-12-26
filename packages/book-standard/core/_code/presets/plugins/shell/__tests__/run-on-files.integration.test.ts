@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'bun:test';
 
 import type { RepoState } from './shell-script.fixtures.ts';
-import { callsOf, layFakes, layRepo, runScript } from './shell-script.fixtures.ts';
+import { callsOf, layFakes, layFolder, layRepo, runScript } from './shell-script.fixtures.ts';
 
 const script = path.resolve(import.meta.dir, '..', 'run-on-files.sh');
 
@@ -293,5 +293,22 @@ describe('run-on-files.sh', () => {
 
     // Assert
     expect(status).not.toBe(0);
+  });
+
+  it('should fail when git fails to list the files', () => {
+    // Arrange
+    const fakes = layFakes({
+      git: 'exit 128',
+      tool: 'exit 0',
+    });
+
+    // Act
+    const { status } = runScript(script, '*.sh -- tool', {
+      cwd: layFolder(),
+      fakes,
+    });
+
+    // Assert
+    expect(status).toBe(128);
   });
 });
