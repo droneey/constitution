@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, mock } from 'bun:test';
 
+import type { ComponentProps, ReactElement } from 'react';
+
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import type { UserEvent } from '@testing-library/user-event';
 import userEvent from '@testing-library/user-event';
@@ -11,13 +13,33 @@ import {
   TOKEN_VALUES,
 } from '#/react-dom/__tests__/styles.fixtures';
 
+import { Popover } from '../popover';
 import { PopoverAlign, PopoverPositionMethod, PopoverWidth } from '../popover.constants';
-import { createOpenPopover, createPopover } from './popover.fixtures';
 
 afterEach(() => {
   cleanup();
   removeStylesheets();
 });
+
+const createPopover = (
+  popoverProps: Omit<ComponentProps<typeof Popover>, 'children'> = {},
+  panelProps: Omit<ComponentProps<typeof Popover.Panel>, 'children'> = {},
+): ReactElement => (
+  <Popover {...popoverProps}>
+    <Popover.Trigger>Versions</Popover.Trigger>
+    <Popover.Panel {...panelProps}>0.80.0</Popover.Panel>
+  </Popover>
+);
+
+const createOpenPopover = (
+  panelProps: Omit<ComponentProps<typeof Popover.Panel>, 'children'> = {},
+): ReactElement =>
+  createPopover(
+    {
+      defaultOpen: true,
+    },
+    panelProps,
+  );
 
 const getTrigger = (): HTMLElement =>
   screen.getByRole('button', {

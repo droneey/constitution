@@ -94,19 +94,24 @@ describe('createGenerateBrand', () => {
     },
   );
 
-  it('should draw a badge and the mark in the light gradient, which reads on either theme', async () => {
+  it('should draw each badge, with its label or none, and the mark in the light gradient, which reads on either theme', async () => {
     // Act
     const files = await generateFiles(brandFields);
 
     // Assert
     expect([
       files.get('badges/claude-code.svg'),
+      files.get('badges/license.svg'),
       files.get('diamond.svg'),
     ]).toStrictEqual([
       `badge ${JSON.stringify({
         gradient: LIGHT_GRADIENT,
         label: 'made for',
         value: 'Claude Code',
+      })}`,
+      `badge ${JSON.stringify({
+        gradient: LIGHT_GRADIENT,
+        value: 'MIT',
       })}`,
       `mark ${JSON.stringify(LIGHT_GRADIENT)}`,
     ]);

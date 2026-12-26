@@ -272,20 +272,32 @@ describe('readPresets', () => {
     });
 
     // Assert
-    expect(read.entries).toStrictEqual([
-      {
-        file: ruffFile,
-        files: readYamlMap('a.json: {}'),
-        isWhole: false,
-        place: pythonPlace,
-        presetFile: ruffFile,
-        rule: 'r-a',
-        tool: 'python',
-        with: [
-          'toml',
-        ],
-      },
-    ]);
+    expect(read).toStrictEqual({
+      bases: [],
+      entries: [
+        {
+          file: ruffFile,
+          files: readYamlMap('a.json: {}'),
+          isWhole: false,
+          place: pythonPlace,
+          presetFile: ruffFile,
+          rule: 'r-a',
+          tool: 'python',
+          with: [
+            'toml',
+          ],
+        },
+      ],
+      findings: [
+        buildRecordFinding(
+          FindingCode.WrongType,
+          'r-a',
+          FindingReason.ChapterIdExpected,
+          'with[2]',
+        ),
+      ],
+      uncopied: [],
+    });
   });
 
   it('should read the bases and entries of the preset files, and the files no entry copies', () => {

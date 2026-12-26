@@ -487,7 +487,7 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     expect(failure).toHaveProperty('cause');
   });
 
-  it('should keep the cause when a file of a release lies where a folder must go', async () => {
+  it('should fail with EntryClash, keeping the cause, when a file of a release lies where a folder must go', async () => {
     // Arrange
     const { staging } = await openStaging();
 
@@ -510,6 +510,7 @@ describe('createFileSystemSiteOutput at its bounds and on a stop', () => {
     );
 
     // Assert
+    expect(failure).toHaveProperty('code', SiteOutputFailure.EntryClash);
     expect(failure).toHaveProperty('cause.code', 'ENOTDIR');
   });
 

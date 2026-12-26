@@ -10,6 +10,7 @@ import type { Progress } from '#/features/releases/application/types';
 import { ProgressKind } from '#/features/releases/application/types';
 import { createArchive } from '#/features/releases/infrastructure/archive/__tests__/archive.fixtures';
 import { createFetchFake } from '#/features/releases/infrastructure/github/__tests__/fetch.fake';
+import type { GitHubAnswers } from '#/features/releases/infrastructure/github/__tests__/github.fixtures';
 import {
   createArchiveAnswers,
   createGitHubAnswers,
@@ -67,14 +68,23 @@ const reported = (kind: ProgressKind, version: string): Progress => ({
 const start = async (
   given: readonly string[],
   {
+    answers = {},
+    keptReleases = '1',
     stopAt,
     tokenFile = '/no/such/token',
   }: {
+    answers?: Partial<GitHubAnswers>;
+    keptReleases?: string;
     stopAt?: string;
     tokenFile?: string;
   } = {},
 ) => {
-  const fake = createFetchFake(createGitHubAnswers(createArchiveAnswers(archive)));
+  const fake = createFetchFake(
+    createGitHubAnswers({
+      ...createArchiveAnswers(archive),
+      ...answers,
+    }),
+  );
   const interrupts: (() => void)[] = [];
   const written: string[] = [];
   const exitCode = await runProgram({
@@ -84,7 +94,7 @@ const start = async (
         tokenFile,
       }),
       // biome-ignore lint/style/useNamingConvention: the variable's own name
-      KEPT_RELEASES: '1',
+      KEPT_RELEASES: keptReleases,
     },
     fetch: (url, init) => {
       const answer = fake.fetch(url, init);
@@ -176,6 +186,73 @@ describe('the releases program', () => {
         reported(ProgressKind.ServingCurrent, '0.98.0'),
         reported(ProgressKind.Latest, '0.97.0'),
       ]),
+    });
+  });
+
+  it('should ask GitHub nothing and publish the current build alone when it keeps no release', async () => {
+    // Arrange
+    const workspace = createWorkspace();
+
+    // Act
+    const run = await start(workspace.arguments, {
+      keptReleases: '0',
+    });
+
+    // Assert
+    expect({
+      exitCode: run.exitCode,
+      requests: run.requests,
+      versions: readFileSync(join(workspace.output, 'site/versions.json'), 'utf8'),
+    }).toStrictEqual({
+      exitCode: 0,
+      requests: [],
+      versions: '{"latest":"0.98.0","versions":["0.98.0"]}',
+    });
+  });
+
+  it('should end with 2 and ask GitHub nothing when KEPT_RELEASES is malformed', async () => {
+    // Arrange
+    const workspace = createWorkspace();
+
+    // Act
+    const run = await start(workspace.arguments, {
+      keptReleases: 'many',
+    });
+
+    // Assert
+    expect({
+      exitCode: run.exitCode,
+      requests: run.requests,
+    }).toStrictEqual({
+      exitCode: 2,
+      requests: [],
+    });
+  });
+
+  it('should end with 1 and leave nothing when a download fails', async () => {
+    // Arrange
+    const workspace = createWorkspace();
+
+    // Act
+    const run = await start(workspace.arguments, {
+      answers: {
+        archive: {
+          status: 500,
+        },
+      },
+    });
+
+    // Assert
+    expect({
+      exitCode: run.exitCode,
+      left: readdirSync(workspace.root).toSorted(),
+    }).toStrictEqual({
+      exitCode: 1,
+      left: [
+        'build',
+        'github_token',
+        'package.json',
+      ],
     });
   });
 

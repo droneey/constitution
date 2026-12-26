@@ -32,6 +32,11 @@ describe('measureTomlNesting', () => {
       text: ']][[[',
     },
     {
+      condition: 'escapes a quote in a basic string',
+      levels: 0,
+      text: 'a = "\\"[["\n',
+    },
+    {
       condition: 'ends a literal string at a backslash and a quote',
       levels: 1,
       text: "a = '\\' [1]\n",

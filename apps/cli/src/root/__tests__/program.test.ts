@@ -97,6 +97,20 @@ const buildHolding = (answer?: string): Partial<ProgramDependencies> => ({
   writePresets: ({ confirmed, isForced }) => (isForced || confirmed.length > 0 ? written : held),
 });
 
+const recordProjects = (projects: string[]): Partial<ProgramDependencies> => ({
+  ask: async () => 'y',
+  checkPresets: ({ project }) => {
+    projects.push(project);
+
+    return buildChecked();
+  },
+  writePresets: ({ confirmed, project }) => {
+    projects.push(project);
+
+    return confirmed.length > 0 ? written : held;
+  },
+});
+
 const countLines = (text: string): number => text.split('\n').filter((line) => line !== '').length;
 
 describe('constitution presets write and check', () => {
@@ -268,32 +282,27 @@ describe('constitution presets write and check', () => {
   );
 
   it.each([
-    'write',
-    'check',
+    {
+      command: 'presets write --project p',
+      condition: 'when its person confirms a write',
+      ran: '/work/p /work/p',
+    },
+    {
+      command: 'presets check --project p',
+      condition: 'when it checks',
+      ran: '/work/p',
+    },
   ])(
-    'should run in the project named from the working folder when %s is given one',
-    async (name) => {
+    'should run each time in the project named from the working folder $condition',
+    async ({ command, ran }) => {
       // Arrange
       const projects: string[] = [];
 
       // Act
-      await runProgram(`presets ${name} --project p`, {
-        checkPresets: ({ project }) => {
-          projects.push(project);
-
-          return buildChecked();
-        },
-        writePresets: ({ project }) => {
-          projects.push(project);
-
-          return written;
-        },
-      });
+      await runProgram(command, recordProjects(projects));
 
       // Assert
-      expect(projects).toStrictEqual([
-        '/work/p',
-      ]);
+      expect(projects.join(' ')).toBe(ran);
     },
   );
 
