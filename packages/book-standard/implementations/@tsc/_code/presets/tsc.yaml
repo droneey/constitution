@@ -114,3 +114,11 @@ nestjs-keeps-decorator-metadata:
         incremental: true
         emitDecoratorMetadata: true
         experimentalDecorators: true
+  - with:
+      - bun
+    # Why: Bun reads no `extends` that is a list, the form the root file imports by,
+    # so the specs it runs find these two in the root file alone.
+    tsconfig.json:
+      compilerOptions:
+        emitDecoratorMetadata: true
+        experimentalDecorators: true
