@@ -42,7 +42,8 @@ const renderLitteringSpec = (end: string): string =>
   `import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';\nimport { join } from 'node:path';\nimport { test } from 'bun:test';\n\ntest('should hold', async () => {\n  mkdirSync(join(process.env.TMPDIR, 'left/shut'), { recursive: true });\n  writeFileSync(join(process.env.TMPDIR, 'left/shut/file'), '');\n  chmodSync(join(process.env.TMPDIR, 'left/shut'), 0);\n  writeFileSync('littered', '');\n  ${end}\n}, 60_000);\n`;
 
 // Why: the runaway spec imitates Stryker's instrumented code, which counts each hit of the active
-// mutant when the runner names a hit count, in a loop that mutant would keep going a thousand times.
+// mutant when the runner names a hit count,
+// in a loop that mutant would keep going a thousand times.
 const MISBEHAVING_UNIT: Files = {
   'bunfig.mutation.toml': '[test]\n',
   [emptyingSpecPath]:

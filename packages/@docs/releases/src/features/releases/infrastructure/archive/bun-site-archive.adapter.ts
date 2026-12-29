@@ -15,7 +15,8 @@ const gunzip = (archive: Uint8Array): Uint8Array => {
       maxOutputLength: MAX_UNPACKED_BYTES,
     });
   } catch (error) {
-    // Why: zlib throws a RangeError for output past `maxOutputLength`, and an Error for a damaged input.
+    // Why: zlib throws a RangeError for output past `maxOutputLength`,
+    // and an Error for a damaged input.
     throw new SiteArchiveError(
       error instanceof RangeError ? SiteArchiveFailure.TooLarge : SiteArchiveFailure.Unreadable,
       {

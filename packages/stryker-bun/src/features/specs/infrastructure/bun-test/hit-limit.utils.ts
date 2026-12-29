@@ -10,7 +10,10 @@ interface HitLimitHost {
 // Why: the mutant run writes a whole number of hits, or `Infinity` for a mutant with no limit.
 const HIT_LIMIT_PATTERN = /^(?:\d+|Infinity)$/u;
 
-/** @throws {RangeError} when the run hands no hit limit, as a `bun test` the runner did not start */
+/**
+ * @throws {RangeError} when the run hands no hit limit,
+ * as a `bun test` the runner did not start
+ */
 const parseHitLimit = (text: string | undefined): number => {
   if (!HIT_LIMIT_PATTERN.test(String(text))) {
     // Stryker disable next-line StringLiteral: the message only a person reads
@@ -25,7 +28,10 @@ const parseHitLimit = (text: string | undefined): number => {
 // from its hits in the dry run; the run ends the moment it does, as a spec that catches the error
 // the instrumented code throws would let the loop run on, and a run that stops at its first
 // failure runs no hook after it.
-/** @throws {RangeError} when the run hands no hit limit, as a `bun test` the runner did not start */
+/**
+ * @throws {RangeError} when the run hands no hit limit,
+ * as a `bun test` the runner did not start
+ */
 const limitHits = (host: HitLimitHost): void => {
   const hitLimit = parseHitLimit(host.env[HIT_LIMIT_VARIABLE]);
   host.globalScope.__stryker__ ??= {};

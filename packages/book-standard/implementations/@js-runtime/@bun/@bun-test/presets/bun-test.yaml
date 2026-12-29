@@ -1,8 +1,8 @@
 '*':
   - with:
       - tsc
-    # Why: an editor reads a file by the nearest tsconfig.json that holds it, and the unit's own holds
-    # no generated file.
+    # Why: an editor reads a file by the nearest tsconfig.json that holds it,
+    # and the unit's own holds no generated file.
     ${constitution.presets}/bun-test/tsconfig.json:
       extends: ../tsc/tsconfig.json
       include:

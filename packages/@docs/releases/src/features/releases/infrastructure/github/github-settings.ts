@@ -16,7 +16,8 @@ const DEFAULT_TOKEN_FILE = '/run/secrets/github_token';
 const REPOSITORY = /^[\w.-]+\/[\w.-]+$/u;
 const HTTPS = 'https:';
 
-// Why: each URL is a base the program resolves paths against, so it ends in a slash, as a folder does.
+// Why: each URL is a base the program resolves paths against,
+// so it ends in a slash, as a folder does.
 const parseHttpsUrl = (text: string): URL | undefined => {
   const url = URL.parse(text.endsWith('/') ? text : `${text}/`);
 

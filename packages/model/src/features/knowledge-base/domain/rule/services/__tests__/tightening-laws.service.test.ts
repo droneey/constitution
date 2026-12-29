@@ -32,7 +32,8 @@ const readFacts = (written: YamlValue): RuleFacts => {
   };
 };
 
-// Why: each rule is written by its facts, and its place as its home and then the chapters of its with.
+// Why: each rule is written by its facts,
+// and its place as its home and then the chapters of its with.
 const readContents = (rules: string, places = '{ narrow: [core], wide: [core] }'): Contents =>
   buildContents({
     concepts: {

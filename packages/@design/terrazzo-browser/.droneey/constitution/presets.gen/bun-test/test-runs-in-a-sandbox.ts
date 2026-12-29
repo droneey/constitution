@@ -96,5 +96,6 @@ for (const resolver of [
   }
 }
 
-// Why: a named import of a built-in module keeps the function the module was loaded with until this.
+// Why: a named import of a built-in module keeps the function
+// the module was loaded with until this.
 syncBuiltinESMExports();

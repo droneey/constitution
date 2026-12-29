@@ -37,10 +37,12 @@ one-check-runs-every-tool:
       - betterleaks
     ${unit.top}/package.json:
       scripts:
-        # Why: betterleaks reads the history itself and follows renames, so a secret whose file leaves a
-        # path its settings skip goes unseen; git's patches with renames off show every line anew,
+        # Why: betterleaks reads the history itself and follows renames,
+        # so a secret whose file leaves a path its settings skip goes unseen;
+        # git's patches with renames off show every line anew,
         # and a merge's own lines when it is compared with its first parent.
-        # The rest keeps a person's own git settings from hiding a line or changing what the patch shows.
+        # The rest keeps a person's own git settings from hiding a line
+        # or changing what the patch shows.
         check:secrets:betterleaks: bash -o pipefail -c 'git log --all --patch --root
           --diff-merges=first-parent --text --no-renames --no-ext-diff
           --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ |

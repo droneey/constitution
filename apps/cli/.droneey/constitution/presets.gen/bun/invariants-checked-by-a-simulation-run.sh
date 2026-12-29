@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Why: quint run reads one module at a time, so each file it is handed that joins its invariants in
-# `val invariants` is explored apart; a test, or a module of definitions alone, holds none: quint test
-# runs the first, and the files that import the second parse it.
+# `val invariants` is explored apart; a test, or a module of definitions alone, holds none:
+# quint test runs the first, and the files that import the second parse it.
 set -euo pipefail
 if ((BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404)); then
   shopt -s inherit_errexit
