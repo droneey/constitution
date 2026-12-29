@@ -1,12 +1,15 @@
-import { MARKDOWN_EXTENSION, PATH_SEPARATOR } from '../../shared/constants';
+import {
+  CHAPTER_MARK,
+  MARKDOWN_EXTENSION,
+  PATH_SEPARATOR,
+  SLICE_MARK,
+} from '../../shared/constants';
 import { siteLayers } from '../../source/constants';
 import { stripMarkdownExtension } from './markdown.utils';
 
-const CHAPTER_MARK = '@';
-
-const SLICE_MARK = '_';
-
 const RULES_FOLDER = 'rules';
+
+const VOCABULARY_FILE = '/vocabulary.yaml';
 
 interface BookTarget {
   readonly hash: string;
@@ -30,11 +33,14 @@ const formatBookPage = (
     PATH_SEPARATOR,
   )}${slice === undefined ? '' : `${SLICE_SEPARATOR}${slice.slice(SLICE_MARK.length)}`}`;
 
-// Why: a page shows a folder from a layer down to a slice's rules, and a rule's file at its anchor;
-// GitHub, the rest.
+// Why: a page shows a folder from a layer down to a slice's rules, a rule's file at its anchor,
+// and a term of the folder's vocabulary at its id; GitHub, the rest.
 const parseBookTarget = (bookPath: string, hash: string): BookTarget | undefined => {
+  const isTerm = hash !== '' && bookPath.endsWith(VOCABULARY_FILE);
   // Stryker disable next-line StringLiteral: a split holds at least one part, so the layer's default is never read
-  const [layer = '', ...below] = bookPath.split(PATH_SEPARATOR);
+  const [layer = '', ...below] = (
+    isTerm ? bookPath.slice(0, -VOCABULARY_FILE.length) : bookPath
+  ).split(PATH_SEPARATOR);
   const chapterCount = below.findIndex((segment) => !segment.startsWith(CHAPTER_MARK));
   const chapters = chapterCount === -1 ? below : below.slice(0, chapterCount);
   const [slice, folder, file, ...deeper] = below.slice(chapters.length);
@@ -43,7 +49,7 @@ const parseBookTarget = (bookPath: string, hash: string): BookTarget | undefined
     !siteLayers.includes(layer) ||
     deeper.length > 0 ||
     (slice !== undefined && !slice.startsWith(SLICE_MARK)) ||
-    (folder !== undefined && folder !== RULES_FOLDER) ||
+    (folder !== undefined && (isTerm || folder !== RULES_FOLDER)) ||
     (file !== undefined && !file.endsWith(MARKDOWN_EXTENSION))
   ) {
     return;

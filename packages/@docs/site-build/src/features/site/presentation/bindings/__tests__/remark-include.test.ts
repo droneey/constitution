@@ -11,16 +11,18 @@ import { VFile } from 'vfile';
 
 import { captureFailure } from '#/__tests__/failure.fixtures';
 
+import { createBookTermFixture } from '../../../__tests__/site.fixtures';
 import type { ReadPageMarkdownUseCase } from '../../../application/use-cases/queries';
 import { SourceFailure } from '../../../domain/source/errors';
 import { parseTree, stripPositions } from '../../utils/__tests__/mdast.fixtures';
+import type { FindLinkedTerm } from '../find-linked-term';
 import { remarkInclude } from '../remark-include';
 
 const targetText = [
   '# Target',
   '> What the target says.',
   "## In a project's own files",
-  'See [the other](other.md#part), [a deeper one](deeper/other.md), [this one](#local), [a site](https://example.com) and ![a mark](mark.svg).',
+  'See [the other](other.md#part#more), [a deeper one](deeper/other.md), [this one](#local), [a site](https://example.com) and ![a mark](mark.svg).',
   'Levels.',
   '[ref]: other.md',
   '### Levels',
@@ -32,7 +34,7 @@ const targetText = [
 ].join('\n\n');
 
 const ownFilesRebased = [
-  'See [the other](reference/other.md#part), [a deeper one](reference/deeper/other.md), [this one](reference/target.md#local), [a site](https://example.com) and ![a mark](reference/mark.svg).',
+  'See [the other](reference/other.md#part#more), [a deeper one](reference/deeper/other.md), [this one](reference/target.md#local), [a site](https://example.com) and ![a mark](reference/mark.svg).',
   'Levels.',
   '[ref]: reference/other.md',
 ].join('\n\n');
@@ -44,6 +46,8 @@ const HOST_OF_NESTED = '[Inner](nested.md#inner "include")';
 
 const ROOT = '/repository';
 
+const HOST = 'docs/host.md';
+
 const markdowns = new Map(
   Object.entries({
     [join(ROOT, 'docs/a.md')]: '[A](b.md "include")',
@@ -51,11 +55,47 @@ const markdowns = new Map(
     [join(ROOT, 'docs/nested.md')]:
       '# Nested\n\n## Inner\n\n[Target](reference/target.md#levels "include")',
     [join(ROOT, 'docs/reference/target.md')]: targetText,
+    [join(ROOT, 'docs/words.md')]:
+      '# Words\n\n## Unit\n\n[Unit](../book/vocabulary.yaml#unit "include")',
+    [join(ROOT, 'book/vocabulary.yaml')]: 'concepts:\n- id: ghost\n  definition: null\n',
     [join(ROOT, 'docs/self.md')]: '# Self\n\n## Part\n\n[Part](#part "include")',
   }),
 );
 
 const readPageMarkdown: ReadPageMarkdownUseCase = (file) => markdowns.get(file);
+
+const TERM_URL = '../book/vocabulary.yaml#unit';
+
+const UNDEFINED_TERM_URL = '../book/vocabulary.yaml#ghost';
+
+const HOST_OF_NESTED_TERM = '[Unit](words.md#unit "include")';
+
+const HOST_OF_TERM = '## Unit\n\n[Unit](../book/vocabulary.yaml#unit "include")\n\nAfter.';
+
+const definitions = new Map([
+  [
+    `${join(ROOT, HOST)} ${TERM_URL}`,
+    'A **unit** is a folder.',
+  ],
+  [
+    `${join(ROOT, 'docs/words.md')} ${TERM_URL}`,
+    'A **unit** is a folder.',
+  ],
+  [
+    `${join(ROOT, HOST)} ${UNDEFINED_TERM_URL}`,
+    '',
+  ],
+]);
+
+const findLinkedTerm: FindLinkedTerm = (from, url) => {
+  const definition = definitions.get(`${from} ${url}`);
+
+  return definition === undefined
+    ? undefined
+    : createBookTermFixture({
+        definition,
+      });
+};
 
 // Why: the site's processor parses with its own syntax extensions;
 // this one, as plainly as the fixtures' trees.
@@ -63,12 +103,11 @@ const parser = unified().use(function parseMarkdown(this: Processor) {
   this.parser = (document): Root => fromMarkdown(document);
 });
 
-const HOST = 'docs/host.md';
-
 const include = (host: string, path: string | undefined): Root => {
   const tree = parseTree(host);
 
   remarkInclude.call(parser, {
+    findLinkedTerm,
     readPageMarkdown,
   })(
     tree,
@@ -137,6 +176,22 @@ describe('remarkInclude', () => {
       ],
       host: HOST_OF_NESTED,
     },
+    {
+      condition: "the link names a term, whose text is the term's definition",
+      expected: [
+        '## Unit',
+        'A **unit** is a folder.',
+        'After.',
+      ],
+      host: HOST_OF_TERM,
+    },
+    {
+      condition: 'the included section includes a term in its turn',
+      expected: [
+        'A **unit** is a folder.',
+      ],
+      host: HOST_OF_NESTED_TERM,
+    },
   ])('should put the linked text in its place when $condition', ({ expected, host }) => {
     // Act
     const tree = include(host, HOST);
@@ -150,7 +205,7 @@ describe('remarkInclude', () => {
       condition: 'the link names a section',
       expected: [
         '## Part',
-        'See [the other](other.md#part), [a deeper one](deeper/other.md), [this one](#local), [a site](https://example.com) and ![a mark](mark.svg).',
+        'See [the other](other.md#part#more), [a deeper one](deeper/other.md), [this one](#local), [a site](https://example.com) and ![a mark](mark.svg).',
         'Levels.',
         '[ref]: other.md',
         '### Levels',
@@ -166,6 +221,22 @@ describe('remarkInclude', () => {
       ],
       host: HOST_OF_NESTED,
     },
+    {
+      condition: "the link names a term, whose source is the term's definition",
+      expected: [
+        '## Unit',
+        'A **unit** is a folder.',
+        'After.',
+      ],
+      host: HOST_OF_TERM,
+    },
+    {
+      condition: 'the included section includes a term in its turn',
+      expected: [
+        'A **unit** is a folder.',
+      ],
+      host: HOST_OF_NESTED_TERM,
+    },
   ])(
     'should put the linked source in its place in the text for language models when $condition',
     ({ expected, host }) => {
@@ -178,6 +249,7 @@ describe('remarkInclude', () => {
 
       // Act
       remarkInclude.call(parser, {
+        findLinkedTerm,
         readPageMarkdown,
       })(tree, file);
 
@@ -225,12 +297,28 @@ describe('remarkInclude', () => {
       host: '[Missing](reference/missing.md "include")',
     },
     {
+      condition: 'the linked term has no definition',
+      details: {
+        anchor: 'ghost',
+        path: join(ROOT, 'book/vocabulary.yaml'),
+      },
+      host: `[Ghost](${UNDEFINED_TERM_URL} "include")`,
+    },
+    {
       condition: 'the linked file has no heading of the anchor',
       details: {
         anchor: 'missing',
         path: join(ROOT, 'docs/reference/target.md'),
       },
       host: '[Missing](reference/target.md#missing "include")',
+    },
+    {
+      condition: 'the anchor goes on past a heading of the linked file',
+      details: {
+        anchor: 'levels#missing',
+        path: join(ROOT, 'docs/reference/target.md'),
+      },
+      host: '[Missing](reference/target.md#levels#missing "include")',
     },
   ])('should fail, naming the link, when $condition', ({ details, host }) => {
     // Act

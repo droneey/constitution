@@ -64,8 +64,9 @@ concepts:
     kind-of: artefact
     part-of: []
     with: []
-    definition: An **override** is an **artefact**, an entry of the project's declaration that sets
-      one **rule**'s **level** to SHOULD or turns the **rule** off.
+    definition:
+      An **override** is an **artefact**, an entry of the project's declaration that lowers
+      one **rule**, or one **chapter** of a book, to the **level** SHOULD or turns it off.
   - id: rule-clash
     preferred: clash of rules
     admitted: []

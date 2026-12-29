@@ -4,12 +4,7 @@ import type { RepositoryReaderPort } from '../../application/contracts';
 import { AbsolutePath } from '../../domain/source/value-objects';
 import { readTagline } from './brand.adapter';
 import { buildSiteLayout } from './folders.adapter';
-import {
-  buildSidebar,
-  findDocumentIcon,
-  findGuideIcon,
-  readSectionSummary,
-} from './navigation.adapter';
+import { buildSidebar, findDocumentIcon, findGuideIcon } from './navigation.adapter';
 import { readRelease } from './release.adapter';
 import { formatAddress, resolveLinkTarget } from './repository.adapter';
 
@@ -39,7 +34,6 @@ const createFileSystemRepositoryReader = ({
     // Stryker disable next-line StringLiteral: Bun reads text whatever the encoding names
     readMarkdown: (file) => (existsSync(file) ? readFileSync(file, 'utf8') : undefined),
     readRelease: () => readRelease(repository),
-    readSectionSummary: (title) => readSectionSummary(repository, title),
     readTagline: () => readTagline(repository),
     resolveLink: (from, url) => {
       const target = resolveLinkTarget(repository, from, url);

@@ -12,8 +12,6 @@ export type { ReadPageMarkdownUseCase } from './read-page-markdown.use-case';
 export { createReadPageMarkdown } from './read-page-markdown.use-case';
 export type { ReadReleaseUseCase } from './read-release.use-case';
 export { createReadRelease } from './read-release.use-case';
-export type { ReadSectionSummaryUseCase } from './read-section-summary.use-case';
-export { createReadSectionSummary } from './read-section-summary.use-case';
 export type { ReadSiteLayoutUseCase } from './read-site-layout.use-case';
 export { createReadSiteLayout } from './read-site-layout.use-case';
 export type { ReadTaglineUseCase } from './read-tagline.use-case';

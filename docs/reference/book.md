@@ -1,27 +1,72 @@
-# Book
+# Book format
 
-> How a book is laid out: its folders, its records and the fields each record holds.
+> How a book is laid out: its terms, its folders, its records and the fields each record holds.
 
-A book is everything one author ships: [`book-standard`](../../packages/book-standard),
-a company's book, or a book a project keeps for itself.
-The model in [`packages/model`](../../packages/model) reads a book in this form,
+The model in [`packages/model`](../../packages/model) reads any book in this form,
 with every book it requires, and checks it.
-How a record is written well is the book's own concern:
-the rules of book-standard's [authoring slice](../../packages/book-standard/core/_authoring/rules).
-The words used here, such as slice, chapter level and marker,
-are defined in its [vocabulary](../../packages/book-standard/core/_authoring/vocabulary.yaml),
-and [Terms](terms.md) lists every concept of the book.
+How a record is written well is each book's own concern:
+[Write a book](../guides/write-a-book.md) says where the standard book keeps its rules on it.
+
+## Terms
+
+### Book
+
+[Book](../../packages/book-standard/core/_authoring/vocabulary.yaml#book "include")
+
+### Layer
+
+[Layer](../../packages/book-standard/core/_authoring/vocabulary.yaml#book-layer "include")
+
+### Chapter
+
+[Chapter](../../packages/book-standard/core/vocabulary.yaml#chapter "include")
+
+### Chapter level
+
+[Chapter level](../../packages/book-standard/core/_authoring/vocabulary.yaml#chapter-level "include")
+
+### Slice
+
+[Slice](../../packages/book-standard/core/_authoring/vocabulary.yaml#slice "include")
+
+### Rule
+
+[Rule](../../packages/book-standard/core/vocabulary.yaml#rule "include")
+
+### Level
+
+[Level](../../packages/book-standard/core/vocabulary.yaml#level "include")
+
+### Rule parameter
+
+[Rule parameter](../../packages/book-standard/core/_authoring/vocabulary.yaml#rule-parameter "include")
+
+### Marker
+
+[Marker](../../packages/book-standard/core/_authoring/vocabulary.yaml#marker "include")
+
+### Preset
+
+[Preset](../../packages/book-standard/core/vocabulary.yaml#preset "include")
+
+### Preset entry
+
+[Preset entry](../../packages/book-standard/core/_authoring/vocabulary.yaml#preset-entry "include")
+
+### Override
+
+[Override](../../packages/book-standard/core/_workflow/vocabulary.yaml#override "include")
 
 ## The tree
 
 ```text
 <book>/
 ├── book.yaml                    the book's id and what it requires
-├── core/                        the chapter every project holds; it has no @ folder
-│   ├── chapter.yaml             the chapter level: records two or more slices use,
-│   ├── vocabulary.yaml          and a tool's base
-│   ├── markers.yaml
-│   ├── presets/
+├── core/                        the layer every project holds, with no @ folder in it
+│   ├── chapter.yaml             what the layer requires and sets
+│   ├── vocabulary.yaml          its terms, fact types and rule parameters
+│   ├── markers.yaml             where its concepts are found
+│   ├── presets/                 its tools' bases
 │   └── _<slice>/                a slice
 │       ├── vocabulary.yaml
 │       ├── markers.yaml
@@ -35,21 +80,20 @@ and [Terms](terms.md) lists every concept of the book.
 
 - **Prefixes.**
   `@` marks a chapter and `_` a slice.
-  A layer has none: only the five layers hold chapters at a book's top.
-  From the general to the specific, they are `core`, `capabilities`, `platforms`,
-  `languages` and `implementations`.
+  A layer has none.
 - **A book's top.**
   `book.yaml` and the layers are the book's.
-  Any other file or folder there is its package's and is not read: `package.json`, `README.md`,
-  `LICENSE`, `dist/`.
+  Any other file or folder there is its package's and no part of the book: `package.json`,
+  `README.md`, `LICENSE`, `dist/`.
 - **Folders.**
-  Every chapter folder, core's included, holds `chapter.yaml`, `vocabulary.yaml` and `markers.yaml`,
+  Core's folder and every chapter's hold `chapter.yaml`, `vocabulary.yaml` and `markers.yaml`,
   and every slice folder its `vocabulary.yaml` and `markers.yaml`.
+  The files directly in core's or a chapter's folder are its chapter level,
+  its own `presets/` among them.
   `rules/` and `presets/` exist only where they hold something.
-  Test code beside the plugins in `presets/`, which the book's own markers of `test-code` find,
-  is not read.
+  Test code beside the plugins in `presets/` is no part of the book.
 - **Slices.**
-  A book's slices are its `_` folders, and `book.yaml` does not list them.
+  `book.yaml` does not list a book's slices: they are its `_` folders.
   Every rule, and every preset entry keyed by a rule, lies in a slice,
   so a project brings rules only by naming slices.
   A slice sees its own records and the chapter levels, never another slice of its book.
@@ -65,7 +109,7 @@ requires:
 | Field | Holds |
 |---|---|
 | `id` | the book's id, which other books and declarations name it by |
-| `requires` | the books and slices it builds on, each `<book>` or `<book>:<slice>`, the slice named without its folder's `_`; a bare book brings its chapter levels only, its words, markers and parameters, never a rule |
+| `requires` | the books and slices it builds on: `<book>` lets this book use what lies at the other's chapter levels, and `<book>:<slice>` what lies in that slice too, named without its folder's `_` |
 
 A book has no version of its own: its package's manifest holds it.
 It has no introduction either: what a reader needs first is in its records.
@@ -78,16 +122,17 @@ it is written `<book>/<id>`, in every form that names one: a field, a `sets` key
 a preset's rule key, `${parameter.<book>/<id>}` and `${marker.<book>/<concept>}`.
 A bold term is a word, not an id, and is written as the word.
 
-A chapter's id names one thing in every book and is always bare.
+A chapter's id names one thing in every book and is written bare,
+save in a declaration's `overrides`, where `<book>/<chapter>` says whose part of it is lowered.
 A book adds to a chapter of a book it requires in a folder of the same id.
-A book adds rules and tightens them; it never removes or loosens another book's rule.
-Only a project's [override](declaration.md#overrides) does that.
+A book can add rules and tighten them, and has no way to remove or loosen another book's:
+only a project's [override](declaration.md#overrides) lowers one.
 
 ## chapter.yaml
 
 ```yaml
 requires:
-  - javascript
+  - typescript
 sets:
   max-positional-parameters:
     value: 2
@@ -97,22 +142,23 @@ sets:
 
 | Field | Holds |
 |---|---|
-| `requires` | the chapters every project holding this one also holds; a declaration that misses one is an error |
+| `requires` | the chapters every project holding this one also holds; a declaration that misses one is a finding |
 | `sets` | a parameter's value, and the concepts in whose places it holds; `in: []` holds it in the whole unit |
 
 The chapter's layer and its parent come from its folder.
 
 ## vocabulary.yaml
 
-`vocabulary.yaml` holds three lists: `concepts`, `fact-types` and `parameters`.
+`vocabulary.yaml` holds three lists:
 
-| Record | Fields |
-|---|---|
-| concept | `id`, `preferred`, `admitted`, `kind-of`, `part-of`, `with`, `definition` |
-| fact type | `id`, `roles`, `reading`, `with` |
-| parameter | `id`, `type` (`number`, `list` or `text`), `default`, `tighten` |
+| List | Record | Fields |
+|---|---|---|
+| `concepts` | concept | `id`, `preferred`, `admitted`, `kind-of`, `part-of`, `with`, `definition` |
+| `fact-types` | fact type | `id`, `roles`, `reading`, `with` |
+| `parameters` | rule parameter | `id`, `type`, `default`, `tighten` |
 
-A parameter's `tighten` is the direction in which its value gets stricter:
+A rule parameter's `type` is `number`, `list` or `text`,
+and its `tighten` is the direction in which its value gets stricter:
 `lower` or `higher` for a number, `subset` or `superset` for a list,
 and `null` where values have no order, so a more specific setter replaces them.
 A parameter that names something, a folder or a word of a file name, holds the bare name.
@@ -120,7 +166,21 @@ How a preset writes a list's values is in [Presets](presets.md#a-list-parameter)
 
 ## markers.yaml
 
-A marker says where its concept is found, in exactly one form:
+`markers.yaml` is a list of markers:
+
+| Field | Holds |
+|---|---|
+| `id` | the marker's id |
+| `concept` | the concept it finds |
+| `with` | the other chapters it holds only with; left out for none |
+| `host` | the concept whose files a content marker, `regex` or `tree-sitter`, reads, or `null` for any file |
+| `pos`, `neg` | samples it finds and samples it does not, at least one of each; none for an event's |
+
+The samples run whenever the model checks the book.
+
+### Forms
+
+Beside those fields a marker holds exactly one form:
 
 | Form | Reads | Example |
 |---|---|---|
@@ -129,25 +189,19 @@ A marker says where its concept is found, in exactly one form:
 | `tree-sitter` | a file's syntax, by a query over the grammars it lists | `{grammars: [typescript, tsx], query: '…'}` |
 | `event` | an event, by the name of the tool that raises it, in that tool's chapter | `Stop` |
 
-A content marker, `regex` or `tree-sitter`, names its `host`, the concept whose files it reads.
-Every marker but an event's carries its fixtures, `pos` and `neg`,
-which run whenever the model checks the book.
 A glob item may be a whole `${marker.<concept>}` or `'!${marker.<concept>}'`, that concept's place,
 so a whole or a complement is written once, by reference to its parts.
 
 **Scopes are positive.**
 A marker brings its concept's rules, and its genera's, to what it marks,
 and never keeps a rule away; what no marker marks is held against no rule.
-So a book names the place a rule governs,
-as book-standard's `production-code` marker in
-[core's markers](../../packages/book-standard/core/markers.yaml) does, instead of carving exceptions
-out of a wider one.
+So a book names the place a rule governs, instead of carving exceptions out of a wider one.
 A file that no concept claims is under none of these rules.
 
-## A rule
+## rules/
 
-A rule is the file `<layer>/@<chapter>/_<slice>/rules/<id>.md`, its id the file's name:
-front matter, a blank line, the statement, `## Why`, then `## Examples`.
+A rule is the file `rules/<id>.md` of its slice, its id the file's name: front matter, a blank line,
+the statement, `## Why`, then `## Examples`.
 [`expected-failure-carries-a-stable-code`](../../packages/book-standard/core/_code/rules/expected-failure-carries-a-stable-code.md)
 is one.
 
@@ -159,16 +213,15 @@ is one.
 | `with` | the other chapters the rule holds only with; `[]` for none |
 | `tightens` | the one rule it narrows, or `null` |
 
-In the statement, every concept it names is in bold, and a value the rule demands is a parameter,
-`${parameter.<id>}`, filled with the value in force where the rule is read.
+A bold term of the statement names a concept the rule sees, by its preferred word;
+the model reports any other.
+`${parameter.<id>}` is filled with the value in force where the rule is read.
 A parameter is read only inside a code span, with the characters of its token,
-as in `` `${parameter.source-folder}/` ``; one written outside a code span is a defect.
-A rule binds in each unit whose declaration holds its slice,
-its chapter and its `with` chapters and does not turn it off, on every file of the unit;
-its concept's markers bring it to what they mark.
+as in `` `${parameter.source-folder}/` ``; one written outside a code span is a finding.
+A rule is active in each unit whose declaration holds its slice,
+its chapter and its `with` chapters and does not turn it off.
+There its concept's markers bring it to the files it governs.
 
-## Presets
+## presets/
 
-A tool's settings lie in the preset files of the chapter of the tool that reads them,
-in the slice of the rule each entry holds.
-[Presets](presets.md#in-a-book) gives their form.
+The files of `presets/` hold the tools' settings, in the form [Presets](presets.md#in-a-book) gives.

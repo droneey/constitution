@@ -19,32 +19,36 @@ import {
 
 import type { BookPage, BookTerm } from '../../domain/page/types';
 import { formatBookPage } from '../../domain/page/utils';
-import { MARKDOWN_EXTENSION, PATH_SEPARATOR } from '../../domain/shared/constants';
+import {
+  CHAPTER_MARK,
+  MARKDOWN_EXTENSION,
+  PATH_SEPARATOR,
+  SLICE_MARK,
+} from '../../domain/shared/constants';
 import type { SiteBook } from './book.adapter';
+import type { ChapterIndex } from './rule-tools.adapter';
+import { groupToolsByLanguage } from './rule-tools.adapter';
 
 const INDEX_PAGE = 'index';
-
-const SLICE_MARK = '_';
 
 const ITEM_INDENT = '  ';
 
 const convertToSentenceCase = (word: string): string =>
   `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
 
-const formatSliceTitle = (slice: string): string =>
-  convertToSentenceCase(slice.slice(SLICE_MARK.length));
+// Why: in the sidebar a chapter and a slice stand side by side, told apart by their folders' marks.
+const formatChapterTitle = (chapter: string): string => `${CHAPTER_MARK}${chapter}`;
 
 const formatPlural = (count: number, noun: string): string =>
   `${count} ${noun}${count === 1 ? '' : 's'}`;
 
-interface BookIndex {
+interface BookIndex extends ChapterIndex {
   readonly baseUrl: string;
   readonly book: SiteBook;
   readonly chains: ReadonlyMap<string, readonly string[]>;
   readonly concepts: ReadonlyMap<string, ConceptRecord>;
   // Why: keyed by an id a record may leave out, so a lookup of none finds none.
   readonly genera: ReadonlyMap<string | undefined, ConceptRecord>;
-  readonly layers: ReadonlyMap<string, Layer>;
   readonly rules: ReadonlyMap<string | undefined, RuleRecord>;
   readonly statements: ReadonlyMap<string, Statement | undefined>;
 }
@@ -81,6 +85,7 @@ const buildIndex = (book: SiteBook, baseUrl: string): BookIndex => {
         collectChain(chapters, chapter),
       ]),
     ),
+    chapters,
     concepts: new Map(
       book.read.concepts.map((concept) => [
         `${book.id}${PATH_SEPARATOR}${concept.id}`,
@@ -91,12 +96,6 @@ const buildIndex = (book: SiteBook, baseUrl: string): BookIndex => {
       book.read.concepts.map((concept) => [
         concept.id,
         concept,
-      ]),
-    ),
-    layers: new Map(
-      book.read.chapters.map((chapter) => [
-        chapter.id,
-        chapter.layer,
       ]),
     ),
     rules: new Map<string | undefined, RuleRecord>(
@@ -115,8 +114,8 @@ const buildIndex = (book: SiteBook, baseUrl: string): BookIndex => {
 };
 
 const formatPlacePage = (index: BookIndex, { chapter, slice }: Place): string =>
-  // Stryker disable next-line StringLiteral,ArrayDeclaration: a read book places every record in a chapter it holds
-  formatBookPage(index.layers.get(chapter) ?? '', index.chains.get(chapter) ?? [], slice);
+  // Stryker disable next-line StringLiteral,ArrayDeclaration,OptionalChaining: a read book places every record in a chapter it holds
+  formatBookPage(index.chapters.get(chapter)?.layer ?? '', index.chains.get(chapter) ?? [], slice);
 
 const formatAddress = (index: BookIndex, page: string, anchor = ''): string =>
   `${index.baseUrl}${PATH_SEPARATOR}${page}${anchor === '' ? '' : `#${anchor}`}`;
@@ -130,8 +129,12 @@ const formatRecordLink = (
   text: string,
 ): string => `[${text}](${formatAddress(index, formatPlacePage(index, record.place), record.id)})`;
 
-const formatChapterLink = (index: BookIndex, chapter: Place['chapter']): string =>
-  `[\`${chapter}\`](${formatAddress(
+const formatChapterLink = (
+  index: BookIndex,
+  chapter: Place['chapter'],
+  text = `\`${chapter}\``,
+): string =>
+  `[${text}](${formatAddress(
     index,
     formatPlacePage(index, {
       chapter,
@@ -190,15 +193,15 @@ const formatStatementText = (index: BookIndex, rule: RuleRecord): string => {
     : `${demand}Exempt: ${statement.exempt.map((part) => formatPartText(index, part)).join('')}`;
 };
 
+const listToolFacts = (index: BookIndex, rule: RuleRecord): readonly string[] =>
+  groupToolsByLanguage(index, rule).map(({ language, tools }) =>
+    language === undefined
+      ? `held by ${tools.join(', ')}`
+      : `${formatChapterLink(index, language, language)}: ${tools.join(', ')}`,
+  );
+
 const renderRuleMarkdown = (index: BookIndex, rule: RuleRecord): string => {
   const tightened = index.rules.get(rule.tightens);
-  const tools = [
-    ...new Set(
-      index.book.read.presets.entries
-        .filter((entry) => entry.rule === rule.id)
-        .map((entry) => entry.tool),
-    ),
-  ].toSorted();
   const facts = [
     `**${String(rule.level).toUpperCase()}**`,
     ...(rule.tightens === undefined
@@ -206,11 +209,7 @@ const renderRuleMarkdown = (index: BookIndex, rule: RuleRecord): string => {
       : [
           `tightens ${tightened === undefined ? `\`${rule.tightens}\`` : formatRecordLink(index, tightened, `\`${tightened.id}\``)}`,
         ]),
-    ...(tools.length === 0
-      ? []
-      : [
-          `held by ${tools.join(', ')}`,
-        ]),
+    ...listToolFacts(index, rule),
   ];
 
   return [
@@ -367,16 +366,16 @@ const buildChapterPages = (index: BookIndex, chapter: ChapterRecord): BookPage[]
             'Slices',
             slices.map(
               (slice) =>
-                `- [${formatSliceTitle(slice)}](${formatAddress(index, formatPlace(slice))}): ${formatPlural(listSliceRules(slice).length, 'rule')}`,
+                `- [\`${slice}\`](${formatAddress(index, formatPlace(slice))}): ${formatPlural(listSliceRules(slice).length, 'rule')}`,
             ),
           ),
           ...formatSection('Chapters', listChapters(index, children)),
           ...listVocabulary(index, listSliceConcepts(undefined)),
         ],
         description: isCore
-          ? `The chapter every program holds: ${formatPlural(rules.length, 'rule')}.`
+          ? `The layer every project holds: ${formatPlural(rules.length, 'rule')}.`
           : `${formatPlural(rules.length, 'rule')} of the ${chapter.layer} layer.`,
-        title: isCore ? convertToSentenceCase(chapter.layer) : chapter.id,
+        title: isCore ? convertToSentenceCase(chapter.layer) : formatChapterTitle(chapter.id),
       },
     ),
     ...slices.map((slice) =>
@@ -393,7 +392,7 @@ const buildChapterPages = (index: BookIndex, chapter: ChapterRecord): BookPage[]
             ...listVocabulary(index, listSliceConcepts(slice)),
           ],
           description: `The ${slice.slice(SLICE_MARK.length)} slice of ${chapter.id}: ${formatPlural(listSliceRules(slice).length, 'rule')}.`,
-          title: formatSliceTitle(slice),
+          title: slice,
         },
       ),
     ),

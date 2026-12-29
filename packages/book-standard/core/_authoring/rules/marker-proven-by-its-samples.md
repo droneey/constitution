@@ -24,14 +24,14 @@ so a sample of it would only repeat it.
 ## Examples
 
 ```yaml title="Avoid"
-- id: passport.is
-  concept: passport
+- id: rule.path
+  concept: rule
   glob: # placeholders read as folder names: finds no real path
-  - '**/<block>/<name>.md'
+  - '**/rules/<id>.md'
   pos:
-  - src/x/x.md
+  - core/_code/rules/fact-has-one-source.md
   neg:
-  - zzq/zzq.zzq
+  - book.yaml
 ```
 
 ```yaml title="Prefer"

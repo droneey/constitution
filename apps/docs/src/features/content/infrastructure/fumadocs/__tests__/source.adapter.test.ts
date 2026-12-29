@@ -9,7 +9,12 @@ import { NavigationEntryKind } from '../../../application/contracts';
 import { describePageReader } from '../../../application/contracts/__tests__/page-reader.suite';
 import { describeSiteExport } from '../../../application/contracts/__tests__/site-export.suite';
 import type { Page } from '../../../domain/page/entities';
-import { createBookPage, createSiteFixture } from './source.fixtures';
+import {
+  createBookPage,
+  createCollection,
+  createSiteCollectionsFixture,
+  createSiteFixture,
+} from './source.fixtures';
 
 const collectAddresses = (text: string | undefined): readonly string[] =>
   Array.from(
@@ -67,11 +72,6 @@ const pages = [
     path: 'README.md',
     title: 'Overview',
   }),
-  createPage('quick-start', {
-    collection: 'quickStart',
-    path: 'README.md',
-    title: 'Start',
-  }),
 ];
 
 const navigation: Navigation = {
@@ -80,11 +80,6 @@ const navigation: Navigation = {
       kind: NavigationEntryKind.Page,
       title: 'Overview',
       url: '/docs',
-    },
-    {
-      kind: NavigationEntryKind.Page,
-      title: 'Start',
-      url: '/docs/quick-start',
     },
     {
       icon: 'Package',
@@ -157,7 +152,33 @@ describe('createFumadocsSite', () => {
     );
 
     // Assert
-    expect(markdown).toBe('# Upgrade (/docs/guides/upgrade)\n\npinned');
+    expect(markdown).toBe('# Upgrade (/docs/guides/upgrade)\n\n> About Upgrade\n\npinned');
+  });
+
+  it('should lead the links of a page to its own release, and leave out a summary it has not', async () => {
+    // Arrange
+    const site = createSiteFixture({
+      collections: {
+        ...createSiteCollectionsFixture(),
+        guide: createCollection([
+          {
+            description: '',
+            path: 'guides/upgrade.md',
+            text: 'See [Core](/docs/core), [all](/docs), [a part](/docs#start "Start"), [it][ref] and [out](/docs-api).\n\n[ref]: /docs "All"\n[last]: /docs',
+            title: 'Upgrade',
+          },
+        ]),
+      },
+      servedBase: '/v0.70.0/',
+    });
+
+    // Act
+    const markdown = await site.findMarkdown(parseAddress('guides/upgrade'), createSignal());
+
+    // Assert
+    expect(markdown).toBe(
+      '# Upgrade (/v0.70.0/docs/guides/upgrade)\n\nSee [Core](/v0.70.0/docs/core), [all](/v0.70.0/docs), [a part](/v0.70.0/docs#start "Start"), [it][ref] and [out](/docs-api).\n\n[ref]: /v0.70.0/docs "All"\n[last]: /v0.70.0/docs',
+    );
   });
 
   it('should list every page of the sidebar with its address and summary as the golden file shows', async () => {
@@ -184,7 +205,6 @@ describe('createFumadocsSite', () => {
     {
       addresses: [
         '/v0.70.0/docs',
-        '/v0.70.0/docs/quick-start',
         '/v0.70.0/docs/guides/upgrade',
         '/v0.70.0/docs/glossary',
         '/v0.70.0/docs/core',
@@ -256,9 +276,6 @@ describe('createFumadocsSite', () => {
       '/docs',
       '/docs-0',
       '/docs-1',
-      '/docs/quick-start',
-      '/docs/quick-start-0',
-      '/docs/quick-start-1',
     ]);
   });
 

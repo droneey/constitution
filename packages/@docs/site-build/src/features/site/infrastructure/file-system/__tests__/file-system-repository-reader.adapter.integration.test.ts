@@ -12,8 +12,6 @@ import { buildSiteLayout } from '../folders.adapter';
 
 const readmeText = [
   '# Constitution',
-  '## Quick start',
-  '> Install, pin, ratify.',
   '## Documentation',
   '### Start',
   '- [Glossary](PROJECT.md#glossary) — the words the rules use',
@@ -23,7 +21,7 @@ describeRepositoryReader('the file-system repository reader', () => {
   const repository = enterRepository({
     'DECISIONS.md': '# Decisions\n',
     'README.md': readmeText,
-    'docs/guides/upgrade.md': '# Upgrade\n',
+    'docs/guides/write-a-book.md': '# Write a book\n',
     'packages/book-standard/package.json': '{ "version": "1.2.3" }',
   });
   const { root } = repository;
@@ -33,7 +31,7 @@ describeRepositoryReader('the file-system repository reader', () => {
       'utf8',
     ),
   );
-  const guide = AbsolutePath.create(join(root, 'docs/guides/upgrade.md'));
+  const guide = AbsolutePath.create(join(root, 'docs/guides/write-a-book.md'));
 
   return {
     description: {
@@ -45,7 +43,7 @@ describeRepositoryReader('the file-system repository reader', () => {
       asked: AbsolutePath.create(join(root, 'DECISIONS.md')),
     },
     guideIcon: {
-      answer: 'CircleArrowUp',
+      answer: 'Package',
       asked: guide,
     },
     layout: buildSiteLayout(repository),
@@ -56,15 +54,11 @@ describeRepositoryReader('the file-system repository reader', () => {
     },
     markdown: {
       file: guide,
-      text: '# Upgrade\n',
+      text: '# Write a book\n',
     },
     missingFile: AbsolutePath.create(join(root, 'docs/missing.md')),
     release: '1.2.3',
     repositoryReader: createFileSystemRepositoryReader(repository),
-    summary: {
-      answer: 'Install, pin, ratify.',
-      asked: 'Quick start',
-    },
     tagline: brand.tagline,
   };
 });

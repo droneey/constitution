@@ -6,7 +6,6 @@ export {
   createReadEntryDescription,
   createReadPageMarkdown,
   createReadRelease,
-  createReadSectionSummary,
   createReadSiteLayout,
   createReadTagline,
   createResolveRepositoryLink,

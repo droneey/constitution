@@ -20,21 +20,9 @@ describe('formatAddress', () => {
       path: 'README.md',
     },
     {
-      address: '/docs/quick-start',
-      condition: 'the link leads to the quick start of the README',
-      hash: 'quick-start',
-      path: 'README.md',
-    },
-    {
-      address: '/docs/quick-start',
-      condition:
-        "the link leads to the quick start by GitHub's anchor, which keeps the heading's mark as a hyphen",
-      hash: '-quick-start',
-      path: 'README.md',
-    },
-    {
       address: '/docs#documentation',
-      condition: "the link leads to another section of the README by GitHub's anchor",
+      condition:
+        "the link leads to a section of the README by GitHub's anchor, which keeps the heading's mark as a hyphen",
       hash: '-documentation',
       path: 'README.md',
     },
@@ -118,8 +106,51 @@ describe('formatAddress', () => {
     },
     {
       address: `${REPOSITORY_URL}/blob/main/packages/book-standard/core/vocabulary.yaml`,
-      condition: 'the link leads to a file of a chapter that no page shows',
+      condition: 'the link leads to a vocabulary and names no term',
       path: 'packages/book-standard/core/vocabulary.yaml',
+    },
+    {
+      address: '/docs/core#code',
+      condition: "the link leads to a term of a chapter's vocabulary, an anchor of its page",
+      hash: 'code',
+      path: 'packages/book-standard/core/vocabulary.yaml',
+    },
+    {
+      address: '/docs/capabilities/contracts/api:code#contract',
+      condition:
+        "the link leads to a term of a slice of a chapter inside another, an anchor of the slice's page",
+      hash: 'contract',
+      path: 'packages/book-standard/capabilities/@contracts/@api/_code/vocabulary.yaml',
+    },
+    {
+      address: '/docs/core:authoring#slice',
+      condition: 'the link leads to a term of a slice of core',
+      hash: 'slice',
+      path: 'packages/book-standard/core/_authoring/vocabulary.yaml',
+    },
+    {
+      address: '/docs/languages/python#module',
+      condition: 'the link leads to a term of a chapter with no chapter above it',
+      hash: 'module',
+      path: 'packages/book-standard/languages/@python/vocabulary.yaml',
+    },
+    {
+      address: `${REPOSITORY_URL}/blob/main/packages/book-standard/core/_code/rules/vocabulary.yaml#function`,
+      condition: 'the link names a term in a folder that holds no vocabulary',
+      hash: 'function',
+      path: 'packages/book-standard/core/_code/rules/vocabulary.yaml',
+    },
+    {
+      address: `${REPOSITORY_URL}/blob/main/packages/book-acme/core/vocabulary.yaml#code`,
+      condition: 'the link leads to a term of a book the site does not render',
+      hash: 'code',
+      path: 'packages/book-acme/core/vocabulary.yaml',
+    },
+    {
+      address: `${REPOSITORY_URL}/blob/main/packages/book-standard/core/markers.yaml#code`,
+      condition: 'the link leads to a record that is not a term',
+      hash: 'code',
+      path: 'packages/book-standard/core/markers.yaml',
     },
     {
       address: `${REPOSITORY_URL}/tree/main/packages/book-standard/core/_code/presets`,
@@ -182,6 +213,12 @@ describe('resolveLinkTarget', () => {
       hash: 'steps',
       path: 'docs/guides/upgrade.md',
       url: '#steps',
+    },
+    {
+      condition: 'the anchor holds a hash of its own',
+      hash: 'slice#typo',
+      path: 'docs/reference/vocabulary.yaml',
+      url: '../reference/vocabulary.yaml#slice#typo',
     },
     {
       condition: 'a guide links to a folder',

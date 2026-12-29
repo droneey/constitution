@@ -6,6 +6,7 @@ import { DOCS_ROUTE } from '#/shared/constants';
 
 interface MarkdownPage {
   data: {
+    description: string;
     getText: (kind: 'processed') => Promise<string>;
     title: string;
   };
@@ -67,10 +68,21 @@ const createLinksPlugin = (servedBase: string): LoaderPlugin => ({
 // so the loader keeps each as the text the page or the sidebar gives.
 const convertNameToText = (name: ReactNode): string => String(name);
 
-const readPageMarkdown = async (
-  page: MarkdownPage,
-): Promise<string> => `# ${page.data.title} (${page.url})
+const LINK_TO_SITE = /(\]\(|\]: )(?=\/docs(?:[/#)\s]|$))/g;
 
-${await page.data.getText('processed')}`;
+// Why: the text has lost its summary with its title, and is read as it is,
+// so its links carry the site's base themselves and stay in its release.
+const createReadPageMarkdown =
+  (servedBase: string) =>
+  async ({ data: page, url }: MarkdownPage): Promise<string> =>
+    [
+      `# ${page.title} (${url})`,
+      ...(page.description === ''
+        ? []
+        : [
+            `> ${page.description}`,
+          ]),
+      (await page.getText('processed')).replaceAll(LINK_TO_SITE, `$1${servedBase.slice(0, -1)}`),
+    ].join('\n\n');
 
-export { convertNameToText, createLinksPlugin, createSitePaths, readPageMarkdown };
+export { convertNameToText, createLinksPlugin, createReadPageMarkdown, createSitePaths };

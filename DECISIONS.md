@@ -1,4 +1,4 @@
-# Decision Log
+# Decision log
 
 > The strategic choices behind the Constitution: the structure of the rule set,
 > the technologies and formats it adopts, its cross-cutting architecture
@@ -175,7 +175,7 @@ and a unit lists in [`books`](docs/reference/declaration.md#books)
 ## ADR-0006 — A seam holds what needs two blocks, in the block whose behaviour it governs
 
 **Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by the `with` field of every record in
-[the book format](docs/reference/book.md#a-rule)
+[the book format](docs/reference/book.md#rules)
 
 - **Decision.**
   A rule that loses its meaning without either of two blocks lives in a seam,
@@ -226,7 +226,7 @@ and a unit lists in [`books`](docs/reference/declaration.md#books)
 ## ADR-0008 — A rule is a slug, a level, a statement, a Why and its examples
 
 **Date:** 2026-11-08 · **Status:** Superseded on 2026-12-01 by the rule file of
-[the book format](docs/reference/book.md#a-rule)
+[the book format](docs/reference/book.md#rules)
 
 - **Decision.**
   A rule is a heading `### <slug> · <level>`,
@@ -424,7 +424,8 @@ by which the chapter of a format marks its files
 
 ## ADR-0017 — The plugin is the engine, and the rules come from the release the project pins
 
-**Date:** 2026-10-26 · **Status:** Accepted
+**Date:** 2026-10-26 · **Status:** Accepted for release `v0.95.0`;
+delivery for the books revisits it (#444)
 
 - **Decision.**
   The plugin holds only the engine — hooks, skills, agents —
@@ -1354,7 +1355,7 @@ on a rule's own file
 
 ## ADR-0062 — A document includes another's text by a link the site renders
 
-**Date:** 2026-12-01 · **Status:** Accepted
+**Date:** 2026-12-28 · **Status:** Accepted
 
 - **Decision.** A fact has one home.
   Where a reader needs it in place, a paragraph holds only an include link,
@@ -1362,8 +1363,12 @@ on a rule's own file
   and the site's `remarkInclude` puts the linked file or section in its place,
   its headings shifted and its relative links fixed.
   A missing file, a missing anchor or a cycle fails the site's build,
-  and rumdl proves every link and anchor resolves.
+  and rumdl proves that links and anchors resolve, save a path through an `@` folder (#453).
+  The same link to a term by its id, `[Slice](…/vocabulary.yaml#slice "include")`,
+  puts the term's definition in its place. rumdl reads no id of a YAML file,
+  so the site's build proves it, in a plain link too.
 - **Rejected.**
+  - A fenced block that names the term: a second mechanism, which GitHub shows as code.
   - Copies between markers that a script fills: the text sits twice in git, against ADR-0028.
   - Fumadocs `<include>` or MDX imports: GitHub shows a raw path, and rumdl bars the HTML.
   - Generated Markdown committed in place of its source: a second copy again,
@@ -1801,6 +1806,32 @@ on a rule's own file
   An integration exists for its framework, so code that imports it loads that framework,
   or the build tool behind it, into everyone who runs that code,
   and code that imports only its types changes with that framework's API.
+
+## ADR-0073 — The product's pages take the book's terms through one page
+
+**Date:** 2026-12-28 · **Status:** Accepted
+
+- **Decision.**
+  The mechanism of a book is the same for every book, so the product's pages tell it as their own,
+  and the standard book is one book among others to them.
+  The definitions of the format's terms, such as slice, rule and marker, are written once,
+  in core of the standard book, whose rules use them, and one page, Book format,
+  takes them from there by their ids.
+  Every other page of the product links to that page,
+  or includes a section of it where its reader needs the terms in place.
+- **Rejected.**
+  - Definitions of the page's own beside the book's: two texts of one meaning,
+    which nothing compares.
+  - Each page taking the definitions it needs from the book:
+    a dozen places to change when another book takes the standard one's place, where one is enough.
+  - A book of the format's terms that the standard one requires, the cleanest direction:
+    the standard book would be its one user,
+    and a book of terms alone breaks the model's laws on unused records and on the kinds of terms.
+    It is weighed again when a second book's rules need these terms
+    or the Constitution ships without the standard book.
+- **Why.**
+  A definition that is missing fails the site's build and names itself,
+  while two texts that drift apart are seen by nobody.
 
 ## Old numbers
 

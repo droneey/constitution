@@ -13,33 +13,29 @@ import type {
   ReadEntryDescriptionUseCase,
   ReadPageMarkdownUseCase,
   ReadReleaseUseCase,
-  ReadSectionSummaryUseCase,
   ReadTaglineUseCase,
   ResolveRepositoryLinkUseCase,
 } from '../../application/use-cases/queries';
 import { ICONS_BY_ADDRESS } from '../../domain/page/constants';
-import {
-  DOCUMENTATION_SECTION,
-  docsFolderPath,
-  GLOSSARY,
-  QUICK_START,
-} from '../../domain/source/constants';
+import { DOCUMENTATION_SECTION, docsFolderPath, GLOSSARY } from '../../domain/source/constants';
 import { PSEUDO } from '../constants';
 import {
   codeTheme,
   createTokenKindsTransformer,
   remarkDiagrams,
   remarkDropHtml,
-  remarkDropSummary,
   remarkDropTitle,
   remarkRelease,
   remarkRuleCards,
   remarkSections,
   remarkTerms,
 } from '../utils';
+import type { FindLinkedTerm } from './find-linked-term';
+import { createFindLinkedTerm } from './find-linked-term';
 import type { MarkdownSchema } from './markdown-schema';
 import { createMarkdownSchema } from './markdown-schema';
 import { remarkInclude } from './remark-include';
+import { remarkPageText } from './remark-page-text';
 import { remarkRepoLinks } from './remark-repo-links';
 
 interface SiteSourceInput {
@@ -49,13 +45,10 @@ interface SiteSourceInput {
   readonly readEntryDescription: ReadEntryDescriptionUseCase;
   readonly readPageMarkdown: ReadPageMarkdownUseCase;
   readonly readRelease: ReadReleaseUseCase;
-  readonly readSectionSummary: ReadSectionSummaryUseCase;
   readonly readTagline: ReadTaglineUseCase;
   readonly repositoryRoot: string;
   readonly resolveRepositoryLink: ResolveRepositoryLinkUseCase;
 }
-
-const QUICK_START_SECTION = 'Quick start';
 
 const tokenKindsTransformer = createTokenKindsTransformer();
 
@@ -102,8 +95,12 @@ const createMarkdownPreset = (
   ],
 });
 
+interface CollectionsInput extends SiteSourceInput {
+  readonly findLinkedTerm: FindLinkedTerm;
+}
+
 const createMarkdownOptions = (
-  input: SiteSourceInput,
+  input: CollectionsInput,
   remarkPlugins: PluggableList,
 ): ReturnType<typeof applyMdxPreset> =>
   applyMdxPreset(
@@ -112,15 +109,18 @@ const createMarkdownOptions = (
       [
         remarkInclude,
         {
+          findLinkedTerm: input.findLinkedTerm,
           readPageMarkdown: input.readPageMarkdown,
         },
       ],
       [
         remarkRepoLinks,
         {
+          findLinkedTerm: input.findLinkedTerm,
           resolveRepositoryLink: input.resolveRepositoryLink,
         },
       ],
+      remarkPageText,
     ]),
   );
 
@@ -139,12 +139,11 @@ interface SiteSource {
   readonly glossary: Docs;
   readonly guide: Docs;
   readonly overview: Docs;
-  readonly quickStart: Docs;
 }
 
 // Why: the repository's root holds no sidebar, only the README and the tools' configurations.
 const defineRootDocs = (
-  input: SiteSourceInput,
+  input: CollectionsInput,
   { files, remarkPlugins, schema }: RootDocuments,
 ): Docs =>
   defineDocs({
@@ -170,11 +169,19 @@ const defineRootDocs = (
 /**
  * @throws {SourceError} when the standard book's package names no release version, the brand
  * holds no tagline, the README has no Documentation section, the standard book is absent or
- * reading it finds any breach, or a page's included file or anchor is missing
+ * reading it finds any breach, or a page's included file or anchor, or a term it links, is missing
  */
 const createSiteSource = (input: SiteSourceInput): SiteSource => {
   const createSchema = (findIcon: Parameters<typeof createMarkdownSchema>[1]) =>
     createMarkdownSchema(input.readPageMarkdown, findIcon);
+  const terms = input.listBookTerms();
+  const collectionsInput = {
+    ...input,
+    findLinkedTerm: createFindLinkedTerm({
+      resolveRepositoryLink: input.resolveRepositoryLink,
+      terms,
+    }),
+  };
 
   return {
     // Why: only the book's pages, which the site-modules Vite plugin serves from memory,
@@ -185,7 +192,7 @@ const createSiteSource = (input: SiteSourceInput): SiteSource => {
         remarkRuleCards,
       ]),
     }),
-    documents: defineRootDocs(input, {
+    documents: defineRootDocs(collectionsInput, {
       files: [
         'CONTRIBUTING.md',
         'DECISIONS.md',
@@ -193,7 +200,7 @@ const createSiteSource = (input: SiteSourceInput): SiteSource => {
       remarkPlugins: [],
       schema: createSchema(input.findDocumentIcon),
     }),
-    glossary: defineRootDocs(input, {
+    glossary: defineRootDocs(collectionsInput, {
       files: [
         'PROJECT.md',
       ],
@@ -222,17 +229,17 @@ const createSiteSource = (input: SiteSourceInput): SiteSource => {
           includeProcessedMarkdown: true,
         },
         schema: createSchema(input.findGuideIcon),
-        mdxOptions: createMarkdownOptions(input, [
+        mdxOptions: createMarkdownOptions(collectionsInput, [
           [
             remarkTerms,
             {
-              terms: input.listBookTerms(),
+              terms,
             },
           ],
         ]),
       },
     }),
-    overview: defineRootDocs(input, {
+    overview: defineRootDocs(collectionsInput, {
       files: [
         'README.md',
       ],
@@ -241,7 +248,6 @@ const createSiteSource = (input: SiteSourceInput): SiteSource => {
           remarkSections,
           {
             drop: [
-              QUICK_START_SECTION,
               DOCUMENTATION_SECTION,
             ],
           },
@@ -252,26 +258,6 @@ const createSiteSource = (input: SiteSourceInput): SiteSource => {
         createSchema(() => ICONS_BY_ADDRESS[''])(context).extend({
           description: z.string().default(input.readTagline()),
           title: z.string().default('Overview'),
-        }),
-    }),
-    quickStart: defineRootDocs(input, {
-      files: [
-        'README.md',
-      ],
-      remarkPlugins: [
-        [
-          remarkSections,
-          {
-            keep: QUICK_START_SECTION,
-          },
-        ],
-        remarkDropSummary,
-        remarkDropHtml,
-      ],
-      schema: (context) =>
-        createSchema(() => ICONS_BY_ADDRESS[`/${QUICK_START}`])(context).extend({
-          description: z.string().default(input.readSectionSummary(QUICK_START_SECTION) ?? ''),
-          title: z.string().default(QUICK_START_SECTION),
         }),
     }),
   };

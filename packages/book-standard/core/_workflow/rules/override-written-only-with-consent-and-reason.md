@@ -20,14 +20,14 @@ and one without its reason cannot be told, later, from a mistake.
 
 ```yaml title="Avoid"
 overrides:
-  file-length-bounded:
-    level: off
+  - rule: book-standard/file-length-bounded
+    level: 'off'
 ```
 
 ```yaml title="Prefer"
 overrides:
-  file-length-bounded:
-    level: off
+  - rule: book-standard/file-length-bounded
+    level: 'off'
     reason: >-
       The generated tariff table runs
       to 4,000 lines until the vendor

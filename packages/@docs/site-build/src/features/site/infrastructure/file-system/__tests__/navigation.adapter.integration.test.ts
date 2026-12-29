@@ -5,12 +5,7 @@ import { captureFailure } from '#/__tests__/failure.fixtures';
 import { enterRepository } from '../../../__tests__/repository.fixtures';
 import { SourceFailure } from '../../../domain/source/errors';
 import { AbsolutePath, RepositoryPath } from '../../../domain/source/value-objects';
-import {
-  buildSidebar,
-  findDocumentIcon,
-  findGuideIcon,
-  readSectionSummary,
-} from '../navigation.adapter';
+import { buildSidebar, findDocumentIcon, findGuideIcon } from '../navigation.adapter';
 import { resolveRepositoryPath } from '../repository.adapter';
 
 const MARK = '<img src=".brand/diamond.svg" width="18" height="18" alt="">';
@@ -18,9 +13,8 @@ const MARK = '<img src=".brand/diamond.svg" width="18" height="18" alt="">';
 const readmeText = [
   '<p align="center"><img src=".brand/banner-light.svg" alt="Constitution"></p>',
   'The Constitution is one set of rules.',
-  `## ${MARK} Quick start`,
-  '> Install, pin, **ratify**.\n>\n> Then start.',
-  '- [Not an entry](docs/quick.md)',
+  `## ${MARK} Why`,
+  '- [Not an entry](docs/why.md)',
   `## ${MARK} Documentation`,
   '- [Before any group](docs/before.md)',
   '### Start',
@@ -61,13 +55,12 @@ describe('buildSidebar', () => {
     expect(pages).toStrictEqual([
       '---Start---',
       'index',
-      'quick-start',
       './how-it-works',
       'core',
       './glossary',
       '---Reference---',
       '[Presets](https://github.com/droneey/constitution/blob/main/packages/book-standard/core/_code/presets)',
-      '[MapPin][Placement](/docs/core:authoring#rule-placed-in-the-slice-of-what-it-governs)',
+      '[Placement](/docs/core:authoring#rule-placed-in-the-slice-of-what-it-governs)',
       '[Code](/docs/core:code)',
       'capabilities',
       'implementations',
@@ -121,7 +114,6 @@ describe('buildSidebar', () => {
     expect(pages).toStrictEqual([
       '---Guides---',
       'index',
-      'quick-start',
       './guides/upgrade',
     ]);
   });
@@ -144,51 +136,6 @@ describe('buildSidebar', () => {
         section: 'Documentation',
       },
     });
-  });
-});
-
-describe('readSectionSummary', () => {
-  it('should read the first paragraph of the quote under the heading as plain text', () => {
-    // Arrange
-    const repository = enterRepository({
-      'README.md': readmeText,
-    });
-
-    // Act
-    const summary = readSectionSummary(repository, 'Quick start');
-
-    // Assert
-    expect(summary).toBe('Install, pin, ratify.');
-  });
-
-  it.each([
-    {
-      condition: 'the README has no such section and opens with a quote',
-      readme: '> A quote first.\n\n## Licence\n\nFree.',
-    },
-    {
-      condition: 'no quote follows the heading',
-      readme: '## Quick start\n\nInstall it.\n\n> Later.',
-    },
-    {
-      condition: 'the quote is empty',
-      readme: '## Quick start\n\n>\n\nInstall it.',
-    },
-    {
-      condition: 'the quote opens with a heading',
-      readme: '## Quick start\n\n> ## Install\n>\n> Then.',
-    },
-  ])('should read no summary when $condition', ({ readme }) => {
-    // Arrange
-    const repository = enterRepository({
-      'README.md': readme,
-    });
-
-    // Act
-    const summary = readSectionSummary(repository, 'Quick start');
-
-    // Assert
-    expect(summary).toBeUndefined();
   });
 });
 

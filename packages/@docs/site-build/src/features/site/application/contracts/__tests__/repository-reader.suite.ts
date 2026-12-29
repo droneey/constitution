@@ -26,7 +26,6 @@ interface RepositoryReaderCase {
   readonly missingFile: AbsolutePath;
   readonly release: string;
   readonly repositoryReader: RepositoryReaderPort;
-  readonly summary: Answer<string>;
   readonly tagline: string;
 }
 
@@ -48,7 +47,6 @@ export const describeRepositoryReader = (
         link: repositoryReader.resolveLink(repository.link.from, repository.link.url),
         markdown: repositoryReader.readMarkdown(repository.markdown.file),
         release: repositoryReader.readRelease(),
-        summary: repositoryReader.readSectionSummary(repository.summary.asked),
         tagline: repositoryReader.readTagline(),
       };
 
@@ -61,7 +59,6 @@ export const describeRepositoryReader = (
         link: repository.link.address,
         markdown: repository.markdown.text,
         release: repository.release,
-        summary: repository.summary.answer,
         tagline: repository.tagline,
       });
     });

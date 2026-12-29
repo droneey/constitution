@@ -1,15 +1,15 @@
 # Declaration
 
-> A unit's `constitution.yaml`: the books and chapters it follows, the paths it leaves out,
-> the rules and chapters it lowers, and what runs once its presets are written.
+> Every key of a unit's `constitution.yaml`.
 
 ```yaml
 books:
-  - ./node_modules/@droneey/constitution-book-standard:code
-  - ./node_modules/@droneey/constitution-book-standard:workflow
-  - docs
+  - book-standard:code
+  - book-standard:workflow
+  - ./node_modules/@acme/constitution-book:code
 chapters:
   - typescript
+  - js-runtime
   - bun
   - biome
 exclude:
@@ -17,9 +17,9 @@ exclude:
 hooks:
   presets-written: bun run fix
 overrides:
-  - rule: book-standard/function-length-bounded
+  - rule: book-standard/deprecated-form-never-used
     level: should
-    reason: A legacy module, split in the next release.
+    reason: The old SDK goes in the next release.
 ```
 
 | Key | Holds | Empty |
@@ -32,11 +32,11 @@ overrides:
 
 Every key but `hooks` is written, `[]` where empty; a key missing, or one the model does not know,
 is a finding.
-[The book format](book.md) says what a book, a slice and a chapter are.
+[Book format](book.md#terms) says what a book, a slice and a chapter are.
 
 ## Units
 
-A unit is a folder that holds a `constitution.yaml`, and the project's root is always one.
+The project's root is always a [unit](../../PROJECT.md#glossary).
 A unit holds the units in the folders below it, at any depth.
 Each unit is declared by its own file alone: nothing passes from one file to another,
 so a unit lists every book and chapter it follows, the root's among them.
@@ -52,34 +52,42 @@ Each item names a book, or a slice of it, in one of two ways:
 
 - **By path**, starting `./`: the folder where the project's own package manager installed the book,
   inside the unit and relative to its folder, with an optional `:<slice>` after it,
-  as `./node_modules/@droneey/constitution-book-standard:code`, or a `./.venv/…` path under uv;
-  `.:code` names a slice of a book at the unit's own folder.
+  as `./node_modules/@acme/constitution-book:code`, or a `./.venv/…` path under uv.
+  A unit whose own folder is a book lists that book's slice as `.:code`.
   The Constitution knows the path alone and names no package manager.
   A path never climbs out of its unit with `..`,
   so a unit never reaches a sibling's or the root's books.
 - **By id**, a bare name in a book's `requires` form, as `docs` or `book-standard:code`:
-  found in the unit's own `.droneey/constitution/books/<id>/`,
-  then in its `.droneey/constitution/vendor/books/<id>/`.
+  found in the unit's own `.droneey/constitution/books/<id>/`, where a book of its own lies,
+  then in its `.droneey/constitution/vendor/books/<id>/`,
+  where a release of the Constitution unpacks the books it ships.
   There is no other search and no other precedence.
 
 A slice brings its rules with the chapter levels of its book.
-A bare book brings only its chapter levels, its words, markers and parameter values, never a rule,
-so a book that only sets values is listed bare.
-A book's own `requires` must be met by the books the unit lists.
+A bare book brings what lies at its chapter levels, outside every slice: its terms, its markers,
+the values it gives parameters and its tools' [bases](presets.md#in-a-book).
+It never brings a rule, so a book that only sets values is listed bare.
+A book's own `requires` needs no item of the unit's: the program follows it from the listed books,
+and finds a required book the unit does not list by its id, as above.
+What it brings that way is never a rule, since a rule binds only by a slice the unit lists.
 One book found at two folders of a unit is a finding that names both.
 
 ## Chapters
 
-Every chapter the unit holds is listed, the technology chapters included;
+Every chapter the unit holds is listed, save core, which every unit holds;
 nothing is turned on by another chapter.
-A chapter's `requires` must be met by the list, or the declaration is an error.
+A chapter needs the chapters above it in the tree and those its `requires` names in the list too:
+`bun` lies in `js-runtime`, so a unit with the first lists both.
+A declaration that misses one is a finding.
 
 ## Exclude
 
 The globs of the paths the Constitution leaves out: data, fixtures, and code others own.
-They are no units, no rule binds them, and the tools the presets configure skip them too,
-through `${unit.exclude}` ([Presets](presets.md#what-an-entry-reads)).
-A glob never starts with `!`: what it would take back is left out of the glob instead.
+They are no units, and no rule binds them.
+A tool skips them where an active preset hands it
+[`${unit.exclude}`](presets.md#what-an-entry-reads): most of the standard book's do so in its
+`workflow` slice.
+A glob holds no leading `!`, no `{a,b}` and no `${marker.…}`.
 
 ## Hooks
 
@@ -108,9 +116,9 @@ so this is where its fix runs.
 
 ```yaml
 overrides:
-  - rule: book-standard/function-length-bounded
+  - rule: book-standard/deprecated-form-never-used
     level: should
-    reason: A legacy module, split in the next release.
+    reason: The old SDK goes in the next release.
   - chapter: book-standard/biome
     level: 'off'
     reason: The project formats with its own book's biome chapter.
@@ -118,20 +126,19 @@ overrides:
 
 Each item names one rule, `rule: <book>/<rule id>`, or one book's chapter,
 `chapter: <book>/<chapter>`, never both, with its `level` and its `reason`.
-It is written only with a person's consent, and goes with the change that ends its reason.
 An override is the only way a project removes or lowers what its books give.
 
 | Level | On a rule | On a chapter |
 |---|---|---|
-| `should` | a `MUST` rule binds as `SHOULD`, its preset settings kept | each of its `MUST` rules binds as `SHOULD`, its presets kept |
+| `should` | a MUST rule binds as SHOULD, its preset settings kept | each of its MUST rules binds as SHOULD, its presets kept |
 | `off` | the rule binds nowhere, and the settings its entries wrote are removed | the chapter is not active: its rules never bind, and its entries and its base are never written |
 
 - A chapter is named by the book whose part of it the override lowers,
   so `book-standard/biome` leaves another book's records of `biome` as they are.
-  Its words, markers and parameter values stay, since other chapters read them.
+  Its terms, markers and parameter values stay, since other chapters read them.
 - An `off` chapter may stay in `chapters` or leave it.
   Listed, it still meets a chapter that requires it, and another book's records of it still apply.
-- A `should` on a rule that is already `SHOULD`, any other level, a bare name,
+- A `should` on a rule that is already SHOULD, any other level, a bare name,
   a name the declared books do not hold,
   and an override of a rule whose chapter the declaration turns `off` are findings.
 

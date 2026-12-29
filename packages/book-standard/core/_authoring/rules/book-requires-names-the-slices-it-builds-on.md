@@ -25,7 +25,6 @@ and a book that uses the shared words with nothing named points out of its reach
 ```yaml title="Avoid"
 # book.yaml of a company's book whose markers mark core's suppression, a concept of the code slice
 id: acme
-version: 1.4.0
 requires:
 - book-standard
 ```
@@ -33,7 +32,6 @@ requires:
 ```yaml title="Prefer"
 # book.yaml of a company's book whose markers mark core's suppression, a concept of the code slice
 id: acme
-version: 1.4.0
 requires:
 - book-standard:code
 # a book whose rules use only the standard shared words: requires: [book-standard]

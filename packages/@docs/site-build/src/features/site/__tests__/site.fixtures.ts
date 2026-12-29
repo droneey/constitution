@@ -26,5 +26,4 @@ export const emptyLayoutFixture: SiteLayout = {
   documents: {},
   folders: [],
   glossary: 'glossary',
-  quickStart: 'quick-start',
 };

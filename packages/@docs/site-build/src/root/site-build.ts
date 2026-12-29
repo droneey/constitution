@@ -7,7 +7,6 @@ import {
   createReadEntryDescription,
   createReadPageMarkdown,
   createReadRelease,
-  createReadSectionSummary,
   createReadSiteLayout,
   createReadTagline,
   createResolveRepositoryLink,
@@ -54,9 +53,6 @@ const wireSite = ({ docsRoute, repositoryRoot, repositoryUrl }: SiteBuildSetting
       repositoryReader,
     }),
     readRelease: createReadRelease({
-      repositoryReader,
-    }),
-    readSectionSummary: createReadSectionSummary({
       repositoryReader,
     }),
     readSiteLayout: createReadSiteLayout({

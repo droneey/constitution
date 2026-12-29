@@ -1,31 +1,43 @@
 # Core (/docs/core)
 
+> About Core
+
 rules
 
 # Code (/docs/core:code)
+
+> About Code
 
 read
 
 # Terms (/docs/reference:terms)
 
+> About Terms
+
 words
 
+and more
+
 # Decisions (/docs/decisions)
+
+> About Decisions
 
 decided
 
 # Glossary (/docs/glossary)
 
+> About Glossary
+
 terms
 
 # Upgrade (/docs/guides/upgrade)
+
+> About Upgrade
 
 pinned
 
 # Overview (/docs)
 
+> About Overview
+
 overview
-
-# Start (/docs/quick-start)
-
-install

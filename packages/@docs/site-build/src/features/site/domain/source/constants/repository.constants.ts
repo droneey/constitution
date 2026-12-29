@@ -12,8 +12,6 @@ const readmeFilePath = RepositoryPath.create('README.md');
 
 const projectFilePath = RepositoryPath.create('PROJECT.md');
 
-const QUICK_START = 'quick-start';
-
 const GLOSSARY = 'glossary';
 
 const siteDocuments: Readonly<Record<string, string>> = {
@@ -37,7 +35,6 @@ export {
   docsFolderPath,
   GLOSSARY,
   projectFilePath,
-  QUICK_START,
   readmeFilePath,
   siteDocuments,
   siteLayers,

@@ -9,13 +9,31 @@
   - [`kv`](/docs/capabilities/data/kv): 0 rules
   - [`sql`](/docs/capabilities/data/sql): 2 rules
 
-<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
-# cache
+<!-- implementations/index.md: Implementations, The chapters of the implementations layer. -->
+# Implementations
+
+> The chapters of the implementations layer.
+
+- [`cobra`](/docs/implementations/cobra): 0 rules
+- [`scan`](/docs/implementations/scan): 0 rules
+- [`vet`](/docs/implementations/vet): 0 rules
+
+<!-- languages/index.md: Languages, The chapters of the languages layer. -->
+# Languages
+
+> The chapters of the languages layer.
+
+- [`go`](/docs/languages/go): 1 rule
+  - [`go-test`](/docs/languages/go/go-test): 0 rules
+- [`sh`](/docs/languages/sh): 0 rules
+
+<!-- capabilities/cache.md: @cache, 0 rules of the capabilities layer. -->
+# @cache
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
-# data
+<!-- capabilities/data/index.md: @data, 0 rules of the capabilities layer. -->
+# @data
 
 > 0 rules of the capabilities layer.
 
@@ -30,13 +48,13 @@
 
 A **record** is data kept.
 
-<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
-# kv
+<!-- capabilities/data/kv.md: @kv, 0 rules of the capabilities layer. -->
+# @kv
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
-# sql
+<!-- capabilities/data/sql/index.md: @sql, 2 rules of the capabilities layer. -->
+# @sql
 
 > 2 rules of the capabilities layer.
 
@@ -44,11 +62,11 @@ Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
 
 ## Slices
 
-- [Code](/docs/capabilities/data/sql:code): 1 rule
-- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+- [`_code`](/docs/capabilities/data/sql:code): 1 rule
+- [`_workflow`](/docs/capabilities/data/sql:workflow): 1 rule
 
-<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
-# Code
+<!-- capabilities/data/sql/_code.md: _code, The code slice of sql: 1 rule. -->
+# _code
 
 > The code slice of sql: 1 rule.
 
@@ -76,8 +94,8 @@ A **query** is a function that reads records.
 
 Kind of [function](/docs/core:code#function).
 
-<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
-# Workflow
+<!-- capabilities/data/sql/_workflow.md: _workflow, The workflow slice of sql: 1 rule. -->
+# _workflow
 
 > The workflow slice of sql: 1 rule.
 
@@ -97,15 +115,15 @@ It reads better.
 let x = 1
 ```
 
-<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+<!-- core/index.md: Core, The layer every project holds: 3 rules. -->
 # Core
 
-> The chapter every program holds: 3 rules.
+> The layer every project holds: 3 rules.
 
 ## Slices
 
-- [Code](/docs/core:code): 2 rules
-- [Workflow](/docs/core:workflow): 1 rule
+- [`_code`](/docs/core:code): 2 rules
+- [`_workflow`](/docs/core:workflow): 1 rule
 
 ## Vocabulary
 
@@ -119,14 +137,14 @@ Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
 
 An **artefact** is what lies in the repository.
 
-<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
-# Code
+<!-- core/_code.md: _code, The code slice of core: 2 rules. -->
+# _code
 
 > The code slice of core: 2 rules.
 
 ### function-documented
 
-**MUST**
+**MUST** · held by vet · [sh](/docs/languages/sh): scan
 
 Every [**function**](/docs/core:code#function) is documented.
 
@@ -142,7 +160,7 @@ let x = 1
 
 ### function-kept-short
 
-**MUST** · held by check, lint
+**MUST** · held by check, lint · [go](/docs/languages/go): scan, vet · [sh](/docs/languages/sh): scan
 
 Every [**function**](/docs/core:code#function) holds at most `100` lines, as `max 100` says. Exempt: [**code**](/docs/core#code) written by a machine.
 
@@ -164,14 +182,14 @@ A **function** is code that takes inputs.
 
 Kind of [code](/docs/core#code).
 
-<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
-# Workflow
+<!-- core/_workflow.md: _workflow, The workflow slice of core: 1 rule. -->
+# _workflow
 
 > The workflow slice of core: 1 rule.
 
 ### code-reviewed
 
-**MUST**
+**MUST** · [go](/docs/languages/go): scan
 
 All [**code**](/docs/core#code) is reviewed.
 
@@ -185,7 +203,88 @@ It reads better.
 let x = 1
 ```
 
+<!-- implementations/cobra.md: @cobra, 0 rules of the implementations layer. -->
+# @cobra
+
+> 0 rules of the implementations layer.
+
+Requires [`go`](/docs/languages/go).
+
+<!-- implementations/scan.md: @scan, 0 rules of the implementations layer. -->
+# @scan
+
+> 0 rules of the implementations layer.
+
+<!-- implementations/vet.md: @vet, 0 rules of the implementations layer. -->
+# @vet
+
+> 0 rules of the implementations layer.
+
+Requires [`go-test`](/docs/languages/go/go-test).
+
+<!-- languages/go/index.md: @go, 1 rule of the languages layer. -->
+# @go
+
+> 1 rule of the languages layer.
+
+## Slices
+
+- [`_code`](/docs/languages/go:code): 1 rule
+
+## Chapters
+
+- [`go-test`](/docs/languages/go/go-test): 0 rules
+
+<!-- languages/go/_code.md: _code, The code slice of go: 1 rule. -->
+# _code
+
+> The code slice of go: 1 rule.
+
+### go-function-named
+
+**MUST** · [go](/docs/languages/go): scan
+
+Every [**function**](/docs/core:code#function) in Go is named.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- languages/go/go-test.md: @go-test, 0 rules of the languages layer. -->
+# @go-test
+
+> 0 rules of the languages layer.
+
+<!-- languages/sh.md: @sh, 0 rules of the languages layer. -->
+# @sh
+
+> 0 rules of the languages layer.
+
 <!-- its chapters and rules read in reverse, laid out as the book reads them -->
+<!-- languages/index.md: Languages, The chapters of the languages layer. -->
+# Languages
+
+> The chapters of the languages layer.
+
+- [`go`](/docs/languages/go): 1 rule
+  - [`go-test`](/docs/languages/go/go-test): 0 rules
+- [`sh`](/docs/languages/sh): 0 rules
+
+<!-- implementations/index.md: Implementations, The chapters of the implementations layer. -->
+# Implementations
+
+> The chapters of the implementations layer.
+
+- [`cobra`](/docs/implementations/cobra): 0 rules
+- [`scan`](/docs/implementations/scan): 0 rules
+- [`vet`](/docs/implementations/vet): 0 rules
+
 <!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
 # Capabilities
 
@@ -196,15 +295,78 @@ let x = 1
   - [`kv`](/docs/capabilities/data/kv): 0 rules
   - [`sql`](/docs/capabilities/data/sql): 2 rules
 
-<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
-# Core
+<!-- languages/sh.md: @sh, 0 rules of the languages layer. -->
+# @sh
 
-> The chapter every program holds: 3 rules.
+> 0 rules of the languages layer.
+
+<!-- languages/go/go-test.md: @go-test, 0 rules of the languages layer. -->
+# @go-test
+
+> 0 rules of the languages layer.
+
+<!-- languages/go/index.md: @go, 1 rule of the languages layer. -->
+# @go
+
+> 1 rule of the languages layer.
 
 ## Slices
 
-- [Code](/docs/core:code): 2 rules
-- [Workflow](/docs/core:workflow): 1 rule
+- [`_code`](/docs/languages/go:code): 1 rule
+
+## Chapters
+
+- [`go-test`](/docs/languages/go/go-test): 0 rules
+
+<!-- languages/go/_code.md: _code, The code slice of go: 1 rule. -->
+# _code
+
+> The code slice of go: 1 rule.
+
+### go-function-named
+
+**MUST** · [go](/docs/languages/go): scan
+
+Every [**function**](/docs/core:code#function) in Go is named.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- implementations/vet.md: @vet, 0 rules of the implementations layer. -->
+# @vet
+
+> 0 rules of the implementations layer.
+
+Requires [`go-test`](/docs/languages/go/go-test).
+
+<!-- implementations/scan.md: @scan, 0 rules of the implementations layer. -->
+# @scan
+
+> 0 rules of the implementations layer.
+
+<!-- implementations/cobra.md: @cobra, 0 rules of the implementations layer. -->
+# @cobra
+
+> 0 rules of the implementations layer.
+
+Requires [`go`](/docs/languages/go).
+
+<!-- core/index.md: Core, The layer every project holds: 3 rules. -->
+# Core
+
+> The layer every project holds: 3 rules.
+
+## Slices
+
+- [`_code`](/docs/core:code): 2 rules
+- [`_workflow`](/docs/core:workflow): 1 rule
 
 ## Vocabulary
 
@@ -218,14 +380,14 @@ Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
 
 An **artefact** is what lies in the repository.
 
-<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
-# Code
+<!-- core/_code.md: _code, The code slice of core: 2 rules. -->
+# _code
 
 > The code slice of core: 2 rules.
 
 ### function-documented
 
-**MUST**
+**MUST** · held by vet · [sh](/docs/languages/sh): scan
 
 Every [**function**](/docs/core:code#function) is documented.
 
@@ -241,7 +403,7 @@ let x = 1
 
 ### function-kept-short
 
-**MUST** · held by check, lint
+**MUST** · held by check, lint · [go](/docs/languages/go): scan, vet · [sh](/docs/languages/sh): scan
 
 Every [**function**](/docs/core:code#function) holds at most `100` lines, as `max 100` says. Exempt: [**code**](/docs/core#code) written by a machine.
 
@@ -263,14 +425,14 @@ A **function** is code that takes inputs.
 
 Kind of [code](/docs/core#code).
 
-<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
-# Workflow
+<!-- core/_workflow.md: _workflow, The workflow slice of core: 1 rule. -->
+# _workflow
 
 > The workflow slice of core: 1 rule.
 
 ### code-reviewed
 
-**MUST**
+**MUST** · [go](/docs/languages/go): scan
 
 All [**code**](/docs/core#code) is reviewed.
 
@@ -284,8 +446,8 @@ It reads better.
 let x = 1
 ```
 
-<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
-# sql
+<!-- capabilities/data/sql/index.md: @sql, 2 rules of the capabilities layer. -->
+# @sql
 
 > 2 rules of the capabilities layer.
 
@@ -293,11 +455,11 @@ Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
 
 ## Slices
 
-- [Code](/docs/capabilities/data/sql:code): 1 rule
-- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+- [`_code`](/docs/capabilities/data/sql:code): 1 rule
+- [`_workflow`](/docs/capabilities/data/sql:workflow): 1 rule
 
-<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
-# Code
+<!-- capabilities/data/sql/_code.md: _code, The code slice of sql: 1 rule. -->
+# _code
 
 > The code slice of sql: 1 rule.
 
@@ -325,8 +487,8 @@ A **query** is a function that reads records.
 
 Kind of [function](/docs/core:code#function).
 
-<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
-# Workflow
+<!-- capabilities/data/sql/_workflow.md: _workflow, The workflow slice of sql: 1 rule. -->
+# _workflow
 
 > The workflow slice of sql: 1 rule.
 
@@ -346,13 +508,13 @@ It reads better.
 let x = 1
 ```
 
-<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
-# kv
+<!-- capabilities/data/kv.md: @kv, 0 rules of the capabilities layer. -->
+# @kv
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
-# data
+<!-- capabilities/data/index.md: @data, 0 rules of the capabilities layer. -->
+# @data
 
 > 0 rules of the capabilities layer.
 
@@ -367,8 +529,8 @@ let x = 1
 
 A **record** is data kept.
 
-<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
-# cache
+<!-- capabilities/cache.md: @cache, 0 rules of the capabilities layer. -->
+# @cache
 
 > 0 rules of the capabilities layer.
 
@@ -383,13 +545,31 @@ A **record** is data kept.
   - [`kv`](/docs/capabilities/data/kv): 0 rules
   - [`sql`](/docs/capabilities/data/sql): 2 rules
 
-<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
-# cache
+<!-- implementations/index.md: Implementations, The chapters of the implementations layer. -->
+# Implementations
+
+> The chapters of the implementations layer.
+
+- [`cobra`](/docs/implementations/cobra): 0 rules
+- [`scan`](/docs/implementations/scan): 0 rules
+- [`vet`](/docs/implementations/vet): 0 rules
+
+<!-- languages/index.md: Languages, The chapters of the languages layer. -->
+# Languages
+
+> The chapters of the languages layer.
+
+- [`go`](/docs/languages/go): 1 rule
+  - [`go-test`](/docs/languages/go/go-test): 0 rules
+- [`sh`](/docs/languages/sh): 0 rules
+
+<!-- capabilities/cache.md: @cache, 0 rules of the capabilities layer. -->
+# @cache
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
-# data
+<!-- capabilities/data/index.md: @data, 0 rules of the capabilities layer. -->
+# @data
 
 > 0 rules of the capabilities layer.
 
@@ -404,13 +584,13 @@ A **record** is data kept.
 
 A **record** is data kept.
 
-<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
-# kv
+<!-- capabilities/data/kv.md: @kv, 0 rules of the capabilities layer. -->
+# @kv
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
-# sql
+<!-- capabilities/data/sql/index.md: @sql, 2 rules of the capabilities layer. -->
+# @sql
 
 > 2 rules of the capabilities layer.
 
@@ -418,11 +598,11 @@ Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
 
 ## Slices
 
-- [Code](/docs/capabilities/data/sql:code): 1 rule
-- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+- [`_code`](/docs/capabilities/data/sql:code): 1 rule
+- [`_workflow`](/docs/capabilities/data/sql:workflow): 1 rule
 
-<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
-# Code
+<!-- capabilities/data/sql/_code.md: _code, The code slice of sql: 1 rule. -->
+# _code
 
 > The code slice of sql: 1 rule.
 
@@ -450,8 +630,8 @@ A **query** is a function that reads records.
 
 Kind of [function](/docs/core:code#function).
 
-<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
-# Workflow
+<!-- capabilities/data/sql/_workflow.md: _workflow, The workflow slice of sql: 1 rule. -->
+# _workflow
 
 > The workflow slice of sql: 1 rule.
 
@@ -471,15 +651,15 @@ It reads better.
 let x = 1
 ```
 
-<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+<!-- core/index.md: Core, The layer every project holds: 3 rules. -->
 # Core
 
-> The chapter every program holds: 3 rules.
+> The layer every project holds: 3 rules.
 
 ## Slices
 
-- [Code](/docs/core:code): 2 rules
-- [Workflow](/docs/core:workflow): 1 rule
+- [`_code`](/docs/core:code): 2 rules
+- [`_workflow`](/docs/core:workflow): 1 rule
 
 ## Vocabulary
 
@@ -493,14 +673,14 @@ Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
 
 An **artefact** is what lies in the repository.
 
-<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
-# Code
+<!-- core/_code.md: _code, The code slice of core: 2 rules. -->
+# _code
 
 > The code slice of core: 2 rules.
 
 ### function-documented
 
-**MUST**
+**MUST** · held by vet · [sh](/docs/languages/sh): scan
 
 Every **function** is documented.
 
@@ -516,7 +696,7 @@ let x = 1
 
 ### function-kept-short
 
-**MUST** · held by check, lint
+**MUST** · held by check, lint · [go](/docs/languages/go): scan, vet · [sh](/docs/languages/sh): scan
 
 Every **function** holds at most `${parameter.max-lines}` lines, as `max ${parameter.max-lines}` says. Exempt: **code** written by a machine.
 
@@ -538,14 +718,14 @@ A **function** is code that takes inputs.
 
 Kind of [code](/docs/core#code).
 
-<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
-# Workflow
+<!-- core/_workflow.md: _workflow, The workflow slice of core: 1 rule. -->
+# _workflow
 
 > The workflow slice of core: 1 rule.
 
 ### code-reviewed
 
-**MUST**
+**MUST** · [go](/docs/languages/go): scan
 
 All **code** is reviewed.
 
@@ -559,6 +739,69 @@ It reads better.
 let x = 1
 ```
 
+<!-- implementations/cobra.md: @cobra, 0 rules of the implementations layer. -->
+# @cobra
+
+> 0 rules of the implementations layer.
+
+Requires [`go`](/docs/languages/go).
+
+<!-- implementations/scan.md: @scan, 0 rules of the implementations layer. -->
+# @scan
+
+> 0 rules of the implementations layer.
+
+<!-- implementations/vet.md: @vet, 0 rules of the implementations layer. -->
+# @vet
+
+> 0 rules of the implementations layer.
+
+Requires [`go-test`](/docs/languages/go/go-test).
+
+<!-- languages/go/index.md: @go, 1 rule of the languages layer. -->
+# @go
+
+> 1 rule of the languages layer.
+
+## Slices
+
+- [`_code`](/docs/languages/go:code): 1 rule
+
+## Chapters
+
+- [`go-test`](/docs/languages/go/go-test): 0 rules
+
+<!-- languages/go/_code.md: _code, The code slice of go: 1 rule. -->
+# _code
+
+> The code slice of go: 1 rule.
+
+### go-function-named
+
+**MUST** · [go](/docs/languages/go): scan
+
+Every **function** in Go is named.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- languages/go/go-test.md: @go-test, 0 rules of the languages layer. -->
+# @go-test
+
+> 0 rules of the languages layer.
+
+<!-- languages/sh.md: @sh, 0 rules of the languages layer. -->
+# @sh
+
+> 0 rules of the languages layer.
+
 <!-- statements of loose terms and of values unknown, unset and listed -->
 <!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
 # Capabilities
@@ -570,13 +813,31 @@ let x = 1
   - [`kv`](/docs/capabilities/data/kv): 0 rules
   - [`sql`](/docs/capabilities/data/sql): 2 rules
 
-<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
-# cache
+<!-- implementations/index.md: Implementations, The chapters of the implementations layer. -->
+# Implementations
+
+> The chapters of the implementations layer.
+
+- [`cobra`](/docs/implementations/cobra): 0 rules
+- [`scan`](/docs/implementations/scan): 0 rules
+- [`vet`](/docs/implementations/vet): 0 rules
+
+<!-- languages/index.md: Languages, The chapters of the languages layer. -->
+# Languages
+
+> The chapters of the languages layer.
+
+- [`go`](/docs/languages/go): 1 rule
+  - [`go-test`](/docs/languages/go/go-test): 0 rules
+- [`sh`](/docs/languages/sh): 0 rules
+
+<!-- capabilities/cache.md: @cache, 0 rules of the capabilities layer. -->
+# @cache
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
-# data
+<!-- capabilities/data/index.md: @data, 0 rules of the capabilities layer. -->
+# @data
 
 > 0 rules of the capabilities layer.
 
@@ -591,13 +852,13 @@ let x = 1
 
 A **record** is data kept.
 
-<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
-# kv
+<!-- capabilities/data/kv.md: @kv, 0 rules of the capabilities layer. -->
+# @kv
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
-# sql
+<!-- capabilities/data/sql/index.md: @sql, 2 rules of the capabilities layer. -->
+# @sql
 
 > 2 rules of the capabilities layer.
 
@@ -605,11 +866,11 @@ Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
 
 ## Slices
 
-- [Code](/docs/capabilities/data/sql:code): 1 rule
-- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+- [`_code`](/docs/capabilities/data/sql:code): 1 rule
+- [`_workflow`](/docs/capabilities/data/sql:workflow): 1 rule
 
-<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
-# Code
+<!-- capabilities/data/sql/_code.md: _code, The code slice of sql: 1 rule. -->
+# _code
 
 > The code slice of sql: 1 rule.
 
@@ -637,8 +898,8 @@ A **query** is a function that reads records.
 
 Kind of [function](/docs/core:code#function).
 
-<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
-# Workflow
+<!-- capabilities/data/sql/_workflow.md: _workflow, The workflow slice of sql: 1 rule. -->
+# _workflow
 
 > The workflow slice of sql: 1 rule.
 
@@ -658,15 +919,15 @@ It reads better.
 let x = 1
 ```
 
-<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+<!-- core/index.md: Core, The layer every project holds: 3 rules. -->
 # Core
 
-> The chapter every program holds: 3 rules.
+> The layer every project holds: 3 rules.
 
 ## Slices
 
-- [Code](/docs/core:code): 2 rules
-- [Workflow](/docs/core:workflow): 1 rule
+- [`_code`](/docs/core:code): 2 rules
+- [`_workflow`](/docs/core:workflow): 1 rule
 
 ## Vocabulary
 
@@ -680,14 +941,14 @@ Also: source, program text. Kind of [repository artefact](/docs/core#artefact).
 
 An **artefact** is what lies in the repository.
 
-<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
-# Code
+<!-- core/_code.md: _code, The code slice of core: 2 rules. -->
+# _code
 
 > The code slice of core: 2 rules.
 
 ### function-documented
 
-**MUST**
+**MUST** · held by vet · [sh](/docs/languages/sh): scan
 
 **loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
 
@@ -703,7 +964,7 @@ let x = 1
 
 ### function-kept-short
 
-**MUST** · held by check, lint
+**MUST** · held by check, lint · [go](/docs/languages/go): scan, vet · [sh](/docs/languages/sh): scan
 
 **loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
 
@@ -725,14 +986,14 @@ A **function** is code that takes inputs.
 
 Kind of [code](/docs/core#code).
 
-<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
-# Workflow
+<!-- core/_workflow.md: _workflow, The workflow slice of core: 1 rule. -->
+# _workflow
 
 > The workflow slice of core: 1 rule.
 
 ### code-reviewed
 
-**MUST**
+**MUST** · [go](/docs/languages/go): scan
 
 **loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
 
@@ -746,6 +1007,69 @@ It reads better.
 let x = 1
 ```
 
+<!-- implementations/cobra.md: @cobra, 0 rules of the implementations layer. -->
+# @cobra
+
+> 0 rules of the implementations layer.
+
+Requires [`go`](/docs/languages/go).
+
+<!-- implementations/scan.md: @scan, 0 rules of the implementations layer. -->
+# @scan
+
+> 0 rules of the implementations layer.
+
+<!-- implementations/vet.md: @vet, 0 rules of the implementations layer. -->
+# @vet
+
+> 0 rules of the implementations layer.
+
+Requires [`go-test`](/docs/languages/go/go-test).
+
+<!-- languages/go/index.md: @go, 1 rule of the languages layer. -->
+# @go
+
+> 1 rule of the languages layer.
+
+## Slices
+
+- [`_code`](/docs/languages/go:code): 1 rule
+
+## Chapters
+
+- [`go-test`](/docs/languages/go/go-test): 0 rules
+
+<!-- languages/go/_code.md: _code, The code slice of go: 1 rule. -->
+# _code
+
+> The code slice of go: 1 rule.
+
+### go-function-named
+
+**MUST** · [go](/docs/languages/go): scan
+
+**loose** and **ghost** within `${parameter.width}` or `${parameter.unset}` under `src, lib, app/`.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- languages/go/go-test.md: @go-test, 0 rules of the languages layer. -->
+# @go-test
+
+> 0 rules of the languages layer.
+
+<!-- languages/sh.md: @sh, 0 rules of the languages layer. -->
+# @sh
+
+> 0 rules of the languages layer.
+
 <!-- records naming what the book does not hold -->
 <!-- capabilities/index.md: Capabilities, The chapters of the capabilities layer. -->
 # Capabilities
@@ -757,13 +1081,31 @@ let x = 1
   - [`kv`](/docs/capabilities/data/kv): 0 rules
   - [`sql`](/docs/capabilities/data/sql): 2 rules
 
-<!-- capabilities/cache.md: cache, 0 rules of the capabilities layer. -->
-# cache
+<!-- implementations/index.md: Implementations, The chapters of the implementations layer. -->
+# Implementations
+
+> The chapters of the implementations layer.
+
+- [`cobra`](/docs/implementations/cobra): 0 rules
+- [`scan`](/docs/implementations/scan): 0 rules
+- [`vet`](/docs/implementations/vet): 0 rules
+
+<!-- languages/index.md: Languages, The chapters of the languages layer. -->
+# Languages
+
+> The chapters of the languages layer.
+
+- [`go`](/docs/languages/go): 1 rule
+  - [`go-test`](/docs/languages/go/go-test): 0 rules
+- [`sh`](/docs/languages/sh): 0 rules
+
+<!-- capabilities/cache.md: @cache, 0 rules of the capabilities layer. -->
+# @cache
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/index.md: data, 0 rules of the capabilities layer. -->
-# data
+<!-- capabilities/data/index.md: @data, 0 rules of the capabilities layer. -->
+# @data
 
 > 0 rules of the capabilities layer.
 
@@ -776,13 +1118,13 @@ let x = 1
 
 ### record [#record]
 
-<!-- capabilities/data/kv.md: kv, 0 rules of the capabilities layer. -->
-# kv
+<!-- capabilities/data/kv.md: @kv, 0 rules of the capabilities layer. -->
+# @kv
 
 > 0 rules of the capabilities layer.
 
-<!-- capabilities/data/sql/index.md: sql, 2 rules of the capabilities layer. -->
-# sql
+<!-- capabilities/data/sql/index.md: @sql, 2 rules of the capabilities layer. -->
+# @sql
 
 > 2 rules of the capabilities layer.
 
@@ -790,11 +1132,11 @@ Requires [`data`](/docs/capabilities/data), [`cache`](/docs/capabilities/cache).
 
 ## Slices
 
-- [Code](/docs/capabilities/data/sql:code): 1 rule
-- [Workflow](/docs/capabilities/data/sql:workflow): 1 rule
+- [`_code`](/docs/capabilities/data/sql:code): 1 rule
+- [`_workflow`](/docs/capabilities/data/sql:workflow): 1 rule
 
-<!-- capabilities/data/sql/_code.md: Code, The code slice of sql: 1 rule. -->
-# Code
+<!-- capabilities/data/sql/_code.md: _code, The code slice of sql: 1 rule. -->
+# _code
 
 > The code slice of sql: 1 rule.
 
@@ -818,8 +1160,8 @@ let x = 1
 
 ### query [#query]
 
-<!-- capabilities/data/sql/_workflow.md: Workflow, The workflow slice of sql: 1 rule. -->
-# Workflow
+<!-- capabilities/data/sql/_workflow.md: _workflow, The workflow slice of sql: 1 rule. -->
+# _workflow
 
 > The workflow slice of sql: 1 rule.
 
@@ -839,15 +1181,15 @@ It reads better.
 let x = 1
 ```
 
-<!-- core/index.md: Core, The chapter every program holds: 3 rules. -->
+<!-- core/index.md: Core, The layer every project holds: 3 rules. -->
 # Core
 
-> The chapter every program holds: 3 rules.
+> The layer every project holds: 3 rules.
 
 ## Slices
 
-- [Code](/docs/core:code): 2 rules
-- [Workflow](/docs/core:workflow): 1 rule
+- [`_code`](/docs/core:code): 2 rules
+- [`_workflow`](/docs/core:workflow): 1 rule
 
 ## Vocabulary
 
@@ -857,14 +1199,14 @@ let x = 1
 
 Also: source, program text.
 
-<!-- core/_code.md: Code, The code slice of core: 2 rules. -->
-# Code
+<!-- core/_code.md: _code, The code slice of core: 2 rules. -->
+# _code
 
 > The code slice of core: 2 rules.
 
 ### function-documented
 
-**SHOULD** · tightens `other/rule`
+**SHOULD** · tightens `other/rule` · held by vet · [sh](/docs/languages/sh): scan
 
 Every [**function**](/docs/core:code#function) is documented.
 
@@ -880,7 +1222,7 @@ let x = 1
 
 ### function-kept-short
 
-**SHOULD** · tightens `other/rule` · held by check, lint
+**SHOULD** · tightens `other/rule` · held by check, lint · [go](/docs/languages/go): scan, vet · [sh](/docs/languages/sh): scan
 
 Every [**function**](/docs/core:code#function) holds at most `100` lines, as `max 100` says. Exempt: [**code**](/docs/core#code) written by a machine.
 
@@ -898,14 +1240,14 @@ let x = 1
 
 ### function [#function]
 
-<!-- core/_workflow.md: Workflow, The workflow slice of core: 1 rule. -->
-# Workflow
+<!-- core/_workflow.md: _workflow, The workflow slice of core: 1 rule. -->
+# _workflow
 
 > The workflow slice of core: 1 rule.
 
 ### code-reviewed
 
-**SHOULD** · tightens `other/rule`
+**SHOULD** · tightens `other/rule` · [go](/docs/languages/go): scan
 
 All [**code**](/docs/core#code) is reviewed.
 
@@ -918,4 +1260,67 @@ It reads better.
 ```pseudo title="Prefer"
 let x = 1
 ```
+
+<!-- implementations/cobra.md: @cobra, 0 rules of the implementations layer. -->
+# @cobra
+
+> 0 rules of the implementations layer.
+
+Requires [`go`](/docs/languages/go).
+
+<!-- implementations/scan.md: @scan, 0 rules of the implementations layer. -->
+# @scan
+
+> 0 rules of the implementations layer.
+
+<!-- implementations/vet.md: @vet, 0 rules of the implementations layer. -->
+# @vet
+
+> 0 rules of the implementations layer.
+
+Requires [`go-test`](/docs/languages/go/go-test).
+
+<!-- languages/go/index.md: @go, 1 rule of the languages layer. -->
+# @go
+
+> 1 rule of the languages layer.
+
+## Slices
+
+- [`_code`](/docs/languages/go:code): 1 rule
+
+## Chapters
+
+- [`go-test`](/docs/languages/go/go-test): 0 rules
+
+<!-- languages/go/_code.md: _code, The code slice of go: 1 rule. -->
+# _code
+
+> The code slice of go: 1 rule.
+
+### go-function-named
+
+**SHOULD** · tightens `other/rule` · [go](/docs/languages/go): scan
+
+Every [**function**](/docs/core:code#function) in Go is named.
+
+#### Why
+
+It reads better.
+
+#### Examples
+
+```pseudo title="Prefer"
+let x = 1
+```
+
+<!-- languages/go/go-test.md: @go-test, 0 rules of the languages layer. -->
+# @go-test
+
+> 0 rules of the languages layer.
+
+<!-- languages/sh.md: @sh, 0 rules of the languages layer. -->
+# @sh
+
+> 0 rules of the languages layer.
 

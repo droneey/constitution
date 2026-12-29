@@ -4,7 +4,7 @@ import { AbsolutePath } from '../../../../domain/source/value-objects';
 import { createRepositoryReaderFake } from '../../../contracts/__tests__/repository-reader.fake';
 import { createFindGuideIcon } from '../find-guide-icon.use-case';
 
-const guideFile = AbsolutePath.create('/repository/docs/guides/upgrade.md');
+const guideFile = AbsolutePath.create('/repository/docs/guides/write-a-book.md');
 
 describe('createFindGuideIcon', () => {
   it('should find the icon the repository gives the guide', () => {
@@ -12,7 +12,7 @@ describe('createFindGuideIcon', () => {
     const query = createFindGuideIcon({
       repositoryReader: createRepositoryReaderFake({
         guideIcons: {
-          [guideFile]: 'CircleArrowUp',
+          [guideFile]: 'Package',
         },
       }),
     });
@@ -21,6 +21,6 @@ describe('createFindGuideIcon', () => {
     const answer = query(guideFile);
 
     // Assert
-    expect(answer).toStrictEqual('CircleArrowUp');
+    expect(answer).toStrictEqual('Package');
   });
 });

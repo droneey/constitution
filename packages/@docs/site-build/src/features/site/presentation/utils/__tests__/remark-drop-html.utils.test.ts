@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { toString as plainText } from 'mdast-util-to-string';
+import { VFile } from 'vfile';
 
 import { remarkDropHtml } from '../remark-drop-html.utils';
 import { parseTree } from './mdast.fixtures';
@@ -35,7 +36,7 @@ describe('remarkDropHtml', () => {
       const tree = parseTree(markdown);
 
       // Act
-      remarkDropHtml()(tree);
+      remarkDropHtml()(tree, new VFile());
 
       // Assert
       expect(tree).toStrictEqual(parseTree(expected));
@@ -47,7 +48,7 @@ describe('remarkDropHtml', () => {
     const tree = parseTree('## `  code  ` and `  more  `');
 
     // Act
-    remarkDropHtml()(tree);
+    remarkDropHtml()(tree, new VFile());
 
     // Assert
     expect(tree).toStrictEqual(parseTree('## `  code  ` and `  more  `'));
@@ -58,7 +59,7 @@ describe('remarkDropHtml', () => {
     const tree = parseTree('- One <br> two');
 
     // Act
-    remarkDropHtml()(tree);
+    remarkDropHtml()(tree, new VFile());
 
     // Assert
     expect(plainText(tree)).toBe('One  two');

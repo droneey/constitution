@@ -15,7 +15,6 @@ interface SiteLayout {
   readonly documents: Readonly<Record<string, string>>;
   readonly folders: readonly MetaFile[];
   readonly glossary: string;
-  readonly quickStart: string;
 }
 
 export type { MetaFile, SidebarFolder, SiteLayout };

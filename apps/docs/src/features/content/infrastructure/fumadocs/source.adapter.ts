@@ -15,8 +15,8 @@ import { convertNavigation } from './navigation.adapter';
 import {
   convertNameToText,
   createLinksPlugin,
+  createReadPageMarkdown,
   createSitePaths,
-  readPageMarkdown,
 } from './pages.adapter';
 
 interface SitePageData extends PageData {
@@ -40,7 +40,6 @@ interface SiteCollections {
   readonly glossary: SiteCollection;
   readonly guide: SiteCollection;
   readonly overview: SiteCollection;
-  readonly quickStart: SiteCollection;
 }
 
 interface BookPage extends SiteBookPage {
@@ -63,7 +62,9 @@ const buildBookSource = (pages: readonly BookPage[]): SiteSource => ({
   files: pages.map(({ body, description, markdown, path, slugs, title }) => ({
     data: {
       description,
-      getText: () => Promise.resolve(markdown),
+      // Why: a page of the book opens with its title and its summary, each a paragraph,
+      // which the text gives once for every page.
+      getText: () => Promise.resolve(markdown.split('\n\n').slice(2).join('\n\n')),
       structuredData: async () => (await body()).structuredData,
       title,
     },
@@ -78,7 +79,7 @@ const buildBookSource = (pages: readonly BookPage[]): SiteSource => ({
 // Why: the loader is built when first read, since building it reads every page.
 const createFumadocsSite = ({
   book,
-  collections: { documents, glossary, guide, overview, quickStart },
+  collections: { documents, glossary, guide, overview },
   layout,
   servedBase,
 }: FumadocsContentInput): PageReaderPort & SiteExportPort => {
@@ -100,10 +101,6 @@ const createFumadocsSite = ({
       glossary: serveUnderSitePaths(glossary.toFumadocsSource(), () => `${layout.glossary}.md`),
       guide: guideSource,
       overview: serveUnderSitePaths(overview.toFumadocsSource(), () => 'index.md'),
-      quickStart: serveUnderSitePaths(
-        quickStart.toFumadocsSource(),
-        () => `${layout.quickStart}.md`,
-      ),
     };
     const source = loader(sources, {
       baseUrl: DOCS_ROUTE,
@@ -123,7 +120,7 @@ const createFumadocsSite = ({
       llms: memoizeUntilSucceeded(() =>
         llms(textSource, {
           renderName: ({ name }) => convertNameToText(name),
-          renderPage: readPageMarkdown,
+          renderPage: createReadPageMarkdown(servedBase),
         }),
       ),
       source,

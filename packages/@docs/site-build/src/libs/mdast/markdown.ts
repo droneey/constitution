@@ -27,9 +27,9 @@ const readSummary = (markdown: string): string => {
     node.type === 'blockquote' ? node.children : [],
   );
 
-  // Why: a page with no quote has no summary, which reads as an empty line.
-  // Stryker disable next-line StringLiteral: a split into at most one part joins the same by any separator
-  return mdastTextOf(summary).split('\n', 1).join('');
+  // Why: a page with no quote has no summary, which reads as an empty line;
+  // a line break of the source is a space, as Markdown reads it.
+  return mdastTextOf(summary).replaceAll('\n', ' ');
 };
 
 const createTextNode = (words: string): Text => ({

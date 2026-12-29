@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, relative } from 'node:path';
 
-import type { ListItem, RootContent } from 'mdast';
+import type { ListItem } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { toString as textOf } from 'mdast-util-to-string';
 
@@ -17,7 +17,6 @@ import { stripMarkdownExtension } from '../../domain/page/utils';
 import {
   DOCUMENTATION_SECTION,
   docsFolderPath,
-  QUICK_START,
   readmeFilePath,
   siteDocuments,
   siteLayers,
@@ -83,19 +82,17 @@ const parseEntry = (repository: Repository, listItem: ListItem): Entry | undefin
   };
 };
 
-const readReadmeNodes = (repository: Repository): RootContent[] =>
-  // Stryker disable next-line StringLiteral: the parser reads a buffer as UTF-8 too
-  fromMarkdown(readFileSync(resolveRepositoryPath(repository, readmeFilePath), 'utf8')).children;
-
-const findSectionStart = (nodes: readonly RootContent[], title: string): number =>
-  nodes.findIndex(
-    (node) => checkIsHeading(node, SECTION_HEADING_DEPTH) && readHeadingText(node) === title,
-  );
-
 /** @throws {SourceError} when the README has no Documentation section */
 const buildDocumentation = (repository: Repository): Group[] => {
-  const nodes = readReadmeNodes(repository);
-  const start = findSectionStart(nodes, DOCUMENTATION_SECTION);
+  const nodes = fromMarkdown(
+    // Stryker disable next-line StringLiteral: the parser reads a buffer as UTF-8 too
+    readFileSync(resolveRepositoryPath(repository, readmeFilePath), 'utf8'),
+  ).children;
+  const start = nodes.findIndex(
+    (node) =>
+      checkIsHeading(node, SECTION_HEADING_DEPTH) &&
+      readHeadingText(node) === DOCUMENTATION_SECTION,
+  );
   const end = nodes.findIndex(
     (node, index) => index > start && checkIsHeading(node, SECTION_HEADING_DEPTH),
   );
@@ -140,13 +137,7 @@ const parsePlace = (baseUrl: string, address: string): Place => {
   };
 };
 
-const formatLinkEntry = ({ address, title }: Entry, addressFromBase: string): string => {
-  const icon = ICONS_BY_ADDRESS[addressFromBase];
-
-  return `${icon === undefined ? '' : `[${icon}]`}[${title}](${address})`;
-};
-
-const formatSidebarEntry = (entry: Entry, { addressFromBase, pagePath }: Place): string => {
+const formatSidebarEntry = (entry: Entry, { pagePath }: Place): string => {
   if (entry.layer !== undefined) {
     return entry.layer;
   }
@@ -155,7 +146,7 @@ const formatSidebarEntry = (entry: Entry, { addressFromBase, pagePath }: Place):
     pagePath === undefined ||
     siteLayers.some((siteLayer) => pagePath.startsWith(`${siteLayer}/`))
   ) {
-    return formatLinkEntry(entry, addressFromBase);
+    return `[${entry.title}](${entry.address})`;
   }
 
   return `./${pagePath}`;
@@ -177,7 +168,6 @@ const buildSidebar = (
       ...(index === 0
         ? [
             'index',
-            QUICK_START,
           ]
         : []),
     );
@@ -196,20 +186,6 @@ const buildSidebar = (
   };
 };
 
-const readSectionSummary = (repository: Repository, title: string): string | undefined => {
-  const nodes = readReadmeNodes(repository);
-  const start = findSectionStart(nodes, title);
-  const quote = start === -1 ? undefined : nodes[start + 1];
-
-  if (quote?.type !== 'blockquote') {
-    return;
-  }
-
-  const [summary] = quote.children;
-
-  return summary?.type === 'paragraph' ? textOf(summary) : undefined;
-};
-
 const findGuideIcon = (repository: Repository, filePath: AbsolutePath): string | undefined =>
   ICONS_BY_ADDRESS[
     `/${stripMarkdownExtension(relative(resolveRepositoryPath(repository, docsFolderPath), filePath))}`
@@ -218,4 +194,4 @@ const findGuideIcon = (repository: Repository, filePath: AbsolutePath): string |
 const findDocumentIcon = (filePath: AbsolutePath): string | undefined =>
   ICONS_BY_ADDRESS[`/${siteDocuments[basename(filePath)]}`];
 
-export { buildSidebar, findDocumentIcon, findGuideIcon, readSectionSummary };
+export { buildSidebar, findDocumentIcon, findGuideIcon };

@@ -24,8 +24,8 @@ a rule it tightens or a file another chapter's tool reads,
 binds the chapter that holds it to a chapter or a slice its projects may lack and reads as nonsense
 where that one is absent: a tightened rule out of reach points at a rule the project may not follow,
 and an imposed name no marker in reach marks binds projects that never read such a file,
-where no marker finds it; a seam word, which exists only where its `with` chapters are declared,
-means nothing to a reader that holds without them.
+where no marker finds it; a term whose `with` names chapters exists only where they are declared,
+and means nothing to a reader that holds without them.
 
 ## Examples
 

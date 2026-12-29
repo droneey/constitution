@@ -3,7 +3,7 @@ import { AbsolutePath } from '../../../domain/source/value-objects';
 import { createRepositoryReaderFake } from './repository-reader.fake';
 import { describeRepositoryReader } from './repository-reader.suite';
 
-const guideFile = AbsolutePath.create('/repository/docs/guides/upgrade.md');
+const guideFile = AbsolutePath.create('/repository/docs/guides/write-a-book.md');
 
 const documentFile = AbsolutePath.create('/repository/DECISIONS.md');
 
@@ -24,7 +24,7 @@ describeRepositoryReader('the repository reader fake', () => ({
     asked: documentFile,
   },
   guideIcon: {
-    answer: 'CircleArrowUp',
+    answer: 'Package',
     asked: guideFile,
   },
   layout,
@@ -35,7 +35,7 @@ describeRepositoryReader('the repository reader fake', () => ({
   },
   markdown: {
     file: guideFile,
-    text: '# Upgrade\n',
+    text: '# Write a book\n',
   },
   missingFile: AbsolutePath.create('/repository/docs/missing.md'),
   release: '1.2.3',
@@ -47,24 +47,17 @@ describeRepositoryReader('the repository reader fake', () => ({
       [documentFile]: 'Scale',
     },
     guideIcons: {
-      [guideFile]: 'CircleArrowUp',
+      [guideFile]: 'Package',
     },
     layout,
     links: {
       '../../DECISIONS.md': '/docs/decisions',
     },
     markdowns: {
-      [guideFile]: '# Upgrade\n',
+      [guideFile]: '# Write a book\n',
     },
     release: '1.2.3',
-    summaries: {
-      'Quick start': 'Install, pin, ratify.',
-    },
     tagline: 'The rules every repository is built by',
   }),
-  summary: {
-    answer: 'Install, pin, ratify.',
-    asked: 'Quick start',
-  },
   tagline: 'The rules every repository is built by',
 }));

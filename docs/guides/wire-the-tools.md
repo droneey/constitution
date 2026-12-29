@@ -1,7 +1,6 @@
 # Wire the tools
 
-> `constitution presets write` puts into each tool's settings what the declared books give,
-> so the tool holds their rules, and `constitution presets check` proves it still does.
+> Write the settings the declared books give into the project's own tools, and keep them current.
 
 ## Write the presets
 
@@ -22,17 +21,15 @@ as its [`presets-written` hook](../reference/declaration.md#hooks).
 ## Keep your own keys beside them
 
 The project's own keys stay in its root files, next to the import line and the books' leaves,
-and every write leaves them as they are:
+and every write leaves them as they are.
+Which leaves are the books', and what a write does to a list they share with the project,
+is in [In a project's own files](../reference/presets.md#in-a-projects-own-files).
 
-[In a project's own files](../reference/presets.md#in-a-projects-own-files "include")
-
-A setting that holds a rule is never loosened to make the check pass:
-lower the rule itself with an [override](override-a-rule.md),
-and the next write takes its settings out.
+To take a rule's settings out, [override the rule](override-a-rule.md) and write again.
 
 ## Check them in the project's check
 
-Add `constitution presets check` to the project's own check,
-as this repository's root `check:presets` script does.
-It exits 3 on any difference and names each one,
+Make `constitution presets check` a part of the project's own check: add a script that runs it,
+as [Run the check in CI](check-in-ci.md#the-projects-check) shows.
+It names each difference and [exits](../reference/command-line.md#exit-codes) non-zero,
 so a stale write or a hand edit fails the check like any other breach.

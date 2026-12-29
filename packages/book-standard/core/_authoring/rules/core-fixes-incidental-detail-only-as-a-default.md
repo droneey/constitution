@@ -1,6 +1,6 @@
 ---
 level: must
-fact-type: block-fixes-incidental-detail
+fact-type: core-fixes-incidental-detail
 about:
   role: detail
   concept: incidental-detail

@@ -8,7 +8,6 @@ import {
   docsFolderPath,
   GLOSSARY,
   projectFilePath,
-  QUICK_START,
   readmeFilePath,
   siteDocuments,
   siteLayers,
@@ -60,10 +59,6 @@ const formatAddress = (
     // hyphen.
     const section = hash.replace(/^-/, '');
 
-    if (section === QUICK_START) {
-      return `${baseUrl}/${QUICK_START}`;
-    }
-
     return section === '' ? baseUrl : `${baseUrl}#${section}`;
   }
 
@@ -103,8 +98,9 @@ const resolveLinkTarget = (
   const [
     // Stryker disable next-line StringLiteral: a split holds at least one part, so the linked path's default is never read
     linkedPath = '',
-    hash = '',
+    ...fragments
   ] = url.split('#');
+  const hash = fragments.join('#');
   const path = relative(
     repository.root,
     linkedPath === '' ? fromFilePath : resolve(fromFilePath, '..', linkedPath),

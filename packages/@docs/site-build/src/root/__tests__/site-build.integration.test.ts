@@ -29,7 +29,7 @@ describe('createSiteModulesPlugin', () => {
 
     // Assert
     expect(markdown?.split('\n', 1)).toStrictEqual([
-      '# Code',
+      '# _code',
     ]);
   });
 

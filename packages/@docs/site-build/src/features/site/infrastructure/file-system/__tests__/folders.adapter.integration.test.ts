@@ -33,7 +33,6 @@ describe('buildSiteLayout', () => {
             pages: [
               '---Guides---',
               'index',
-              'quick-start',
               './guides/upgrade',
               '---The book---',
               'core',
@@ -85,7 +84,6 @@ describe('buildSiteLayout', () => {
         },
       ],
       glossary: 'glossary',
-      quickStart: 'quick-start',
     });
   });
 });

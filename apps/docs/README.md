@@ -10,8 +10,8 @@ at `/docs/<layer>/<chapter path>:<slice>`, as `/docs/languages/typescript:code`,
 and prerenders every page into a static site.
 The README's Documentation section is its sidebar;
 a link between two files becomes a link between their pages,
-a paragraph that holds only an [include link](../../CONTRIBUTING.md#change-a-document) becomes the
-text it links to, and a link to a file the site does not render leads to GitHub.
+an [include link](../../CONTRIBUTING.md#change-a-document) becomes the text it links to,
+and a link to a file the site does not render leads to GitHub.
 
 ## Run it
 
@@ -41,28 +41,22 @@ a `development` profile would hold only the services it needs beside it, such as
 
 ### Versions
 
-Each release attaches its site as `constitution-docs.tar.gz` with its checksum.
-The production image keeps the last ten releases after v0.95.0 that carry one,
-each unpacked under its version, and the working tree's build where no release carries its version;
-the sites of v0.95.0 and earlier write markup from strings,
+The production image serves the site of each kept release beside the working tree's build,
+as [`@droneey/docs-releases`](../../packages/@docs/releases/README.md) lays them out at the image's
+build.
+The sites of v0.95.0 and earlier write markup from strings,
 which the Trusted Types policy below blocks, so they are not served,
-and while no later release exists the image serves the working tree's build alone;
-`@droneey/docs-releases` (`packages/@docs/releases`) lays them out at the image's build.
-It writes `versions.json`, which the version menu of every release's site reads at the host's root,
-listing every release but the pre-releases, redirects `/`,
-`/docs/…` and `llms*.txt` to the release GitHub calls the latest,
-and answers an address with no file with the latest release's app shell as `404.html`,
-which shows the not-found page.
+and while no later release exists the image serves the working tree's build alone.
 `docker compose --profile production up` serves the working tree's build alone, under its version;
 `DOCS_KEPT_RELEASES=10` keeps the releases beside it.
 A build with `--secret id=github_token,env=GITHUB_TOKEN` lifts the API's limit of 60 requests an
 hour, and `--no-cache-filter releases` reads the releases again after one is promoted.
 
-It also writes the host's headers to `server.toml`:
+The image's build also writes the host's headers to `server.toml`:
 every document gets a content security policy that allows only its own scripts,
 each inline one by its hash and each one it loads by the integrity it binds it to,
 and requires Trusted Types; every answer gets the other security headers and its caching.
-`bun run test:e2e:bun-test` builds and serves the image through Compose
+`bun --cwd=apps/docs run test:e2e:bun-test` builds and serves the image through Compose
 and reads them from what it sends.
 
 ## How it is laid out

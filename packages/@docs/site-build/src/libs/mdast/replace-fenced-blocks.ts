@@ -18,7 +18,15 @@ const replaceFencedBlocks = (
       return;
     }
 
-    parent.children.splice(index, 1, createReplacement(node));
+    // Why: the text for language models is cut from the source by each node's position,
+    // so the replacement stands for the block it replaced.
+    parent.children.splice(
+      index,
+      1,
+      Object.assign(createReplacement(node), {
+        position: node.position,
+      }),
+    );
   });
 };
 

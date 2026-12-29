@@ -9,7 +9,8 @@ const markdowns = new Map(
   Object.entries({
     [`${ROOT}/bare.md`]: 'Only a body.\n',
     [`${ROOT}/fenced.md`]: '```md\n# In code\n\n> In code.\n```\n\n# Names\n\n> Governs names.\n',
-    [`${ROOT}/names.md`]: '# Names\n\n> Governs **names** and `code`.\n> And more.\n\nBody.\n',
+    [`${ROOT}/names.md`]:
+      '# Names\n\n> Governs **names**\n> and `code`.\n>\n> And more.\n\nBody.\n',
   }),
 );
 

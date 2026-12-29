@@ -6,6 +6,7 @@ import { createFumadocsSite } from '../source.adapter';
 type SiteSource = ReturnType<SiteCollections['guide']['toFumadocsSource']>;
 
 interface PageInput {
+  readonly description?: string;
   readonly icon?: string;
   readonly path: string;
   readonly text: string;
@@ -13,9 +14,9 @@ interface PageInput {
 }
 
 const createSource = (pages: readonly PageInput[]): SiteSource => ({
-  files: pages.map(({ icon, path, text, title }) => ({
+  files: pages.map(({ description, icon, path, text, title }) => ({
     data: {
-      description: `About ${title}`,
+      description: description ?? `About ${title}`,
       ...(icon === undefined
         ? {}
         : {
@@ -66,7 +67,7 @@ export const createBookPage = (
       },
     }),
   description: `About ${title}`,
-  markdown: text,
+  markdown: `# ${title}\n\n> About ${title}\n\n${text}`,
   path,
   slugs: address.split('/'),
   title,
@@ -95,7 +96,7 @@ const createBookPagesFixture = (): readonly BookPage[] => [
       path: 'reference/_terms.md',
     },
     'Terms',
-    'words',
+    'words\n\nand more',
   ),
 ];
 
@@ -129,13 +130,6 @@ const createSiteCollectionsFixture = (): SiteCollections => ({
       title: 'Overview',
     },
   ]),
-  quickStart: createCollection([
-    {
-      path: 'README.md',
-      text: 'install',
-      title: 'Start',
-    },
-  ]),
 });
 
 const createSiteLayoutFixture = (): SiteLayout => ({
@@ -147,7 +141,6 @@ const createSiteLayoutFixture = (): SiteLayout => ({
       data: {
         pages: [
           'index',
-          'quick-start',
           './guides/upgrade',
           '[Glossary](/docs/glossary)',
           '---Rules---',
@@ -169,8 +162,9 @@ const createSiteLayoutFixture = (): SiteLayout => ({
     },
   ],
   glossary: 'glossary',
-  quickStart: 'quick-start',
 });
+
+export { createCollection, createSiteCollectionsFixture };
 
 export const createSiteFixture = (
   overrides: Partial<Parameters<typeof createFumadocsSite>[0]> = {},

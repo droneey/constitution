@@ -19,7 +19,7 @@ while the **program** still works as intended.
 ## Why
 
 Levels chosen by each author's judgement are argued rule by rule,
-and one block's MUST is another's SHOULD for the same cost of a breach —
+and one chapter's MUST is another's SHOULD for the same cost of a breach —
 RFC 2119 and the distinction SEI CERT draws between a rule and a recommendation.
 
 ## Examples

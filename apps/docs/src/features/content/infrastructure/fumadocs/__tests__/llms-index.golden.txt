@@ -1,7 +1,6 @@
 # Constitution
 
 - [Overview](/docs): About Overview
-- [Start](/docs/quick-start): About Start
 - [Upgrade](/docs/guides/upgrade): About Upgrade
 - [Glossary](/docs/glossary)
 

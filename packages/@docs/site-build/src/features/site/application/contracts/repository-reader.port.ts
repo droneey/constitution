@@ -11,7 +11,6 @@ interface RepositoryReaderPort {
   readonly readMarkdown: (file: AbsolutePath) => string | undefined;
   /** @throws {SourceError} when the standard book's package names no release version */
   readonly readRelease: () => string;
-  readonly readSectionSummary: (title: string) => string | undefined;
   /** @throws {SourceError} when the brand holds no tagline */
   readonly readTagline: () => string;
   readonly resolveLink: (from: AbsolutePath, url: string) => string | undefined;

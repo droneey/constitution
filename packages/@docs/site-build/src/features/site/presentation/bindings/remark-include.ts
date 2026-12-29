@@ -1,7 +1,7 @@
 import { dirname, relative, resolve } from 'node:path';
 
 import { embedSource } from 'fumadocs-core/mdx-plugins/stringifier';
-import type { Heading, Root, RootContent } from 'mdast';
+import type { Heading, Link, Root, RootContent } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import type { Processor } from 'unified';
 import { visit } from 'unist-util-visit';
@@ -13,6 +13,7 @@ import type { ReadPageMarkdownUseCase } from '../../application/use-cases/querie
 import { SourceError, SourceFailure } from '../../domain/source/errors';
 import { AbsolutePath } from '../../domain/source/value-objects';
 import { cutSectionUnder, dropTitle } from '../utils';
+import type { FindLinkedTerm } from './find-linked-term';
 
 // Why: the title marks the link, so GitHub shows it as the plain link it is,
 // to the one home of the text.
@@ -32,19 +33,18 @@ interface Inclusion {
   readonly path: string;
 }
 
-const parseInclusion = (node: RootContent, from: string): Inclusion | undefined => {
+const findIncludeLink = (node: RootContent): Link | undefined => {
   const link =
     node.type === 'paragraph' && node.children.length === 1 ? node.children[0] : undefined;
 
-  if (link?.type !== 'link' || link.title !== INCLUDE_TITLE) {
-    return;
-  }
+  return link?.type === 'link' && link.title === INCLUDE_TITLE ? link : undefined;
+};
 
-  // Stryker disable next-line StringLiteral: a split holds at least one part, so the path's default is never read
-  const [path = '', anchor = ''] = link.url.split('#');
+const parseInclusion = (url: string, from: string): Inclusion => {
+  const path = url.replace(/#.*/, '');
 
   return {
-    anchor,
+    anchor: url.slice(path.length + 1),
     path: path === '' ? from : resolve(dirname(from), path),
   };
 };
@@ -66,11 +66,9 @@ const rebaseLinks = (nodes: readonly RootContent[], from: string, into: string):
         (child.type === 'link' || child.type === 'image' || child.type === 'definition') &&
         !EXTERNAL.test(child.url)
       ) {
-        // Stryker disable next-line StringLiteral: a split holds at least one part, so the path's default is never read
-        const [path = '', hash] = child.url.split('#');
-        const target = relative(dirname(into), path === '' ? from : resolve(dirname(from), path));
-
-        child.url = hash === undefined ? target : `${target}#${hash}`;
+        child.url = child.url.replace(/[^#]*/, (path) =>
+          relative(dirname(into), path === '' ? from : resolve(dirname(from), path)),
+        );
       }
     });
   }
@@ -104,16 +102,18 @@ interface Host extends Place {
 interface Expansion {
   readonly chain: readonly string[];
   readonly file: VFile;
+  readonly findLinkedTerm: FindLinkedTerm;
   readonly parse: (text: string) => Root;
   readonly readPageMarkdown: ReadPageMarkdownUseCase;
 }
 
 interface IncludeOptions {
+  readonly findLinkedTerm: FindLinkedTerm;
   readonly readPageMarkdown: ReadPageMarkdownUseCase;
 }
 
 /**
- * @throws {SourceError} when an included file or anchor is missing,
+ * @throws {SourceError} when an included file, anchor or term is missing,
  * or a file includes itself through others
  */
 const expand = (
@@ -128,21 +128,35 @@ const expand = (
       ({ depth } = node);
     }
 
-    const inclusion = parseInclusion(node, path);
+    const link = findIncludeLink(node);
 
-    return inclusion === undefined
-      ? [
-          node,
-        ]
-      : expandInclusion(
-          inclusion,
-          {
-            depth,
-            link: node,
-            path,
-          },
-          expansion,
-        );
+    if (link === undefined) {
+      return [
+        node,
+      ];
+    }
+
+    const term = expansion.findLinkedTerm(AbsolutePath.create(path), link.url);
+
+    // Why: a term with no definition has no text to put here,
+    // so its link fails below as one to a missing section does.
+    if (term !== undefined && term.definition !== '') {
+      const { children } = expansion.parse(term.definition);
+
+      embedSource(expansion.file, node, term.definition, children);
+
+      return children;
+    }
+
+    return expandInclusion(
+      parseInclusion(link.url, path),
+      {
+        depth,
+        link: node,
+        path,
+      },
+      expansion,
+    );
   });
 };
 
@@ -211,12 +225,12 @@ const expandInclusion = (inclusion: Inclusion, host: Host, expansion: Expansion)
 };
 
 /**
- * @throws {SourceError} when an included file or anchor is missing,
+ * @throws {SourceError} when an included file, anchor or term is missing,
  * or a file includes itself through others
  */
 function remarkInclude(
   this: Processor,
-  { readPageMarkdown }: IncludeOptions,
+  { findLinkedTerm, readPageMarkdown }: IncludeOptions,
 ): (tree: Root, file: VFile) => void {
   const parse = (text: string): Root => {
     const tree = this.parse(text);
@@ -241,6 +255,7 @@ function remarkInclude(
           file.path,
         ],
         file,
+        findLinkedTerm,
         parse,
         readPageMarkdown,
       },

@@ -12,7 +12,6 @@ interface RepositoryFake {
   readonly links?: Entries;
   readonly markdowns?: Entries;
   readonly release?: string;
-  readonly summaries?: Entries;
   readonly tagline?: string;
 }
 
@@ -26,7 +25,6 @@ export const createRepositoryReaderFake = (repository: RepositoryFake): Reposito
   readLayout: () => repository.layout ?? emptyLayoutFixture,
   readMarkdown: (file) => find(repository.markdowns, file),
   readRelease: () => repository.release ?? '0.0.0',
-  readSectionSummary: (title) => find(repository.summaries, title),
   readTagline: () => repository.tagline ?? '',
   resolveLink: (_from, url) => find(repository.links, url),
 });

@@ -11,7 +11,6 @@ import type {
 import {
   remarkDiagrams,
   remarkDropHtml,
-  remarkDropSummary,
   remarkDropTitle,
   remarkRelease,
   remarkRuleCards,
@@ -19,6 +18,7 @@ import {
   remarkTerms,
 } from '../../utils';
 import { remarkInclude } from '../remark-include';
+import { remarkPageText } from '../remark-page-text';
 import { remarkRepoLinks } from '../remark-repo-links';
 import { createSiteSource } from '../site-source';
 
@@ -29,7 +29,7 @@ const markdowns = new Map(
     [`${ROOT}/DECISIONS.md`]: '# Decisions\n\n> Why the rules are as they are.\n',
     [`${ROOT}/PROJECT.md`]: '# Project\n',
     [`${ROOT}/README.md`]: '# Constitution\n',
-    [`${ROOT}/docs/guides/upgrade.md`]: '# Upgrade\n\n> Move to a new release.\n',
+    [`${ROOT}/docs/guides/write-a-book.md`]: '# Write a book\n\n> Rules of your own.\n',
   }),
 );
 
@@ -44,14 +44,12 @@ const resolveRepositoryLink: ResolveRepositoryLinkUseCase = () => undefined;
 const input = {
   findDocumentIcon: (file: string) => (file === `${ROOT}/DECISIONS.md` ? 'Scale' : undefined),
   findGuideIcon: (file: string) =>
-    file === `${ROOT}/docs/guides/upgrade.md` ? 'CircleArrowUp' : undefined,
+    file === `${ROOT}/docs/guides/write-a-book.md` ? 'Package' : undefined,
   listBookTerms: () => terms,
   readEntryDescription: (page: string) =>
     page === 'glossary' ? 'The words the rules use.' : undefined,
   readPageMarkdown,
   readRelease: () => '1.2.3',
-  readSectionSummary: (title: string) =>
-    title === 'Quick start' ? 'Install, pin, ratify.' : undefined,
   readTagline: () => 'The rules every repository is built by',
   repositoryRoot: ROOT,
   resolveRepositoryLink,
@@ -91,15 +89,18 @@ const repositoryPlugins = [
   [
     remarkInclude,
     {
+      findLinkedTerm: expect.any(Function),
       readPageMarkdown,
     },
   ],
   [
     remarkRepoLinks,
     {
+      findLinkedTerm: expect.any(Function),
       resolveRepositoryLink,
     },
   ],
+  remarkPageText,
 ];
 
 const releasePlugins = [
@@ -166,11 +167,11 @@ const collections = [
     meta: undefined,
     name: 'the guides',
     page: {
-      description: 'Move to a new release.',
-      icon: 'CircleArrowUp',
-      title: 'Upgrade',
+      description: 'Rules of your own.',
+      icon: 'Package',
+      title: 'Write a book',
     },
-    path: `${ROOT}/docs/guides/upgrade.md`,
+    path: `${ROOT}/docs/guides/write-a-book.md`,
     plugins: [
       [
         remarkTerms,
@@ -201,38 +202,10 @@ const collections = [
         remarkSections,
         {
           drop: [
-            'Quick start',
             'Documentation',
           ],
         },
       ],
-      remarkDropHtml,
-    ],
-  },
-  {
-    collection: source.quickStart,
-    dir: ROOT,
-    files: [
-      'README.md',
-    ],
-    meta: [
-      'meta.json',
-    ],
-    name: 'the quick start',
-    page: {
-      description: 'Install, pin, ratify.',
-      icon: 'SquareTerminal',
-      title: 'Quick start',
-    },
-    path: `${ROOT}/README.md`,
-    plugins: [
-      [
-        remarkSections,
-        {
-          keep: 'Quick start',
-        },
-      ],
-      remarkDropSummary,
       remarkDropHtml,
     ],
   },
@@ -282,7 +255,7 @@ describe('createSiteSource', () => {
       const compiling = await listRemarkPlugins(collection);
 
       // Assert
-      expect(compiling.slice(0, plugins.length + 5)).toStrictEqual([
+      expect(compiling.slice(0, plugins.length + 6)).toStrictEqual([
         remarkDropTitle,
         ...plugins,
         ...repositoryPlugins,
@@ -303,30 +276,17 @@ describe('createSiteSource', () => {
     ]);
   });
 
-  it.each([
-    {
-      name: 'glossary',
-      path: `${ROOT}/PROJECT.md`,
-    },
-    {
-      name: 'quickStart',
-      path: `${ROOT}/README.md`,
-    },
-  ] as const)(
-    'should give $name no summary when the repository holds none',
-    async ({ name, path }) => {
-      // Arrange
-      const { [name]: collection } = createSiteSource({
-        ...input,
-        readEntryDescription: () => undefined,
-        readSectionSummary: () => undefined,
-      });
+  it('should give the glossary no summary when the repository holds none', async () => {
+    // Arrange
+    const { glossary } = createSiteSource({
+      ...input,
+      readEntryDescription: () => undefined,
+    });
 
-      // Act
-      const page = await readPage(collection, path);
+    // Act
+    const page = await readPage(glossary, `${ROOT}/PROJECT.md`);
 
-      // Assert
-      expect(page).toHaveProperty('description', '');
-    },
-  );
+    // Assert
+    expect(page).toHaveProperty('description', '');
+  });
 });

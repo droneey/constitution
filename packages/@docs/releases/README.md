@@ -18,7 +18,7 @@ one at a time, and writes into the output folder, which must not exist:
 | `site/v<version>/` | each kept release's site, and the current build where no release carries its version |
 | `site/versions.json` | the latest version, the latest release when it is kept and the current build otherwise, and every version but the pre-releases, which each site's version menu reads |
 | `site/404.html` | the latest version's app shell, which shows the not-found page |
-| `server.toml` | the static host's redirects to the latest version and each document's content security policy |
+| `server.toml` | the static host's redirects of `/`, `/docs`, `/docs/…` and `llms*.txt` to the latest version, and each document's content security policy |
 
 The site and its configuration are built in a staging folder beside the output
 and renamed into place together, so a failed or stopped run publishes nothing.

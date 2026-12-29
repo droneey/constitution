@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
+import { VFile } from 'vfile';
+
 import { remarkRelease } from '../remark-release.utils';
 import { parseTree } from './mdast.fixtures';
 
@@ -22,7 +24,7 @@ describe('remarkRelease', () => {
     // Act
     remarkRelease({
       version: '1.2.3',
-    })(tree);
+    })(tree, new VFile());
 
     // Assert
     expect(tree).toStrictEqual(parseTree(expected));
@@ -35,7 +37,7 @@ describe('remarkRelease', () => {
     // Act
     remarkRelease({
       version: '1.2.3',
-    })(tree);
+    })(tree, new VFile());
 
     // Assert
     expect(tree).toStrictEqual(parseTree('Pin the release, as in <version>.'));

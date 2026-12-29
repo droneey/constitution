@@ -1,5 +1,5 @@
 import type { MetaFile, SidebarFolder, SiteLayout } from '../../domain/layout/types';
-import { GLOSSARY, QUICK_START, siteDocuments } from '../../domain/source/constants';
+import { GLOSSARY, siteDocuments } from '../../domain/source/constants';
 import { LAYER_FOLDERS } from './folders.constants';
 import { buildSidebar } from './navigation.adapter';
 import type { Repository } from './repository.adapter';
@@ -23,7 +23,6 @@ const buildSiteLayout = (repository: Repository): SiteLayout => ({
     ),
   ],
   glossary: GLOSSARY,
-  quickStart: QUICK_START,
 });
 
 export { buildSiteLayout };

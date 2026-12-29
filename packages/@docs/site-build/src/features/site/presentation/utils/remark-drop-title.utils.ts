@@ -27,6 +27,4 @@ const dropTitle = (tree: Root): void => {
 
 const remarkDropTitle = (): ((tree: Root) => void) => dropTitle;
 
-const remarkDropSummary = (): ((tree: Root) => void) => dropSummary;
-
-export { dropTitle, remarkDropSummary, remarkDropTitle };
+export { dropTitle, remarkDropTitle };

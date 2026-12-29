@@ -1,28 +1,24 @@
 # Presets
 
-> How a book gives a tool its settings, how they land in a project,
-> and how `constitution presets write` and `check` keep them.
+> How a book gives a tool its settings, and how they land in a project.
 
-A preset holds a rule where a tool can: each setting is keyed by the rule it holds,
-so the rule's override takes it out.
-[Wire the tools](../guides/wire-the-tools.md) shows a project taking them.
+[Wire the tools](../guides/wire-the-tools.md) shows a project taking them,
+and [Command line](command-line.md) gives the commands that write and check them.
 
 ## In a book
 
 A preset file is `presets/<name>.yaml` in the chapter of the tool that reads the setting,
 on any layer: biome's for `biome.jsonc`, ruff's for `[tool.ruff]` in `pyproject.toml`.
+Core holds those of files no tool's chapter owns, such as `AGENTS.md`.
 
 - **In a slice**, every key is a rule id, and the entries under it lie in that rule's slice:
-  book-standard's
-  [biome `_code` presets](../../packages/book-standard/implementations/@biome/_code/presets/biome.yaml).
+  [biome's `_code` presets](../../packages/book-standard/implementations/@biome/_code/presets/biome.yaml).
 - **At the chapter level**, the one key is `'*'`, the tool's **base**:
-  [biome's](../../packages/book-standard/implementations/@biome/presets/biome.yaml).
-  It holds only wiring, the root file's import line among it, options no rule decides,
-  and the vendor's catalogue taken by the vendor's own selector, such as `recommended`.
-  It reads no parameter, marker or place.
-  A setting is a rule's, never the base's, wherever another value of it would break an active rule.
+  [biome's base](../../packages/book-standard/implementations/@biome/presets/biome.yaml).
+  It holds the tool's wiring, the root file's import line among it, options no rule decides,
+  and the vendor's own catalogue, such as `recommended`; it reads no parameter, marker or place.
 - **Any other file** in `presets/` is one an entry copies, or test code beside the plugins it tests,
-  which the book's own markers of `test-code` find and the model does not read.
+  which is no part of the book.
 
 ```yaml
 <rule id>:
@@ -82,11 +78,12 @@ A list fits where the setting holds a list, and is an alternation where it holds
 It keeps a regex in a list to one item, where its plain text would give one item for each value.
 A list item that reads two lists gives one item for each pair of values.
 
-**Merge.**
-Entries that write one file merge: maps by key, and lists as a union in a fixed order,
-each item once.
-Of two entries that write one leaf differently,
-the one whose conditions strictly include the other's holds;
+### Entries that write one file
+
+They merge: maps by key, and lists as a union in a fixed order, each item once.
+A list one entry gives alone keeps its repeats.
+Of two entries that write one leaf differently, a rule's holds over a base's,
+and of two rules' the one whose conditions strictly include the other's;
 any other pair is a finding the book fixes.
 
 ## In a project
@@ -110,7 +107,7 @@ Which way each tool goes is its book's choice.
 
 In a root file, the program owns exactly the leaves the books set, the import line among them.
 Every other key, comment and line is the project's, and stays as it is,
-save the comments inside a list `write` writes again.
+save the comments that Lists below names.
 
 - **Owned leaves.**
   `write` sets each, and a value the project put there is overwritten and reported.
@@ -166,76 +163,3 @@ save the comments inside a list `write` writes again.
 A generated file is held whole: `write` renders it fresh, and `check` compares its bytes.
 `write` keeps each synced `presets.gen/` folder to exactly the files it generates,
 besides files git ignores.
-
-## The command line
-
-The program is [`apps/cli`](../../apps/cli), whose command is `constitution`.
-It reads the declared books of each unit from that unit's folder and writes
-or checks every unit of the project at once.
-
-```bash
-constitution presets write [--project <dir>] [--force] [--json]
-constitution presets check [--project <dir>] [--json]
-```
-
-| Option | Does |
-|---|---|
-| `--project <dir>` | the project's root; the working folder by default |
-| `--force` | `write` only: writes what git cannot restore too, without asking |
-| `--json` | prints the result as one JSON document on the standard output |
-
-### Write
-
-`write` writes each unit's generated files and the owned leaves of its root files,
-then runs every unit's [`presets-written` hook](declaration.md#hooks), whatever it changed.
-A failing finding in any unit, a book a unit lacks,
-or a path it may not write refuses the whole write: nothing is written and no hook runs.
-
-It holds back what git cannot restore: removing a file of `presets.gen/` it does not generate,
-or overwriting an owned leaf, in a file that is untracked, ignored or changed since its last commit.
-It lists each with what would be lost, then asks on a terminal and exits 1 elsewhere,
-naming `--force`; a write held back writes nothing and runs no hook.
-Everything else it writes without asking.
-
-A second `write` changes nothing: it writes no file,
-and the hooks it runs again are the project's fixes,
-which change nothing on files they already fixed.
-
-### Check
-
-`check` changes nothing.
-It generates in memory and reports each difference with its path and leaves: `changed`,
-`missing` and `extra` for generated files, `overwrite`, `order` and `declined` for owned leaves,
-and `shadowed`.
-It then says to run `constitution presets write` when a write would repair any of them.
-It is `write`'s dry run.
-
-### Exit codes
-
-| Code | `write` | `check` |
-|---|---|---|
-| 0 | written, or nothing to do | no difference |
-| 1 | refused, held, or a hook failed | refused |
-| 2 | usage, not a project, or not a git repository | the same |
-| 3 | — | differences |
-| 70 | a defect | a defect |
-| 141 | the standard output closed | the same |
-
-The standard output holds only the result; notes, hints, held lists,
-prompts and failures go to the standard error.
-
-Each line of the result leads with a glyph for its status, `✓` written or removed,
-`⚠` overwritten or differing, `•` left, and each failure with `✗` and its next step after `→`;
-`@droneey/design-cli` draws them.
-On a terminal each stream is coloured on its own: a done step in the success tone,
-a difference in the warning tone, a refusal, a held write or a failed hook in the danger tone,
-a note in the info tone, and paths in the repository's accent, `@droneey/constitution-brand`.
-In a pipe, in CI, with `NO_COLOR` set or with `FORCE_COLOR` at `0` or `false`,
-the words are the same with no escape codes; another `FORCE_COLOR` forces colour,
-and `--json` has none.
-
-A leaf is printed as the dotted path of its keys, such as `rules.max-params`;
-a key that is not a plain word goes in brackets and quotes, `overrides["**/*.ts"]`,
-an item known by its key field as `[<field>=<value>]`, such as `pre-commit.jobs[name=secrets]`,
-and an item known by its whole value as `[=<value>]` in JSON.
-`--json` gives each leaf as its list of steps.

@@ -2,16 +2,17 @@
 
 > How a change to the Constitution is made, checked and released.
 
-Every change starts from an issue and reaches `main` through a pull request, as
-[the fleet's contribution conventions](https://github.com/droneey/.github/blob/main/CONTRIBUTING.md)
-say: the branch, the commit and the merge.
-A vulnerability is reported as [the security policy](SECURITY.md) says, never in an issue.
+A change goes by
+[the fleet's contribution conventions](https://github.com/droneey/.github/blob/main/CONTRIBUTING.md):
+the issue, the branch, the commit and the merge.
+A vulnerability is reported as [the security policy](SECURITY.md) says.
 
 ## Set up
 
-The repository is worked on in its dev container, `.devcontainer/devcontainer.json`,
-so the code it installs and runs never runs on the machine:
-open the folder in an editor that runs dev containers, such as Zed with "Open in Container".
+The repository is worked on
+[in its dev container](packages/book-standard/implementations/@dev-container/_workflow/rules/repository-code-runs-only-in-its-dev-container.md),
+`.devcontainer/devcontainer.json`: open the folder in an editor that runs dev containers, such as
+Zed with "Open in Container".
 The container installs every unit's tools, the packages,
 the dev distribution and the git hooks when it is created,
 and every command below runs in its terminal, `git commit` and `git push` among them,
@@ -28,7 +29,7 @@ git config --global user.name '<name>' && git config --global user.email '<email
 ```
 
 An agent runs on the machine and runs each command in the container through `docker exec`,
-as [AGENTS.md](AGENTS.md) says.
+as [`AGENTS.md`](AGENTS.md) says.
 
 Each unit pins the tools its own chapters run in its own `mise.toml` and `mise.lock`,
 and the root's pins only the root's;
@@ -64,19 +65,31 @@ its specs and its mutation run included; CI runs the root's and every unit's on 
    [the book format](docs/reference/book.md).
 2. Write the presets again with the command under [Set up](#set-up), commit what it writes,
    and run the check.
-3. A choice between real alternatives gets its entry in [`DECISIONS.md`](DECISIONS.md),
-   naming what was rejected and why; a rule added,
-   moved or reworded as the book's own rules ask needs none.
+3. Write an entry in [`DECISIONS.md`](DECISIONS.md) for
+   [a choice that needs one](packages/book-standard/core/_code/rules/choice-between-alternatives-recorded.md).
 
 ## Change a document
 
-A fact has one home, and every other document links to it.
+[A fact has one home](packages/book-standard/core/_code/rules/fact-has-one-source.md),
+and every other document links to it.
 Where a reader needs the text in place, a paragraph holds only an include link,
 `[Overrides](docs/reference/declaration.md#overrides "include")`: GitHub shows a link to the home,
 and the site puts the linked file or section in its place.
-A rule, a term, a chapter, a marker or a preset is the book's,
-and a document links to it in the book,
-never restates it. rumdl proves that every link and every anchor resolves.
+An include link to a term by its id,
+`[Slice](packages/book-standard/core/_authoring/vocabulary.yaml#slice "include")`,
+puts the term's definition there. rumdl proves every link and every heading's anchor,
+save a path through an `@` folder, which it passes over,
+and the site's build proves the id of every term of the standard book a page of the site links.
+
+A document never defines a term of the book nor states what a rule demands:
+a few words of context do neither.
+The product's pages, `README.md`, `PROJECT.md` and `docs/`, hold for any book:
+only [Book format](docs/reference/book.md#terms) takes definitions from the standard one.
+Another page includes or links that page, and links into the standard book only as an example,
+or to list what it holds, as the README and [Vocabulary](docs/reference/vocabulary.md) do.
+
+A page of `docs/` is of one of [Diátaxis](https://diataxis.fr)'s kinds, a guide,
+a reference or an explanation, and the README's Documentation section is the site's sidebar.
 
 ## Release
 

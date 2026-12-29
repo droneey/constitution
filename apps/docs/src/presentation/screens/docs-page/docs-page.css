@@ -43,10 +43,6 @@
   }
 
   [data-docs-body] [data-rule-meta] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-gap-xs);
     margin: 0 0 var(--space-gap-lg);
   }
 

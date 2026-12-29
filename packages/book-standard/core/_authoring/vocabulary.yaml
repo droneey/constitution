@@ -60,9 +60,9 @@ concepts:
     kind-of: artefact
     part-of: []
     with: []
-    definition: "A **book** is an **artefact**, everything one author ships under one id: its
-      `book.yaml` and its **layers** with what they hold, such as the Constitution's standard
-      book, a company's own or a project's local one."
+    definition: "A **book** is an **artefact**, everything one author ships under one id for
+      projects to follow: a `book.yaml` and **layers** with what they hold, such as the
+      Constitution's standard book, a company's own or a project's local one."
   - id: slice
     preferred: slice
     admitted: []
@@ -71,8 +71,8 @@ concepts:
       - book
     with: []
     definition: A **slice** is an **artefact**, a part of a **book** that a project turns on or off
-      as one, made of the folders named `_<slice>` in **core** and in the **book**'s
-      **chapters**.
+      as one, such as the standard book's `code` or `workflow`, made of the folders named
+      `_<slice>` in **core** and in the **book**'s **chapters**.
   - id: book-layer
     preferred: layer
     admitted: []
@@ -92,7 +92,7 @@ concepts:
     with: []
     definition: 'The **chapter level** of a **chapter**, or of **core**, is the **folder** of that
       **chapter** or of **core** itself, without its **slices** and the **chapters** under it:
-      the **files** directly in it.'
+      the **files** directly in it and its own **presets**.'
   - id: record
     preferred: record
     admitted: []
@@ -108,18 +108,17 @@ concepts:
     part-of: []
     with: []
     definition: A **rule parameter** is a **record** of a value **rules** demand and a technology or
-      a project chooses, such as a limit, a list of **words**, the **word** of a kind of
-      **name** or a **folder**'s **name**, with its type, its default and the direction in which
-      a value gets stricter, where one does.
+      a project chooses, such as a limit, a list of **words** or a **folder**'s **name**, with
+      its type, its default and the direction, if any, in which a value gets stricter.
   - id: marker
     preferred: marker
     admitted: []
     kind-of: record
     part-of: []
     with: []
-    definition: A **marker** is a **record** that finds the occurrences of one **concept** by a
-      pattern over **paths** or content, with the samples it finds and those it does not, or by
-      the name of an **event** the **tool** that raises it gives.
+    definition: 'A **marker** is a **record** that finds where one **concept** occurs: by a pattern
+      over **paths** or content, with samples it finds and samples it does not, or by the name
+      the **tool** that raises an **event** gives it.'
   - id: parameter-reference
     preferred: parameter reference
     admitted: []
@@ -136,8 +135,8 @@ concepts:
     part-of:
       - preset
     with: []
-    definition: A **preset entry** is an **artefact**, the part of a **preset** under one key, with
-      the **settings** it gives its **tool** for that key.
+    definition: A **preset entry** is an **artefact**, one item of the list a **preset** holds
+      under a key, with the **settings** it gives its **tool** there.
   - id: reach
     preferred: reach
     admitted: []
@@ -196,14 +195,6 @@ concepts:
     with: []
     definition: The **authoring slice** of a **book** is its **slice** of how the **book** itself is
       written, `_authoring` in the Constitution's standard book.
-  - id: block
-    preferred: block
-    admitted: []
-    kind-of: artefact
-    part-of: []
-    with: []
-    definition: A **block** is an **artefact**, a body of rules, terms and presets on one subject,
-      such as core, a domain, a context or an implementation, that a project turns on as one.
   - id: slug
     preferred: slug
     admitted: []
@@ -212,13 +203,13 @@ concepts:
     with: []
     definition: A rule's **slug** is the name that identifies it, its words joined by hyphens.
 fact-types:
-  - id: block-fixes-incidental-detail
+  - id: core-fixes-incidental-detail
     roles:
-      - id: block
-        concept: block
+      - id: core
+        concept: core
       - id: detail
         concept: incidental-detail
-    reading: <block> fixes <detail>
+    reading: <core> fixes <detail>
     with: []
   - id: rule-has-level
     roles:

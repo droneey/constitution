@@ -5,7 +5,6 @@ export {
   docsFolderPath,
   GLOSSARY,
   projectFilePath,
-  QUICK_START,
   readmeFilePath,
   siteDocuments,
   siteLayers,

@@ -178,9 +178,9 @@ concepts:
     kind-of: folder
     part-of: []
     with: []
-    definition: A **chapter** is a **folder** of a book's layer, named `@<id>`, that holds
-      **rules**, records and **presets**, and the **chapters** under it, such as a
-      capability's, a **platform**'s, a **language**'s or a **tool**'s.
+    definition: A **chapter** is a **folder** of a book's layer, named `@<id>`, that holds the
+      **rules**, records and **presets** of one subject a project may take on, such as a
+      capability, a **platform**, a **language** or a **tool**, and the **chapters** under it.
   - id: check
     preferred: check
     admitted:
@@ -772,8 +772,8 @@ concepts:
     kind-of: quality
     part-of: []
     with: []
-    definition: A rule's **level** is the **quality** that says how strongly it binds, `MUST`
-      or `SHOULD`.
+    definition: A rule's **level** is the **quality** that says how strongly it binds, MUST
+      or SHOULD.
   - id: library
     preferred: library
     admitted:
@@ -1060,8 +1060,8 @@ concepts:
     kind-of: config-file
     part-of: []
     with: []
-    definition: A **preset** is a **configuration file** a book ships of the **settings** it
-      writes into a project's **files**.
+    definition: A **preset** is a **configuration file** of a book, with the **settings** the
+      book writes into a project's **files**.
   - id: process
     preferred: process
     admitted: []
@@ -1250,8 +1250,8 @@ concepts:
     kind-of: artefact
     part-of: []
     with: []
-    definition: A **rule** of the Constitution is an artefact, one demand the Constitution
-      makes of a repository, with its level, its statement, its Why and its examples.
+    definition: A **rule** is an artefact, one demand a book makes of a repository,
+      with its level, its statement, its Why and its examples.
   - id: rule-why
     preferred: rule's Why
     admitted: []
