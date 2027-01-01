@@ -98,7 +98,7 @@ const fakeLibrary = createFakeBooks(
     found: buildDecodedDeclaration(
       'books: ["./vendor/nope:code", ./node_modules/corp, "./node_modules/std:code", std]',
     ),
-    hooked: buildDecodedDeclaration('hooks: { presets-written: bun run fix }'),
+    hooked: buildDecodedDeclaration('hooks: { written: bun run fix }'),
     listed: buildDecodedDeclaration('books: [std, corp]'),
     python: buildDecodedDeclaration(
       '{ books: [corp, "std:code", "std:style"], chapters: [python] }',

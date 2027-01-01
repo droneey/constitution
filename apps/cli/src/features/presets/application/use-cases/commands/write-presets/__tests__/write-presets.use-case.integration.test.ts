@@ -119,14 +119,14 @@ describe('writePresets', () => {
 });
 
 const HOOKED_ROOT =
-  'books:\n  - gen:code\nchapters:\n  - jtool\nexclude: []\nhooks:\n  presets-written: sh ./fail\noverrides: []\n';
+  'books:\n  - gen:code\nchapters:\n  - jtool\nexclude: []\nhooks:\n  written: sh ./fail\noverrides: []\n';
 
 const hookedUnit = HOOKED_ROOT.replace('gen:code', './node_modules/gen:code').replace(
   'sh ./fail',
   'sh ./pass',
 );
 
-const unhookedUnit = HOOKED_ROOT.replace('hooks:\n  presets-written: sh ./fail\n', '');
+const unhookedUnit = HOOKED_ROOT.replace('hooks:\n  written: sh ./fail\n', '');
 
 // Why: the root's hook fails and apps/a's passes,
 // apps/a naming gen by the path it lies at in its own folder.
@@ -227,7 +227,7 @@ describe('writePresets, running the hooks', () => {
       isForced: false,
       start: {
         ...buildOneProject({
-          'constitution.yaml': `${readProject('one')['constitution.yaml']}hooks:\n  presets-written: sh ./pass\n`,
+          'constitution.yaml': `${readProject('one')['constitution.yaml']}hooks:\n  written: sh ./pass\n`,
         }),
         committed: {},
       },

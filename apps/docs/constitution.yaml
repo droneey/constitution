@@ -67,7 +67,7 @@ chapters:
   - docs-app
 exclude: []
 hooks:
-  presets-written: mise exec -- bun run fix
+  written: mise exec -- bun run fix
 overrides:
   - rule: book-standard/tailwind-default-scales-reset
     level: should

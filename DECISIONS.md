@@ -1466,8 +1466,8 @@ on a rule's own file
   the chapter of their language or format,
   and of each tool the repository checks such files with one package at a time
   (`package-declares-every-chapter-its-files-need`, in `@workspace`'s workflow slice).
-  `constitution write` runs every unit's `presets-written` hook after every write,
-  whatever it changed, and none when it refuses or holds a change back, as it then writes nothing.
+  `constitution write` runs every unit's `written` hook after every write, whatever it changed,
+  and none when it refuses or holds a change back, as it then writes nothing.
   Each unit pins the tools its chapters run in its own `mise.toml` and `mise.lock`,
   and the root's pins only the root's; the root is mise's monorepo root,
   so `mise install --monorepo` installs every unit's tools,

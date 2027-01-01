@@ -219,7 +219,7 @@ findings:
   - law: R0  # hooks: `presets-read`, no event of the program
     code: extra-field
     subject: d-path
-  - law: R0  # hooks: `presets-written` holds a list
+  - law: R0  # hooks: `written` holds a list
     code: wrong-type
     subject: d-path
   - law: A2  # overrides: `fixture/ghost`, a chapter of no book

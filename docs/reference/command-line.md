@@ -37,7 +37,7 @@ then run `write`.
 
 `write` writes each unit's generated files
 and the [owned leaves](presets.md#in-a-projects-own-files) of its root files,
-then runs every unit's [`presets-written` hook](declaration.md#hooks), whatever it changed.
+then runs every unit's [`written` hook](declaration.md#hooks), whatever it changed.
 A failing finding in any unit, a book a unit lacks,
 or a path it may not write refuses the whole write: nothing is written and no hook runs.
 

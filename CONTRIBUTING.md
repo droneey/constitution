@@ -34,7 +34,7 @@ Each unit pins the tools its own chapters run in its own `mise.toml` and `mise.l
 and the root's pins only the root's;
 the container's `MISE_MONOREPO` makes `mise install` install them all,
 and `mise trust --all` trusts the units' files.
-A unit's command runs with its own tools under `mise exec`, as its `presets-written` hook,
+A unit's command runs with its own tools under `mise exec`, as its `written` hook,
 its git hook and CI run it.
 Each unit's books are the workspace packages bun installs in its own `node_modules`,
 and its `constitution.yaml` names them by that path.

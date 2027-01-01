@@ -33,5 +33,5 @@ chapters:
   - stryker
 exclude: []
 hooks:
-  presets-written: mise exec -- bun run fix
+  written: mise exec -- bun run fix
 overrides: []

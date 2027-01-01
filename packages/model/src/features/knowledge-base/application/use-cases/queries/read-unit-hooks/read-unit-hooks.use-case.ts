@@ -5,7 +5,7 @@ import type { ReadingDependencies } from '../read-book';
 
 /**
  * Reads the commands a unit's declaration runs at the program's events (`hooks`):
- * after `constitution write` writes its files, the command `presets-written` names.
+ * after `constitution write` writes its files, the command `written` names.
  * A declaration that cannot be read, or names no such command, runs none.
  */
 const createReadUnitHooks =

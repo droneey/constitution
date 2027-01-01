@@ -12,7 +12,7 @@ books:
 chapters: []
 exclude: []
 hooks:
-  presets-written:
+  written:
     - bun
     - run
     - fix

@@ -48,7 +48,7 @@ describe('readDeclaration', () => {
         overrides:
           - { rule: std/keep-short, level: should, reason: a legacy module }
           - { chapter: std/python, level: off, reason: its own book }
-        hooks: { presets-written: bun run fix }
+        hooks: { written: bun run fix }
       `),
     );
 
@@ -226,21 +226,13 @@ describe('readDeclaration', () => {
     },
     {
       condition: 'a command that is no text',
-      finding: buildFound(
-        FindingCode.WrongType,
-        FindingReason.TextExpected,
-        'hooks.presets-written',
-      ),
-      hooks: '{ presets-written: [bun] }',
+      finding: buildFound(FindingCode.WrongType, FindingReason.TextExpected, 'hooks.written'),
+      hooks: '{ written: [bun] }',
     },
     {
       condition: 'a blank command',
-      finding: buildFound(
-        FindingCode.WrongType,
-        FindingReason.TextExpected,
-        'hooks.presets-written',
-      ),
-      hooks: '{ presets-written: " " }',
+      finding: buildFound(FindingCode.WrongType, FindingReason.TextExpected, 'hooks.written'),
+      hooks: '{ written: " " }',
     },
     {
       condition: 'hooks that are no map',
@@ -334,50 +326,50 @@ describe('readHooks', () => {
   it.each<{
     readonly condition: string;
     readonly decoded: YamlRead;
-    readonly presetsWritten: string | undefined;
+    readonly written: string | undefined;
   }>([
     {
       condition: 'its hooks name a command after a write',
-      decoded: buildDecodedDeclaration('hooks: { presets-written: bun run fix }'),
-      presetsWritten: 'bun run fix',
+      decoded: buildDecodedDeclaration('hooks: { written: bun run fix }'),
+      written: 'bun run fix',
     },
     {
       condition: 'its command after a write is blank',
-      decoded: buildDecodedDeclaration('hooks: { presets-written: " " }'),
-      presetsWritten: undefined,
+      decoded: buildDecodedDeclaration('hooks: { written: " " }'),
+      written: undefined,
     },
     {
       condition: 'its command after a write is no text',
-      decoded: buildDecodedDeclaration('hooks: { presets-written: [bun] }'),
-      presetsWritten: undefined,
+      decoded: buildDecodedDeclaration('hooks: { written: [bun] }'),
+      written: undefined,
     },
     {
       condition: 'it names no hooks',
       decoded: buildDecodedDeclaration('{}'),
-      presetsWritten: undefined,
+      written: undefined,
     },
     {
       condition: 'its hooks are no map',
       decoded: buildDecodedDeclaration('hooks: bun run fix'),
-      presetsWritten: undefined,
+      written: undefined,
     },
     {
       condition: 'it is no map',
       decoded: buildRead('hooks'),
-      presetsWritten: undefined,
+      written: undefined,
     },
     {
       condition: 'it cannot be read',
       decoded: refused,
-      presetsWritten: undefined,
+      written: undefined,
     },
-  ])('should read the command $presetsWritten when $condition', ({ decoded, presetsWritten }) => {
+  ])('should read the command $written when $condition', ({ decoded, written }) => {
     // Act
     const hooks = readHooks(decoded);
 
     // Assert
     expect(hooks).toStrictEqual({
-      presetsWritten,
+      written,
     });
   });
 });

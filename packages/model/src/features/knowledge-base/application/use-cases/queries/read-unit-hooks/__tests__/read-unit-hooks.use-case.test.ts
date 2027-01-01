@@ -10,25 +10,25 @@ describe('createReadUnitHooks', () => {
     {
       condition: 'when its declaration names a command after a write',
       declaration: 'hooked',
-      presetsWritten: 'bun run fix',
+      written: 'bun run fix',
     },
     {
       condition: 'when its declaration names none',
       declaration: 'python',
-      presetsWritten: undefined,
+      written: undefined,
     },
     {
       condition: 'when its declaration cannot be read',
       declaration: 'bad',
-      presetsWritten: undefined,
+      written: undefined,
     },
-  ])('should read the command $presetsWritten $condition', ({ declaration, presetsWritten }) => {
+  ])('should read the command $written $condition', ({ declaration, written }) => {
     // Act
     const hooks = readUnitHooks(buildDeclaration(declaration));
 
     // Assert
     expect(hooks).toStrictEqual({
-      presetsWritten,
+      written,
     });
   });
 });

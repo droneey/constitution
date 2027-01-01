@@ -6,7 +6,7 @@ exclude: # passes R0: `exclude` is a glob list
 - 'vendor/**'
 - 'tests/fixtures/'
 hooks: # passes R0: the one event, a command
-  presets-written: bun run fix
+  written: bun run fix
 overrides:
 - rule: fixture/r-must-p
   level: should

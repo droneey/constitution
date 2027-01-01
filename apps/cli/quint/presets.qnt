@@ -45,7 +45,7 @@ module presets {
   // `exclude`: the folders its globs cover, each with all below it; only folders below its own.
   // `paths`: the chapters that name its root files, by path relative to its folder.
   // `offs`: the rules it turns `off`.
-  // `hook`: its command after a write (`hooks: {presets-written: …}`), none, one that passes,
+  // `hook`: its command after a write (`hooks: {written: …}`), none, one that passes,
   // or one that fails.
   type Hook = NoHook | Passes | Fails
   type Declaration = {

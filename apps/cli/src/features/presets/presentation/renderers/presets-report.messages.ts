@@ -11,7 +11,7 @@ const FROM = 'from';
 const HELD = 'held, as git cannot restore what a write would destroy:';
 const HELD_HINT =
   'no preset written; commit them and write again, or run `constitution write --force` to destroy them';
-const HOOK_FAILED = 'presets-written failed, the files it ran after stay written, in';
+const HOOK_FAILED = 'the `written` hook failed, the files it ran after stay written, in';
 const INPUT_REFUSED = 'the project cannot be read:';
 const LEFT = "left as the project's";
 const LIST_CHAPTERS =

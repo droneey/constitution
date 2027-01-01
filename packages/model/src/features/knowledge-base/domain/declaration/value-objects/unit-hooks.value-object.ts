@@ -1,10 +1,10 @@
 enum HookEvent {
-  PresetsWritten = 'presets-written',
+  Written = 'written',
 }
 
 /** The command a unit's declaration runs in its folder at each event, none where it names none. */
 interface UnitHooks {
-  readonly presetsWritten: string | undefined;
+  readonly written: string | undefined;
 }
 
 const hookEvents: ReadonlySet<string> = new Set(Object.values(HookEvent));
@@ -12,7 +12,7 @@ const hookEvents: ReadonlySet<string> = new Set(Object.values(HookEvent));
 const UnitHooks = {
   checkIsEvent: (event: string): event is HookEvent => hookEvents.has(event),
   none: {
-    presetsWritten: undefined,
+    written: undefined,
   } satisfies UnitHooks,
 };
 

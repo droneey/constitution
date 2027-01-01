@@ -68,7 +68,7 @@ and held by the project's own tools through the settings the books give.
   the Constitution gives the tools' settings and proves them current with `constitution check`.
 - It installs no tool and formats no file:
   `constitution write` writes only the leaves the books set, and the project's own tools,
-  run by its `presets-written` hook, order and format them.
+  run by its `written` hook, order and format them.
 
 ## Critical scenarios
 

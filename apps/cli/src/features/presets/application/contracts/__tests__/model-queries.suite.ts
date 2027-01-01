@@ -13,7 +13,7 @@ interface ModelQueriesSuiteInput {
 }
 
 const ROOT =
-  'books:\n  - std:code\n  - ./node_modules/acme:code\nchapters: []\nexclude:\n  - fixtures/**\nhooks:\n  presets-written: bun run fix\noverrides: []\n';
+  'books:\n  - std:code\n  - ./node_modules/acme:code\nchapters: []\nexclude:\n  - fixtures/**\nhooks:\n  written: bun run fix\noverrides: []\n';
 
 const MISSPELLED = 'books: []\nchapters: []\ndata: []\noverrides: []\n';
 
@@ -66,7 +66,7 @@ const runModelQueriesSuite = ({ modelQueries, name }: ModelQueriesSuiteInput): v
         modelQueries.readUnitHooks({
           name: 'constitution.yaml',
           text: ROOT,
-        }).presetsWritten,
+        }).written,
         modelQueries.readBookId({
           files: [
             {

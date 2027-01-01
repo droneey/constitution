@@ -16,7 +16,7 @@ Commit what it writes, as a lockfile is committed.
 Run it again whenever a declaration, a book or its version changes.
 
 A unit whose files its own formatter or fixer should tidy afterwards names that command
-as its [`presets-written` hook](../reference/declaration.md#hooks).
+as its [`written` hook](../reference/declaration.md#hooks).
 
 ## Keep your own keys beside them
 

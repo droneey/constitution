@@ -127,13 +127,11 @@ const readHooks = (decoded: YamlRead): UnitHooks => {
   const fields =
     // Stryker disable next-line ConditionalExpression: a refused read holds no value, which reads as no map either
     decoded.status === YamlReadStatus.Read ? YamlValue.readAsMap(decoded.value) : undefined;
-  const command = YamlValue.readAsMap(fields?.get(RecordField.Hooks))?.get(
-    HookEvent.PresetsWritten,
-  );
+  const command = YamlValue.readAsMap(fields?.get(RecordField.Hooks))?.get(HookEvent.Written);
 
   return typeof command === 'string' && command.trim() !== ''
     ? {
-        presetsWritten: command,
+        written: command,
       }
     : UnitHooks.none;
 };

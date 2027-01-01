@@ -15,7 +15,7 @@ chapters:
 exclude:
   - 'tests/fixtures/**'
 hooks:
-  presets-written: bun run fix
+  written: bun run fix
 overrides:
   - rule: book-standard/deprecated-form-never-used
     level: should
@@ -99,10 +99,10 @@ A glob holds no leading `!`, no `{a,b}` and no `${marker.…}`.
 
 ```yaml
 hooks:
-  presets-written: bun run fix
+  written: bun run fix
 ```
 
-`presets-written` is the one event.
+`written` is the one event.
 Once `constitution write` has written every file, it runs the command of every unit,
 in that unit's folder: its words split at whitespace, with no shell.
 It runs on every write, whatever the write changed, even nothing,

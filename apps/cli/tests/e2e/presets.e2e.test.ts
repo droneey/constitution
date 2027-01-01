@@ -130,10 +130,7 @@ describe('the constitution program', () => {
     // Arrange
     const project = layFirstCase();
     writeFileSync(join(project, 'fixed.sh'), 'echo fixed > fixed.txt\necho broken\nexit 4\n');
-    appendFileSync(
-      join(project, 'constitution.yaml'),
-      'hooks:\n  presets-written: sh ./fixed.sh\n',
-    );
+    appendFileSync(join(project, 'constitution.yaml'), 'hooks:\n  written: sh ./fixed.sh\n');
 
     // Act
     const run = runProgram(project, [

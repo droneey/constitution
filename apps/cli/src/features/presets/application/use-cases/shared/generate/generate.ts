@@ -73,7 +73,7 @@ const listHooks = (
           folder,
           text,
         }),
-      ).presetsWritten;
+      ).written;
 
       return command === undefined
         ? []
