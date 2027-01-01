@@ -26,8 +26,8 @@ You need a git repository and [mise](https://mise.jdx.dev),
    mise trust && mise install
    ```
 
-   It puts the `constitution` command on `PATH`,
-   and the standard book beside the program, where the command finds it for every unit.
+   It puts the `constitution` command on `PATH`, and the standard book beside the program,
+   where the command finds it for every unit.
 
 3. Start the Constitution in the project:
 

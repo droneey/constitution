@@ -9,9 +9,8 @@ tightens: null
 ---
 
 Every **partial update** of a **REST resource** sets only the fields it names,
-as a `PATCH` in JSON Merge Patch
-(RFC 7396)
-or with a field mask naming them: a field it leaves out stays as it was, and `null` clears one.
+as a `PATCH` in JSON Merge Patch (RFC 7396) or with a field mask naming them:
+a field it leaves out stays as it was, and `null` clears one.
 
 ## Why
 

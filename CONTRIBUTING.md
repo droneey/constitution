@@ -77,7 +77,6 @@ and the site puts the linked file or section in its place.
 An include link to a term by its id,
 `[Slice](packages/book-standard/core/_authoring/vocabulary.yaml#slice "include")`,
 puts the term's definition there. rumdl proves every link and every heading's anchor,
-save a path through an `@` folder, which it passes over,
 and the site's build proves the id of every term of the standard book a page of the site links.
 
 A document never defines a term of the book nor states what a rule demands:

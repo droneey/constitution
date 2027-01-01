@@ -18,8 +18,8 @@ and a **text** naming what to change.
 
 A client shows a tool's result to the language model so that it corrects itself,
 but may hide a protocol error from it and reads an HTTP status as the transport's verdict,
-so an outcome sent either way leaves the model to retry blind — the MCP specification
-(2025-11-25 and 2026-07-28).
+so an outcome sent either way leaves the model to retry blind —
+the MCP specification (2025-11-25 and 2026-07-28).
 
 ## Examples
 

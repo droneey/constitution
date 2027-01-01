@@ -21,8 +21,8 @@ Exempt: from the first two sentences, a second stop signal.
 
 Uvicorn's own `handle_exit` sets `should_exit` on the first SIGINT or SIGTERM,
 the server then closes its listener at once, and `uvicorn.Config` offers no wait before that close,
-only `timeout_graceful_shutdown` after it, so the requests its routers still send are refused
-(uvicorn 0.54);
+only `timeout_graceful_shutdown` after it,
+so the requests its routers still send are refused (uvicorn 0.54);
 `run_http_async` builds a `uvicorn.Server` of its own on
 which the root can override no `handle_exit` (fastmcp 4.1.6).
 A second stop signal asks for the server to go now,

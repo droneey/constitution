@@ -1399,11 +1399,11 @@ on a rule's own file
   - The server in the builder too, since the published site is prerendered:
     `run:dev:vite` serves the site from the same server, so it is a program the package runs,
     under the rules of shipped code.
-  - A package of the modules' ids and types between the two:
-    the types were written twice, apart from the plugin that makes the modules.
+  - A package of the modules' ids and types between the two: the types were written twice,
+    apart from the plugin that makes the modules.
   - Declarations of the modules kept in the site: they restate what the builder serves.
-  - An import map such as `#site/*` onto the builder's declarations: the checks take it for a file
-    of the site, so the rule on reaching another unit rejects it,
+  - An import map such as `#site/*` onto the builder's declarations:
+    the checks take it for a file of the site, so the rule on reaching another unit rejects it,
     and the rules on what a layer may import stop seeing it as a package.
 - **Why.**
   The split by what an entry file reaches is the one a tool can check,
@@ -1741,8 +1741,8 @@ on a rule's own file
     and the code would still sit in the package it builds.
   - The docs site's program importing its builder's implementation or the types for using it:
     the site would depend on the tool that builds it;
-    it imports only the declarations of the modules the builder supplies and the types they use
-    (ADR-0063).
+    it imports only the declarations of the modules the builder supplies
+    and the types they use (ADR-0063).
 - **Why.**
   Build code is code that runs on every build, so it earns the rules that make code trustworthy,
   and a package of its own is the one place they already reach.
@@ -1771,13 +1771,13 @@ on a rule's own file
   which re-exports its adapter of the disk.
 - **Rejected.**
   - The declarations in `integrations/`: an integration is an entry a framework loads,
-    no framework opens them, and a check that keeps programs off other packages' integrations
-    would bar them too.
+    no framework opens them, and a check
+    that keeps programs off other packages' integrations would bar them too.
   - A top-level `types/` for them: it cannot be told from the layers' `types/`,
     so no check sees what is published,
     and the helpers consumers test with would need another folder.
-  - A companion package of the declarations: they would be written apart from the plugin that
-    makes the modules (ADR-0063).
+  - A companion package of the declarations:
+    they would be written apart from the plugin that makes the modules (ADR-0063).
   - A folder for the declarations of in-memory modules alone: it serves one case of a whole class.
 - **Why.**
   An entry published for other packages has no layer that owns it in a package laid out by the tree,
@@ -1875,8 +1875,8 @@ on a rule's own file
   The model reads what a grammar's file exports and asks for before it loads it,
   and refuses one that is more than a parser; one that fails as it reads is refused too.
 - **Rejected.**
-  - The six in the program: it would know languages for the sake of one book, a bare name would mean
-    two things, and a new language would wait for a release of the program.
+  - The six in the program: it would know languages for the sake of one book,
+    a bare name would mean two things, and a new language would wait for a release of the program.
   - The standard book's copied from their npm packages as they are installed:
     five megabytes stay out of history and Renovate updates them,
     but one book would then get its grammars otherwise than every other.

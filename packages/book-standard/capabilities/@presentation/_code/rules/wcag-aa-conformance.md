@@ -28,8 +28,8 @@ Target Size (Minimum) counts 24 × 24 **layout units** on every **platform**, it
 All **text** is sized relative to the text size the **user** sets on the **platform**,
 never in fixed pixels alone.
 No **screen** blocks the **platform**'s zoom or caps it below five times its size.
-Exempt: the criteria that **rules** of their own hold whole, which are Link Purpose
-(In Context) and Use of Color.
+Exempt: the criteria that **rules** of their own hold whole,
+which are Link Purpose (In Context) and Use of Color.
 
 ## Why
 

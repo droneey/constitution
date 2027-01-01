@@ -47,18 +47,18 @@ and held by the project's own tools through the settings the books give.
 
 ## Core entities and relationships
 
-- **[Book](docs/reference/book.md#book)** — requires other books and slices of them;
-  holds core and, in its four other layers, chapters; core and each chapter hold slices.
+- **[Book](docs/reference/book.md#book)** — requires other books and slices of them; holds core and,
+  in its four other layers, chapters; core and each chapter hold slices.
 - **[Rule](docs/reference/book.md#rule)** — lies in one slice of one chapter, or of core,
   has one level, and may tighten one rule it sees.
 - **Concept** — lies in a vocabulary of core, a chapter or a slice;
   rules name it by a term and markers find it.
-- **[Preset entry](docs/reference/book.md#preset-entry)** — lies in a preset of a chapter or of core
-  and holds one rule, or its tool's own wiring.
+- **[Preset entry](docs/reference/book.md#preset-entry)** —
+  lies in a preset of a chapter or of core and holds one rule, or its tool's own wiring.
 - **[Unit](#glossary)** — has one declaration, which lists its books, slices and chapters,
   and holds the units below it.
-- **[Override](docs/reference/book.md#override)** — lies in a declaration
-  and lowers one rule or one book's chapter there.
+- **[Override](docs/reference/book.md#override)** —
+  lies in a declaration and lowers one rule or one book's chapter there.
 - **Decision** — an entry of [the decision log](DECISIONS.md).
 
 ## Boundaries — what it does not do
@@ -73,12 +73,11 @@ and held by the project's own tools through the settings the books give.
 ## Critical scenarios
 
 - `constitution write` writes every unit's generated folder and owned leaves,
-  keeps the project's own keys and lines, save
-  [some comments of a list it writes again](docs/reference/presets.md#in-a-projects-own-files),
+  keeps the project's own keys and lines,
+  save [some comments of a list it writes again](docs/reference/presets.md#in-a-projects-own-files),
   and writes no file on a second run.
-- `constitution check` exits 0 when it finds no difference
-  and no fault in a declaration or a book of the project,
-  and names each otherwise.
+- `constitution check` exits 0 when it finds no difference and no fault in a declaration
+  or a book of the project, and names each otherwise.
 - A failing finding in any unit's declaration stops the whole write before anything is written.
 - A rule turned `off` takes out the settings it wrote that still hold their written value,
   and turned back on puts them back.
@@ -86,8 +85,8 @@ and held by the project's own tools through the settings the books give.
 ## Glossary
 
 - **Unit** — a folder holding a `constitution.yaml`; the project's root is always one.
-- **Declaration** — a unit's `constitution.yaml`, whose keys
-  [Declaration](docs/reference/declaration.md) gives.
+- **Declaration** — a unit's `constitution.yaml`,
+  whose keys [Declaration](docs/reference/declaration.md) gives.
 - **Generated folder** — a unit's `.droneey/constitution/presets.gen/`,
   which `constitution write` holds whole, one folder for each tool.
 - **Root file** — a tool's configuration file in the project's own tree,

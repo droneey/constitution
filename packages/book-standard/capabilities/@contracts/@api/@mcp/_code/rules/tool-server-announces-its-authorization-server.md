@@ -12,8 +12,8 @@ tightens: null
 
 Wherever a **tool server** takes **access tokens** under MCP's authorization,
 its refusals tell the client what to obtain.
-It publishes its Protected Resource Metadata
-(RFC 9728) and names it in the `WWW-Authenticate` of its **answers** with the **status** `401`.
+It publishes its Protected Resource Metadata (RFC 9728)
+and names it in the `WWW-Authenticate` of its **answers** with the **status** `401`.
 Its **answer** to every **HTTP request** whose **access token** is short of a scope names the scopes
 required, beside `error="insufficient_scope"`.
 

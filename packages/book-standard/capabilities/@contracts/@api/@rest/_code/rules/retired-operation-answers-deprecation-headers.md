@@ -9,8 +9,8 @@ tightens: null
 ---
 
 Every part a **REST API** retires is announced where its callers' tools read it.
-An **operation** being retired answers with `Deprecation` (RFC 9745) and `Sunset`
-(RFC 8594), its sunset no earlier than its deprecation.
+An **operation** being retired answers with `Deprecation` (RFC 9745) and `Sunset` (RFC 8594),
+its sunset no earlier than its deprecation.
 A retired field is marked `deprecated` in the **OpenAPI document**,
 naming its replacement and its removal date.
 

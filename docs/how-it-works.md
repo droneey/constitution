@@ -34,14 +34,12 @@ flowchart LR
   roots --> tools
 ```
 
-- **`constitution.yaml`**, at the root and in each unit below it, says what the unit follows
-  ([Declaration](reference/declaration.md)).
+- **`constitution.yaml`**, at the root and in each unit below it,
+  says what the unit follows ([Declaration](reference/declaration.md)).
 - **The books** come with the installed release, from the project's package manager,
-  or from the unit itself
-  ([Books](reference/declaration.md#books)).
+  or from the unit itself ([Books](reference/declaration.md#books)).
 - **The settings the presets give** lie in a generated folder and in the project's own files,
-  beside its keys
-  ([Presets](reference/presets.md#in-a-project)).
+  beside its keys ([Presets](reference/presets.md#in-a-project)).
 
 The tools then hold the rules in the check [the project runs](guides/check-in-ci.md),
 and review holds the rest.
