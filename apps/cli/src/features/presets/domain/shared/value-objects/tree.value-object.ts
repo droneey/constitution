@@ -119,38 +119,8 @@ const convertToPlain = (node: YamlValue): unknown => {
   return node;
 };
 
-const convertFromPlain = (plain: unknown): YamlValue => {
-  if (Array.isArray(plain)) {
-    return plain.map(convertFromPlain);
-  }
-
-  if (typeof plain === 'string' || typeof plain === 'number' || typeof plain === 'boolean') {
-    return plain;
-  }
-
-  if (typeof plain === 'bigint') {
-    return Number(plain);
-  }
-
-  if (plain instanceof Date) {
-    return plain.toISOString();
-  }
-
-  if (typeof plain === 'object' && plain !== null) {
-    return new Map(
-      Object.entries(plain).map(([key, child]) => [
-        key,
-        convertFromPlain(child),
-      ]),
-    );
-  }
-
-  return undefined;
-};
-
 const Tree = {
   checkIsEqual,
-  convertFromPlain,
   materialize,
   readKeyedItem,
   convertToPlain,

@@ -130,7 +130,7 @@ describe('the version control adapter over git', () => {
     readonly script: string;
   }>([
     {
-      condition: 'when git is killed (protocol #8, code #6)',
+      condition: 'when git is killed',
       script: 'kill -9 $$',
     },
     {

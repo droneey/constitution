@@ -39,10 +39,17 @@ describe('createFinding', () => {
 });
 
 describe('listDistinctFindings', () => {
-  it('should keep the first of each finding, in order, when a law gives one twice', () => {
+  it('should list each finding once, in the order they first came, when a law gives one twice', () => {
+    // Arrange
+    const other = {
+      ...unknownFile,
+      subject: 'fork',
+    };
+
     // Act
     const listed = listDistinctFindings([
       unknownFile,
+      other,
       {
         ...unknownFile,
       },
@@ -51,6 +58,7 @@ describe('listDistinctFindings', () => {
     // Assert
     expect(listed).toStrictEqual([
       unknownFile,
+      other,
     ]);
   });
 

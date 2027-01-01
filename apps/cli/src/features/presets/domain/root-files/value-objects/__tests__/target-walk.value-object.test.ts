@@ -15,6 +15,7 @@ describe('TargetWalk.removeItems', () => {
       {
         declined: new Map(),
         edits,
+        left: [],
         lists: new Set(),
         reports: [],
       },

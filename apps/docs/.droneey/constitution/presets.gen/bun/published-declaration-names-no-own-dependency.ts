@@ -6,7 +6,7 @@ import type { Checker, Symbol as CompilerSymbol, Type } from 'typescript/async';
 import { SymbolFlags } from 'typescript/async';
 
 import type { Published, UnitFile } from './published-declarations.ts';
-import { nameHost, readPublishedUnit } from './published-declarations.ts';
+import { locate, nameHost, readPublishedUnit } from './published-declarations.ts';
 
 // Why: a declaration of these kinds with no annotation gets the type
 // of its initializer or its context.
@@ -52,13 +52,6 @@ function checkIsPrinted(parent: Node, child: Node): boolean {
     readField(parent, 'initializer') !== child &&
     (readField(parent, 'body') !== child || parent.kind === SyntaxKind.ModuleDeclaration)
   );
-}
-
-function locate(node: Node): number {
-  const source = node.getSourceFile();
-  const offset = source.text.slice(node.pos).search(/\S/u);
-
-  return source.getLineAndCharacterOfPosition(node.pos + Math.max(offset, 0)).line + 1;
 }
 
 async function listNamed(

@@ -12,4 +12,3 @@ export {
   USED_KINDS,
   USING_KINDS,
 } from './contents.value-object';
-export { listEntryReads, PresetBook } from './preset-book.value-object';

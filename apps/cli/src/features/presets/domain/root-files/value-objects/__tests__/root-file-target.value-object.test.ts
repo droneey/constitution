@@ -3,8 +3,8 @@ import { describe, expect, it } from 'bun:test';
 import type { YamlValue } from '@droneey/constitution-model';
 
 import { DifferenceKind } from '../../../drift/value-objects';
-import type { LeafPath, Segment } from '../../../shared/value-objects';
-import { LeafPath as Leaves } from '../../../shared/value-objects';
+import type { Segment } from '../../../shared/value-objects';
+import { LeafPath } from '../../../shared/value-objects';
 import {
   readAt,
   stepToItem,
@@ -33,14 +33,14 @@ const decline = (declined: YamlValue, ...steps: Steps): DeclinedLeaf => ({
 });
 
 const report = (kind: DifferenceKind, ...steps: Steps): string =>
-  `${kind} ${Leaves.writeKey(readAt(...steps))}`;
+  `${kind} ${LeafPath.writeKey(readAt(...steps))}`;
 
 const decideTarget = ({
   answer,
   current,
   declined = [],
-}: Partial<TargetCase>): ReturnType<typeof RootFileTarget.decideTarget> =>
-  RootFileTarget.decideTarget({
+}: Partial<TargetCase>): ReturnType<typeof RootFileTarget.decide> =>
+  RootFileTarget.decide({
     answer: answer === undefined ? undefined : readTree(answer),
     current:
       current === undefined
@@ -51,7 +51,7 @@ const decideTarget = ({
             status: TreeStatus.Present,
             tree: readTree(current),
           },
-    declined: Map.groupBy(declined, ({ leaf }) => Leaves.writeKey(leaf)),
+    declined: Map.groupBy(declined, ({ leaf }) => LeafPath.writeKey(leaf)),
   });
 
 const cases: readonly TargetCase[] = [
@@ -218,6 +218,19 @@ const cases: readonly TargetCase[] = [
       report(DifferenceKind.Overwrite, 'a'),
     ],
     tree: '{a: x}',
+  },
+  {
+    answer: '{b: 1}',
+    condition: 'when two rules turned off gave a leaf two values and the project a third, once',
+    current: '{a: 3, b: 1}',
+    declined: [
+      decline(1, 'a'),
+      decline(2, 'a'),
+    ],
+    left: [
+      readAt('a'),
+    ],
+    tree: '{a: 3, b: 1}',
   },
   {
     answer: '{l: [a, b]}',
@@ -403,7 +416,7 @@ const keyedItemCases: readonly TargetCase[] = [
   },
 ];
 
-describe('RootFileTarget.decideTarget', () => {
+describe('RootFileTarget.decide', () => {
   it.each([
     ...cases,
     ...keyedItemCases,

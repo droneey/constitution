@@ -1,8 +1,6 @@
 import type { ReadBook } from '../../book/value-objects';
 import type { BookValues } from '../../contents/value-objects';
 import type { Finding } from '../../finding/value-objects';
-import type { TreeRun } from '../value-objects';
-import { listFixtureFindings } from './fixture-laws.service';
 import {
   listAtomFindings,
   listCycleFindings,
@@ -11,19 +9,7 @@ import {
   listUnmarkedValueFindings,
 } from './marker-laws.service';
 
-interface MarkerQuestion {
-  readonly trees: ReadonlyMap<string, TreeRun>;
-  readonly values: BookValues;
-}
-
-const listMarkerFindings = (
-  read: ReadBook,
-  { trees, values }: MarkerQuestion,
-): readonly Finding[] => [
-  ...listFixtureFindings(values, {
-    markers: read.markers,
-    trees,
-  }),
+const listMarkerFindings = (read: ReadBook, values: BookValues): readonly Finding[] => [
   ...listCycleFindings(values, read.markers),
   ...listRestatedFindings(values, {
     book: read.book?.id,

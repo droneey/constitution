@@ -1,30 +1,26 @@
 import type { CopyReference, Finding, UnitDeclaration } from '@droneey/constitution-model';
 
+import { DeclarationFiles } from '../../../../domain/declarations/value-objects';
 import type { GeneratedChange } from '../../../../domain/drift/value-objects';
-import { FileTooLargeError } from '../../../../domain/generation/errors';
-import type { GenerationPlan as Plan } from '../../../../domain/generation/value-objects';
 import {
   Confinement,
-  DeclarationFiles,
-  Failure,
+  GeneratedFolders,
+  GeneratedText,
   GenerationPlan,
+  PathKind,
   PlanStatus,
-  Refusal,
-  RefusalCode,
-  SyncedFolders,
-  SyncedText,
 } from '../../../../domain/generation/value-objects';
 import type { Removal } from '../../../../domain/protocol/value-objects';
 import type { RootFileOutcome } from '../../../../domain/root-files/value-objects';
 import { RootFileWrite, WriteStatus } from '../../../../domain/root-files/value-objects';
-import type { ProjectFolder, ProjectPath } from '../../../../domain/shared/value-objects';
-import { ProjectPath as Paths, Tree } from '../../../../domain/shared/value-objects';
+import { ProjectPath, Refusal, RefusalCode, Tree } from '../../../../domain/shared/value-objects';
 import { RenderStatus } from '../../../../domain/splice/value-objects';
+import { Outcome, OutcomeStatus } from '../outcome';
 import type { PresetsInput } from '../presets-input';
+import type { Reading, ReadingDependencies } from '../read-units';
 import type { FormatPorts } from './format-texts';
 import { createFormatTexts } from './format-texts';
-import { Outcome, OutcomeStatus } from './outcome';
-import type { ProjectRead, ReadingDependencies } from './steps';
+import type { ProjectRead } from './steps';
 import { readProject } from './steps';
 
 interface GenerateDependencies extends ReadingDependencies, FormatPorts {}
@@ -42,14 +38,8 @@ interface Generation {
   readonly roots: readonly RootFileOutcome[];
 }
 
-interface Synced {
-  readonly files: readonly ProjectPath[];
-  readonly folders: readonly ProjectPath[];
-}
-
-interface Generating {
+interface Generating extends Reading {
   readonly dependencies: GenerateDependencies;
-  readonly project: ProjectFolder;
 }
 
 const readText = ({ dependencies, project }: Generating, path: ProjectPath): string | undefined =>
@@ -60,7 +50,7 @@ const readText = ({ dependencies, project }: Generating, path: ProjectPath): str
 const readCopy = ({ dependencies }: Generating, declarations: readonly UnitDeclaration[]) => {
   const libraries = new Map(
     declarations.map(({ folder, library }) => [
-      Paths.require(folder),
+      ProjectPath.require(folder),
       library,
     ]),
   );
@@ -78,21 +68,23 @@ const listHooks = (
 ): readonly UnitHook[] =>
   declarations
     .flatMap(({ folder, text }) => {
-      const command = dependencies.modelQueries.readUnitHooks({
-        name: DeclarationFiles.buildName(folder),
-        text,
-      }).presetsWritten;
+      const command = dependencies.modelQueries.readUnitHooks(
+        DeclarationFiles.buildDeclaration({
+          folder,
+          text,
+        }),
+      ).presetsWritten;
 
       return command === undefined
         ? []
         : [
             {
               command,
-              unit: Paths.require(folder),
+              unit: ProjectPath.require(folder),
             },
           ];
     })
-    .toSorted((a, b) => Paths.compare(a.unit, b.unit));
+    .toSorted((a, b) => ProjectPath.compare(a.unit, b.unit));
 
 const checkIsExcluded =
   ({ dependencies }: Generating, project: ProjectRead) =>
@@ -102,33 +94,32 @@ const checkIsExcluded =
       path,
     });
 
-const readSynced = (generating: Generating, project: ProjectRead): Synced => {
-  const folders = SyncedFolders.listFolders({
-    former: SyncedFolders.listFormer({
-      checkIsExcluded: checkIsExcluded(generating, project),
-      files: project.files,
-      // Stryker disable next-line ArrowFunction: a current unit's folder is among the units' folders below anyway
-      units: project.input.declarations.map(({ folder }) => folder),
-    }),
-    units: project.input.declarations.map(({ folder }) => Paths.require(folder)),
-  });
-  const files = folders.flatMap((folder) =>
-    generating.dependencies.projectFiles.listFolder(generating.project, folder),
-  );
+const listGeneratedFolders = (
+  generating: Generating,
+  project: ProjectRead,
+): readonly ProjectPath[] => {
+  const isExcluded = checkIsExcluded(generating, project);
 
-  return {
-    files,
-    folders,
-  };
+  return GeneratedFolders.list({
+    // Why: git lists a removed unit's files until that is staged, though its folder is gone.
+    checkIsPassedOver: (folder) =>
+      isExcluded(folder) ||
+      ![
+        PathKind.Folder,
+        PathKind.Link,
+      ].includes(generating.dependencies.projectFiles.inspect(generating.project, folder).kind),
+    files: project.files,
+    units: project.input.declarations.map(({ folder }) => ProjectPath.require(folder)),
+  });
 };
 
-const confine = (
+const refusePaths = (
   { dependencies, project }: Generating,
-  plan: Plan,
-  synced: Synced,
+  plan: GenerationPlan,
+  folders: readonly ProjectPath[],
 ): Refusal | undefined =>
   Confinement.check(
-    Confinement.listPaths(plan, synced.folders).map((confined) => ({
+    Confinement.listPaths(plan, folders).map((confined) => ({
       ...confined,
       inspection: dependencies.projectFiles.inspect(project, confined.path),
     })),
@@ -136,7 +127,7 @@ const confine = (
 
 const renderGenerated = (
   generating: Generating,
-  plan: Plan,
+  plan: GenerationPlan,
 ): Outcome<readonly GeneratedChange[]> => {
   const formats = createFormatTexts(generating.dependencies);
   const rendered = plan.generated.map((file) => ({
@@ -167,7 +158,7 @@ const renderGenerated = (
   );
 
   if (refusal !== undefined) {
-    return Outcome.createFailed(Failure.createRefused(refusal));
+    return Outcome.createRefused(refusal);
   }
 
   return Outcome.createDone(
@@ -176,19 +167,22 @@ const renderGenerated = (
 
       return {
         file,
-        next: SyncedText.settle({
+        next: GeneratedText.settle({
           next: text,
           now,
         }),
         now,
         path: file.path,
-        temporaryFolder: GenerationPlan.buildTemporaryFolder(file.unit),
+        temporaryFolder: GeneratedFolders.buildTemporaryFolder(file.unit),
       };
     }),
   );
 };
 
-const readRoots = (generating: Generating, plan: Plan): Outcome<readonly RootFileOutcome[]> => {
+const readRoots = (
+  generating: Generating,
+  plan: GenerationPlan,
+): Outcome<readonly RootFileOutcome[]> => {
   const formats = createFormatTexts(generating.dependencies);
   const writes = plan.roots.map((root) =>
     RootFileWrite.create({
@@ -217,31 +211,32 @@ const readRoots = (generating: Generating, plan: Plan): Outcome<readonly RootFil
     ),
   );
 
-  return refusal === undefined
-    ? Outcome.createDone(written)
-    : Outcome.createFailed(Failure.createRefused(refusal));
+  return refusal === undefined ? Outcome.createDone(written) : Outcome.createRefused(refusal);
 };
 
+// Why: a folder is listed once its path is known to stay in the project,
+// so nothing past a link is read.
 const listExtras = (
   generating: Generating,
-  synced: Synced,
+  folders: readonly ProjectPath[],
   generated: ReadonlySet<string>,
 ): readonly Removal[] => {
   const { dependencies, project } = generating;
-  const foreign = synced.files.filter(
+  const files = folders.flatMap((folder) => dependencies.projectFiles.listFolder(project, folder));
+  const foreign = files.filter(
     (path) =>
-      !SyncedFolders.checkIsOwn(
+      !GeneratedFolders.checkIsOwn(
         {
-          folders: synced.folders,
+          folders,
           generated,
         },
         path,
       ),
   );
 
-  return SyncedFolders.listExtras({
-    files: synced.files,
-    folders: synced.folders,
+  return GeneratedFolders.listExtras({
+    files,
+    folders,
     generated,
     ignored: new Set(dependencies.versionControl.listIgnored(project, foreign)),
   }).map((extra) => ({
@@ -251,29 +246,28 @@ const listExtras = (
 };
 
 const generate = (generating: Generating): Outcome<Generation> => {
-  const { dependencies, project } = generating;
-  const read = readProject(dependencies, project);
+  const read = readProject(generating);
 
   if (read.status !== OutcomeStatus.Done) {
     return read;
   }
 
-  const synced = readSynced(generating, read.value);
+  const folders = listGeneratedFolders(generating, read.value);
   const planned = GenerationPlan.create({
     checkIsExcluded: checkIsExcluded(generating, read.value),
     readCopy: readCopy(generating, read.value.input.declarations),
-    syncedFolders: synced.folders,
+    generatedFolders: folders,
     units: read.value.unitFiles.units,
   });
 
   if (planned.status !== PlanStatus.Planned) {
-    return Outcome.createFailed(Failure.createRefused(planned.refusal));
+    return Outcome.createRefused(planned.refusal);
   }
 
-  const outside = confine(generating, planned.plan, synced);
+  const refusal = refusePaths(generating, planned.plan, folders);
 
-  if (outside !== undefined) {
-    return Outcome.createFailed(Failure.createRefused(outside));
+  if (refusal !== undefined) {
+    return Outcome.createRefused(refusal);
   }
 
   const generated = renderGenerated(generating, planned.plan);
@@ -290,7 +284,7 @@ const generate = (generating: Generating): Outcome<Generation> => {
   }
 
   return Outcome.createDone({
-    extras: listExtras(generating, synced, generatedPaths),
+    extras: listExtras(generating, folders, generatedPaths),
     generated: generated.value,
     hooks: listHooks(generating, read.value.input.declarations),
     notes: read.value.notes,
@@ -300,26 +294,13 @@ const generate = (generating: Generating): Outcome<Generation> => {
 
 const createGenerate =
   (dependencies: GenerateDependencies) =>
-  ({ project }: PresetsInput): Outcome<Generation> => {
-    try {
-      return generate({
+  ({ project }: PresetsInput): Outcome<Generation> =>
+    Outcome.refuseLargeFiles(() =>
+      generate({
         dependencies,
         project,
-      });
-    } catch (error) {
-      if (error instanceof FileTooLargeError) {
-        return Outcome.createFailed(
-          Failure.createRefused(
-            Refusal.create(RefusalCode.FileTooLarge, [
-              error.path,
-            ]),
-          ),
-        );
-      }
-
-      throw error;
-    }
-  };
+      }),
+    );
 
 export type { GenerateDependencies, UnitHook };
 export { createGenerate };

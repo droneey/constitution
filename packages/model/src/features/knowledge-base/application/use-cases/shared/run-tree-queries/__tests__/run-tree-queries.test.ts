@@ -23,20 +23,31 @@ describe('runTreeQueries', () => {
     ]);
 
     // Act
-    const runs = runTreeQueries(syntaxTrees, [
-      {
-        grammars: [
+    const runs = runTreeQueries(
+      syntaxTrees,
+      [
+        {
+          grammars: [
+            'python',
+          ],
+          marker: 'mark/code.header',
+          negatives: [],
+          positives: [
+            '# a',
+            'a = 1',
+          ],
+          query: '(comment)',
+        },
+      ],
+      new Map([
+        [
           'python',
+          {
+            wasm: new Uint8Array(),
+          },
         ],
-        marker: 'mark/code.header',
-        negatives: [],
-        positives: [
-          '# a',
-          'a = 1',
-        ],
-        query: '(comment)',
-      },
-    ]);
+      ]),
+    );
 
     // Assert
     expect(runs).toStrictEqual(

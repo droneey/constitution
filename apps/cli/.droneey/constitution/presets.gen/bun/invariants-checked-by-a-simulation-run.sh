@@ -34,7 +34,7 @@ main() {
   shift 2
 
   for file in "$@"; do
-    if grep -Eq '^[[:space:]]*val[[:space:]]+invariants[[:space:]]*=' "${file}"; then
+    if grep -Eq '^[[:space:]]*val[[:space:]]+invariants[[:space:]]*=' -- "${file}"; then
       require_evaluator
       quint run "${file}" --backend=rust --invariant=invariants \
         --max-samples="${traces}" --max-steps="${steps}" --verbosity=1

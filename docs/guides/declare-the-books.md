@@ -2,6 +2,9 @@
 
 > List the books, slices and chapters each unit follows.
 
+`constitution init` writes the root's first `constitution.yaml`
+([Quick start](../quick-start.md)); this guide goes on from it.
+
 ## Install the books
 
 The standard book comes with [the release](../quick-start.md) and is listed by its id.
@@ -29,8 +32,8 @@ the languages its files are written in, and each library, tool and service it in
 runs or reaches.
 The standard book's are the `@` folders of its [layers](../../packages/book-standard).
 A chapter needs [those above it and those it requires](../reference/declaration.md#chapters) listed
-too, as a tool requires its language: `constitution presets write` refuses a declaration that misses
-one, and names it.
+too, as a tool requires its language: `constitution write` refuses a declaration that misses one,
+and names it.
 
 ## Leave out what is not the unit's
 
@@ -41,7 +44,7 @@ Give a member of a workspace a `constitution.yaml` of its own beside its manifes
 
 ## Check it
 
-Run `constitution presets write`.
+Run `constitution write`.
 A declaration it cannot read, a book it cannot find,
 or a requirement unmet stops the write before anything is written, each named with its unit.
 [Wire the tools](wire-the-tools.md) goes on from there.

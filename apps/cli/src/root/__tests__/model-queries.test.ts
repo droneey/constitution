@@ -3,6 +3,13 @@ import { runModelQueriesSuite } from '#/features/presets/application/contracts/_
 import { createPresetsDependencies } from '../wiring';
 
 runModelQueriesSuite({
-  modelQueries: createPresetsDependencies({}).modelQueries,
+  modelQueries: createPresetsDependencies({
+    env: {},
+    place: {
+      entryFolder: '',
+      execPath: '',
+      isCompiled: false,
+    },
+  }).modelQueries,
   name: "the model's queries the root builds",
 });

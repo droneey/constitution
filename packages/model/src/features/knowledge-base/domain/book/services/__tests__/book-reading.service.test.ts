@@ -203,7 +203,7 @@ describe('readDraftedBook', () => {
 
   it('should leave out of its presets the test code its markers find, finding only the other files no entry copies', () => {
     // Act
-    const { findings, presets } = buildReadBook('std', {
+    const { findings } = buildReadBook('std', {
       ...baseFiles,
       'core/markers.yaml': buildYamlFile(
         '- { id: spec.path, concept: spec, glob: ["**/*.test.*"], pos: [a.test.ts], neg: [a.ts] }',
@@ -220,20 +220,12 @@ describe('readDraftedBook', () => {
     });
 
     // Assert
-    expect({
-      findings,
-      uncopied: presets.uncopied,
-    }).toStrictEqual({
-      findings: [
-        prepareFinding(LawFamily.Books, FindingCode.UnknownFile)(
-          'core/presets/plugins/a.ts',
-          FindingReason.FileNotCopied,
-        ),
-      ],
-      uncopied: [
+    expect(findings).toStrictEqual([
+      prepareFinding(LawFamily.Books, FindingCode.UnknownFile)(
         'core/presets/plugins/a.ts',
-      ],
-    });
+        FindingReason.FileNotCopied,
+      ),
+    ]);
   });
 
   it('should read no book record when the book has none', () => {
@@ -269,6 +261,24 @@ describe('readDraftedBook', () => {
       },
       findings: [
         buildFound(FindingCode.NotRecord, 'book.yaml', YamlKind.List),
+      ],
+    },
+    {
+      condition: 'an empty book record',
+      files: {
+        'book.yaml': buildYamlFile(''),
+      },
+      findings: [
+        buildFound(FindingCode.NotRecord, 'book.yaml', YamlKind.None),
+      ],
+    },
+    {
+      condition: 'an empty chapter record',
+      files: {
+        'core/chapter.yaml': buildYamlFile(''),
+      },
+      findings: [
+        buildFound(FindingCode.NotRecord, 'core', YamlKind.None),
       ],
     },
     {
@@ -529,6 +539,7 @@ describe('readDraftedBook', () => {
     const read = readDraftedBook(
       {
         decoding: [],
+        grammars: [],
         rules: tree.files
           .filter((file) => file.path === RULE_PATH)
           .map((file) => ({

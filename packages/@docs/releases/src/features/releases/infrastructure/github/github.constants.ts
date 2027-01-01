@@ -13,6 +13,7 @@ const MAX_ANSWER_BYTES = 1_048_576;
 const MAX_ARCHIVE_BYTES = 67_108_864;
 const MAX_CHECKSUM_BYTES = 1024;
 const MAX_TOKEN_BYTES = 4096;
+// Why: GitHub lists at most 100 releases a page, and one page is all that is read.
 const PAGE_SIZE = 100;
 
 export {

@@ -1,7 +1,6 @@
 import type { YamlValue } from '@droneey/constitution-model';
 
-import type { Edit } from '../../shared/value-objects';
-import { Edit as Edits, LeafPath, Tree } from '../../shared/value-objects';
+import { Edit, LeafPath, Tree } from '../../shared/value-objects';
 import type { FormatText, Span, Spliced } from './file-text.value-object';
 import { ParseStatus, SpliceStatus } from './file-text.value-object';
 
@@ -13,7 +12,7 @@ interface SpliceQuestion {
 
 const createUnspliced = (edit: Edit): Spliced => ({
   status: SpliceStatus.Refused,
-  leaf: Edits.readLeaf(edit),
+  leaf: Edit.readLeaf(edit),
 });
 
 const listKept = (text: string, owned: readonly Span[]): readonly string[] => {
@@ -70,7 +69,7 @@ const findFailingEdit = (
 
   return (
     question.edits.find((edit) => {
-      const leaf = Edits.readLeaf(edit);
+      const leaf = Edit.readLeaf(edit);
 
       return !Tree.checkIsEqual(
         new Map(Object.entries(LeafPath.find(parsed.tree, leaf))),

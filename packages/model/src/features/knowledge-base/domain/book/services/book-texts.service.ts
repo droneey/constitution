@@ -15,7 +15,10 @@ const listRead = (files: readonly FileText[], reading: FileReading): readonly Fi
 const draftBook = (book: BookFiles): BookDraft => {
   const tree = readBookTree(
     book.name,
-    book.files.map((file) => file.path),
+    [
+      ...book.files,
+      ...book.grammars,
+    ].map((file) => file.path),
   );
   const texts = new Map(
     book.files.map((file) => [
@@ -53,6 +56,7 @@ const draftBook = (book: BookFiles): BookDraft => {
 
   return {
     decoding,
+    grammars: book.grammars,
     rules,
     texts,
     tree,

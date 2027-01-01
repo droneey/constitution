@@ -41,7 +41,6 @@
   "timeoutMS": 10000,
   "concurrency": "75%",
   "ignorePatterns": [
-    "/.droneey/constitution/vendor/program",
     "*/worktrees",
     "/.venv",
     "**/.tsc-cache.gen/**"

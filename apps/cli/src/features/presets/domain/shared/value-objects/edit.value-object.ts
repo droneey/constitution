@@ -67,21 +67,21 @@ const updateChild = (
   segment: Segment,
   update: (child: YamlValue) => Updated,
 ): YamlValue => {
-  if ('k' in segment) {
+  if ('key' in segment) {
     if (!(node instanceof Map)) {
       return node;
     }
 
-    const updated = update(node.get(segment.k));
+    const updated = update(node.get(segment.key));
 
     if (updated.status === UpdateStatus.Dropped) {
-      return new Map(node.entries().filter(([key]) => key !== segment.k));
+      return new Map(node.entries().filter(([key]) => key !== segment.key));
     }
 
-    return new Map(node).set(segment.k, updated.value);
+    return new Map(node).set(segment.key, updated.value);
   }
 
-  if (!(Array.isArray(node) && 'f' in segment)) {
+  if (!(Array.isArray(node) && 'field' in segment)) {
     return node;
   }
 
@@ -136,6 +136,7 @@ const readChange = (edit: Edit): Update => {
   }
 };
 
+// Why: a file whose whole tree goes is an empty text, never no file.
 const apply = (tree: YamlValue, edit: Edit): YamlValue => {
   const updated = updateAt(tree, readChange(edit));
 

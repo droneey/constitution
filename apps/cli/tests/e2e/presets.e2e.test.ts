@@ -4,14 +4,9 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
 
+import { gitEnvironment } from '../../src/__tests__/temp-folder.fixtures';
 import { readTree } from './acceptance.fixtures';
-import {
-  gitEnvironment,
-  layCase,
-  listCases,
-  nameCase,
-  runAcceptanceCase,
-} from './acceptance-cases.fixtures';
+import { layCase, listCases, nameCase, runAcceptanceCase } from './acceptance-cases.fixtures';
 
 const CASE_TIMEOUT_MILLISECONDS = 120_000;
 
@@ -19,12 +14,17 @@ const mainScript = join(import.meta.dir, '..', '..', 'src', 'main.ts');
 
 const cases = listCases();
 
-const [firstCase] = cases.filter((each) => nameCase(each) === 'one/write');
+const layFirstCase = (): string => {
+  const firstCase = cases.find((each) => nameCase(each) === 'one/write');
 
-const layFirstCase = (): string => (firstCase === undefined ? '' : layCase(firstCase));
+  if (firstCase === undefined) {
+    throw new Error('No acceptance case is named one/write');
+  }
+
+  return layCase(firstCase);
+};
 
 const CHECK = [
-  'presets',
   'check',
 ] as const;
 
@@ -34,7 +34,7 @@ const FORCE_COLOR = 'FORCE_COLOR';
 
 const NO_COLOR = 'NO_COLOR';
 
-const runBinary = (
+const runProgram = (
   project: string,
   command: readonly string[] = CHECK,
   env: Readonly<Record<string, string>> = {},
@@ -80,13 +80,13 @@ describe('the acceptance cases of tests/acceptance', () => {
   );
 });
 
-describe('the constitution binary', () => {
-  it('should exit with the code of a difference and print one a line when presets check runs on a project never written', () => {
+describe('the constitution program', () => {
+  it('should exit with the code of a difference and print one a line when check runs on a project never written', () => {
     // Arrange
     const project = layFirstCase();
 
     // Act
-    const run = runBinary(project);
+    const run = runProgram(project);
 
     // Assert
     expect([
@@ -98,14 +98,13 @@ describe('the constitution binary', () => {
     ]);
   });
 
-  it('should write nothing, print what it held as JSON and name --force when presets write runs with no terminal on a project never committed', () => {
+  it('should write nothing, print what it held as JSON and name --force when write runs with no terminal on a project never committed', () => {
     // Arrange
     const project = layFirstCase();
     const before = readTree(project, []);
 
     // Act
-    const run = runBinary(project, [
-      'presets',
+    const run = runProgram(project, [
       'write',
       '--json',
     ]);
@@ -137,8 +136,7 @@ describe('the constitution binary', () => {
     );
 
     // Act
-    const run = runBinary(project, [
-      'presets',
+    const run = runProgram(project, [
       'write',
       '--force',
       '--json',
@@ -202,7 +200,7 @@ describe('the constitution binary', () => {
       const project = layFirstCase();
 
       // Act
-      const run = runBinary(project, CHECK, env);
+      const run = runProgram(project, CHECK, env);
 
       // Assert
       expect([
@@ -224,7 +222,7 @@ describe('the constitution binary', () => {
     const project = layFirstCase();
 
     // Act
-    const run = runBinary(
+    const run = runProgram(
       project,
       [
         ...CHECK,
@@ -238,7 +236,7 @@ describe('the constitution binary', () => {
     // Assert
     expect([
       run.status,
-      JSON.parse(String(run.stdout)).differences.length,
+      JSON.parse(String(run.stdout)).presets.differences.length,
     ]).toStrictEqual([
       3,
       9,

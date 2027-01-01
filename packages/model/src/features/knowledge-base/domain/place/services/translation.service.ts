@@ -15,12 +15,12 @@ interface Alternative {
   readonly guards: readonly string[];
 }
 
-interface Writer {
+interface PlaceWriter {
   readonly join: Join;
   readonly written: Map<string, string>;
 }
 
-const createWriter = (join: Join): Writer => ({
+const createPlaceWriter = (join: Join): PlaceWriter => ({
   join,
   written: new Map(),
 });
@@ -91,7 +91,7 @@ const writeGlobHold = (glob: string): string =>
     ? `${writeGlobBody(GlobItem.removeFolderEnd(glob))}/.`
     : `${writeGlobBody(glob)}(?:/|$)`;
 
-const writeHold = (writer: Writer, written: string, stack: ReadonlySet<string>): string => {
+const writeHold = (writer: PlaceWriter, written: string, stack: ReadonlySet<string>): string => {
   const globItem = GlobItem.read(written);
 
   return 'concept' in globItem
@@ -102,7 +102,7 @@ const writeHold = (writer: Writer, written: string, stack: ReadonlySet<string>):
 // Why: a concept a marker names is written again for every glob before it,
 // so its text is kept by the concept and the concepts it is written under.
 function writeEvery(
-  writer: Writer,
+  writer: PlaceWriter,
   concept: string,
   stack: ReadonlySet<string> = new Set(),
 ): string {
@@ -118,7 +118,7 @@ function writeEvery(
   return writer.written.getOrInsertComputed(key, () => writeMembers(writer, concept, stack));
 }
 
-function writeMembers(writer: Writer, concept: string, stack: ReadonlySet<string>): string {
+function writeMembers(writer: PlaceWriter, concept: string, stack: ReadonlySet<string>): string {
   const { join } = writer;
   const inner = extend(stack, concept);
   const alternatives = join.listMembers(concept).flatMap((marker) => {
@@ -143,7 +143,7 @@ function writeMembers(writer: Writer, concept: string, stack: ReadonlySet<string
 }
 
 const listAlternatives = (
-  writer: Writer,
+  writer: PlaceWriter,
   concept: string,
   stack: ReadonlySet<string> = new Set(),
 ): readonly Alternative[] => {
@@ -252,7 +252,7 @@ const writeInstanceFolder = (alternatives: readonly Alternative[]): string =>
   `(?:${alternatives.map((alternative) => `${alternative.guards.join('')}${writeGlobBody(alternative.glob)}`).join('|')})/`;
 
 const writePlaceItem = (
-  writer: Writer,
+  writer: PlaceWriter,
   written: {
     readonly isCapturing: boolean;
     readonly placeItem: PlaceItem;
@@ -281,8 +281,8 @@ const writePlaceItem = (
   return `(?:(?=(${writeGroup(alternatives)})(?=.))|${writeEvery(writer, placeItem[0])})`;
 };
 
-const writePlace = (writer: Writer, place: RegexPlace): string => {
-  const capturing = writer.join.capture(place);
+const writePlace = (writer: PlaceWriter, place: RegexPlace): string => {
+  const capturing = writer.join.findCapturing(place);
   const parts = place.map((placeItem, index) =>
     writePlaceItem(writer, {
       isCapturing: index === capturing,
@@ -294,7 +294,7 @@ const writePlace = (writer: Writer, place: RegexPlace): string => {
 };
 
 const translatePlace = (place: RegexPlace, join: Join): WrittenPlace => ({
-  regex: writePlace(createWriter(join), place),
+  regex: writePlace(createPlaceWriter(join), place),
   status: TranslationStatus.Translated,
 });
 

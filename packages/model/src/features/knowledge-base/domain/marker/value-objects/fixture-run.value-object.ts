@@ -1,3 +1,4 @@
+import type { FindingReason } from '../../finding/value-objects';
 import { buildRefusable, requireDefined } from '../../shared/utils';
 
 enum FixtureOutcome {
@@ -15,43 +16,68 @@ interface TreeQuery {
 }
 
 /**
- * What `SyntaxTrees` is asked: a grammar by its name, the tree-sitter queries to run in it,
- * and the texts to read in it, each text parsed once for every query.
+ * What `SyntaxTrees` is asked: a grammar by its name and the bytes of its `.wasm` file,
+ * none where the file could not be read,
+ * the tree-sitter queries to run in it,
+ * and the texts to read in it, each text parsed once for all the queries.
  */
 interface GrammarQuestion {
   readonly grammar: string;
   readonly queries: readonly string[];
   readonly texts: readonly string[];
+  readonly wasm: Uint8Array | undefined;
 }
 
-/** Whether a grammar `SyntaxTrees` is asked of is installed. */
+/** Whether the parser reads a grammar `SyntaxTrees` is asked of. */
 enum GrammarStatus {
-  Installed = 'installed',
-  Missing = 'missing',
+  Read = 'read',
+  Refused = 'refused',
 }
 
 /**
- * What `SyntaxTrees` answers of a grammar: missing;
- * or installed, with how many syntax errors each text's tree holds, in the question's order,
+ * Why a grammar a book brings is refused: its file could not be read, or is no WebAssembly module;
+ * it holds no language, or asks for more than a parser needs;
+ * or the parser does not read it, or fails as it reads a text by it.
+ */
+type GrammarRefusal =
+  | FindingReason.GrammarIncompatible
+  | FindingReason.GrammarNotAlone
+  | FindingReason.GrammarNotWasm
+  | FindingReason.GrammarUnread;
+
+/**
+ * What `SyntaxTrees` answers of a grammar: refused, with why;
+ * or read, with how many syntax errors each text's tree holds, in the question's order,
  * and for each query in its order whether it marked each text, none where it did not load.
  */
 type GrammarReading =
   | {
-      readonly status: GrammarStatus.Missing;
+      readonly refusal: GrammarRefusal;
+      readonly status: GrammarStatus.Refused;
     }
   | {
       readonly queries: readonly (readonly boolean[] | undefined)[];
-      readonly status: GrammarStatus.Installed;
+      readonly status: GrammarStatus.Read;
       readonly syntaxErrors: readonly number[];
     };
 
 interface QueryReading {
   readonly isLoaded: boolean;
+  readonly status: GrammarStatus.Read;
   readonly texts: readonly {
     readonly isMarked: boolean;
     readonly syntaxErrors: number;
   }[];
 }
+
+type RefusedReading = Extract<
+  GrammarReading,
+  {
+    readonly status: GrammarStatus.Refused;
+  }
+>;
+
+type GrammarRun = QueryReading | RefusedReading | undefined;
 
 interface TreeRun {
   readonly missingGrammars: readonly string[];
@@ -64,21 +90,37 @@ const listFixtures = (query: TreeQuery): readonly string[] => [
   ...query.negatives,
 ];
 
-const listGrammarQuestions = (queries: readonly TreeQuery[]): readonly GrammarQuestion[] =>
+interface BroughtGrammar {
+  readonly wasm: Uint8Array | undefined;
+}
+
+const listGrammarQuestions = (
+  queries: readonly TreeQuery[],
+  brought: ReadonlyMap<string, BroughtGrammar>,
+): readonly GrammarQuestion[] =>
   [
     ...new Set(queries.flatMap(({ grammars }) => grammars)),
-  ].map((grammar) => {
+  ].flatMap((grammar) => {
+    const found = brought.get(grammar);
+
+    if (found === undefined) {
+      return [];
+    }
+
     const asking = queries.filter(({ grammars }) => grammars.includes(grammar));
 
-    return {
-      grammar,
-      queries: [
-        ...new Set(asking.map(({ query }) => query)),
-      ],
-      texts: [
-        ...new Set(asking.flatMap(listFixtures)),
-      ],
-    };
+    return [
+      {
+        grammar,
+        queries: [
+          ...new Set(asking.map(({ query }) => query)),
+        ],
+        texts: [
+          ...new Set(asking.flatMap(listFixtures)),
+        ],
+        wasm: found.wasm,
+      },
+    ];
   });
 
 // Why: the port answers a text for each text it is asked, in order,
@@ -91,7 +133,7 @@ const readQuery = (
   reading: Extract<
     GrammarReading,
     {
-      readonly status: GrammarStatus.Installed;
+      readonly status: GrammarStatus.Read;
     }
   >,
   query: TreeQuery,
@@ -100,6 +142,7 @@ const readQuery = (
 
   return {
     isLoaded: marks !== undefined,
+    status: GrammarStatus.Read,
     texts: listFixtures(query).map((text) => {
       const index = question.indexes.get(text) ?? -1;
 
@@ -117,14 +160,11 @@ const readQuery = (
 
 // Why: a text is read in the grammar whose tree holds the fewest syntax errors,
 // the first among equals, and a query that does not load there marks nothing.
-const decideTreeRun = (
-  query: TreeQuery,
-  readings: readonly (QueryReading | undefined)[],
-): TreeRun => {
+const decideTreeRun = (query: TreeQuery, readings: readonly GrammarRun[]): TreeRun => {
   const missingGrammars = query.grammars.filter((_, index) => readings[index] === undefined);
-  const installed = readings.filter((reading): reading is QueryReading => reading !== undefined);
+  const read = readings.filter((reading) => reading?.status === GrammarStatus.Read);
   const isRunnable =
-    installed.length === query.grammars.length && installed.some((reading) => reading.isLoaded);
+    read.length === query.grammars.length && read.some((reading) => reading.isLoaded);
 
   const decide = (index: number): FixtureOutcome => {
     if (!isRunnable) {
@@ -133,7 +173,7 @@ const decideTreeRun = (
 
     // Why: each grammar reads every fixture,
     // so each slice holds one grammar's reading of the text at the index.
-    const best = installed
+    const best = read
       .flatMap(({ texts }) => texts.slice(index, index + 1))
       .reduce((chosen, each) => (each.syntaxErrors < chosen.syntaxErrors ? each : chosen));
 
@@ -178,9 +218,9 @@ const decideTreeRuns = (
         query.grammars.map((grammar) => {
           const each = asked.get(grammar);
 
-          return each?.reading?.status === GrammarStatus.Installed
+          return each?.reading?.status === GrammarStatus.Read
             ? readQuery(each, each.reading, query)
-            : undefined;
+            : each?.reading;
         }),
       ),
     ]),
@@ -209,5 +249,5 @@ const RegexMarker = {
     buildRefusable(() => new RegExp(pattern, 'm'), checkIsSyntaxError)?.test(text),
 };
 
-export type { GrammarQuestion, GrammarReading, TreeRun };
+export type { BroughtGrammar, GrammarQuestion, GrammarReading, GrammarRefusal, TreeRun };
 export { FixtureOutcome, GrammarStatus, RegexMarker, TreeQuery };

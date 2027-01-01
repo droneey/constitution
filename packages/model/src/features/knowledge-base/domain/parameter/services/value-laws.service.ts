@@ -15,12 +15,9 @@ import { MarkerPattern } from '../../marker/value-objects';
 import { checkIsRuleBound, createDeclaredSetterCheck, getHeldChapters } from '../../scope/services';
 import { getPlacedConditions } from '../../scope/value-objects';
 import { compareCodePoints } from '../../shared/utils';
-import { ChapterId, coreChapter, Shelf } from '../../shelf/value-objects';
-import type { Setter } from '../value-objects';
-import { checkSetterOutranks, findValuesInForce, Tighten, Value } from '../value-objects';
-
-const checkIsEverywhere = (setter: Setter): boolean =>
-  setter.chapter === coreChapter || setter.holdsIn.size === 0;
+import { ChapterId, Shelf } from '../../shelf/value-objects';
+import type { OrderedTighten } from '../value-objects';
+import { checkSetterOutranks, findValuesInForce, Setter, Tighten, Value } from '../value-objects';
 
 const checkCovers = (
   contents: Contents,
@@ -32,8 +29,8 @@ const checkCovers = (
     readonly setter: Setter;
   },
 ): boolean =>
-  checkIsEverywhere(held) ||
-  (!checkIsEverywhere(setter) &&
+  Setter.checkIsEverywhere(held) ||
+  (!Setter.checkIsEverywhere(setter) &&
     setter.holdsIn.values().every((concept) =>
       held.holdsIn.values().some((kind) =>
         ConceptGraph.checkIsKindOf(contents.concepts, {
@@ -48,8 +45,8 @@ const checkPlacesMeet = (contents: Contents, a: Setter, b: Setter): boolean => {
     contents.homes.places.get(concept) ?? new Set();
 
   return (
-    checkIsEverywhere(a) ||
-    checkIsEverywhere(b) ||
+    Setter.checkIsEverywhere(a) ||
+    Setter.checkIsEverywhere(b) ||
     a.holdsIn.values().some((x) =>
       b.holdsIn.values().some(
         (y) =>
@@ -64,8 +61,6 @@ const checkPlacesMeet = (contents: Contents, a: Setter, b: Setter): boolean => {
 
 const listSetters = (contents: Contents, parameter: string): readonly Setter[] =>
   contents.settings.get(parameter) ?? [];
-
-type OrderedTighten = Parameters<typeof Value.combine>[1];
 
 const checkAddsNothing = ({
   added,

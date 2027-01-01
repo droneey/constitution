@@ -10,6 +10,7 @@ import type { Place } from '../../record/value-objects';
 import { RecordId } from '../../record/value-objects';
 import type { RuleRecord } from '../../rule/value-objects';
 import type { BookId, ChapterId } from '../../shelf/value-objects';
+import type { BookGrammar } from './book-files.value-object';
 import type { BookRecord } from './book-record.value-object';
 
 /**
@@ -36,6 +37,8 @@ interface ReadBook {
   readonly context: ReadContext;
   readonly factTypes: readonly FactTypeRecord[];
   readonly findings: readonly Finding[];
+  /** Each grammar the book brings, by its name, and each of a book it is read with, by its id. */
+  readonly grammars: ReadonlyMap<string, BookGrammar>;
   readonly markers: readonly MarkerRecord[];
   readonly parameters: readonly ParameterRecord[];
   /** Every place of the book that holds a file: a chapter level or a slice of a chapter. */
@@ -69,6 +72,7 @@ const qualifyPattern = (book: BookId | undefined, pattern: MarkerPattern): Marke
     case MarkerForm.TreeSitter:
       return {
         ...pattern,
+        grammars: pattern.grammars.map((grammar) => RecordId.qualifyIn(grammar, book)),
         query: pattern.query === undefined ? undefined : qualifyText(book, pattern.query),
       };
   }
@@ -98,6 +102,12 @@ const qualifyBook = (read: ReadBook): ReadBook => {
         concept: qualify(role.concept),
       })),
     })),
+    grammars: new Map(
+      read.grammars.entries().map(([name, grammar]) => [
+        qualify(name),
+        grammar,
+      ]),
+    ),
     markers: read.markers.map((marker) => ({
       ...marker,
       concept: qualifyGiven(marker.concept),
@@ -142,6 +152,8 @@ const createContextCheck = (read: ReadBook): ((finding: Finding) => boolean) => 
 
 const ReadBook = {
   createContextCheck,
+  listOwnMarkers: ({ markers }: ReadBook): readonly MarkerRecord[] =>
+    markers.filter(({ id }) => !RecordId.checkIsQualified(id)),
   qualify: qualifyBook,
 };
 

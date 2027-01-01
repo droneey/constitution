@@ -175,7 +175,7 @@ describe('DocsPageScreen', () => {
     ]);
   });
 
-  it('should name the element the page scrolls in, which the router brings back to the top', async () => {
+  it('should hold the main region in the element that the scroll selector of the router names', async () => {
     // Act
     await renderInDocs(createOverviewPage());
 

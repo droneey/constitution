@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
-import { InputProblemCode } from '../../../application/use-cases/shared/parse-chapters';
+import { InputProblemCode } from '../../../application/use-cases/shared/parsed-input';
 import { describeInputProblem } from '../input-problem.renderer';
 
 describe('describeInputProblem', () => {

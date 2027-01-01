@@ -5,7 +5,7 @@ import {
   buildYamlFile,
 } from '../../../book/value-objects/__tests__/read-book.fixtures';
 import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
-import { listApplyingUnit, listShelfBooks } from '../applying-records.service';
+import { listShelfBooks, readApplyingUnit } from '../applying-records.service';
 import { buildRule, libFiles } from './preset-laws.fixtures';
 import {
   BASE_FILE,
@@ -60,7 +60,7 @@ describe('listShelfBooks', () => {
   });
 });
 
-describe('listApplyingUnit', () => {
+describe('readApplyingUnit', () => {
   it.each<{
     readonly chapters: readonly string[];
     readonly condition: string;
@@ -104,7 +104,7 @@ describe('listApplyingUnit', () => {
     'should list the bases, then the entries, that apply in a unit $condition',
     ({ chapters, files }) => {
       // Act
-      const unit = listApplyingUnit(buildUnit('', chapters), books);
+      const unit = readApplyingUnit(buildUnit('', chapters), books);
 
       // Assert
       expect(unit.writers.map(({ record }) => record.file)).toStrictEqual([
@@ -136,7 +136,7 @@ describe('listApplyingUnit', () => {
     "should list std's base and entries of ruff only while std's own ruff is on, when $book's ruff is turned off",
     ({ book, files }) => {
       // Act
-      const unit = listApplyingUnit(
+      const unit = readApplyingUnit(
         {
           ...ruffUnit,
           record: {
@@ -163,7 +163,7 @@ describe('listApplyingUnit', () => {
 
   it('should list the bases of every book, by chapter, then by book, before the entries of every book', () => {
     // Act
-    const unit = listApplyingUnit(
+    const unit = readApplyingUnit(
       {
         ...ruffUnit,
         library: otherLibrary,
@@ -194,7 +194,7 @@ describe('listApplyingUnit', () => {
 
   it('should apply nothing in a unit whose declaration cannot be read', () => {
     // Act
-    const unit = listApplyingUnit(
+    const unit = readApplyingUnit(
       {
         folder: buildFolder('gone'),
         library: [],

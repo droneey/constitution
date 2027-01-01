@@ -28,6 +28,17 @@ describe('createTakumiImageRenderer', () => {
     expect(image).toBe(await readGolden(golden));
   });
 
+  it('should keep a dollar sign of the tagline as it is written', async () => {
+    // Act
+    const image = await renderer.renderBanner({
+      ...DRAWINGS.lightBanner,
+      tagline: 'From $1 to $$',
+    });
+
+    // Assert
+    expect(image).toContain('<desc>From $1 to $$</desc>');
+  });
+
   it.each([
     {
       badge: DRAWINGS.badge,

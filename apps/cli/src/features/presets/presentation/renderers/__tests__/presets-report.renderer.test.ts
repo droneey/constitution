@@ -9,13 +9,20 @@ import {
 import { finding } from '#/__tests__/finding.fixtures';
 import { markedTheme, markedThemes } from '#/__tests__/themes.fixtures';
 
+import type { BooksCheck, PresetsCheck } from '../../../application/use-cases';
+import { Outcome } from '../../../application/use-cases';
 import { buildWrite } from '../../../application/use-cases/__tests__/presets-write.fixtures';
+import type { Failure } from '../../../application/use-cases/shared/outcome';
+import { FailureKind } from '../../../application/use-cases/shared/outcome';
 import { DifferenceKind } from '../../../domain/drift/value-objects';
-import type { Failure } from '../../../domain/generation/value-objects';
-import { FailureKind, RefusalCode } from '../../../domain/generation/value-objects';
 import type { OverwrittenLeaf } from '../../../domain/root-files/value-objects';
 import { HeldKind } from '../../../domain/root-files/value-objects';
-import { ProjectFolder } from '../../../domain/shared/value-objects';
+import {
+  LeafPath,
+  ProjectFolder,
+  Refusal,
+  RefusalCode,
+} from '../../../domain/shared/value-objects';
 import {
   readAt,
   stepToItem,
@@ -25,15 +32,21 @@ import { buildPath } from '../../../domain/shared/value-objects/__tests__/projec
 import { readTree } from '../../../domain/shared/value-objects/__tests__/tree.fixtures';
 import { ExitCode } from '../../constants';
 import {
+  BOOK_BREAKS,
+  BOOK_MENDED,
+  BOOK_PLACES,
   DECLINED,
   HELD,
   HELD_HINT,
   HOOK_FAILED,
   INPUT_REFUSED,
   LEFT,
+  LIST_CHAPTERS,
   NO_PROJECT,
   NO_REPOSITORY,
   NOTE,
+  NOTES_LISTED,
+  NOTES_ON,
   OVERWRITE,
   OVERWRITTEN,
   READ_AGAIN,
@@ -41,6 +54,7 @@ import {
   RUN_FROM_PROJECT,
   RUN_WRITE,
 } from '../presets-report.messages';
+import type { Report } from '../presets-report.renderer';
 import { PresetsReport } from '../presets-report.renderer';
 
 const project = ProjectFolder.require('/work');
@@ -57,9 +71,9 @@ const overwritten: OverwrittenLeaf = {
   path: buildPath('a.json'),
 };
 
-const writtenFinding = `${finding.family} ${finding.code} ${finding.subject}: ${describeFinding(finding)}`;
+const writtenFinding = `${finding.family} ${finding.code} ${describeFinding(finding)}`;
 
-const writtenNote = `<info>ℹ</info> *${NOTE} ${finding.family} ${finding.code} ${finding.subject}*\n  ${describeFinding(finding)}`;
+const writtenNote = `<info>ℹ</info> *${NOTE} ${finding.family} ${finding.code}*\n  ${describeFinding(finding)}`;
 
 const hint = (text: string): string => `  <muted>→ ${text}</muted>`;
 
@@ -98,7 +112,7 @@ describe('PresetsReport.writeWrite', () => {
         held: [],
         left: [
           {
-            leaf: readAt('b'),
+            leaf: LeafPath.write(readAt('b')),
             path: 'b.json',
           },
         ],
@@ -107,7 +121,7 @@ describe('PresetsReport.writeWrite', () => {
         ],
         overwritten: [
           {
-            leaf: readAt('a'),
+            leaf: LeafPath.write(readAt('a')),
             after: {
               x: 1,
             },
@@ -206,7 +220,7 @@ describe('PresetsReport.writeWrite', () => {
             kind: HeldKind.Overwrite,
             leaves: [
               {
-                leaf: readAt('a'),
+                leaf: LeafPath.write(readAt('a')),
                 after: {
                   x: 1,
                 },
@@ -263,7 +277,7 @@ describe('PresetsReport.listHeld', () => {
 });
 
 describe('PresetsReport.writeDeclined', () => {
-  it('should fail and say only that nothing was written, besides the notes, when its person declines a held write', () => {
+  it('should fail and say only that no preset was written, besides the notes, when its person declines a held write', () => {
     // Act
     const report = PresetsReport.writeDeclined(
       buildWrite({
@@ -295,38 +309,182 @@ describe('PresetsReport.writeDeclined', () => {
   });
 });
 
-describe('PresetsReport.writeCheck', () => {
-  it('should print a record a line for each difference, its leaves and the path it overrides, when a check finds differences', () => {
+describe('PresetsReport.writeInit', () => {
+  it.each([
+    {
+      code: ExitCode.Success,
+      condition: 'and name the next step when the write after it is done',
+      errors: [
+        'told',
+        `<info>ℹ</info> *${LIST_CHAPTERS}*`,
+      ],
+    },
+    {
+      code: ExitCode.Failure,
+      condition: 'and leave the rest to the write when that fails',
+      errors: [
+        'told',
+      ],
+    },
+  ])('should lead with the declaration written $condition', ({ code, errors }) => {
     // Act
-    const report = PresetsReport.writeCheck(
+    const report = PresetsReport.writeInit(
       {
-        differences: [
-          {
-            kind: DifferenceKind.Changed,
-            leaves: [
-              readAt('a'),
-              readAt('b'),
-            ],
-            path: buildPath('a.json'),
-          },
-          {
-            imported: buildPath('presets.gen/a.json'),
-            kind: DifferenceKind.Shadowed,
-            leaves: [],
-            path: buildPath('b.json'),
-          },
-          {
-            kind: DifferenceKind.Missing,
-            leaves: [],
-            path: buildPath('c.json'),
-          },
+        declaration: buildPath('constitution.yaml'),
+      },
+      {
+        code,
+        document: 'the write',
+        errors: [
+          'told',
         ],
-        notes: [
-          finding,
+        lines: [
+          'a line',
         ],
       },
       markedThemes,
     );
+
+    // Assert
+    expect(report).toStrictEqual({
+      code,
+      document: {
+        declaration: 'constitution.yaml',
+        presets: 'the write',
+      },
+      errors,
+      lines: [
+        '<success>✓</success> written <accent>constitution.yaml</accent>',
+        'a line',
+      ],
+    });
+  });
+});
+
+const noBooks = Outcome.createDone<BooksCheck>({
+  books: [],
+});
+
+const writeCheck = (checked: PresetsCheck): Report =>
+  PresetsReport.writeProjectCheck(
+    {
+      books: noBooks,
+      presets: Outcome.createDone(checked),
+    },
+    project,
+    markedThemes,
+  );
+
+const differs: PresetsCheck = {
+  differences: [
+    {
+      kind: DifferenceKind.Missing,
+      leaves: [],
+      path: buildPath('c.json'),
+    },
+  ],
+  notes: [],
+};
+
+const same: PresetsCheck = {
+  differences: [],
+  notes: [],
+};
+
+const broken: BooksCheck = {
+  books: [
+    {
+      book: 'books/acme',
+      findings: [
+        finding,
+      ],
+      notes: [
+        finding,
+      ],
+      refusal: undefined,
+    },
+    {
+      book: 'books/kept',
+      findings: [],
+      notes: [],
+      refusal: undefined,
+    },
+  ],
+};
+
+const brokenDocument = broken.books.map(({ book, findings, notes }) => ({
+  book,
+  findings,
+  notes,
+}));
+
+const lacking = {
+  code: RefusalCode.BookNotFound,
+  findings: [],
+  leaves: [],
+  paths: [
+    'std',
+  ],
+};
+
+const refused: Failure = {
+  kind: FailureKind.Refused,
+  refusal: {
+    code: RefusalCode.BookNotFound,
+    findings: [],
+    leaves: [],
+    paths: [
+      'books/acme: std',
+    ],
+  },
+};
+
+const brokenLine = `<error>✗</error> *<accent>books/acme</accent> ${BOOK_BREAKS}*\n  ${writtenFinding}\n${hint(BOOK_MENDED)}`;
+
+const countedNote = `<info>ℹ</info> *${NOTES_ON} <accent>books/acme</accent>: 1${NOTES_LISTED}*`;
+
+const refusedLine = `<error>✗</error> *${REFUSED} book-not-found*\n  <accent>books/acme: std</accent>\n${hint(BOOK_PLACES)}`;
+
+const refusedDocument = {
+  failure: refused,
+};
+
+describe('PresetsReport.writeProjectCheck', () => {
+  it('should print a record a line for each difference, its leaves and the path it overrides, when a check finds differences', () => {
+    // Act
+    const report = writeCheck({
+      differences: [
+        {
+          kind: DifferenceKind.Changed,
+          leaves: [
+            readAt('a'),
+            readAt('b'),
+          ],
+          path: buildPath('a.json'),
+        },
+        {
+          imported: buildPath('presets.gen/a.json'),
+          kind: DifferenceKind.Shadowed,
+          leaves: [],
+          path: buildPath('b.json'),
+        },
+        {
+          kind: DifferenceKind.Missing,
+          leaves: [],
+          path: buildPath('c.json'),
+        },
+        {
+          kind: DifferenceKind.Changed,
+          leaves: [
+            readAt(),
+          ],
+          path: buildPath('d.sh'),
+        },
+      ],
+      notes: [
+        finding,
+      ],
+    });
 
     // Assert
     expect([
@@ -338,70 +496,236 @@ describe('PresetsReport.writeCheck', () => {
         '<warning>⚠</warning> differs changed <accent>a.json</accent><muted> — a b</muted>',
         '<warning>⚠</warning> differs shadowed <accent>b.json</accent><muted> — overriding <accent>presets.gen/a.json</accent></muted>',
         '<warning>⚠</warning> differs missing <accent>c.json</accent>',
+        '<warning>⚠</warning> differs changed <accent>d.sh</accent>',
       ],
       [
         `<info>ℹ</info> *${RUN_WRITE}*`,
         writtenNote,
       ],
       {
-        differences: [
-          {
-            kind: DifferenceKind.Changed,
-            leaves: [
-              readAt('a'),
-              readAt('b'),
-            ],
-            path: 'a.json',
-          },
-          {
-            imported: 'presets.gen/a.json',
-            kind: DifferenceKind.Shadowed,
-            leaves: [],
-            path: 'b.json',
-          },
-          {
-            kind: DifferenceKind.Missing,
-            leaves: [],
-            path: 'c.json',
-          },
-        ],
-        notes: [
-          finding,
-        ],
+        books: [],
+        presets: {
+          differences: [
+            {
+              kind: DifferenceKind.Changed,
+              leaves: [
+                LeafPath.write(readAt('a')),
+                LeafPath.write(readAt('b')),
+              ],
+              path: 'a.json',
+            },
+            {
+              imported: 'presets.gen/a.json',
+              kind: DifferenceKind.Shadowed,
+              leaves: [],
+              path: 'b.json',
+            },
+            {
+              kind: DifferenceKind.Missing,
+              leaves: [],
+              path: 'c.json',
+            },
+            {
+              kind: DifferenceKind.Changed,
+              leaves: [
+                [],
+              ],
+              path: 'd.sh',
+            },
+          ],
+          notes: [
+            finding,
+          ],
+        },
       },
     ]);
   });
 
   it('should print each leaf as a dotted path, quoting each key and key value that is not a plain word, when a check finds a difference', () => {
     // Act
-    const report = PresetsReport.writeCheck(
-      {
-        differences: [
-          {
-            kind: DifferenceKind.Changed,
-            leaves: [
-              readAt('rules', 'max-params'),
-              readAt('$schema'),
-              readAt('_a9', 'b$-_0'),
-              readAt('overrides', '**/*.ts'),
-              readAt('1a', 'a.b'),
-              readAt('pre-commit', 'jobs', stepToKeyed('name', 'secrets')),
-              readAt('l', stepToKeyed('n', 'a b')),
-              readAt('extends', stepToItem('.droneey/a.jsonc')),
-            ],
-            path: buildPath('a.json'),
-          },
-        ],
-        notes: [],
-      },
-      markedThemes,
-    );
+    const report = writeCheck({
+      differences: [
+        {
+          kind: DifferenceKind.Changed,
+          leaves: [
+            readAt('rules', 'max-params'),
+            readAt('$schema'),
+            readAt('_a9', 'b$-_0'),
+            readAt('overrides', '**/*.ts'),
+            readAt('1a', 'a.b'),
+            readAt('pre-commit', 'jobs', stepToKeyed('name', 'secrets')),
+            readAt('l', stepToKeyed('n', 'a b')),
+            readAt('extends', stepToItem('.droneey/a.jsonc')),
+          ],
+          path: buildPath('a.json'),
+        },
+      ],
+      notes: [],
+    });
 
     // Assert
     expect(report.lines).toStrictEqual([
       '<warning>⚠</warning> differs changed <accent>a.json</accent><muted> — rules.max-params $schema _a9.b$-_0 overrides["**/*.ts"] ["1a"]["a.b"] pre-commit.jobs[name=secrets] l[n="a b"] extends[=".droneey/a.jsonc"]</muted>',
     ]);
   });
+
+  it.each<{
+    readonly books: Outcome<BooksCheck>;
+    readonly condition: string;
+    readonly expected: Pick<Report, 'code' | 'document' | 'errors'>;
+    readonly presets: Outcome<PresetsCheck>;
+  }>([
+    {
+      books: Outcome.createDone(broken),
+      condition: 'when an own book breaks a law and a file differs',
+      expected: {
+        code: ExitCode.Failure,
+        document: {
+          books: brokenDocument,
+          presets: differs,
+        },
+        errors: [
+          brokenLine,
+          countedNote,
+          `<info>ℹ</info> *${RUN_WRITE}*`,
+        ],
+      },
+      presets: Outcome.createDone(differs),
+    },
+    {
+      books: noBooks,
+      condition: 'when the books are sound and a file differs',
+      expected: {
+        code: ExitCode.Differs,
+        document: {
+          books: [],
+          presets: differs,
+        },
+        errors: [
+          `<info>ℹ</info> *${RUN_WRITE}*`,
+        ],
+      },
+      presets: Outcome.createDone(differs),
+    },
+    {
+      books: noBooks,
+      condition: 'when all is sound',
+      expected: {
+        code: ExitCode.Success,
+        document: {
+          books: [],
+          presets: same,
+        },
+        errors: [],
+      },
+      presets: Outcome.createDone(same),
+    },
+    {
+      books: Outcome.createDone(broken),
+      condition: 'when an own book breaks a law and a declaration is refused',
+      expected: {
+        code: ExitCode.Failure,
+        document: {
+          books: brokenDocument,
+          presets: refusedDocument,
+        },
+        errors: [
+          brokenLine,
+          countedNote,
+          refusedLine,
+        ],
+      },
+      presets: Outcome.createFailed(refused),
+    },
+    {
+      books: Outcome.createDone({
+        books: [
+          {
+            book: 'books/acme',
+            findings: [
+              finding,
+            ],
+            notes: [],
+            refusal: lacking,
+          },
+          {
+            book: 'books/user',
+            findings: [],
+            notes: [],
+            refusal: lacking,
+          },
+        ],
+      }),
+      condition: 'when books lack one they require',
+      expected: {
+        code: ExitCode.Failure,
+        document: {
+          books: [
+            {
+              book: 'books/acme',
+              findings: [
+                finding,
+              ],
+              notes: [],
+              refusal: lacking,
+            },
+            {
+              book: 'books/user',
+              findings: [],
+              notes: [],
+              refusal: lacking,
+            },
+          ],
+          presets: same,
+        },
+        errors: [
+          `<error>✗</error> *<accent>books/acme</accent> ${BOOK_BREAKS}*\n  book-not-found: <accent>std</accent>\n  ${writtenFinding}\n${hint(BOOK_PLACES)}`,
+          `<error>✗</error> *<accent>books/user</accent> ${BOOK_BREAKS}*\n  book-not-found: <accent>std</accent>\n${hint(BOOK_PLACES)}`,
+        ],
+      },
+      presets: Outcome.createDone(same),
+    },
+    {
+      books: Outcome.createFailed({
+        kind: FailureKind.NoProject,
+      }),
+      condition: 'when the folder holds no project, told once',
+      expected: {
+        code: ExitCode.Usage,
+        document: {
+          failure: {
+            kind: FailureKind.NoProject,
+          },
+        },
+        errors: [
+          `<error>✗</error> *${NO_PROJECT} <accent>/work</accent>*\n${hint(RUN_FROM_PROJECT)}`,
+        ],
+      },
+      presets: Outcome.createFailed({
+        kind: FailureKind.NoProject,
+      }),
+    },
+  ])(
+    'should tell what the books and the files gave, each apart, $condition',
+    ({ books, expected, presets }) => {
+      // Act
+      const { code, document, errors } = PresetsReport.writeProjectCheck(
+        {
+          books,
+          presets,
+        },
+        project,
+        markedThemes,
+      );
+
+      // Assert
+      expect({
+        code,
+        document,
+        errors,
+      }).toStrictEqual(expected);
+    },
+  );
 });
 
 describe('PresetsReport.writeFailure', () => {
@@ -440,8 +764,24 @@ describe('PresetsReport.writeFailure', () => {
     },
     {
       code: ExitCode.Failure,
+      condition: 'when the project is started already',
+      error: `<error>✗</error> *${REFUSED} already-declared*\n  <accent>constitution.yaml</accent>\n${hint(RUN_WRITE)}`,
+      failure: {
+        kind: FailureKind.Refused,
+        refusal: {
+          code: RefusalCode.AlreadyDeclared,
+          findings: [],
+          leaves: [],
+          paths: [
+            'constitution.yaml',
+          ],
+        },
+      },
+    },
+    {
+      code: ExitCode.Failure,
       condition: 'when the write is refused',
-      error: `<error>✗</error> *${REFUSED} root-file-uneditable*\n  <accent>a.yaml</accent>\n  a\n  ${writtenFinding}\n${hint(READ_AGAIN)}`,
+      error: `<error>✗</error> *${REFUSED} root-file-uneditable*\n  <accent>a.yaml</accent>\n  ${writtenFinding}\n${hint(READ_AGAIN)}`,
       failure: {
         kind: FailureKind.Refused,
         refusal: {
@@ -449,9 +789,7 @@ describe('PresetsReport.writeFailure', () => {
           findings: [
             finding,
           ],
-          leaves: [
-            readAt('a'),
-          ],
+          leaves: [],
           paths: [
             'a.yaml',
           ],
@@ -477,4 +815,53 @@ describe('PresetsReport.writeFailure', () => {
       });
     },
   );
+
+  it('should name each leaf on the standard error and in its JSON when the write is refused at one', () => {
+    // Act
+    const { document, errors } = PresetsReport.writeFailure(
+      {
+        kind: FailureKind.Refused,
+        refusal: Refusal.create(
+          RefusalCode.RootFileUneditable,
+          [
+            'a.yaml',
+          ],
+          [
+            readAt('a'),
+          ],
+        ),
+      },
+      project,
+      markedThemes,
+    );
+
+    // Assert
+    expect([
+      document,
+      errors,
+    ]).toStrictEqual([
+      {
+        failure: {
+          kind: 'refused',
+          refusal: {
+            code: 'root-file-uneditable',
+            findings: [],
+            leaves: [
+              [
+                {
+                  k: 'a',
+                },
+              ],
+            ],
+            paths: [
+              'a.yaml',
+            ],
+          },
+        },
+      },
+      [
+        `<error>✗</error> *${REFUSED} root-file-uneditable*\n  <accent>a.yaml</accent>\n  a\n${hint(READ_AGAIN)}`,
+      ],
+    ]);
+  });
 });

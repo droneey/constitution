@@ -3,23 +3,15 @@ import { ConceptGraph } from '../../concept/value-objects';
 import { BookLiterals } from '../../contents/value-objects';
 import { checkHoldsMark, GlobItem, MarkerForm, parameterMark } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
-import {
-  createFinding,
-  FindingCode,
-  FindingReason,
-  LawFamily,
-  SHOWN_UTF16_UNITS,
-} from '../../finding/value-objects';
+import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
 import type { MarkerRecord } from '../../marker/value-objects';
-import { MarkerPattern } from '../../marker/value-objects';
-import { ParameterType } from '../../parameter/value-objects';
-import { decideGlobList } from '../../place/value-objects';
-import { presetsLayout } from '../../preset/value-objects';
+import { ValueKind } from '../../parameter/value-objects';
+import type { GlobList } from '../../place/value-objects';
+import { decideGlobList, readGlobList } from '../../place/value-objects';
 import { Place, Placed } from '../../record/value-objects';
 import type { RuleRecord } from '../../rule/value-objects';
 import { createPlaceSight } from '../../scope/value-objects';
 import { compareCodePoints, escapeRegex } from '../../shared/utils';
-import type { BookId } from '../../shelf/value-objects';
 import { Shelf } from '../../shelf/value-objects';
 import type { BookWords } from '../../vocabulary/value-objects';
 import {
@@ -32,22 +24,6 @@ import {
 // Why: a name holding a space is no path, so the media type's parameters follow its `;` at once.
 const MEDIA_TYPE =
   /^(?:application|text|image|audio|video|font|model|multipart|message)\/[\w.+-]+(?:;.*)?$/;
-
-// Why: a sight reads only the place of what it sees,
-// and a reader placed so states no conditions of its own.
-const placeAlone = (
-  book: BookId | undefined,
-  record: {
-    readonly id: string;
-    readonly place: Place;
-  },
-): Placed =>
-  Placed.create(book, {
-    id: record.id,
-    place: record.place,
-    // Stryker disable next-line ArrayDeclaration: a chapter's id holds no space, so the mutant's text names no chapter
-    with: [],
-  });
 
 const listRuleIdFindings = (literals: BookLiterals): readonly Finding[] => {
   const ids = new Set(literals.rules.map((rule) => rule.id));
@@ -136,7 +112,7 @@ const listLiteralInStatementFindings = (literals: BookLiterals): readonly Findin
 const listImposedMarkers = (
   literals: BookLiterals,
 ): readonly {
-  readonly globs: readonly string[];
+  readonly globs: GlobList;
   readonly marker: MarkerRecord;
 }[] =>
   literals.markers.flatMap((marker) => {
@@ -156,7 +132,7 @@ const listImposedMarkers = (
     return isImposed
       ? [
           {
-            globs,
+            globs: readGlobList(globs),
             marker,
           },
         ]
@@ -214,7 +190,7 @@ const listUnownedFindings = (
               .filter((each) => decideGlobList(each.globs, path).isMarked)
               .map((each) => each.marker);
 
-      return hits.length > 0 && !hits.some((marker) => sees(placeAlone(words.book, marker)))
+      return hits.length > 0 && !hits.some((marker) => sees(Placed.createAlone(words.book, marker)))
         ? [
             createFinding(LawFamily.Lints, FindingCode.LiteralNotOwned, {
               detail: [
@@ -232,6 +208,15 @@ const listUnownedFindings = (
     });
 };
 
+// Why: a parameter with no subject named may bear on any concept.
+const checkMayBear = (
+  graph: ConceptGraph,
+  concept: string,
+  subjects: ReadonlySet<string> | undefined,
+): boolean =>
+  subjects === undefined ||
+  subjects.values().some((subject) => ConceptGraph.checkIsKin(graph, concept, subject));
+
 const listSpanFindings = (
   words: BookWords,
   literals: BookLiterals,
@@ -245,7 +230,7 @@ const listSpanFindings = (
   const textParameters = [
     ...literals.parameters.values(),
   ]
-    .filter((parameter) => parameter.type === ParameterType.Text)
+    .filter((parameter) => parameter.type === ValueKind.Text)
     .sort((a, b) => compareCodePoints(a.id, b.id));
   const forms = literals.rules.flatMap((rule) => {
     const placed = Placed.create(words.book, rule);
@@ -259,16 +244,13 @@ const listSpanFindings = (
     const subject = rule.about.concept;
 
     return textParameters
-      .filter((parameter) => !own.has(parameter.id) && sees(placeAlone(words.book, parameter)))
-      .filter((parameter) => {
-        const named = subjects.get(parameter.id);
-
-        return (
-          subject === undefined ||
-          named === undefined ||
-          named.values().some((concept) => ConceptGraph.checkIsKin(words.graph, subject, concept))
-        );
-      })
+      .filter(
+        (parameter) => !own.has(parameter.id) && sees(Placed.createAlone(words.book, parameter)),
+      )
+      .filter(
+        (parameter) =>
+          subject === undefined || checkMayBear(words.graph, subject, subjects.get(parameter.id)),
+      )
       .flatMap((parameter) =>
         [
           ...BookLiterals.listParameterWords(literals, parameter.id, {
@@ -316,10 +298,10 @@ const listDefaultFindings = (
   const subjects = BookLiterals.listParameterSubjects(literals);
   const textParameters = [
     ...literals.parameters.values(),
-  ].filter((parameter) => parameter.type === ParameterType.Text);
+  ].filter((parameter) => parameter.type === ValueKind.Text);
 
   return concepts.flatMap((concept) => {
-    const placed = placeAlone(words.book, concept);
+    const placed = Placed.createAlone(words.book, concept);
     const sees = createPlaceSight(words.shelf, placed);
     const chapters = Shelf.closeChapters(words.shelf, [
       placed.home,
@@ -330,17 +312,11 @@ const listDefaultFindings = (
     return [
       ...new Set(
         textParameters
-          .filter((parameter) => {
-            const named = subjects.get(parameter.id);
-
-            return (
-              (named === undefined ||
-                named
-                  .values()
-                  .some((other) => ConceptGraph.checkIsKin(words.graph, concept.id, other))) &&
-              sees(placeAlone(words.book, parameter))
-            );
-          })
+          .filter(
+            (parameter) =>
+              checkMayBear(words.graph, concept.id, subjects.get(parameter.id)) &&
+              sees(Placed.createAlone(words.book, parameter)),
+          )
           .flatMap((parameter) => [
             ...BookLiterals.listParameterWords(literals, parameter.id, {
               chapters,
@@ -360,49 +336,9 @@ const listDefaultFindings = (
   });
 };
 
-const listLayoutFindings = (markers: readonly MarkerRecord[]): readonly Finding[] =>
-  markers.flatMap((marker) => {
-    const pattern = MarkerPattern.listTexts(marker.pattern).join('\n').match(presetsLayout)?.[0];
-
-    return [
-      ...[
-        ...marker.positives.map((fixture) => ({
-          fixture,
-          side: FindingReason.PosFixture,
-        })),
-        ...marker.negatives.map((fixture) => ({
-          fixture,
-          side: FindingReason.NegFixture,
-        })),
-      ]
-        .filter(({ fixture }) => presetsLayout.test(fixture))
-        .map(({ fixture, side }) => [
-          fixture.slice(0, SHOWN_UTF16_UNITS),
-          side,
-        ]),
-      ...(pattern === undefined
-        ? []
-        : [
-            [
-              pattern,
-              FindingReason.Pattern,
-            ],
-          ]),
-    ].map((detail) =>
-      createFinding(LawFamily.Lints, FindingCode.LayoutRestated, {
-        detail: [
-          'marker',
-          ...detail,
-        ],
-        subject: marker.id,
-      }),
-    );
-  });
-
 export {
   listBareParameterFindings,
   listDefaultFindings,
-  listLayoutFindings,
   listLiteralInStatementFindings,
   listRuleIdFindings,
   listSpanFindings,

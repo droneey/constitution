@@ -17,6 +17,19 @@ const createStep = (hex: unknown): unknown => ({
   },
 });
 
+const catchRefusal = (brandFile: unknown): unknown => {
+  try {
+    return AccentScale.create(brandFile);
+  } catch (error) {
+    return error instanceof MalformedAccentError
+      ? {
+          code: error.code,
+          paths: error.paths,
+        }
+      : error;
+  }
+};
+
 describe('AccentScale.create', () => {
   it.each<{
     readonly condition: string;
@@ -86,14 +99,15 @@ describe('AccentScale.create', () => {
     },
   ])('should refuse the brand file when $condition', ({ brandFile }) => {
     // Act
-    const creating = (): unknown => AccentScale.create(brandFile);
+    const refusal = catchRefusal(brandFile);
 
     // Assert
-    expect(creating).toThrow(
-      new MalformedAccentError([
+    expect(refusal).toStrictEqual({
+      code: 'malformed-accent',
+      paths: [
         'color.brand',
-      ]),
-    );
+      ],
+    });
   });
 
   it.each([
@@ -136,14 +150,15 @@ describe('AccentScale.create', () => {
     });
 
     // Act
-    const creating = (): unknown => AccentScale.create(brandFile);
+    const refusal = catchRefusal(brandFile);
 
     // Assert
-    expect(creating).toThrow(
-      new MalformedAccentError([
+    expect(refusal).toStrictEqual({
+      code: 'malformed-accent',
+      paths: [
         'color.brand.300',
-      ]),
-    );
+      ],
+    });
   });
 
   it('should name each malformed step, and no other, when two are malformed', () => {
@@ -155,15 +170,16 @@ describe('AccentScale.create', () => {
     });
 
     // Act
-    const creating = (): unknown => AccentScale.create(brandFile);
+    const refusal = catchRefusal(brandFile);
 
     // Assert
-    expect(creating).toThrow(
-      new MalformedAccentError([
+    expect(refusal).toStrictEqual({
+      code: 'malformed-accent',
+      paths: [
         'color.brand.300',
         'color.brand.700',
-      ]),
-    );
+      ],
+    });
   });
 });
 

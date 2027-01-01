@@ -80,13 +80,14 @@ const createRouterContext = (): RouterContext => ({
     random: Math.random,
     report: faultReporter.report,
   }),
-  searchPages: createSearchPages(
-    createStaticPageSearch({
+  searchPages: createSearchPages({
+    faultReporter,
+    pageSearch: createStaticPageSearch({
       indexAddress: `${servedBase}api/search`,
       timeoutMs: READ_TIMEOUT_MS,
       transport: fetch,
     }),
-  ),
+  }),
 });
 
 export type { RouterContext };

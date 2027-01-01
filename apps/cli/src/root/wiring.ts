@@ -1,4 +1,5 @@
 import {
+  createCheckBook,
   createCheckDeclaration,
   createCheckIsExcluded,
   createListMissingBooks,
@@ -6,33 +7,48 @@ import {
   createParseProjectAndLibrary,
   createReadBookId,
   createReadUnitHooks,
+  createSyntaxTrees,
   createYamlReader,
 } from '@droneey/constitution-model';
+// Why: named here, the parser's own module is embedded in the compiled program,
+// which has no package beside it to find it in.
+import parserFile from 'web-tree-sitter/web-tree-sitter.wasm' with { type: 'file' };
 
 import type { ExitCode, ReportThemes } from '#/features/presets';
-import { createCheckPresets, createWritePresets } from '#/features/presets';
 import {
-  createHookRunner,
+  createCheckBooks,
+  createCheckPresets,
+  createInitProject,
+  createWritePresets,
+} from '#/features/presets';
+import type { ProgramPlace } from '#/features/presets/infrastructure/file-system';
+import {
   createProjectFiles,
+  createShippedBooks,
   createStepRunner,
 } from '#/features/presets/infrastructure/file-system';
 import { createVersionControl } from '#/features/presets/infrastructure/git';
 import { createJsoncText } from '#/features/presets/infrastructure/jsonc-text';
+import { createHookRunner } from '#/features/presets/infrastructure/processes';
 import { createTomlText } from '#/features/presets/infrastructure/toml-text';
 import { createYamlText } from '#/features/presets/infrastructure/yaml-text';
 import { createTerminalAsk } from '#/libs/terminal-ask';
-import { endOnOutputFailure } from '#/presentation/bindings';
+import { tellOutputFailure } from '#/presentation/bindings';
 
 import type { Environment } from './process-output';
 import { createProcessDefectLog, createProcessThemes } from './process-output';
 import type { ProgramDependencies } from './program';
 import { createProgram } from './program';
 
-interface ProcessContext {
+interface PresetsProcess {
+  readonly env: Environment;
+  readonly place: ProgramPlace;
+}
+
+interface ProcessContext extends PresetsProcess {
   readonly ask: ProgramDependencies['ask'];
   readonly cwd: string;
   readonly defectLog: ProgramDependencies['defectLog'];
-  readonly env: Environment;
   readonly themes: ReportThemes;
   readonly write: (text: string) => void;
   readonly writeError: (text: string) => void;
@@ -46,13 +62,14 @@ interface ProgramProcess {
   readonly env: Environment;
   readonly exit: (code: ExitCode) => void;
   readonly home: string;
+  readonly place: ProgramPlace;
   readonly platform: NodeJS.Platform;
   readonly stderr: OutputStream;
   readonly stdin: NodeJS.ReadableStream & Pick<NodeJS.ReadStream, 'isTTY'>;
   readonly stdout: OutputStream;
 }
 
-const createPresetsDependencies = (env: Environment) => {
+const createPresetsDependencies = ({ env, place }: PresetsProcess) => {
   const yamlReader = createYamlReader();
   const modelPorts = {
     yamlReader,
@@ -71,23 +88,42 @@ const createPresetsDependencies = (env: Environment) => {
     },
     hookRunner: createHookRunner(),
     projectFiles: createProjectFiles(),
+    shippedBooks: createShippedBooks(place),
     stepRunner: createStepRunner(),
     tomlText: createTomlText(),
     versionControl: createVersionControl({
       env,
     }),
+    yamlReader,
     yamlText: createYamlText({
       yamlReader,
     }),
   };
 };
 
-const createWiring = ({ env, ...places }: ProcessContext): ProgramDependencies => {
-  const dependencies = createPresetsDependencies(env);
+const createWiring = ({ env, place, ...context }: ProcessContext): ProgramDependencies => {
+  const dependencies = createPresetsDependencies({
+    env,
+    place,
+  });
 
   return {
-    ...places,
+    ...context,
+    checkBooks: async (input) => {
+      using syntaxTrees = await createSyntaxTrees(parserFile);
+
+      return createCheckBooks({
+        ...dependencies,
+        bookQueries: {
+          checkBook: createCheckBook({
+            syntaxTrees,
+            yamlReader: dependencies.yamlReader,
+          }),
+        },
+      })(input);
+    },
     checkPresets: createCheckPresets(dependencies),
+    initProject: createInitProject(dependencies),
     writePresets: createWritePresets(dependencies),
   };
 };
@@ -98,6 +134,7 @@ const runProgram = ({
   env,
   exit,
   home,
+  place,
   platform,
   stderr,
   stdin,
@@ -121,7 +158,7 @@ const runProgram = ({
   // so the program ends the run by its exit map.
   stdout.on('error', (error) => {
     exit(
-      endOnOutputFailure(error, {
+      tellOutputFailure(error, {
         defectLog,
         errorTheme: themes.error,
         writeError,
@@ -140,6 +177,7 @@ const runProgram = ({
       cwd,
       defectLog,
       env,
+      place,
       themes,
       write: (text) => {
         stdout.write(text);

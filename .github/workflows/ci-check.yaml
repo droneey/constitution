@@ -40,8 +40,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      # Why: the root's check holds its own tools and `presets check`, which proves every unit's
-      # presets match its declaration and the books.
+      # Why: the root's check holds its own tools and `constitution check`,
+      # which proves every unit's presets match its declaration and the books,
+      # and checks the books of the repository.
       - name: Check the root
         run: bun run check
 

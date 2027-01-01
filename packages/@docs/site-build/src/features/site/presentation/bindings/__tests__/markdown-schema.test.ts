@@ -39,13 +39,13 @@ describe('createMarkdownSchema', () => {
     });
   });
 
-  it('should read the title and the summary outside a fence when a fence holds lines like them', () => {
+  it('should read the title outside a fence, and no summary, when the page opens with a fence', () => {
     // Act
     const page = readPage(`${ROOT}/fenced.md`);
 
     // Assert
     expect(page).toStrictEqual({
-      description: 'Governs names.',
+      description: '',
       title: 'Names',
     });
   });

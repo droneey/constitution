@@ -23,9 +23,5 @@ const parsePresetsInput = ({ cwd, options }: UnvalidatedPresetsInput): PresetsIn
   };
 };
 
-// Why: commander sets a flag given on the command line to `true`, and leaves one left out unset.
-const readFlag = (options: unknown, name: string): boolean =>
-  Reflect.get(new Object(options), name) === true;
-
 export type { PresetsInput };
-export { parsePresetsInput, readFlag };
+export { parsePresetsInput };

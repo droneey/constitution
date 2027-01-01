@@ -8,8 +8,7 @@ import {
   writeMarkOpening,
   YamlValue,
 } from '../../document/value-objects';
-import type { Value } from '../../parameter/value-objects';
-import { ValueKind } from '../../parameter/value-objects';
+import { Value, ValueKind } from '../../parameter/value-objects';
 import { translateGlob } from '../../place/services';
 import { requireGroup } from '../../shared/utils';
 import {
@@ -27,33 +26,17 @@ interface SettingFill {
   readonly exclude: readonly string[];
   readonly findValue: (parameter: string) => Value | undefined;
   readonly members: readonly string[];
-  readonly programPath: string;
   readonly splice: (concept: string, form: SpliceForm) => readonly string[] | undefined;
   readonly translate: (place: YamlValue) => string | undefined;
 }
-
-const pathVariable = writeMark(MarkNamespace.Constitution, 'path');
 
 const wholeParameter = new RegExp(`^${parameterMark.source}$`);
 
 const listMarkIds = (text: string, mark: RegExp): ReadonlySet<string> =>
   new Set(text.matchAll(mark).map((match) => requireGroup(match, 'id')));
 
-const writeTyped = (inForce: Value): YamlValue => {
-  switch (inForce.kind) {
-    case ValueKind.List:
-      return inForce.items;
-    case ValueKind.Number:
-      return inForce.number;
-    case ValueKind.Text:
-      return inForce.text;
-  }
-};
-
 const fillSettingText = (text: string, fill: SettingFill): string | undefined => {
-  let filled = text
-    .replaceAll(presetsVariable, PRESETS_FOLDER)
-    .replaceAll(pathVariable, fill.programPath);
+  let filled = text.replaceAll(presetsVariable, PRESETS_FOLDER);
 
   for (const parameter of listMarkIds(text, parameterMark)) {
     const written = BookValues.writePatternValue(fill.findValue(parameter), false);
@@ -184,7 +167,7 @@ const fillItem = (member: YamlValue, fill: SettingFill): readonly YamlValue[] =>
   return inForce.kind === ValueKind.List
     ? inForce.items
     : [
-        writeTyped(inForce),
+        Value.unwrap(inForce),
       ];
 };
 
@@ -244,7 +227,7 @@ function fillSetting(raw: YamlValue, fill: SettingFill): readonly YamlValue[] {
     return inForce === undefined
       ? []
       : [
-          writeTyped(inForce),
+          Value.unwrap(inForce),
         ];
   }
 

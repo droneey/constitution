@@ -25,13 +25,14 @@ describe('listWrongTypeFindings', () => {
     expect(findings).toStrictEqual([]);
   });
 
-  it('should find a default and settings of another type than their parameter, a list among them', () => {
+  it('should find a default and settings of another type than their parameter, a list of an item that is no text among them', () => {
     // Arrange
     const read = readStdWith({
       'core/_code/vocabulary.yaml': buildVocabulary(`
         parameters:
           - { id: max-depth, type: number, default: two spaces, tighten: lower }
           - { id: allocators, type: list, default: [malloc], tighten: superset }
+          - { id: words, type: list, default: [], tighten: superset }
       `),
       'languages/@python/chapter.yaml': buildYamlFile(`
         requires: []
@@ -40,6 +41,7 @@ describe('listWrongTypeFindings', () => {
           ghost-word: { value: true, in: [] }
           max-lines: { value: true, in: [] }
           suffix-word: { value: [Exc], in: [] }
+          words: { value: [a, 2], in: [] }
       `),
     });
 
@@ -52,6 +54,7 @@ describe('listWrongTypeFindings', () => {
       buildWrongType('allocators', 'set', 'python'),
       buildWrongType('max-lines', 'set', 'python'),
       buildWrongType('suffix-word', 'set', 'python'),
+      buildWrongType('words', 'set', 'python'),
     ]);
   });
 });

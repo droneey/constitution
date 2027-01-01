@@ -25,6 +25,7 @@ describe('draftBook', () => {
         rule,
         preset,
       ],
+      grammars: [],
       name: 'std',
     });
 
@@ -69,6 +70,7 @@ describe('draftBook', () => {
           text: 'Keep it.\n',
         },
       ],
+      grammars: [],
       name: 'std',
     });
 

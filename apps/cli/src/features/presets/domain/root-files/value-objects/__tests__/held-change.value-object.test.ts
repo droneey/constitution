@@ -68,7 +68,7 @@ const heldRoot = holdLeaves(overwrittenA, overwrittenB);
 const heldStray = holdStray('{}\n');
 
 describe('HeldChange.listCandidates', () => {
-  it('should name each file with an overwritten leaf once, and each file of a synced folder but the leftovers in .tmp/, when a write would change them', () => {
+  it('should name each file with an overwritten leaf once, and each file of a generated folder but the leftovers in .tmp/, when a write would change them', () => {
     // Act
     const candidates = HeldChange.listCandidates(changes);
 

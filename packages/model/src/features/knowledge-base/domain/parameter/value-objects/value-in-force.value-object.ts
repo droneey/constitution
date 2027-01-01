@@ -1,6 +1,6 @@
 import type { BookId, ChapterId } from '../../shelf/value-objects';
 import { coreChapter, Shelf } from '../../shelf/value-objects';
-import type { ConceptPlaces, Parameter, PathId, Setter } from './parameter.value-object';
+import type { ConceptPlaces, Parameter, Setter } from './parameter.value-object';
 import { Tighten, Value } from './value.value-object';
 
 interface Ranking {
@@ -27,7 +27,7 @@ const checkSetterOutranks = (shelf: Shelf, { over, setter }: Ranking): boolean =
 interface Reading {
   readonly concepts: ConceptPlaces;
   readonly conditions: ReadonlySet<ChapterId>;
-  readonly path: PathId | undefined;
+  readonly path: string | undefined;
 }
 
 const checkReaches = (setter: Setter, reading: Reading): boolean => {
@@ -57,7 +57,7 @@ interface ValueInForceQuestion {
   readonly conditions: ReadonlySet<ChapterId>;
   readonly declared: ReadonlySet<ChapterId>;
   readonly parameter: Parameter;
-  readonly path: PathId | undefined;
+  readonly path: string | undefined;
   readonly setters: readonly Setter[];
 }
 

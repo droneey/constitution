@@ -8,8 +8,15 @@ import { Shelf } from '../../shelf/value-objects';
 import type { ValueReading, ValuesInForce } from '../value-objects';
 import { ConceptPlaces, findValuesInForce, ParameterStatus } from '../value-objects';
 
-const findBookValueInForce = (read: ReadBook, reading: ValueReading): ValuesInForce => {
-  const values = BookValues.create(read);
+interface BookOfValues {
+  readonly read: ReadBook;
+  readonly values: BookValues;
+}
+
+const findBookValueInForce = (
+  { read, values }: BookOfValues,
+  reading: ValueReading,
+): ValuesInForce => {
   const parameter = values.parameters.get(reading.parameter);
 
   if (parameter === undefined) {

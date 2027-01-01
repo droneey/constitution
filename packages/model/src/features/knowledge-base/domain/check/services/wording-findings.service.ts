@@ -2,6 +2,7 @@ import type { ReadBook } from '../../book/value-objects';
 import type { BookLiterals, Reference } from '../../contents/value-objects';
 import type { FactTypeRecord } from '../../fact-type/value-objects';
 import type { Finding } from '../../finding/value-objects';
+import { listLayoutFindings } from '../../marker/services';
 import { listCollisionFindings } from '../../parameter/services';
 import type { RuleRecord } from '../../rule/value-objects';
 import { listNeedFindings, listSpecificChapterFindings } from '../../scope/services';
@@ -10,7 +11,6 @@ import { coreChapter } from '../../shelf/value-objects';
 import {
   listBareParameterFindings,
   listDefaultFindings,
-  listLayoutFindings,
   listLiteralInStatementFindings,
   listRuleIdFindings,
   listSpanFindings,

@@ -38,7 +38,7 @@ interface RuleRun {
 
 // Why: YAML reads JSON, so a file is written as the settings the model gives, nothing added.
 const writeSettings = (path: string): Files => {
-  const file = rootFiles.find(({ key }) => 'path' in key && key.path === path);
+  const file = rootFiles.find(({ key }) => key.path === path);
 
   if (file === undefined || file.body.kind === FileBodyKind.Copy) {
     throw new Error(`The standard book writes no settings at ${path}`);

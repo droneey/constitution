@@ -22,7 +22,7 @@ const findBook = (memory: MemoryProject, at: string, name: string): BookFiles | 
         files: [
           ...memory.files,
         ].flatMap(([path, text]) =>
-          path.startsWith(folder) && !text.includes('\0')
+          path.startsWith(folder) && !text.includes('\0') && !memory.links.has(path)
             ? [
                 {
                   path: path.slice(folder.length),
@@ -31,15 +31,27 @@ const findBook = (memory: MemoryProject, at: string, name: string): BookFiles | 
               ]
             : [],
         ),
+        grammars: [],
         name,
       }
     : undefined;
 };
 
-const readFolderKind = (memory: MemoryProject, path: string): PathKind =>
-  memory.files.keys().some((each) => each.startsWith(`${path}/`))
-    ? PathKind.Other
+const readFolderKind = (memory: MemoryProject, path: string): PathKind => {
+  if (
+    memory.files
+      .keys()
+      .toArray()
+      .concat(...memory.links)
+      .some((each) => each.startsWith(`${path}/`))
+  ) {
+    return PathKind.Folder;
+  }
+
+  return memory.files.keys().some((each) => path.startsWith(`${each}/`))
+    ? PathKind.Blocked
     : PathKind.Absent;
+};
 
 const createProjectFilesFake = (memory: MemoryProject): ProjectFiles => ({
   findBook: (_project, folder, name) => findBook(memory, folder, name),
@@ -53,14 +65,17 @@ const createProjectFilesFake = (memory: MemoryProject): ProjectFiles => ({
 
     return {
       kind: memory.files.has(path) ? PathKind.File : readFolderKind(memory, path),
-      realPath: path,
+      realPath: memory.links.keys().some((link) => path.startsWith(`${link}/`)) ? undefined : path,
     };
   },
   listFolder: (_project, folder) =>
     [
-      ...memory.files.keys(),
+      ...new Set([
+        ...memory.files.keys(),
+        ...memory.links,
+      ]),
     ]
-      .filter((path) => path.startsWith(`${folder}/`))
+      .filter((path) => path.startsWith(`${folder}/`) && !memory.links.has(folder))
       .flatMap((path) => {
         const read = ProjectPath.read(path);
 

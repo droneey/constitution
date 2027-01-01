@@ -148,11 +148,28 @@ const readValue = (raw: unknown): Value | undefined => {
     : undefined;
 };
 
+const unwrapValue = (given: Value): number | string | readonly string[] => {
+  switch (given.kind) {
+    case ValueKind.List:
+      return given.items;
+    case ValueKind.Number:
+      return given.number;
+    case ValueKind.Text:
+      return given.text;
+  }
+};
+
+const writeValue = (given: Value): string =>
+  given.kind === ValueKind.List ? JSON.stringify(given.items) : String(unwrapValue(given));
+
 const Value = {
   checkIsSame: checkIsSameValue,
   combine,
   listDistinct,
   read: readValue,
+  unwrap: unwrapValue,
+  write: writeValue,
 };
 
+export type { OrderedTighten };
 export { ORDERED_TIGHTENS, Tighten, Value, ValueKind };

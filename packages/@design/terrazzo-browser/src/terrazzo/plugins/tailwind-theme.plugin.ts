@@ -5,7 +5,7 @@ import { flattenThemeObj } from '@terrazzo/plugin-tailwind';
 import { FONT_FAMILY_PART, TAILWIND_TEXT_PARTS } from '../constants/index.ts';
 import { joinSubValueName, readVariableName } from '../utils/index.ts';
 
-const PLUGIN_NAME = '@droneey/design-browser:tailwind-theme';
+const PLUGIN_NAME = '@droneey/design-terrazzo-browser:tailwind-theme';
 
 type TailwindThemeMap = Readonly<Record<string, unknown>>;
 

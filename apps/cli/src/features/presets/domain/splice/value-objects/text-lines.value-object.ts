@@ -60,28 +60,26 @@ const writeItem = (listed: YamlValue): string | undefined =>
 const replace = (text: string, { end, start, text: inserted }: Replacement): string =>
   `${text.slice(0, start)}${inserted}${text.slice(end)}`;
 
-const insertLines = (
-  text: string,
-  at: {
-    offset: number;
-    lines: string;
-  },
-): string => {
-  const opening =
-    at.offset === text.length && text !== '' && !text.endsWith(LF) ? readLineEnd(text) : '';
+interface Insertion {
+  readonly lines: string;
+  readonly offset: number;
+}
 
-  return replace(text, {
-    end: at.offset,
-    start: at.offset,
-    text: `${opening}${at.lines}`,
-  });
+const createInsertion = (text: string, { lines, offset }: Insertion): Replacement => {
+  const isLastLineOpen = offset === text.length && text !== '' && !text.endsWith(LF);
+
+  return {
+    end: offset,
+    start: offset,
+    text: `${isLastLineOpen ? readLineEnd(text) : ''}${lines}`,
+  };
 };
 
 const TextLines = {
   checkIsConflicted,
+  createInsertion,
   findLineEnd,
   findLineStart,
-  insertLines,
   listLines,
   readLineEnd,
   replace,

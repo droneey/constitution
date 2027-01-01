@@ -11,7 +11,7 @@ import {
   markLibrary,
   unreadableDeclaration,
 } from '../../../__tests__/books.fixtures';
-import { InputProblemCode } from '../../../shared/parse-chapters';
+import { InputProblemCode } from '../../../shared/parsed-input';
 import { createCheckEvidence } from '../check-evidence.use-case';
 
 const checkEvidence = createCheckEvidence({

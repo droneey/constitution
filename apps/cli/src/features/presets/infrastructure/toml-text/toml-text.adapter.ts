@@ -1,7 +1,7 @@
 import type { YamlValue } from '@droneey/constitution-model';
 import { stringify } from 'smol-toml';
 import type { AST } from 'toml-eslint-parser';
-import { getStaticTOMLValue, ParseError, parseTOML } from 'toml-eslint-parser';
+import { ParseError, parseTOML } from 'toml-eslint-parser';
 
 import type { TomlText } from '../../application/contracts';
 import type { Edit } from '../../domain/shared/value-objects';
@@ -14,10 +14,9 @@ import type {
   Replacement,
 } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
-import type { KeyValue, LinePlace, TomlKey } from './toml-lines.utils';
+import type { KeyValue, LinePlace, TomlKey, TomlTable } from './toml-lines.utils';
 import {
   ITEM_INDENT,
-  insertAt,
   listTables,
   placeLines,
   readIndent,
@@ -35,60 +34,43 @@ import {
   readKeys,
   removeTables,
 } from './toml-tables.utils';
+import { readTomlTree } from './toml-tree.utils';
 
 const BARE_KEY = /^[\w-]+$/;
 
 const INLINE_KEY = 'v';
-const INLINE_START = 'v = ';
+const inlineStart = `${INLINE_KEY} = `;
 
-const readPrograms = (text: string): readonly AST.TOMLProgram[] => {
+const parseText = (text: string): AST.TOMLProgram | undefined => {
   try {
-    return [
-      parseTOML(text),
-    ];
+    return parseTOML(text);
   } catch (error) {
     if (error instanceof ParseError) {
-      return [];
+      return;
     }
 
     throw error;
   }
 };
 
-const writeTexts = (plain: unknown): readonly string[] => {
+const stringifyPlain = (plain: unknown): string | undefined => {
   try {
-    return [
-      stringify(plain),
-    ];
+    return stringify(plain);
   } catch (error) {
     // Why: smol-toml refuses a value TOML cannot hold,
     // a tree that is no map or a none in a list among them, by a TypeError from its writer.
     if (error instanceof TypeError) {
-      return [];
+      return;
     }
 
     throw error;
   }
-};
-
-const parseText = (text: string): AST.TOMLProgram | undefined => {
-  const [program] = readPrograms(text);
-
-  return program;
 };
 
 const parse = (text: string): Parsed => {
   const program = parseText(text);
 
-  return program === undefined
-    ? FileText.unparsed
-    : FileText.createParsed(Tree.convertFromPlain(getStaticTOMLValue(program)));
-};
-
-const stringifyPlain = (plain: unknown): string | undefined => {
-  const [text] = writeTexts(plain);
-
-  return text;
+  return program === undefined ? FileText.unparsed : FileText.createParsed(readTomlTree(program));
 };
 
 const render = (tree: YamlValue): Rendered => {
@@ -108,8 +90,8 @@ const writeInline = (setting: YamlValue): string | undefined => {
     [INLINE_KEY]: Tree.convertToPlain(setting),
   });
 
-  return written?.startsWith(INLINE_START) === true
-    ? spreadArrays(written).slice(INLINE_START.length).trimEnd()
+  return written?.startsWith(inlineStart) === true
+    ? spreadArrays(written).slice(inlineStart.length).trimEnd()
     : undefined;
 };
 
@@ -141,7 +123,7 @@ const replaceValue = ({ text }: Splicing, found: KeyValue, setting: YamlValue): 
 
 const insertKey = (
   { text }: Splicing,
-  table: AST.TOMLTable | AST.TOMLTopLevelTable,
+  table: TomlTable,
   entry: readonly [
     string,
     string,
@@ -164,13 +146,15 @@ const insertKey = (
     offset = TextLines.findLineEnd(text, table.key.range[1]);
   }
 
-  return insertAt(text, {
-    lines: `${readIndent(text, keys[0])}${writeKey(key)} = ${placeLines(written, {
-      indent: readIndent(text, keys[0]),
-      lineEnd: TextLines.readLineEnd(text),
-    })}${TextLines.readLineEnd(text)}`,
-    offset,
-  });
+  return [
+    TextLines.createInsertion(text, {
+      lines: `${readIndent(text, keys[0])}${writeKey(key)} = ${placeLines(written, {
+        indent: readIndent(text, keys[0]),
+        lineEnd: TextLines.readLineEnd(text),
+      })}${TextLines.readLineEnd(text)}`,
+      offset,
+    }),
+  ];
 };
 
 // Why: a header names an item of an array of tables only as the last one,
@@ -215,10 +199,12 @@ const appendTable = (
 
   return written === undefined
     ? undefined
-    : insertAt(text, {
-        lines: `${lineEnd}${written}${lineEnd}`,
-        offset: text.length,
-      });
+    : [
+        TextLines.createInsertion(text, {
+          lines: `${lineEnd}${written}${lineEnd}`,
+          offset: text.length,
+        }),
+      ];
 };
 
 const setKey = (splicing: Splicing, keys: readonly TomlKey[], setting: YamlValue): Replacements => {
@@ -381,10 +367,12 @@ const insertTable = (
       .map((table) => table.range[1]),
   );
 
-  return insertAt(text, {
-    lines: `${lineEnd}${written}${lineEnd}`,
-    offset: TextLines.findLineEnd(text, end),
-  });
+  return [
+    TextLines.createInsertion(text, {
+      lines: `${lineEnd}${written}${lineEnd}`,
+      offset: TextLines.findLineEnd(text, end),
+    }),
+  ];
 };
 
 const spliceIn = (splicing: Splicing, edit: Edit): Replacements => {
@@ -431,17 +419,7 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
           edit,
         );
 
-  return replacements === undefined
-    ? FileText.notSpliced
-    : FileText.editSpliced(
-        // Why: an edit's replacements come in the text's order,
-        // so the last is made first and the others keep their spans.
-        replacements.reduceRight(
-          (spliced, replacement) => TextLines.replace(spliced, replacement),
-          text,
-        ),
-        replacements,
-      );
+  return replacements === undefined ? FileText.notSpliced : FileText.spliceAll(text, replacements);
 };
 
 const createTomlText = (): TomlText => ({

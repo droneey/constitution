@@ -1,8 +1,8 @@
 import type { BookFiles } from '../../../../domain/book/value-objects';
 import type { Statement } from '../../../../domain/statement/services';
 import { readStatements } from '../../../../domain/statement/services';
-import type { InputRefusal } from '../../shared/parse-chapters';
-import { InputStatus } from '../../shared/parse-chapters';
+import type { InputRefusal } from '../../shared/parsed-input';
+import { InputStatus } from '../../shared/parsed-input';
 import { createReadUnitBooks } from '../../shared/read-unit-books';
 import { createReadUnitDeclaration } from '../../shared/read-unit-declaration';
 import type { DeclarationAndLibrary } from '../check-declaration';

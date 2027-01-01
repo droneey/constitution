@@ -8,7 +8,7 @@ class FileTooLargeError extends Error {
 
   public constructor(path: string) {
     // Stryker disable next-line StringLiteral: the message only a person reads
-    super(`${path} holds more than ${MAX_TEXT_BYTES} bytes`);
+    super(`${path} is over the bound it is read by`);
     // Stryker disable next-line StringLiteral: the name only labels the error in a trace
     this.name = 'FileTooLargeError';
     this.path = path;

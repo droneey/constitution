@@ -2,14 +2,28 @@ import type { Layer } from '../../chapter/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { checkIsPresetFile } from '../../preset/value-objects';
 import type { Place } from '../../record/value-objects';
+import { requireGroup } from '../../shared/utils';
 import type { ChapterId } from '../../shelf/value-objects';
 
 const CHAPTER_MARK = '@';
-const SLICE_MARK = '_';
 const CHAPTER_FILE = 'chapter.yaml';
+/** The file at a book's top that holds its record; a folder without one holds no book. */
 const BOOK_FILE = 'book.yaml';
 const RULES_FOLDER = 'rules';
 const RULE_EXTENSION = '.md';
+const GRAMMARS_FOLDER = 'grammars';
+const GRAMMAR_EXTENSION = '.wasm';
+
+// Why: a grammar is named as its parser is, whose name may hold an underscore (`c_sharp`).
+const grammarFile = new RegExp(
+  `^${GRAMMARS_FOLDER}/(?<name>[a-z0-9][a-z0-9_-]*)${RegExp.escape(GRAMMAR_EXTENSION)}$`,
+);
+
+const readGrammarName = (path: string): string | undefined => {
+  const match = grammarFile.exec(path);
+
+  return match === null ? undefined : requireGroup(match, 'name');
+};
 
 enum FileRole {
   Book = 'book',
@@ -75,8 +89,10 @@ export {
   CHAPTER_MARK,
   FileReading,
   FileRole,
+  GRAMMAR_EXTENSION,
+  GRAMMARS_FOLDER,
   placeFiles,
   RULE_EXTENSION,
   RULES_FOLDER,
-  SLICE_MARK,
+  readGrammarName,
 };

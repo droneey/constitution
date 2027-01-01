@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { BookFiles } from '../../../../../domain/book/value-objects';
-import { Binding } from '../../../../../domain/declaration/value-objects';
+import type { Binding } from '../../../../../domain/declaration/value-objects';
 import { buildNumber } from '../../../../../domain/parameter/value-objects/__tests__/parameter.fixtures';
 import { Level } from '../../../../../domain/rule/value-objects';
 import {
@@ -53,7 +53,12 @@ describe('createListBoundRules', () => {
     });
 
     // Assert
-    expect(binding).toBe(Binding.none);
+    expect(binding).toStrictEqual({
+      rules: [],
+      targetsUnbound: [],
+      tightens: [],
+      values: [],
+    });
   });
 
   it.each<{

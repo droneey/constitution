@@ -19,6 +19,8 @@ type ListItem =
       readonly regex: RegExp;
     };
 
+type GlobList = readonly ListItem[];
+
 const unmarked = {
   chain: new Set(),
   isMarked: false,
@@ -36,12 +38,7 @@ const readItem = (text: string): ListItem => {
       };
 };
 
-// Why: a list is read once for every path it decides,
-// so its items are read once while the list lives.
-const readLists = new WeakMap<readonly string[], readonly ListItem[]>();
-
-const readList = (globs: readonly string[]): readonly ListItem[] =>
-  readLists.getOrInsertComputed(globs, () => globs.map(readItem));
+const readGlobList = (globs: readonly string[]): GlobList => globs.map(readItem);
 
 const listPrefixes = (path: string): readonly string[] => {
   const parts = path.replace(/\/+$/, '').split('/');
@@ -62,12 +59,12 @@ const checkHolds = (
 
 // Why: the last glob that holds a path decides it, as `.gitignore` reads its lines.
 const decideGlobList = (
-  globs: readonly string[],
+  list: GlobList,
   path: string,
   resolve: ResolveReference = () => unmarked,
 ): Decision => {
   const prefixes = listPrefixes(path);
-  const holding = readList(globs).filter((globItem) =>
+  const holding = list.filter((globItem) =>
     'concept' in globItem
       ? resolve(globItem.concept, path).isMarked
       : checkHolds(globItem, prefixes),
@@ -98,5 +95,5 @@ const decideGlobList = (
   };
 };
 
-export type { Decision };
-export { decideGlobList, unmarked };
+export type { Decision, GlobList };
+export { decideGlobList, readGlobList, unmarked };

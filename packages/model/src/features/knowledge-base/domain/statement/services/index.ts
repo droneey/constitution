@@ -1,7 +1,6 @@
 export {
   listBareParameterFindings,
   listDefaultFindings,
-  listLayoutFindings,
   listLiteralInStatementFindings,
   listRuleIdFindings,
   listSpanFindings,

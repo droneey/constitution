@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { Decision } from '../glob-list.value-object';
-import { decideGlobList } from '../glob-list.value-object';
+import { decideGlobList, readGlobList } from '../glob-list.value-object';
 import { buildMarked, notMarked } from './glob-list.fixtures';
 
 describe('decideGlobList', () => {
@@ -95,7 +95,7 @@ describe('decideGlobList', () => {
     },
   ])('should decide whether the list marks a path when $condition', ({ decision, globs, path }) => {
     // Act
-    const decided = decideGlobList(globs, path);
+    const decided = decideGlobList(readGlobList(globs), path);
 
     // Assert
     expect(decided).toStrictEqual(decision);
@@ -123,7 +123,7 @@ describe('decideGlobList', () => {
     },
   ])('should decide a reference by its resolver when $condition', ({ decision, globs }) => {
     // Act
-    const decided = decideGlobList(globs, 'lib/a.py', () => buildMarked('lib/'));
+    const decided = decideGlobList(readGlobList(globs), 'lib/a.py', () => buildMarked('lib/'));
 
     // Assert
     expect(decided).toStrictEqual(decision);

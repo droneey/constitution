@@ -1,4 +1,4 @@
-import { InputProblemCode } from '../../application/use-cases/shared/parse-chapters';
+import { InputProblemCode } from '../../application/use-cases/shared/parsed-input';
 
 const problemMessages = {
   [InputProblemCode.DeclarationNotRecord]: 'a declaration is a map of its fields',

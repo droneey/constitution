@@ -1,10 +1,11 @@
 import { Command } from 'commander';
 
 import type { PresetsWrite, WriteInput } from '../../../../application/use-cases';
-import { OutcomeStatus, parsePresetsInput, readFlag } from '../../../../application/use-cases';
+import { OutcomeStatus } from '../../../../application/use-cases';
 import type { Report } from '../../../renderers';
 import { PresetsReport } from '../../../renderers';
 import type { PresetsCommandContext, PresetsUseCase } from '../../../types';
+import { readCommandOptions } from '../../shared/command-options';
 import {
   WRITE_ANYWAY,
   WRITE_FORCE_OPTION,
@@ -59,18 +60,15 @@ const createWritePresetsCommand = (context: WriteCommandContext): Command =>
     .option('--force', WRITE_FORCE_OPTION)
     .option('--json', WRITE_JSON_OPTION)
     .action(async (_options: unknown, command: Command): Promise<void> => {
-      const options: unknown = command.opts();
+      const { input, isForced, isJson } = readCommandOptions(context, command);
       const report = await runWrite(context, {
-        ...parsePresetsInput({
-          cwd: context.cwd,
-          options,
-        }),
+        ...input,
         confirmed: [],
-        isForced: readFlag(options, 'force'),
+        isForced,
       });
 
-      PresetsReport.print(context, report, readFlag(options, 'json'));
+      PresetsReport.print(context, report, isJson);
     });
 
 export type { WriteCommandContext };
-export { createWritePresetsCommand };
+export { createWritePresetsCommand, runWrite };

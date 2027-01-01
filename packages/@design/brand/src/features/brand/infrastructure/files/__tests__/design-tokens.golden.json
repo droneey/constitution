@@ -1,0 +1,30 @@
+{
+  "color": {
+    "$type": "color",
+    "brand": {
+      "50": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.98,
+            0.02,
+            85
+          ],
+          "hex": "#fdf8ec"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "oklch",
+          "components": [
+            0.24,
+            0.05,
+            85
+          ],
+          "hex": "#2a1f08"
+        }
+      },
+      "$description": "The accent's scale."
+    }
+  }
+}

@@ -26,7 +26,7 @@ A book builds on others through its [`requires`](reference/book.md#bookyaml).
 
 ```mermaid
 flowchart LR
-  declaration["constitution.yaml<br/>books, chapters, exclude, hooks, overrides"] --> write["constitution presets write"]
+  declaration["constitution.yaml<br/>books, chapters, exclude, hooks, overrides"] --> write["constitution write"]
   books["the declared books"] --> write
   write --> generated[".droneey/constitution/presets.gen/<br/>the tools' settings"]
   write --> roots["the project's own files<br/>an import line, owned leaves"]

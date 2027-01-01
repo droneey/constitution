@@ -7,7 +7,7 @@
 From the project's root:
 
 ```bash
-constitution presets write
+constitution write
 ```
 
 It writes every unit at once: each unit's `.droneey/constitution/presets.gen/`,
@@ -29,7 +29,8 @@ To take a rule's settings out, [override the rule](override-a-rule.md) and write
 
 ## Check them in the project's check
 
-Make `constitution presets check` a part of the project's own check: add a script that runs it,
+Make `constitution check` a part of the project's own check: add a script that runs it,
 as [Run the check in CI](check-in-ci.md#the-projects-check) shows.
 It names each difference and [exits](../reference/command-line.md#exit-codes) non-zero,
-so a stale write or a hand edit fails the check like any other breach.
+so a stale write or a hand edit fails the check like any other breach,
+and it checks the project's own books beside them.

@@ -4,8 +4,8 @@ import type { RepairedKind } from '../../drift/value-objects';
 import { DifferenceKind } from '../../drift/value-objects';
 import { Edit, EditKind, LeafPath, Tree } from '../../shared/value-objects';
 import { AnswerLeaf } from './answer-leaves.value-object';
-import type { DeclinedLeaf, DeclinedLeaves } from './declined-leaves.value-object';
-import { DeclinedLeaves as Declined } from './declined-leaves.value-object';
+import type { DeclinedLeaf } from './declined-leaves.value-object';
+import { DeclinedLeaves } from './declined-leaves.value-object';
 import { DroppedLeaves } from './dropped-leaves.value-object';
 import type { LeafReport, ListPlace, Walk } from './target-walk.value-object';
 import { TargetWalk } from './target-walk.value-object';
@@ -83,7 +83,7 @@ const findOwnedLeaf = (owned: YamlValue, path: LeafPath): LeafPath => {
     ...path,
     keyed === undefined
       ? {
-          i: Tree.materialize(owned),
+          item: Tree.materialize(owned),
         }
       : AnswerLeaf.createKeyedSegment(keyed),
   ];
@@ -104,19 +104,15 @@ const findPlace = (ranks: readonly number[], rank: number): number => {
 };
 
 const listDroppedItems = (walk: Walk, path: LeafPath): readonly DeclinedLeaf[] =>
-  Declined.list(walk.declined).filter(({ leaf }) => {
-    const last = leaf.at(-1);
-
-    return (
-      last !== undefined &&
-      'i' in last &&
+  DeclinedLeaves.list(walk.declined).filter(
+    ({ leaf }) =>
+      LeafPath.checkIsItem(leaf) &&
       leaf.length === path.length + 1 &&
       LeafPath.checkStartsWith({
         path: leaf,
         start: path,
-      })
-    );
-  });
+      }),
+  );
 
 interface Scan {
   readonly kept: ReadonlyMap<number, number>;
@@ -159,7 +155,7 @@ const scanList = (walk: Walk, place: ListPlace, owned: readonly YamlValue[]): Sc
       TargetWalk.report(walk, DifferenceKind.Declined, [
         ...place.path,
         {
-          i: listed,
+          item: listed,
         },
       ]);
     }
@@ -266,7 +262,7 @@ const visitMap = (walk: Walk, answer: ReadonlyMap<string, YamlValue>, place: Pla
     const childPath = [
       ...path,
       {
-        k: key,
+        key,
       },
     ];
 
@@ -340,7 +336,7 @@ const createTarget = (answer: YamlValue | undefined): RootFileTarget => {
   };
 };
 
-const decideTarget = ({ answer, current, declined }: TargetQuestion): RootFileTarget => {
+const decide = ({ answer, current, declined }: TargetQuestion): RootFileTarget => {
   if (current.status === TreeStatus.Absent) {
     return createTarget(answer);
   }
@@ -348,6 +344,7 @@ const decideTarget = ({ answer, current, declined }: TargetQuestion): RootFileTa
   const walk: Walk = {
     declined,
     edits: [],
+    left: [],
     lists: new Set(),
     reports: [],
   };
@@ -359,7 +356,7 @@ const decideTarget = ({ answer, current, declined }: TargetQuestion): RootFileTa
     });
   }
 
-  const left = DroppedLeaves.dropUnowned(walk, {
+  DroppedLeaves.dropUnowned(walk, {
     answer: answer ?? new Map(),
     current: current.tree,
   });
@@ -367,14 +364,14 @@ const decideTarget = ({ answer, current, declined }: TargetQuestion): RootFileTa
   return {
     edits: walk.edits,
     isCreated: false,
-    left,
+    left: walk.left,
     reports: listDistinct(walk.reports),
     tree: Edit.applyAll(current.tree, walk.edits),
   };
 };
 
 const RootFileTarget = {
-  decideTarget,
+  decide,
 };
 
 export type { CurrentTree };

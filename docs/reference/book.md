@@ -62,6 +62,7 @@ How a record is written well is each book's own concern:
 ```text
 <book>/
 ├── book.yaml                    the book's id and what it requires
+├── grammars/<name>.wasm         the parsers its markers read a syntax by
 ├── core/                        the layer every project holds, with no @ folder in it
 │   ├── chapter.yaml             what the layer requires and sets
 │   ├── vocabulary.yaml          its terms, fact types and rule parameters
@@ -82,16 +83,19 @@ How a record is written well is each book's own concern:
   `@` marks a chapter and `_` a slice.
   A layer has none.
 - **A book's top.**
-  `book.yaml` and the layers are the book's.
+  `book.yaml`, the layers and `grammars/` are the book's.
   Any other file or folder there is its package's and no part of the book: `package.json`,
   `README.md`, `LICENSE`, `dist/`.
+  A folder with a `chapter.yaml` in it, or in an `@` folder in it,
+  is read as a layer whose name is misspelt.
 - **Folders.**
   Core's folder and every chapter's hold `chapter.yaml`, `vocabulary.yaml` and `markers.yaml`,
   and every slice folder its `vocabulary.yaml` and `markers.yaml`.
   The files directly in core's or a chapter's folder are its chapter level,
   its own `presets/` among them.
   `rules/` and `presets/` exist only where they hold something.
-  Test code beside the plugins in `presets/` is no part of the book.
+  Test code beside the plugins in `presets/` is no part of the book,
+  nor is anything in it whose name starts with a dot.
 - **Slices.**
   `book.yaml` does not list a book's slices: they are its `_` folders.
   Every rule, and every preset entry keyed by a rule, lies in a slice,
@@ -186,7 +190,7 @@ Beside those fields a marker holds exactly one form:
 |---|---|---|
 | `glob` | paths, by a list of globs; `!` excludes and the last match wins | `['**/${parameter.shared-folder}/**']` |
 | `regex` | a file's text, in the constructs the common regex engines share | `(?i:^\s*(//\|#)\s*act\b)` |
-| `tree-sitter` | a file's syntax, by a query over the grammars it lists | `{grammars: [typescript, tsx], query: '…'}` |
+| `tree-sitter` | a file's syntax, by a query over the [grammars](#grammars) it lists | `{grammars: [book-standard/typescript, book-standard/tsx], query: '…'}` |
 | `event` | an event, by the name of the tool that raises it, in that tool's chapter | `Stop` |
 
 A glob item may be a whole `${marker.<concept>}` or `'!${marker.<concept>}'`, that concept's place,
@@ -197,6 +201,31 @@ A marker brings its concept's rules, and its genera's, to what it marks,
 and never keeps a rule away; what no marker marks is held against no rule.
 So a book names the place a rule governs, instead of carving exceptions out of a wider one.
 A file that no concept claims is under none of these rules.
+
+### Grammars
+
+A `tree-sitter` marker names each language it reads by its grammar,
+and the book brings that grammar as `grammars/<name>.wasm`, its parser built as WebAssembly,
+its name in lower-case letters, digits, `-` and `_`, the first a letter or a digit.
+The program holds none of its own.
+The folder holds nothing else, a layer holds no `.wasm` file,
+and a grammar is no larger than 10 MiB.
+
+A grammar is its book's, [as an id is](#ids-across-books).
+Its own book writes its name bare, `go`, and a book that requires that one writes `<book>/go`,
+so two books may each bring a `go`.
+The standard book brings `typescript`, `tsx`, `css`, `bash`, `python` and `html`,
+which a book that requires it names as `book-standard/typescript`.
+
+A grammar is code of whoever built it,
+so the program reads what a file holds and asks for before it loads it,
+and refuses one that is more than a parser: one that runs code in the program,
+loads a library or prints.
+It refuses one built for another version, and one that fails as it reads a sample.
+So a grammar reaches no file and no network.
+It can still take time and memory, which the limits of the CI job hold,
+and one made to harm can spoil what the check reads by the other grammars of the same run:
+bring a grammar from a source you trust, as any package.
 
 ## rules/
 

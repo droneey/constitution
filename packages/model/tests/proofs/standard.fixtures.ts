@@ -37,7 +37,7 @@ const declareStandardUnits = (): StandardUnits => {
   const books = `[${slices.map((slice) => `book-standard:${slice.slice(1)}`).join(', ')}]`;
 
   const declare = (declared: readonly string[]): string =>
-    `books: ${books}\nchapters: [${declared.join(', ')}]\ndata: []\noverrides: []\n`;
+    `books: ${books}\nchapters: [${declared.join(', ')}]\noverrides: []\n`;
 
   return {
     declarations: [

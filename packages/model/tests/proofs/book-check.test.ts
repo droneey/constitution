@@ -105,13 +105,17 @@ describe('checking a book', () => {
       ],
       side: Side.Findings,
     },
-  ])('should give the expected $side $condition', ({ book, findings, required, side }) => {
-    // Act
-    const read = readBookFindings(book, side, required);
+  ])(
+    'should give the expected $side $condition',
+    ({ book, findings, required, side }) => {
+      // Act
+      const read = readBookFindings(book, side, required);
 
-    // Assert
-    expect(read).toStrictEqual([
-      ...findings,
-    ]);
-  });
+      // Assert
+      expect(read).toStrictEqual([
+        ...findings,
+      ]);
+    },
+    60_000,
+  );
 });

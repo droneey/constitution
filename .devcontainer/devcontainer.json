@@ -62,6 +62,11 @@
       "type": "volume"
     },
     {
+      "source": "${devcontainerId}-node-modules-packages-book-stryker-bun",
+      "target": "${containerWorkspaceFolder}/packages/book-stryker-bun/node_modules",
+      "type": "volume"
+    },
+    {
       "source": "${devcontainerId}-node-modules-packages-brand",
       "target": "${containerWorkspaceFolder}/packages/brand/node_modules",
       "type": "volume"

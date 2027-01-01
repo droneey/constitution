@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'bun:test';
 
-import type { YamlValue } from '@droneey/constitution-model';
-
 import { Tree } from '../tree.value-object';
 import { readTree } from './tree.fixtures';
 
@@ -153,8 +151,8 @@ describe('Tree.checkIsEqual', () => {
   });
 });
 
-describe('Tree.convertToPlain and Tree.convertFromPlain', () => {
-  it('should write a tree as plain data and read it back when it holds every kind of node', () => {
+describe('Tree.convertToPlain', () => {
+  it('should write a tree as plain data when it holds every kind of node', () => {
     // Arrange
     const tree = readTree('{__proto__: [1, true, a], t: !x v}');
 
@@ -162,45 +160,6 @@ describe('Tree.convertToPlain and Tree.convertFromPlain', () => {
     const plain = Tree.convertToPlain(tree);
 
     // Assert
-    expect([
-      JSON.stringify(plain),
-      Tree.convertFromPlain(plain),
-    ]).toStrictEqual([
-      '{"__proto__":[1,true,"a"],"t":"v"}',
-      readTree('{__proto__: [1, true, a], t: v}'),
-    ]);
-  });
-
-  it.each<{
-    readonly condition: string;
-    readonly plain: unknown;
-    readonly tree: YamlValue;
-  }>([
-    {
-      condition: 'when it is a big integer',
-      plain: 2n,
-      tree: 2,
-    },
-    {
-      condition: 'when it is a date',
-      plain: new Date(0),
-      tree: '1970-01-01T00:00:00.000Z',
-    },
-    {
-      condition: 'when it is absent',
-      plain: undefined,
-      tree: undefined,
-    },
-    {
-      condition: 'when it is none',
-      plain: JSON.parse('null'),
-      tree: undefined,
-    },
-  ])('should read a plain scalar $condition', ({ plain, tree }) => {
-    // Act
-    const read = Tree.convertFromPlain(plain);
-
-    // Assert
-    expect(read).toStrictEqual(tree);
+    expect(JSON.stringify(plain)).toBe('{"__proto__":[1,true,"a"],"t":"v"}');
   });
 });

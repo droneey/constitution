@@ -1,6 +1,6 @@
 import type { Plugin } from '@terrazzo/parser';
 
-const PLUGIN_NAME = '@droneey/design-browser:token-constants';
+const PLUGIN_NAME = '@droneey/design-terrazzo-browser:token-constants';
 
 interface TokenConstantsOptions {
   readonly filename: string;

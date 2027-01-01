@@ -1,5 +1,5 @@
 @layer overrides {
-  nav[aria-label='Versions'] {
+  [data-releases-list] {
     font: var(--font-label-sm);
     letter-spacing: var(--font-label-sm--letter-spacing);
 
@@ -18,7 +18,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-    nav[aria-label='Versions']:has(:active) > [data-glide] {
+    [data-releases-list]:has(:active) > [data-glide] {
       scale: var(--scale-control-pressed);
       transition-duration: var(--motion-feedback-base--duration);
     }

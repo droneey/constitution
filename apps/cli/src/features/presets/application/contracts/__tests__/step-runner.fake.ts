@@ -1,6 +1,6 @@
-import { Refusal, RefusalCode } from '../../../domain/generation/value-objects';
 import type { Step } from '../../../domain/protocol/value-objects';
 import { StepKind } from '../../../domain/protocol/value-objects';
+import { Refusal, RefusalCode } from '../../../domain/shared/value-objects';
 import { RunStatus } from '..';
 import type { StepRunner, StepsRun } from '../step-runner.port';
 import type { MemoryProject } from './memory-project.fixtures';

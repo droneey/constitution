@@ -58,9 +58,10 @@ const formatGlow = (hex: string, opacity: number, centre: string): string =>
 const labelImage = (svg: string, title: string, description?: string): string =>
   svg.replace(
     SVG_OPENING,
-    `<svg $1 role="img" aria-label="${escapeMarkup(title)}">\n  <title>${escapeMarkup(title)}</title>${
-      description === undefined ? '' : `\n  <desc>${escapeMarkup(description)}</desc>`
-    }`,
+    (_opening, attributes: string) =>
+      `<svg ${attributes} role="img" aria-label="${escapeMarkup(title)}">\n  <title>${escapeMarkup(title)}</title>${
+        description === undefined ? '' : `\n  <desc>${escapeMarkup(description)}</desc>`
+      }`,
   );
 
 const formatSentence = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;

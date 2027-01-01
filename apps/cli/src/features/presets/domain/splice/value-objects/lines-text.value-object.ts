@@ -40,17 +40,12 @@ const insertLine = (
 ): EditSpliced => {
   const offset = TextLines.listLines(text)[at.index]?.start ?? text.length;
 
-  return FileText.editSpliced(
-    TextLines.insertLines(text, {
+  return FileText.spliceOne(
+    text,
+    TextLines.createInsertion(text, {
       lines: `${at.line}${TextLines.readLineEnd(text)}`,
       offset,
     }),
-    [
-      {
-        end: offset,
-        start: offset,
-      },
-    ],
   );
 };
 
@@ -73,15 +68,10 @@ const removeLine = (text: string, index: number): EditSpliced => {
         }
       : line;
 
-  return FileText.editSpliced(
-    TextLines.replace(text, {
-      ...span,
-      text: '',
-    }),
-    [
-      span,
-    ],
-  );
+  return FileText.spliceOne(text, {
+    ...span,
+    text: '',
+  });
 };
 
 const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {

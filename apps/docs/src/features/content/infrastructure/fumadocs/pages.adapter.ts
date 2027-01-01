@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import type { LoaderPlugin } from 'fumadocs-core/source';
 
-import { DOCS_ROUTE } from '#/shared/constants';
+import { checkIsDocsAddress } from '#/shared/utils';
 
 interface MarkdownPage {
   data: {
@@ -55,7 +55,7 @@ const createLinksPlugin = (servedBase: string): LoaderPlugin => ({
   name: 'links-under-site-base',
   transformPageTree: {
     file: (node) =>
-      node.url.startsWith(DOCS_ROUTE)
+      checkIsDocsAddress(node.url)
         ? {
             ...node,
             url: `${servedBase}${node.url.slice(1)}`,
@@ -68,7 +68,7 @@ const createLinksPlugin = (servedBase: string): LoaderPlugin => ({
 // so the loader keeps each as the text the page or the sidebar gives.
 const convertNameToText = (name: ReactNode): string => String(name);
 
-const LINK_TO_SITE = /(\]\(|\]: )(?=\/docs(?:[/#)\s]|$))/g;
+const LINK = /(\]\(|\]: )([^)\s]+)/g;
 
 // Why: the text has lost its summary with its title, and is read as it is,
 // so its links carry the site's base themselves and stay in its release.
@@ -82,7 +82,11 @@ const createReadPageMarkdown =
         : [
             `> ${page.description}`,
           ]),
-      (await page.getText('processed')).replaceAll(LINK_TO_SITE, `$1${servedBase.slice(0, -1)}`),
+      (await page.getText('processed')).replaceAll(
+        LINK,
+        (link, opening: string, address: string) =>
+          checkIsDocsAddress(address) ? `${opening}${servedBase.slice(0, -1)}${address}` : link,
+      ),
     ].join('\n\n');
 
 export { convertNameToText, createLinksPlugin, createReadPageMarkdown, createSitePaths };

@@ -4,9 +4,9 @@ export type {
   BookPresets,
   PresetBase,
   PresetEntry,
-  PresetRecords,
 } from './preset-record.value-object';
 export { BASE_KEY } from './preset-record.value-object';
+export type { UnitStart } from './preset-vocabulary.value-object';
 export {
   BACKREFERENCE,
   checkIsFormatTag,
@@ -26,7 +26,7 @@ export {
   SLOT_KEY,
   splitUnitStart,
   UNIT_LISTS,
-  UnitStart,
+  UnitValue,
   unitStart,
   VALUE_TAGS,
   WILDCARD,
@@ -69,7 +69,6 @@ export type { CopyReference, FileBody, FileKey, UnitFile } from './unit-file.val
 export {
   FileBodyKind,
   FileFormat,
-  FileKeyKind,
   KEYED_ITEM_TAG,
   readFileFormat,
 } from './unit-file.value-object';

@@ -86,14 +86,8 @@ const readFileFormat = (path: string, raw: YamlValue): FileFormat | undefined =>
     : undefined;
 };
 
-/** Where a generated file lies, each member's value its name: a path from its unit's folder. */
-enum FileKeyKind {
-  Path = 'path',
-}
-
 /** A generated file's key: its path from its unit's folder, its unit start set aside. */
 interface FileKey {
-  readonly kind: FileKeyKind.Path;
   readonly path: string;
 }
 
@@ -139,4 +133,4 @@ interface UnitFile {
 }
 
 export type { CopyReference, FileBody, FileKey, UnitFile };
-export { FileBodyKind, FileFormat, FileKeyKind, KEYED_ITEM_TAG, readFileFormat };
+export { FileBodyKind, FileFormat, KEYED_ITEM_TAG, readFileFormat };

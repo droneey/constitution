@@ -1,4 +1,4 @@
-export type { BookPath, Brand } from './shelf.value-object';
+export type { BookPath } from './shelf.value-object';
 export {
   BookId,
   BookItem,

@@ -20,7 +20,8 @@ import {
   SUBSECTION_HEADING_DEPTH,
 } from '#/libs/mdast';
 
-import { ExampleTone, exampleTonesByTitle, LEVEL_LETTERS, RulePart } from '../constants';
+import { RulePart } from '../../domain/page/constants';
+import { ExampleTone, exampleTonesByTitle, LEVEL_LETTERS } from '../constants';
 
 interface Box extends Parent {
   data: Data;

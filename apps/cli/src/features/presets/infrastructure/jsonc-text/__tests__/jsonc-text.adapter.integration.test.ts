@@ -123,25 +123,25 @@ describe('jsonText.spliceEdit', () => {
       text: '{"l": [1]}',
     },
     {
-      condition: 'when a key goes into a tsconfig whose own list stays on one line (#3)',
+      condition: 'when a key goes into a tsconfig whose own list stays on one line',
       edit: setAt(readAt('extends'), './g.json'),
       spliced: '{\n  // ours\n  "include": ["src", "tests"],\n  "extends": "./g.json"\n}\n',
       text: '{\n  // ours\n  "include": ["src", "tests"]\n}\n',
     },
     {
-      condition: 'when a key goes after a last key that holds a comment (#3)',
+      condition: 'when a key goes after a last key that holds a comment',
       edit: setAt(readAt('b'), true),
       spliced: '{\n\t"a": 1, // ours\n\t"b": true\n}',
       text: '{\n\t"a": 1 // ours\n}',
     },
     {
-      condition: 'when the last key goes and the one before it keeps its comment (#4)',
+      condition: 'when the last key goes and the one before it keeps its comment',
       edit: removeAt(readAt('strict')),
       spliced: '{\n  "target": "ES2022" // keep\n}\n',
       text: '{\n  "target": "ES2022", // keep\n  "strict": true\n}\n',
     },
     {
-      condition: 'when a key goes and the comment after its comma stays (#4)',
+      condition: 'when a key goes and the comment after its comma stays',
       edit: removeAt(readAt('a')),
       spliced: '{ // about b (ours)\n "b": 2 }',
       text: '{ "a": 1, // about b (ours)\n "b": 2 }',
@@ -391,7 +391,7 @@ describe('jsonText.spliceEdit', () => {
       text: '[/* c */1, 2]',
     },
     {
-      condition: 'when a key goes into a blank file (#11)',
+      condition: 'when a key goes into a blank file',
       edit: setAt(readAt('a'), 1),
       spliced: buildSpliced('{\n  "a": 1\n}\n', {
         end: 2,

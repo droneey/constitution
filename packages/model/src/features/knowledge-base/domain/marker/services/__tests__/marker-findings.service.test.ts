@@ -24,18 +24,10 @@ describe('listMarkerFindings', () => {
     );
 
     // Act
-    const findings = listMarkerFindings(read, {
-      trees: new Map(),
-      values,
-    });
+    const findings = listMarkerFindings(read, values);
 
     // Assert
     expect(findings).toStrictEqual([
-      prepareFinding(LawFamily.Markers, FindingCode.PositiveFixtureMissed)(
-        'spoon',
-        'spoon.self',
-        '1',
-      ),
       prepareFinding(LawFamily.Marking, FindingCode.ReferenceCycle)('spoon.self', 'spoon'),
       prepareFinding(LawFamily.Marking, FindingCode.EventInCore)('spoon.stop', 'spoon'),
       prepareFinding(LawFamily.Marking, FindingCode.ValueMarksNothing)(

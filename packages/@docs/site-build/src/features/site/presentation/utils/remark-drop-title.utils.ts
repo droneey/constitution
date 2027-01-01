@@ -1,28 +1,20 @@
 import type { Root } from 'mdast';
 
-const dropSummary = (tree: Root): void => {
-  const [first] = tree.children;
-
-  if (first?.type !== 'blockquote') {
-    return;
-  }
-
-  first.children.shift();
-
-  if (first.children.length === 0) {
-    tree.children.shift();
-  }
-};
+import { findLead } from '#/libs/mdast';
 
 const dropTitle = (tree: Root): void => {
-  const [first] = tree.children;
+  const lead = findLead(tree.children);
 
-  if (first?.type !== 'heading' || first.depth !== 1) {
+  if (lead === undefined) {
     return;
   }
 
   tree.children.shift();
-  dropSummary(tree);
+  lead.summary?.children.shift();
+
+  if (lead.summary?.children.length === 0) {
+    tree.children.shift();
+  }
 };
 
 const remarkDropTitle = (): ((tree: Root) => void) => dropTitle;

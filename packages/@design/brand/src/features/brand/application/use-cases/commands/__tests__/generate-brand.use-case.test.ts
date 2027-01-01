@@ -3,7 +3,6 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'bun:test';
 
 import { brandFields } from '../../../../__tests__/brand.fixtures';
-import { MalformedBrandError } from '../../../../domain/brand/errors';
 import { createBrandFilesFake } from '../../../contracts/__tests__/brand-files.fake';
 import { createColourGamutFake } from '../../../contracts/__tests__/colour-gamut.fake';
 import { createImageRendererFake } from '../../../contracts/__tests__/image-renderer.fake';
@@ -38,15 +37,17 @@ const generateFiles = async (brand: unknown): Promise<ReadonlyMap<string, string
   await generate();
 
   return new Map(
-    written.flat().map(({ path, text }) => [
-      path,
-      text,
-    ]),
+    written
+      .flatMap(({ images }) => images)
+      .map(({ path, text }) => [
+        path,
+        text,
+      ]),
   );
 };
 
 describe('createGenerateBrand', () => {
-  it('should write the scale, a banner for each theme, each badge and the mark, at once', async () => {
+  it('should write a banner for each theme, each badge and the mark, at once', async () => {
     // Arrange
     const { generate, written } = prepareGeneration(brandFields);
 
@@ -54,9 +55,8 @@ describe('createGenerateBrand', () => {
     await generate();
 
     // Assert
-    expect(written.map((files) => files.map(({ path }) => path))).toStrictEqual([
+    expect(written.map(({ images }) => images.map(({ path }) => path))).toStrictEqual([
       [
-        'brand.tokens.json',
         'banner-light.svg',
         'banner-dark.svg',
         'badges/claude-code.svg',
@@ -136,27 +136,27 @@ describe('createGenerateBrand', () => {
   it.each([
     {
       accent: brandFields.accent,
-      golden: 'brand.tokens',
+      golden: 'brand.scale',
     },
     {
       accent: 'neutral',
-      golden: 'brand.tokens.neutral',
+      golden: 'brand.scale.neutral',
     },
-  ])(
-    'should write the scale the golden file $golden shows, as indented JSON ending in a new line',
-    async ({ accent, golden }) => {
-      // Act
-      const files = await generateFiles({
-        ...brandFields,
-        accent,
-      });
+  ])('should write the scale the golden file $golden shows', async ({ accent, golden }) => {
+    // Arrange
+    const { generate, written } = prepareGeneration({
+      ...brandFields,
+      accent,
+    });
 
-      // Assert
-      expect(files.get('brand.tokens.json')).toBe(
-        await Bun.file(join(import.meta.dir, `${golden}.golden.json`)).text(),
-      );
-    },
-  );
+    // Act
+    await generate();
+
+    // Assert
+    expect(written.map(({ scale }) => scale)).toStrictEqual([
+      await Bun.file(join(import.meta.dir, `${golden}.golden.json`)).json(),
+    ]);
+  });
 
   it('should write nothing when the brand is malformed', async () => {
     // Arrange
@@ -169,7 +169,7 @@ describe('createGenerateBrand', () => {
     const generating = generate();
 
     // Assert
-    await expect(generating).rejects.toBeInstanceOf(MalformedBrandError);
+    await expect(generating).rejects.toHaveProperty('code', 'malformed-brand');
     expect(written).toStrictEqual([]);
   });
 });

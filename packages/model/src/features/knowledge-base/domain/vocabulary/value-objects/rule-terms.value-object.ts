@@ -37,13 +37,13 @@ interface RuleTerms {
 
 const checkSeesAll: SeesConcept = () => true;
 
-interface StatementPart {
+interface PlacedText {
   readonly offset: number;
   readonly text: string;
 }
 
 const readPart = (
-  part: StatementPart,
+  part: PlacedText,
   sees: SeesConcept,
   words: BookWords,
 ): {

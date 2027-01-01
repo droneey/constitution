@@ -446,7 +446,7 @@ module presets_test {
         })
       .then(write)
         .expect(
-          and { project == prev, exitCode(checkOf(project)) == 1, witnessShadowed, invariants })
+          and { project == prev, exitCode(checkOf(project)) == 3, witnessShadowed, invariants })
       .then(
         doSetRoot(
           ("", "x"),
@@ -614,11 +614,11 @@ module presets_test {
         refusesWith(
           project.with(
             "decls",
-            project.decls.put("a", decl(Misspelled, Set(), Set("std", "y"), MLX, Set()))),
+            project.decls.put("a", decl(Unread, Set(), Set("std", "y"), MLX, Set()))),
           Findings),
         refusesWith(withA(project, Escaping), PathOutside),
         refusesWith(withA(project, RootInside), PathOutside),
-        refusesWith(withA(project, TempNamed), PathWrittenTwice),
+        refusesWith(withA(project, TempNamed), PathOutside),
         refusesWith(withA(project, NullInToml), Unrenderable),
         refusesWith(
           project.with(

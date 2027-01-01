@@ -9,7 +9,7 @@ import {
   unreadableDeclaration,
 } from '../../../__tests__/books.fixtures';
 import { buildCodeKept } from '../../../__tests__/statements.fixtures';
-import { InputProblemCode } from '../../../shared/parse-chapters';
+import { InputProblemCode } from '../../../shared/parsed-input';
 import { createReadStatements } from '../read-statements.use-case';
 
 const readStatements = createReadStatements(markLibrary.ports);

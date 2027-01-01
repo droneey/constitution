@@ -230,7 +230,6 @@ describe('readPresets', () => {
       findings: [
         buildRecordFinding(FindingCode.Unreadable, CORE_FILE, YamlRefusal.Unparsable),
       ],
-      uncopied: [],
     });
   });
 
@@ -296,7 +295,6 @@ describe('readPresets', () => {
           'with[2]',
         ),
       ],
-      uncopied: [],
     });
   });
 
@@ -403,9 +401,6 @@ describe('readPresets', () => {
           family: LawFamily.Books,
           subject: 'core/presets/stray.txt',
         },
-      ],
-      uncopied: [
-        'core/presets/stray.txt',
       ],
     });
   });

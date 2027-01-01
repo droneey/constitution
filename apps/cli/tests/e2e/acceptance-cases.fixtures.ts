@@ -1,19 +1,23 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { gitEnvironment } from '../../src/__tests__/temp-folder.fixtures';
 import { plainThemes } from '../../src/__tests__/themes.fixtures';
 import type { PresetsCheck, PresetsWrite } from '../../src/features/presets';
-import { createCheckPresets, createWritePresets, ExitCode } from '../../src/features/presets';
+import {
+  createCheckPresets,
+  createInitProject,
+  createWritePresets,
+  ExitCode,
+} from '../../src/features/presets';
 import type { StepRunner, StepsRun } from '../../src/features/presets/application/contracts';
 import { RunStatus } from '../../src/features/presets/application/contracts';
-import type { Outcome } from '../../src/features/presets/application/use-cases';
-import { OutcomeStatus } from '../../src/features/presets/application/use-cases';
-import type { Failure } from '../../src/features/presets/domain/generation/value-objects';
-import { FailureKind } from '../../src/features/presets/domain/generation/value-objects';
+import { Outcome, OutcomeStatus } from '../../src/features/presets/application/use-cases';
+import type { Failure } from '../../src/features/presets/application/use-cases/shared/outcome';
+import { FailureKind } from '../../src/features/presets/application/use-cases/shared/outcome';
 import type { Step } from '../../src/features/presets/domain/protocol/value-objects';
 import { StepKind } from '../../src/features/presets/domain/protocol/value-objects';
-import type { LeafPath } from '../../src/features/presets/domain/shared/value-objects';
-import { LeafPath as Leaves } from '../../src/features/presets/domain/shared/value-objects';
+import { LeafPath } from '../../src/features/presets/domain/shared/value-objects';
 import { createStepRunner } from '../../src/features/presets/infrastructure/file-system';
 import { createPresetsDependencies, createProgram } from '../../src/root';
 import type { BookSetup, CaseStart, Given } from './acceptance.fixtures';
@@ -29,16 +33,6 @@ import {
   readTree,
   resolveFixturePath,
 } from './acceptance.fixtures';
-
-const gitEnvironment: Readonly<Record<string, string>> = Object.fromEntries(
-  [
-    'HOME',
-    'PATH',
-  ].map((name) => [
-    name,
-    process.env[name] ?? '',
-  ]),
-);
 
 const CRASH = 'crashed after a step';
 
@@ -86,7 +80,15 @@ const compare = (
 };
 
 const createDependencies = (stepRunner: StepRunner): Parameters<typeof createWritePresets>[0] => ({
-  ...createPresetsDependencies(gitEnvironment),
+  ...createPresetsDependencies({
+    env: gitEnvironment,
+    // Why: each case lays its books among its project's own, so the program ships none.
+    place: {
+      entryFolder: '',
+      execPath: '',
+      isCompiled: false,
+    },
+  }),
   stepRunner,
 });
 
@@ -106,6 +108,11 @@ const runCommand = async (
   const write = createWritePresets(dependencies);
   const program = createProgram({
     defectLog: undefined,
+    // Why: the cases hold what the presets do to a project; its own books have cases of their own.
+    checkBooks: async () =>
+      Outcome.createDone({
+        books: [],
+      }),
     checkPresets: (context) => {
       const checked = check(context);
 
@@ -114,6 +121,7 @@ const runCommand = async (
       return checked;
     },
     cwd: project,
+    initProject: createInitProject(dependencies),
     themes: plainThemes,
     write: () => {},
     writeError: () => {},
@@ -128,7 +136,6 @@ const runCommand = async (
   // Why: the cases lay their projects uncommitted, so a write is forced;
   // what it holds back is a case of its own.
   const exit = await program.run([
-    'presets',
     command,
     '--project',
     project,
@@ -148,7 +155,7 @@ const runCommand = async (
 const sortJson = (values: readonly unknown[]): readonly string[] =>
   values.map((each) => JSON.stringify(each)).toSorted();
 
-const writeLeaf = (leaf: LeafPath): unknown => Leaves.write(leaf);
+const writeLeaf = (leaf: LeafPath): unknown => LeafPath.write(leaf);
 
 const writeDifferences = (checked: PresetsCheck): readonly string[] =>
   sortJson(
@@ -412,7 +419,7 @@ const readGiven = (spec: unknown): Given | undefined => {
       };
 };
 
-const startOf = (each: CaseSpec): CaseStart => ({
+const buildStart = (each: CaseSpec): CaseStart => ({
   books: each.books,
   create: each.create,
   fixture: each.fixture,
@@ -464,7 +471,7 @@ const runSteps = (running: Running, steps: readonly unknown[]): Promise<readonly
 
 const compareFinal = (running: Running, givens: readonly Given[]): void => {
   const finalSpec = readField(running.each.spec, 'final');
-  const start = startOf(running.each);
+  const start = buildStart(running.each);
   const base =
     readText(readField(finalSpec, 'tree')) === 'expected'
       ? layStart({
@@ -495,7 +502,7 @@ const runInFolder = async (
   const running = {
     comparisons,
     each,
-    project: layStart(startOf(each)),
+    project: layStart(buildStart(each)),
   };
 
   compareFinal(running, await runSteps(running, steps));
@@ -511,7 +518,7 @@ const runCrashCase = async (each: CaseSpec, comparisons: Comparisons): Promise<v
   const counted = {
     steps: 0,
   };
-  const probe = layStart(startOf(each));
+  const probe = layStart(buildStart(each));
 
   await runCommand(Command.Write, probe, createCrashingRunner(0, counted));
 
@@ -523,7 +530,7 @@ const runCrashCase = async (each: CaseSpec, comparisons: Comparisons): Promise<v
   ).reduce(async (before, at) => {
     await before;
 
-    const project = layStart(startOf(each));
+    const project = layStart(buildStart(each));
     const run = await runCommand(Command.Write, project, createCrashingRunner(at, counted));
     const running = {
       comparisons,
@@ -575,6 +582,6 @@ const listCases = (): readonly CaseSpec[] =>
 const nameCase = (each: CaseSpec): string =>
   `${each.fixture}/${readText(readField(each.spec, 'id'))}`;
 
-const layCase = (each: CaseSpec): string => layStart(startOf(each));
+const layCase = (each: CaseSpec): string => layStart(buildStart(each));
 
-export { gitEnvironment, layCase, listCases, nameCase, runAcceptanceCase };
+export { layCase, listCases, nameCase, runAcceptanceCase };

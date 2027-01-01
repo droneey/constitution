@@ -13,8 +13,7 @@ The repository is worked on
 [in its dev container](packages/book-standard/implementations/@dev-container/_workflow/rules/repository-code-runs-only-in-its-dev-container.md),
 `.devcontainer/devcontainer.json`: open the folder in an editor that runs dev containers, such as
 Zed with "Open in Container".
-The container installs every unit's tools, the packages,
-the dev distribution and the git hooks when it is created,
+The container installs every unit's tools, the packages and the git hooks when it is created,
 and every command below runs in its terminal, `git commit` and `git push` among them,
 as their hooks run the repository's tools.
 On the machine, `mise untrust` the folder, so that no shell there runs its tools.
@@ -37,23 +36,23 @@ the container's `MISE_MONOREPO` makes `mise install` install them all,
 and `mise trust --all` trusts the units' files.
 A unit's command runs with its own tools under `mise exec`, as its `presets-written` hook,
 its git hook and CI run it.
-`mise install` sets up the dev distribution: it links the working tree's program, `apps/cli`,
-as `.droneey/constitution/vendor/program`, where a release would unpack it.
 Each unit's books are the workspace packages bun installs in its own `node_modules`,
 and its `constitution.yaml` names them by that path.
-The program runs from its sources:
+The program runs from its sources, and finds a book named by its id in `packages/`,
+where a release holds it in `books/`:
 
 ```bash
-bun .droneey/constitution/vendor/program/src/main.ts presets write
+bun apps/cli/src/main.ts write
 ```
 
-The root's `check:presets` compiles `apps/cli` to machine code, into `apps/cli/dist/constitution`,
-and runs that, so an edit reaches it and its `presets check` is proven compiled.
+The root's `check:constitution` compiles `apps/cli` to machine code,
+into `apps/cli/dist/constitution`, and runs that,
+so an edit reaches it and its `check` is proven compiled.
 
 ## Check
 
-`bun run check` at the root runs the root's tools and `check:presets`,
-which proves every unit's presets hold what a write would write.
+`bun run check` at the root runs the root's tools and `check:constitution`,
+which proves every unit's presets hold what a write would write and checks the repository's books.
 Each unit runs its own `mise exec -- bun run check` in its folder,
 its specs and its mutation run included; CI runs the root's and every unit's on each pull request.
 

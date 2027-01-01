@@ -33,7 +33,6 @@ import { readFiles } from './book-files.fixtures';
 import { readBookReports } from './checks.fixtures';
 import { STANDARD } from './standard.fixtures';
 import {
-  PROGRAM_PATH,
   readField,
   readList,
   readStandardProject,
@@ -79,7 +78,6 @@ const readProject = (
       library: books,
       text: readFileSync(path, 'utf8'),
     })),
-    programPath: PROGRAM_PATH,
   };
 };
 
@@ -122,11 +120,7 @@ const writeFile = (file: UnitFile): unknown => ({
           kind: file.body.kind,
           settings: writePlain(file.body.settings),
         },
-  ...(file.format === undefined
-    ? {}
-    : {
-        format: file.format,
-      }),
+  format: file.format,
   key: file.key,
 });
 
@@ -178,6 +172,7 @@ const eraseStarts = (book: BookFiles): BookFiles => ({
     ...file,
     text: file.text.replaceAll(/\$\{unit\.(?:top|leaf)\}\//g, ''),
   })),
+  grammars: [],
   name: book.name,
 });
 

@@ -2,8 +2,8 @@ import { GlobItem } from '../../document/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import type { ChapterId } from '../../shelf/value-objects';
 import { checkIsLedTail } from './glob.value-object';
-import type { Decision } from './glob-list.value-object';
-import { decideGlobList, unmarked } from './glob-list.value-object';
+import type { Decision, GlobList } from './glob-list.value-object';
+import { decideGlobList, readGlobList, unmarked } from './glob-list.value-object';
 import type { PlaceItem } from './place-items.value-object';
 import type { SplitItem, SplitList } from './split.value-object';
 
@@ -22,6 +22,7 @@ interface JoinSource {
 }
 
 interface JoinState {
+  readonly lists: Map<string, GlobList>;
   readonly members: Map<string, readonly string[]>;
   readonly source: JoinSource;
 }
@@ -64,7 +65,8 @@ interface MarkerAsked {
   readonly path: string;
 }
 
-// Why: a join holds glob markers alone, so a marker of another form, asked of every path,
+// Why: a marker's globs are read once for every path they decide, so its list is kept.
+// A join holds glob markers alone, so a marker of another form, asked of every path,
 // marks none at once.
 const decideMarker = (
   state: JoinState,
@@ -75,15 +77,18 @@ const decideMarker = (
 
   return globs === undefined
     ? unmarked
-    : decideGlobList(globs, asked.path, (concept, at) =>
-        decide(
-          state,
-          {
-            concept,
-            path: at,
-          },
-          stack,
-        ),
+    : decideGlobList(
+        state.lists.getOrInsertComputed(asked.marker, () => readGlobList(globs)),
+        asked.path,
+        (concept, at) =>
+          decide(
+            state,
+            {
+              concept,
+              path: at,
+            },
+            stack,
+          ),
       );
 };
 
@@ -268,7 +273,7 @@ const expandItem = (
   if (!('concept' in globItem)) {
     return {
       globs: [
-        globItem.isFolder ? `${written.glob}**` : written.glob,
+        GlobItem.writeWhole(written.glob),
       ],
       hasNegation: globItem.isNegated,
       isBroken: false,
@@ -343,27 +348,27 @@ const listLists = (
             lists: listLists(state, globItem.concept, inner),
           }
         : {
-            glob: globItem.isFolder ? `${globItem.glob}**` : globItem.glob,
+            glob: GlobItem.writeWhole(globItem.glob),
             isNegated: globItem.isNegated,
           };
     }),
   );
 };
 
-const capture = (state: JoinState, items: readonly PlaceItem[]): number | undefined => {
+const findCapturing = (state: JoinState, items: readonly PlaceItem[]): number | undefined => {
   const index = items.findIndex((placeItem) => checkHasInstance(state, placeItem[0]));
 
   return index === -1 ? undefined : index;
 };
 
 interface Join {
-  readonly capture: (items: readonly PlaceItem[]) => number | undefined;
   readonly checkHasInstance: (concept: string) => boolean;
   readonly checkIsEmpty: (concept: string) => boolean;
   readonly checkIsMixed: (concept: string) => boolean;
   readonly checkIsRanked: (concept: string) => boolean;
   readonly decide: (asked: Asked) => Decision;
   readonly decideMarker: (asked: MarkerAsked) => Decision;
+  readonly findCapturing: (items: readonly PlaceItem[]) => number | undefined;
   readonly listGlobs: (marker: string) => readonly string[];
   readonly listLists: (concept: string) => readonly SplitList[];
   readonly listMembers: (concept: string) => readonly string[];
@@ -372,12 +377,13 @@ interface Join {
 
 const createJoin = (source: JoinSource): Join => {
   const state: JoinState = {
+    lists: new Map(),
     members: new Map(),
     source,
   };
 
   return {
-    capture: (items) => capture(state, items),
+    findCapturing: (items) => findCapturing(state, items),
     checkHasInstance: (concept) => checkHasInstance(state, concept),
     checkIsEmpty: (concept) => checkIsEmpty(state, concept),
     checkIsMixed: (concept) => checkIsMixed(state, concept),
@@ -396,8 +402,8 @@ const createJoin = (source: JoinSource): Join => {
 // so a book reads the unit's join through its own names.
 const createJoinView = (join: Join, qualify: (concept: string) => string): Join => ({
   ...join,
-  capture: (items) =>
-    join.capture(
+  findCapturing: (items) =>
+    join.findCapturing(
       items.map(
         ([whole]): PlaceItem => [
           qualify(whole),

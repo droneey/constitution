@@ -2,9 +2,18 @@ import { MarkNamespace, writeMark, writeMarkPattern } from '../../document/value
 import { FindingReason } from '../../finding/value-objects';
 import { checkIsMember, requireGroup } from '../../shared/utils';
 
-const membersVariable = writeMark(MarkNamespace.Unit, 'members');
+enum UnitValue {
+  Exclude = 'exclude',
+  Leaf = 'leaf',
+  Members = 'members',
+  Top = 'top',
+}
 
-const excludeVariable = writeMark(MarkNamespace.Unit, 'exclude');
+type UnitStart = UnitValue.Leaf | UnitValue.Top;
+
+const membersVariable = writeMark(MarkNamespace.Unit, UnitValue.Members);
+
+const excludeVariable = writeMark(MarkNamespace.Unit, UnitValue.Exclude);
 
 const UNIT_LISTS = [
   membersVariable,
@@ -76,7 +85,10 @@ const KEY_TAG = /\s!(?<tag>[a-z]+)$/;
 
 const SLOT_KEY = /^[^@\s/!]+@[a-z][a-z0-9-]*$|\[slot=/;
 
-const unitStart = new RegExp(writeMarkPattern(MarkNamespace.Unit, 'top|leaf'), 'g');
+const unitStart = new RegExp(
+  writeMarkPattern(MarkNamespace.Unit, `${UnitValue.Top}|${UnitValue.Leaf}`),
+  'g',
+);
 
 const modelNamespaces: ReadonlySet<string> = new Set(Object.values(MarkNamespace));
 
@@ -85,17 +97,11 @@ const generatorValues: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     'constitution',
     new Set([
       'presets',
-      'path',
     ]),
   ],
   [
     'unit',
-    new Set([
-      'top',
-      'leaf',
-      'members',
-      'exclude',
-    ]),
+    new Set(Object.values(UnitValue)),
   ],
 ]);
 
@@ -210,11 +216,6 @@ const GuardReplacement = {
   read: readGuardReplacement,
 };
 
-enum UnitStart {
-  Leaf = 'leaf',
-  Top = 'top',
-}
-
 const splitUnitStart = (
   key: string,
 ): {
@@ -227,7 +228,7 @@ const splitUnitStart = (
   return start !== null && path.slice(start[0].length).startsWith('/')
     ? {
         path: path.slice(start[0].length + 1),
-        start: requireGroup(start, 'id') === UnitStart.Top ? UnitStart.Top : UnitStart.Leaf,
+        start: requireGroup(start, 'id') === UnitValue.Top ? UnitValue.Top : UnitValue.Leaf,
       }
     : {
         path,
@@ -237,6 +238,7 @@ const splitUnitStart = (
 
 const getFilePath = (key: string): string => splitUnitStart(key).path;
 
+export type { UnitStart };
 export {
   BACKREFERENCE,
   checkIsFormatTag,
@@ -256,7 +258,7 @@ export {
   SLOT_KEY,
   splitUnitStart,
   UNIT_LISTS,
-  UnitStart,
+  UnitValue,
   unitStart,
   VALUE_TAGS,
   WILDCARD,

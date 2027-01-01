@@ -1,7 +1,7 @@
 import type { BookFiles } from '../../../../domain/book/value-objects';
 import { requireDefined } from '../../../../domain/shared/utils';
 import type { Statement } from '../../../../domain/statement/services';
-import type { InputRefusal } from '../../shared/parse-chapters';
+import type { InputRefusal } from '../../shared/parsed-input';
 import type { DeclarationAndLibrary } from '../check-declaration';
 import type { ReadingDependencies } from '../read-book';
 import { createReadStatements } from '../read-statements';

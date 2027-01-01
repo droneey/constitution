@@ -35,6 +35,7 @@ const findRequiredBooks = (
   readonly required: readonly FoundBook[];
 } => {
   const ownId = own.book?.id;
+  const ownRequires = own.book?.requires ?? [];
   const byId = new Map(
     library.flatMap((read) =>
       read.book === undefined || read.book.id === ownId
@@ -55,7 +56,7 @@ const findRequiredBooks = (
   const seen = new Set<string>();
   // Why: the books join in the order their requirements reach them, breadth first,
   // so the first to hold a chapter gives it.
-  const todo = (own.book?.requires ?? []).map((requirement) => ({
+  const todo = ownRequires.map((requirement) => ({
     by: ownId,
     requirement,
   }));
@@ -89,11 +90,12 @@ const findRequiredBooks = (
     absent: [
       ...new Set(
         [
-          ...(own.book?.requires ?? []),
+          ...ownRequires,
           ...required.values().flatMap((found) => found.book.requires),
         ]
           .map(({ book }) => book)
-          .filter((book) => !byId.has(book)),
+          // Why: a book that a circle of requirements leads back to is at hand.
+          .filter((book) => book !== ownId && !byId.has(book)),
       ),
     ],
     missing,
@@ -228,6 +230,12 @@ const joinRequiredBooks = (own: ReadBook, library: readonly ReadBook[]): JoinedB
         ...own.factTypes,
         ...qualified.flatMap((read) => read.factTypes),
       ],
+      grammars: new Map([
+        ...own.grammars,
+        ...qualified.flatMap(({ grammars }) => [
+          ...grammars,
+        ]),
+      ]),
       markers: [
         ...own.markers,
         ...qualified.flatMap((read) => read.markers),

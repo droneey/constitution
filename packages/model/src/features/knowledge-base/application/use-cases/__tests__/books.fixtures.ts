@@ -21,8 +21,8 @@ import { markFiles } from '../../../domain/marker/services/__tests__/unit-markin
 import { requireDefined } from '../../../domain/shared/utils';
 import { createYamlReaderFake } from '../../contracts/__tests__/yaml-reader.fake';
 import type { ReadingDependencies } from '../queries/read-book';
-import type { InputProblemCode, InputRefusal } from '../shared/parse-chapters';
-import { InputStatus } from '../shared/parse-chapters';
+import type { InputProblemCode, InputRefusal } from '../shared/parsed-input';
+import { InputStatus } from '../shared/parsed-input';
 
 interface FakeBooks {
   readonly books: ReadonlyMap<string, BookFiles>;

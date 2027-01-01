@@ -58,7 +58,7 @@ const createWordPattern = (word: string): RegExp => {
   return new RegExp(String.raw`(?<![\w-])(?:${forms.join('|')})(?![\w-])`, 'gi');
 };
 
-const createWholePattern = (text: string): RegExp =>
-  new RegExp(String.raw`(?<![\w-])${joinParts(normalizeWord(text).split(' '))}(?![\w-])`, 'i');
+const createWholePattern = (text: string, flags = 'i'): RegExp =>
+  new RegExp(String.raw`(?<![\w-])${joinParts(normalizeWord(text).split(' '))}(?![\w-])`, flags);
 
 export { createWholePattern, createWordPattern, listSingularForms, normalizeWord };

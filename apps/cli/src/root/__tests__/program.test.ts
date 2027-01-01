@@ -2,17 +2,13 @@ import { describe, expect, it } from 'bun:test';
 
 import { finding } from '#/__tests__/finding.fixtures';
 import { markedThemes } from '#/__tests__/themes.fixtures';
-import type { PresetsCheck } from '#/features/presets/application/use-cases';
+import type { BooksCheck, PresetsCheck } from '#/features/presets/application/use-cases';
 import { Outcome } from '#/features/presets/application/use-cases';
 import { buildWrite } from '#/features/presets/application/use-cases/__tests__/presets-write.fixtures';
+import { FailureKind } from '#/features/presets/application/use-cases/shared/outcome';
 import { DifferenceKind } from '#/features/presets/domain/drift/value-objects';
-import {
-  Failure,
-  FailureKind,
-  Refusal,
-  RefusalCode,
-} from '#/features/presets/domain/generation/value-objects';
 import { HeldKind } from '#/features/presets/domain/root-files/value-objects';
+import { Refusal, RefusalCode } from '#/features/presets/domain/shared/value-objects';
 import { readAt } from '#/features/presets/domain/shared/value-objects/__tests__/leaf-path.fixtures';
 import { buildPath } from '#/features/presets/domain/shared/value-objects/__tests__/project-path.fixtures';
 
@@ -47,6 +43,14 @@ const written = Outcome.createDone(
   }),
 );
 
+const noBooks = Outcome.createDone<BooksCheck>({
+  books: [],
+});
+
+const started = Outcome.createDone({
+  declaration: buildPath('constitution.yaml'),
+});
+
 const buildChecked = (...differences: PresetsCheck['differences']): Outcome<PresetsCheck> =>
   Outcome.createDone({
     differences,
@@ -57,9 +61,11 @@ const runProgram = async (command: string, answers: Partial<ProgramDependencies>
   const errors: string[] = [];
   const output: string[] = [];
   const program = createProgram({
+    checkBooks: async () => noBooks,
     checkPresets: () => buildChecked(),
     cwd: '/work',
     defectLog: undefined,
+    initProject: () => started,
     themes: markedThemes,
     write: (text) => {
       output.push(text);
@@ -70,7 +76,7 @@ const runProgram = async (command: string, answers: Partial<ProgramDependencies>
     writePresets: () => written,
     ...answers,
   });
-  const code = await program.run(command.split(' '));
+  const code = await program.run(command === '' ? [] : command.split(' '));
 
   return {
     code,
@@ -99,6 +105,11 @@ const buildHolding = (answer?: string): Partial<ProgramDependencies> => ({
 
 const recordProjects = (projects: string[]): Partial<ProgramDependencies> => ({
   ask: async () => 'y',
+  initProject: ({ project }) => {
+    projects.push(project);
+
+    return started;
+  },
   checkPresets: ({ project }) => {
     projects.push(project);
 
@@ -113,7 +124,7 @@ const recordProjects = (projects: string[]): Partial<ProgramDependencies> => ({
 
 const countLines = (text: string): number => text.split('\n').filter((line) => line !== '').length;
 
-describe('constitution presets write and check', () => {
+describe('constitution init, write and check', () => {
   it.each<{
     readonly answers?: Partial<ProgramDependencies>;
     readonly code: number;
@@ -124,14 +135,44 @@ describe('constitution presets write and check', () => {
   }>([
     {
       code: 0,
-      command: 'presets write',
+      command: 'write',
       condition: 'when a write is done',
       errors: 2,
       output: 4,
     },
     {
       code: 0,
-      command: 'presets check',
+      command: 'init',
+      condition: 'when a project is started and its files are written',
+      errors: 3,
+      output: 5,
+    },
+    {
+      answers: {
+        initProject: () =>
+          Outcome.createRefused(
+            Refusal.create(RefusalCode.AlreadyDeclared, [
+              'constitution.yaml',
+            ]),
+          ),
+      },
+      code: 1,
+      command: 'init',
+      condition: 'when a project is started already',
+      errors: 3,
+      output: 0,
+    },
+    {
+      answers: buildHolding(),
+      code: 0,
+      command: 'init --force',
+      condition: 'when a project is started and its write forced',
+      errors: 3,
+      output: 5,
+    },
+    {
+      code: 0,
+      command: 'check',
       condition: 'when a check finds no difference',
       errors: 0,
       output: 0,
@@ -148,7 +189,7 @@ describe('constitution presets write and check', () => {
           }),
       },
       code: 3,
-      command: 'presets check',
+      command: 'check',
       condition: 'when a check finds a difference',
       errors: 1,
       output: 1,
@@ -166,7 +207,7 @@ describe('constitution presets write and check', () => {
           }),
       },
       code: 3,
-      command: 'presets check',
+      command: 'check',
       condition: 'when a check finds a project leaf shadowing a generated one',
       errors: 0,
       output: 1,
@@ -179,7 +220,7 @@ describe('constitution presets write and check', () => {
           }),
       },
       code: 2,
-      command: 'presets check',
+      command: 'check',
       condition: 'when the folder a check runs in is in no repository',
       errors: 2,
       output: 0,
@@ -187,32 +228,30 @@ describe('constitution presets write and check', () => {
     {
       answers: {
         writePresets: () =>
-          Outcome.createFailed(
-            Failure.createRefused(
-              Refusal.create(RefusalCode.RootFileUneditable, [
-                'a.yaml',
-              ]),
-            ),
+          Outcome.createRefused(
+            Refusal.create(RefusalCode.RootFileUneditable, [
+              'a.yaml',
+            ]),
           ),
       },
       code: 1,
-      command: 'presets write',
+      command: 'write',
       condition: 'when the write is refused',
       errors: 3,
       output: 0,
     },
     {
       code: 2,
-      command: 'presets write --nope',
+      command: 'write --nope',
       condition: 'when an option is unknown',
       errors: 1,
       output: 0,
     },
     {
       code: 2,
-      command: 'presets',
+      command: '',
       condition: 'when no subcommand is given',
-      errors: 13,
+      errors: 18,
       output: 0,
     },
     {
@@ -220,12 +259,12 @@ describe('constitution presets write and check', () => {
       command: '--help',
       condition: 'when help is asked for',
       errors: 0,
-      output: 14,
+      output: 18,
     },
     {
       answers: buildHolding(),
       code: 1,
-      command: 'presets write',
+      command: 'write',
       condition: 'when a write holds a change back and no terminal can be asked',
       errors: 4,
       output: 0,
@@ -233,7 +272,7 @@ describe('constitution presets write and check', () => {
     {
       answers: buildHolding(),
       code: 0,
-      command: 'presets write --force',
+      command: 'write --force',
       condition: 'when a write that would hold a change back is forced',
       errors: 2,
       output: 4,
@@ -241,7 +280,7 @@ describe('constitution presets write and check', () => {
     {
       answers: buildHolding(' Yes\n'),
       code: 0,
-      command: 'presets write',
+      command: 'write',
       condition: 'when its person confirms at the terminal',
       errors: 5,
       output: 4,
@@ -249,7 +288,7 @@ describe('constitution presets write and check', () => {
     {
       answers: buildHolding('y'),
       code: 0,
-      command: 'presets write',
+      command: 'write',
       condition: 'when its person confirms with a bare y',
       errors: 5,
       output: 4,
@@ -257,7 +296,7 @@ describe('constitution presets write and check', () => {
     {
       answers: buildHolding('yesterday'),
       code: 1,
-      command: 'presets write',
+      command: 'write',
       condition: 'when its person answers anything but yes at the terminal',
       errors: 4,
       output: 0,
@@ -283,12 +322,17 @@ describe('constitution presets write and check', () => {
 
   it.each([
     {
-      command: 'presets write --project p',
+      command: 'write --project p',
       condition: 'when its person confirms a write',
       ran: '/work/p /work/p',
     },
     {
-      command: 'presets check --project p',
+      command: 'init --project p',
+      condition: 'when it starts and its person confirms the write',
+      ran: '/work/p /work/p /work/p',
+    },
+    {
+      command: 'check --project p',
       condition: 'when it checks',
       ran: '/work/p',
     },
@@ -312,7 +356,7 @@ describe('constitution presets write and check', () => {
     readonly document: unknown;
   }>([
     {
-      command: 'presets write --json',
+      command: 'write --json',
       condition: 'when a write holds a change back',
       document: {
         ...buildWrite(),
@@ -326,11 +370,31 @@ describe('constitution presets write and check', () => {
       },
     },
     {
-      command: 'presets check --json',
+      command: 'init --json',
+      condition: 'when a project is started and its write holds a change back',
+      document: {
+        declaration: 'constitution.yaml',
+        presets: {
+          ...buildWrite(),
+          held: [
+            {
+              kind: 'remove',
+              path: 'p/stray.json',
+              text: 'x',
+            },
+          ],
+        },
+      },
+    },
+    {
+      command: 'check --json',
       condition: 'when a check finds no difference',
       document: {
-        differences: [],
-        notes: [],
+        books: [],
+        presets: {
+          differences: [],
+          notes: [],
+        },
       },
     },
   ])(
@@ -358,7 +422,7 @@ describe('constitution presets write and check', () => {
     const logged: unknown[] = [];
 
     // Act
-    const run = await runProgram('presets write', {
+    const run = await runProgram('write', {
       defectLog: {
         path: '/state/last-defect.log',
         write: (error) => {

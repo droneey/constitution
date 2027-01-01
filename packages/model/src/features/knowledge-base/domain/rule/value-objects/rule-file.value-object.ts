@@ -1,8 +1,6 @@
 import { FindingCode } from '../../finding/value-objects';
 
 const FRONT_MATTER = /^---\n([\s\S]*?)\n---\n/;
-const WHY_HEADING = /^## Why[ \t]*$/m;
-const EXAMPLES_HEADING = /^## Examples[ \t]*$/m;
 const FENCE = /^[ \t]*(```|~~~)/m;
 
 interface RuleFileParts {
@@ -23,6 +21,12 @@ enum RuleSection {
   Examples = 'Examples',
   Why = 'Why',
 }
+
+const createHeadingPattern = (section: RuleSection): RegExp =>
+  new RegExp(String.raw`^## ${section}[ \t]*$`, 'm');
+
+const whyHeading = createHeadingPattern(RuleSection.Why);
+const examplesHeading = createHeadingPattern(RuleSection.Examples);
 
 interface Problem {
   readonly code: FindingCode;
@@ -80,9 +84,9 @@ const listSectionProblems = (sections: Sections): readonly Problem[] => [
 ];
 
 const cutBody = (body: string): BodyCut => {
-  const whyAt = WHY_HEADING.exec(body) ?? undefined;
+  const whyAt = whyHeading.exec(body) ?? undefined;
   const rest = whyAt === undefined ? body : body.slice(whyAt.index + whyAt[0].length);
-  const examplesAt = EXAMPLES_HEADING.exec(rest) ?? undefined;
+  const examplesAt = examplesHeading.exec(rest) ?? undefined;
   const why = whyAt === undefined ? '' : rest.slice(0, examplesAt?.index);
   const examples =
     examplesAt === undefined ? '' : rest.slice(examplesAt.index + examplesAt[0].length);

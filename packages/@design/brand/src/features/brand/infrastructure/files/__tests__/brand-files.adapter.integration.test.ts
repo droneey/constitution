@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { beforeEach, describe, expect, it } from 'bun:test';
@@ -8,16 +8,18 @@ import { layTempFolder } from '#/__tests__/temp-folder.fixtures';
 import { UnreadableBrandError } from '../../../application/errors';
 import { createBrandFiles } from '../brand-files.adapter';
 
-const files = [
-  {
-    path: 'brand.tokens.json',
-    text: '{}\n',
+const generated = {
+  images: [
+    {
+      path: 'badges/license.svg',
+      text: '<svg/>',
+    },
+  ],
+  scale: {
+    description: 'The scale.',
+    steps: [],
   },
-  {
-    path: 'badges/license.svg',
-    text: '<svg/>',
-  },
-];
+};
 
 const unit = {
   folder: '',
@@ -36,6 +38,7 @@ const captureFailure = async (reading: Promise<unknown>): Promise<unknown> =>
     (error: unknown) =>
       error instanceof UnreadableBrandError
         ? {
+            code: error.code,
             isCaused: error.cause !== undefined,
             path: error.path,
           }
@@ -67,6 +70,7 @@ describe('createBrandFiles', () => {
 
     // Assert
     expect(failure).toStrictEqual({
+      code: 'unreadable-brand',
       isCaused: true,
       path: 'brand.yaml',
     });
@@ -81,14 +85,26 @@ describe('createBrandFiles', () => {
 
     // Assert
     expect(failure).toStrictEqual({
+      code: 'unreadable-brand',
       isCaused: true,
       path: 'brand.yaml',
     });
   });
 
+  it('should pass on a failure of the disk that is no fault of the brand', async () => {
+    // Arrange
+    await mkdir(join(unit.folder, 'brand.yaml'));
+
+    // Act
+    const failure = await captureFailure(createBrandFiles(unit).readBrand());
+
+    // Assert
+    expect(failure).toHaveProperty('code', 'EISDIR');
+  });
+
   it('should write each file into .droneey/brand, its folders made', async () => {
     // Act
-    await createBrandFiles(unit).writeBrand(files);
+    await createBrandFiles(unit).writeBrand(generated);
 
     // Assert
     expect(await listGenerated()).toStrictEqual([
@@ -104,23 +120,34 @@ describe('createBrandFiles', () => {
   it('should replace what it held, removing each file it no longer writes', async () => {
     // Arrange
     const brandFiles = createBrandFiles(unit);
-    await brandFiles.writeBrand(files);
+    await brandFiles.writeBrand(generated);
 
     // Act
-    await brandFiles.writeBrand([
-      {
-        path: 'brand.tokens.json',
-        text: '{"color": {}}\n',
+    await brandFiles.writeBrand({
+      images: [],
+      scale: {
+        ...generated.scale,
+        steps: [
+          {
+            colour: {
+              chroma: 0,
+              hex: '#ffffff',
+              hue: 0,
+              lightness: 1,
+            },
+            name: '50',
+          },
+        ],
       },
-    ]);
+    });
 
     // Assert
     expect(await listGenerated()).toStrictEqual([
       'badges',
       'brand.tokens.json',
     ]);
-    expect(await Bun.file(join(unit.folder, '.droneey/brand/brand.tokens.json')).text()).toBe(
-      '{"color": {}}\n',
-    );
+    expect(
+      await Bun.file(join(unit.folder, '.droneey/brand/brand.tokens.json')).json(),
+    ).toHaveProperty('color.brand.50.$value.hex', '#ffffff');
   });
 });

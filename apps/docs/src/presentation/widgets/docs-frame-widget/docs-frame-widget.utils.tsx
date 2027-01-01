@@ -10,7 +10,8 @@ import type {
 } from '#/features/content';
 import { NavigationEntryKind } from '#/features/content';
 import type { PageTreeItem, PageTreeNode, PageTreeRoot } from '#/libs/ui';
-import { DOCS_ROUTE, MAIN_CONTENT_ID } from '#/shared/constants';
+import { MAIN_CONTENT_ID } from '#/shared/constants';
+import { checkIsDocsAddress } from '#/shared/utils';
 
 import { navigationIcons } from './docs-frame-widget.constants';
 
@@ -40,7 +41,7 @@ const convertPageItem = ({ icon, title, url }: NavigationLink | NavigationPage):
 // Why: the library places a page, for its breadcrumbs, its neighbours and the open folder, at the
 // first entry of its address, so a link to a whole page of the site leads to its main region.
 const convertLinkItem = (link: NavigationLink): PageTreeItem =>
-  link.url.startsWith(DOCS_ROUTE)
+  checkIsDocsAddress(link.url)
     ? {
         ...createIconField(link.icon),
         name: (

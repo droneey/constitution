@@ -2,8 +2,9 @@ import type { YamlValue } from '../../../../domain/document/value-objects';
 import type { PlaceTranslation } from '../../../../domain/place/value-objects';
 import { translateBookPlace } from '../../../../domain/preset/services';
 import type { PlaceReading } from '../../../../domain/preset/value-objects';
-import type { ParsedInput } from '../../shared/parse-chapters';
-import { InputStatus, parseChapters } from '../../shared/parse-chapters';
+import { parseChapters } from '../../shared/parse-chapters';
+import type { ParsedInput } from '../../shared/parsed-input';
+import { InputStatus } from '../../shared/parsed-input';
 import type { BookAndLibrary } from '../../shared/read-joined-book';
 import { createReadJoinedBook } from '../../shared/read-joined-book';
 import type { ReadingDependencies } from '../read-book';
@@ -53,8 +54,7 @@ const parsePlaceQuestion = (unvalidated: UnvalidatedPlaceQuestion): ParsedInput<
 /**
  * Translates a preset's `!regex` place into the regex a tool reads,
  * for a unit of the declared chapters.
- * It answers `no-place` where the value is no place, and `unwritable`, with the concept,
- * where that concept's markers combine more negated globs than a regex is written for.
+ * It answers `no-place` where the value is no place.
  */
 const createTranslatePlace =
   (ports: ReadingDependencies) =>

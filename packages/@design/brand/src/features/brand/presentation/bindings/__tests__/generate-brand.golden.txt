@@ -1,0 +1,139 @@
+$ brand generate
+generates the brand
+exit 0
+
+$ brand --help
+output:
+Generate the brand of the unit in the working folder: read its brand.yaml, and write its accent
+scale and README images into .droneey/brand/.
+
+Examples:
+  brand generate
+  brand generate --help
+
+Usage: brand generate
+
+Writes:
+  .droneey/brand/brand.tokens.json   the accent's scale, color.brand, as design tokens
+  .droneey/brand/banner-light.svg    the README's banner, for each of GitHub's themes
+  .droneey/brand/banner-dark.svg
+  .droneey/brand/badges/<name>.svg   one per badge brand.yaml declares; any other goes
+  .droneey/brand/diamond.svg         the heading mark
+
+Options:
+  -h, --help  display help for command
+exit 0
+
+$ brand -h
+output:
+Generate the brand of the unit in the working folder: read its brand.yaml, and write its accent
+scale and README images into .droneey/brand/.
+
+Examples:
+  brand generate
+  brand generate --help
+
+Usage: brand generate
+
+Writes:
+  .droneey/brand/brand.tokens.json   the accent's scale, color.brand, as design tokens
+  .droneey/brand/banner-light.svg    the README's banner, for each of GitHub's themes
+  .droneey/brand/banner-dark.svg
+  .droneey/brand/badges/<name>.svg   one per badge brand.yaml declares; any other goes
+  .droneey/brand/diamond.svg         the heading mark
+
+Options:
+  -h, --help  display help for command
+exit 0
+
+$ brand generate --help
+output:
+Generate the brand of the unit in the working folder: read its brand.yaml, and write its accent
+scale and README images into .droneey/brand/.
+
+Examples:
+  brand generate
+  brand generate --help
+
+Usage: brand generate
+
+Writes:
+  .droneey/brand/brand.tokens.json   the accent's scale, color.brand, as design tokens
+  .droneey/brand/banner-light.svg    the README's banner, for each of GitHub's themes
+  .droneey/brand/banner-dark.svg
+  .droneey/brand/badges/<name>.svg   one per badge brand.yaml declares; any other goes
+  .droneey/brand/diamond.svg         the heading mark
+
+Options:
+  -h, --help  display help for command
+exit 0
+
+$ brand
+error stream:
+brand: name a command
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand render
+error stream:
+brand: unknown command or option "render"
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand render --help
+error stream:
+brand: unknown command or option "render"
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand --help generate
+error stream:
+brand: unknown command or option "--help"
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand generate --force
+error stream:
+brand: unknown command or option "--force"
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand generate generate
+error stream:
+brand: unknown command or option "generate"
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand generate -h now
+error stream:
+brand: unknown command or option "-h"
+→ run `brand generate`, or `brand --help` for how
+exit 2
+
+$ brand generate
+generates the brand
+error stream:
+✗ brand: brand.yaml cannot be read as YAML
+→ write a brand.yaml in the working folder, the unit that owns the brand
+exit 1
+
+$ brand generate
+generates the brand
+error stream:
+✗ brand: brand.yaml holds no brand at version, accent
+→ give it version 1, a wordmark, a tagline, an accent {from, to} or neutral, a motif and badges {name: {label, value}}
+exit 1
+
+$ brand generate
+generates the brand
+error stream:
+✗ brand: a defect stopped the run (RangeError)
+→ report it with the brand.yaml the run read
+exit 70
+
+$ brand generate
+generates the brand
+error stream:
+✗ brand: a defect stopped the run (string)
+→ report it with the brand.yaml the run read
+exit 70

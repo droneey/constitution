@@ -1,3 +1,4 @@
+import { FindingReason } from '../../../domain/finding/value-objects';
 import type { GrammarReading } from '../../../domain/marker/value-objects';
 import { GrammarStatus } from '../../../domain/marker/value-objects';
 import type { SyntaxTrees } from '../syntax-trees.port';
@@ -8,8 +9,10 @@ interface KnownGrammar {
   readonly syntaxErrors: ReadonlyMap<string, number>;
 }
 
-const missing: GrammarReading = {
-  status: GrammarStatus.Missing,
+// Why: the fake reads no bytes, so a grammar it does not know is no module.
+const refused: GrammarReading = {
+  refusal: FindingReason.GrammarNotWasm,
+  status: GrammarStatus.Refused,
 };
 
 const createSyntaxTreesFake = (known: readonly KnownGrammar[]): SyntaxTrees => {
@@ -25,7 +28,7 @@ const createSyntaxTreesFake = (known: readonly KnownGrammar[]): SyntaxTrees => {
       const grammar = grammars.get(question.grammar);
 
       if (grammar === undefined) {
-        return missing;
+        return refused;
       }
 
       return {
@@ -34,7 +37,7 @@ const createSyntaxTreesFake = (known: readonly KnownGrammar[]): SyntaxTrees => {
 
           return marked === undefined ? undefined : question.texts.map((text) => marked.has(text));
         }),
-        status: GrammarStatus.Installed,
+        status: GrammarStatus.Read,
         syntaxErrors: question.texts.map((text) => grammar.syntaxErrors.get(text) ?? 0),
       };
     },

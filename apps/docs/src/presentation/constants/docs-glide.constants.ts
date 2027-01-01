@@ -2,7 +2,7 @@ import type { GlideLists } from '@droneey/design-browser/react-dom';
 
 // Why: the sidebar is left out, since the library draws its own block for it.
 export const GLIDE_LISTS: GlideLists = {
-  "nav[aria-label='Versions']": {
+  '[data-releases-list]': {
     rowSelector: 'a',
     filledRowSelector: "[aria-current='page']",
   },

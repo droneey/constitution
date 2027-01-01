@@ -5,8 +5,8 @@ import { Box, Text } from 'ink';
 import type { StepContent } from '../../../text';
 import { DETAIL_SEPARATOR, STEP_LOOKS, StepStatus } from '../../../text';
 import { Space, Tone } from '../../../theme';
+import { useSpinnerFrame } from '../../hooks';
 import { useTheme } from '../../providers';
-import { useSpinnerFrame } from '../spinner';
 
 interface StepProps {
   readonly statusLabel: string;
@@ -19,20 +19,21 @@ interface StepProps {
  */
 function Step({ statusLabel, step }: StepProps): ReactElement {
   const theme = useTheme();
-  const frame = useSpinnerFrame();
+  const isRunning = step.status === StepStatus.Running;
+  const frame = useSpinnerFrame({
+    isSpinning: isRunning,
+  });
   const { glyph, tone } = STEP_LOOKS[step.status];
-  const symbol =
-    step.status === StepStatus.Running ? (frame ?? theme.glyphs[glyph]) : theme.glyphs[glyph];
 
   return (
     <Box
       aria-role='listitem'
       aria-state={{
-        busy: step.status === StepStatus.Running,
+        busy: isRunning,
       }}
       gap={theme.space[Space.GapXs]}
     >
-      <Text aria-label={statusLabel}>{theme.paint(tone, symbol)}</Text>
+      <Text aria-label={statusLabel}>{theme.paint(tone, frame ?? theme.glyphs[glyph])}</Text>
       <Text>{step.label}</Text>
       {step.detail !== undefined && (
         <>

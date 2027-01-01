@@ -7,7 +7,7 @@ import {
   createPlainTheme,
 } from '#/__tests__/theme.fixtures';
 
-import { Tone } from '../../../theme';
+import { Space, Tone } from '../../../theme';
 import { ColumnAlign, StepStatus } from '../../constants';
 import {
   formatFailure,
@@ -128,6 +128,49 @@ describe('the text formats', () => {
 
     // Assert
     expect(golden).toBe(await readGoldenFileText(new URL('text.golden.txt', import.meta.url)));
+  });
+});
+
+describe('formatTable and formatKeyValues', () => {
+  it('should part what stands side by side by the gap between siblings, not by the inset', () => {
+    // Arrange
+    const theme = {
+      ...plain,
+      space: {
+        ...plain.space,
+        [Space.GapSm]: 3,
+        [Space.InsetSm]: 1,
+      },
+    };
+
+    // Act
+    const written = {
+      pairs: formatKeyValues(theme, [
+        [
+          'a',
+          'b',
+        ],
+      ]),
+      table: formatTable(theme, {
+        columns: [
+          {
+            key: 'a',
+            title: 'A',
+          },
+          {
+            key: 'b',
+            title: 'B',
+          },
+        ],
+        rows: [],
+      }),
+    };
+
+    // Assert
+    expect(written).toStrictEqual({
+      pairs: 'a   b',
+      table: 'A   B',
+    });
   });
 });
 

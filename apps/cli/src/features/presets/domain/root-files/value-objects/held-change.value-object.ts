@@ -1,6 +1,5 @@
 import type { Removal } from '../../protocol/value-objects';
-import type { ProjectPath } from '../../shared/value-objects';
-import { LeafPath, Tree } from '../../shared/value-objects';
+import { LeafPath, ProjectPath, Tree } from '../../shared/value-objects';
 import type { OverwrittenLeaf } from './root-file-write.value-object';
 
 enum HeldKind {
@@ -31,9 +30,15 @@ interface HoldQuestion extends Changes {
 }
 
 // Why: a leftover in its unit's `.tmp/` is the write's own,
-// so only another file of a synced folder can be the person's.
+// so only another file of a generated folder can be the person's.
 const listForeign = (removals: readonly Removal[]): readonly Removal[] =>
-  removals.filter(({ path, temporaryFolder }) => !path.startsWith(`${temporaryFolder}/`));
+  removals.filter(
+    ({ path, temporaryFolder }) =>
+      !ProjectPath.checkIsInside({
+        folder: temporaryFolder,
+        path,
+      }),
+  );
 
 const listCandidates = ({ overwritten, removals }: Changes): readonly ProjectPath[] => [
   ...new Set([

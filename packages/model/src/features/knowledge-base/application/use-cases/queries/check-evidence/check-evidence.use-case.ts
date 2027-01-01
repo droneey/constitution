@@ -1,7 +1,7 @@
 import type { Evidence, ProjectFile } from '../../../../domain/marker/services';
 import { checkEvidence, readEvidenceRun, UnitMarking } from '../../../../domain/marker/services';
-import type { InputRefusal } from '../../shared/parse-chapters';
-import { InputStatus } from '../../shared/parse-chapters';
+import type { InputRefusal } from '../../shared/parsed-input';
+import { InputStatus } from '../../shared/parsed-input';
 import { createReadUnitBooks } from '../../shared/read-unit-books';
 import { createReadUnitDeclaration } from '../../shared/read-unit-declaration';
 import { runTreeQueries } from '../../shared/run-tree-queries';
@@ -39,7 +39,11 @@ const createCheckEvidence =
     const marking = UnitMarking.read(books.record, books.library);
     const run = readEvidenceRun(marking, input.files);
 
-    return checkEvidence(marking, run, runTreeQueries(ports.syntaxTrees, run.queries));
+    return checkEvidence(
+      marking,
+      run,
+      runTreeQueries(ports.syntaxTrees, run.queries, marking.grammars),
+    );
   };
 
 export type { EvidenceQuestion };

@@ -257,6 +257,12 @@ findings:
   - law: B
     code: chapter-record-missing
     subject: vue
+  - law: B  # its text is no WebAssembly
+    code: grammar-refused
+    subject: grammars/broken.wasm
+  - law: B  # a grammar's name holds no capital
+    code: unknown-file
+    subject: grammars/Loud.wasm
   - law: B  # a file outside a chapter
     code: unknown-file
     subject: languages/notes.md
@@ -1188,6 +1194,12 @@ passes:
   - law: B  # a marker follows its concept
     code: record-unused
     subject: shed.path
+  - law: B  # misnamed, so it is no grammar to read
+    code: grammar-refused
+    subject: grammars/Loud.wasm
+  - law: B
+    code: unknown-file
+    subject: grammars/broken.wasm
   - law: B
     code: unknown-file
     subject: book.yaml

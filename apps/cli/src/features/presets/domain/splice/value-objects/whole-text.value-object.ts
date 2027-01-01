@@ -24,11 +24,11 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
   ];
 
   if (edit.kind === EditKind.Set && edit.path.length === 0 && typeof edit.value === 'string') {
-    return FileText.editSpliced(edit.value, whole);
+    return FileText.createSpliced(edit.value, whole);
   }
 
   return edit.kind === EditKind.Remove && edit.path.length === 0
-    ? FileText.editSpliced('', whole)
+    ? FileText.createSpliced('', whole)
     : FileText.notSpliced;
 };
 

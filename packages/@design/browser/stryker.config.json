@@ -31,7 +31,6 @@
     "low": 100
   },
   "ignorePatterns": [
-    "/.droneey/constitution/vendor/program",
     "*/worktrees",
     "**/.tsc-cache.gen/**"
   ],

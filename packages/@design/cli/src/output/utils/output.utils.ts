@@ -50,7 +50,7 @@ const readTerminalLevel = (env: OutputInput['env']): ColourLevel => {
 
 const selectColourLevel = (
   input: OutputInput & {
-    isPlain: boolean;
+    readonly isPlain: boolean;
   },
 ): ColourLevel => {
   const { env, flags } = input;

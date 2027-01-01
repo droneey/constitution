@@ -4,11 +4,20 @@ import { join } from 'node:path';
 import { FileTooLargeError, MAX_TEXT_BYTES } from '../../domain/generation/errors';
 import type { ProjectFolder, ProjectPath } from '../../domain/shared/value-objects';
 
-const checkIsAbsent = (error: unknown): boolean =>
+const readCode = (error: unknown): unknown =>
   // Stryker disable next-line ConditionalExpression,LogicalOperator: node:fs throws only Errors that carry a code, so the check only narrows the type
-  error instanceof Error &&
-  'code' in error &&
-  (error.code === 'ENOENT' || error.code === 'ENOTDIR');
+  error instanceof Error && 'code' in error ? error.code : undefined;
+
+const checkIsBlocked = (error: unknown): boolean => readCode(error) === 'ENOTDIR';
+
+// Why: nothing lies past a link that leads to itself.
+const absentCodes: ReadonlySet<unknown> = new Set([
+  'ELOOP',
+  'ENOENT',
+  'ENOTDIR',
+]);
+
+const checkIsAbsent = (error: unknown): boolean => absentCodes.has(readCode(error));
 
 const holdDescriptor = (
   descriptor: number,
@@ -53,4 +62,4 @@ const readDiskText = (project: ProjectFolder, path: ProjectPath): string | undef
   return readFileSync(file.descriptor, 'utf8');
 };
 
-export { checkIsAbsent, holdDescriptor, readDiskText };
+export { checkIsAbsent, checkIsBlocked, holdDescriptor, readDiskText };

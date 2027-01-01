@@ -17,6 +17,10 @@ import {
 import { findBookValueInForce, findUnitValueInForce } from '../value-reading.service';
 
 const std = readStdWith();
+const book = {
+  read: std,
+  values: BookValues.create(std),
+};
 const python = ChapterId.create('python');
 
 describe('findBookValueInForce', () => {
@@ -74,7 +78,7 @@ describe('findBookValueInForce', () => {
     },
   ])('should give the values in force when $condition', ({ values, ...asked }) => {
     // Act
-    const answer = findBookValueInForce(std, {
+    const answer = findBookValueInForce(book, {
       declared: [
         python,
       ],
@@ -90,7 +94,7 @@ describe('findBookValueInForce', () => {
 
   it('should answer unknown when the book holds no such parameter', () => {
     // Act
-    const answer = findBookValueInForce(std, {
+    const answer = findBookValueInForce(book, {
       conditions: [],
       declared: [],
       parameter: 'ghost-word',

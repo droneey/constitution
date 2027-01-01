@@ -24,7 +24,7 @@ runProjectFilesSuite({
 });
 
 describe('the project files adapter over the disk, reading', () => {
-  it('should list nothing in a synced folder whose only entry is an empty `.tmp/`', () => {
+  it('should list nothing in a generated folder whose only entry is an empty `.tmp/`', () => {
     // Arrange
     const project = layFolder({
       files: {},
@@ -99,6 +99,25 @@ describe('the project files adapter over the disk, reading', () => {
     });
   });
 
+  it('should inspect a path below a link to itself as absent, with no real path', () => {
+    // Arrange
+    const project = layFolder({
+      files: {},
+      links: {
+        loop: 'loop',
+      },
+    });
+
+    // Act
+    const inspection = createProjectFiles().inspect(project, buildPath('loop/a.txt'));
+
+    // Assert
+    expect(inspection).toStrictEqual({
+      kind: PathKind.Absent,
+      realPath: undefined,
+    });
+  });
+
   it('should close the file when it reads its text', () => {
     // Arrange
     const project = layFolder({
@@ -148,6 +167,7 @@ describe('the project files adapter over the disk, reading', () => {
           text: 'requires: []\n',
         },
       ],
+      grammars: [],
       name: './node_modules/b',
     });
   });
@@ -181,6 +201,7 @@ describe('the project files adapter over the disk, reading', () => {
           text: 'id: b\n',
         },
       ],
+      grammars: [],
       name: 'b',
     });
   });
@@ -224,21 +245,5 @@ describe('the project files adapter over the disk, failing', () => {
 
     // Assert
     expect(attempt).toThrow(/EACCES/);
-  });
-
-  it('should fail when a link on the path leads back to itself', () => {
-    // Arrange
-    const project = layFolder({
-      files: {},
-      links: {
-        loop: 'loop',
-      },
-    });
-
-    // Act
-    const inspect = (): unknown => createProjectFiles().inspect(project, buildPath('loop/a.txt'));
-
-    // Assert
-    expect(inspect).toThrow();
   });
 });

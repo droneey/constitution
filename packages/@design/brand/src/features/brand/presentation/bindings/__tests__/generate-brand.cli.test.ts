@@ -1,213 +1,113 @@
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'bun:test';
 
 import { UnreadableBrandError } from '../../../application/errors';
 import { MalformedBrandError } from '../../../domain/brand/errors';
-import { ExitCode } from '../../constants';
 import { createGenerateBrandProgram } from '../generate-brand.cli';
-import {
-  formatDefect,
-  formatMalformedFailure,
-  formatUnreadableFailure,
-  formatUsageFailure,
-  HELP,
-} from '../generate-brand.messages';
 
-interface Run {
-  readonly code: ExitCode;
-  readonly errors: readonly string[];
-  readonly generations: number;
-  readonly output: readonly string[];
-}
+const goldenFilePath = join(import.meta.dir, 'generate-brand.golden.txt');
 
-const runBrand = async (argv: readonly string[], failure?: unknown): Promise<Run> => {
-  const output: string[] = [];
-  const errors: string[] = [];
-  const generations: unknown[] = [];
+const runBrand = async (argv: readonly string[], failure?: unknown): Promise<string> => {
+  const events: string[] = [];
   const code = await createGenerateBrandProgram({
     generateBrand: async () => {
-      generations.push(argv);
+      events.push('generates the brand\n');
 
       if (failure !== undefined) {
         throw failure;
       }
     },
     write: (text) => {
-      output.push(text);
+      events.push(`output:\n${text}`);
     },
     writeError: (text) => {
-      errors.push(text);
+      events.push(`error stream:\n${text}`);
     },
   }).run(argv);
 
-  return {
-    code,
-    errors,
-    generations: generations.length,
-    output,
-  };
+  return [
+    `$ ${[
+      'brand',
+      ...argv,
+    ].join(' ')}\n`,
+    ...events,
+    `exit ${code}\n`,
+  ].join('');
 };
 
 describe('brand', () => {
-  it('should generate the brand once and print nothing when it is asked to generate', async () => {
+  it('should generate only when it is asked to, and answer each command line and each failure as the golden file shows', async () => {
     // Act
-    const run = await runBrand([
-      'generate',
-    ]);
-
-    // Assert
-    expect(run).toStrictEqual({
-      code: ExitCode.Success,
-      errors: [],
-      generations: 1,
-      output: [],
-    });
-  });
-
-  it.each([
-    {
-      argv: [
+    const runs = [
+      await runBrand([
+        'generate',
+      ]),
+      await runBrand([
         '--help',
-      ],
-    },
-    {
-      argv: [
+      ]),
+      await runBrand([
         '-h',
-      ],
-    },
-    {
-      argv: [
+      ]),
+      await runBrand([
         'generate',
         '--help',
-      ],
-    },
-  ])(
-    'should print the help on the output and generate nothing when it is run with $argv',
-    async ({ argv }) => {
-      // Act
-      const run = await runBrand(argv);
-
-      // Assert
-      expect(run).toStrictEqual({
-        code: ExitCode.Success,
-        errors: [],
-        generations: 0,
-        output: [
-          HELP,
-        ],
-      });
-    },
-  );
-
-  it.each([
-    {
-      argument: undefined,
-      argv: [],
-    },
-    {
-      argument: 'render',
-      argv: [
+      ]),
+      await runBrand([]),
+      await runBrand([
         'render',
-      ],
-    },
-    {
-      argument: '--force',
-      argv: [
+      ]),
+      await runBrand([
+        'render',
+        '--help',
+      ]),
+      await runBrand([
+        '--help',
+        'generate',
+      ]),
+      await runBrand([
         'generate',
         '--force',
-      ],
-    },
-    {
-      argument: '--help',
-      argv: [
-        '--help',
+      ]),
+      await runBrand([
         'generate',
-      ],
-    },
-    {
-      argument: '-h',
-      argv: [
+        'generate',
+      ]),
+      await runBrand([
         'generate',
         '-h',
         'now',
-      ],
-    },
-    {
-      argument: 'render',
-      argv: [
-        'render',
-        '--help',
-      ],
-    },
-    {
-      argument: undefined,
-      argv: [
-        'generate',
-        'generate',
-      ],
-    },
-  ])(
-    'should refuse the run as a usage error, naming $argument, when it is run with $argv',
-    async ({ argument, argv }) => {
-      // Act
-      const run = await runBrand(argv);
-
-      // Assert
-      expect(run).toStrictEqual({
-        code: ExitCode.Usage,
-        errors: [
-          formatUsageFailure(argument),
-        ],
-        generations: 0,
-        output: [],
-      });
-    },
-  );
-
-  it.each([
-    {
-      code: ExitCode.Failure,
-      condition: 'the brand cannot be read',
-      failure: new UnreadableBrandError('brand.yaml'),
-      message: formatUnreadableFailure('brand.yaml'),
-    },
-    {
-      code: ExitCode.Failure,
-      condition: 'the brand is malformed',
-      failure: new MalformedBrandError([
-        'version',
-        'accent',
       ]),
-      message: formatMalformedFailure([
-        'version',
-        'accent',
-      ]),
-    },
-    {
-      code: ExitCode.Defect,
-      condition: 'anything else fails',
-      failure: new RangeError('broken'),
-      message: undefined,
-    },
-  ])(
-    'should end with its code and its message on the error stream when $condition',
-    async ({ code, failure, message }) => {
-      // Act
-      const run = await runBrand(
+      await runBrand(
         [
           'generate',
         ],
-        failure,
-      );
-
-      // Assert
-      expect(run).toStrictEqual({
-        code,
-        errors: [
-          message ?? formatDefect(failure),
+        new UnreadableBrandError('brand.yaml'),
+      ),
+      await runBrand(
+        [
+          'generate',
         ],
-        generations: 1,
-        output: [],
-      });
-    },
-  );
+        new MalformedBrandError([
+          'version',
+          'accent',
+        ]),
+      ),
+      await runBrand(
+        [
+          'generate',
+        ],
+        new RangeError('broken'),
+      ),
+      await runBrand(
+        [
+          'generate',
+        ],
+        'broken',
+      ),
+    ];
+
+    // Assert
+    expect(runs.join('\n')).toBe(await Bun.file(goldenFilePath).text());
+  });
 });

@@ -82,7 +82,7 @@ const listBookAnswers = (read: ReadBook, graph: ConceptGraph): BookAnswers => {
     conceptsWithoutContent: concepts.filter(
       (concept) => !(RecordId.checkIsQualified(concept) || contentConcepts.has(concept)),
     ),
-    reachedOnlyByPath: rules
+    reachedWithoutContent: rules
       .filter(({ about: { concept } }) => served.has(concept) && !servedWithRanges.has(concept))
       .map((rule) => rule.id),
     unmetered: rules

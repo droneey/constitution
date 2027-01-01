@@ -82,7 +82,7 @@ describe('task-group-run-by-its-prefix.sh', () => {
     ]);
   });
 
-  it('should stop and fail when a task fails', () => {
+  it('should stop and fail as the task does when one fails', () => {
     // Act
     const { calls, status } = runGroup([
       "_list_tasks) printf 'check:a\\ncheck:b\\ncheck:c\\n'",
@@ -90,7 +90,7 @@ describe('task-group-run-by-its-prefix.sh', () => {
     ]);
 
     // Assert
-    expect(status).toBe(1);
+    expect(status).toBe(3);
     expect(calls).toEqual([
       '_list_tasks',
       'check:a',

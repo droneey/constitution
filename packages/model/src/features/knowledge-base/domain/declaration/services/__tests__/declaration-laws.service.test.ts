@@ -168,6 +168,13 @@ describe('listOverrideFindings', () => {
       override: '{ rule: keep-short, level: off }',
     },
     {
+      condition: 'it names its rule with an empty book',
+      found: [
+        buildNotQualified('/keep-short'),
+      ],
+      override: '{ rule: /keep-short, level: off }',
+    },
+    {
       condition: 'it lowers a SHOULD rule to SHOULD',
       found: [
         buildNotLower('d', 'std/keep-named', 'should'),
@@ -214,19 +221,22 @@ describe('listOverrideFindings', () => {
       ],
       override: '{ chapter: std/python }',
     },
-  ])('should find an override that lowers nothing when $condition', ({ found, override }) => {
-    // Arrange
-    const record = buildDeclarationRecord(
-      `{ books: ["std:code", "std:style"], overrides: [${override}] }`,
-    );
-    const { contents } = readDeclaredBooks(record, library);
+  ])(
+    'should judge the form and the level of an override when $condition',
+    ({ found, override }) => {
+      // Arrange
+      const record = buildDeclarationRecord(
+        `{ books: ["std:code", "std:style"], overrides: [${override}] }`,
+      );
+      const { contents } = readDeclaredBooks(record, library);
 
-    // Act
-    const findings = listOverrideFindings(record, contents);
+      // Act
+      const findings = listOverrideFindings(record, contents);
 
-    // Assert
-    expect(findings).toStrictEqual(found);
-  });
+      // Assert
+      expect(findings).toStrictEqual(found);
+    },
+  );
 });
 
 describe('listNamesFindings', () => {

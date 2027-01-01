@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import { FindingReason } from '../../../finding/value-objects';
 import type { GrammarQuestion, GrammarReading, TreeRun } from '../fixture-run.value-object';
 import { FixtureOutcome, GrammarStatus, RegexMarker, TreeQuery } from '../fixture-run.value-object';
 
@@ -18,32 +19,49 @@ const query = {
   query: '(type_assertion)',
 };
 
-const buildInstalled = (
+const buildRead = (
   marks: readonly boolean[] | undefined,
   syntaxErrors: readonly number[],
 ): GrammarReading => ({
   queries: [
     marks,
   ],
-  status: GrammarStatus.Installed,
+  status: GrammarStatus.Read,
   syntaxErrors,
 });
 
+const wasm = new Uint8Array();
+
+const brought = new Map(
+  [
+    'typescript',
+    'tsx',
+  ].map((grammar) => [
+    grammar,
+    {
+      wasm,
+    },
+  ]),
+);
+
 describe('TreeQuery.listGrammarQuestions', () => {
-  it('should ask each grammar once, with every query that names it and every fixture, each once, positives first', () => {
+  it('should ask each grammar once, with every query that names it and every fixture, each once, positives first, and its file, and leave out one no book brings', () => {
     // Act
-    const questions = TreeQuery.listGrammarQuestions([
-      query,
-      {
-        ...query,
-        grammars: [
-          'typescript',
-        ],
-        marker: 'fork.any',
-        negatives: [],
-        query: '(identifier)',
-      },
-    ]);
+    const questions = TreeQuery.listGrammarQuestions(
+      [
+        query,
+        {
+          ...query,
+          grammars: [
+            'typescript',
+          ],
+          marker: 'fork.any',
+          negatives: [],
+          query: '(identifier)',
+        },
+      ],
+      brought,
+    );
 
     // Assert
     expect(questions).toStrictEqual([
@@ -57,6 +75,7 @@ describe('TreeQuery.listGrammarQuestions', () => {
           'const order = <Order>payload;',
           'const card = <Card>{title}</Card>;',
         ],
+        wasm,
       },
       {
         grammar: 'tsx',
@@ -67,16 +86,20 @@ describe('TreeQuery.listGrammarQuestions', () => {
           'const order = <Order>payload;',
           'const card = <Card>{title}</Card>;',
         ],
+        wasm,
       },
     ]);
   });
 });
 
-const questions = TreeQuery.listGrammarQuestions([
-  query,
-]);
+const questions = TreeQuery.listGrammarQuestions(
+  [
+    query,
+  ],
+  brought,
+);
 
-const clean = buildInstalled(
+const clean = buildRead(
   [
     true,
     false,
@@ -87,7 +110,7 @@ const clean = buildInstalled(
   ],
 );
 
-const unloaded = buildInstalled(
+const unloaded = buildRead(
   undefined,
   [
     0,
@@ -114,19 +137,18 @@ describe('TreeQuery.decideRuns', () => {
   }>([
     {
       asked: questions,
-      behaviour: 'list the grammar missing and fail every fixture',
-      condition: 'a grammar is missing',
+      behaviour: 'fail every fixture and list no grammar missing',
+      condition: 'a grammar is refused',
       readings: [
         clean,
         {
-          status: GrammarStatus.Missing,
+          refusal: FindingReason.GrammarNotWasm,
+          status: GrammarStatus.Refused,
         },
       ],
       run: {
         ...notRun,
-        missingGrammars: [
-          'tsx',
-        ],
+        missingGrammars: [],
       },
     },
     {
@@ -144,16 +166,19 @@ describe('TreeQuery.decideRuns', () => {
       },
     },
     {
-      asked: TreeQuery.listGrammarQuestions([
-        {
-          ...query,
-          grammars: [
-            'typescript',
-          ],
-        },
-      ]),
-      behaviour: 'take a grammar as missing',
-      condition: 'it was asked no question',
+      asked: TreeQuery.listGrammarQuestions(
+        [
+          {
+            ...query,
+            grammars: [
+              'typescript',
+            ],
+          },
+        ],
+        brought,
+      ),
+      behaviour: 'list the grammar missing and fail every fixture',
+      condition: 'no book brings a grammar, so it was asked of none',
       readings: [
         clean,
       ],
@@ -183,7 +208,7 @@ describe('TreeQuery.decideRuns', () => {
         'read each text in the grammar that parses it with the fewest errors, the first among equals',
       condition: 'the grammars parse the texts with different numbers of errors',
       readings: [
-        buildInstalled(
+        buildRead(
           [
             true,
             true,
@@ -234,15 +259,18 @@ describe('TreeQuery.decideRuns', () => {
     {
       asked: questions,
       condition: 'an installed grammar answers no reading of a text',
-      reading: buildInstalled([], []),
+      reading: buildRead([], []),
     },
     {
-      asked: TreeQuery.listGrammarQuestions([
-        {
-          ...query,
-          negatives: [],
-        },
-      ]),
+      asked: TreeQuery.listGrammarQuestions(
+        [
+          {
+            ...query,
+            negatives: [],
+          },
+        ],
+        brought,
+      ),
       condition: "a grammar was asked a question that lacks one of the query's texts",
       reading: clean,
     },

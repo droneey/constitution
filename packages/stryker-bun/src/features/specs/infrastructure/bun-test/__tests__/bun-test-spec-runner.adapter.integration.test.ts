@@ -23,6 +23,7 @@ import type { Files } from './bun-test-unit.fixtures.ts';
 import {
   COVERED_UNIT,
   crashWorkerDuringRun,
+  deadPid,
   emptyingSpecPath,
   litteringSpecPath,
   MISBEHAVING_UNIT,
@@ -60,6 +61,23 @@ runSpecRunnerSuite({
 });
 
 describe('createBunTestSpecRunnerAdapter', () => {
+  it('should remove the run folder a dead worker left before it runs anything', () => {
+    // Arrange
+    const tempFolderPath = layFiles({
+      [`stryker-bun-run-${deadPid}-a/file`]: '',
+    });
+
+    // Act
+    createBunTestSpecRunnerAdapter({
+      environment: {},
+      tempFolderPath,
+      unitFolderPath: tempFolderPath,
+    });
+
+    // Assert
+    expect(readdirSync(tempFolderPath)).toStrictEqual([]);
+  });
+
   it('should make the named mutant active in the specs', async () => {
     // Arrange
     const { runner } = createRunnerIn(UNIT);

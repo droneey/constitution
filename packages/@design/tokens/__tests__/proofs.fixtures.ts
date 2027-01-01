@@ -436,7 +436,6 @@ export {
   computeGridRemainder,
   computeLineHeightRemainder,
   contrastCases,
-  defaultModeName,
   definedTokenPaths,
   findOwnType,
   gridTokenPaths,

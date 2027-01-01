@@ -1,6 +1,7 @@
 export {
   checkIsHeading,
   createTextNode,
+  findLead,
   readHeadingText,
   readSummary,
   readTitle,

@@ -17,6 +17,7 @@ import {
   ValueKind,
 } from '@droneey/constitution-model';
 
+import { RulePart } from '../../domain/page/constants';
 import type { BookPage, BookTerm } from '../../domain/page/types';
 import { formatBookPage } from '../../domain/page/utils';
 import {
@@ -216,9 +217,9 @@ const renderRuleMarkdown = (index: BookIndex, rule: RuleRecord): string => {
     `### ${rule.id}`,
     facts.join(' · '),
     formatStatementText(index, rule),
-    '#### Why',
+    `#### ${RulePart.Why}`,
     rule.why,
-    '#### Examples',
+    `#### ${RulePart.Examples}`,
     rule.examples,
   ].join('\n\n');
 };

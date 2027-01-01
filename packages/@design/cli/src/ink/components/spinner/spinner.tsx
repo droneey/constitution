@@ -4,8 +4,8 @@ import { Box, Text } from 'ink';
 
 import { ELLIPSIS } from '../../../text';
 import { Glyph, Space, Tone } from '../../../theme';
+import { useSpinnerFrame } from '../../hooks';
 import { useTheme } from '../../providers';
-import { useSpinnerFrame } from './spinner.hooks';
 
 interface SpinnerProps {
   readonly label: string;
@@ -17,7 +17,9 @@ interface SpinnerProps {
  */
 function Spinner({ label }: SpinnerProps): ReactElement {
   const theme = useTheme();
-  const frame = useSpinnerFrame();
+  const frame = useSpinnerFrame({
+    isSpinning: true,
+  });
 
   return (
     <Box

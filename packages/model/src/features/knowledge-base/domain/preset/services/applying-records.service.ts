@@ -1,5 +1,5 @@
 import type { ReadBook } from '../../book/value-objects';
-import { BookValues, PresetBook } from '../../contents/value-objects';
+import { BookValues } from '../../contents/value-objects';
 import { listBoundRules } from '../../declaration/services';
 import type { DeclarationRecord } from '../../declaration/value-objects';
 import { Declaration } from '../../declaration/value-objects';
@@ -13,6 +13,7 @@ import { ChapterId } from '../../shelf/value-objects';
 import type { UnitFolder } from '../../unit/value-objects';
 import type { PresetBase, PresetEntry } from '../value-objects';
 import { BOOK_PRESETS_FOLDER } from '../value-objects';
+import { PresetBook } from './preset-book.service';
 
 interface ProjectUnit {
   readonly folder: UnitFolder;
@@ -74,7 +75,7 @@ const compareWriters = (a: Writer, b: Writer): number =>
   compareCodePoints(a.entry?.rule ?? '', b.entry?.rule ?? '') ||
   compareCodePoints(a.record.presetFile, b.record.presetFile);
 
-const listWriters = (
+const readWriters = (
   record: DeclarationRecord,
   books: readonly ShelfBook[],
   library: readonly ReadBook[],
@@ -139,14 +140,14 @@ const listWriters = (
   };
 };
 
-const listApplyingUnit = (unit: ProjectUnit, books: readonly ShelfBook[]): ApplyingUnit => {
+const readApplyingUnit = (unit: ProjectUnit, books: readonly ShelfBook[]): ApplyingUnit => {
   const listed =
     unit.record === undefined
       ? {
           reading: undefined,
           writers: [],
         }
-      : listWriters(unit.record, books, unit.library);
+      : readWriters(unit.record, books, unit.library);
 
   return {
     folder: unit.folder,
@@ -157,4 +158,4 @@ const listApplyingUnit = (unit: ProjectUnit, books: readonly ShelfBook[]): Apply
 };
 
 export type { ApplyingUnit, ProjectUnit, Writer };
-export { listApplyingUnit, listShelfBooks, writeRecordKey };
+export { listShelfBooks, readApplyingUnit, writeRecordKey };

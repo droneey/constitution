@@ -63,14 +63,13 @@ describe('joinRequiredBooks', () => {
     ]);
   });
 
-  it('should hold each book a reached requirement names that the library lacks, once, though not a lacking slice', () => {
+  it('should hold each book a reached requirement names that the library lacks, once, though not a lacking slice nor the own book', () => {
     // Act
     const { absent } = joinRequiredBooks(ownBook, library);
 
     // Assert
     expect(absent).toStrictEqual([
       buildBookId('ghost'),
-      buildBookId('std'),
       buildBookId('gone'),
     ]);
   });

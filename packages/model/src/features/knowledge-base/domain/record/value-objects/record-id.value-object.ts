@@ -1,4 +1,4 @@
-import type { Brand } from '../../shelf/value-objects';
+import type { Brand } from '../../shared/types';
 import { BookId } from '../../shelf/value-objects';
 
 type QualifiedId = Brand<string, 'QualifiedId'>;

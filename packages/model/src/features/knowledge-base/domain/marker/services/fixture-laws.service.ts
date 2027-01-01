@@ -7,8 +7,9 @@ import {
   presetsVariable,
   RENAMED_PRESETS_FOLDER,
 } from '../../preset/value-objects';
-import type { MarkerPattern, MarkerRecord, TreeQuery, TreeRun } from '../value-objects';
+import type { MarkerPattern, MarkerRecord, TreeRun } from '../value-objects';
 import { FixtureOutcome, RegexMarker } from '../value-objects';
+import { renderContent } from './content-pattern.service';
 
 // Why: an event is raised by its tool, so no fixture runs on it.
 type FixturePattern = Exclude<
@@ -167,22 +168,6 @@ const runGlobMarker = (
   ];
 };
 
-const renderContent = (
-  values: BookValues,
-  marker: MarkerRecord,
-  pattern: string | undefined,
-): string | undefined => {
-  const conditions = BookValues.getMarkerConditions(values, marker);
-
-  return pattern === undefined
-    ? undefined
-    : BookValues.renderPattern(values, pattern, {
-        conditions,
-        declared: conditions,
-        isGlob: false,
-      });
-};
-
 const runMarker = (
   values: BookValues,
   read: {
@@ -253,11 +238,14 @@ const listOutcomeFindings = (marker: MarkerRecord, run: FixtureCase): readonly F
 
 interface FixtureRead {
   readonly markers: readonly MarkerRecord[];
+  readonly own: readonly MarkerRecord[];
   readonly trees: ReadonlyMap<string, TreeRun>;
 }
 
+// Why: a required book's markers are its author's to prove, so only the book's own run their samples,
+// whatever book gives the concept they find.
 const listFixtureFindings = (values: BookValues, read: FixtureRead): readonly Finding[] =>
-  read.markers.flatMap((marker) => {
+  read.own.flatMap((marker) => {
     const { pattern } = marker;
 
     if (pattern?.form === MarkerForm.Event) {
@@ -298,35 +286,4 @@ const listFixtureFindings = (values: BookValues, read: FixtureRead): readonly Fi
     ];
   });
 
-const listTreeQueries = (
-  values: BookValues,
-  markers: readonly MarkerRecord[],
-): readonly TreeQuery[] =>
-  markers.flatMap((marker) => {
-    const { pattern } = marker;
-
-    if (
-      pattern?.form !== MarkerForm.TreeSitter ||
-      pattern.grammars.length === 0 ||
-      pattern.query === undefined ||
-      pattern.query.trim() === ''
-    ) {
-      return [];
-    }
-
-    const query = renderContent(values, marker, pattern.query);
-
-    return query === undefined
-      ? []
-      : [
-          {
-            grammars: pattern.grammars,
-            marker: marker.id,
-            negatives: marker.negatives,
-            positives: marker.positives,
-            query,
-          },
-        ];
-  });
-
-export { listFixtureFindings, listTreeQueries, renderContent };
+export { listFixtureFindings };

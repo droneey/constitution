@@ -1,20 +1,22 @@
-import { checkIsLayer, Layer } from '../../chapter/value-objects';
+import { checkIsLayer, Layer, layerOrder } from '../../chapter/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { createFinding, FindingCode, FindingReason, LawFamily } from '../../finding/value-objects';
 import { BOOK_PRESETS_FOLDER } from '../../preset/value-objects';
 import { Place } from '../../record/value-objects';
 import { compareCodePoints } from '../../shared/utils';
-import { ChapterId, coreChapter } from '../../shelf/value-objects';
+import { ChapterId, coreChapter, SliceName } from '../../shelf/value-objects';
 import type { BookFileAt, BookTree, ChapterFolder } from '../value-objects';
 import {
   BOOK_FILE,
   CHAPTER_FILE,
   CHAPTER_MARK,
   FileRole,
+  GRAMMAR_EXTENSION,
+  GRAMMARS_FOLDER,
   placeFiles,
   RULE_EXTENSION,
   RULES_FOLDER,
-  SLICE_MARK,
+  readGrammarName,
 } from '../value-objects';
 
 interface Folder {
@@ -57,11 +59,13 @@ const listFolders = (paths: readonly string[]): ReadonlyMap<string, Folder> => {
   return folders;
 };
 
+const checkIsHidden = (name: string): boolean => name.startsWith('.');
+
 const sortNames = (names: Iterable<string>): string[] =>
   [
     ...names,
   ]
-    .filter((name) => !name.startsWith('.'))
+    .filter((name) => !checkIsHidden(name))
     .sort(compareCodePoints);
 
 const createTreeFinding = (
@@ -186,7 +190,7 @@ const readLevelFolder = (walk: Walk, level: LevelAt, name: string): void => {
   const full = join(level.path, name);
   const chapter = level.chain.at(-1) ?? coreChapter;
 
-  if (name.startsWith(SLICE_MARK)) {
+  if (SliceName.checkIsMarked(name)) {
     readSlice(
       walk,
       {
@@ -317,12 +321,43 @@ const readLayer = (walk: Walk, layer: Layer): void => {
   }
 };
 
+const findNotGrammar = (code: FindingCode, path: string): Finding =>
+  createTreeFinding(code, path, [
+    FindingReason.NotGrammarFile,
+  ]);
+
+const readGrammars = (walk: Walk): void => {
+  const folder = getFolder(walk, GRAMMARS_FOLDER);
+
+  walk.findings.push(
+    ...sortNames(folder.files)
+      .map((name) => join(GRAMMARS_FOLDER, name))
+      .filter((path) => readGrammarName(path) === undefined)
+      .map((path) => findNotGrammar(FindingCode.UnknownFile, path)),
+    ...sortNames(folder.folders).map((name) =>
+      findNotGrammar(FindingCode.UnknownFolder, join(GRAMMARS_FOLDER, name)),
+    ),
+  );
+};
+
+const checkIsMisplacedGrammar = (path: string): boolean =>
+  path.endsWith(GRAMMAR_EXTENSION) &&
+  layerOrder.some((layer) => path.startsWith(`${layer}/`)) &&
+  !path.split('/').some(checkIsHidden);
+
 const readBookTree = (name: string, paths: readonly string[]): BookTree => {
+  // Why: a grammar in a layer is told by its path alone,
+  // so no folder it lies in takes it for a file of its own.
+  const misplaced = paths.filter(checkIsMisplacedGrammar);
   const walk: Walk = {
     chapters: new Map(),
     files: [],
-    findings: [],
-    folders: listFolders(paths),
+    findings: misplaced.toSorted(compareCodePoints).map((path) =>
+      createTreeFinding(FindingCode.UnknownFile, path, [
+        FindingReason.GrammarOutsideFolder,
+      ]),
+    ),
+    folders: listFolders(paths.filter((path) => !checkIsMisplacedGrammar(path))),
   };
 
   if (paths.includes(BOOK_FILE)) {
@@ -338,6 +373,10 @@ const readBookTree = (name: string, paths: readonly string[]): BookTree => {
     walk.findings.push(createTreeFinding(FindingCode.BookRecordMissing, name));
   }
 
+  if (getFolder(walk, '').files.has(GRAMMARS_FOLDER)) {
+    walk.findings.push(findNotGrammar(FindingCode.UnknownFile, GRAMMARS_FOLDER));
+  }
+
   for (const top of sortNames(getFolder(walk, '').folders)) {
     if (top === Layer.Core) {
       readLevel(walk, {
@@ -347,6 +386,8 @@ const readBookTree = (name: string, paths: readonly string[]): BookTree => {
       });
     } else if (checkIsLayer(top)) {
       readLayer(walk, top);
+    } else if (top === GRAMMARS_FOLDER) {
+      readGrammars(walk);
     } else if (checkHoldsChapter(walk, top)) {
       walk.findings.push(
         createTreeFinding(FindingCode.UnknownFolder, top, [

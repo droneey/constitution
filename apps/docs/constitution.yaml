@@ -2,6 +2,7 @@ books:
   - ./node_modules/@droneey/constitution-book-standard:code
   - ./node_modules/@droneey/constitution-book-standard:architecture
   - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-standard:authoring
   - ./node_modules/@droneey/constitution-book-stryker-bun:code
   - docs:code
   - docs:workflow

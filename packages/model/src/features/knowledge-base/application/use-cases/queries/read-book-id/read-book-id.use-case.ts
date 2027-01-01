@@ -14,6 +14,7 @@ const createReadBookId =
     createReadBook(ports)({
       // Stryker disable next-line ConditionalExpression,MethodExpression: book.yaml alone gives the id, so the rest is left unread
       files: book.files.filter(({ path }) => path === BOOK_FILE),
+      grammars: [],
       name: book.name,
     }).book?.id;
 

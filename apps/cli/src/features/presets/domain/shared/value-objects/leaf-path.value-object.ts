@@ -4,20 +4,20 @@ import { Tree } from './tree.value-object';
 
 type Segment =
   | {
-      readonly k: string;
+      readonly key: string;
     }
   | {
-      readonly f: string;
-      readonly v: string;
+      readonly field: string;
+      readonly equals: string;
     }
   | {
-      readonly i: YamlValue;
+      readonly item: YamlValue;
     };
 
 type KeyedSegment = Extract<
   Segment,
   {
-    readonly f: string;
+    readonly field: string;
   }
 >;
 
@@ -44,77 +44,40 @@ const notFound = {
 // Why: a segment is written with its fields in one order, `k`, then `f` and `v`, then `i`,
 // so equal paths give one text.
 const writeSegment = (segment: Segment): unknown => {
-  if ('k' in segment) {
+  if ('key' in segment) {
     return {
-      k: segment.k,
+      k: segment.key,
     };
   }
 
-  if ('f' in segment) {
+  if ('field' in segment) {
     return {
-      f: segment.f,
-      v: segment.v,
+      f: segment.field,
+      v: segment.equals,
     };
   }
 
   return {
-    i: Tree.convertToPlain(segment.i),
+    i: Tree.convertToPlain(segment.item),
   };
-};
-
-const readSegment = (plain: unknown): Segment | undefined => {
-  if (typeof plain !== 'object' || plain === null) {
-    return;
-  }
-
-  const k: unknown = Reflect.get(plain, 'k');
-  const f: unknown = Reflect.get(plain, 'f');
-  const v: unknown = Reflect.get(plain, 'v');
-
-  if (typeof k === 'string') {
-    return {
-      k,
-    };
-  }
-
-  if (typeof f === 'string' && typeof v === 'string') {
-    return {
-      f,
-      v,
-    };
-  }
-
-  return 'i' in plain
-    ? {
-        i: Tree.convertFromPlain(Reflect.get(plain, 'i')),
-      }
-    : undefined;
 };
 
 const write = (path: LeafPath): unknown => path.map(writeSegment);
 
-const read = (plain: unknown): LeafPath | undefined => {
-  if (!Array.isArray(plain)) {
-    return;
-  }
-
-  const segments = plain.map(readSegment);
-
-  return segments.every((segment) => segment !== undefined) ? segments : undefined;
-};
-
 const writeKey = (path: LeafPath): string => JSON.stringify(write(path));
 
 const checkIsKeyedMatch = (listed: YamlValue, segment: KeyedSegment): boolean =>
-  listed instanceof Map && listed.has(segment.f) && String(listed.get(segment.f)) === segment.v;
+  listed instanceof Map &&
+  listed.has(segment.field) &&
+  String(listed.get(segment.field)) === segment.equals;
 
 // Why: a step into a list finds a keyed item by its key, the first one, as a tool reads it.
 const step = (node: YamlValue, segment: Segment): Found => {
-  if ('k' in segment) {
-    return node instanceof Map && node.has(segment.k)
+  if ('key' in segment) {
+    return node instanceof Map && node.has(segment.key)
       ? {
           status: FindStatus.Found,
-          value: node.get(segment.k),
+          value: node.get(segment.key),
         }
       : notFound;
   }
@@ -124,9 +87,9 @@ const step = (node: YamlValue, segment: Segment): Found => {
   }
 
   const listed =
-    'f' in segment
+    'field' in segment
       ? node.find((each) => checkIsKeyedMatch(each, segment))
-      : node.find((each) => Tree.checkIsEqual(each, segment.i));
+      : node.find((each) => Tree.checkIsEqual(each, segment.item));
 
   return listed === undefined
     ? notFound
@@ -146,6 +109,19 @@ const find = (tree: YamlValue, path: LeafPath): Found =>
     },
   );
 
+const findValue = (tree: YamlValue, path: LeafPath): YamlValue => {
+  const found = find(tree, path);
+
+  // Stryker disable next-line ConditionalExpression: a missing leaf has no value to give
+  return found.status === FindStatus.Found ? found.value : undefined;
+};
+
+const checkIsItem = (path: LeafPath): boolean => {
+  const last = path.at(-1);
+
+  return last !== undefined && 'item' in last;
+};
+
 interface PathStart {
   readonly path: LeafPath;
   readonly start: LeafPath;
@@ -164,11 +140,11 @@ const checkStartsWith = ({ path, start }: PathStart): boolean =>
   );
 
 const LeafPath = {
+  checkIsItem,
   checkIsKeyedMatch,
   checkStartsWith,
   find,
-  read,
-  readKey: (key: string): LeafPath => read(JSON.parse(key)) ?? [],
+  findValue,
   write,
   writeKey,
 };

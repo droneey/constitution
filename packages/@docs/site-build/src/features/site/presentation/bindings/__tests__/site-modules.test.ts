@@ -184,6 +184,28 @@ describe('createSiteModules', () => {
     expect(markdown).toBe(expected);
   });
 
+  it('should read no page when the module is of another plugin', () => {
+    // Arrange
+    let builds = 0;
+    const plugin = createPlugin(() => {
+      builds += 1;
+
+      return pages;
+    });
+
+    // Act
+    const served = plugin.load('\0other-plugin/module');
+
+    // Assert
+    expect({
+      builds,
+      served,
+    }).toStrictEqual({
+      builds: 0,
+      served: undefined,
+    });
+  });
+
   it('should build the pages once however many modules are served', () => {
     // Arrange
     let builds = 0;

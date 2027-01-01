@@ -17,36 +17,8 @@ interface Reports {
   readonly notes: readonly Finding[];
 }
 
-const loadGrammar = (packageName: string, name: string): Uint8Array =>
-  new Uint8Array(readFileSync(join('node_modules', packageName, `tree-sitter-${name}.wasm`)));
-
 const syntaxTrees = await createSyntaxTrees(
-  new Map([
-    [
-      'typescript',
-      loadGrammar('tree-sitter-typescript', 'typescript'),
-    ],
-    [
-      'tsx',
-      loadGrammar('tree-sitter-typescript', 'tsx'),
-    ],
-    [
-      'css',
-      loadGrammar('tree-sitter-css', 'css'),
-    ],
-    [
-      'bash',
-      loadGrammar('tree-sitter-bash', 'bash'),
-    ],
-    [
-      'python',
-      loadGrammar('tree-sitter-python', 'python'),
-    ],
-    [
-      'html',
-      loadGrammar('tree-sitter-html', 'html'),
-    ],
-  ]),
+  join('node_modules', 'web-tree-sitter', 'web-tree-sitter.wasm'),
 );
 
 const yamlReader = createYamlReader();

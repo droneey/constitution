@@ -1,11 +1,19 @@
 import {
   MarkNamespace,
+  SplitPart,
   writeMark,
   YamlKind,
   YamlRefusal,
 } from '../../domain/document/value-objects';
 import { FindingReason } from '../../domain/finding/value-objects';
-import { FORMAT_TAGS, PresetTag, VALUE_TAGS } from '../../domain/preset/value-objects';
+import {
+  excludeVariable,
+  FORMAT_TAGS,
+  membersVariable,
+  PresetTag,
+  UnitValue,
+  VALUE_TAGS,
+} from '../../domain/preset/value-objects';
 
 type Describe = (subject: string, values: readonly string[]) => string;
 
@@ -16,13 +24,11 @@ const writeList = (values: readonly string[]): string =>
 
 const writeTags = (tags: readonly PresetTag[]): string => tags.map((tag) => `!${tag}`).join(', ');
 
-const unitTop = writeMark(MarkNamespace.Unit, 'top');
-const unitLeaf = writeMark(MarkNamespace.Unit, 'leaf');
-const unitMembers = writeMark(MarkNamespace.Unit, 'members');
-const unitExclude = writeMark(MarkNamespace.Unit, 'exclude');
+const unitTop = writeMark(MarkNamespace.Unit, UnitValue.Top);
+const unitLeaf = writeMark(MarkNamespace.Unit, UnitValue.Leaf);
 const markerConcept = writeMark(MarkNamespace.Marker, '<concept>');
-const markerInclude = writeMark(MarkNamespace.Marker, '<concept>.include');
-const markerExclude = writeMark(MarkNamespace.Marker, '<concept>.exclude');
+const markerInclude = writeMark(MarkNamespace.Marker, `<concept>.${SplitPart.Include}`);
+const markerExclude = writeMark(MarkNamespace.Marker, `<concept>.${SplitPart.Exclude}`);
 
 const kindMessages = {
   [YamlKind.Boolean]: 'a boolean',
@@ -94,9 +100,9 @@ const reasonMessages = {
   [FindingReason.GoneFolders]: (subject, [variable = '']) =>
     `${subject}: \`${variable}\` is gone; a unit's place among folders is a marker's (${markerConcept}), or review's`,
   [FindingReason.GoneIsRoot]: (subject, [variable = '']) =>
-    `${subject}: \`${variable}\` is gone; a setting for a unit that holds others is a plain key whose value reads ${unitMembers}`,
+    `${subject}: \`${variable}\` is gone; a setting for a unit that holds others is a plain key whose value reads ${membersVariable}`,
   [FindingReason.GoneMembers]: (subject, [variable = '']) =>
-    `${subject}: \`${variable}\` is gone; write ${unitMembers}, a whole list item`,
+    `${subject}: \`${variable}\` is gone; write ${membersVariable}, a whole list item`,
   [FindingReason.GoneNamespace]: (subject, [variable = '']) =>
     `${subject}: \`${variable}\` is gone; a condition is \`with\`, and a file's unit a start (${unitTop}/, ${unitLeaf}/)`,
   [FindingReason.GoneRun]: (subject, [variable = '']) =>
@@ -111,11 +117,20 @@ const reasonMessages = {
   [FindingReason.GuardLeaf]: (subject, [key = '', path = '']) =>
     `${subject}: \`${key}\`: a \`?\` guard is gone, and \`with\` is the only condition; write ${unitLeaf}/${path}`,
   [FindingReason.GuardMembers]: (subject, [key = '', path = '']) =>
-    `${subject}: \`${key}\`: a \`?\` guard is gone, and \`with\` is the only condition; write ${path}, a plain key whose value reads ${unitMembers}`,
+    `${subject}: \`${key}\`: a \`?\` guard is gone, and \`with\` is the only condition; write ${path}, a plain key whose value reads ${membersVariable}`,
   [FindingReason.GuardTop]: (subject, [key = '', path = '']) =>
     `${subject}: \`${key}\`: a \`?\` guard is gone, and \`with\` is the only condition; write ${unitTop}/${path}`,
   [FindingReason.GuardWith]: (subject, [key = '']) =>
     `${subject}: \`${key}\`: a \`?\` guard is gone, and \`with\` is the only condition; a unit start (${unitTop}/, ${unitLeaf}/) says where a file lies`,
+  [FindingReason.GrammarIncompatible]: (subject) =>
+    `${subject}: the parser does not read this grammar: it was built for another version, or fails as it reads`,
+  [FindingReason.GrammarNotAlone]: (subject) =>
+    `${subject}: it holds no language, or asks for more than a grammar may, such as to run code, load a library or print`,
+  [FindingReason.GrammarNotWasm]: (subject) => `${subject}: it is no WebAssembly module`,
+  [FindingReason.GrammarOutsideFolder]: (subject) =>
+    `${subject}: a layer holds no \`.wasm\` file; a grammar lies in \`grammars/\` at the book's top`,
+  [FindingReason.GrammarUnread]: (subject) =>
+    `${subject}: the grammar was not read: it is no plain file, or larger than a grammar may be`,
   [FindingReason.Instance]: () => 'its instance',
   [FindingReason.Leak]: (subject, [concept = '', , file = '']) =>
     `${subject}: in \`${file}\`, the split of \`${concept}\` leaks: a list misses a \`!\` glob of the split or holds a glob after a \`!\``,
@@ -135,11 +150,13 @@ const reasonMessages = {
     `${subject}: a chapter level holds only chapters (\`@\`) and slices (\`_\`)`,
   [FindingReason.NotGeneratorValue]: (subject, [variable = '']) =>
     `${subject}: \`${variable}\` is no value the generator writes`,
+  [FindingReason.NotGrammarFile]: (subject) =>
+    `${subject}: \`grammars/\` holds only grammars, each a file named \`<name>.wasm\` in lower-case letters, digits, \`-\` and \`_\`, the first a letter or a digit`,
   [FindingReason.NotLayer]: (subject) => `${subject}: a folder that holds a chapter is a layer`,
   [FindingReason.OverrideExpected]: (subject, [field = '']) =>
     `${subject}: \`${field}\` is \`{ rule | chapter, level, reason }\``,
   [FindingReason.OverrideNotQualified]: (subject, [field = '', rule = '']) =>
-    `${subject}: \`${field}\` names \`${rule}\` bare; write \`<book>/<rule id>\` or \`<book>/<chapter>\``,
+    `${subject}: \`${field}\` names \`${rule}\`, which is no \`<book>/<rule id>\` or \`<book>/<chapter>\``,
   [FindingReason.Partial]: (subject, [concept = '', , file = '']) =>
     `${subject}: in \`${file}\`, the split of \`${concept}\` writes one form without the other, or both in one list`,
   [FindingReason.Pattern]: () => 'its pattern',
@@ -157,7 +174,7 @@ const reasonMessages = {
   [FindingReason.RegexOutsideCore]: (subject, [field = '', ...constructs]) =>
     `${subject}: \`${field}\` holds a construct outside the core all engines share: ${writeList(constructs)}`,
   [FindingReason.RegexPlaceExpected]: (subject, [tag = '']) =>
-    `${subject}: \`${tag}\` is '${markerConcept}', '${writeMark(MarkNamespace.Marker, '<whole>')}/${writeMark(MarkNamespace.Marker, '<part>')}', a list of them, '${unitExclude}', or a text that reads a parameter and no place`,
+    `${subject}: \`${tag}\` is '${markerConcept}', '${writeMark(MarkNamespace.Marker, '<whole>')}/${writeMark(MarkNamespace.Marker, '<part>')}', a list of them, '${excludeVariable}', or a text that reads a parameter and no place`,
   [FindingReason.RoleExpected]: (subject, [field = '']) =>
     `${subject}: \`${field}\` is \`{ id, concept }\``,
   [FindingReason.RulesOutsideSlice]: (subject) => `${subject}: rules lie in a slice, always`,
@@ -169,7 +186,9 @@ const reasonMessages = {
   [FindingReason.SplitNotWhole]: (subject, [text = '']) =>
     `${subject}: \`${text}\`: ${markerInclude} and ${markerExclude} are only a whole list item`,
   [FindingReason.SplitPartUnknown]: (subject, [variable = '']) =>
-    `${subject}: \`${variable}\` is no part of a place; the parts are ${markerInclude} and ${markerExclude}`,
+    `${subject}: \`${variable}\` is no part of a place; the parts are ${Object.values(SplitPart)
+      .map((part) => writeMark(MarkNamespace.Marker, `<concept>.${part}`))
+      .join(', ')}`,
   [FindingReason.TagCommandsRetired]: (subject, [tag = '']) =>
     `${subject}: \`!${tag}\` is retired; write one script per tool under the group prefix, run by the runner's prefix group`,
   [FindingReason.TagInheritsRetired]: (subject, [tag = '']) =>
@@ -215,7 +234,9 @@ const reasonMessages = {
   [FindingReason.UnitStartTwice]: (subject, [key = '']) =>
     `${subject}: \`${key}\` holds two unit starts, and a file key begins with one`,
   [FindingReason.UnitValuesClosed]: (subject, [variable = '']) =>
-    `${subject}: \`${variable}\` is no unit value; the unit values are ${unitTop}, ${unitLeaf}, ${unitMembers} and ${unitExclude}`,
+    `${subject}: \`${variable}\` is no unit value; the unit values are ${Object.values(UnitValue)
+      .map((name) => writeMark(MarkNamespace.Unit, name))
+      .join(', ')}`,
 } satisfies Readonly<Record<Exclude<FindingReason, VariedReason>, Describe>>;
 
 const writeUnknownKindMessage = ([kind = '']: readonly string[]): string => `\`${kind}\``;

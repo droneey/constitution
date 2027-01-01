@@ -11,8 +11,6 @@
       tsconfigFile: stryker-has-no-tsconfig.json
       timeoutMS: 10000
       concurrency: 75%
-      ignorePatterns:
-        - /${constitution.path}
   - with:
       - git
       - typescript

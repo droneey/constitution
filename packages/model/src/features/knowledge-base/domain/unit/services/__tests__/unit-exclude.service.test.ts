@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
+import { readGlobList } from '../../../place/value-objects';
 import { requireDefined } from '../../../shared/utils';
 import { UnitFolder } from '../../value-objects';
 import type { UnitExclude } from '../unit-exclude.service';
 import { checkIsExcluded, listUnits } from '../unit-exclude.service';
 
 const buildUnit = (folder: string, ...globs: readonly string[]): UnitExclude => ({
-  exclude: globs,
+  exclude: readGlobList(globs),
   folder: requireDefined(UnitFolder.read(folder), 'a fixture folder is relative'),
 });
 

@@ -17,7 +17,7 @@ main() {
   local type
   local subject
 
-  header="$(head -n 1 "${message_file}")"
+  header="$(head -n 1 -- "${message_file}")"
   type="$(sed -n "${TYPE_OF_HEADER}" <<<"${header}")"
   subject="$(sed -n "${SUBJECT_OF_HEADER}" <<<"${header}")"
 

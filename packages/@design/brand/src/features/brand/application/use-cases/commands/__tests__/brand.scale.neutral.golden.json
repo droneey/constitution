@@ -1,0 +1,104 @@
+{
+  "description": "The accent's scale, generated from brand.yaml by @droneey/design-brand: eleven steps from 50 to 950 at no chroma, the neutral greys. It replaces the default scale of @droneey/design-tokens, color.brand, and nothing else.",
+  "steps": [
+    {
+      "colour": {
+        "lightness": 0.97,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.97 0 0)"
+      },
+      "name": "50"
+    },
+    {
+      "colour": {
+        "lightness": 0.94,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.94 0 0)"
+      },
+      "name": "100"
+    },
+    {
+      "colour": {
+        "lightness": 0.88,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.88 0 0)"
+      },
+      "name": "200"
+    },
+    {
+      "colour": {
+        "lightness": 0.82,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.82 0 0)"
+      },
+      "name": "300"
+    },
+    {
+      "colour": {
+        "lightness": 0.72,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.72 0 0)"
+      },
+      "name": "400"
+    },
+    {
+      "colour": {
+        "lightness": 0.61,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.61 0 0)"
+      },
+      "name": "500"
+    },
+    {
+      "colour": {
+        "lightness": 0.5,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.5 0 0)"
+      },
+      "name": "600"
+    },
+    {
+      "colour": {
+        "lightness": 0.42,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.42 0 0)"
+      },
+      "name": "700"
+    },
+    {
+      "colour": {
+        "lightness": 0.34,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.34 0 0)"
+      },
+      "name": "800"
+    },
+    {
+      "colour": {
+        "lightness": 0.27,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.27 0 0)"
+      },
+      "name": "900"
+    },
+    {
+      "colour": {
+        "lightness": 0.21,
+        "chroma": 0,
+        "hue": 0,
+        "hex": "oklch(0.21 0 0)"
+      },
+      "name": "950"
+    }
+  ]
+}

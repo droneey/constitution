@@ -1,8 +1,8 @@
 import type { YamlValue } from '@droneey/constitution-model';
 import type { Node } from 'jsonc-parser';
 
-import type { Edit, LeafPath } from '../../domain/shared/value-objects';
-import { EditKind, Tree } from '../../domain/shared/value-objects';
+import type { Edit } from '../../domain/shared/value-objects';
+import { EditKind, LeafPath, Tree } from '../../domain/shared/value-objects';
 import type { EditSpliced, Span } from '../../domain/splice/value-objects';
 import { FileText, TextLines } from '../../domain/splice/value-objects';
 import type { Layout } from './jsonc-tree.utils';
@@ -22,25 +22,17 @@ const findNodeEnd = (node: Node): number => node.offset + node.length;
 const { readChildren, readKey, readValueNode } = JsonTree;
 
 const stepTo = (node: Node, segment: LeafPath[number]): Node | undefined => {
-  if ('k' in segment) {
+  if ('key' in segment) {
     return node.type === 'object'
-      ? readChildren(node).find((property) => readKey(property) === segment.k)
+      ? readChildren(node).find((property) => readKey(property) === segment.key)
       : undefined;
   }
 
   const items = node.type === 'array' ? readChildren(node) : [];
 
-  return 'f' in segment
-    ? items.find((each) => {
-        const listed = JsonTree.readNode(each);
-
-        return (
-          listed instanceof Map &&
-          listed.has(segment.f) &&
-          String(listed.get(segment.f)) === segment.v
-        );
-      })
-    : items.find((each) => Tree.checkIsEqual(JsonTree.readNode(each), segment.i));
+  return 'field' in segment
+    ? items.find((each) => LeafPath.checkIsKeyedMatch(JsonTree.readNode(each), segment))
+    : items.find((each) => Tree.checkIsEqual(JsonTree.readNode(each), segment.item));
 };
 
 const findEntry = (root: Node | undefined, path: LeafPath): Node | undefined =>
@@ -55,19 +47,6 @@ interface Splicing {
   readonly text: string;
 }
 
-const createSpliced = (
-  splicing: Splicing,
-  replacements: readonly (Span & {
-    readonly text: string;
-  })[],
-): EditSpliced =>
-  FileText.editSpliced(
-    replacements
-      .toSorted((left, right) => right.start - left.start)
-      .reduce((text, replacement) => TextLines.replace(text, replacement), splicing.text),
-    replacements,
-  );
-
 const setValue = (splicing: Splicing, entry: Node, setting: YamlValue): EditSpliced => {
   const node = readValueNode(entry);
   const written = JsonTree.write(setting, {
@@ -77,7 +56,7 @@ const setValue = (splicing: Splicing, entry: Node, setting: YamlValue): EditSpli
 
   return written === undefined
     ? FileText.notSpliced
-    : createSpliced(splicing, [
+    : FileText.spliceAll(splicing.text, [
         {
           end: findNodeEnd(node),
           start: node.offset,
@@ -110,7 +89,7 @@ const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
   }
 
   if (!interior.includes('\n')) {
-    return createSpliced(splicing, [
+    return FileText.spliceAll(splicing.text, [
       {
         end: closing,
         start: container.offset + 1,
@@ -119,7 +98,7 @@ const insertIntoEmpty = (splicing: Splicing, added: NewEntry): EditSpliced => {
     ]);
   }
 
-  return createSpliced(splicing, [
+  return FileText.spliceAll(splicing.text, [
     {
       end: TextLines.findLineStart(splicing.text, closing),
       start: TextLines.findLineStart(splicing.text, closing),
@@ -160,7 +139,7 @@ const insertAfterComma = (
       })
     : after.comma + 1;
 
-  return createSpliced(splicing, [
+  return FileText.spliceAll(splicing.text, [
     {
       end: at,
       start: at,
@@ -208,7 +187,7 @@ const insertEntry = (splicing: Splicing, added: NewEntry): EditSpliced => {
   });
 
   return isOwnLine && hasComment
-    ? createSpliced(splicing, [
+    ? FileText.spliceAll(splicing.text, [
         {
           end: findNodeEnd(last),
           start: findNodeEnd(last),
@@ -220,7 +199,7 @@ const insertEntry = (splicing: Splicing, added: NewEntry): EditSpliced => {
           text: `${gap}${entry}`,
         },
       ])
-    : createSpliced(splicing, [
+    : FileText.spliceAll(splicing.text, [
         {
           end: findNodeEnd(last),
           start: findNodeEnd(last),
@@ -252,11 +231,11 @@ const takeLine = (text: string, span: Span): Span => {
       };
 };
 
-const removeSpan = (splicing: Splicing, spans: readonly Span[]): EditSpliced =>
+const removeSpans = (splicing: Splicing, spans: readonly Span[]): EditSpliced =>
   spans.some((span) => JsonTree.checkHoldsComment(splicing.text, span))
     ? FileText.notSpliced
-    : createSpliced(
-        splicing,
+    : FileText.spliceAll(
+        splicing.text,
         spans.map((span) => ({
           ...span,
           text: '',
@@ -280,7 +259,7 @@ const removeEntry = (splicing: Splicing, { container, entry }: HeldEntry): EditS
   });
 
   if (index < siblings.length - 1 || previous === undefined) {
-    return removeSpan(splicing, [
+    return removeSpans(splicing, [
       own,
     ]);
   }
@@ -289,13 +268,13 @@ const removeEntry = (splicing: Splicing, { container, entry }: HeldEntry): EditS
   const gap = text.slice(previousComma + 1, own.start);
 
   return !gap.includes('\n') && gap.trim() === ''
-    ? removeSpan(splicing, [
+    ? removeSpans(splicing, [
         {
           end: entry.offset + entry.length,
           start: previousComma,
         },
       ])
-    : removeSpan(splicing, [
+    : removeSpans(splicing, [
         {
           end: previousComma + 1,
           start: previousComma,
@@ -338,10 +317,10 @@ const setEdit = (
     return setValue(splicing, entry, edit.value);
   }
 
-  return last !== undefined && 'k' in last && parent?.type === 'object'
+  return last !== undefined && 'key' in last && parent?.type === 'object'
     ? insertEntry(splicing, {
         container: parent,
-        entry: writeProperty(last.k, edit.value, splicing.layout),
+        entry: writeProperty(last.key, edit.value, splicing.layout),
       })
     : FileText.notSpliced;
 };
@@ -379,7 +358,7 @@ const replaceItems = (
 
   return items === undefined
     ? FileText.notSpliced
-    : createSpliced(splicing, [
+    : FileText.spliceAll(splicing.text, [
         {
           end: findNodeEnd(list),
           start: list.offset,

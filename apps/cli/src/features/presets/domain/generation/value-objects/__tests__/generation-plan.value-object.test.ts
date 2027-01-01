@@ -3,24 +3,24 @@ import { describe, expect, it } from 'bun:test';
 import type { WrittenUnit } from '@droneey/constitution-model';
 import { FileFormat } from '@droneey/constitution-model';
 
+import { RefusalCode } from '../../../shared/value-objects';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
 import { readTree } from '../../../shared/value-objects/__tests__/tree.fixtures';
 import { PlanStatus } from '..';
 import { GenerationPlan } from '../generation-plan.value-object';
-import { RefusalCode } from '../refusal.value-object';
 import { buildCopy, buildSettings, buildUnit } from './units.fixtures';
 
 const PRESETS = '.droneey/constitution/presets.gen';
 
 interface Question {
   readonly excluded?: readonly string[];
-  readonly synced?: readonly string[];
+  readonly onDisk?: readonly string[];
   readonly units: readonly WrittenUnit[];
 }
 
 const plan = ({
   excluded = [],
-  synced = [
+  onDisk = [
     PRESETS,
   ],
   units,
@@ -29,7 +29,7 @@ const plan = ({
     checkIsExcluded: (path) => excluded.includes(path),
     readCopy: (unit, reference) =>
       unit === buildPath('') && reference.path === 'a.js' ? 'export {};\n' : undefined,
-    syncedFolders: synced.map(buildPath),
+    generatedFolders: onDisk.map(buildPath),
     units,
   });
 
@@ -54,7 +54,7 @@ describe('GenerationPlan.create', () => {
       ],
     },
     {
-      code: RefusalCode.PathWrittenTwice,
+      code: RefusalCode.PathOutside,
       condition: 'when a book writes into the temp folder',
       paths: [
         `${PRESETS}/.tmp/a.json`,
@@ -97,7 +97,7 @@ describe('GenerationPlan.create', () => {
     },
     {
       code: RefusalCode.PathOutside,
-      condition: 'when a root path lies under an exclude, in a synced folder and under .droneey',
+      condition: 'when a root path lies under an exclude, in a generated folder and under .droneey',
       excluded: [
         'd.json',
       ],
@@ -106,7 +106,7 @@ describe('GenerationPlan.create', () => {
         'd.json',
         'u/s/y.json',
       ],
-      synced: [
+      onDisk: [
         PRESETS,
         'u/s',
       ],
@@ -115,6 +115,23 @@ describe('GenerationPlan.create', () => {
           buildSettings('d.json', new Map()),
           buildSettings('.droneey/x.json', new Map()),
           buildSettings('u/s/y.json', new Map()),
+        ]),
+      ],
+    },
+    {
+      code: RefusalCode.PathWrittenTwice,
+      condition: 'when a unit writes a file where another of its files needs a folder',
+      paths: [
+        `${PRESETS}/a`,
+        'tool.json',
+      ],
+      units: [
+        buildUnit('', [
+          buildSettings(`${PRESETS}/a/b/c.json`, new Map()),
+          buildSettings(`${PRESETS}/a`, new Map()),
+          buildSettings(`${PRESETS}/ab.json`, new Map()),
+          buildSettings('tool.json', new Map()),
+          buildSettings('tool.json/b.json', new Map()),
         ]),
       ],
     },
@@ -162,16 +179,13 @@ describe('GenerationPlan.create', () => {
     });
   });
 
-  it('should plan the generated files, a copy as text whatever its extension, and skip a unit read from no folder, when every file is written', () => {
+  it('should plan the generated files, a copy as text whatever its extension, when every file is written', () => {
     // Act
     const planned = plan({
       units: [
         buildUnit('', [
           buildSettings(`${PRESETS}/a.json`, readTree('{a: 1}')),
           buildCopy(`${PRESETS}/copied.json`, 'gen', 'a.js'),
-        ]),
-        buildUnit('/x', [
-          buildSettings(`${PRESETS}/b.json`, new Map()),
         ]),
       ],
     });
@@ -197,6 +211,26 @@ describe('GenerationPlan.create', () => {
         roots: [],
       },
     });
+  });
+
+  it('should plan a file whose folder only a declined file names when no other rule writes that one', () => {
+    // Act
+    const { status } = plan({
+      units: [
+        buildUnit(
+          '',
+          [
+            buildSettings('tool.json/b.json', new Map()),
+          ],
+          [
+            buildSettings('tool.json', new Map()),
+          ],
+        ),
+      ],
+    });
+
+    // Assert
+    expect(status).toBe(PlanStatus.Planned);
   });
 
   it('should plan each root path a unit names in its files, its declined files or both once, and no declined file that is generated or excluded', () => {
@@ -253,21 +287,5 @@ describe('GenerationPlan.create', () => {
         ],
       },
     });
-  });
-});
-
-describe('GenerationPlan.buildTemporaryFolder', () => {
-  it("should write a unit's temp folder under its presets folder when asked", () => {
-    // Act
-    const folders = [
-      GenerationPlan.buildTemporaryFolder(buildPath('')),
-      GenerationPlan.buildTemporaryFolder(buildPath('u')),
-    ];
-
-    // Assert
-    expect(folders).toStrictEqual([
-      buildPath(`${PRESETS}/.tmp`),
-      buildPath(`u/${PRESETS}/.tmp`),
-    ]);
   });
 });

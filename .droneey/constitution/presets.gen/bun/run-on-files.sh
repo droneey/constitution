@@ -73,7 +73,7 @@ main() {
     pathspecs+=(":(exclude)${folder}")
   done
 
-  declarations="$(git ls-files --cached --others --exclude-standard -- '*/constitution.yaml')"
+  declarations="$(git -c core.quotePath=false ls-files --cached --others --exclude-standard -- '*/constitution.yaml')"
   while IFS= read -r declaration; do
     if [[ -n ${declaration} ]]; then
       pathspecs+=(":(exclude)${declaration%/constitution.yaml}")

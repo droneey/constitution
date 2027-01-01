@@ -65,58 +65,19 @@ describe('LeafPath.find', () => {
   });
 });
 
-describe('LeafPath.read and LeafPath.write', () => {
-  it.each<{
-    readonly condition: string;
-    readonly written: string;
-  }>([
-    {
-      condition: 'when a segment is none',
-      written: '[null]',
-    },
-    {
-      condition: 'when a segment holds a value with no field',
-      written: '[{"v":"x"}]',
-    },
-    {
-      condition: 'when a segment holds a field with no value',
-      written: '[{"f":"n"}]',
-    },
-    {
-      condition: 'when one segment of several is no object',
-      written: '[{"k":"a"},1]',
-    },
-    {
-      condition: 'when the path is no list',
-      written: '"a"',
-    },
-  ])('should read no path $condition', ({ written }) => {
+describe('LeafPath.writeKey', () => {
+  it('should write each segment by its form when a path is written', () => {
     // Act
-    const path = LeafPath.read(JSON.parse(written));
+    const key = LeafPath.writeKey(
+      readAt('a', stepToKeyed('n', 'x'), stepToItem(readTree('{a: 1}'))),
+    );
 
     // Assert
-    expect(path).toBeUndefined();
+    expect(key).toBe('[{"k":"a"},{"f":"n","v":"x"},{"i":{"a":1}}]');
   });
+});
 
-  it('should read back the path it writes when its key is read', () => {
-    // Arrange
-    const path = readAt('a', stepToKeyed('n', 'x'), stepToItem(readTree('{a: 1}')));
-
-    // Act
-    const key = LeafPath.writeKey(path);
-
-    // Assert
-    expect([
-      key,
-      LeafPath.readKey(key),
-      LeafPath.readKey('"a"'),
-    ]).toStrictEqual([
-      '[{"k":"a"},{"f":"n","v":"x"},{"i":{"a":1}}]',
-      path,
-      [],
-    ]);
-  });
-
+describe('LeafPath.checkStartsWith', () => {
   it.each<{
     readonly condition: string;
     readonly path: LeafPath;

@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 
 import type { GlideLists } from './glide.types';
-import { glideAll } from './glide-all';
+import { glideAll } from './glide.utils';
 
 /**
  * Slides a muted block, hidden from assistive technology, under the row the pointer or the

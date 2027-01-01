@@ -1,6 +1,5 @@
-import type { Refusal } from '../../domain/generation/value-objects';
 import type { Step } from '../../domain/protocol/value-objects';
-import type { ProjectFolder } from '../../domain/shared/value-objects';
+import type { ProjectFolder, Refusal } from '../../domain/shared/value-objects';
 
 enum RunStatus {
   Run = 'run',

@@ -1,6 +1,7 @@
 import { YamlKind, YamlRefusal } from '../../domain/document/value-objects';
 import type { Finding } from '../../domain/finding/value-objects';
 import { FindingCode, FindingReason } from '../../domain/finding/value-objects';
+import { requireDefined } from '../../domain/shared/utils';
 import type { VariedCode } from './finding.messages';
 import {
   codeMessages,
@@ -158,7 +159,12 @@ const variedTexts = {
       subject,
     }),
   [FindingCode.ValueOfWrongType]: (subject, [setter, ...rest]) =>
-    writeWrongTypeMessage(subject, reasonTexts[findReason(setter) ?? FindingReason.Default], rest),
+    writeWrongTypeMessage(
+      subject,
+      // Stryker disable next-line StringLiteral: the message only a person reads
+      reasonTexts[requireDefined(findReason(setter), 'A value of a wrong type names its setter')],
+      rest,
+    ),
 } satisfies Readonly<Record<VariedCode, Describe>>;
 
 const codeTexts = {
@@ -170,6 +176,7 @@ const codeTexts = {
 // and the words for it say the rest.
 const reasonedCodes: ReadonlySet<FindingCode> = new Set([
   FindingCode.BadValue,
+  FindingCode.GrammarRefused,
   FindingCode.UnknownFile,
   FindingCode.UnknownFolder,
   FindingCode.WrongType,

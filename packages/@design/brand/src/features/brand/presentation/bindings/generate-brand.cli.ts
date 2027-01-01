@@ -42,7 +42,7 @@ const answerFailure = (error: unknown, writeError: (text: string) => void): Exit
     return ExitCode.Failure;
   }
 
-  writeError(formatDefect(error));
+  writeError(formatDefect(error instanceof Error ? error.name : typeof error));
 
   return ExitCode.Defect;
 };
@@ -60,7 +60,9 @@ const createGenerateBrandProgram = ({
     }
 
     if (argv.length !== 1 || argv[0] !== COMMAND) {
-      writeError(formatUsageFailure(argv.find((argument) => argument !== COMMAND)));
+      const [first, second] = argv;
+
+      writeError(formatUsageFailure(first === COMMAND ? second : first));
 
       return ExitCode.Usage;
     }

@@ -65,6 +65,18 @@ describe('tomlText.render', () => {
   });
 });
 
+describe('tomlText.parse', () => {
+  it('should read a date as its text when a file holds one', () => {
+    // Act
+    const parsed = tomlText.parse('d = 1970-01-01T00:00:00Z\n');
+
+    // Assert
+    expect(parsed).toStrictEqual(
+      FileText.createParsed(readTree('{d: "1970-01-01T00:00:00.000Z"}')),
+    );
+  });
+});
+
 // Why: a text nested past the stack, and a tree nested past what smol-toml writes,
 // are no TOML a book gives: the model reads no setting deeper than a hundred levels.
 const DEEP_LEVELS = 100_000;
@@ -176,13 +188,13 @@ describe('tomlText.spliceEdit', () => {
       text: 'j = 0',
     },
     {
-      condition: 'when a key goes into a table only sub-tables define (#2)',
+      condition: 'when a key goes into a table only sub-tables define',
       edit: setAt(readAt('tool', 'pytest', 'minversion'), '8'),
       spliced: '[tool.pytest.ini_options]\naddopts = "-q"\n\n[tool.pytest]\nminversion = "8"\n',
       text: '[tool.pytest.ini_options]\naddopts = "-q"\n',
     },
     {
-      condition: 'when a key goes into a table only an array of tables defines (#2)',
+      condition: 'when a key goes into a table only an array of tables defines',
       edit: setAt(readAt('tool', 'uv', 'exclude-newer'), 'x'),
       spliced: '[[tool.uv.index]]\nname = "a"\n\n[tool.uv]\nexclude-newer = "x"\n',
       text: '[[tool.uv.index]]\nname = "a"\n',
@@ -261,13 +273,13 @@ describe('tomlText.spliceEdit', () => {
       text: 'l = [1, 2]\nm = [3, 4]\n',
     },
     {
-      condition: "when an item goes and a project item's comment goes with the list (#5)",
+      condition: "when an item goes and a project item's comment goes with the list",
       edit: removeItemAt(readAt('x'), 1),
       spliced: 'x = [\n  "build",\n]\n',
       text: 'x = [\n  "build",  # ours\n  "dist",\n]\n',
     },
     {
-      condition: 'when an item goes and the comment line after it goes with the list (#5)',
+      condition: 'when an item goes and the comment line after it goes with the list',
       edit: removeItemAt(readAt('x'), 0),
       spliced: 'x = [\n  "build",\n]\n',
       text: 'x = [\n  "dist",\n  # the project\'s own:\n  "build",\n]\n',

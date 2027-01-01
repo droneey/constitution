@@ -1,0 +1,31 @@
+toml-version = "v1.0.0"
+
+[format.rules]
+trailing-comment-space-width = 1
+indent-width = 2
+line-width = 100
+
+[schema.format.rules.array-values-order]
+enabled = false
+
+[schema.format.rules.table-keys-order]
+enabled = false
+
+[files]
+exclude = [
+  "**/*.gen/**",
+  "**/*.gen.*",
+  ".droneey/constitution/presets.gen/**",
+]
+
+[[overrides]]
+[overrides.files]
+include = [
+  ".mise/locks/**",
+]
+
+[overrides.format]
+enabled = false
+
+[overrides.lint]
+enabled = false

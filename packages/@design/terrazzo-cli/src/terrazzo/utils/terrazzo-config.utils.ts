@@ -8,8 +8,8 @@ interface OutputFolders {
 }
 
 /**
- * the Terrazzo config that builds the design tokens' terminal theme, its files placed in the
- * folders given, under `outDir`
+ * the Terrazzo config that builds the design tokens' terminal theme, its file placed in the
+ * folder given, under `outDir`
  */
 const createTerrazzoConfig = ({
   constantsDir,

@@ -4,7 +4,7 @@ import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.f
 import { FindingCode, FindingReason } from '../../../finding/value-objects';
 import { buildBookId } from '../../../shelf/value-objects/__tests__/shelf.fixtures';
 import type { UnitFile } from '../../value-objects';
-import { FileBodyKind, FileFormat, FileKeyKind, PRESETS_FOLDER } from '../../value-objects';
+import { FileBodyKind, FileFormat, PRESETS_FOLDER } from '../../value-objects';
 import type { UnitFiles } from '../unit-files.service';
 import { listUnitFiles } from '../unit-files.service';
 import { buildEntryFinding } from './preset-laws.fixtures';
@@ -12,7 +12,6 @@ import { buildFolder, buildUnit, ENTRY_FILE } from './unit-files.fixtures';
 
 const listFixtureUnits = (): UnitFiles =>
   listUnitFiles({
-    programPath: 'vendor/program',
     units: [
       buildUnit('sub', [
         'ruff',
@@ -143,7 +142,6 @@ describe('listUnitFiles', () => {
       },
       format: FileFormat.Json,
       key: {
-        kind: FileKeyKind.Path,
         path: 'off.json',
       },
     });
@@ -168,7 +166,6 @@ describe('listUnitFiles', () => {
       },
       format: FileFormat.Toml,
       key: {
-        kind: FileKeyKind.Path,
         path: 'ruff.toml',
       },
     });
@@ -177,7 +174,6 @@ describe('listUnitFiles', () => {
   it('should write at the top start in a held unit whose record no unit that holds it applies', () => {
     // Act
     const answer = listUnitFiles({
-      programPath: 'vendor/program',
       units: [
         buildUnit('sub', [
           'ruff',

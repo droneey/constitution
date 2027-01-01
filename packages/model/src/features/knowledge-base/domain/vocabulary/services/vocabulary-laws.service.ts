@@ -238,9 +238,9 @@ const listAboutFindings = (words: BookWords, question: AboutQuestion): readonly 
   ];
 };
 
-const MIN_WORDS = 6;
+const MIN_STATEMENT_WORDS = 6;
 
-const NEAR = 0.85;
+const MIN_SHARED_WORDS_RATIO = 0.85;
 
 const listStatementWords = (statement: string): ReadonlySet<string> =>
   new Set(
@@ -253,7 +253,7 @@ const listStatementWords = (statement: string): ReadonlySet<string> =>
 const checkIsNear = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean => {
   const shared = a.intersection(b).size;
 
-  return shared / (a.size + b.size - shared) >= NEAR;
+  return shared / (a.size + b.size - shared) >= MIN_SHARED_WORDS_RATIO;
 };
 
 const listNearDuplicateNotes = (rules: readonly RuleRecord[]): readonly Finding[] => {
@@ -280,7 +280,7 @@ const listNearDuplicateNotes = (rules: readonly RuleRecord[]): readonly Finding[
       id: rule.id,
       words: listStatementWords(rule.statement),
     }))
-    .filter((rule) => rule.words.size >= MIN_WORDS && rule.factType !== undefined);
+    .filter((rule) => rule.words.size >= MIN_STATEMENT_WORDS && rule.factType !== undefined);
 
   return read.flatMap((a, index) =>
     read

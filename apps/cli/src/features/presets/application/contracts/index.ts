@@ -1,8 +1,10 @@
+export type { BookQueries } from './book-queries.port';
 export type { HookRun, HookRunner } from './hook-runner.port';
 export { HookStatus } from './hook-runner.port';
 export type { JsonText } from './json-text.port';
 export type { ModelQueries } from './model-queries.port';
 export type { ProjectFiles } from './project-files.port';
+export type { ShippedBooks } from './shipped-books.port';
 export type { StepRunner, StepsRun } from './step-runner.port';
 export { RunStatus } from './step-runner.port';
 export type { TomlText } from './toml-text.port';

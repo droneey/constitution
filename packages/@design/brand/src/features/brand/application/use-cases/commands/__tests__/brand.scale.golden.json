@@ -1,0 +1,104 @@
+{
+  "description": "The accent's scale, generated from brand.yaml by @droneey/design-brand: eleven steps from 50 to 950 at hue 85. It replaces the default scale of @droneey/design-tokens, color.brand, and nothing else.",
+  "steps": [
+    {
+      "colour": {
+        "lightness": 0.97,
+        "chroma": 0.026,
+        "hue": 85,
+        "hex": "oklch(0.97 0.026 85)"
+      },
+      "name": "50"
+    },
+    {
+      "colour": {
+        "lightness": 0.94,
+        "chroma": 0.043,
+        "hue": 85,
+        "hex": "oklch(0.94 0.043 85)"
+      },
+      "name": "100"
+    },
+    {
+      "colour": {
+        "lightness": 0.88,
+        "chroma": 0.077,
+        "hue": 85,
+        "hex": "oklch(0.88 0.077 85)"
+      },
+      "name": "200"
+    },
+    {
+      "colour": {
+        "lightness": 0.82,
+        "chroma": 0.11,
+        "hue": 85,
+        "hex": "oklch(0.82 0.11 85)"
+      },
+      "name": "300"
+    },
+    {
+      "colour": {
+        "lightness": 0.72,
+        "chroma": 0.145,
+        "hue": 85,
+        "hex": "oklch(0.72 0.145 85)"
+      },
+      "name": "400"
+    },
+    {
+      "colour": {
+        "lightness": 0.61,
+        "chroma": 0.125,
+        "hue": 85,
+        "hex": "oklch(0.61 0.125 85)"
+      },
+      "name": "500"
+    },
+    {
+      "colour": {
+        "lightness": 0.5,
+        "chroma": 0.17,
+        "hue": 85,
+        "hex": "oklch(0.5 0.17 85)"
+      },
+      "name": "600"
+    },
+    {
+      "colour": {
+        "lightness": 0.42,
+        "chroma": 0.086,
+        "hue": 85,
+        "hex": "oklch(0.42 0.086 85)"
+      },
+      "name": "700"
+    },
+    {
+      "colour": {
+        "lightness": 0.34,
+        "chroma": 0.069,
+        "hue": 85,
+        "hex": "oklch(0.34 0.069 85)"
+      },
+      "name": "800"
+    },
+    {
+      "colour": {
+        "lightness": 0.27,
+        "chroma": 0.055,
+        "hue": 85,
+        "hex": "oklch(0.27 0.055 85)"
+      },
+      "name": "900"
+    },
+    {
+      "colour": {
+        "lightness": 0.21,
+        "chroma": 0.043,
+        "hue": 85,
+        "hex": "oklch(0.21 0.043 85)"
+      },
+      "name": "950"
+    }
+  ]
+}

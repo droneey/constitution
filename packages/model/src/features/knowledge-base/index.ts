@@ -6,6 +6,8 @@ export type { DeclarationAndLibrary } from './application/use-cases/queries/chec
 export { createCheckDeclaration } from './application/use-cases/queries/check-declaration';
 export type { EvidenceQuestion } from './application/use-cases/queries/check-evidence';
 export { createCheckEvidence } from './application/use-cases/queries/check-evidence';
+export type { ExcludeQuestion } from './application/use-cases/queries/check-is-excluded';
+export { createCheckIsExcluded } from './application/use-cases/queries/check-is-excluded';
 export type {
   MarkingQuestion,
   UnvalidatedMarkingQuestion,
@@ -24,16 +26,14 @@ export {
   parseValueQuestion,
 } from './application/use-cases/queries/find-value-in-force';
 export { createListBoundRules } from './application/use-cases/queries/list-bound-rules';
+export type { MissingBooks } from './application/use-cases/queries/list-missing-books';
+export { createListMissingBooks } from './application/use-cases/queries/list-missing-books';
 export type {
-  ExcludeQuestion,
-  MissingBooks,
   ProjectAndLibrary,
   UnitDeclaration,
   UnvalidatedProjectAndLibrary,
 } from './application/use-cases/queries/list-unit-files';
 export {
-  createCheckIsExcluded,
-  createListMissingBooks,
   createListUnitFiles,
   createParseProjectAndLibrary,
 } from './application/use-cases/queries/list-unit-files';
@@ -58,18 +58,20 @@ export type {
   InputProblem,
   InputRefusal,
   ParsedInput,
-} from './application/use-cases/shared/parse-chapters';
-export { InputProblemCode, InputStatus } from './application/use-cases/shared/parse-chapters';
+} from './application/use-cases/shared/parsed-input';
+export { InputProblemCode, InputStatus } from './application/use-cases/shared/parsed-input';
 export type { BookAndLibrary } from './application/use-cases/shared/read-joined-book';
 export type {
   BookAnswers,
   BookFile,
   BookFiles,
+  BookGrammar,
   BookRecord,
   ReadBook,
   ReadContext,
   UnreachedRule,
 } from './domain/book/value-objects';
+export { BOOK_FILE } from './domain/book/value-objects';
 export type { BookChapter, ChapterRecord, SetItem } from './domain/chapter/value-objects';
 export { Layer } from './domain/chapter/value-objects';
 export type { CheckFindings } from './domain/check/value-objects';
@@ -100,6 +102,7 @@ export { EvidenceStatus, MarkingStatus, SubjectKind } from './domain/marker/serv
 export type {
   GrammarQuestion,
   GrammarReading,
+  GrammarRefusal,
   MarkerPattern,
   MarkerRecord,
 } from './domain/marker/value-objects';
@@ -112,7 +115,6 @@ export type {
 } from './domain/parameter/value-objects';
 export {
   ParameterStatus,
-  ParameterType,
   Tighten,
   ValueKind,
 } from './domain/parameter/value-objects';
@@ -132,7 +134,6 @@ export type {
 export {
   FileBodyKind,
   FileFormat,
-  FileKeyKind,
   KEYED_ITEM_TAG,
   PRESETS_FOLDER,
   readFileFormat,

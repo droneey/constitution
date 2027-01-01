@@ -4,7 +4,7 @@ import { markedTheme, plainTheme } from '#/__tests__/themes.fixtures';
 import { ExitCode } from '#/features/presets';
 
 import type { DefectLog } from '../program.cli';
-import { createProgramCommand, endOnOutputFailure } from '../program.cli';
+import { createProgramCommand, tellOutputFailure } from '../program.cli';
 
 describe('createProgramCommand', () => {
   it('should print a usage error in the error tone on one line when an option is unknown', async () => {
@@ -49,7 +49,7 @@ const buildLog = (write: DefectLog['write']): DefectLog => ({
   write,
 });
 
-describe('endOnOutputFailure', () => {
+describe('tellOutputFailure', () => {
   it.each<{
     readonly code: ExitCode;
     readonly condition: string;
@@ -100,7 +100,7 @@ describe('endOnOutputFailure', () => {
       const errors: string[] = [];
 
       // Act
-      const ended = endOnOutputFailure(error, {
+      const ended = tellOutputFailure(error, {
         defectLog,
         errorTheme: markedTheme,
         writeError: (text) => {
@@ -124,7 +124,7 @@ describe('endOnOutputFailure', () => {
     const logged: unknown[] = [];
 
     // Act
-    endOnOutputFailure(closedPipe, {
+    tellOutputFailure(closedPipe, {
       defectLog: buildLog((written) => {
         logged.push(written);
       }),

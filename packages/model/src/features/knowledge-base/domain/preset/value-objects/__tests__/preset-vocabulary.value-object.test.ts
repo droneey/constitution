@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 
 import { FindingReason } from '../../../finding/value-objects';
+import type { UnitStart } from '../preset-vocabulary.value-object';
 import {
   GuardReplacement,
   generatorValues,
@@ -9,7 +10,7 @@ import {
   retiredTags,
   SLOT_KEY,
   splitUnitStart,
-  UnitStart,
+  UnitValue,
 } from '../preset-vocabulary.value-object';
 
 describe('GuardReplacement.read', () => {
@@ -97,13 +98,13 @@ describe('splitUnitStart', () => {
       condition: 'the key starts at the top unit and holds a guard',
       key: `\${unit.top}/a.json ? x`,
       path: 'a.json',
-      start: UnitStart.Top,
+      start: UnitValue.Top,
     },
     {
       condition: 'the key starts at the leaf unit',
       key: `\${unit.leaf}/b.toml`,
       path: 'b.toml',
-      start: UnitStart.Leaf,
+      start: UnitValue.Leaf,
     },
     {
       condition: 'no slash follows the unit start',
@@ -184,7 +185,6 @@ describe('generatorValues', () => {
     expect(given).toStrictEqual({
       constitution: new Set([
         'presets',
-        'path',
       ]),
       unit: new Set([
         'top',

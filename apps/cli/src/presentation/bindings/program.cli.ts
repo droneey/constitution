@@ -4,7 +4,7 @@ import { Command, CommanderError } from 'commander';
 
 import { ExitCode } from '#/features/presets';
 
-import { programDescription } from './program.messages';
+import { DEFECT_MESSAGE, programDescription } from './program.messages';
 
 interface ProgramWriters {
   readonly errorTheme: Theme;
@@ -27,10 +27,6 @@ interface LastResortRun extends DefectWriters {
   readonly argv: readonly string[];
   readonly build: (exit: (code: ExitCode) => void) => Command;
 }
-
-// Stryker disable next-line StringLiteral: the message only a person reads
-const DEFECT_MESSAGE =
-  'constitution: a defect stopped the run; report it with the command line that ran it';
 
 const createProgramCommand = ({ errorTheme, write, writeError }: ProgramWriters): Command =>
   new Command('constitution')
@@ -75,8 +71,8 @@ const tellDefect = (
 };
 
 // Why: no handler of an interrupt (exit-code-map-keeps-the-conventional-codes):
-// a run is synchronous and takes seconds,
-// and an interrupt ends it between two renames that each leave a file old or new.
+// a write's steps are synchronous and take seconds,
+// and an interrupt ends them between two renames that each leave a file old or new.
 const runLastResort = async ({ argv, build, ...writers }: LastResortRun): Promise<ExitCode> => {
   let code = ExitCode.Success;
   const program = build((exitCode) => {
@@ -100,7 +96,7 @@ const runLastResort = async ({ argv, build, ...writers }: LastResortRun): Promis
   }
 };
 
-const endOnOutputFailure = (error: unknown, writers: DefectWriters): ExitCode => {
+const tellOutputFailure = (error: unknown, writers: DefectWriters): ExitCode => {
   if (error instanceof Error && Reflect.get(error, 'code') === 'EPIPE') {
     return ExitCode.ClosedPipe;
   }
@@ -111,4 +107,4 @@ const endOnOutputFailure = (error: unknown, writers: DefectWriters): ExitCode =>
 };
 
 export type { DefectLog };
-export { createProgramCommand, endOnOutputFailure, runLastResort };
+export { createProgramCommand, runLastResort, tellOutputFailure };

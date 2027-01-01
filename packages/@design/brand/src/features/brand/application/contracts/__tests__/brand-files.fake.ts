@@ -1,18 +1,16 @@
-import type { BrandFile, BrandFilesPort } from '../brand-files.port';
+import type { BrandFilesPort, GeneratedBrand } from '../brand-files.port';
 
 interface BrandFilesFake extends BrandFilesPort {
-  readonly written: BrandFile[][];
+  readonly written: GeneratedBrand[];
 }
 
 export const createBrandFilesFake = (brand: unknown): BrandFilesFake => {
-  const written: BrandFile[][] = [];
+  const written: GeneratedBrand[] = [];
 
   return {
     readBrand: async () => brand,
-    writeBrand: async (files) => {
-      written.push([
-        ...files,
-      ]);
+    writeBrand: async (generated) => {
+      written.push(generated);
     },
     written,
   };

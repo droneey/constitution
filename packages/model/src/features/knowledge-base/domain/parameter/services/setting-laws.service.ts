@@ -5,25 +5,15 @@ import { createFinding, FindingCode, FindingReason, LawFamily } from '../../find
 import { mapById } from '../../shared/utils';
 import { coreChapter, Shelf } from '../../shelf/value-objects';
 import type { ParameterRecord } from '../value-objects';
-import { ParameterType } from '../value-objects';
-
-const getValueType = (given: unknown): ParameterType | undefined => {
-  if (typeof given === 'number') {
-    return ParameterType.Number;
-  }
-
-  if (typeof given === 'string') {
-    return ParameterType.Text;
-  }
-
-  return Array.isArray(given) ? ParameterType.List : undefined;
-};
+import { Value } from '../value-objects';
 
 const listWrongTypeFindings = (read: ReadBook): readonly Finding[] => {
   const parameters = mapById(read.parameters);
 
   const checkIsWrong = (parameter: ParameterRecord | undefined, given: unknown): boolean =>
-    parameter?.type !== undefined && given !== undefined && getValueType(given) !== parameter.type;
+    parameter?.type !== undefined &&
+    given !== undefined &&
+    Value.read(given)?.kind !== parameter.type;
 
   return [
     ...read.parameters

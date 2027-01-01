@@ -5,7 +5,6 @@ export {
   ExampleTone,
   exampleTonesByTitle,
   LEVEL_LETTERS,
-  RulePart,
 } from './remark-rule-cards.constants';
 export { TERMS_HEADER, TERMS_LANGUAGE } from './remark-terms.constants';
 export {

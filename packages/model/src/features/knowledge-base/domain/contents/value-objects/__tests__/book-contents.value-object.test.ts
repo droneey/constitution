@@ -111,11 +111,11 @@ describe('createBookContents', () => {
       'chapter:react sets parameter:ext',
       'chapter:react in concept:code',
       'chapter:react sets parameter:folder',
-      'concept:code kind_of concept:artefact',
-      'concept:feature kind_of concept:artefact',
-      'concept:module part_of concept:feature',
-      'concept:module kind_of concept:code',
-      'concept:layer kind_of concept:artefact',
+      'concept:code kind-of concept:artefact',
+      'concept:feature kind-of concept:artefact',
+      'concept:module part-of concept:feature',
+      'concept:module kind-of concept:code',
+      'concept:layer kind-of concept:artefact',
       'fact-type:code-calls-code with chapter:react',
       'fact-type:code-calls-code role concept:code',
       'fact-type:code-calls-code role concept:code',
@@ -136,10 +136,10 @@ describe('createBookContents', () => {
       'marker:code.event pattern parameter:ext',
       'marker:artefact.none concept concept:artefact',
       'rule:keep-it with chapter:react',
-      'rule:keep-it fact_type fact-type:code-calls-code',
+      'rule:keep-it fact-type fact-type:code-calls-code',
       'rule:keep-it about concept:code',
       'rule:keep-it statement parameter:width',
-      'rule:name-it fact_type fact-type:code-calls-code',
+      'rule:name-it fact-type fact-type:code-calls-code',
       'rule:name-it about concept:module',
       'rule:name-it tightens rule:keep-it',
       'rule:keep-it uses concept:module',
@@ -228,6 +228,9 @@ describe('createBookContents', () => {
     });
 
     // Assert
-    expect(contents.shelf).toBe(values.shelf);
+    expect({
+      ...contents,
+      ...values,
+    }).toStrictEqual(contents);
   });
 });

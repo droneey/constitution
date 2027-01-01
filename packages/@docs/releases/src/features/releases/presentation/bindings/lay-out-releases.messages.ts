@@ -5,6 +5,7 @@ import {
 } from '../../application/errors';
 import type { Progress } from '../../application/types';
 import { ProgressKind } from '../../application/types';
+import { MAX_KEPT_RELEASES } from '../../domain/release/constants';
 
 const USAGE = 'releases <current build> <package manifest> <output folder>';
 
@@ -12,13 +13,13 @@ const formatProgress = ({ kind, version }: Progress): string =>
   ({
     [ProgressKind.Latest]: `Latest: v${version}.`,
     [ProgressKind.NoLatest]: `GitHub names no latest release the site serves: v${version}, the current build, is the latest.`,
-    [ProgressKind.ServingCurrent]: `No release carries v${version}: the current build is served under it.`,
+    [ProgressKind.ServingCurrent]: `Serving the current build under v${version}.`,
     [ProgressKind.Unpacking]: `Unpacking v${version}.`,
   })[kind];
 
 const formatUsageFailure = (problems: readonly string[]): string =>
   `releases: ${problems.join(' and ')} malformed
-→ run \`${USAGE}\` with KEPT_RELEASES a whole number from 0 to 100, and each GITHUB_* variable as GitHub names it\n`;
+→ run \`${USAGE}\` with KEPT_RELEASES a whole number from 0 to ${MAX_KEPT_RELEASES}, and each GITHUB_* variable as GitHub names it\n`;
 
 const RELEASE_SOURCE_MESSAGES = {
   [ReleaseSourceFailure.DigestMismatch]:
@@ -49,7 +50,7 @@ const SITE_ARCHIVE_MESSAGES = {
 } as const satisfies Record<SiteArchiveFailure, string>;
 
 const SITE_OUTPUT_MESSAGES = {
-  [SiteOutputFailure.DocumentTooLarge]: 'a document is larger than a page can be',
+  [SiteOutputFailure.DocumentTooLarge]: 'a document, or a script it loads, is too large to serve',
   [SiteOutputFailure.EntryClash]: 'two files of a release take one path',
   [SiteOutputFailure.ManifestUnreadable]: 'the package manifest names no release version',
   [SiteOutputFailure.OutputExists]: 'the output folder exists; remove it, or name a new one',

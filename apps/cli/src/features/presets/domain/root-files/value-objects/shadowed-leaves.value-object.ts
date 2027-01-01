@@ -24,7 +24,7 @@ interface Scan {
 const findHoldingMap = (leaf: LeafPath): LeafPath =>
   leaf.slice(
     0,
-    leaf.findLastIndex((segment) => 'k' in segment),
+    leaf.findLastIndex((segment) => 'key' in segment),
   );
 
 const listKeyedSegments = (scan: Scan, path: LeafPath): readonly KeyedSegment[] =>
@@ -36,7 +36,7 @@ const listKeyedSegments = (scan: Scan, path: LeafPath): readonly KeyedSegment[] 
       start: path,
     }) &&
       next !== undefined &&
-      'f' in next
+      'field' in next
       ? [
           next,
         ]
@@ -92,7 +92,7 @@ const listShadowing = (scan: Scan, node: YamlValue, path: LeafPath): readonly Le
         listShadowing(scan, child, [
           ...path,
           {
-            k: key,
+            key,
           },
         ]),
       )

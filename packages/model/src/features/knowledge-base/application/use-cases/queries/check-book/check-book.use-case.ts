@@ -1,8 +1,13 @@
-import type { ReadBook } from '../../../../domain/book/value-objects';
-import { checkBook } from '../../../../domain/check/services';
+import { ReadBook } from '../../../../domain/book/value-objects';
+import {
+  checkBook,
+  listAskedGrammars,
+  listGrammarFindings,
+} from '../../../../domain/check/services';
 import type { CheckFindings } from '../../../../domain/check/value-objects';
 import { BookValues } from '../../../../domain/contents/value-objects';
 import { listTreeQueries } from '../../../../domain/marker/services';
+import type { BookId } from '../../../../domain/shelf/value-objects';
 import type { SyntaxTrees } from '../../../contracts';
 import type { BookAndLibrary } from '../../shared/read-joined-book';
 import { createReadJoinedBook } from '../../shared/read-joined-book';
@@ -11,8 +16,11 @@ import type { ReadingDependencies } from '../read-book';
 
 /**
  * A book checked: its records, every finding of the model's laws, and the notes, which never fail.
+ * `absent` holds the id of each book it, or a book it requires, requires and the library lacks;
+ * the findings are those of the book read without it.
  */
 interface BookCheck extends CheckFindings {
+  readonly absent: readonly BookId[];
   readonly read: ReadBook;
 }
 
@@ -26,7 +34,7 @@ interface CheckingDependencies extends ReadingDependencies {
 
 /**
  * Checks a book by the model's laws, read with every book it requires,
- * its tree-sitter markers' fixtures run through the port.
+ * its tree-sitter markers' fixtures run, and the grammars it brings read, through the port.
  */
 const createCheckBook =
   (ports: CheckingDependencies) =>
@@ -35,11 +43,27 @@ const createCheckBook =
     const { read } = joined;
     const values = BookValues.create(read);
 
+    const { findings, notes } = checkBook(joined, {
+      trees: runTreeQueries(
+        ports.syntaxTrees,
+        listTreeQueries(values, ReadBook.listOwnMarkers(read)),
+        read.grammars,
+      ),
+      values,
+    });
+
     return {
-      ...checkBook(joined, {
-        trees: runTreeQueries(ports.syntaxTrees, listTreeQueries(values, read.markers)),
-        values,
-      }),
+      absent: joined.absent,
+      findings: [
+        ...findings,
+        ...listGrammarFindings(
+          listAskedGrammars(read).map(({ question, subject }) => ({
+            reading: ports.syntaxTrees.read(question),
+            subject,
+          })),
+        ),
+      ],
+      notes,
       read,
     };
   };

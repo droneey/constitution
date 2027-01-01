@@ -14,7 +14,7 @@ main() {
   local message_file="$1"
   local header
 
-  header="$(head -n 1 "${message_file}")"
+  header="$(head -n 1 -- "${message_file}")"
 
   if ((${#header} > LONGEST_HEADER)); then
     log "[commit-header-length]" \

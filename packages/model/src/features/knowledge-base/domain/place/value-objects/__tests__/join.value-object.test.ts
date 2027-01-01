@@ -489,7 +489,7 @@ describe('createJoin', () => {
     },
   ])('should capture item $captured when $condition', ({ captured, items }) => {
     // Act
-    const index = join.capture(items);
+    const index = join.findCapturing(items);
 
     // Assert
     expect(index).toBe(captured);
@@ -503,7 +503,7 @@ describe('createJoinView', () => {
 
     // Act
     const answers = [
-      view.capture([
+      view.findCapturing([
         [
           'own/file',
         ],
@@ -532,7 +532,7 @@ describe('createJoinView', () => {
 
     // Assert
     expect(answers).toStrictEqual([
-      join.capture([
+      join.findCapturing([
         [
           'file',
         ],

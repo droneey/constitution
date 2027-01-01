@@ -1,0 +1,26 @@
+books:
+  - ./node_modules/@droneey/constitution-book-standard:code
+  - ./node_modules/@droneey/constitution-book-standard:workflow
+  - ./node_modules/@droneey/constitution-book-standard:authoring
+chapters:
+  - version-control
+  - workspace
+  - typescript
+  - json
+  - toml
+  - yaml
+  - markdown
+  - js-runtime
+  - bun
+  - task-runner
+  - git
+  - biome
+  - syncpack
+  - rumdl
+  - yamllint
+  - tombi
+  - mise
+exclude: []
+hooks:
+  presets-written: mise exec -- bun run fix
+overrides: []

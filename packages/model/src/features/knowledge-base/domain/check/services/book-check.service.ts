@@ -2,7 +2,7 @@ import { ReadBook } from '../../book/value-objects';
 import type { BookValues } from '../../contents/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import type { JoinedBook } from '../../library/value-objects';
-import { listMarkerFindings } from '../../marker/services';
+import { listFixtureFindings, listMarkerFindings } from '../../marker/services';
 import type { TreeRun } from '../../marker/value-objects';
 import { listPresetFindings } from '../../preset/services';
 import { BookWords } from '../../vocabulary/value-objects';
@@ -33,11 +33,13 @@ const checkBook = (joined: JoinedBook, { trees, values }: BookCheckQuestion): Ch
     findings: [
       ...read.findings,
       ...joined.findings,
+      ...listFixtureFindings(values, {
+        markers: read.markers,
+        own: ReadBook.listOwnMarkers(read),
+        trees,
+      }),
       ...[
-        ...listMarkerFindings(read, {
-          trees,
-          values,
-        }),
+        ...listMarkerFindings(read, values),
         ...wording.findings,
         ...listStructureFindings(read, {
           references: wording.references,

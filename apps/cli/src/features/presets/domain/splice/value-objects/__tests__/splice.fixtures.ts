@@ -43,6 +43,6 @@ const replaceAt = (start: number, end: number, text: string): Replacement => ({
 });
 
 const buildSpliced = (text: string, ...owned: readonly Span[]): EditSpliced =>
-  FileText.editSpliced(text, owned);
+  FileText.createSpliced(text, owned);
 
 export { buildSpliced, replaceAt, spliceAll };

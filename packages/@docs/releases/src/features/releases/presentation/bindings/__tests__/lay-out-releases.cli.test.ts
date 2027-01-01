@@ -82,9 +82,10 @@ describe('createReleasesProgram', () => {
     });
   });
 
-  it('should end with 2 and name what is malformed when KEPT_RELEASES is no number', async () => {
+  it('should end with 2 and name all that is malformed when an argument is missing and KEPT_RELEASES is no number', async () => {
     // Act
     const run = await runWith(() => Promise.resolve(), {
+      arguments: releaseArguments.slice(1),
       keptReleases: 'ten',
     });
 
@@ -92,7 +93,7 @@ describe('createReleasesProgram', () => {
     expect(run).toStrictEqual({
       exitCode: 2,
       written:
-        'releases: KEPT_RELEASES malformed\n→ run `releases <current build> <package manifest> <output folder>` with KEPT_RELEASES a whole number from 0 to 100, and each GITHUB_* variable as GitHub names it\n',
+        'releases: arguments and KEPT_RELEASES malformed\n→ run `releases <current build> <package manifest> <output folder>` with KEPT_RELEASES a whole number from 0 to 100, and each GITHUB_* variable as GitHub names it\n',
     });
   });
 
@@ -199,7 +200,7 @@ describe('createProgressReporter', () => {
     },
     {
       kind: ProgressKind.ServingCurrent,
-      written: 'No release carries v0.97.0: the current build is served under it.\n',
+      written: 'Serving the current build under v0.97.0.\n',
     },
     {
       kind: ProgressKind.Latest,

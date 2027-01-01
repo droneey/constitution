@@ -2,7 +2,7 @@
   "name": "@droneey/constitution-cli",
   "version": "0.0.0",
   "private": true,
-  "description": "The Constitution's command line: it writes and checks the files a project's books set.",
+  "description": "The Constitution's command line: it writes the files a project's books set, and checks them and the books.",
   "license": "SEE LICENSE IN LICENSE.md",
   "author": {
     "name": "Dmytro Kurovskyi",
@@ -65,6 +65,7 @@
     "jsonc-parser": "^3.3.1",
     "smol-toml": "^1.9.1",
     "toml-eslint-parser": "^1.0.3",
+    "web-tree-sitter": "0.27.2",
     "yaml": "^2.9.1"
   },
   "devDependencies": {

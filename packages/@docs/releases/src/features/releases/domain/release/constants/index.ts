@@ -1,1 +1,1 @@
-export { LAST_UNSERVED_RELEASE } from './release.constants';
+export { LAST_UNSERVED_RELEASE, MAX_KEPT_RELEASES } from './release.constants';

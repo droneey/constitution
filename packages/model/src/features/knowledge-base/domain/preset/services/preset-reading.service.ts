@@ -22,8 +22,8 @@ import {
   readRegex,
   readRegexText,
 } from '../value-objects';
+import { checkEntryFiles } from './entry-files-check.service';
 import { createBadValueFinding } from './preset-text-check.service';
-import { checkEntryFiles } from './preset-vocabulary-check.service';
 
 interface PresetFileAt {
   readonly path: string;
@@ -382,25 +382,23 @@ const readPresets = (
     files.filter((file) => checkIsPresetFile(file.path)).map((file) => readPresetFile(texts, file)),
   );
   const copied = new Set(read.copied);
-  const uncopied = files
-    .filter((file) => !(checkIsPresetFile(file.path) || copied.has(file.path)))
-    .map((file) => file.path);
 
   return {
     bases: read.bases,
     entries: read.entries,
     findings: [
       ...read.findings,
-      ...uncopied.map((path) =>
-        createFinding(LawFamily.Books, FindingCode.UnknownFile, {
-          detail: [
-            FindingReason.FileNotCopied,
-          ],
-          subject: path,
-        }),
-      ),
+      ...files
+        .filter((file) => !(checkIsPresetFile(file.path) || copied.has(file.path)))
+        .map((file) =>
+          createFinding(LawFamily.Books, FindingCode.UnknownFile, {
+            detail: [
+              FindingReason.FileNotCopied,
+            ],
+            subject: file.path,
+          }),
+        ),
     ],
-    uncopied,
   };
 };
 

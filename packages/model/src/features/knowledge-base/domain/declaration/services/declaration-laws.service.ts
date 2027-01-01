@@ -91,7 +91,7 @@ const listOverrideFindings = (
 ): readonly Finding[] => [
   ...record.overrides
     .map(getOverrideName)
-    .filter((name) => !RecordId.checkIsQualified(name))
+    .filter((name) => RecordId.readQualified(name) === undefined)
     .map((name) =>
       createFinding(LawFamily.Records, FindingCode.BadValue, {
         detail: [

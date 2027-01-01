@@ -1,7 +1,21 @@
 import { describe, expect, it } from 'bun:test';
 
 import { UnusableConfirmWordsError } from '../../errors';
+import type { ConfirmWordsInput } from '../../types';
 import { ConfirmWords } from '../confirm-words.value-object';
+
+const catchRefusal = (words: ConfirmWordsInput): unknown => {
+  try {
+    return ConfirmWords.create(words);
+  } catch (error) {
+    return error instanceof UnusableConfirmWordsError
+      ? {
+          code: error.code,
+          words: error.words,
+        }
+      : error;
+  }
+};
 
 describe('ConfirmWords.create', () => {
   it('should key each word by its whole first letter when the letter lies beyond the basic plane', () => {
@@ -49,9 +63,12 @@ describe('ConfirmWords.create', () => {
     },
   ])('should refuse the words when $condition', ({ words }) => {
     // Act
-    const creating = (): unknown => ConfirmWords.create(words);
+    const refusal = catchRefusal(words);
 
     // Assert
-    expect(creating).toThrow(new UnusableConfirmWordsError(words));
+    expect(refusal).toStrictEqual({
+      code: 'unusable-confirm-words',
+      words,
+    });
   });
 });

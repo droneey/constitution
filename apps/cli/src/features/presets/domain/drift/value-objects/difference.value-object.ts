@@ -49,7 +49,7 @@ const listLeaves = ({ actual, expected }: TreePair, path: LeafPath = []): readon
       const leaf = [
         ...path,
         {
-          k: key,
+          key,
         },
       ];
 

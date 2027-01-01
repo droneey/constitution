@@ -1,4 +1,4 @@
-# Acceptance fixtures for `constitution presets write` and `presets check`
+# Acceptance fixtures for `constitution write` and `constitution check`
 
 These fixtures were written from `.local/tasks/50/ontology/v9/CLI-PRESETS-DESIGN.md` alone, before `apps/cli` existed. The model's answers come from running its published queries on these trees. If the build disagrees with a fixture, the question goes back to the lead. Do not quietly edit the fixture.
 
@@ -6,7 +6,7 @@ These fixtures were written from `.local/tasks/50/ontology/v9/CLI-PRESETS-DESIGN
 
 Each note gives the design line, then the reading chosen here.
 
-- **Ambiguity 1** (§1 #8, "`.droneey/constitution/books/<name>/` first, then in `vendor/books/<name>/`"; §7, "`gen` in `vendor/books/`, `gen-other` in `books/`"). `vendor/` is read as `.droneey/constitution/vendor/`, following MODEL Output. So gen lies in `.droneey/constitution/vendor/books/gen/`, which the folder's `.gitignore` ignores, and gen-other lies in `.droneey/constitution/books/gen-other/`. Since 2026-12-01 each unit finds its books in its own folder alone, so `setup.books` lays gen once for each unit that names it: in nested, the root and apps/a/lib by id in their own `vendor/books/`, apps/a and apps/b by the path `./node_modules/gen:code` in their own `node_modules/`; in polyglot, svc by that path and svc/inner by id.
+- **Ambiguity 1** (§1 #8, "`.droneey/constitution/books/<name>/` first, then in `vendor/books/<name>/`"; §7, "`gen` in `vendor/books/`, `gen-other` in `books/`"). Since 2026-12-30 there is no `vendor/`: a release's books lie beside the program. So gen lies in `.droneey/constitution/books/gen/`, which the folder's `.gitignore` ignores, and gen-other lies in `.droneey/constitution/books/gen-other/`. Since 2026-12-01 each unit finds its books in its own folder alone, so `setup.books` lays gen once for each unit that names it: in nested, the root and apps/a/lib by id in their own `books/`, apps/a and apps/b by the path `./node_modules/gen:code` in their own `node_modules/`; in polyglot, svc by that path and svc/inner by id.
 - **Ambiguity 2** (§1 #6, "JSON/JSONC: own walk", "indent is 2"). The walk writes what `JSON.stringify(tree, null, 2) + '\n'` writes: `"key": value`, one item or key per line, and `[]` or `{}` for an empty container. A keyed item is written as its item.
 - **Ambiguity 3** (§2 Files, "A missing root file is created with `B`"). A created root file is rendered as a generated file would be (§1 #6). It is not spliced into an empty text.
 - **Ambiguity 4** (withdrawn 2026-11-28: ownership is computed each run, so there are no claims files; the number is kept so references stay).
@@ -48,8 +48,8 @@ Each note gives the design line, then the reading chosen here.
 books/<overlay>/**             files laid over a model book (packages/model/tests/acceptance/fixtures/<book>)
 fixtures/<project>/
   cases.yaml                   setup, then each case: start, given, steps, final
-  project/**                   the tree as it lies on disk before `presets write`
-  expected/**                  the whole tree after the first `presets write` (absent for polyglot, which refuses)
+  project/**                   the tree as it lies on disk before `constitution write`
+  expected/**                  the whole tree after the first `constitution write` (absent for polyglot, which refuses)
   cases/<case>/given/**        files a case lays over its start tree
   cases/<case>/<name>/**       a mid-case input (crash/input-change) or a concurrent text (changed-during-write/concurrent)
   cases/<case>/final/**        files of the case's final tree that differ from its start tree
@@ -97,8 +97,8 @@ There are 24 cases, and every case on §7's list has at least one:
    - `put` copies a folder over the tree.
    - `remove` deletes paths.
    - `links` makes symlinks, `path: target`.
-5. **Run `git init`** in the temp folder. Units and synced files are read with `--others`, so no commit is needed.
-6. **Run `steps` in order.** `check` and `write` run `constitution presets <command> --project <tmp>`, or the use case with real adapters. Each step asserts its `exit` and, through the use case's result, the rest of its fields.
+5. **Run `git init`** in the temp folder. Units and generated files are read with `--others`, so no commit is needed.
+6. **Run `steps` in order.** `check` and `write` run `constitution <command> --project <tmp>`, or the use case with real adapters. Each step asserts its `exit` and, through the use case's result, the rest of its fields.
    - A `given` step applies files in the middle of a case.
    - `write.hook` writes `put`'s text to `before-rename` just before that path's rename. `holds` asserts the file texts afterwards.
    - `write.crash-after: each` runs the rest of the case once for every k, each from a fresh copy (Ambiguity 19).

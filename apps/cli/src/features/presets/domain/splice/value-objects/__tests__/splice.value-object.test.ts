@@ -29,7 +29,7 @@ const twoSpans = [
 const formatChangingUnownedBytes: FormatText = {
   ...IniText,
   spliceEdit: () =>
-    FileText.editSpliced('[s]\na = 2\nb = 1\n', [
+    FileText.createSpliced('[s]\na = 2\nb = 1\n', [
       span(TEXT.indexOf('1'), TEXT.indexOf('1') + 1),
     ]),
 };

@@ -6,8 +6,8 @@ import {
   UnitMarking,
 } from '../../../../domain/marker/services';
 import { ChapterId } from '../../../../domain/shelf/value-objects';
-import type { InputRefusal, ParsedInput } from '../../shared/parse-chapters';
-import { InputProblemCode, InputStatus } from '../../shared/parse-chapters';
+import type { InputRefusal, ParsedInput } from '../../shared/parsed-input';
+import { InputProblemCode, InputStatus } from '../../shared/parsed-input';
 import { createReadUnitBooks } from '../../shared/read-unit-books';
 import { createReadUnitDeclaration } from '../../shared/read-unit-declaration';
 import { runTreeQueries } from '../../shared/run-tree-queries';
@@ -99,7 +99,11 @@ const createFindConceptsMarking =
     const marking = UnitMarking.read(books.record, books.library);
     const run = readMarkingRun(marking, input.subject);
 
-    return findConceptsMarking(marking, run, runTreeQueries(ports.syntaxTrees, run.queries));
+    return findConceptsMarking(
+      marking,
+      run,
+      runTreeQueries(ports.syntaxTrees, run.queries, marking.grammars),
+    );
   };
 
 export type { MarkingQuestion, UnvalidatedMarkingQuestion };

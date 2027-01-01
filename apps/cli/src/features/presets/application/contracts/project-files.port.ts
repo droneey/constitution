@@ -6,9 +6,9 @@ import type { ProjectFolder, ProjectPath } from '../../domain/shared/value-objec
 interface ProjectFiles {
   /**
    * Reads the book that lies in a folder of the project, named by the name it was looked for by,
-   * or none where the folder is absent.
+   * or none where no folder lies.
    *
-   * @throws {FileTooLargeError} when a file of the book holds more than `MAX_TEXT_BYTES`
+   * @throws {FileTooLargeError} when a file of the book is over the model's bound for it
    */
   readonly findBook: (
     project: ProjectFolder,

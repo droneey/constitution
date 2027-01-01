@@ -1,8 +1,6 @@
-declare const brand: unique symbol;
+import type { Brand } from '../types';
 
-type ProjectFolder = string & {
-  readonly [brand]: 'ProjectFolder';
-};
+type ProjectFolder = Brand<string, 'ProjectFolder'>;
 
 const checkIsProjectFolder = (text: string): text is ProjectFolder => text.startsWith('/');
 

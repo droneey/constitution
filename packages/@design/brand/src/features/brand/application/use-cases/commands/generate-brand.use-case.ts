@@ -4,8 +4,8 @@ import { AccentGradient, AccentScale } from '../../../domain/accent/value-object
 import type { Hues } from '../../../domain/brand/types';
 import { Brand } from '../../../domain/brand/value-objects';
 import type {
-  BrandFile,
   BrandFilesPort,
+  BrandScale,
   ColourGamutPort,
   ImageRendererPort,
 } from '../../contracts';
@@ -16,30 +16,24 @@ interface GenerateBrandPorts {
   readonly imageRenderer: ImageRendererPort;
 }
 
-const TOKENS_PATH = 'brand.tokens.json';
 const MARK_PATH = 'diamond.svg';
 const BADGE_FOLDER = 'badges';
-const JSON_INDENT = 2;
 
 const describeScale = (accent: Hues | undefined): string =>
   `The accent's scale, generated from brand.yaml by @droneey/design-brand: eleven steps from 50 to 950 at ${
     accent === undefined ? 'no chroma, the neutral greys' : `hue ${accent.from}`
   }. It replaces the default scale of @droneey/design-tokens, color.brand, and nothing else.`;
 
-const formatScaleFile = (brand: Brand, colourGamut: ColourGamutPort): BrandFile => {
-  const steps = AccentScale.create(brand.accent).map(({ colour, name }) => ({
+const createScale = ({ accent }: Brand, colourGamut: ColourGamutPort): BrandScale => ({
+  description: describeScale(accent),
+  steps: AccentScale.create(accent).map(({ colour, name }) => ({
     colour: {
       ...colour,
       hex: colourGamut.mapToHex(colour),
     },
     name,
-  }));
-
-  return {
-    path: TOKENS_PATH,
-    text: `${JSON.stringify(AccentScale.formatTokens(steps, describeScale(brand.accent)), undefined, JSON_INDENT)}\n`,
-  };
-};
+  })),
+});
 
 const createHexGradient = (
   accent: Hues | undefined,
@@ -54,6 +48,11 @@ const createHexGradient = (
   };
 };
 
+/**
+ * @throws {UnreadableBrandError} when the unit holds no brand.yaml, or one that is no YAML
+ * @throws {MalformedBrandError} when the brand holds a field it does not know,
+ * or one of the wrong shape
+ */
 const createGenerateBrand =
   ({ brandFiles, colourGamut, imageRenderer }: GenerateBrandPorts) =>
   async (): Promise<void> => {
@@ -89,10 +88,10 @@ const createGenerateBrand =
       })),
     ]);
 
-    await brandFiles.writeBrand([
-      formatScaleFile(brand, colourGamut),
-      ...images,
-    ]);
+    await brandFiles.writeBrand({
+      images,
+      scale: createScale(brand, colourGamut),
+    });
   };
 
 export type { GenerateBrandPorts };

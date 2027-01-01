@@ -27,7 +27,7 @@ const checkIsRecord = (candidate: unknown): candidate is Readonly<Record<string,
 const checkIsOklch = (candidate: unknown): candidate is Oklch =>
   Array.isArray(candidate) &&
   candidate.length === OKLCH_COMPONENTS &&
-  candidate.every((component) => typeof component === 'number');
+  candidate.every(Number.isFinite);
 
 const STEP_NAME = /^[\da-z]+(?:-[\da-z]+)*$/u;
 

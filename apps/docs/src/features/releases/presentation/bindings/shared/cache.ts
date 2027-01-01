@@ -18,7 +18,6 @@ const createReleasesQueryOptions = (listReleases: ListReleases) =>
     },
     queryFn: ({ signal }) => listReleases(signal),
     queryKey: releasesKeys.list(),
-    staleTime: Number.POSITIVE_INFINITY,
   });
 
 export { createReleasesQueryOptions };

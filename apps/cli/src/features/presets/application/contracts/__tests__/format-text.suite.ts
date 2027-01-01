@@ -2,8 +2,7 @@ import { describe, expect, it } from 'bun:test';
 
 import type { YamlValue } from '@droneey/constitution-model';
 
-import type { Edit } from '../../../domain/shared/value-objects';
-import { EditKind, Edit as Edits } from '../../../domain/shared/value-objects';
+import { Edit, EditKind } from '../../../domain/shared/value-objects';
 import type { FormatText, Parsed } from '../../../domain/splice/value-objects';
 import {
   ParseStatus,
@@ -52,7 +51,7 @@ const edit: Edit = {
   kind: EditKind.Set,
   path: [
     {
-      k: 'a',
+      key: 'a',
     },
   ],
   value: 2,
@@ -63,7 +62,7 @@ const spliceAndRead = ({ formatText, text }: FormatTextSuiteInput): unknown => {
     edits: [
       edit,
     ],
-    target: Edits.apply(suiteTree, edit),
+    target: Edit.apply(suiteTree, edit),
     text,
   });
 
@@ -77,9 +76,9 @@ const buildExpected = ({ formatText, text }: FormatTextSuiteInput): unknown =>
   }).status === SpliceStatus.Spliced
     ? {
         status: ParseStatus.Parsed,
-        tree: Edits.apply(suiteTree, edit),
+        tree: Edit.apply(suiteTree, edit),
       }
-    : Edits.readLeaf(edit);
+    : Edit.readLeaf(edit);
 
 const roundTrip = (formatText: FormatText): unknown => {
   const rendered = formatText.render(suiteTree);

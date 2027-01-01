@@ -1,6 +1,5 @@
 import type { ConfirmWordsInput } from '../types';
 
-// Stryker disable next-line StringLiteral: no caller branches on the code yet, so no behaviour tells a changed one apart
 const UNUSABLE_CONFIRM_WORDS = 'unusable-confirm-words';
 
 /**

@@ -2,17 +2,11 @@ import type { Node } from 'typescript/ast';
 import { SyntaxKind } from 'typescript/ast';
 
 import type { UnitFile } from './published-declarations.ts';
-import { nameHost, readPublishedUnit } from './published-declarations.ts';
+import { locate, nameHost, readPublishedUnit } from './published-declarations.ts';
 
 // Why: a variable's JSDoc stands on the statement that declares it.
 function findDocumented(node: Node): Node {
   return node.kind === SyntaxKind.VariableDeclaration ? node.parent.parent : node;
-}
-
-function locate(file: UnitFile, node: Node): number {
-  const offset = file.source.text.slice(node.pos).search(/\S/u);
-
-  return file.source.getLineAndCharacterOfPosition(node.pos + Math.max(offset, 0)).line + 1;
 }
 
 // Stryker disable next-line MethodExpression: the runtime and the script, first in argv, name no file of the unit
@@ -53,7 +47,7 @@ for (const declarations of bySymbol.values()) {
   // Stryker disable next-line ConditionalExpression: a symbol is grouped with one declaration at least
   if (first !== undefined && !declarations.some(({ node }) => (node.jsDoc ?? []).length > 0)) {
     findings.push(
-      `${first.file.name}:${locate(first.file, first.node)}: ${nameHost(first.node)} is published with no JSDoc`,
+      `${first.file.name}:${locate(first.node)}: ${nameHost(first.node)} is published with no JSDoc`,
     );
   }
 }

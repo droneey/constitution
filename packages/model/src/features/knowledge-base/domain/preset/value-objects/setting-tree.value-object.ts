@@ -13,8 +13,6 @@ import { readSplitParts, writeGlobModules } from '../../place/value-objects';
 import { compareCodePoints, requireGroup } from '../../shared/utils';
 import { checkIsFormatTag, GUARD, getFilePath, PresetTag } from './preset-vocabulary.value-object';
 
-type SettingMap = YamlMap;
-
 const readRegex = (raw: YamlValue): YamlTagged | undefined => {
   const tagged = YamlValue.readAsTagged(raw);
 
@@ -38,7 +36,7 @@ const unwrapSetting = (raw: YamlValue): YamlValue => {
   return tagged === undefined || tagged.tag === PresetTag.Regex ? raw : tagged.value;
 };
 
-const readSettingMap = (raw: YamlValue): SettingMap | undefined => {
+const readSettingMap = (raw: YamlValue): YamlMap | undefined => {
   const built = unwrapSetting(raw);
 
   return YamlValue.checkIsMap(built) ? built : undefined;
@@ -223,12 +221,7 @@ const listSettingLeaves = (
 ): readonly SettingLeaf[] => {
   const map = readSettingMap(raw);
 
-  if (
-    map !== undefined &&
-    [
-      ...map.keys(),
-    ].length > 0
-  ) {
+  if (map !== undefined && map.size > 0) {
     return [
       ...map,
     ].flatMap(([key, setting]) =>

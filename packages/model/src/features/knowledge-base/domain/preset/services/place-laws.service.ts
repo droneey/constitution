@@ -1,4 +1,3 @@
-import { PresetBook } from '../../contents/value-objects';
 import type { YamlMap, YamlValue } from '../../document/value-objects';
 import { referenceItem } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
@@ -26,8 +25,9 @@ import {
   readSplitItem,
   SpliceForm,
 } from '../value-objects';
+import { PresetBook } from './preset-book.service';
 
-const createPlaceFinding = (
+const createEntryFinding = (
   code: FindingCode,
   subject: string,
   detail: readonly string[],
@@ -36,6 +36,12 @@ const createPlaceFinding = (
     detail,
     subject,
   });
+
+const createEntryJoin = (book: PresetBook, entry: PresetEntry): Join => {
+  const placed = PresetBook.placeEntry(book, entry);
+
+  return PresetBook.createReaderJoin(book, placed, getPlacedConditions(book.values.shelf, placed));
+};
 
 interface PlaceReader {
   readonly join: Join;
@@ -103,7 +109,7 @@ const listItemFindings = (
 
     if (join.checkIsEmpty(part ?? whole) || (part !== undefined && !join.checkHasInstance(whole))) {
       return [
-        createPlaceFinding(FindingCode.JoinEmpty, entry.rule, [
+        createEntryFinding(FindingCode.JoinEmpty, entry.rule, [
           placeItem.join('/'),
           entry.file,
         ]),
@@ -117,7 +123,7 @@ const listItemFindings = (
       })
       ? []
       : [
-          createPlaceFinding(FindingCode.PartInInstanceUntested, entry.rule, [
+          createEntryFinding(FindingCode.PartInInstanceUntested, entry.rule, [
             whole,
             part,
             entry.file,
@@ -133,7 +139,7 @@ const listInstanceFindings = (
 ): readonly Finding[] => [
   ...(captured.length === 0
     ? [
-        createPlaceFinding(FindingCode.BackreferenceWithoutInstance, entry.rule, [
+        createEntryFinding(FindingCode.BackreferenceWithoutInstance, entry.rule, [
           FindingReason.NoInstance,
           entry.file,
         ]),
@@ -145,7 +151,7 @@ const listInstanceFindings = (
     .flatMap((concept) => {
       if (!join.checkHasInstance(concept) || join.checkIsMixed(concept)) {
         return [
-          createPlaceFinding(FindingCode.BackreferenceWithoutInstance, entry.rule, [
+          createEntryFinding(FindingCode.BackreferenceWithoutInstance, entry.rule, [
             concept,
             entry.file,
           ]),
@@ -155,7 +161,7 @@ const listInstanceFindings = (
       return join.checkIsRanked(concept)
         ? []
         : [
-            createPlaceFinding(FindingCode.JoinUnwritable, entry.rule, [
+            createEntryFinding(FindingCode.JoinUnwritable, entry.rule, [
               concept,
               FindingReason.Instance,
               entry.file,
@@ -183,7 +189,7 @@ const listRegexPlaceFindings = (entry: PresetEntry, reader: PlaceReader): readon
   }
 
   const captured = places.flatMap((place) => {
-    const index = join.capture(place);
+    const index = join.findCapturing(place);
     // Stryker disable next-line ConditionalExpression: an undefined index reads no item, as the guard gives none
     const giving = index === undefined ? undefined : place[index];
 
@@ -215,7 +221,7 @@ const listSpliceFindings = (entry: PresetEntry, join: Join): readonly Finding[] 
     return [
       ...(join.checkIsEmpty(concept)
         ? [
-            createPlaceFinding(FindingCode.JoinEmpty, entry.rule, [
+            createEntryFinding(FindingCode.JoinEmpty, entry.rule, [
               concept,
               entry.file,
             ]),
@@ -224,7 +230,7 @@ const listSpliceFindings = (entry: PresetEntry, join: Join): readonly Finding[] 
       ...(isWritable
         ? []
         : [
-            createPlaceFinding(FindingCode.JoinUnwritable, entry.rule, [
+            createEntryFinding(FindingCode.JoinUnwritable, entry.rule, [
               concept,
               form,
               entry.file,
@@ -286,7 +292,7 @@ const checkHoldsNegation = (join: Join, concept: string): boolean =>
 // Why: a tool with two lists reads a `!` as a name,
 // so an item written with one beside a split is a dead literal,
 // as is a whole place that holds a `!`.
-const checkIsMixed = ({ member, write }: ListedItem): boolean => {
+const checkIsNegatedBesideSplit = ({ member, write }: ListedItem): boolean => {
   if (typeof member !== 'string') {
     return false;
   }
@@ -322,18 +328,18 @@ const listIncluded = ({ member, write }: ListedItem): readonly SplitList[] => {
 };
 
 const createSplitFinding = (at: ListedItem, name: string, reason: FindingReason): Finding =>
-  createPlaceFinding(FindingCode.JoinUnwritable, at.write.rule, [
+  createEntryFinding(FindingCode.JoinUnwritable, at.write.rule, [
     name,
     reason,
     at.write.file,
   ]);
 
-interface SplitForm extends ListedItem {
+interface SplitMember extends ListedItem {
   readonly concept: string;
   readonly form: SpliceForm;
 }
 
-const listPartialFindings = (forms: readonly SplitForm[]): readonly Finding[] =>
+const listPartialFindings = (forms: readonly SplitMember[]): readonly Finding[] =>
   [
     ...new Set(forms.map((each) => each.concept)),
   ].flatMap((concept) => {
@@ -355,7 +361,7 @@ const listPartialFindings = (forms: readonly SplitForm[]): readonly Finding[] =>
 // Why: module names are a list of their own,
 // never read beside a tool's include and exclude lists of paths.
 const judgeSplitMap = (items: readonly ListedItem[]): readonly Finding[] => {
-  const forms = items.flatMap((at): readonly SplitForm[] => {
+  const forms = items.flatMap((at): readonly SplitMember[] => {
     const split = readSplitItem(at.member);
 
     return split === undefined || split.form === SpliceForm.Module
@@ -388,7 +394,7 @@ const judgeSplitMap = (items: readonly ListedItem[]): readonly Finding[] => {
           : []),
         ...listPartialFindings(forms),
         ...items
-          .filter(checkIsMixed)
+          .filter(checkIsNegatedBesideSplit)
           .map((at) => createSplitFinding(at, String(at.member), FindingReason.Mixed)),
       ];
 };
@@ -412,12 +418,6 @@ const listSplitFindings = (writes: readonly SplitWrite[]): readonly Finding[] =>
       (at) => at.map,
     ).values(),
   ].flatMap(judgeSplitMap);
-
-const createEntryJoin = (book: PresetBook, entry: PresetEntry): Join => {
-  const placed = PresetBook.placeEntry(book, entry);
-
-  return PresetBook.createReaderJoin(book, placed, getPlacedConditions(book.values.shelf, placed));
-};
 
 // Why: a book has no project, so its check reads each entry's place in the entry's conditions;
 // a unit reads it in its declared chapters, by the same laws.
@@ -449,4 +449,4 @@ const listPlaceFindings = (
   });
 
 export type { SplitWrite };
-export { listPlaceFindings, listSplitFindings };
+export { createEntryFinding, createEntryJoin, listPlaceFindings, listSplitFindings };

@@ -1,4 +1,4 @@
-import type { InputProblem } from '../../application/use-cases/shared/parse-chapters';
+import type { InputProblem } from '../../application/use-cases/shared/parsed-input';
 import { problemMessages, writePlacedProblemMessage } from './input-problem.messages';
 
 /**

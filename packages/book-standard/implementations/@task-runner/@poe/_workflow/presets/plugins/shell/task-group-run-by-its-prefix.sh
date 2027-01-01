@@ -14,7 +14,7 @@ main() {
   # Why: the names come on their own descriptor, so each task keeps the standard input poe gave.
   while IFS= read -r task <&3; do
     if [[ ${task} == "${prefix}":* ]]; then
-      poe "${task}" || exit 1
+      poe "${task}"
     fi
   done 3<<<"${names}"
 }

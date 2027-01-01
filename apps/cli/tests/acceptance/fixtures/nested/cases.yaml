@@ -7,10 +7,10 @@
 
 setup:
   # each unit finds its books in its own folder: the root and apps/a/lib by id in their own
-  # .droneey/constitution/vendor/books, apps/a and apps/b by the path of their own node_modules
+  # .droneey/constitution/books, apps/a and apps/b by the path of their own node_modules
   books:
     - name: gen
-      at: .droneey/constitution/vendor/books/gen
+      at: .droneey/constitution/books/gen
       layers:
         - gen
     - name: gen
@@ -18,7 +18,7 @@ setup:
       layers:
         - gen
     - name: gen
-      at: apps/a/lib/.droneey/constitution/vendor/books/gen
+      at: apps/a/lib/.droneey/constitution/books/gen
       layers:
         - gen
     - name: gen

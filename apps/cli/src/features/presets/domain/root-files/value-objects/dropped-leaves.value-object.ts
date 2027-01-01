@@ -8,15 +8,13 @@ import type { DeclinedLeaf } from './declined-leaves.value-object';
 import type { Walk } from './target-walk.value-object';
 import { TargetWalk } from './target-walk.value-object';
 
-interface DroppedItems {
+interface ListDrop {
   readonly list: LeafPath;
-  readonly values: readonly DeclinedLeaf[];
+  readonly values: DeclinedLeaf[];
 }
 
-const removeDroppedItems = (walk: Walk, current: YamlValue, dropped: DroppedItems): void => {
-  const found = LeafPath.find(current, dropped.list);
-  // Stryker disable next-line ConditionalExpression: a missing node holds no value, so it is no list either
-  const list = found.status === FindStatus.Found ? found.value : undefined;
+const removeDroppedItems = (walk: Walk, current: YamlValue, dropped: ListDrop): void => {
+  const list = LeafPath.findValue(current, dropped.list);
 
   if (!Array.isArray(list)) {
     return;
@@ -36,7 +34,7 @@ const removeDroppedItems = (walk: Walk, current: YamlValue, dropped: DroppedItem
     TargetWalk.report(walk, DifferenceKind.Declined, [
       ...dropped.list,
       {
-        i: list[index],
+        item: list[index],
       },
     ]);
   }
@@ -49,12 +47,6 @@ const removeDroppedItems = (walk: Walk, current: YamlValue, dropped: DroppedItem
     },
     removed,
   );
-};
-
-const checkIsItem = (leaf: LeafPath): boolean => {
-  const last = leaf.at(-1);
-
-  return last !== undefined && 'i' in last;
 };
 
 interface UnownedLeaf {
@@ -82,7 +74,7 @@ const findDroppedItem = (
   answeredPrefixes: ReadonlySet<string>,
 ): Omit<DroppedItem, 'leaves'> | undefined =>
   leaf.flatMap((segment, at) =>
-    'f' in segment && !answeredPrefixes.has(LeafPath.writeKey(leaf.slice(0, at + 1)))
+    'field' in segment && !answeredPrefixes.has(LeafPath.writeKey(leaf.slice(0, at + 1)))
       ? [
           {
             itemPath: leaf.slice(0, at + 1),
@@ -96,7 +88,7 @@ const checkHoldsWritten = (
   listed: YamlMap,
   { itemPath, leaves, segment }: DroppedItem,
 ): boolean => {
-  const fields = new Map(listed.entries().filter(([key]) => key !== segment.f));
+  const fields = new Map(listed.entries().filter(([key]) => key !== segment.field));
   const held = AnswerLeaf.listLeaves(fields, itemPath);
   const written = new Map(
     leaves.map(({ leaf, values }) => [
@@ -120,7 +112,7 @@ const checkHoldsWritten = (
           start: [
             ...itemPath,
             {
-              k: key,
+              key,
             },
           ],
         }),
@@ -129,28 +121,25 @@ const checkHoldsWritten = (
   );
 };
 
-const dropItem = (walk: Walk, current: YamlValue, dropped: DroppedItem): readonly LeafPath[] => {
-  const edited = Edit.applyAll(current, walk.edits);
+const dropItem = (walk: Walk, current: YamlValue, dropped: DroppedItem): void => {
   const path = dropped.itemPath.slice(0, -1);
-  const found = LeafPath.find(edited, path);
-  // Stryker disable next-line ConditionalExpression: a missing node holds no value, so it is no list either
-  const list = found.status === FindStatus.Found ? found.value : undefined;
+  const list = LeafPath.findValue(Edit.applyAll(current, walk.edits), path);
 
   if (!Array.isArray(list)) {
-    return [];
+    return;
   }
 
   const index = list.findIndex((listed) => LeafPath.checkIsKeyedMatch(listed, dropped.segment));
   const listed = list[index];
 
   if (!(listed instanceof Map)) {
-    return [];
+    return;
   }
 
   if (!checkHoldsWritten(listed, dropped)) {
-    return [
-      dropped.itemPath,
-    ];
+    walk.left.push(dropped.itemPath);
+
+    return;
   }
 
   // Why: a list the books wrote for this item alone goes with it,
@@ -174,24 +163,21 @@ const dropItem = (walk: Walk, current: YamlValue, dropped: DroppedItem): readonl
   }
 
   TargetWalk.report(walk, DifferenceKind.Declined, dropped.itemPath);
-
-  return [];
 };
 
 interface LeafDrop {
   readonly dropped: UnownedLeaf;
   readonly items: UnownedLeaf[];
-  readonly left: LeafPath[];
 }
 
-const dropLeaf = (walk: Walk, current: YamlValue, { dropped, items, left }: LeafDrop): void => {
+const dropLeaf = (walk: Walk, current: YamlValue, { dropped, items }: LeafDrop): void => {
   const found = LeafPath.find(current, dropped.leaf);
   const held =
     found.status === FindStatus.Found
       ? dropped.values.find(({ value: declined }) => Tree.checkIsEqual(declined, found.value))
       : undefined;
 
-  if (checkIsItem(dropped.leaf)) {
+  if (LeafPath.checkIsItem(dropped.leaf)) {
     items.push(dropped);
   } else if (held !== undefined) {
     walk.edits.push({
@@ -200,7 +186,7 @@ const dropLeaf = (walk: Walk, current: YamlValue, { dropped, items, left }: Leaf
     });
     TargetWalk.report(walk, DifferenceKind.Declined, dropped.leaf);
   } else if (found.status === FindStatus.Found) {
-    left.push(dropped.leaf);
+    walk.left.push(dropped.leaf);
   }
 };
 
@@ -209,34 +195,33 @@ interface TreePair {
   readonly current: YamlValue;
 }
 
-const dropUnowned = (walk: Walk, { answer, current }: TreePair): readonly LeafPath[] => {
+const dropUnowned = (walk: Walk, { answer, current }: TreePair): void => {
   const answered = new Set(
     AnswerLeaf.listLeaves(answer, []).map(({ path }) => LeafPath.writeKey(path)),
   );
   const answeredPrefixes = listAnsweredPrefixes(answer);
   const replaced = walk.edits.filter((edit) => edit.kind === EditKind.Set).map(({ path }) => path);
-  const unowned = [
-    ...walk.declined,
-  ].flatMap(([key, values]): readonly UnownedLeaf[] => {
-    const leaf = LeafPath.readKey(key);
-
-    return answered.has(key) ||
-      replaced.some((path) =>
-        LeafPath.checkStartsWith({
-          path: leaf,
-          start: path,
-        }),
-      )
-      ? []
-      : [
-          {
-            leaf,
-            values,
-          },
-        ];
-  });
+  const unowned = walk.declined
+    .values()
+    .flatMap((values) =>
+      values.slice(0, 1).map(({ leaf }) => ({
+        leaf,
+        values,
+      })),
+    )
+    .filter(
+      ({ leaf }) =>
+        !(
+          answered.has(LeafPath.writeKey(leaf)) ||
+          replaced.some((path) =>
+            LeafPath.checkStartsWith({
+              path: leaf,
+              start: path,
+            }),
+          )
+        ),
+    );
   const items: UnownedLeaf[] = [];
-  const left: LeafPath[] = [];
   const droppedItems = new Map<string, DroppedItem>();
 
   for (const dropped of unowned) {
@@ -246,7 +231,6 @@ const dropUnowned = (walk: Walk, { answer, current }: TreePair): readonly LeafPa
       dropLeaf(walk, current, {
         dropped,
         items,
-        left,
       });
     } else {
       const key = LeafPath.writeKey(place.itemPath);
@@ -263,22 +247,29 @@ const dropUnowned = (walk: Walk, { answer, current }: TreePair): readonly LeafPa
 
   // Why: a list item is known by its value, so the items a list drops are removed together,
   // by their indices.
-  const lists = Map.groupBy(items, ({ leaf }) => LeafPath.writeKey(leaf.slice(0, -1)));
+  const lists = new Map<string, ListDrop>();
 
-  for (const [listKey, dropped] of lists) {
-    if (!walk.lists.has(listKey)) {
-      removeDroppedItems(walk, current, {
-        list: LeafPath.readKey(listKey),
-        values: dropped.flatMap(({ values }) => values),
-      });
+  for (const { leaf, values } of items) {
+    const list = leaf.slice(0, -1);
+
+    lists
+      .getOrInsertComputed(LeafPath.writeKey(list), () => ({
+        list,
+        // Stryker disable next-line ArrayDeclaration: a stray item holds no value, so nothing on a list equals it
+        values: [],
+      }))
+      .values.push(...values);
+  }
+
+  for (const [key, dropped] of lists) {
+    if (!walk.lists.has(key)) {
+      removeDroppedItems(walk, current, dropped);
     }
   }
 
   for (const dropped of droppedItems.values()) {
-    left.push(...dropItem(walk, current, dropped));
+    dropItem(walk, current, dropped);
   }
-
-  return left;
 };
 
 const DroppedLeaves = {

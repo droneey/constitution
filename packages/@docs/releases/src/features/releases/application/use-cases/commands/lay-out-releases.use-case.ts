@@ -1,5 +1,6 @@
 import type { ProgressReporterPort } from '#/kernel/contracts';
 
+import { MAX_KEPT_RELEASES } from '../../../domain/release/constants';
 import { layOutReleases, selectKeptReleases } from '../../../domain/release/services';
 import type { ReleaseSourcePort, SiteArchivePort, SiteOutputPort } from '../../contracts';
 import { InvalidReleasesInputError } from '../../errors';
@@ -29,8 +30,6 @@ type LayOutReleases = (input: LayOutReleasesInput, signal: AbortSignal) => Promi
 
 const ARGUMENT_COUNT = 3;
 const DEFAULT_KEPT_RELEASES = '10';
-// Why: GitHub lists at most 100 releases a page, and one page is all that is read.
-const MAX_KEPT_RELEASES = 100;
 const KEPT_RELEASES = /^\d{1,3}$/u;
 
 const parseKeptCount = (text: string): number | undefined => {
@@ -130,7 +129,8 @@ const createLayOutReleases =
       signal.throwIfAborted();
       await staging.publish();
     } catch (error) {
-      await staging.discard();
+      // Why: the failure that stopped the run is the one to mend, so a failed cleanup never hides it.
+      await staging.discard().catch(() => undefined);
       throw error;
     }
 

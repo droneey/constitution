@@ -10,9 +10,8 @@ import {
   InputStatus,
 } from '@droneey/constitution-model';
 
+import { readField, readList } from './golden.fixtures';
 import { readStandardUnits } from './standard.fixtures';
-
-const PROGRAM_PATH = '.droneey/constitution/vendor/program';
 
 const ports = {
   yamlReader: createYamlReader(),
@@ -56,11 +55,6 @@ const writePlain = (node: YamlValue): unknown => {
     : node;
 };
 
-const readField = (node: unknown, field: string): unknown =>
-  typeof node === 'object' && node !== null ? Reflect.get(node, field) : undefined;
-
-const readList = (node: unknown): readonly unknown[] => (Array.isArray(node) ? node : []);
-
 const readStandardProject = (): UnvalidatedProjectAndLibrary => {
   const { declarations, standard } = readStandardUnits();
 
@@ -71,8 +65,7 @@ const readStandardProject = (): UnvalidatedProjectAndLibrary => {
         standard,
       ],
     })),
-    programPath: PROGRAM_PATH,
   };
 };
 
-export { PROGRAM_PATH, readField, readList, readStandardProject, runProject, writePlain };
+export { readField, readList, readStandardProject, runProject, writePlain };

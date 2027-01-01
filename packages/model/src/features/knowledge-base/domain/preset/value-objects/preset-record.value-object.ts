@@ -24,16 +24,13 @@ interface PresetBase {
   readonly with: readonly string[];
 }
 
-/** A book's presets, with the files of its presets folder that no entry copies. */
+/** A book's presets. */
 interface BookPresets {
   readonly bases: readonly PresetBase[];
   readonly entries: readonly PresetEntry[];
-  readonly uncopied: readonly string[];
 }
-
-type PresetRecords = Pick<BookPresets, 'bases' | 'entries'>;
 
 const BASE_KEY = '*';
 
-export type { BookPresets, PresetBase, PresetEntry, PresetRecords };
+export type { BookPresets, PresetBase, PresetEntry };
 export { BASE_KEY };

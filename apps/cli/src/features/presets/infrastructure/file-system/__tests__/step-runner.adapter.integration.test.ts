@@ -9,12 +9,12 @@ import type { StepsRun } from '../../../application/contracts';
 import { RunStatus } from '../../../application/contracts';
 import { runStepRunnerSuite } from '../../../application/contracts/__tests__/step-runner.suite';
 import { MAX_TEXT_BYTES } from '../../../domain/generation/errors';
-import { Refusal, RefusalCode } from '../../../domain/generation/value-objects';
 import {
   removeStep,
   TEMPORARY_FOLDER,
   writeStep,
 } from '../../../domain/protocol/value-objects/__tests__/step.fixtures';
+import { Refusal, RefusalCode } from '../../../domain/shared/value-objects';
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
 import { createStepRunner } from '../step-runner.adapter';
 
@@ -181,7 +181,7 @@ describe('the step runner adapter over the disk, keeping', () => {
 
   it.each([
     {
-      condition: 'when only its owner reads it (protocol #5)',
+      condition: 'when only its owner reads it',
       mode: 0o600,
     },
     {
@@ -213,7 +213,7 @@ describe('the step runner adapter over the disk, keeping', () => {
 
   it.each([
     {
-      condition: 'when it leads nowhere (protocol #2)',
+      condition: 'when it leads nowhere',
       target: 'nowhere',
     },
     {

@@ -57,7 +57,10 @@ export function ReleasesMenu({
         collision={PopoverCollision.KeepAxis}
         width={PopoverWidth.Anchor}
       >
-        <nav aria-label='Versions'>
+        <nav
+          aria-label='Versions'
+          data-releases-list=''
+        >
           <ul>
             {versions.map((version) => (
               <li key={version}>

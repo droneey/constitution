@@ -73,7 +73,7 @@ describe('ProjectPath companions', () => {
     {
       condition: 'when the path is the folder',
       folder: 'a',
-      isInside: true,
+      isInside: false,
       path: 'a',
     },
     {

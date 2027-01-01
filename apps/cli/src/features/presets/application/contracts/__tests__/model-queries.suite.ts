@@ -4,14 +4,13 @@ import type { Finding, UnitDeclaration } from '@droneey/constitution-model';
 import { FindingCode, InputStatus } from '@droneey/constitution-model';
 
 import { buildPath } from '../../../domain/shared/value-objects/__tests__/project-path.fixtures';
+import type { BookQueries } from '../book-queries.port';
 import type { ModelQueries } from '../model-queries.port';
 
 interface ModelQueriesSuiteInput {
   readonly modelQueries: ModelQueries;
   readonly name: string;
 }
-
-const PROGRAM_PATH = '.droneey/constitution/vendor/program';
 
 const ROOT =
   'books:\n  - std:code\n  - ./node_modules/acme:code\nchapters: []\nexclude:\n  - fixtures/**\nhooks:\n  presets-written: bun run fix\noverrides: []\n';
@@ -27,7 +26,6 @@ const parseRoot = (modelQueries: ModelQueries): readonly UnitDeclaration[] => {
         text: ROOT,
       },
     ],
-    programPath: PROGRAM_PATH,
   });
 
   if (parsed.status !== InputStatus.Parsed) {
@@ -76,6 +74,7 @@ const runModelQueriesSuite = ({ modelQueries, name }: ModelQueriesSuiteInput): v
               text: 'id: acme\nrequires: []\n',
             },
           ],
+          grammars: [],
           name: './node_modules/acme',
         }),
       ];
@@ -117,4 +116,33 @@ const runModelQueriesSuite = ({ modelQueries, name }: ModelQueriesSuiteInput): v
   });
 };
 
-export { runModelQueriesSuite };
+interface BookQueriesSuiteInput {
+  readonly bookQueries: BookQueries;
+  readonly name: string;
+}
+
+const runBookQueriesSuite = ({ bookQueries, name }: BookQueriesSuiteInput): void => {
+  describe(name, () => {
+    it('should name a book required and not given when a book is checked', () => {
+      // Act
+      const checked = bookQueries.checkBook({
+        book: {
+          files: [
+            {
+              path: 'book.yaml',
+              text: 'id: acme\nrequires:\n  - std:code\n',
+            },
+          ],
+          grammars: [],
+          name: 'acme',
+        },
+        library: [],
+      });
+
+      // Assert
+      expect(String(checked.absent)).toBe('std');
+    });
+  });
+};
+
+export { runBookQueriesSuite, runModelQueriesSuite };

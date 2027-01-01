@@ -11,13 +11,14 @@ import {
   buildVocabulary,
   noMarkers,
 } from '../../../book/value-objects/__tests__/std-book.fixtures';
-import { BookValues, PresetBook } from '../../../contents/value-objects';
+import { BookValues } from '../../../contents/value-objects';
 import type { YamlMap } from '../../../document/value-objects';
 import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding, FindingCode } from '../../../finding/value-objects';
 import { createFinding, LawFamily } from '../../../finding/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import type { PresetBase, PresetEntry } from '../../value-objects';
+import { PresetBook } from '../preset-book.service';
 
 interface RuleOf {
   readonly about?: string;

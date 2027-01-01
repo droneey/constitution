@@ -8,7 +8,7 @@ import { compareCodePoints } from '../../shared/utils';
 import { Shelf } from '../../shelf/value-objects';
 import type { BookWords } from '../../vocabulary/value-objects';
 import { normalizeWord } from '../../vocabulary/value-objects';
-import { ParameterType } from '../value-objects';
+import { ValueKind } from '../value-objects';
 
 interface Collision {
   readonly first: string;
@@ -24,10 +24,8 @@ const listMeetings = (
 ): readonly Collision[] => {
   const sees = createPlaceSight(
     words.shelf,
-    Placed.create(words.book, {
+    Placed.createAlone(words.book, {
       place,
-      // Stryker disable next-line ArrayDeclaration: no record lies in a chapter of the mutant's text
-      with: [],
     }),
   );
   const chapters = Shelf.closeChapters(words.shelf, [
@@ -40,15 +38,8 @@ const listMeetings = (
   ]
     .filter(
       (record) =>
-        (record.type === ParameterType.Text || record.type === ParameterType.List) &&
-        sees(
-          Placed.create(words.book, {
-            id: record.id,
-            place: record.place,
-            // Stryker disable next-line ArrayDeclaration: a place's sight reads no chapter of the named record's with
-            with: [],
-          }),
-        ),
+        (record.type === ValueKind.Text || record.type === ValueKind.List) &&
+        sees(Placed.createAlone(words.book, record)),
     )
     .map((record) => record.id)
     .sort(compareCodePoints)) {

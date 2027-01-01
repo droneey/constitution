@@ -2,30 +2,32 @@ import { describe, expect, it } from 'bun:test';
 
 import { FileFormat } from '@droneey/constitution-model';
 
+import type { Refusal } from '../../../shared/value-objects';
+import { RefusalCode } from '../../../shared/value-objects';
 import { buildPath } from '../../../shared/value-objects/__tests__/project-path.fixtures';
-import { Confinement, PathKind } from '../confinement.value-object';
-import { DeclarationFiles } from '../declaration-files.value-object';
-import type { Refusal } from '../refusal.value-object';
-import { RefusalCode } from '../refusal.value-object';
+import { Confinement, PathKind, PathUse } from '../confinement.value-object';
 
 type Inspected = Parameters<typeof Confinement.check>[0][number];
 
-const inspectFile = (kind: PathKind, path: string, realPath = path): Inspected => ({
-  inspection: {
-    kind,
-    realPath: buildPath(realPath),
-  },
-  isFolder: false,
-  path: buildPath(path),
-});
+const inspectAs =
+  (use: PathUse) =>
+  (kind: PathKind, path: string, realPath = path): Inspected => ({
+    inspection: {
+      kind,
+      realPath: buildPath(realPath),
+    },
+    path: buildPath(path),
+    use,
+  });
 
-const inspectFolder = (kind: PathKind, path: string): Inspected => ({
-  ...inspectFile(kind, path),
-  isFolder: true,
-});
+const inspectFile = inspectAs(PathUse.WriteFile);
+
+const inspectFolder = inspectAs(PathUse.WriteInto);
+
+const inspectRead = inspectAs(PathUse.Read);
 
 describe('Confinement', () => {
-  it('should list every synced folder, generated file and root file when a plan is confined', () => {
+  it('should list every generated folder, its `.tmp/`, and each file by whether a rule writes it, when a plan is confined', () => {
     // Act
     const paths = Confinement.listPaths(
       {
@@ -39,11 +41,18 @@ describe('Confinement', () => {
         ],
         roots: [
           {
-            answer: undefined,
+            answer: 'x',
             declined: undefined,
             format: FileFormat.Json,
             path: buildPath('b'),
             unit: buildPath(''),
+          },
+          {
+            answer: undefined,
+            declined: 'x',
+            format: FileFormat.Json,
+            path: buildPath('u/c'),
+            unit: buildPath('u'),
           },
         ],
       },
@@ -55,16 +64,24 @@ describe('Confinement', () => {
     // Assert
     expect(paths).toStrictEqual([
       {
-        isFolder: true,
         path: buildPath('p'),
+        use: PathUse.Read,
       },
       {
-        isFolder: false,
+        path: buildPath('p/.tmp'),
+        use: PathUse.WriteInto,
+      },
+      {
         path: buildPath('p/a.js'),
+        use: PathUse.WriteFile,
       },
       {
-        isFolder: false,
         path: buildPath('b'),
+        use: PathUse.WriteFile,
+      },
+      {
+        path: buildPath('u/c'),
+        use: PathUse.Read,
       },
     ]);
   });
@@ -75,20 +92,23 @@ describe('Confinement', () => {
     readonly refusal: Refusal | undefined;
   }>([
     {
-      condition: 'when every path lies where it is and holds a file or a folder',
+      condition: 'when each path lies where it is and may be written, or is only read',
       inspections: [
-        inspectFolder(PathKind.Other, 'p'),
+        inspectFolder(PathKind.Folder, 'p'),
+        inspectFolder(PathKind.Absent, 'q'),
         inspectFile(PathKind.File, 'a.json'),
         inspectFile(PathKind.Absent, 'b.json'),
+        inspectRead(PathKind.Blocked, 'a.json/c.json'),
+        inspectRead(PathKind.Folder, 'd.json'),
       ],
       refusal: undefined,
     },
     {
-      condition: 'when a synced folder is a link and a file lies past one',
+      condition: 'when a generated folder is a link and a file lies past one',
       inspections: [
-        inspectFolder(PathKind.Link, 'p'),
+        inspectRead(PathKind.Link, 'p'),
         inspectFile(PathKind.File, 'q/a.json', 'r/a.json'),
-        inspectFile(PathKind.Other, 'x'),
+        inspectFile(PathKind.Folder, 'x'),
       ],
       refusal: {
         code: RefusalCode.PathOutside,
@@ -101,9 +121,27 @@ describe('Confinement', () => {
       },
     },
     {
+      condition: 'when files lie in the place of a folder and above another',
+      inspections: [
+        inspectFolder(PathKind.File, 'p'),
+        inspectFolder(PathKind.Blocked, 'q/p'),
+        inspectFile(PathKind.Blocked, 'conf/a.json'),
+      ],
+      refusal: {
+        code: RefusalCode.RootFileUnreadable,
+        findings: [],
+        leaves: [],
+        paths: [
+          'conf/a.json',
+          'p',
+          'q/p',
+        ],
+      },
+    },
+    {
       condition: "when a file's path holds a folder",
       inspections: [
-        inspectFile(PathKind.Other, '.jtoolrc'),
+        inspectFile(PathKind.Folder, '.jtoolrc'),
       ],
       refusal: {
         code: RefusalCode.RootFileUnreadable,
@@ -114,40 +152,11 @@ describe('Confinement', () => {
         ],
       },
     },
-  ])('should refuse a write $condition', ({ inspections, refusal }) => {
+  ])('should judge a write by its paths $condition', ({ inspections, refusal }) => {
     // Act
     const refused = Confinement.check(inspections);
 
     // Assert
     expect(refused).toStrictEqual(refusal);
-  });
-});
-
-describe('DeclarationFiles', () => {
-  it('should list the declarations git lists outside every .droneey folder, each named by its path', () => {
-    // Act
-    const declarations = DeclarationFiles.list(
-      [
-        'constitution.yaml',
-        'apps/a/constitution.yaml',
-        '.droneey/constitution/books/b/constitution.yaml',
-        'not-constitution.yaml',
-      ].map(buildPath),
-    ).map(({ folder }) => [
-      folder,
-      DeclarationFiles.buildName(folder),
-    ]);
-
-    // Assert
-    expect(declarations).toStrictEqual([
-      [
-        '',
-        'constitution.yaml',
-      ],
-      [
-        'apps/a',
-        'apps/a/constitution.yaml',
-      ],
-    ]);
   });
 });

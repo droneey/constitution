@@ -473,7 +473,7 @@ delivery for the books revisits it (#444)
 ## ADR-0019 — Presets are entries keyed by the rules they hold, and they run with their tool alone
 
 **Date:** 2026-11-09 · **Status:** Superseded on 2026-12-01 by [presets](docs/reference/presets.md)
-in the reader's chapter, keyed by rule, written by `presets write` with no lock
+in the reader's chapter, keyed by rule, written by `constitution write` with no lock
 
 - **Decision.**
   A tool's settings live in preset files of the release and of each pack,
@@ -673,8 +673,10 @@ a project
 - **Decision.**
   A project commits no generated file by default; an application may choose a few.
   The one exception every unit shares is its `.droneey/constitution/presets.gen/`,
-  which `presets write` writes and which is committed as a lockfile is:
-  `presets check` regenerates it in memory and names each file and leaf that differs.
+  which `constitution write` writes and which is committed as a lockfile is:
+  `constitution check` regenerates it in memory and names each file and leaf that differs.
+  A book commits the grammars it brings, `grammars/<name>.wasm`: a fresh clone's check needs them,
+  building one takes a toolchain no project has, and a grammar changes only with its language.
   Every other generated file is built where it is read, before each script that reads it.
   The check never changes a tracked file: it may write untracked build output it then reads.
 - **Rejected.**
@@ -692,7 +694,7 @@ a project
   The presets are the exception because they are a lock on the tools' settings:
   a review sees each change to them in the diff,
   and an agent cannot quiet a finding by editing a generated setting,
-  since `presets check` names the edit.
+  since `constitution check` names the edit.
 
 ## ADR-0029 — A feature is laid out in Evans' four layers, its domain by concept
 
@@ -1464,7 +1466,7 @@ on a rule's own file
   the chapter of their language or format,
   and of each tool the repository checks such files with one package at a time
   (`package-declares-every-chapter-its-files-need`, in `@workspace`'s workflow slice).
-  `constitution presets write` runs every unit's `presets-written` hook after every write,
+  `constitution write` runs every unit's `presets-written` hook after every write,
   whatever it changed, and none when it refuses or holds a change back, as it then writes nothing.
   Each unit pins the tools its chapters run in its own `mise.toml` and `mise.lock`,
   and the root's pins only the root's; the root is mise's monorepo root,
@@ -1766,7 +1768,7 @@ on a rule's own file
   `packages/@docs/site-build` keeps the declarations of `pages`,
   `layout` and `bodies` in `src/exports/`, offered as `./modules/*`,
   and `packages/model` offers `./book-folder` from `src/exports/book-folder/`,
-  which re-exports its lib.
+  which re-exports its adapter of the disk.
 - **Rejected.**
   - The declarations in `integrations/`: an integration is an entry a framework loads,
     no framework opens them, and a check that keeps programs off other packages' integrations
@@ -1832,6 +1834,85 @@ on a rule's own file
 - **Why.**
   A definition that is missing fails the site's build and names itself,
   while two texts that drift apart are seen by nobody.
+
+## ADR-0074 — One command starts a project, one writes it, and one checks it, its own books included
+
+**Date:** 2026-12-30 · **Status:** Accepted
+
+- **Decision.**
+  `constitution check` proves everything a project holds of the Constitution in one run:
+  each declaration against its books, each book of the project's own by the model's laws,
+  and the files on the disk against what a write would write.
+  A book is the project's own where git sees its `book.yaml` and no unit excludes it.
+  `constitution write` writes those files, and a faulty book does not stop it.
+  `constitution init` writes the first declaration and then does what `write` does;
+  a person runs it once, by hand.
+  What delivery adds later joins `write` and `check`.
+- **Rejected.**
+  - `presets check` beside a `books check`: the two answer different questions,
+    but a project that wires one into its check is never told of the other,
+    which is how a faulty book passed unseen.
+  - One command with `check presets` and `check books` under it: no one needs a part alone,
+    since a project with no book of its own pays next to nothing for them.
+  - `init` or `write` run by a hook of mise's install:
+    an install would change the project's files unasked.
+  - Only the books a unit lists, or those that lie in set places:
+    one that lies elsewhere or is not listed yet is passed over in silence,
+    while a file of that name that is no book fails loudly and is excluded once.
+  - A check of a book outside any project: a repository that holds only a book is a project too.
+- **Why.**
+  A check is worth what it covers where it is wired, and a project wires one line.
+
+## ADR-0075 — Every book brings the grammars its markers read by, and they are read before they are loaded
+
+**Date:** 2026-12-30 · **Status:** Accepted
+
+- **Decision.**
+  A grammar lies in `grammars/` at the top of the book whose markers need it, committed with it,
+  the standard book's six among them, and the program holds none.
+  A grammar is its book's, as an id is: its own book names it bare,
+  and a book that requires that one names it with the book.
+  The model reads what a grammar's file exports and asks for before it loads it,
+  and refuses one that is more than a parser; one that fails as it reads is refused too.
+- **Rejected.**
+  - The six in the program: it would know languages for the sake of one book, a bare name would mean
+    two things, and a new language would wait for a release of the program.
+  - The standard book's copied from their npm packages as they are installed:
+    five megabytes stay out of history and Renovate updates them,
+    but one book would then get its grammars otherwise than every other.
+  - Grammars beside the chapter of their language: one is read by the markers of any chapter.
+  - One name across all books, a clash refused:
+    a project could not mend the clash of two books it only installs.
+  - A process of its own for each grammar: a sandbox to build and keep,
+    when the lists of exports and imports already close the way to code and to files,
+    and what is left is a wrong finding in the check of whoever chose the book.
+- **Why.**
+  One place and one way of naming hold for every book, so a book moves with all it needs.
+  The parser runs, as code of the program, any text a grammar's file carries for its host,
+  so a file of someone else's book could read what the check can.
+
+## ADR-0076 — The program finds the books of its release beside itself
+
+**Date:** 2026-12-30 · **Status:** Accepted
+
+- **Decision.**
+  A release unpacks the standard book in `books/`, beside the `bin/` that holds the program,
+  and the program looks there for a book named by its id that the unit does not hold itself.
+  A project keeps nothing of the release: no link to it, no hook that makes one,
+  and no line that hides it from git.
+- **Rejected.**
+  - A link to the release in every unit, `.droneey/constitution/vendor`, as in `v0.95.0`:
+    the tools' settings were then read out of the release,
+    so it needed a fixed place in the project;
+    now `constitution write` puts them all into the project's own files.
+  - The book inside the compiled program: a book's files, its grammars among them, stay files,
+    read as those of every other book are.
+  - A variable that names the folder: a step of set-up again, for whoever installs the program.
+- **Why.**
+  The program and its book are one release, so whoever installs the one has the other,
+  by mise or otherwise.
+  All units of a run share the shipped book's version;
+  one that needs another keeps a copy of its own or lists one by its path.
 
 ## Old numbers
 

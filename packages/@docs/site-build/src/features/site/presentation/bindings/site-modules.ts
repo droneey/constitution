@@ -41,6 +41,8 @@ const servedModules = new Set([
   SITE_PAGES_MODULE,
 ]);
 
+const bodyModuleStart = formatVirtualId(SITE_BODY_MODULE);
+
 const formatBodyModule = (path: string): string => `${SITE_BODY_MODULE}${path}`;
 
 const formatBodyImport = (path: string): string =>
@@ -98,7 +100,8 @@ const createSiteModules = ({
       base: `/v${readRelease()}/`,
     }),
     enforce: 'pre',
-    load: (id) => modules.get(id)?.() ?? readMarkdownsByModule().get(id),
+    load: (id) =>
+      id.startsWith(bodyModuleStart) ? readMarkdownsByModule().get(id) : modules.get(id)?.(),
     // Stryker disable next-line StringLiteral: the name only labels the plugin in Vite's diagnostics
     name: 'site-modules',
     resolveId: (id) =>

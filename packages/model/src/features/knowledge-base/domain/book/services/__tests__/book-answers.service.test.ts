@@ -149,7 +149,7 @@ describe('listBookAnswers', () => {
     const answers = listBookAnswers(answersBook, graph);
 
     // Assert
-    expect(answers.reachedOnlyByPath).toStrictEqual([
+    expect(answers.reachedWithoutContent).toStrictEqual([
       'call-layer',
     ]);
   });

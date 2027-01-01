@@ -1,4 +1,7 @@
+const MALFORMED_BRAND = 'malformed-brand';
+
 class MalformedBrandError extends Error {
+  public readonly code = MALFORMED_BRAND;
   public readonly paths: readonly string[];
 
   public constructor(paths: readonly string[]) {

@@ -23,7 +23,7 @@ interface BookAnswers {
    */
   readonly conceptsWithoutContent: readonly string[];
   /** The rules reached on an edit only through path or event markers. */
-  readonly reachedOnlyByPath: readonly string[];
+  readonly reachedWithoutContent: readonly string[];
   /** The MUSTs that read no parameter and that no preset entry holds, whole or in part. */
   readonly unmetered: readonly string[];
   /** The rules no marker reaches on an edit. */

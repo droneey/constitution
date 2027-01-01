@@ -1,21 +1,22 @@
 import type { ReadBook } from '../../book/value-objects';
 import { ConceptGraph } from '../../concept/value-objects';
 import type { BookValues, Reference } from '../../contents/value-objects';
-import { BookLiterals, PresetBook, RecordKind } from '../../contents/value-objects';
+import { BookLiterals, RecordKind } from '../../contents/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { listDistinctFindings } from '../../finding/value-objects';
 import type { BookWords } from '../../vocabulary/value-objects';
 import { RuleTerms } from '../../vocabulary/value-objects';
 import { listBasesFindings } from './base-laws.service';
-import { listLeafClashFindings, listLiteralFindings, listReadFindings } from './entry-laws.service';
 import {
   listEntryNameFindings,
   listFileFindings,
   listMisplacedFindings,
   listSliceFindings,
   listWithImpliedFindings,
-} from './entry-place-laws.service';
+} from './entry-home-laws.service';
+import { listLeafClashFindings, listLiteralFindings, listReadFindings } from './entry-laws.service';
 import { listPlaceFindings } from './place-laws.service';
+import { PresetBook } from './preset-book.service';
 
 interface PresetQuestion {
   readonly references: readonly Reference[];

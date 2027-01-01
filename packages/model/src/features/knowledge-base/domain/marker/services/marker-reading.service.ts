@@ -11,6 +11,7 @@ import {
   YamlValue,
 } from '../../document/value-objects';
 import { FindingCode, FindingReason } from '../../finding/value-objects';
+import { presetsVariable } from '../../preset/value-objects';
 import { requireGroup } from '../../shared/utils';
 import type { MarkerPattern, MarkerRecord } from '../value-objects';
 
@@ -62,7 +63,7 @@ const listForeignVariables = (globs: readonly string[]): readonly string[] =>
         return (
           namespace !== MarkNamespace.Parameter &&
           namespace !== MarkNamespace.Marker &&
-          `${namespace}.${requireGroup(match, 'name')}` !== `${MarkNamespace.Constitution}.presets`
+          match[0] !== presetsVariable
         );
       })
       .map(([variable]) => variable),

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'bun:test';
 
-import type { Value, ValuesInForce } from '@droneey/constitution-model';
+import type { ValuesInForce } from '@droneey/constitution-model';
 import {
   createAnswerBook,
   createFindValueInForce,
@@ -26,6 +26,7 @@ import {
   readFiles,
   readLibrary,
 } from './book-files.fixtures';
+import { readField, writeValue } from './golden.fixtures';
 
 const ports = {
   yamlReader: createYamlReader(),
@@ -41,17 +42,6 @@ const TARGET_UNBOUND = 'target_unbound';
 // Why: expected.yaml writes the fixture book's own ids bare,
 // while the model writes every id `<book>/<id>`.
 const readBare = (id: string): string => id.replace(/^fixture\//, '');
-
-const writeValue = (held: Value): unknown => {
-  switch (held.kind) {
-    case 'list':
-      return held.items;
-    case 'number':
-      return held.number;
-    default:
-      return held.text;
-  }
-};
 
 const listAnswers = (): ReadonlySet<string> => {
   const answers = createAnswerBook(ports)(book);
@@ -121,13 +111,10 @@ const listAnswers = (): ReadonlySet<string> => {
     ...answers.conceptsWithoutContent.map((concept) =>
       write('location', concept, 'no_content_marker'),
     ),
-    ...answers.reachedOnlyByPath.map((rule) => write('location', rule, 'reached_only_by_path')),
+    ...answers.reachedWithoutContent.map((rule) => write('location', rule, 'reached_only_by_path')),
     ...bindings,
   ]);
 };
-
-const readField = (entry: unknown, field: string): unknown =>
-  typeof entry === 'object' && entry !== null ? Reflect.get(entry, field) : undefined;
 
 // Why: expected.yaml writes an answer as {question, subject, detail},
 // a detail's fields in the order the answers above are written, so the two compare as JSON.

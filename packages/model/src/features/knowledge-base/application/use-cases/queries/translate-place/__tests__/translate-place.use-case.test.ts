@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { TranslationStatus } from '../../../../../domain/place/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
 import { buildBook, buildRefusal, fakeLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
+import { InputProblemCode, InputStatus } from '../../../shared/parsed-input';
 import { createTranslatePlace, parsePlaceQuestion } from '../translate-place.use-case';
 
 const translatePlace = createTranslatePlace(fakeLibrary.ports);

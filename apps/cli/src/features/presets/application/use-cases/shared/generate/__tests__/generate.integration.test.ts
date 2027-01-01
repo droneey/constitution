@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'bun:test';
 
 import type { UnitFile } from '@droneey/constitution-model';
-import { FileFormat, InputProblemCode, InputStatus } from '@droneey/constitution-model';
+import {
+  FileFormat,
+  FindingCode,
+  InputProblemCode,
+  InputStatus,
+  LawFamily,
+} from '@droneey/constitution-model';
 
 import { finding } from '#/__tests__/finding.fixtures';
 
@@ -12,6 +18,7 @@ import {
   buildUnit,
 } from '../../../../../domain/generation/value-objects/__tests__/units.fixtures';
 import type { ProjectPath } from '../../../../../domain/shared/value-objects';
+import { RefusalCode } from '../../../../../domain/shared/value-objects';
 import { readTree } from '../../../../../domain/shared/value-objects/__tests__/tree.fixtures';
 import type { VersionControl } from '../../../../contracts';
 import type { MemoryProject } from '../../../../contracts/__tests__/memory-project.fixtures';
@@ -26,6 +33,7 @@ import {
   readGenAt,
   summarize,
 } from '../../../__tests__/presets.fixtures';
+import { FailureKind, Outcome, OutcomeStatus } from '../../outcome';
 
 const oneProject = buildOneProject();
 
@@ -46,6 +54,13 @@ const buildAskingVersionControl =
       return [];
     },
   });
+
+const listJudgedPresets = (outcome: Outcome<unknown>): readonly string[] =>
+  outcome.status === OutcomeStatus.Failed && outcome.failure.kind === FailureKind.Refused
+    ? outcome.failure.refusal.findings
+        .filter(({ code }) => code === finding.code)
+        .map(({ subject }) => subject)
+    : [];
 
 const DECLARATION = 'books:\n  - gen:code\nchapters:\n  - jtool\nexclude: []\noverrides: []\n';
 
@@ -97,6 +112,55 @@ describe('generate, refusing a project', () => {
       },
     },
     {
+      condition: "when git ignores the root's declaration, a link",
+      refusal: 'no-project',
+      start: {
+        ignored: [
+          'constitution.yaml',
+        ],
+        links: [
+          'constitution.yaml',
+        ],
+      },
+    },
+    {
+      condition: "when a folder lies where git lists a unit's declaration",
+      refusal: 'root-file-unreadable apps/a/constitution.yaml',
+      start: {
+        ...buildOneProject({
+          'apps/a/constitution.yaml/x': 'x',
+        }),
+        tracked: [
+          'apps/a/constitution.yaml',
+        ],
+      },
+    },
+    {
+      condition: "when a unit's declaration is a link",
+      refusal: 'root-file-unreadable apps/a/constitution.yaml',
+      start: {
+        ...oneProject,
+        links: [
+          'apps/a/constitution.yaml',
+        ],
+        tracked: [
+          'apps/a/constitution.yaml',
+        ],
+      },
+    },
+    {
+      condition: "when the root's declaration is a link",
+      refusal: 'root-file-unreadable constitution.yaml',
+      start: {
+        links: [
+          'constitution.yaml',
+        ],
+        tracked: [
+          'constitution.yaml',
+        ],
+      },
+    },
+    {
       condition: 'when a declared book lies nowhere',
       refusal: 'book-not-found constitution.yaml: nope',
       start: {
@@ -107,7 +171,7 @@ describe('generate, refusing a project', () => {
     },
     {
       condition: 'when a declaration whose book lies nowhere spells a field wrong',
-      refusal: 'findings',
+      refusal: 'book-not-found constitution.yaml: nope',
       start: {
         files: {
           'constitution.yaml': 'books:\n  - nope:code\nchapters: []\ndata: []\noverrides: []\n',
@@ -129,9 +193,8 @@ describe('generate, refusing a project', () => {
       },
     },
     {
-      condition:
-        "when a unit's book lies only in the root's folder, naming the first such unit alone",
-      refusal: 'book-not-found apps/a/constitution.yaml: gen',
+      condition: "when a unit's book lies only in the root's folder, naming every such unit",
+      refusal: 'book-not-found apps/a/constitution.yaml: gen apps/b/constitution.yaml: gen',
       start: buildOneProject({
         'apps/a/constitution.yaml': DECLARATION,
         'apps/b/constitution.yaml': DECLARATION,
@@ -168,9 +231,46 @@ describe('generate, refusing a project', () => {
       },
     },
     {
+      condition: 'when a book writes a file in place of the temp folder',
+      refusal: `path-outside ${GEN}/.tmp`,
+      start: addFile(buildSettings(`${GEN}/.tmp`, readTree('{}'))),
+    },
+    {
       condition: 'when a book writes into the temp folder',
-      refusal: `path-written-twice ${GEN}/.tmp/x.json`,
+      refusal: `path-outside ${GEN}/.tmp/x.json`,
       start: addFile(buildSettings(`${GEN}/.tmp/x.json`, readTree('{}'))),
+    },
+    {
+      condition: 'when a file lies in the place of the folder a write stages its files in',
+      refusal: `root-file-unreadable ${GEN}/.tmp`,
+      start: buildOneProject({
+        [`${GEN}/.tmp`]: 'mine',
+      }),
+    },
+    {
+      condition: 'when a file lies there and the write would only take settings out',
+      refusal: `root-file-unreadable ${GEN}/.tmp`,
+      start: {
+        files: {
+          [`${GEN}/.tmp`]: 'mine',
+          'constitution.yaml': 'books: []\nchapters: []\nexclude: []\noverrides: []\n',
+          'tool.json': '{"a": 1}\n',
+        },
+        overrides: answerFiles(
+          [],
+          [
+            buildSettings('tool.json', readTree('{a: 1}')),
+          ],
+        ),
+      },
+    },
+    {
+      condition: 'when a file lies there and the write would only remove what a unit left behind',
+      refusal: `root-file-unreadable gone/${GEN}/.tmp`,
+      start: buildOneProject({
+        [`gone/${GEN}/.tmp`]: 'mine',
+        [`gone/${GEN}/old.json`]: '{}\n',
+      }),
     },
     {
       condition: 'when a root file is a link',
@@ -183,8 +283,8 @@ describe('generate, refusing a project', () => {
       },
     },
     {
-      condition: 'when a synced folder is a link out of the project (protocol #1, code #4)',
-      refusal: `path-outside ${GEN}`,
+      condition: 'when a generated folder is a link out of the project',
+      refusal: `path-outside ${GEN} ${GEN}/.tmp ${GEN}/jtool/jtool.json ${GEN}/jtool/plugin.js ${GEN}/jtool/resolve.json`,
       start: {
         ...oneProject,
         links: [
@@ -230,14 +330,14 @@ describe('generate, refusing a project', () => {
       }),
     },
     {
-      condition: 'when a root path holds a folder (code #5)',
+      condition: 'when a root path holds a folder',
       refusal: 'root-file-unreadable .jtoolrc',
       start: buildOneProject({
         '.jtoolrc/x': 'x',
       }),
     },
     {
-      condition: 'when a Markdown file holds the markers of an unresolved merge (protocol #6)',
+      condition: 'when a Markdown file holds the markers of an unresolved merge',
       refusal: 'root-file-unreadable NOTES.md',
       start: addFile(buildSettings('NOTES.md', readTree('[a]'), FileFormat.Markdown), {
         'NOTES.md': '<<<<<<< HEAD\na\n=======\nb\n>>>>>>> b\n',
@@ -294,27 +394,195 @@ describe('generate, refusing a project', () => {
 });
 
 describe('generate, reading a project', () => {
-  it("should fill a unit's program path with the vendored program's folder when a book names it", () => {
+  it('should name in one refusal all that is wrong with the declarations, one that cannot be read, a book one lacks and what others break, when several are faulty', () => {
     // Arrange
     const harness = createPresetsHarness({
-      ...oneProject,
+      ...buildOneProject({
+        'apps/a/constitution.yaml':
+          'books: [nope:code]\nchapters: [nothing]\ndata: []\nexclude: []\noverrides: []\n',
+        'apps/b/constitution.yaml': 'books: []\nchapters: [nothing]\nexclude: []\noverrides: []\n',
+        'apps/c/constitution.yaml':
+          'books: []\nchapters: []\ndata: []\nexclude: []\noverrides: []\n',
+      }),
+      links: [
+        'apps/d/constitution.yaml',
+      ],
+    });
+
+    // Act
+    const checked = harness.check();
+
+    // Assert
+    expect(checked).toStrictEqual(
+      Outcome.createRefused({
+        code: RefusalCode.RootFileUnreadable,
+        findings: [
+          {
+            code: FindingCode.ExtraField,
+            detail: [
+              'data',
+            ],
+            family: LawFamily.Records,
+            subject: 'apps/a/constitution.yaml',
+          },
+          {
+            code: FindingCode.NamesNothing,
+            detail: [
+              'declaration',
+              'chapters',
+              'nothing',
+            ],
+            family: LawFamily.Names,
+            subject: 'apps/b/constitution.yaml',
+          },
+          {
+            code: FindingCode.ExtraField,
+            detail: [
+              'data',
+            ],
+            family: LawFamily.Records,
+            subject: 'apps/c/constitution.yaml',
+          },
+        ],
+        leaves: [],
+        paths: [
+          'apps/a/constitution.yaml: book-not-found nope',
+          'apps/d/constitution.yaml',
+        ],
+      }),
+    );
+  });
+
+  it('should tell no finding of the presets of a unit that lacks a book, and tell those of the others, when a project is refused', () => {
+    // Arrange
+    const harness = createPresetsHarness({
+      ...buildOneProject({
+        'apps/a/constitution.yaml':
+          'books: [nope:code]\nchapters: []\nexclude: []\noverrides: []\n',
+        'apps/b/constitution.yaml': 'books: []\nchapters: []\nexclude: []\noverrides: []\n',
+      }),
       overrides: {
-        listUnitFiles: ({ programPath }) => ({
-          units: [
-            buildUnit('', [
-              buildSettings(`${GEN}/p.txt`, programPath, FileFormat.Text),
-            ]),
-          ],
+        listUnitFiles: ({ declarations }) => ({
+          units: declarations.map(({ folder }) => ({
+            ...buildUnit(folder, []),
+            findings: [
+              {
+                ...finding,
+                subject: `the presets of ${folder}`,
+              },
+            ],
+          })),
         }),
       },
     });
 
     // Act
-    harness.write();
+    const checked = harness.check();
 
     // Assert
-    expect(harness.memory.files.get(`${GEN}/p.txt`)).toBe('.droneey/constitution/vendor/program');
+    expect(listJudgedPresets(checked)).toStrictEqual([
+      'the presets of ',
+      'the presets of apps/b',
+    ]);
   });
+
+  it("should pass over a declaration that is a link when a unit's `exclude` covers it", () => {
+    // Arrange
+    const link = {
+      links: [
+        'apps/a/constitution.yaml',
+      ],
+      tracked: [
+        'apps/a/constitution.yaml',
+      ],
+    };
+
+    // Act
+    const checked = createPresetsHarness({
+      ...buildOneProject({
+        'constitution.yaml': DECLARATION.replace('exclude: []', 'exclude:\n  - apps/a/**'),
+      }),
+      ...link,
+    }).check();
+
+    // Assert
+    expect(checked.status).toBe(OutcomeStatus.Done);
+  });
+
+  it.each([
+    {
+      condition: 'the file above it',
+      declined: 'tool.json',
+      written: 'tool.json/b.json',
+    },
+    {
+      condition: 'a file below it',
+      declined: 'tool.json/b.json',
+      written: 'tool.json',
+    },
+  ])(
+    'should find no difference after a write when a declined rule names $condition',
+    ({ declined, written }) => {
+      // Arrange
+      const harness = createPresetsHarness({
+        files: {
+          'constitution.yaml': 'books: []\nchapters: []\nexclude: []\noverrides: []\n',
+        },
+        overrides: answerFiles(
+          [
+            buildSettings(written, readTree('{a: 1}')),
+          ],
+          [
+            buildSettings(declined, readTree('{b: 1}')),
+          ],
+        ),
+      });
+
+      // Act
+      const summaries = [
+        harness.write(),
+        harness.check(),
+      ].map(summarize);
+
+      // Assert
+      expect(summaries).toStrictEqual([
+        [
+          written,
+        ],
+        [],
+      ]);
+    },
+  );
+
+  it.each([
+    {
+      condition: 'its unit',
+      file: 'a',
+    },
+    {
+      condition: 'the folder itself',
+      file: `a/${GEN}`,
+    },
+  ])(
+    'should pass over a generated folder git still lists when a file lies in the place of $condition',
+    ({ file }) => {
+      // Act
+      const checked = createPresetsHarness({
+        files: {
+          [file]: 'a file',
+          'constitution.yaml': 'books: []\nchapters: []\nexclude: []\noverrides: []\n',
+        },
+        overrides: answerFiles([]),
+        tracked: [
+          `a/${GEN}/old.json`,
+          'a/constitution.yaml',
+        ],
+      }).check();
+
+      // Assert
+      expect(summarize(checked)).toStrictEqual([]);
+    },
+  );
 
   it('should read the declarations on the disk alone when git tracks one the disk lacks', () => {
     // Act
@@ -334,7 +602,27 @@ describe('generate, reading a project', () => {
     ]);
   });
 
-  it('should ask git about the synced files the CLI does not own when it looks for extras', () => {
+  it("should find what a stopped write left in a unit's folder when git ignores the folder", () => {
+    // Arrange
+    const left = `${GEN}/.tmp/left`;
+    const project = buildOneProject({
+      [left]: '',
+    });
+
+    // Act
+    const checked = createPresetsHarness({
+      ...project,
+      ignored: Object.keys(project.files).filter((path) => path.startsWith('.droneey/')),
+      overrides: answerFiles([]),
+    }).check();
+
+    // Assert
+    expect(summarize(checked)).toStrictEqual([
+      `extra ${left}`,
+    ]);
+  });
+
+  it('should ask git about the generated files the CLI does not own when it looks for extras', () => {
     // Arrange
     const asked: ProjectPath[] = [];
     const harness = createPresetsHarness({

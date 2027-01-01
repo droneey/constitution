@@ -5,7 +5,7 @@ import { generateShorthand } from '@terrazzo/token-tools/css';
 import { THEME_MODIFIER, ThemeMode } from '../constants/index.ts';
 import { joinSubValueName, readVariableName } from '../utils/index.ts';
 
-const PLUGIN_NAME = '@droneey/design-browser:theme-css';
+const PLUGIN_NAME = '@droneey/design-terrazzo-browser:theme-css';
 
 // Why: plugin-css writes a colour outside sRGB as its own OKLCH under `.`,
 // beside a clamped copy for each gamut; a browser draws OKLCH in whatever gamut its screen has,

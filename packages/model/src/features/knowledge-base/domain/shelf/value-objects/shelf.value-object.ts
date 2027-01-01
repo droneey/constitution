@@ -1,10 +1,5 @@
+import type { Brand } from '../../shared/types';
 import { listReachedNodes } from '../../shared/utils';
-
-declare const brand: unique symbol;
-
-type Brand<TBase, TName extends string> = TBase & {
-  readonly [brand]: TName;
-};
 
 /** A book's id, as its `book.yaml` names it; never empty. */
 type BookId = Brand<string, 'BookId'>;
@@ -58,7 +53,10 @@ const SLICE_MARK = '_';
 // only its folder holds the `_` mark.
 const SLICE_SEPARATOR = ':';
 
+const checkIsMarked = (name: string): boolean => name.startsWith(SLICE_MARK);
+
 const SliceName = {
+  checkIsMarked,
   read: (bare: string): SliceName => `${SLICE_MARK}${bare}`,
   write: (slice: SliceName): string => slice.slice(SLICE_MARK.length),
 };
@@ -125,7 +123,7 @@ const readBookPath = (text: string): BookPath | undefined => {
     start !== PATH_START ||
     (names.length === 0 && slice === undefined) ||
     names.some((name) => name === '' || name === '.' || name === '..') ||
-    names.at(-1)?.startsWith(SLICE_MARK) === true ||
+    checkIsMarked(names.at(-1) ?? start) ||
     // Stryker disable next-line ConditionalExpression: `undefined` as text matches the slice form, so testing it refuses nothing
     (slice !== undefined && !sliceForm.test(slice))
   ) {
@@ -259,7 +257,7 @@ const Shelf = {
   listRequirements,
 };
 
-export type { BookPath, Brand };
+export type { BookPath };
 export {
   BookId,
   BookItem,

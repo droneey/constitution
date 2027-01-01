@@ -21,7 +21,7 @@ describe('createAnswerBook', () => {
           ],
         ],
         conceptsWithoutContent: [],
-        reachedOnlyByPath: [
+        reachedWithoutContent: [
           'keep-plain',
         ],
         unmetered: [
@@ -44,7 +44,7 @@ describe('createAnswerBook', () => {
       answers: {
         candidates: [],
         conceptsWithoutContent: [],
-        reachedOnlyByPath: [],
+        reachedWithoutContent: [],
         unmetered: [
           'keep-tiny',
         ],

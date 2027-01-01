@@ -317,6 +317,28 @@ describe('layOutReleases', () => {
     });
   });
 
+  it('should fail with what stopped the run when the site cannot be discarded either', async () => {
+    // Arrange
+    const failure = new RangeError('disk full');
+    const ports = createPorts(failure);
+    const siteOutput = {
+      ...ports.siteOutput,
+      open: async (outputFolder: string) => ({
+        ...(await ports.siteOutput.open(outputFolder)),
+        discard: () => Promise.reject(new RangeError('read-only disk')),
+      }),
+    };
+
+    // Act
+    const thrown = await createLayOutReleases({
+      ...ports,
+      siteOutput,
+    })(createInput(10), new AbortController().signal).catch((error: unknown) => error);
+
+    // Assert
+    expect(thrown).toBe(failure);
+  });
+
   it('should report that GitHub names no latest release, and serve the current build as the latest', async () => {
     // Arrange
     const ports = {

@@ -403,15 +403,17 @@ const seeCodeRoot = (text: string | undefined): RootSeen | undefined => {
 const nameLeaf = (leaf: LeafPath): string => {
   const [top, keyed, field] = leaf;
 
-  if (top !== undefined && 'k' in top && top.k === LIST_KEY) {
+  if (top !== undefined && 'key' in top && top.key === LIST_KEY) {
     return LIST_LEAF;
   }
 
-  if (keyed !== undefined && 'f' in keyed) {
-    return field !== undefined && 'k' in field ? `${keyed.v}${FIELD_SEPARATOR}${field.k}` : keyed.v;
+  if (keyed !== undefined && 'field' in keyed) {
+    return field !== undefined && 'key' in field
+      ? `${keyed.equals}${FIELD_SEPARATOR}${field.key}`
+      : keyed.equals;
   }
 
-  return top !== undefined && 'k' in top ? top.k : JSON.stringify(leaf);
+  return top !== undefined && 'key' in top ? top.key : JSON.stringify(leaf);
 };
 
 const writeRoot = (drawn: Drawn): RootFileOutcome | string => {

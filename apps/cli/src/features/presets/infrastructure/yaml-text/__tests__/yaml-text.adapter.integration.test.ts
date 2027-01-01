@@ -141,7 +141,7 @@ describe('yamlText.spliceEdit', () => {
       text: 'a:\n  x: 1\nb: 1',
     },
     {
-      condition: 'when a key goes into a file of comments alone (#11)',
+      condition: 'when a key goes into a file of comments alone',
       edit: setAt(readAt('a'), 1),
       spliced: '# nothing yet\na: 1\n',
       text: '# nothing yet\n',
@@ -209,7 +209,7 @@ describe('yamlText.spliceEdit', () => {
       text: 'l:\n  - b\n  - |-\n    a   ',
     },
     {
-      condition: 'when the last item of a block list goes, leaving [] (#6)',
+      condition: 'when the last item of a block list goes, leaving []',
       edit: removeItemAt(readAt('l'), 0),
       spliced: 'l: []\nb: 1\n',
       text: 'l:\n  - a\nb: 1\n',

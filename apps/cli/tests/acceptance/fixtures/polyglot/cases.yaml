@@ -6,7 +6,7 @@
 setup:
   books:
     - name: gen
-      at: .droneey/constitution/vendor/books/gen
+      at: .droneey/constitution/books/gen
       layers:
         - gen
     - name: gen-other
@@ -20,7 +20,7 @@ setup:
         - gen
       # svc names it by the path its package manager installed it at
     - name: gen
-      at: svc/inner/.droneey/constitution/vendor/books/gen
+      at: svc/inner/.droneey/constitution/books/gen
       layers:
         - gen
       # svc/inner, by id, from its own folder

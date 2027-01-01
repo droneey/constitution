@@ -39,9 +39,7 @@
 # Ambiguity 5, the order of `${unit.members}`'s items.
 #   MODEL 355 says every held unit, any depth, and 343 "a fixed order";
 #   chosen: by folder, code point by code point, as GD step 10 orders units.
-# Ambiguity 6, `${constitution.path}` is the caller's `programPath` (GD §1), written in as text
-#   inside a longer value, as `${constitution.presets}` is (MODEL 333, 342); the same string in
-#   every unit, not made relative to the unit. No project here reads it since the run plan went.
+# Ambiguity 6, `${constitution.path}`: gone, no preset names the program's folder.
 # Ambiguity 7, `${constitution.presets}` in a file key and in a glob is the same folder name
 #   in every unit, `.droneey/constitution/presets.gen` (MODEL 333 "it has one value everywhere"),
 #   so a nested unit's generated file lies under its own folder
@@ -62,7 +60,6 @@ input:
   library:  # fixtures/gen and fixtures/gen-other
     - gen
     - gen-other
-  programPath: .droneey/constitution/vendor/program
   projects: projects                               # each project's constitution.yaml files, folders from its root
 
 # The book check on each book (GD §5: gen is pinned clean).
@@ -82,7 +79,6 @@ projects:
       - folder: ''
         files: &one-root
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json                           # by the extension (MODEL 343)
             body:
@@ -146,7 +142,6 @@ projects:
                                                    # stays, empty (MODEL 356)
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text                           # a whole text: `!copy` (MODEL 343)
             body:
@@ -156,7 +151,6 @@ projects:
                 path: implementations/@jtool/presets/copied/plugin.js
                                                    # to the preset file (MODEL 333, 341)
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/resolve.json
             format: json
             body:
@@ -164,7 +158,6 @@ projects:
               settings:  # `${unit.top}/${constitution.presets}/…`, start set aside
                 tsConfig: tsconfig.json
           - key:
-              kind: path
               path: .jtoolrc
             format: json                           # `!json` on a name with no extension (MODEL 343)
             body:
@@ -172,7 +165,6 @@ projects:
               settings:  # `${unit.leaf}/`: the root is its own innermost unit here
                 nested: false
           - key:
-              kind: path
               path: .ttoolignore
             format: lines                          # a list under a name with no extension (MODEL 343)
             body:
@@ -183,7 +175,6 @@ projects:
                 # unit-checked-by-its-own-tools: '/${unit.members}/**' gives no item, and its
                 # /.venv/** is written once (MODEL 343 "each item once")
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -193,7 +184,6 @@ projects:
                   - ./.droneey/constitution/presets.gen/jtool/jtool.json
                                                    # the generated one by a plain key (MODEL 333)
           - key:
-              kind: path
               path: pyproject.toml
             format: toml
             body:
@@ -214,7 +204,6 @@ projects:
       - folder: ''
         files: &nested-root
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -249,7 +238,6 @@ projects:
                     - apps/b
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -259,7 +247,6 @@ projects:
                 path: implementations/@jtool/presets/copied/plugin.js
           # no resolve.json and no .jtoolrc: their entry needs typescript, which the root lacks
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -272,7 +259,6 @@ projects:
       - folder: apps/a
         files: &nested-a
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -315,7 +301,6 @@ projects:
                     - lib
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -324,7 +309,6 @@ projects:
                 book: gen
                 path: implementations/@jtool/presets/copied/plugin.js
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/resolve.json
             format: json                           # ${unit.top}/: the entry's units are a, lib and b; none
             body:                                  # holds a, the root not being one of them (MODEL 348)
@@ -333,7 +317,6 @@ projects:
                 tsConfig: tsconfig.json
           # no .jtoolrc: ${unit.leaf}/, and a holds lib, another of the entry's units (MODEL 349)
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -346,7 +329,6 @@ projects:
       - folder: apps/a/lib
         files: &nested-a-lib
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -388,7 +370,6 @@ projects:
                   ignore: []                       # an empty ${unit.members}: written (MODEL 356)
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -398,7 +379,6 @@ projects:
                 path: implementations/@jtool/presets/copied/plugin.js
           # no resolve.json: apps/a, one of the entry's units, holds lib (MODEL 348)
           - key:  # ${unit.leaf}/: lib holds none of the entry's units
-              kind: path
               path: .jtoolrc
             format: json
             body:
@@ -406,7 +386,6 @@ projects:
               settings:
                 nested: false
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -419,7 +398,6 @@ projects:
       - folder: apps/b
         files:
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -460,7 +438,6 @@ projects:
                   ignore: []
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -469,7 +446,6 @@ projects:
                 book: gen
                 path: implementations/@jtool/presets/copied/plugin.js
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/resolve.json
             format: json                           # ${unit.top}/: no unit of the entry's holds b
             body:
@@ -477,7 +453,6 @@ projects:
               settings:
                 tsConfig: tsconfig.json
           - key:  # ${unit.leaf}/: b holds none; top and leaf are one unit
-              kind: path
               path: .jtoolrc
             format: json
             body:
@@ -485,7 +460,6 @@ projects:
               settings:
                 nested: false
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -495,7 +469,6 @@ projects:
                   - ./.droneey/constitution/presets.gen/jtool/jtool.json
         declined:                                  # as if no rule were off in any unit
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -537,7 +510,6 @@ projects:
                   ignore: []
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -546,7 +518,6 @@ projects:
                 book: gen
                 path: implementations/@jtool/presets/copied/plugin.js
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/resolve.json
             format: json
             body:
@@ -554,7 +525,6 @@ projects:
               settings:
                 tsConfig: tsconfig.json
           - key:
-              kind: path
               path: .jtoolrc
             format: json
             body:
@@ -562,7 +532,6 @@ projects:
               settings:
                 nested: false
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -581,7 +550,6 @@ projects:
       - folder: ''
         files: &polyglot-root
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -630,7 +598,6 @@ projects:
                   # no mode: gen's isolated and gen-other's shared under the same conditions,
                   # two books neither requiring the other (MODEL 343; GD §4)
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -639,7 +606,6 @@ projects:
                 book: gen
                 path: implementations/@jtool/presets/copied/plugin.js
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/resolve.json
             format: json                           # ${unit.top}/: the entry's units are the root and inner
             body:
@@ -648,7 +614,6 @@ projects:
                 tsConfig: tsconfig.json
           # no .jtoolrc: ${unit.leaf}/, and the root holds inner
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -670,7 +635,6 @@ projects:
       - folder: svc
         files: &polyglot-svc
           - key:
-              kind: path
               path: .ttoolignore
             format: lines
             body:
@@ -681,7 +645,6 @@ projects:
                 - /inner/**                        # '/${unit.members}/**': the item with its text (MODEL 355)
                 # /.venv/** again: written once
           - key:
-              kind: path
               path: pyproject.toml
             format: toml
             body:
@@ -696,7 +659,6 @@ projects:
       - folder: svc/inner
         files: &polyglot-svc-inner
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -744,7 +706,6 @@ projects:
                   ignore: []
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -754,7 +715,6 @@ projects:
                 path: implementations/@jtool/presets/copied/plugin.js
           # no resolve.json: the root, one of the entry's units, holds inner
           - key:
-              kind: path
               path: .jtoolrc
             format: json
             body:
@@ -762,7 +722,6 @@ projects:
               settings:
                 nested: false
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -785,7 +744,6 @@ projects:
       - folder: ''
         files: &excluded-root
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -815,7 +773,6 @@ projects:
                   ignore: []
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -824,7 +781,6 @@ projects:
                 book: gen
                 path: implementations/@jtool/presets/copied/plugin.js
           - key:
-              kind: path
               path: .ttoolignore
             format: lines
             body:
@@ -838,7 +794,6 @@ projects:
                 - /vendor/**
                 - /fixtures/*.gen
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:
@@ -847,7 +802,6 @@ projects:
                 extends:
                   - ./.droneey/constitution/presets.gen/jtool/jtool.json
           - key:
-              kind: path
               path: pyproject.toml
             format: toml
             body:
@@ -869,7 +823,6 @@ projects:
         files: []
         declined:
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/jtool.json
             format: json
             body:
@@ -899,7 +852,6 @@ projects:
                   ignore: []
                   mode: isolated
           - key:
-              kind: path
               path: .droneey/constitution/presets.gen/jtool/plugin.js
             format: text
             body:
@@ -908,7 +860,6 @@ projects:
                 book: gen
                 path: implementations/@jtool/presets/copied/plugin.js
           - key:
-              kind: path
               path: jtool.json
             format: json
             body:

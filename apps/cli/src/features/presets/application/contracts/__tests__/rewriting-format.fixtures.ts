@@ -1,6 +1,7 @@
 import type { YamlValue } from '@droneey/constitution-model';
 
-import { Edit as Edits, Tree } from '../../../domain/shared/value-objects';
+import { Edit, Tree } from '../../../domain/shared/value-objects';
+import { readTree } from '../../../domain/shared/value-objects/__tests__/tree.fixtures';
 import type { FormatText, Parsed, Rendered } from '../../../domain/splice/value-objects';
 import { FileText, ParseStatus, RenderStatus } from '../../../domain/splice/value-objects';
 
@@ -29,7 +30,7 @@ const createRewritingFormat = (codec: PlainCodec): FormatText => {
     text.trim() === ''
       ? FileText.createParsed(new Map())
       : attempt(
-          () => FileText.createParsed(Tree.convertFromPlain(codec.read(text))),
+          () => FileText.createParsed(readTree(JSON.stringify(codec.read(text)))),
           FileText.unparsed,
         );
 
@@ -47,12 +48,12 @@ const createRewritingFormat = (codec: PlainCodec): FormatText => {
       const rendered =
         parsed.status === ParseStatus.Parsed &&
         parsed.tree instanceof Map &&
-        Edits.readLeaf(edit).length > 0
-          ? render(Edits.apply(parsed.tree, edit))
+        Edit.readLeaf(edit).length > 0
+          ? render(Edit.apply(parsed.tree, edit))
           : FileText.unrendered;
 
       return rendered.status === RenderStatus.Rendered
-        ? FileText.editSpliced(rendered.text, [
+        ? FileText.createSpliced(rendered.text, [
             {
               end: text.length,
               start: 0,

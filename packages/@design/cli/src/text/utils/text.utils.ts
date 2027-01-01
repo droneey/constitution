@@ -14,6 +14,8 @@ import { computeShare, measureColumnWidths, measureKeyWidth, padTo } from './lay
 
 const createIndent = (theme: Theme): string => ' '.repeat(theme.space[Space.InsetSm]);
 
+const createColumnGap = (theme: Theme): string => ' '.repeat(theme.space[Space.GapSm]);
+
 const createGap = (theme: Theme): string => ' '.repeat(theme.space[Space.GapXs]);
 
 /** Draws the title bold in the accent tone. */
@@ -79,7 +81,7 @@ const formatTable = (theme: Theme, table: TableContent): string => {
           width: columnWidths[index] ?? 0,
         }),
       )
-      .join(createIndent(theme))
+      .join(createColumnGap(theme))
       .trimEnd();
 
   return [
@@ -101,7 +103,7 @@ const formatKeyValues = (theme: Theme, pairs: readonly KeyValue[]): string => {
             text: key,
             width: keyWidth,
           }),
-        )}${createIndent(theme)}${shown}`,
+        )}${createColumnGap(theme)}${shown}`,
     )
     .join('\n');
 };

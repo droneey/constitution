@@ -9,7 +9,7 @@ import {
 } from '../../../../../domain/parameter/value-objects/__tests__/parameter.fixtures';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
 import { buildBook, fakeLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
+import { InputProblemCode, InputStatus } from '../../../shared/parsed-input';
 import { createFindValueInForce, parseValueQuestion } from '../find-value-in-force.use-case';
 
 const findValueInForce = createFindValueInForce(fakeLibrary.ports);

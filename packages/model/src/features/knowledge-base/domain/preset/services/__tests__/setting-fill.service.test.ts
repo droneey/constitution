@@ -66,7 +66,6 @@ const fill: SettingFill = {
     'lib',
     'svc/inner',
   ],
-  programPath: 'vendor/program',
   // Why: a place that holds a `!` cannot be negated or used as keys; a part is its
   // globs of one sign, and test's exclude part stands for one with no form.
   splice: (concept, form) => {
@@ -109,11 +108,11 @@ describe('fillSetting', () => {
       text: `\${parameter.unset}`,
     },
     {
-      condition: 'when a longer text reads a number and generator values',
+      condition: 'when a longer text reads a number and a generator value',
       filled: [
-        `at most 2 in ${PRESETS_FOLDER} by vendor/program`,
+        `at most 2 in ${PRESETS_FOLDER}`,
       ],
-      text: `at most \${parameter.max} in \${constitution.presets} by \${constitution.path}`,
+      text: `at most \${parameter.max} in \${constitution.presets}`,
     },
     {
       condition: 'when a longer text reads a list',

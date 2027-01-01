@@ -1,4 +1,4 @@
-import type { Heading, RootContent, Text } from 'mdast';
+import type { Blockquote, Heading, RootContent, Text } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { toString as mdastTextOf } from 'mdast-util-to-string';
 
@@ -21,11 +21,21 @@ const readTitle = (markdown: string): string | undefined => {
   return title === undefined ? undefined : readHeadingText(title);
 };
 
+interface Lead {
+  readonly summary: Blockquote | undefined;
+}
+
+// Why: a page opens with its title and may sum itself up in the quote under it;
+// any other quote is the page's own text.
+const findLead = ([title, summary]: readonly RootContent[]): Lead | undefined =>
+  title !== undefined && checkIsHeading(title, TITLE_HEADING_DEPTH)
+    ? {
+        summary: summary?.type === 'blockquote' ? summary : undefined,
+      }
+    : undefined;
+
 const readSummary = (markdown: string): string => {
-  const tree = fromMarkdown(markdown);
-  const [summary] = tree.children.flatMap((node) =>
-    node.type === 'blockquote' ? node.children : [],
-  );
+  const summary = findLead(fromMarkdown(markdown).children)?.summary?.children[0];
 
   // Why: a page with no quote has no summary, which reads as an empty line;
   // a line break of the source is a space, as Markdown reads it.
@@ -38,4 +48,4 @@ const createTextNode = (words: string): Text => ({
   value: words,
 });
 
-export { checkIsHeading, createTextNode, readHeadingText, readSummary, readTitle };
+export { checkIsHeading, createTextNode, findLead, readHeadingText, readSummary, readTitle };

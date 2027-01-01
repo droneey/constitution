@@ -54,7 +54,7 @@ describe('listNothingFindings', () => {
     {
       condition: 'a rule names no fact type of the book',
       found: [
-        buildNothing(LawFamily.Terms, 'keep-it', 'rule', 'fact_type', 'spoon-holds-soup'),
+        buildNothing(LawFamily.Terms, 'keep-it', 'rule', 'fact-type', 'spoon-holds-soup'),
       ],
       reference: buildReference(
         'rule keep-it',

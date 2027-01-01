@@ -84,7 +84,7 @@ type FindValue = (parameter: string) => ValuesInForce;
 
 // Why: joining a book with those it requires, and reading its values and words,
 // is done once for all its rules.
-interface JoinedBook {
+interface ReadableBook {
   readonly read: ReadBook;
   readonly values: BookValues;
   readonly words: BookWords;
@@ -92,7 +92,7 @@ interface JoinedBook {
 
 interface RuleReading {
   readonly book: BookId;
-  readonly joined: JoinedBook;
+  readonly joined: ReadableBook;
   readonly rule: RuleRecord;
 }
 
@@ -106,7 +106,7 @@ const createFindValue = (reading: RuleReading, unit: UnitReading | undefined): F
     ];
 
     return (parameter) =>
-      findBookValueInForce(joined.read, {
+      findBookValueInForce(joined, {
         conditions,
         declared: conditions,
         parameter,
@@ -160,7 +160,7 @@ const fillSpan = (span: StatementSpan, filling: Filling): StatementPart => {
         kind: PartKind.Term,
         written: span.written,
       };
-    default:
+    case PartKind.Text:
       return span;
   }
 };
@@ -169,7 +169,7 @@ const unknown = {
   status: StatementStatus.Unknown,
 } satisfies Statement;
 
-const joinBook = (library: readonly ReadBook[], book: BookId): JoinedBook | undefined => {
+const joinBook = (library: readonly ReadBook[], book: BookId): ReadableBook | undefined => {
   const own = library.find((each) => each.book?.id === book);
 
   if (own === undefined) {
@@ -187,7 +187,7 @@ const joinBook = (library: readonly ReadBook[], book: BookId): JoinedBook | unde
 };
 
 interface StatementsContext {
-  readonly books: ReadonlyMap<BookId, JoinedBook | undefined>;
+  readonly books: ReadonlyMap<BookId, ReadableBook | undefined>;
   readonly unit: UnitReading | undefined;
 }
 

@@ -7,9 +7,10 @@ import type {
 } from '@droneey/constitution-model';
 import { FileBodyKind, PRESETS_FOLDER } from '@droneey/constitution-model';
 
-import { ProjectPath } from '../../shared/value-objects';
-import { Refusal, RefusalCode } from './refusal.value-object';
-import { SyncedFolders, TEMPORARY_FOLDER } from './synced-folders.value-object';
+import { ProjectPath, Refusal, RefusalCode } from '../../shared/value-objects';
+import { GeneratedFolders } from './generated-folders.value-object';
+
+const DRONEEY_FOLDER = '.droneey';
 
 interface GeneratedFile {
   readonly content: YamlValue;
@@ -33,8 +34,8 @@ interface GenerationPlan {
 
 interface PlanQuestion {
   readonly checkIsExcluded: (path: ProjectPath) => boolean;
+  readonly generatedFolders: readonly ProjectPath[];
   readonly readCopy: (unit: ProjectPath, reference: CopyReference) => string | undefined;
-  readonly syncedFolders: readonly ProjectPath[];
   readonly units: readonly WrittenUnit[];
 }
 
@@ -91,16 +92,23 @@ const readContent = (reading: Reading, file: UnitFile): YamlValue | undefined =>
     : file.body.settings;
 
 const readGenerated = (reading: Reading, file: UnitFile, path: ProjectPath): ReadFile => {
-  const folder = SyncedFolders.buildPresetsFolder(reading.unit);
   const content = readContent(reading, file);
   const { format } = file;
+  const temporaryFolder = GeneratedFolders.buildTemporaryFolder(reading.unit);
 
-  if (!path.startsWith(`${folder}/`)) {
+  // Why: `.tmp/` is the write's own, so a book sets no path in it.
+  if (
+    !ProjectPath.checkIsInside({
+      folder: GeneratedFolders.buildFolder(reading.unit),
+      path,
+    }) ||
+    path === temporaryFolder ||
+    ProjectPath.checkIsInside({
+      folder: temporaryFolder,
+      path,
+    })
+  ) {
     return createRefused(RefusalCode.PathOutside, path);
-  }
-
-  if (path.startsWith(`${folder}/${TEMPORARY_FOLDER}/`)) {
-    return createRefused(RefusalCode.PathWrittenTwice, path);
   }
 
   return content === undefined
@@ -118,13 +126,13 @@ const readGenerated = (reading: Reading, file: UnitFile, path: ProjectPath): Rea
 
 const checkIsOutside = (question: PlanQuestion, path: ProjectPath): boolean =>
   question.checkIsExcluded(path) ||
-  question.syncedFolders.some((folder) =>
+  question.generatedFolders.some((folder) =>
     ProjectPath.checkIsInside({
       folder,
       path,
     }),
   ) ||
-  path.split('/').includes('.droneey');
+  path.split('/').includes(DRONEEY_FOLDER);
 
 const readRoot = (reading: Reading, file: UnitFile, path: ProjectPath): ReadFile => {
   const content = readContent(reading, file);
@@ -152,10 +160,7 @@ const readFile = (reading: Reading, file: UnitFile): ReadFile => {
   const path = ProjectPath.join(reading.unit, file.key.path);
 
   if (path === undefined) {
-    return createRefused(
-      RefusalCode.PathOutside,
-      reading.unit === '' ? file.key.path : `${reading.unit}/${file.key.path}`,
-    );
+    return createRefused(RefusalCode.PathOutside, ProjectPath.writeIn(reading.unit, file.key.path));
   }
 
   return file.key.path.startsWith(`${PRESETS_FOLDER}/`)
@@ -178,11 +183,32 @@ const listWritten = (files: readonly ReadFile[]): readonly string[] =>
       : [];
   });
 
-const listTwice = (paths: readonly string[]): readonly string[] =>
-  paths.filter((path, index) => paths.indexOf(path) !== index);
+const listFoldersAbove = (path: string): readonly string[] =>
+  path.split('/').map((_name, depth, names) => names.slice(0, depth).join('/'));
 
-const listRefusals = (files: readonly ReadFile[]): Refusal | undefined =>
-  Refusal.createForPaths(RefusalCode.PathWrittenTwice, listTwice(listWritten(files))) ??
+const listTwice = (paths: readonly string[]): readonly string[] =>
+  Map.groupBy(paths, (path) => path)
+    .entries()
+    .filter(([, { length }]) => length > 1)
+    .map(([path]) => path)
+    .toArray();
+
+const listHoldingOthers = (paths: readonly string[]): readonly string[] => {
+  const folders = new Set(paths.flatMap(listFoldersAbove));
+
+  return paths.filter((path) => folders.has(path));
+};
+
+const checkIsAnswered = (file: ReadFile): boolean =>
+  file.kind !== FileRole.Root || file.plan.answer !== undefined;
+
+const findRefusal = (files: readonly ReadFile[]): Refusal | undefined =>
+  // Why: a file at a path another file needs as its folder is written over it too,
+  // but one only a declined rule names is not written.
+  Refusal.createForPaths(RefusalCode.PathWrittenTwice, [
+    ...listTwice(listWritten(files)),
+    ...listHoldingOthers(listWritten(files.filter(checkIsAnswered))),
+  ]) ??
   Refusal.merge(
     files.flatMap((file) =>
       file.kind === FileRole.Refused
@@ -251,16 +277,9 @@ const joinDeclined = (
 };
 
 const readUnit = (question: PlanQuestion, unit: WrittenUnit): readonly ReadFile[] => {
-  const folder = ProjectPath.read(unit.folder);
-
-  if (folder === undefined) {
-    // Stryker disable next-line ArrayDeclaration: the plan reads only files of a role, so an item of none is never seen
-    return [];
-  }
-
   const reading = {
     question,
-    unit: folder,
+    unit: ProjectPath.require(unit.folder),
   };
 
   return joinDeclined(
@@ -271,7 +290,7 @@ const readUnit = (question: PlanQuestion, unit: WrittenUnit): readonly ReadFile[
 
 const create = (question: PlanQuestion): Planned => {
   const files = question.units.flatMap((unit) => readUnit(question, unit));
-  const refusal = listRefusals(files);
+  const refusal = findRefusal(files);
   const rootPlans = files.flatMap((file) =>
     file.kind === FileRole.Root
       ? [
@@ -302,8 +321,6 @@ const create = (question: PlanQuestion): Planned => {
 
 const GenerationPlan = {
   create,
-  buildTemporaryFolder: (unit: ProjectPath): ProjectPath =>
-    SyncedFolders.buildTemporaryFolder(SyncedFolders.buildPresetsFolder(unit)),
 };
 
 export type { GeneratedFile, RootFilePlan };

@@ -1,6 +1,8 @@
 import type { YamlValue } from '@droneey/constitution-model';
 
 import type { Edit, LeafPath } from '../../shared/value-objects';
+import type { Replacement } from './text-lines.value-object';
+import { TextLines } from './text-lines.value-object';
 
 enum ParseStatus {
   Parsed = 'parsed',
@@ -83,12 +85,25 @@ const notSpliced = {
   status: SpliceStatus.Refused,
 } satisfies EditSpliced;
 
+const createSpliced = (text: string, owned: readonly Span[]): EditSpliced => ({
+  status: SpliceStatus.Spliced,
+  owned,
+  text,
+});
+
+// Why: an edit's replacements come in the text's order,
+// so the last is made first and the others keep their spans.
+const spliceAll = (text: string, replacements: readonly Replacement[]): EditSpliced =>
+  createSpliced(
+    replacements.reduceRight(
+      (spliced, replacement) => TextLines.replace(spliced, replacement),
+      text,
+    ),
+    replacements,
+  );
+
 const FileText = {
-  editSpliced: (text: string, owned: readonly Span[]): EditSpliced => ({
-    status: SpliceStatus.Spliced,
-    owned,
-    text,
-  }),
+  createSpliced,
   notSpliced,
   createParsed: (tree: YamlValue): Parsed => ({
     status: ParseStatus.Parsed,
@@ -98,6 +113,11 @@ const FileText = {
     status: RenderStatus.Rendered,
     text,
   }),
+  spliceAll,
+  spliceOne: (text: string, replacement: Replacement): EditSpliced =>
+    spliceAll(text, [
+      replacement,
+    ]),
   unparsed,
   unrendered,
 };

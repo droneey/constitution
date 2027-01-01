@@ -48,6 +48,7 @@ const buildGitEnvironment = (env: GitSettings['env']): Readonly<Record<string, s
 interface GitRun {
   readonly gitArguments: readonly string[];
   readonly input?: string;
+  readonly project: string;
 }
 
 const listPaths = (output: string): readonly ProjectPath[] =>
@@ -61,57 +62,52 @@ const listPaths = (output: string): readonly ProjectPath[] =>
         ];
   });
 
-const runGit =
-  (settings: GitSettings, project: string) =>
-  ({
-    gitArguments,
-    input,
-  }: GitRun): {
-    readonly status: number | undefined;
-    readonly stderr: string;
-    readonly stdout: string;
-  } => {
-    const run = spawnSync(
-      'git',
-      [
-        '-C',
-        project,
-        ...gitArguments,
-      ],
-      {
-        encoding: 'utf8',
-        env: buildGitEnvironment(settings.env),
-        input,
-        maxBuffer: MAX_BUFFER_BYTES,
-        timeout: TIMEOUT_MILLISECONDS,
-      },
-    );
+const runGit = (
+  settings: GitSettings,
+  { gitArguments, input, project }: GitRun,
+): {
+  readonly status: number | undefined;
+  readonly stderr: string;
+  readonly stdout: string;
+} => {
+  const run = spawnSync(
+    'git',
+    [
+      '-C',
+      project,
+      ...gitArguments,
+    ],
+    {
+      encoding: 'utf8',
+      env: buildGitEnvironment(settings.env),
+      input,
+      maxBuffer: MAX_BUFFER_BYTES,
+      timeout: TIMEOUT_MILLISECONDS,
+    },
+  );
 
-    if (run.error !== undefined) {
-      // Stryker disable next-line StringLiteral: the message only a person reads
-      throw new Error(`git ${gitArguments.join(' ')} failed in ${project}`, {
-        cause: run.error,
-      });
-    }
+  if (run.error !== undefined) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
+    throw new Error(`git ${gitArguments.join(' ')} failed in ${project}`, {
+      cause: run.error,
+    });
+  }
 
-    if (run.signal !== null) {
-      // Stryker disable next-line StringLiteral: the message only a person reads
-      throw new Error(`git ${gitArguments.join(' ')} was stopped by ${run.signal} in ${project}`);
-    }
+  if (run.signal !== null) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
+    throw new Error(`git ${gitArguments.join(' ')} was stopped by ${run.signal} in ${project}`);
+  }
 
-    return {
-      status: run.status ?? undefined,
-      stderr: run.stderr,
-      stdout: run.stdout,
-    };
+  return {
+    status: run.status ?? undefined,
+    stderr: run.stderr,
+    stdout: run.stdout,
   };
+};
 
 const createVersionControl = (settings: GitSettings): VersionControl => ({
   listFiles: (project): readonly ProjectPath[] | undefined => {
-    const run = runGit(
-      settings,
-      project,
-    )({
+    const run = runGit(settings, {
       gitArguments: [
         'ls-files',
         '-z',
@@ -119,6 +115,7 @@ const createVersionControl = (settings: GitSettings): VersionControl => ({
         '--others',
         '--exclude-standard',
       ],
+      project,
     });
 
     if (run.status !== 0 && NO_REPOSITORY.test(run.stderr)) {
@@ -143,16 +140,14 @@ const createVersionControl = (settings: GitSettings): VersionControl => ({
       return [];
     }
 
-    const run = runGit(
-      settings,
-      project,
-    )({
+    const run = runGit(settings, {
       gitArguments: [
         'check-ignore',
         '-z',
         '--stdin',
       ],
       input: paths.join(SEPARATOR),
+      project,
     });
 
     if (run.status !== 0 && run.status !== 1) {
@@ -165,13 +160,11 @@ const createVersionControl = (settings: GitSettings): VersionControl => ({
   // Why: git names a file in its short status
   // only when its last commit does not hold it as it stands;
   // each path is asked alone and literally,
-  // so no answer needs mapping back and no name is read as a glob.
+  // so no answer, which git gives from the repository's root, needs mapping back
+  // and no name is read as a glob.
   listUnrestorable: (project, paths): readonly ProjectPath[] =>
     paths.filter((path) => {
-      const run = runGit(
-        settings,
-        project,
-      )({
+      const run = runGit(settings, {
         gitArguments: [
           '--literal-pathspecs',
           'status',
@@ -182,6 +175,7 @@ const createVersionControl = (settings: GitSettings): VersionControl => ({
           '--',
           path,
         ],
+        project,
       });
 
       if (run.status !== 0) {

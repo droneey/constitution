@@ -1,11 +1,14 @@
+import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 
 import { describe, expect, it } from 'bun:test';
 
+import { bringGrammar, buildOwnBook } from '#/__tests__/own-book.fixtures';
+import { repositoryRoot } from '#/__tests__/repository.fixtures';
 import { gitEnvironment, layFolder } from '#/__tests__/temp-folder.fixtures';
 import {
-  genBook,
-  genExtraBook,
+  readGenAt,
+  readGenExtraAt,
   readProject,
 } from '#/features/presets/application/use-cases/__tests__/presets.fixtures';
 
@@ -20,7 +23,14 @@ const createStream = () =>
     isTTY: false,
   });
 
-const startProgram = (argv: readonly string[]) => {
+// Why: run from its sources, the program finds the books of this repository.
+const fromSources: ProgramProcess['place'] = {
+  entryFolder: join(repositoryRoot, 'apps', 'cli', 'src'),
+  execPath: '',
+  isCompiled: false,
+};
+
+const startProgram = (argv: readonly string[], place = fromSources) => {
   const exitCodes: number[] = [];
   const host = {
     argv,
@@ -33,6 +43,7 @@ const startProgram = (argv: readonly string[]) => {
       exitCodes.push(code);
     },
     home: '/',
+    place,
     platform: 'linux',
     stderr: createStream(),
     stdin: createStream(),
@@ -46,7 +57,8 @@ const startProgram = (argv: readonly string[]) => {
   };
 };
 
-const runCommand = (argv: readonly string[]): Promise<number> => startProgram(argv).run;
+const runCommand = (argv: readonly string[], place?: ProgramProcess['place']): Promise<number> =>
+  startProgram(argv, place).run;
 
 describe('the wired program', () => {
   it.each<{
@@ -55,14 +67,14 @@ describe('the wired program', () => {
     readonly fixture: string;
   }>([
     {
-      book: genBook,
+      book: readGenAt('books/gen'),
       condition: 'when its files are JSON, JSONC, TOML and lines',
       fixture: 'one',
     },
     {
       book: {
-        ...genBook,
-        ...genExtraBook,
+        ...readGenAt('books/gen'),
+        ...readGenExtraAt('books/gen'),
       },
       condition: 'when a root file is YAML',
       fixture: 'extra',
@@ -71,29 +83,41 @@ describe('the wired program', () => {
     'should leave nothing for a check to find when it has written a committed project $condition',
     async ({ book, fixture }) => {
       // Arrange
-      const project = layFolder({
-        committed: {
-          ...readProject(fixture),
+      const release = layFolder({
+        files: {
+          'bin/constitution': '',
           ...book,
         },
+      });
+      const place = {
+        entryFolder: '',
+        execPath: join(release, 'bin', 'constitution'),
+        isCompiled: true,
+      };
+      const project = layFolder({
+        committed: readProject(fixture),
         files: {},
         isRepository: true,
       });
 
       // Act
       const codes = [
-        await runCommand([
-          'presets',
-          'write',
-          '--project',
-          project,
-        ]),
-        await runCommand([
-          'presets',
-          'check',
-          '--project',
-          project,
-        ]),
+        await runCommand(
+          [
+            'write',
+            '--project',
+            project,
+          ],
+          place,
+        ),
+        await runCommand(
+          [
+            'check',
+            '--project',
+            project,
+          ],
+          place,
+        ),
       ];
 
       // Assert
@@ -103,6 +127,74 @@ describe('the wired program', () => {
       ]);
     },
   );
+
+  it.each([
+    {
+      code: 0,
+      condition: 'when its marker finds its samples',
+      sample: '<main></main>',
+    },
+    {
+      code: 1,
+      condition: 'when its marker misses one',
+      sample: 'plain words',
+    },
+  ])(
+    'should check a book of the project in the grammar it brings $condition',
+    async ({ code, sample }) => {
+      // Arrange
+      const project = layFolder({
+        files: buildOwnBook(sample),
+        isRepository: true,
+      });
+
+      bringGrammar(project);
+
+      // Act
+      const checked = await runCommand([
+        'check',
+        '--project',
+        project,
+      ]);
+
+      // Assert
+      expect(checked).toBe(code);
+    },
+  );
+
+  it('should start a project a check finds nothing in, and refuse to start it again', async () => {
+    // Arrange
+    const project = layFolder({
+      files: {},
+      isRepository: true,
+    });
+
+    // Act
+    const codes = [
+      await runCommand([
+        'init',
+        '--project',
+        project,
+      ]),
+      await runCommand([
+        'check',
+        '--project',
+        project,
+      ]),
+      await runCommand([
+        'init',
+        '--project',
+        project,
+      ]),
+    ];
+
+    // Assert
+    expect(codes).toStrictEqual([
+      0,
+      0,
+      1,
+    ]);
+  });
 
   it('should print its help on the standard output', async () => {
     // Arrange

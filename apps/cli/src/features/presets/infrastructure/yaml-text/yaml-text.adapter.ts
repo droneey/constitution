@@ -72,26 +72,26 @@ const createFoundNode = (node: unknown): Located => ({
 });
 
 const stepInto = (node: unknown, segment: Segment): Located => {
-  if ('k' in segment && (isMap(node) || node === null)) {
+  if ('key' in segment && (isMap(node) || node === null)) {
     const pair = isMap(node)
-      ? node.items.find((each) => isScalar(each.key) && String(each.key.value) === segment.k)
+      ? node.items.find((each) => isScalar(each.key) && String(each.key.value) === segment.key)
       : undefined;
 
     return pair === undefined
       ? {
-          key: segment.k,
+          key: segment.key,
           kind: LocatedKind.Missing,
           map: isMap(node) ? node : undefined,
         }
       : createFoundPair({
-          key: segment.k,
+          key: segment.key,
           pair,
         });
   }
 
   const listed =
-    'f' in segment && isSeq(node)
-      ? node.items.find((each) => isMap(each) && String(each.get(segment.f)) === segment.v)
+    'field' in segment && isSeq(node)
+      ? node.items.find((each) => isMap(each) && String(each.get(segment.field)) === segment.equals)
       : undefined;
 
   return createFoundNode(listed);
@@ -174,24 +174,6 @@ const readLines = (text: string, span: Span): Span => ({
   start: TextLines.findLineStart(text, span.start),
 });
 
-const insertAt = (
-  text: string,
-  at: {
-    offset: number;
-    lines: string;
-  },
-): Replacements => {
-  const isLastLineOpen = at.offset === text.length && text !== '' && !text.endsWith('\n');
-
-  return [
-    {
-      end: at.offset,
-      start: at.offset,
-      text: `${isLastLineOpen ? TextLines.readLineEnd(text) : ''}${at.lines}`,
-    },
-  ];
-};
-
 const insertPair = (
   { text }: Splicing,
   map: YAMLMap | undefined,
@@ -204,21 +186,25 @@ const insertPair = (
   const lineEnd = TextLines.readLineEnd(text);
 
   return last === undefined
-    ? insertAt(text, {
-        lines: writePair(entry.key, entry.value, {
-          indent: '',
-          lineEnd,
+    ? [
+        TextLines.createInsertion(text, {
+          lines: writePair(entry.key, entry.value, {
+            indent: '',
+            lineEnd,
+          }),
+          offset: text.length,
         }),
-        offset: text.length,
-      })
-    : insertAt(text, {
-        lines: writePair(entry.key, entry.value, {
-          indent: readIndent(text, readPairSpan(last).start),
-          lineEnd,
+      ]
+    : [
+        TextLines.createInsertion(text, {
+          lines: writePair(entry.key, entry.value, {
+            indent: readIndent(text, readPairSpan(last).start),
+            lineEnd,
+          }),
+          // Why: a block value's range runs past the comments below it, so a new key goes under them.
+          offset: findSpanEnd(text, readSpan(last.value)?.end ?? readPairSpan(last).end),
         }),
-        // Why: a block value's range runs past the comments below it, so a new key goes under them.
-        offset: findSpanEnd(text, readSpan(last.value)?.end ?? readPairSpan(last).end),
-      });
+      ];
 };
 
 const replacePair = (text: string, { key, pair }: HeldPair, setting: YamlValue): Replacements => {
@@ -443,17 +429,7 @@ const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {
           edit,
         );
 
-  return replacements === undefined
-    ? FileText.notSpliced
-    : FileText.editSpliced(
-        // Why: an edit's replacements come in the text's order,
-        // so the last is made first and the others keep their spans.
-        replacements.reduceRight(
-          (spliced, replacement) => TextLines.replace(spliced, replacement),
-          text,
-        ),
-        replacements,
-      );
+  return replacements === undefined ? FileText.notSpliced : FileText.spliceAll(text, replacements);
 };
 
 const createYamlText = (ports: YamlTextPorts): YamlText => ({

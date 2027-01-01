@@ -1,5 +1,5 @@
 import type { BookId, UnitFile, WrittenUnit, YamlValue } from '@droneey/constitution-model';
-import { FileBodyKind, FileFormat, FileKeyKind } from '@droneey/constitution-model';
+import { FileBodyKind, FileFormat } from '@droneey/constitution-model';
 
 const buildSettings = (
   path: string,
@@ -12,7 +12,6 @@ const buildSettings = (
   },
   format,
   key: {
-    kind: FileKeyKind.Path,
     path,
   },
 });
@@ -28,7 +27,6 @@ const buildCopy = (path: string, book: string, copied: string): UnitFile => ({
   },
   format: FileFormat.Text,
   key: {
-    kind: FileKeyKind.Path,
     path,
   },
 });

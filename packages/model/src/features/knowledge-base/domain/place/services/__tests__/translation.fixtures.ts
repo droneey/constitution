@@ -265,7 +265,7 @@ const decideItem = (join: Join, placeItem: PlaceItem, path: string): PlaceDecisi
 const decidePlace = (join: Join, items: readonly PlaceItem[], path: string): PlaceDecision => {
   const decided = items.map((placeItem) => decideItem(join, placeItem, path));
   const isMarked = decided.every((each) => each.isMarked);
-  const index = join.capture(items);
+  const index = join.findCapturing(items);
 
   return (
     (isMarked && index !== undefined ? decided[index] : undefined) ?? {

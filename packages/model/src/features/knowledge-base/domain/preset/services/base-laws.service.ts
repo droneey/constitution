@@ -1,4 +1,3 @@
-import { listEntryReads, PresetBook } from '../../contents/value-objects';
 import type { YamlValue } from '../../document/value-objects';
 import { checkHoldsMark, GlobItem } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
@@ -7,7 +6,7 @@ import { RecordId } from '../../record/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import type { ChapterId } from '../../shelf/value-objects';
 import { Shelf } from '../../shelf/value-objects';
-import type { PresetBase, PresetEntry, PresetRecords } from '../value-objects';
+import type { BookPresets, PresetBase, PresetEntry } from '../value-objects';
 import {
   LeafWrite,
   listSettingLeaves,
@@ -20,6 +19,7 @@ import {
   writeLeafKey,
   writeLeafName,
 } from '../value-objects';
+import { listEntryReads, PresetBook } from './preset-book.service';
 
 interface EntryWrites {
   readonly items: ReadonlyMap<string, ReadonlyMap<string, ReadonlySet<string>>>;
@@ -258,46 +258,19 @@ interface BaseLeafWrite extends LeafWrite {
   readonly name: string;
 }
 
-const listBaseWriteClashes = (writes: readonly BaseLeafWrite[]): readonly Finding[] => {
-  const seen = new Set<string>();
-
-  return writes.flatMap((a, index) =>
-    writes.slice(index + 1).flatMap((b) => {
-      if (!LeafWrite.checkClashes(a, b)) {
-        return [];
-      }
-
-      const [first, second] =
-        // Stryker disable next-line EqualityOperator: two writes of one file give one finding either way round
-        compareCodePoints(a.file, b.file) > 0
-          ? [
-              b.file,
-              a.file,
-            ]
-          : [
-              a.file,
-              b.file,
-            ];
-      const key = `${first}\u0000${second}\u0000${a.name}`;
-
-      if (seen.has(key)) {
-        return [];
-      }
-
-      seen.add(key);
-
-      return [
-        createFinding(LawFamily.Presets, FindingCode.BaseClash, {
-          detail: [
-            second,
-            a.name,
-          ],
-          subject: first,
-        }),
-      ];
+const listBaseWriteClashes = (writes: readonly BaseLeafWrite[]): readonly Finding[] =>
+  LeafWrite.listClashes(writes, {
+    compare: (a, b) => compareCodePoints(a.file, b.file),
+    writeKey: ([first, second]) => `${first.file}\u0000${second.file}\u0000${first.name}`,
+  }).map(([first, second]) =>
+    createFinding(LawFamily.Presets, FindingCode.BaseClash, {
+      detail: [
+        second.file,
+        first.name,
+      ],
+      subject: first.file,
     }),
   );
-};
 
 const listBaseClashFindings = (
   book: PresetBook,
@@ -330,7 +303,7 @@ const listBaseClashFindings = (
   ].flatMap(listBaseWriteClashes);
 };
 
-type BasesQuestion = PresetRecords & {
+type BasesQuestion = BookPresets & {
   readonly names: ReadonlySet<string>;
 };
 

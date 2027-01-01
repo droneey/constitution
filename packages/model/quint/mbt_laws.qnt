@@ -23,7 +23,7 @@ module mbt_laws {
     { from: { kind: "rule", id: "r1" }, to: { kind: "concept", id: "k1" }, via: "about" },
     { from: { kind: "rule", id: "r2" }, to: { kind: "concept", id: "k2" }, via: "bold" },
     { from: { kind: "rule", id: "r3" }, to: { kind: "concept", id: "k3" }, via: "about" },
-    { from: { kind: "concept", id: "k1" }, to: { kind: "concept", id: "k2" }, via: "kind_of" },
+    { from: { kind: "concept", id: "k1" }, to: { kind: "concept", id: "k2" }, via: "kind-of" },
     { from: { kind: "rule", id: "r1" }, to: { kind: "rule", id: "r2" }, via: "tightens" },
   )
   pure val VALUES: Set[Value] = 0.to(4).map(n => Num(n)).union(Set(Text("x"), Text("y")))

@@ -5,9 +5,8 @@ import type { UnitFile } from '@droneey/constitution-model';
 
 import { repositoryRoot } from '#/__tests__/repository.fixtures';
 
-import { FailureKind } from '../../../domain/generation/value-objects';
 import { buildUnit } from '../../../domain/generation/value-objects/__tests__/units.fixtures';
-import { ProjectFolder } from '../../../domain/shared/value-objects';
+import { LeafPath, ProjectFolder } from '../../../domain/shared/value-objects';
 import type { ModelQueries, StepRunner, VersionControl } from '../../contracts';
 import type { HookCall } from '../../contracts/__tests__/hook-runner.fake';
 import { createHookRunnerFake } from '../../contracts/__tests__/hook-runner.fake';
@@ -16,6 +15,7 @@ import type { MemoryProject, MemoryStart } from '../../contracts/__tests__/memor
 import { createMemoryProject } from '../../contracts/__tests__/memory-project.fixtures';
 import { createModelQueriesFake } from '../../contracts/__tests__/model-queries.fake';
 import { createProjectFilesFake } from '../../contracts/__tests__/project-files.fake';
+import { createShippedBooksFake } from '../../contracts/__tests__/shipped-books.fake';
 import { createStepRunnerFake } from '../../contracts/__tests__/step-runner.fake';
 import { createTomlTextFake } from '../../contracts/__tests__/toml-text.fake';
 import { createVersionControlFake } from '../../contracts/__tests__/version-control.fake';
@@ -24,8 +24,8 @@ import type { PresetsWrite, WriteInput } from '../commands/write-presets';
 import { createWritePresets } from '../commands/write-presets';
 import type { PresetsCheck } from '../queries/check-presets';
 import { createCheckPresets } from '../queries/check-presets';
-import type { Outcome } from '../shared/generate';
-import { OutcomeStatus } from '../shared/generate';
+import type { Failure, Outcome } from '../shared/outcome';
+import { FailureKind, OutcomeStatus } from '../shared/outcome';
 
 const modelFixtures = join(repositoryRoot, 'packages', 'model', 'tests', 'acceptance', 'fixtures');
 
@@ -47,20 +47,18 @@ const readFolder = (folder: string, prefix: string): Readonly<Record<string, str
 const readGenAt = (folder: string): Readonly<Record<string, string>> =>
   readFolder(join(modelFixtures, 'gen'), `${folder}/`);
 
-const genBook = readGenAt('.droneey/constitution/vendor/books/gen');
+const genBook = readGenAt('.droneey/constitution/books/gen');
 
 // Why: each unit of nested finds gen in its own folder, as nested/cases.yaml lays it.
 const nestedBooks: Readonly<Record<string, string>> = {
   ...genBook,
   ...readGenAt('apps/a/node_modules/gen'),
-  ...readGenAt('apps/a/lib/.droneey/constitution/vendor/books/gen'),
+  ...readGenAt('apps/a/lib/.droneey/constitution/books/gen'),
   ...readGenAt('apps/b/node_modules/gen'),
 };
 
-const genExtraBook = readFolder(
-  join(acceptanceFolder, 'books', 'gen-extra'),
-  '.droneey/constitution/vendor/books/gen/',
-);
+const readGenExtraAt = (folder: string): Readonly<Record<string, string>> =>
+  readFolder(join(acceptanceFolder, 'books', 'gen-extra'), `${folder}/`);
 
 const readProject = (name: string): Readonly<Record<string, string>> =>
   readFolder(join(acceptanceFolder, 'fixtures', name, 'project'), '');
@@ -116,6 +114,7 @@ const createPresetsHarness = ({
     jsonText: createJsonTextFake(),
     modelQueries: createModelQueriesFake(overrides),
     projectFiles: createProjectFilesFake(memory),
+    shippedBooks: createShippedBooksFake(),
     stepRunner: buildRunner(memory),
     tomlText: createTomlTextFake(),
     versionControl: buildVersionControl(memory),
@@ -138,15 +137,18 @@ const createPresetsHarness = ({
   };
 };
 
+const summarizeFailure = (failure: Failure): string =>
+  failure.kind === FailureKind.Refused
+    ? [
+        failure.refusal.code,
+        ...failure.refusal.paths,
+        ...failure.refusal.leaves.map(LeafPath.writeKey),
+      ].join(' ')
+    : failure.kind;
+
 const summarize = (outcome: Outcome<PresetsCheck> | Outcome<PresetsWrite>): unknown => {
   if (outcome.status !== OutcomeStatus.Done) {
-    return outcome.failure.kind === FailureKind.Refused
-      ? [
-          outcome.failure.refusal.code,
-          ...outcome.failure.refusal.paths,
-          ...outcome.failure.refusal.leaves.map((leaf) => JSON.stringify(leaf)),
-        ].join(' ')
-      : outcome.failure.kind;
+    return summarizeFailure(outcome.failure);
   }
 
   return 'differences' in outcome.value
@@ -173,11 +175,12 @@ export {
   createPresetsHarness,
   GEN,
   genBook,
-  genExtraBook,
   nestedBooks,
   readGenAt,
+  readGenExtraAt,
   readProject,
   summarize,
+  summarizeFailure,
   summarizeLeft,
   summarizeReports,
 };

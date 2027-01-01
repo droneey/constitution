@@ -49,7 +49,8 @@ const codeMessages = {
     `${subject}: its bold \`${word}\` names no concept`,
   [FindingCode.BookFoundTwice]: (subject, [book = '', ...names]) =>
     `${subject}: the books its \`books\` names at ${writeList(names)} are one book, \`${book}\`, found twice`,
-  [FindingCode.BookRecordMissing]: (subject) => `${subject}: the book holds no book.yaml`,
+  [FindingCode.BookRecordMissing]: (subject) =>
+    `${subject}: the book holds no book.yaml, or one that is no plain file or no plain text`,
   [FindingCode.ChapterDiffers]: (subject, [own = '', other = '']) =>
     `${subject}: \`${own}\` places this chapter otherwise than \`${other}\` does`,
   [FindingCode.ChapterInCore]: (subject) => `${subject}: core holds no chapter`,
@@ -86,7 +87,8 @@ const codeMessages = {
   [FindingCode.GenusCycle]: (subject, [genus = '']) =>
     `${subject}: its genus \`${genus}\` is, through its genera, a kind of it`,
   [FindingCode.GrammarMissing]: (subject, [marker = '', grammar = '']) =>
-    `${subject}: \`${marker}\` reads the grammar \`${grammar}\`, which is not installed`,
+    `${subject}: \`${marker}\` reads the grammar \`${grammar}\`, which the book does not bring; one of a book it requires is named \`<book>/<name>\``,
+  [FindingCode.GrammarRefused]: (subject) => `${subject}: a grammar the parser cannot use`,
   [FindingCode.HostMarksNoFile]: (subject, [host = '']) =>
     `${subject}: its host \`${host}\` marks no file`,
   [FindingCode.JoinEmpty]: (subject, [place = '', file = '']) =>

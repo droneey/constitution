@@ -3,11 +3,11 @@ import type { DeclarationRecord } from '../../../../domain/declaration/value-obj
 import { YamlReadStatus } from '../../../../domain/document/value-objects';
 import type { DeclarationAndLibrary } from '../../queries/check-declaration';
 import type { ReadingDependencies } from '../../queries/read-book';
-import type { ParsedInput } from '../parse-chapters';
-import { InputProblemCode, InputStatus } from '../parse-chapters';
+import type { ParsedInput } from '../parsed-input';
+import { InputProblemCode, InputStatus } from '../parsed-input';
 
 // Why: a text that is no YAML map is refused at the field's path,
-// so a query never answers a declaration it could not read as one that declares nothing.
+// so a query that reads by it never answers such a declaration as one that declares nothing.
 const createReadUnitDeclaration =
   (ports: ReadingDependencies) =>
   (

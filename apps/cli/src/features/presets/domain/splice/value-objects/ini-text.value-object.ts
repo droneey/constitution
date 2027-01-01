@@ -12,8 +12,6 @@ import type {
 import { FileText } from './file-text.value-object';
 import { TextLines } from './text-lines.value-object';
 
-const LINE_END = /\r?\n/;
-
 const WHOLE_NUMBER = /^\d+$/;
 
 const KEY_START = /^[^#;]/;
@@ -79,46 +77,24 @@ const readPair = (line: string): IniPair | undefined => {
   };
 };
 
-const readLine = (
-  text: string,
-  at: {
-    start: number;
-    section: string;
-  },
-): IniLine => {
-  const end = TextLines.findLineEnd(text, at.start);
-  const line = text.slice(at.start, end).replace(LINE_END, '');
-  const header = readHeader(line);
-  const pair = header === undefined ? readPair(line) : undefined;
-
-  return {
-    end,
-    isHeader: header !== undefined,
-    key: pair?.key,
-    section: header ?? at.section,
-    start: at.start,
-    // Stryker disable next-line StringLiteral: a line with no key has no value anything reads
-    value: pair?.value ?? '',
-    valueStart: at.start + (pair?.valueOffset ?? 0),
-  };
-};
-
 const listLines = (text: string): readonly IniLine[] => {
   // Stryker disable next-line ArrayDeclaration: a stray item holds no header and no key, so no reader tells it apart
   const lines: IniLine[] = [];
-  let at = {
-    section: PREAMBLE,
-    start: 0,
-  };
 
-  while (at.start < text.length) {
-    const line = readLine(text, at);
+  for (const { end, start, text: line } of TextLines.listLines(text)) {
+    const header = readHeader(line);
+    const pair = header === undefined ? readPair(line) : undefined;
 
-    lines.push(line);
-    at = {
-      section: line.section,
-      start: line.end,
-    };
+    lines.push({
+      end,
+      isHeader: header !== undefined,
+      key: pair?.key,
+      section: header ?? lines.at(-1)?.section ?? PREAMBLE,
+      start,
+      // Stryker disable next-line StringLiteral: a line with no key has no value anything reads
+      value: pair?.value ?? '',
+      valueStart: start + (pair?.valueOffset ?? 0),
+    });
   }
 
   return lines;
@@ -210,20 +186,6 @@ interface Splicing {
   readonly text: string;
 }
 
-const createInserted = (
-  text: string,
-  at: {
-    offset: number;
-    lines: string;
-  },
-): EditSpliced =>
-  FileText.editSpliced(TextLines.insertLines(text, at), [
-    {
-      end: at.offset,
-      start: at.offset,
-    },
-  ]);
-
 const insertPair = ({ lines, text }: Splicing, place: IniPlace, written: string): EditSpliced => {
   const [header] = findHeaders(lines, place.section);
   const last = lines
@@ -235,10 +197,13 @@ const insertPair = ({ lines, text }: Splicing, place: IniPlace, written: string)
     return FileText.notSpliced;
   }
 
-  return createInserted(text, {
-    lines: pair,
-    offset: last?.end ?? header?.end ?? 0,
-  });
+  return FileText.spliceOne(
+    text,
+    TextLines.createInsertion(text, {
+      lines: pair,
+      offset: last?.end ?? header?.end ?? 0,
+    }),
+  );
 };
 
 const setPair = (splicing: Splicing, place: IniPlace, setting: YamlValue): EditSpliced => {
@@ -254,20 +219,11 @@ const setPair = (splicing: Splicing, place: IniPlace, setting: YamlValue): EditS
     return insertPair(splicing, place, written);
   }
 
-  const span = {
+  return FileText.spliceOne(splicing.text, {
     end: pair.valueStart + pair.value.length,
     start: pair.valueStart,
-  };
-
-  return FileText.editSpliced(
-    TextLines.replace(splicing.text, {
-      ...span,
-      text: written,
-    }),
-    [
-      span,
-    ],
-  );
+    text: written,
+  });
 };
 
 const insertSection = ({ lines, text }: Splicing, section: string, pairs: YamlMap): EditSpliced => {
@@ -283,10 +239,13 @@ const insertSection = ({ lines, text }: Splicing, section: string, pairs: YamlMa
     return FileText.notSpliced;
   }
 
-  return createInserted(text, {
-    lines: `${written}${first === undefined && section !== PREAMBLE ? '' : lineEnd}`,
-    offset: section === PREAMBLE ? 0 : (first?.start ?? text.length),
-  });
+  return FileText.spliceOne(
+    text,
+    TextLines.createInsertion(text, {
+      lines: `${written}${first === undefined && section !== PREAMBLE ? '' : lineEnd}`,
+      offset: section === PREAMBLE ? 0 : (first?.start ?? text.length),
+    }),
+  );
 };
 
 const removePair = ({ lines, text }: Splicing, place: IniPlace): EditSpliced => {
@@ -295,23 +254,18 @@ const removePair = ({ lines, text }: Splicing, place: IniPlace): EditSpliced => 
 
   return pair === undefined || pairs.length > 1
     ? FileText.notSpliced
-    : FileText.editSpliced(
-        TextLines.replace(text, {
-          end: pair.end,
-          start: pair.start,
-          text: '',
-        }),
-        [
-          pair,
-        ],
-      );
+    : FileText.spliceOne(text, {
+        end: pair.end,
+        start: pair.start,
+        text: '',
+      });
 };
 
 const readPlace = (path: LeafPath): IniPlace | undefined => {
   const keys = path.flatMap((segment) =>
-    'k' in segment
+    'key' in segment
       ? [
-          segment.k,
+          segment.key,
         ]
       : [],
   );
@@ -333,7 +287,7 @@ const readPlace = (path: LeafPath): IniPlace | undefined => {
 const readSection = (path: LeafPath): string | undefined => {
   const [segment, ...rest] = path;
 
-  return segment !== undefined && rest.length === 0 && 'k' in segment ? segment.k : undefined;
+  return segment !== undefined && rest.length === 0 && 'key' in segment ? segment.key : undefined;
 };
 
 // Why: a key in a section the file holds twice, or a key it holds twice, cannot be told apart,

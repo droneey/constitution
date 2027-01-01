@@ -3,7 +3,7 @@ import { describe, expect, it } from 'bun:test';
 import { buildYamlRead } from '../../../../../domain/document/value-objects/__tests__/yaml-value.fixtures';
 import { createYamlReaderFake } from '../../../../contracts/__tests__/yaml-reader.fake';
 import { buildDeclaration, buildRefusal, fakeLibrary } from '../../../__tests__/books.fixtures';
-import { InputProblemCode, InputStatus } from '../../parse-chapters';
+import { InputProblemCode, InputStatus } from '../../parsed-input';
 import { createReadUnitDeclaration } from '../read-unit-declaration';
 
 const SCALAR = 'a scalar';

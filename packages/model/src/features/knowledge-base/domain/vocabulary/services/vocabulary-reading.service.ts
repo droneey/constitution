@@ -11,12 +11,12 @@ import type { FactTypeRecord, Role } from '../../fact-type/value-objects';
 import type { Finding } from '../../finding/value-objects';
 import { FindingCode, FindingReason } from '../../finding/value-objects';
 import type { ParameterRecord } from '../../parameter/value-objects';
-import { ORDERED_TIGHTENS, ParameterType, Tighten } from '../../parameter/value-objects';
+import { ORDERED_TIGHTENS, Tighten, ValueKind } from '../../parameter/value-objects';
 
 const parameterEnums: ReadonlyMap<RecordField, ReadonlySet<string>> = new Map([
   [
     RecordField.Type,
-    new Set<string>(Object.values(ParameterType)),
+    new Set<string>(Object.values(ValueKind)),
   ],
   [
     RecordField.Tighten,
@@ -99,14 +99,14 @@ const buildFactType = (entry: KeptEntry): Built<FactTypeRecord> => {
 };
 
 const tightenedTypes = {
-  [Tighten.Higher]: ParameterType.Number,
-  [Tighten.Lower]: ParameterType.Number,
-  [Tighten.Subset]: ParameterType.List,
-  [Tighten.Superset]: ParameterType.List,
-} satisfies Readonly<Partial<Record<Tighten, ParameterType>>>;
+  [Tighten.Higher]: ValueKind.Number,
+  [Tighten.Lower]: ValueKind.Number,
+  [Tighten.Subset]: ValueKind.List,
+  [Tighten.Superset]: ValueKind.List,
+} satisfies Readonly<Partial<Record<Tighten, ValueKind>>>;
 
 const buildParameter = (entry: KeptEntry): Built<ParameterRecord> => {
-  const type = YamlValue.findEnum(entry.fields.get(RecordField.Type), Object.values(ParameterType));
+  const type = YamlValue.findEnum(entry.fields.get(RecordField.Type), Object.values(ValueKind));
   const tighten = YamlValue.findEnum(entry.fields.get(RecordField.Tighten), ORDERED_TIGHTENS);
   const illegal =
     type !== undefined && tighten !== undefined && tightenedTypes[tighten] !== type

@@ -4,8 +4,13 @@ import type { SearchResult } from '#/features/content/application/contracts';
 import { SearchResultKind } from '#/features/content/application/contracts';
 import { createPageSearchFake } from '#/features/content/application/contracts/__tests__/page-search.fake';
 
+import { createFaultReporterFake } from './fault-reporter.fake';
+
 export const createSearchPagesFake = (results: readonly SearchResult[]): SearchPages =>
-  createSearchPages(createPageSearchFake(results));
+  createSearchPages({
+    faultReporter: createFaultReporterFake(),
+    pageSearch: createPageSearchFake(results),
+  });
 
 const PARTS_TABLE = '| Part | Meaning |\n| --- | --- |';
 

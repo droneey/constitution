@@ -14,6 +14,7 @@ interface LeafReport {
 interface Walk {
   readonly declined: DeclinedLeaves;
   readonly edits: Edit[];
+  readonly left: LeafPath[];
   readonly lists: Set<string>;
   readonly reports: LeafReport[];
 }
@@ -58,7 +59,7 @@ const removeItems = (
       leaf: [
         ...place.path,
         {
-          i: place.current[index],
+          item: place.current[index],
         },
       ],
       list: place.path,

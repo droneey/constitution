@@ -5,7 +5,7 @@ import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-valu
 import type { Finding } from '../../../finding/value-objects';
 import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
 import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
-import { ParameterType, Tighten } from '../../../parameter/value-objects';
+import { Tighten, ValueKind } from '../../../parameter/value-objects';
 import type { Place } from '../../../record/value-objects';
 import { ChapterId } from '../../../shelf/value-objects';
 import { buildConcept, buildFactType, buildParameter } from '../vocabulary-reading.service';
@@ -177,19 +177,19 @@ describe('buildParameter', () => {
       condition: 'a number that tightens lower',
       fields: 'type: number, tighten: lower',
       tighten: Tighten.Lower,
-      type: ParameterType.Number,
+      type: ValueKind.Number,
     },
     {
       condition: 'a list that tightens to a subset',
       fields: 'type: list, tighten: subset',
       tighten: Tighten.Subset,
-      type: ParameterType.List,
+      type: ValueKind.List,
     },
     {
       condition: 'a text that does not tighten',
       fields: 'type: text, tighten: ~',
       tighten: Tighten.Unordered,
-      type: ParameterType.Text,
+      type: ValueKind.Text,
     },
   ])('should build a parameter when it is $condition', ({ fields, tighten, type }) => {
     // Act
@@ -213,7 +213,7 @@ describe('buildParameter', () => {
     readonly fields: string;
     readonly found: readonly Finding[];
     readonly tighten: Tighten;
-    readonly type: ParameterType | undefined;
+    readonly type: ValueKind | undefined;
   }>([
     {
       condition: 'its type does not allow its tightening',
@@ -224,11 +224,11 @@ describe('buildParameter', () => {
           FindingReason.TightenOnType,
           'tighten',
           Tighten.Higher,
-          ParameterType.Text,
+          ValueKind.Text,
         ),
       ],
       tighten: Tighten.Higher,
-      type: ParameterType.Text,
+      type: ValueKind.Text,
     },
     {
       condition: 'it does not know its type and its tightening',
@@ -256,7 +256,7 @@ describe('buildParameter', () => {
         buildFound(FindingCode.BadValue, FindingReason.ValueNotAllowed, 'tighten', 'tighter'),
       ],
       tighten: Tighten.Unordered,
-      type: ParameterType.Text,
+      type: ValueKind.Text,
     },
   ])(
     'should find what a parameter breaks, and read what it does not know as none, when $condition',

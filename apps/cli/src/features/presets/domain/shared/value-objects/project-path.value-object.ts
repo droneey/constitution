@@ -1,8 +1,4 @@
-declare const brand: unique symbol;
-
-type Brand<TBase, TName extends string> = TBase & {
-  readonly [brand]: TName;
-};
+import type { Brand } from '../types';
 
 type ProjectPath = Brand<string, 'ProjectPath'>;
 
@@ -35,13 +31,16 @@ const read = (text: string): ProjectPath | undefined => {
   return normalised !== undefined && checkIsProjectPath(normalised) ? normalised : undefined;
 };
 
-interface PathInFolder {
+const writeIn = (folder: string, path: string): string =>
+  folder === '' ? path : `${folder}/${path}`;
+
+interface FileInFolder {
   readonly folder: ProjectPath;
   readonly path: ProjectPath;
 }
 
-const checkIsInside = ({ folder, path }: PathInFolder): boolean =>
-  folder === '' || path === folder || path.startsWith(`${folder}/`);
+const checkIsInside = ({ folder, path }: FileInFolder): boolean =>
+  folder === '' || path.startsWith(`${folder}/`);
 
 const require = (text: string): ProjectPath => {
   const path = read(text);
@@ -64,14 +63,22 @@ const ProjectPath = {
 
     return left > right ? 1 : 0;
   },
-  join: (folder: ProjectPath, path: string): ProjectPath | undefined =>
-    read(folder === '' ? path : `${folder}/${path}`),
+  writeIn,
+  join: (folder: ProjectPath, path: string): ProjectPath | undefined => read(writeIn(folder, path)),
+  // Why: a declaration and a book are found alike, wherever git lists the file that makes its folder one.
+  listNamed: (paths: readonly ProjectPath[], name: string): readonly FileInFolder[] =>
+    paths
+      .filter((path) => `/${path}`.endsWith(`/${name}`))
+      .map((path) => ({
+        folder: require(path.slice(0, -name.length)),
+        path,
+      })),
   read,
   require,
-  requireIn: (folder: ProjectPath, path: string): ProjectPath =>
-    require(folder === '' ? path : `${folder}/${path}`),
-  writeFrom: ({ folder, path }: PathInFolder): string =>
+  requireIn: (folder: ProjectPath, path: string): ProjectPath => require(writeIn(folder, path)),
+  writeFrom: ({ folder, path }: FileInFolder): string =>
     folder === '' ? path : path.slice(folder.length + 1),
 };
 
+export type { FileInFolder };
 export { ProjectPath };

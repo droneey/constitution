@@ -93,7 +93,7 @@ describe('UnitMarking.readContentRun', () => {
       queries: [
         {
           grammars: [
-            'python',
+            'mark/python',
           ],
           marker: 'mark/code.header',
           negatives: [],

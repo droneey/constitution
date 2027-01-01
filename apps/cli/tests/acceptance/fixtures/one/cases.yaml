@@ -9,7 +9,7 @@
 setup:
   books:
     - name: gen
-      at: .droneey/constitution/vendor/books/gen
+      at: .droneey/constitution/books/gen
       layers:
         - gen
   create:

@@ -3,7 +3,12 @@ import { describe, expect, it } from 'bun:test';
 import { readYaml } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import { requireDefined } from '../../../shared/utils';
 import type { RegexPlace } from '../../value-objects';
-import { decideGlobList, readRegexPlace, TranslationStatus } from '../../value-objects';
+import {
+  decideGlobList,
+  readGlobList,
+  readRegexPlace,
+  TranslationStatus,
+} from '../../value-objects';
 import { join } from '../../value-objects/__tests__/join.fixtures';
 import { translateGlob, translatePlace } from '../translation.service';
 
@@ -163,9 +168,9 @@ describe('translateGlob', () => {
       paths.filter(
         (path) =>
           decideGlobList(
-            [
+            readGlobList([
               glob,
-            ],
+            ]),
             path,
           ).isMarked,
       ),

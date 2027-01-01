@@ -1,9 +1,18 @@
-export type { PresetsCheck, PresetsWrite } from './application/use-cases';
-export { createCheckPresets, createWritePresets } from './application/use-cases';
-export type { CheckCommandContext, WriteCommandContext } from './presentation/bindings';
+export type { BooksCheck, PresetsCheck, PresetsWrite } from './application/use-cases';
 export {
-  createCheckPresetsCommand,
-  createPresetsCommand,
+  createCheckBooks,
+  createCheckPresets,
+  createInitProject,
+  createWritePresets,
+} from './application/use-cases';
+export type {
+  CheckCommandContext,
+  InitCommandContext,
+  WriteCommandContext,
+} from './presentation/bindings';
+export {
+  createCheckProjectCommand,
+  createInitProjectCommand,
   createWritePresetsCommand,
 } from './presentation/bindings';
 export { ExitCode } from './presentation/constants';

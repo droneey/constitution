@@ -76,7 +76,6 @@ describe('readDeclaredBooks', () => {
       {
         bases: [],
         entries: [],
-        uncopied: [],
       },
     ]);
   });

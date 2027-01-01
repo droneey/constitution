@@ -11,6 +11,11 @@ process.exitCode = await runProgram({
     process.exit(code);
   },
   home: homedir(),
+  place: {
+    entryFolder: import.meta.dir,
+    execPath: process.execPath,
+    isCompiled: Bun.isStandaloneExecutable,
+  },
   platform: process.platform,
   stderr: process.stderr,
   stdin: process.stdin,

@@ -12,30 +12,28 @@ import { RecordId } from '../../record/value-objects';
 import { compareCodePoints, requireDefined } from '../../shared/utils';
 import { ChapterId } from '../../shelf/value-objects';
 import { UnitFolder } from '../../unit/value-objects';
-import type { CopyReference, UnitFile } from '../value-objects';
+import type { CopyReference, UnitFile, UnitStart } from '../value-objects';
 import {
   FileBodyKind,
-  FileKeyKind,
   PresetTag,
   readFileFormat,
   readSplice,
   splitUnitStart,
-  UnitStart,
+  UnitValue,
   unwrapFormat,
 } from '../value-objects';
 import type { ApplyingUnit, ProjectUnit, Writer } from './applying-records.service';
-import { listApplyingUnit, listShelfBooks, writeRecordKey } from './applying-records.service';
+import { listShelfBooks, readApplyingUnit, writeRecordKey } from './applying-records.service';
+import { resolveCopy } from './entry-files-check.service';
 import type { SplitWrite } from './place-laws.service';
 import { listPlaceFindings, listSplitFindings } from './place-laws.service';
 import { translateRegexPlace } from './place-translation.service';
-import { resolveCopy } from './preset-vocabulary-check.service';
 import type { SettingFill } from './setting-fill.service';
 import { fillSetting, fillSettingText } from './setting-fill.service';
 import type { SettingWrite } from './setting-merge.service';
 import { decideSettingWrites, mergeSettingWrites } from './setting-merge.service';
 
 interface Project {
-  readonly programPath: string;
   readonly units: readonly ProjectUnit[];
 }
 
@@ -58,7 +56,6 @@ interface UnitFiles {
 
 interface UnitView {
   readonly members: readonly string[];
-  readonly project: Project;
   readonly reading: UnitMarking;
   readonly unit: ApplyingUnit;
   readonly units: readonly ApplyingUnit[];
@@ -71,7 +68,7 @@ const checkIsWrittenHere = (
 ): boolean => {
   const { folder } = view.unit;
   const others = view.units.filter((other) =>
-    start === UnitStart.Top
+    start === UnitValue.Top
       ? UnitFolder.checkHolds(other.folder, folder)
       : UnitFolder.checkHolds(folder, other.folder),
   );
@@ -100,7 +97,6 @@ const createFill = (view: UnitView, writer: Writer, join: Join): SettingFill => 
         : undefined;
     },
     members: view.members,
-    programPath: view.project.programPath,
     splice: (concept, form): readonly string[] | undefined => {
       const spliced = readSplice(join, concept, form);
 
@@ -164,7 +160,6 @@ const addFileWrites = (
     file: {
       format,
       key: {
-        kind: FileKeyKind.Path,
         path: id,
       },
     },
@@ -311,7 +306,7 @@ const writeUnit = (view: UnitView): Omit<WrittenUnit, 'declined'> => {
 };
 
 const writeUnits = (project: Project): readonly Omit<WrittenUnit, 'declined'>[] => {
-  const units = project.units.map((unit) => listApplyingUnit(unit, listShelfBooks(unit.library)));
+  const units = project.units.map((unit) => readApplyingUnit(unit, listShelfBooks(unit.library)));
 
   return units
     .flatMap((unit) =>
@@ -323,7 +318,6 @@ const writeUnits = (project: Project): readonly Omit<WrittenUnit, 'declined'>[] 
                 .filter((other) => UnitFolder.checkHolds(unit.folder, other.folder))
                 .map((other) => UnitFolder.writeFrom(unit.folder, other.folder))
                 .sort(compareCodePoints),
-              project,
               reading: unit.reading,
               unit,
               units,

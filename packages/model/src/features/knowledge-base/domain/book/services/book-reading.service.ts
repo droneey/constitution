@@ -2,7 +2,7 @@ import type { ChapterRecord, SetItem } from '../../chapter/value-objects';
 import { Layer } from '../../chapter/value-objects';
 import { BookValues } from '../../contents/value-objects';
 import { checkFields } from '../../document/services';
-import type { Built, Entry, KeptEntry } from '../../document/value-objects';
+import type { Built, Entry, KeptEntry, YamlMap } from '../../document/value-objects';
 import {
   createRecordFinding,
   keepById,
@@ -22,8 +22,15 @@ import { buildRule } from '../../rule/services';
 import type { RuleFileParts } from '../../rule/value-objects';
 import { BookId, ChapterId, coreChapter, Requirement } from '../../shelf/value-objects';
 import { buildConcept, buildFactType, buildParameter } from '../../vocabulary/services';
-import type { BookDraft, BookFileAt, BookRecord, CutRule, ReadBook } from '../value-objects';
-import { BOOK_FILE, FileRole, RULE_EXTENSION } from '../value-objects';
+import type {
+  BookDraft,
+  BookFileAt,
+  BookGrammar,
+  BookRecord,
+  CutRule,
+  ReadBook,
+} from '../value-objects';
+import { BOOK_FILE, FileRole, RULE_EXTENSION, readGrammarName } from '../value-objects';
 
 // Why: the reader finds a book's test code by the book's own concept of it,
 // whose markers say where it lies.
@@ -85,19 +92,37 @@ const readDecodedTree = (texts: BookTexts, path: string): Built<YamlValue> => {
       };
 };
 
-const readBookFile = (texts: BookTexts, file: BookFileAt): Built<BookRecord | undefined> => {
-  const { findings, record: tree } = readDecodedTree(texts, file.path);
+const readRecordFile = (
+  texts: BookTexts,
+  path: string,
+  subject: string,
+): Built<YamlMap | undefined> => {
+  const { findings, record: tree } = readDecodedTree(texts, path);
 
-  if (!YamlValue.checkIsMap(tree)) {
+  if (YamlValue.checkIsMap(tree)) {
     return {
-      findings: [
-        ...findings,
-        ...(tree === undefined
-          ? []
-          : [
-              createRecordFinding(FindingCode.NotRecord, BOOK_FILE, YamlValue.listKind(tree)),
-            ]),
-      ],
+      findings,
+      record: tree,
+    };
+  }
+
+  return {
+    findings:
+      texts.decoded.get(path)?.status === YamlReadStatus.Read
+        ? [
+            createRecordFinding(FindingCode.NotRecord, subject, YamlValue.listKind(tree)),
+          ]
+        : findings,
+    record: undefined,
+  };
+};
+
+const readBookFile = (texts: BookTexts, file: BookFileAt): Built<BookRecord | undefined> => {
+  const { findings, record: tree } = readRecordFile(texts, file.path, BOOK_FILE);
+
+  if (tree === undefined) {
+    return {
+      findings,
       record: undefined,
     };
   }
@@ -185,20 +210,13 @@ const readSets = (subject: string, raw: YamlValue): Built<ReadonlyMap<string, Se
 };
 
 const readChapterFile = (texts: BookTexts, file: BookFileAt): Built<ChapterRecord | undefined> => {
-  const { findings, record: tree } = readDecodedTree(texts, file.path);
   const { chapter } = file.place;
+  const { findings, record: tree } = readRecordFile(texts, file.path, chapter);
   const folder = texts.tree.chapters.get(chapter);
 
-  if (!YamlValue.checkIsMap(tree)) {
+  if (tree === undefined) {
     return {
-      findings: [
-        ...findings,
-        ...(tree === undefined
-          ? []
-          : [
-              createRecordFinding(FindingCode.NotRecord, chapter, YamlValue.listKind(tree)),
-            ]),
-      ],
+      findings,
       record: undefined,
     };
   }
@@ -349,6 +367,22 @@ const buildKept = <
 const listFiles = (texts: BookTexts, role: FileRole): readonly BookFileAt[] =>
   texts.tree.files.filter((file) => file.role === role);
 
+const listGrammars = ({ grammars }: BookTexts): ReadonlyMap<string, BookGrammar> =>
+  new Map(
+    grammars.flatMap((grammar) => {
+      const name = readGrammarName(grammar.path);
+
+      return name === undefined
+        ? []
+        : [
+            [
+              name,
+              grammar,
+            ],
+          ];
+    }),
+  );
+
 const readDraftedBook = (draft: BookDraft, decoded: ReadonlyMap<string, YamlRead>): ReadBook => {
   const texts: BookTexts = {
     ...draft,
@@ -434,11 +468,11 @@ const readDraftedBook = (draft: BookDraft, decoded: ReadonlyMap<string, YamlRead
       ...parameters.findings,
       ...rules.findings,
     ],
+    grammars: listGrammars(texts),
     markers: markers.record,
     presets: {
       bases: presets.bases,
       entries: presets.entries,
-      uncopied: presets.uncopied,
     },
     places: [
       ...new Map(

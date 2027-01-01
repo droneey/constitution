@@ -15,18 +15,27 @@ const listPaths = (paths: Iterable<string>): readonly ProjectPath[] =>
         ];
   });
 
+const checkIsIgnored = (memory: MemoryProject, path: string): boolean =>
+  memory.ignored.has(path) && !memory.tracked.has(path);
+
 const createVersionControlFake = (memory: MemoryProject): VersionControl => ({
   listFiles: (_project) =>
     memory.isRepository
-      ? listPaths([
-          ...memory.files.keys(),
-          ...memory.tracked,
-        ]).filter((path) => !memory.ignored.has(path))
+      ? listPaths(
+          new Set([
+            ...[
+              ...memory.files.keys(),
+              ...memory.links,
+            ].filter((path) => !checkIsIgnored(memory, path)),
+            ...memory.tracked,
+          ]),
+        )
       : undefined,
-  listIgnored: (_project, paths) => paths.filter((path) => memory.ignored.has(path)),
+  listIgnored: (_project, paths) => paths.filter((path) => checkIsIgnored(memory, path)),
   listUnrestorable: (_project, paths) =>
     paths.filter(
-      (path) => memory.ignored.has(path) || memory.files.get(path) !== memory.committed.get(path),
+      (path) =>
+        checkIsIgnored(memory, path) || memory.files.get(path) !== memory.committed.get(path),
     ),
 });
 

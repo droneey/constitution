@@ -1,5 +1,5 @@
 // The preset generation of `apps/cli`, the books' leaves owned and ownership computed each run:
-// what `presets write` and `presets check` do to a project's files.
+// what `constitution write` and `constitution check` do to a project's files.
 // The model's answer (`listUnitFiles` with its `files` and `declined`, `checkDeclaration`)
 // is an oracle here, a pure function of the inputs; the spec is the CLI's part around it.
 module presets {
@@ -38,10 +38,10 @@ module presets {
 
   // A declaration's content, as far as the CLI sees it:
   // a good one (two variants; 2 sets one leaf more), or one that gives a finding,
-  // a field spelled wrong (a finding of its own record, given before any book is looked up),
+  // one whose text cannot be read, so it names no book,
   // a generated path leaving `presets.gen`, a null in TOML, a root key inside `presets.gen`,
   // or a book key on `.tmp/`.
-  type Content = Good(int) | Failing | Misspelled | Escaping | NullInToml | RootInside | TempNamed
+  type Content = Good(int) | Failing | Unread | Escaping | NullInToml | RootInside | TempNamed
   // `exclude`: the folders its globs cover, each with all below it; only folders below its own.
   // `paths`: the chapters that name its root files, by path relative to its folder.
   // `offs`: the rules it turns `off`.
@@ -60,8 +60,8 @@ module presets {
   type GenOp = { loc: Loc, name: Name, text: Text, isRemove: bool }
   type Op = Gen(GenOp) | Root({ unit: Loc, key: RootKey, f: RootFile })
 
-  // The project's files. `library`: each unit's books, found from its own folder alone
-  // (its own and vendored books by id, the paths its package manager installed them at),
+  // The project's files. `library`: each unit's books, found from its own folder
+  // (its own by id, the paths its package manager installed them at) or shipped with the program,
   // never from another unit's: a book by its version.
   // `links`: `presets.gen` folders that are symlinks out of the project;
   // `rootLinks`: root files that are symlinks.
@@ -100,7 +100,7 @@ module presets {
     xl: List[int],
   }
 
-  type Code = NotAProject | BookNotFound | Findings | PathWrittenTwice | PathOutside | Unrenderable
+  type Code = NotAProject | BookNotFound | Findings | PathOutside | Unrenderable
             | RootFileUnreadable | RootFileUneditable
 
   type Generation = {
@@ -232,8 +232,10 @@ module presets {
     p.library.get(u)
     else Map()
   // The books a unit declares that its own library lacks.
-  pure def absentBooks(p: Project, u: Loc): Set[str] = p.decls.get(u).books.exclude(
-    libraryOf(p, u).keys())
+  // A declaration that cannot be read names none.
+  pure def absentBooks(p: Project, u: Loc): Set[str] =
+    if (p.decls.get(u).content == Unread) Set()
+    else p.decls.get(u).books.exclude(libraryOf(p, u).keys())
   pure def declaredAt(
     p: Project,
     us: Set[Loc],
@@ -308,7 +310,7 @@ module presets {
       val x = if (f.declined.keys().contains(rel)) f.declined.get(rel) else NOTHING
       { unit: u, rel: rel, key: at(u, rel), b: o.b, bl: o.bl, x: x.b, xl: x.bl })
 
-  // ---- Root files: RootFilePlan.target ----
+  // ---- Root files: RootFileTarget ----
 
   pure def declinedOf(o: Ownership): Set[str] = o.x.keys().exclude(o.b.keys())
   pure def declinedItems(o: Ownership): Set[int] = values(o.xl).exclude(values(o.bl))
@@ -390,7 +392,7 @@ module presets {
           .union(droppedItems(o).filter(i => isItemIn(t, i)).exclude(wholeItems(t, o))),
       }
 
-  // ---- GenerationPlan.of and the shared step `generate` ----
+  // ---- GenerationPlan.create and the shared step `generate` ----
 
   pure def planRefusal(
     p: Project,
@@ -401,7 +403,8 @@ module presets {
     val entries = files.keys()
       .fold(Set(), (acc, u) => acc.union(files.get(u).gen.keys().map(n => files.get(u).gen.get(n))))
     val names = files.keys().fold(Set(), (acc, u) => acc.union(files.get(u).gen.keys()))
-    val outside = synced.intersect(p.links).size() > 0 or names.intersect(OUTSIDE).size() > 0
+    val outside = synced.intersect(p.links).size() > 0
+                  or names.intersect(OUTSIDE.union(Set(TEMP))).size() > 0
                   or files.keys().exists(u => files.get(u).rootInside)
                   or plans.exists(o => isCovered(p, us, o.key._1) or p.rootLinks.contains(o.key))
     val unreadable = plans.exists(o => p.roots.get(o.key).exists and not(p.roots.get(o.key).ok))
@@ -412,7 +415,6 @@ module presets {
         and rootTarget(p.roots.get(o.key), o).f != p.roots.get(o.key))
     Set()
       .union(if (outside) Set(PathOutside) else Set())
-      .union(if (names.contains(TEMP)) Set(PathWrittenTwice) else Set())
       .union(if (entries.exists(e => not(e.isRenderable))) Set(Unrenderable) else Set())
       .union(if (unreadable) Set(RootFileUnreadable) else Set())
       .union(if (uneditable) Set(RootFileUneditable) else Set())
@@ -441,18 +443,16 @@ module presets {
     val us = unitsOf(p, listing)
     val synced = syncedOf(p, us)
     if (not(p.decls.keys().contains(ROOT))) refused(us, synced, Set(NotAProject))
-    else if (
-      us.exists(u => p.decls.get(u).content == Misspelled))
-      refused(us, synced, Set(Findings))
     else if (us.exists(u => absentBooks(p, u).size() > 0)) refused(us, synced, Set(BookNotFound))
-    else if (us.exists(u => p.decls.get(u).content == Failing)) refused(us, synced, Set(Findings))
+    else if (us.exists(u => Set(Unread, Failing).contains(p.decls.get(u).content)))
+      refused(us, synced, Set(Findings))
     else planned(p, us, synced)
 
   pure def generationOf(p: Project): Generation = generate(p, LISTING)
   pure def isRefused(g: Generation): bool = g.refusal.size() > 0
   pure def planAt(g: Generation, k: RootKey): Set[Ownership] = g.plans.filter(o => o.key == k)
 
-  // ---- write: Protocol.steps and the runner ----
+  // ---- write: Protocol.listSteps and the runner ----
 
   pure def genApply(f: Folder, o: GenOp): Folder =
     if (o.isRemove) f.keys().exclude(Set(o.name)).mapBy(n => f.get(n)) else f.put(o.name, o.text)
@@ -577,7 +577,7 @@ module presets {
   pure def changedDuringWrite(p: Project, phase: int, chosen: Set[Op], o: Op): Project =
     applyOp(crashed(p, phase, chosen.exclude(Set(o)), Set()), concurrentText(p, o))
 
-  // ---- check: Tree.differences and RootFilePlan.differences ----
+  // ---- check: Drift and RootFileWrite.listDifferences ----
 
   pure def treeLeaves(a: Tree, b: Tree): Set[str] =
     a.m.keys().union(b.m.keys())
@@ -660,7 +660,8 @@ module presets {
 
   pure def exitCode(a: Answer): int =
     if (a.refusal.contains(NotAProject)) 2
-      else if (a.refusal.size() > 0 or a.differences.size() > 0) 1
+      else if (a.refusal.size() > 0) 1
+      else if (a.differences.size() > 0) 3
       else 0
 
   // ---- Independent readings, for the invariants ----

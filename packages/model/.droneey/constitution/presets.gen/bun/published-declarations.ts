@@ -138,6 +138,13 @@ export function nameHost(host: Node): string {
   return name === undefined ? `a ${SyntaxKind[host.kind]}` : `\`${name.text}\``;
 }
 
+export function locate(node: Node): number {
+  const source = node.getSourceFile();
+  const offset = source.text.slice(node.pos).search(/\S/u);
+
+  return source.getLineAndCharacterOfPosition(node.pos + Math.max(offset, 0)).line + 1;
+}
+
 function readLeftOut(unit: string, args: readonly string[]): readonly string[] {
   return args.flatMap((arg) =>
     arg.startsWith('@')
@@ -169,6 +176,11 @@ function checkIsTypeOnlyAlias(node: Node): boolean {
   return false;
 }
 
+interface ExportedSymbol {
+  readonly isTypeOnly: boolean;
+  readonly symbol: CompilerSymbol;
+}
+
 // Why: a module is published once for its type-only exports and once for its values,
 // so the order in which concurrent calls reach it decides nothing.
 async function listPublished(
@@ -178,20 +190,14 @@ async function listPublished(
   const seenModules = new Set<string>();
 
   // Why: each link of an alias chain names the next, so the chain is followed one call at a time.
-  async function resolveAlias(
-    symbol: CompilerSymbol,
-    isTypeOnly: boolean,
-  ): Promise<
-    | {
-        readonly isOnlyType: boolean;
-        readonly target: CompilerSymbol;
-      }
-    | undefined
-  > {
+  async function resolveAlias({
+    isTypeOnly,
+    symbol,
+  }: ExportedSymbol): Promise<ExportedSymbol | undefined> {
     if ((symbol.flags & SymbolFlags.Alias) === 0) {
       return {
-        isOnlyType: isTypeOnly,
-        target: symbol,
+        isTypeOnly,
+        symbol,
       };
     }
 
@@ -202,31 +208,33 @@ async function listPublished(
     // Stryker disable next-line MethodExpression,ConditionalExpression: an alias has one declaration, and the walk from none finds none type-only
     const isAliasTypeOnly = nodes.some((node) => node !== undefined && checkIsTypeOnlyAlias(node));
 
-    return next === undefined ? undefined : resolveAlias(next, isTypeOnly || isAliasTypeOnly);
+    return next === undefined
+      ? undefined
+      : resolveAlias({
+          isTypeOnly: isTypeOnly || isAliasTypeOnly,
+          symbol: next,
+        });
   }
 
-  async function publishSymbol(
-    symbol: CompilerSymbol,
-    isTypeOnly: boolean,
-  ): Promise<readonly Published[]> {
-    const resolved = await resolveAlias(symbol, isTypeOnly);
+  async function publishSymbol(exported: ExportedSymbol): Promise<readonly Published[]> {
+    const resolved = await resolveAlias(exported);
 
     if (resolved === undefined) {
       return [];
     }
 
-    const { isOnlyType, target } = resolved;
+    const { isTypeOnly, symbol: target } = resolved;
     const found = await Promise.all(
       target.declarations.map(async (handle): Promise<readonly Published[]> => {
         const node = await handle.resolve();
 
         // Stryker disable next-line ConditionalExpression: a declaration of a file of the program resolves to its node always
-        if (node === undefined || (isOnlyType && valueOnlyKinds.has(node.kind))) {
+        if (node === undefined || (isTypeOnly && valueOnlyKinds.has(node.kind))) {
           return [];
         }
 
         return node.kind === SyntaxKind.SourceFile
-          ? publishModule(target, isOnlyType)
+          ? publishModule(resolved)
           : [
               {
                 file: handle.path,
@@ -240,10 +248,10 @@ async function listPublished(
     return found.flat();
   }
 
-  async function publishModule(
-    moduleSymbol: CompilerSymbol,
-    isTypeOnly: boolean,
-  ): Promise<readonly Published[]> {
+  async function publishModule({
+    isTypeOnly,
+    symbol: moduleSymbol,
+  }: ExportedSymbol): Promise<readonly Published[]> {
     const key = `${moduleSymbol.id}:${isTypeOnly}`;
 
     if (seenModules.has(key)) {
@@ -253,12 +261,26 @@ async function listPublished(
     seenModules.add(key);
 
     const exported = await checker.getExportsOfModule(moduleSymbol);
-    const found = await Promise.all(exported.map((symbol) => publishSymbol(symbol, isTypeOnly)));
+    const found = await Promise.all(
+      exported.map((symbol) =>
+        publishSymbol({
+          isTypeOnly,
+          symbol,
+        }),
+      ),
+    );
 
     return found.flat();
   }
 
-  const found = await Promise.all(entries.map((entry) => publishModule(entry, false)));
+  const found = await Promise.all(
+    entries.map((symbol) =>
+      publishModule({
+        isTypeOnly: false,
+        symbol,
+      }),
+    ),
+  );
 
   return found.flat();
 }

@@ -1,7 +1,9 @@
+import { BookValues } from '../../../../domain/contents/value-objects';
 import { findBookValueInForce } from '../../../../domain/parameter/services';
 import type { ValueReading, ValuesInForce } from '../../../../domain/parameter/value-objects';
-import type { ParsedInput } from '../../shared/parse-chapters';
-import { InputStatus, parseChapters } from '../../shared/parse-chapters';
+import { parseChapters } from '../../shared/parse-chapters';
+import type { ParsedInput } from '../../shared/parsed-input';
+import { InputStatus } from '../../shared/parsed-input';
 import type { BookAndLibrary } from '../../shared/read-joined-book';
 import { createReadJoinedBook } from '../../shared/read-joined-book';
 import type { ReadingDependencies } from '../read-book';
@@ -66,7 +68,13 @@ const createFindValueInForce =
   (input: ValueQuestion): ValuesInForce => {
     const { read } = createReadJoinedBook(ports)(input.book);
 
-    return findBookValueInForce(read, input.reading);
+    return findBookValueInForce(
+      {
+        read,
+        values: BookValues.create(read),
+      },
+      input.reading,
+    );
   };
 
 export type { UnvalidatedValueQuestion, UnvalidatedValueReading, ValueQuestion };

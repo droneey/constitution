@@ -1,47 +1,37 @@
-import type { YamlValue } from '@droneey/constitution-model';
 import type { AST } from 'toml-eslint-parser';
-import { getStaticTOMLValue } from 'toml-eslint-parser';
 
-import type { LeafPath } from '../../domain/shared/value-objects';
-import { FindStatus, LeafPath as LeafPaths, Tree } from '../../domain/shared/value-objects';
+import { LeafPath } from '../../domain/shared/value-objects';
 import type { Replacement } from '../../domain/splice/value-objects';
 import { TextLines } from '../../domain/splice/value-objects';
-import type { KeyValue, TomlKey } from './toml-lines.utils';
+import type { KeyValue, TomlKey, TomlTable } from './toml-lines.utils';
 import { listKeyValues, listTableKeys, listTables } from './toml-lines.utils';
+import { readTomlTree } from './toml-tree.utils';
 
 const checkIsSame = (keys: readonly TomlKey[], path: readonly TomlKey[]): boolean =>
   keys.length === path.length && keys.every((key, index) => key === path[index]);
 
-const readValue = (tree: YamlValue, path: LeafPath): YamlValue => {
-  const found = LeafPaths.find(tree, path);
-
-  // Stryker disable next-line ConditionalExpression: a missing leaf has no value to give
-  return found.status === FindStatus.Found ? found.value : undefined;
-};
-
 // Why: an item is keyed by its index, as the parser keys an item of an array of tables;
 // an item no list holds is keyed by NaN, which equals no key, so its edit is refused.
 const readKeys = (program: AST.TOMLProgram, path: LeafPath): readonly TomlKey[] => {
-  const tree = Tree.convertFromPlain(getStaticTOMLValue(program));
+  const tree = readTomlTree(program);
 
   return path.map((segment, at) => {
-    if ('k' in segment) {
-      return segment.k;
+    if ('key' in segment) {
+      return segment.key;
     }
 
-    const list = readValue(tree, path.slice(0, at));
+    const list = LeafPath.findValue(tree, path.slice(0, at));
 
-    return Array.isArray(list) ? list.indexOf(readValue(tree, path.slice(0, at + 1))) : Number.NaN;
+    return Array.isArray(list)
+      ? list.indexOf(LeafPath.findValue(tree, path.slice(0, at + 1)))
+      : Number.NaN;
   });
 };
 
 const findKeyValue = (program: AST.TOMLProgram, keys: readonly TomlKey[]): KeyValue | undefined =>
   listKeyValues(program).find((each) => checkIsSame(each.keys, keys));
 
-const findTable = (
-  program: AST.TOMLProgram,
-  keys: readonly TomlKey[],
-): AST.TOMLTable | AST.TOMLTopLevelTable | undefined =>
+const findTable = (program: AST.TOMLProgram, keys: readonly TomlKey[]): TomlTable | undefined =>
   listTables(program).find((table) => checkIsSame(listTableKeys(table), keys));
 
 const findArray = (
@@ -52,8 +42,6 @@ const findArray = (
 
   return found?.type === 'TOMLArray' ? found : undefined;
 };
-
-type TomlTable = AST.TOMLTable | AST.TOMLTopLevelTable;
 
 const listItems = (program: AST.TOMLProgram, keys: readonly TomlKey[]): readonly TomlTable[] =>
   listTables(program).filter((table) => {

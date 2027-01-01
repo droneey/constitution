@@ -9,7 +9,8 @@ tightens: null
 ---
 
 Every **folder** of a **book** holds only what its tree gives it.
-The **folders** at a **book**'s top are its **layers**,
+The **folders** at a **book**'s top are its **layers** and, where it brings the parser of a syntax,
+`grammars/`, which holds only grammars, each a `<name>.wasm`,
 beside `book.yaml` and the **files** of the **package** that ships the **book**,
 such as its **manifest**, its **lockfile**, its declaration and its **readme**.
 A **layer** holds **chapters**, and **core** holds its record **files**, its **slices** and,

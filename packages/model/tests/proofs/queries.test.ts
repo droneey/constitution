@@ -17,7 +17,6 @@ import type {
   ProjectFile,
   Statement,
   StatementPart,
-  Value,
   ValuesInForce,
 } from '@droneey/constitution-model';
 import {
@@ -40,6 +39,7 @@ import {
 import { FIXTURES } from './acceptance.fixtures';
 import { readFiles } from './book-files.fixtures';
 import { readBookReports, syntaxTrees } from './checks.fixtures';
+import { readField, readList, writeValue } from './golden.fixtures';
 import { readStandardUnits } from './standard.fixtures';
 
 const ports = {
@@ -70,11 +70,6 @@ const BOOKS = [
 ] as const;
 
 const library: readonly BookFiles[] = BOOKS.map((name) => readFiles(join(FIXTURES, name)));
-
-const readField = (node: unknown, field: string): unknown =>
-  typeof node === 'object' && node !== null ? Reflect.get(node, field) : undefined;
-
-const readList = (node: unknown): readonly unknown[] => (Array.isArray(node) ? node : []);
 
 const readText = (node: unknown): string | undefined =>
   typeof node === 'string' ? node : undefined;
@@ -191,17 +186,6 @@ const markInUnit = (
         library,
         subject,
       });
-
-const writeValue = (held: Value): unknown => {
-  switch (held.kind) {
-    case 'list':
-      return held.items;
-    case 'number':
-      return held.number;
-    default:
-      return held.text;
-  }
-};
 
 const writeInForce = (inForce: ValuesInForce): unknown =>
   inForce.status === ParameterStatus.Known ? inForce.values.map(writeValue) : inForce.status;

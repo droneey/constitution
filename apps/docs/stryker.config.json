@@ -27,7 +27,6 @@
     "low": 100
   },
   "ignorePatterns": [
-    "/.droneey/constitution/vendor/program",
     "*/worktrees",
     ".tanstack",
     ".output",

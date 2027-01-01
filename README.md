@@ -69,7 +69,7 @@ describe the Claude Code plugin that did it before.
 - [Wire the tools](docs/guides/wire-the-tools.md) — write the presets into the project's settings,
   beside its own
 - [Run the check in CI](docs/guides/check-in-ci.md) — the project's check,
-  with the presets proven current
+  the Constitution's own included
 - [Override a rule](docs/guides/override-a-rule.md) — lower a rule or a chapter, with a reason
 - [Write a book](docs/guides/write-a-book.md) — chapters and rules of your own,
   beside the standard book

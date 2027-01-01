@@ -2,7 +2,6 @@ import type { YamlValue } from '@droneey/constitution-model';
 import type { Node, ParseError } from 'jsonc-parser';
 import { parseTree, visit } from 'jsonc-parser';
 
-import { Tree } from '../../domain/shared/value-objects';
 import type { Span } from '../../domain/splice/value-objects';
 import { TextLines } from '../../domain/splice/value-objects';
 
@@ -19,6 +18,12 @@ const readKey = (property: Node): string => String(readChildren(property)[0]?.va
 const readValueNode = (node: Node): Node =>
   node.type === 'property' ? (readChildren(node)[1] ?? node) : node;
 
+// Why: a tree spells JSON's `null` as no value.
+const readScalar = (scalar: unknown): YamlValue =>
+  typeof scalar === 'string' || typeof scalar === 'number' || typeof scalar === 'boolean'
+    ? scalar
+    : undefined;
+
 const readNode = (node: Node): YamlValue => {
   if (node.type === 'object') {
     return new Map(
@@ -33,7 +38,7 @@ const readNode = (node: Node): YamlValue => {
     return readChildren(node).map(readNode);
   }
 
-  return Tree.convertFromPlain(node.value);
+  return readScalar(node.value);
 };
 
 const parseNode = (text: string): Node | undefined => {

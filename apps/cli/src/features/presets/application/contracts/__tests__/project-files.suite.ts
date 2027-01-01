@@ -36,12 +36,13 @@ const start: FilesStart = {
   },
   links: {
     'link.txt': 'real.txt',
+    nowhere: 'gone',
   },
 };
 
 const oversized: FilesStart = {
   files: {
-    [`${BOOK}/big.txt`]: 'b'.repeat(MAX_TEXT_BYTES + 1),
+    [`${BOOK}/core/big.txt`]: 'b'.repeat(MAX_TEXT_BYTES + 1),
     'big.txt': 'b'.repeat(MAX_TEXT_BYTES + 1),
     'edge.txt': 'e'.repeat(MAX_TEXT_BYTES),
   },
@@ -63,8 +64,10 @@ const findBig =
 const readAll = ({ files, project }: LaidProject): readonly unknown[] => [
   files.readText(project, buildPath('a/a.txt')),
   files.readText(project, buildPath('a/none.txt')),
+  files.readText(project, buildPath('a/b')),
   files.listFolder(project, buildPath('a')),
   files.listFolder(project, buildPath('none')),
+  files.listFolder(project, buildPath('real.txt')),
 ];
 
 const inspectAll = ({ files, project }: LaidProject): readonly Inspection[] =>
@@ -72,6 +75,7 @@ const inspectAll = ({ files, project }: LaidProject): readonly Inspection[] =>
     'real.txt',
     'none/x.txt',
     'a/b',
+    'real.txt/x.txt',
   ].map((path) => files.inspect(project, buildPath(path)));
 
 const findBooks = ({ files, project }: LaidProject): readonly (BookFiles | undefined)[] => [
@@ -91,7 +95,7 @@ const checkIsLinkSeen = ({ files, project }: LaidProject): boolean => {
 
 const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
   describe(name, () => {
-    it('should read a file, none for an absent one, and list a folder at any depth when the project holds them', () => {
+    it('should read a file, none for an absent one or a folder, and list a folder at any depth, nothing for a file, when the project holds them', () => {
       // Act
       const read = readAll(lay(start));
 
@@ -99,15 +103,17 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
       expect(read).toStrictEqual([
         'a',
         undefined,
+        undefined,
         [
           'a/a.txt',
           'a/b/c.txt',
         ],
         [],
+        [],
       ]);
     });
 
-    it('should see a file, an absent one and a folder where they lie when none is a link', () => {
+    it('should see a file, an absent one, a folder and a path below a file where they lie when none is a link', () => {
       // Act
       const inspections = inspectAll(lay(start));
 
@@ -122,10 +128,28 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
           realPath: buildPath('none/x.txt'),
         },
         {
-          kind: PathKind.Other,
+          kind: PathKind.Folder,
           realPath: buildPath('a/b'),
         },
+        {
+          kind: PathKind.Blocked,
+          realPath: buildPath('real.txt/x.txt'),
+        },
       ]);
+    });
+
+    it('should inspect a path below a link to nothing as absent, with no real path', () => {
+      // Arrange
+      const { files, project } = lay(start);
+
+      // Act
+      const inspection = files.inspect(project, buildPath('nowhere/x.txt'));
+
+      // Assert
+      expect(inspection).toStrictEqual({
+        kind: PathKind.Absent,
+        realPath: undefined,
+      });
     });
 
     it('should see a link as a link that lies elsewhere and reads as none when a path is one', () => {
@@ -149,6 +173,7 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
               text: 'id: b\n',
             },
           ],
+          grammars: [],
           name: './node_modules/b',
         },
         undefined,
@@ -175,7 +200,7 @@ const runProjectFilesSuite = ({ lay, name }: ProjectFilesSuiteInput): void => {
 
       // Assert
       expect(reads[0]).toThrow(new FileTooLargeError('big.txt'));
-      expect(reads[1]).toThrow(new FileTooLargeError(`${BOOK}/big.txt`));
+      expect(reads[1]).toThrow(new FileTooLargeError(`${BOOK}/core/big.txt`));
     });
   });
 };

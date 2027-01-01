@@ -52,7 +52,8 @@ describe('describeFinding', () => {
       'bold-names-nothing | ladle': 'spoon: its bold `ladle` names no concept',
       'book-found-twice | std | ./node_modules/std | std':
         'spoon: the books its `books` names at `./node_modules/std`, `std` are one book, `std`, found twice',
-      'book-record-missing': 'spoon: the book holds no book.yaml',
+      'book-record-missing':
+        'spoon: the book holds no book.yaml, or one that is no plain file or no plain text',
       'chapter-differs | std | base': 'spoon: `std` places this chapter otherwise than `base` does',
       'chapter-in-core': 'spoon: core holds no chapter',
       'chapter-record-missing | languages/@python':
@@ -86,7 +87,7 @@ describe('describeFinding', () => {
         'spoon: `makefile` holds `other` under a name with no extension the program writes; tag a map with its format (!json, !ini), or write lines or !copy',
       'genus-cycle | cutlery': 'spoon: its genus `cutlery` is, through its genera, a kind of it',
       'grammar-missing | spoon.ts | typescript':
-        'spoon: `spoon.ts` reads the grammar `typescript`, which is not installed',
+        'spoon: `spoon.ts` reads the grammar `typescript`, which the book does not bring; one of a book it requires is named `<book>/<name>`',
       'host-marks-no-file | code': 'spoon: its host `code` marks no file',
       'join-empty | module | core/presets/tool.yaml':
         'spoon: in `core/presets/tool.yaml`, the place `module` joins nothing',
@@ -100,6 +101,14 @@ describe('describeFinding', () => {
         'spoon: in `core/presets/tool.yaml`, the split of `module` writes one form without the other, or both in one list',
       'join-unwritable | !gen/** | mixed | core/presets/tool.yaml':
         'spoon: in `core/presets/tool.yaml`, `!gen/**` starts with `!` beside a split, whose tool reads it as a name',
+      'grammar-refused | other': 'spoon: a grammar the parser cannot use',
+      'grammar-refused | grammar-incompatible':
+        'spoon: the parser does not read this grammar: it was built for another version, or fails as it reads',
+      'grammar-refused | grammar-not-alone':
+        'spoon: it holds no language, or asks for more than a grammar may, such as to run code, load a library or print',
+      'grammar-refused | grammar-unread':
+        'spoon: the grammar was not read: it is no plain file, or larger than a grammar may be',
+      'grammar-refused | grammar-not-wasm': 'spoon: it is no WebAssembly module',
       'layout-restated | marker | presets.gen | pattern': `spoon: the marker writes the presets' layout as text, \`presets.gen\`, in its pattern; write ${writeVariable('constitution.presets')}`,
       'layout-restated | marker | presets.gen/a | pos-fixture': `spoon: the marker writes the presets' layout as text, \`presets.gen/a\`, in a positive fixture; write ${writeVariable('constitution.presets')}`,
       'layout-restated | marker | presets.gen/b | neg-fixture': `spoon: the marker writes the presets' layout as text, \`presets.gen/b\`, in a negative fixture; write ${writeVariable('constitution.presets')}`,
@@ -270,11 +279,15 @@ describe('describeFinding', () => {
       'unknown-folder | not-chapter-or-slice':
         'spoon: a chapter level holds only chapters (`@`) and slices (`_`)',
       [`bad-value | not-generator-value | ${writeVariable('constitution.nope')}`]: `spoon: \`${writeVariable('constitution.nope')}\` is no value the generator writes`,
+      'unknown-file | grammar-outside-folder':
+        "spoon: a layer holds no `.wasm` file; a grammar lies in `grammars/` at the book's top",
+      'unknown-file | not-grammar-file':
+        'spoon: `grammars/` holds only grammars, each a file named `<name>.wasm` in lower-case letters, digits, `-` and `_`, the first a letter or a digit',
       'unknown-folder | not-layer': 'spoon: a folder that holds a chapter is a layer',
       'wrong-type | override-expected | overrides[1]':
         'spoon: `overrides[1]` is `{ rule | chapter, level, reason }`',
       'bad-value | override-not-qualified | overrides | keep-short':
-        'spoon: `overrides` names `keep-short` bare; write `<book>/<rule id>` or `<book>/<chapter>`',
+        'spoon: `overrides` names `keep-short`, which is no `<book>/<rule id>` or `<book>/<chapter>`',
       'wrong-type | preset-map-expected':
         'spoon: a preset file is a map from a rule id, or `*`, to a list of entries',
       'wrong-type | query-expected | tree-sitter':
@@ -288,7 +301,7 @@ describe('describeFinding', () => {
       'bad-value | reference-not-whole | glob':
         'spoon: in `glob`, a reference to a marker is a whole item, never part of a glob',
       [`bad-value | split-not-whole | !${writeVariable('marker.code.include')}`]: `spoon: \`!${writeVariable('marker.code.include')}\`: ${writeVariable('marker.<concept>.include')} and ${writeVariable('marker.<concept>.exclude')} are only a whole list item`,
-      [`bad-value | split-part-unknown | ${writeVariable('marker.code.other')}`]: `spoon: \`${writeVariable('marker.code.other')}\` is no part of a place; the parts are ${writeVariable('marker.<concept>.include')} and ${writeVariable('marker.<concept>.exclude')}`,
+      [`bad-value | split-part-unknown | ${writeVariable('marker.code.other')}`]: `spoon: \`${writeVariable('marker.code.other')}\` is no part of a place; the parts are ${writeVariable('marker.<concept>.exclude')}, ${writeVariable('marker.<concept>.include')}, ${writeVariable('marker.<concept>.module')}`,
       'bad-value | regex-outside-core | regex | (?i) | *+':
         'spoon: `regex` holds a construct outside the core all engines share: `(?i)`, `*+`',
       'wrong-type | regex-place-expected | !regex': `spoon: \`!regex\` is '${writeVariable('marker.<concept>')}', '${writeVariable('marker.<whole>')}/${writeVariable('marker.<part>')}', a list of them, '${writeVariable('unit.exclude')}', or a text that reads a parameter and no place`,
@@ -327,7 +340,7 @@ describe('describeFinding', () => {
       [`bad-value | unit-start-outside-file-key | ${writeVariable('unit.top')}/x`]: `spoon: \`${writeVariable('unit.top')}/x\`: a unit start only begins a file key`,
       'bad-value | unit-start-twice | a/b/c':
         'spoon: `a/b/c` holds two unit starts, and a file key begins with one',
-      [`bad-value | unit-values-closed | ${writeVariable('unit.other')}`]: `spoon: \`${writeVariable('unit.other')}\` is no unit value; the unit values are ${writeVariable('unit.top')}, ${writeVariable('unit.leaf')}, ${writeVariable('unit.members')} and ${writeVariable('unit.exclude')}`,
+      [`bad-value | unit-values-closed | ${writeVariable('unit.other')}`]: `spoon: \`${writeVariable('unit.other')}\` is no unit value; the unit values are ${writeVariable('unit.exclude')}, ${writeVariable('unit.leaf')}, ${writeVariable('unit.members')}, ${writeVariable('unit.top')}`,
       'bad-value | value-not-allowed | level | may': 'spoon: `level` does not allow `may`',
       'bad-value | value-not-allowed | level': 'spoon: `level` holds a value it does not allow',
     }),

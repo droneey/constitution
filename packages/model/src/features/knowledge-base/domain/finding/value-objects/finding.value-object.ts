@@ -65,6 +65,7 @@ enum FindingCode {
   FormatUnknown = 'format-unknown',
   GenusCycle = 'genus-cycle',
   GrammarMissing = 'grammar-missing',
+  GrammarRefused = 'grammar-refused',
   HostMarksNoFile = 'host-marks-no-file',
   JoinEmpty = 'join-empty',
   JoinUnwritable = 'join-unwritable',

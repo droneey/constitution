@@ -26,9 +26,9 @@ lint.json
 ```
 
 ```text title="Prefer"
-$ constitution presets write
+$ constitution write
 written lint.json
-$ constitution presets check
+$ constitution check
 $ echo $?
 0
 ```

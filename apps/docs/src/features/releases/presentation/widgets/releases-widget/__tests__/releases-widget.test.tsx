@@ -147,6 +147,22 @@ describe('ReleasesWidget', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it('should read the releases again when the reader comes back to the tab', async () => {
+    // Arrange
+    const { listReleases: listAgain, signals } = createListReleasesFake(createReleasesFixture());
+    await renderInDocs(<ReleasesWidget />, {
+      listReleases: listAgain,
+    });
+    await openMenu();
+    await awaitReleasesSettled();
+
+    // Act
+    window.dispatchEvent(new Event('visibilitychange'));
+
+    // Assert
+    await waitFor(() => expect(signals).toHaveLength(2));
+  });
+
   it('should abort the read when the widget leaves the page', async () => {
     // Arrange
     const { listReleases, signals } = createListReleasesFake();

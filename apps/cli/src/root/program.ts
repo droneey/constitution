@@ -3,12 +3,13 @@ import type { Command } from 'commander';
 import type {
   CheckCommandContext,
   ExitCode,
+  InitCommandContext,
   ReportThemes,
   WriteCommandContext,
 } from '#/features/presets';
 import {
-  createCheckPresetsCommand,
-  createPresetsCommand,
+  createCheckProjectCommand,
+  createInitProjectCommand,
   createWritePresetsCommand,
 } from '#/features/presets';
 import type { DefectLog } from '#/presentation/bindings';
@@ -16,9 +17,11 @@ import { createProgramCommand, runLastResort } from '#/presentation/bindings';
 
 interface ProgramDependencies {
   readonly ask?: WriteCommandContext['ask'];
+  readonly checkBooks: CheckCommandContext['checkBooks'];
   readonly checkPresets: CheckCommandContext['checkPresets'];
   readonly cwd: string;
   readonly defectLog: DefectLog | undefined;
+  readonly initProject: InitCommandContext['initProject'];
   readonly themes: ReportThemes;
   readonly write: (text: string) => void;
   readonly writeError: (text: string) => void;
@@ -41,30 +44,15 @@ const buildCommands = (
     write: dependencies.write,
     writeError: dependencies.writeError,
   });
-  const presets = createPresetsCommand();
   const context = {
-    cwd: dependencies.cwd,
+    ...dependencies,
+    ask: dependencies.ask,
     exit,
-    themes: dependencies.themes,
-    write: dependencies.write,
-    writeError: dependencies.writeError,
   };
 
-  // Why: the subcommands copy the settings presets holds once it has copied the program's.
-  program.addCommand(presets.copyInheritedSettings(program));
-  presets.addCommand(
-    createWritePresetsCommand({
-      ...context,
-      ask: dependencies.ask,
-      writePresets: dependencies.writePresets,
-    }).copyInheritedSettings(presets),
-  );
-  presets.addCommand(
-    createCheckPresetsCommand({
-      ...context,
-      checkPresets: dependencies.checkPresets,
-    }).copyInheritedSettings(presets),
-  );
+  program.addCommand(createInitProjectCommand(context).copyInheritedSettings(program));
+  program.addCommand(createCheckProjectCommand(context).copyInheritedSettings(program));
+  program.addCommand(createWritePresetsCommand(context).copyInheritedSettings(program));
 
   return program;
 };

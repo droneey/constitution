@@ -43,14 +43,19 @@ so a unit lists every book and chapter it follows, the root's among them.
 
 Units are decided from the outermost in, and only a unit's `exclude` counts:
 a `constitution.yaml` under the `exclude` of a unit that holds it declares no unit.
-The command line reads the `constitution.yaml` files git does not ignore,
+The command line reads the `constitution.yaml` files git tracks or does not ignore,
 and knows units from these files only, never from a tool's workspace file.
+Where git lists a `constitution.yaml` and a link or a folder lies in its place, it is refused,
+unless a unit's `exclude` covers it.
+A write refuses to set a tool's own file under `.droneey/`,
+so a book that needs a unit of its own lies elsewhere.
 
 ## Books
 
 Each item names a book, or a slice of it, in one of two ways:
 
-- **By path**, starting `./`: the folder where the project's own package manager installed the book,
+- **By path**, starting `./`: the folder where the book lies,
+  one of the project's own or one its package manager installed,
   inside the unit and relative to its folder, with an optional `:<slice>` after it,
   as `./node_modules/@acme/constitution-book:code`, or a `./.venv/…` path under uv.
   A unit whose own folder is a book lists that book's slice as `.:code`.
@@ -58,10 +63,11 @@ Each item names a book, or a slice of it, in one of two ways:
   A path never climbs out of its unit with `..`,
   so a unit never reaches a sibling's or the root's books.
 - **By id**, a bare name in a book's `requires` form, as `docs` or `book-standard:code`:
-  found in the unit's own `.droneey/constitution/books/<id>/`, where a book of its own lies,
-  then in its `.droneey/constitution/vendor/books/<id>/`,
-  where a release of the Constitution unpacks the books it ships.
-  There is no other search and no other precedence.
+  found in the unit's own `.droneey/constitution/books/<id>/`,
+  where a book of its own needs no path,
+  then among the books the release of the Constitution ships beside its program.
+  There is no other search and no other precedence,
+  so a copy of a shipped book in that folder is the one the unit follows.
 
 A slice brings its rules with the chapter levels of its book.
 A bare book brings what lies at its chapter levels, outside every slice: its terms, its markers,
@@ -97,7 +103,7 @@ hooks:
 ```
 
 `presets-written` is the one event.
-Once `presets write` has written every file, it runs the command of every unit,
+Once `constitution write` has written every file, it runs the command of every unit,
 in that unit's folder: its words split at whitespace, with no shell.
 It runs on every write, whatever the write changed, even nothing,
 so whether a hook runs never depends on the files a write found:

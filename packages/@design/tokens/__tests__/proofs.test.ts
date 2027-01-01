@@ -8,7 +8,6 @@ import {
   computeGridRemainder,
   computeLineHeightRemainder,
   contrastCases,
-  defaultModeName,
   definedTokenPaths,
   findOwnType,
   gridTokenPaths,
@@ -54,21 +53,16 @@ describe('the default theme', () => {
 });
 
 describe('the modes', () => {
-  it('should name one of the theme modifier contexts as its default', () => {
-    // Act
-    const defaultName = String(defaultModeName);
+  it.each(modeNames.slice(1))(
+    'should declare in the %s mode the tokens every mode declares',
+    (modeName) => {
+      // Act
+      const ownPaths = listOwnPaths(modeName);
 
-    // Assert
-    expect(modeNames).toContain(defaultName);
-  });
-
-  it.each(modeNames)('should declare in the %s mode the tokens every mode declares', (modeName) => {
-    // Act
-    const ownPaths = listOwnPaths(modeName);
-
-    // Assert
-    expect(ownPaths).toStrictEqual(listOwnPaths(String(modeNames[0])));
-  });
+      // Assert
+      expect(ownPaths).toStrictEqual(listOwnPaths(String(modeNames[0])));
+    },
+  );
 
   it.each(modeTokenCases)(
     'should hold only a colour in $tokenPath of the $modeName mode',

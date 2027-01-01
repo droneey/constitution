@@ -35,13 +35,13 @@ const createBookOfListedBooks = (record: DeclarationRecord): ReadBook => {
     },
     factTypes: nothing,
     findings: nothing,
+    grammars: new Map(),
     markers: nothing,
     parameters: nothing,
     places: nothing,
     presets: {
       bases: nothing,
       entries: nothing,
-      uncopied: nothing,
     },
     rules: nothing,
   };

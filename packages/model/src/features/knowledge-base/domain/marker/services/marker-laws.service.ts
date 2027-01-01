@@ -56,20 +56,6 @@ const listConceptGlobs = (markers: readonly MarkerRecord[]): readonly ConceptGlo
         ];
   });
 
-type GlobReference = Extract<
-  GlobItem,
-  {
-    readonly concept: string;
-  }
->;
-
-const listReferences = (globs: readonly string[]): readonly string[] =>
-  // Stryker disable next-line MethodExpression: a path read as a reference names no concept, so it reaches no place and closes no cycle
-  globs
-    .map(GlobItem.read)
-    .filter((globItem): globItem is GlobReference => 'concept' in globItem)
-    .map(({ concept }) => concept);
-
 const listCycleFindings = (
   values: BookValues,
   markers: readonly MarkerRecord[],
@@ -85,7 +71,7 @@ const listCycleFindings = (
             genus,
           }),
         )
-        .flatMap(({ globs }) => listReferences(globs)),
+        .flatMap(({ globs }) => GlobItem.listConcepts(globs)),
     );
 
   const listReachable = (start: string): ReadonlySet<string> =>
@@ -97,7 +83,7 @@ const listCycleFindings = (
     );
 
   return globMarkers.flatMap(({ concept, globs, id }) =>
-    listReferences(globs)
+    GlobItem.listConcepts(globs)
       .filter((reference) =>
         [
           ...ConceptGraph.listKinds(values.concepts, concept),

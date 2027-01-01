@@ -109,6 +109,13 @@ describe('AccentScale', () => {
       path: 'color.brand.300',
     },
     {
+      condition: 'a step holds a colour whose component is not finite',
+      brandFile: createBrandFile({
+        '300': createColourToken('oklch', 0.94, Number.NaN, 85),
+      }),
+      path: 'color.brand.300',
+    },
+    {
       condition: 'a step holds a colour of two components',
       brandFile: createBrandFile({
         '300': createColourToken('oklch', 0.94, 0.043),

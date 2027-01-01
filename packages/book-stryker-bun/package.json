@@ -14,5 +14,31 @@
     "url": "https://github.com/droneey/constitution.git",
     "directory": "packages/book-stryker-bun"
   },
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "check": "bun run --sequential 'check:*'",
+    "check:format:biome": "biome format",
+    "check:format:rumdl": "rumdl fmt --check .",
+    "check:format:syncpack": "syncpack format --check",
+    "check:format:tombi": "tombi format --check",
+    "check:lint:biome": "biome check --formatter-enabled=false --error-on-warnings",
+    "check:lint:rumdl": "rumdl check .",
+    "check:lint:syncpack": "syncpack lint",
+    "check:lint:tombi": "tombi lint",
+    "check:lint:yamllint": "bash .droneey/constitution/presets.gen/bun/run-on-files.sh '*.yaml' '*.yml' -- yamllint --strict",
+    "fix": "bun run --sequential 'fix:*'",
+    "fix:format:biome": "biome format --write",
+    "fix:format:rumdl": "rumdl fmt .",
+    "fix:format:syncpack": "syncpack format",
+    "fix:format:tombi": "tombi format",
+    "fix:lint:biome": "biome check --write",
+    "fix:lint:rumdl": "rumdl check --fix .",
+    "fix:lint:syncpack": "syncpack fix"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.3",
+    "@droneey/constitution-book-standard": "workspace:^",
+    "syncpack": "15.3.3"
+  },
+  "trustedDependencies": []
 }

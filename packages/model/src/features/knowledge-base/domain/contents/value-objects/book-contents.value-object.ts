@@ -65,15 +65,7 @@ const listPlacedRecords = (read: ReadBook): readonly PlacedRecord[] => {
 };
 
 const listReferencedConcepts = (pattern: MarkerPattern | undefined): readonly string[] =>
-  pattern?.form === MarkerForm.Glob
-    ? pattern.globs.map(GlobItem.read).flatMap((globItem) =>
-        'concept' in globItem
-          ? [
-              globItem.concept,
-            ]
-          : [],
-      )
-    : [];
+  pattern?.form === MarkerForm.Glob ? GlobItem.listConcepts(pattern.globs) : [];
 
 const referTo =
   (from: RecordKey) =>

@@ -13,8 +13,8 @@ const listFields = (keyed: KeyedItem): YamlMap =>
   new Map(keyed.item.entries().filter(([key]) => key !== keyed.field));
 
 const createKeyedSegment = (keyed: KeyedItem): KeyedSegment => ({
-  f: keyed.field,
-  v: keyed.equals,
+  field: keyed.field,
+  equals: keyed.equals,
 });
 
 const listItemLeaves = (listed: YamlValue, path: LeafPath): readonly AnswerLeaf[] => {
@@ -34,7 +34,7 @@ const listItemLeaves = (listed: YamlValue, path: LeafPath): readonly AnswerLeaf[
       path: [
         ...path,
         {
-          i: written,
+          item: written,
         },
       ],
       value: written,
@@ -50,7 +50,7 @@ const listLeaves = (answer: YamlValue, path: LeafPath): readonly AnswerLeaf[] =>
       listLeaves(child, [
         ...path,
         {
-          k: key,
+          key,
         },
       ]),
     );

@@ -1,9 +1,23 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'bun:test';
 
+import { FindingReason } from '../../../domain/finding/value-objects';
 import type { GrammarQuestion, GrammarReading } from '../../../domain/marker/value-objects';
 import { GrammarStatus } from '../../../domain/marker/value-objects';
 import type { SyntaxTrees } from '../syntax-trees.port';
 import type { KnownGrammar } from './syntax-trees.fake';
+
+// Why: a spec runs from the package or from a copy of it, such as Stryker's sandbox,
+// so the standard book is found as the package it is installed as.
+const readStandardGrammar = (name: string): Uint8Array =>
+  new Uint8Array(
+    readFileSync(
+      Bun.resolveSync(`@droneey/constitution-book-standard/grammars/${name}.wasm`, import.meta.dir),
+    ),
+  );
+
+const typescriptModule = readStandardGrammar('typescript');
 
 interface SyntaxTreesCase {
   readonly condition: string;
@@ -12,8 +26,6 @@ interface SyntaxTreesCase {
 }
 
 interface SyntaxTreesSuiteInput {
-  // Why: the cases read `typescript` and find `cobol` missing,
-  // so the trees hold the one grammar alone.
   readonly buildTrees: (known: readonly KnownGrammar[]) => SyntaxTrees;
   readonly name: string;
 }
@@ -30,6 +42,7 @@ const buildRefusedQuery = (condition: string, query: string): SyntaxTreesCase =>
     texts: [
       'const a = 1;',
     ],
+    wasm: typescriptModule,
   },
   reading: {
     queries: [
@@ -38,7 +51,7 @@ const buildRefusedQuery = (condition: string, query: string): SyntaxTreesCase =>
         true,
       ],
     ],
-    status: GrammarStatus.Installed,
+    status: GrammarStatus.Read,
     syntaxErrors: [
       0,
     ],
@@ -58,6 +71,7 @@ const syntaxTreesCases: readonly SyntaxTreesCase[] = [
         'const a = 1;',
         'const = ;',
       ],
+      wasm: typescriptModule,
     },
     reading: {
       queries: [
@@ -70,7 +84,7 @@ const syntaxTreesCases: readonly SyntaxTreesCase[] = [
           false,
         ],
       ],
-      status: GrammarStatus.Installed,
+      status: GrammarStatus.Read,
       syntaxErrors: [
         0,
         1,
@@ -81,18 +95,16 @@ const syntaxTreesCases: readonly SyntaxTreesCase[] = [
   buildRefusedQuery("a predicate's pattern is no regex", '((identifier) @id (#match? @id "["))'),
   buildRefusedQuery('a predicate takes the wrong arguments', '((identifier) @id (#eq? @id))'),
   {
-    condition: 'the grammar is not installed',
+    condition: "the grammar's file is no module",
     question: {
-      grammar: 'cobol',
-      queries: [
-        '(identifier) @id',
-      ],
-      texts: [
-        'a',
-      ],
+      grammar: 'acme/cobol',
+      queries: [],
+      texts: [],
+      wasm: new TextEncoder().encode('a parser'),
     },
     reading: {
-      status: GrammarStatus.Missing,
+      refusal: FindingReason.GrammarNotWasm,
+      status: GrammarStatus.Refused,
     },
   },
 ];
@@ -136,4 +148,4 @@ const runSyntaxTreesSuite = (input: SyntaxTreesSuiteInput): void => {
   });
 };
 
-export { runSyntaxTreesSuite };
+export { readStandardGrammar, runSyntaxTreesSuite, typescriptModule };

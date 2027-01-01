@@ -1,7 +1,6 @@
 import type { YamlValue } from '@droneey/constitution-model';
 
-import type { LeafPath } from '../../shared/value-objects';
-import { LeafPath as Leaves } from '../../shared/value-objects';
+import { LeafPath } from '../../shared/value-objects';
 import { AnswerLeaf } from './answer-leaves.value-object';
 
 interface DeclinedLeaf {
@@ -19,18 +18,18 @@ interface DeclinedQuestion {
 const create = ({ answer, declined }: DeclinedQuestion): DeclinedLeaves => {
   const owned = new Set(
     (answer === undefined ? [] : AnswerLeaf.listLeaves(answer, [])).map(({ path }) =>
-      Leaves.writeKey(path),
+      LeafPath.writeKey(path),
     ),
   );
 
   return Map.groupBy(
     (declined === undefined ? [] : AnswerLeaf.listLeaves(declined, []))
-      .filter((leaf) => !owned.has(Leaves.writeKey(leaf.path)))
+      .filter((leaf) => !owned.has(LeafPath.writeKey(leaf.path)))
       .map(({ path, value: declinedValue }) => ({
         leaf: path,
         value: declinedValue,
       })),
-    ({ leaf }) => Leaves.writeKey(leaf),
+    ({ leaf }) => LeafPath.writeKey(leaf),
   );
 };
 

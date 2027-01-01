@@ -139,6 +139,17 @@ describe('run-on-files.sh', () => {
       ],
     },
     {
+      condition: 'the folder of a unit below it is named outside ASCII',
+      files: {
+        'a.sh': '',
+        'café/b.sh': '',
+        'café/constitution.yaml': '',
+      },
+      handed: [
+        'a.sh',
+      ],
+    },
+    {
       condition: 'a unit below it is not yet tracked',
       files: {
         'a.sh': '',

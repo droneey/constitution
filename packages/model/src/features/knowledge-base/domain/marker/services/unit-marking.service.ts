@@ -1,19 +1,19 @@
-import type { ReadBook } from '../../book/value-objects';
+import type { BookGrammar, ReadBook } from '../../book/value-objects';
 import type { Contents } from '../../contents/value-objects';
 import { BookValues } from '../../contents/value-objects';
 import { readDeclaredBooks } from '../../declaration/services';
 import type { DeclarationRecord } from '../../declaration/value-objects';
 import { Declaration } from '../../declaration/value-objects';
 import { MarkerForm } from '../../document/value-objects';
-import type { Join } from '../../place/value-objects';
-import { decideGlobList } from '../../place/value-objects';
+import type { GlobList, Join } from '../../place/value-objects';
+import { decideGlobList, readGlobList } from '../../place/value-objects';
 import { PRESETS_FOLDER } from '../../preset/value-objects';
 import { Placed } from '../../record/value-objects';
 import { checkMarkerApplies, getHeldChapters } from '../../scope/services';
 import type { ChapterId } from '../../shelf/value-objects';
 import type { TreeRun } from '../value-objects';
 import { FixtureOutcome, MarkerRecord, RegexMarker, TreeQuery } from '../value-objects';
-import { listTreeQueries, renderContent } from './fixture-laws.service';
+import { listTreeQueries, renderContent } from './content-pattern.service';
 
 /**
  * A file of a unit, by its `/`-separated path from the unit's folder,
@@ -29,6 +29,8 @@ interface UnitMarking {
   readonly contents: Contents;
   readonly declaration: Declaration;
   readonly exclude: readonly string[];
+  readonly excludeList: GlobList;
+  readonly grammars: ReadonlyMap<string, BookGrammar>;
   readonly held: ReadonlySet<ChapterId>;
   readonly join: Join;
   readonly markers: readonly MarkerRecord[];
@@ -47,6 +49,8 @@ const readUnitMarking = (record: DeclarationRecord, library: readonly ReadBook[]
     contents,
     declaration,
     exclude: record.exclude,
+    excludeList: readGlobList(record.exclude),
+    grammars: read.grammars,
     held,
     join: BookValues.createJoin(
       contents,
@@ -60,7 +64,7 @@ const readUnitMarking = (record: DeclarationRecord, library: readonly ReadBook[]
 };
 
 const checkIsExcluded = (marking: UnitMarking, path: string): boolean =>
-  decideGlobList(marking.exclude, path).isMarked;
+  decideGlobList(marking.excludeList, path).isMarked;
 
 const checkIsGenerated = (path: string): boolean => path.startsWith(`${PRESETS_FOLDER}/`);
 

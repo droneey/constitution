@@ -1,7 +1,6 @@
 import type { AST } from 'toml-eslint-parser';
 import { parseTOML } from 'toml-eslint-parser';
 
-import type { Replacement } from '../../domain/splice/value-objects';
 import { TextLines } from '../../domain/splice/value-objects';
 
 const readKeyName = (key: AST.TOMLBare | AST.TOMLQuoted): string =>
@@ -11,16 +10,18 @@ const readKeyName = (key: AST.TOMLBare | AST.TOMLQuoted): string =>
 // so it never meets a table's key of the same digits.
 type TomlKey = number | string;
 
+type TomlTable = AST.TOMLTable | AST.TOMLTopLevelTable;
+
 interface KeyValue {
   readonly keys: readonly TomlKey[];
   readonly node: AST.TOMLKeyValue;
-  readonly table: AST.TOMLTable | AST.TOMLTopLevelTable;
+  readonly table: TomlTable;
 }
 
-const listTableKeys = (table: AST.TOMLTable | AST.TOMLTopLevelTable): readonly TomlKey[] =>
+const listTableKeys = (table: TomlTable): readonly TomlKey[] =>
   table.type === 'TOMLTable' ? table.resolvedKey : [];
 
-const listTables = (program: AST.TOMLProgram): readonly (AST.TOMLTable | AST.TOMLTopLevelTable)[] =>
+const listTables = (program: AST.TOMLProgram): readonly TomlTable[] =>
   program.body.flatMap((top) => [
     top,
     ...top.body.filter((node): node is AST.TOMLTable => node.type === 'TOMLTable'),
@@ -48,24 +49,6 @@ const ITEM_INDENT = '  ';
 
 const readIndent = (text: string, node: AST.TOMLKeyValue | undefined): string =>
   node === undefined ? '' : text.slice(TextLines.findLineStart(text, node.range[0]), node.range[0]);
-
-const insertAt = (
-  text: string,
-  at: {
-    offset: number;
-    lines: string;
-  },
-): readonly Replacement[] => {
-  const isLastLineOpen = at.offset === text.length && text !== '' && !text.endsWith('\n');
-
-  return [
-    {
-      end: at.offset,
-      start: at.offset,
-      text: `${isLastLineOpen ? TextLines.readLineEnd(text) : ''}${at.lines}`,
-    },
-  ];
-};
 
 const readLineIndent = (text: string, offset: number): string => {
   const line = text.slice(TextLines.findLineStart(text, offset), offset);
@@ -129,10 +112,9 @@ const spreadArrays = (text: string): string => {
   );
 };
 
-export type { KeyValue, LinePlace, TomlKey };
+export type { KeyValue, LinePlace, TomlKey, TomlTable };
 export {
   ITEM_INDENT,
-  insertAt,
   listKeyValues,
   listTableKeys,
   listTables,

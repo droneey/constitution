@@ -6,12 +6,12 @@ import type { BookLiterals } from '../../../contents/value-objects';
 import type { YamlValue } from '../../../document/value-objects';
 import { readYamlMap } from '../../../document/value-objects/__tests__/yaml-value.fixtures';
 import type { Finding } from '../../../finding/value-objects';
-import { FindingCode, FindingReason, LawFamily } from '../../../finding/value-objects';
+import { FindingCode, LawFamily } from '../../../finding/value-objects';
 import { prepareFinding } from '../../../finding/value-objects/__tests__/finding.fixtures';
 import { buildMarker } from '../../../marker/services';
 import type { MarkerRecord } from '../../../marker/value-objects';
 import type { ParameterRecord } from '../../../parameter/value-objects';
-import { ParameterType, Tighten } from '../../../parameter/value-objects';
+import { Tighten, ValueKind } from '../../../parameter/value-objects';
 import type { RuleRecord } from '../../../rule/value-objects';
 import { mapById } from '../../../shared/utils';
 import { ChapterId } from '../../../shelf/value-objects';
@@ -23,7 +23,6 @@ import {
 import {
   listBareParameterFindings,
   listDefaultFindings,
-  listLayoutFindings,
   listLiteralInStatementFindings,
   listRuleIdFindings,
   listSpanFindings,
@@ -54,7 +53,7 @@ const readMarker = (chapter: string, fields: string): MarkerRecord => {
 const buildParameter = (
   id: string,
   fallback: YamlValue,
-  { chapter = 'core', type = ParameterType.Text } = {},
+  { chapter = 'core', type = ValueKind.Text } = {},
 ): ParameterRecord => ({
   fallback,
   id,
@@ -212,7 +211,7 @@ describe('listLiteralInStatementFindings', () => {
         buildLiterals({
           parameters: [
             buildParameter('max-lines', 400, {
-              type: ParameterType.Number,
+              type: ValueKind.Number,
             }),
             buildParameter(
               'style',
@@ -221,7 +220,7 @@ describe('listLiteralInStatementFindings', () => {
                 true,
               ],
               {
-                type: ParameterType.List,
+                type: ValueKind.List,
               },
             ),
           ],
@@ -542,7 +541,7 @@ describe('listSpanFindings', () => {
       findings: [],
       parameters: [
         buildParameter('factory-word', 'create', {
-          type: ParameterType.List,
+          type: ValueKind.List,
         }),
       ],
       rules: [
@@ -662,7 +661,7 @@ describe('listDefaultFindings', () => {
       found: [],
       parameters: [
         buildParameter('test-word', 'spec', {
-          type: ParameterType.List,
+          type: ValueKind.List,
         }),
       ],
     },
@@ -722,36 +721,4 @@ describe('listDefaultFindings', () => {
       expect(findings).toStrictEqual(found);
     },
   );
-});
-
-describe('listLayoutFindings', () => {
-  it("should find each fixture and pattern of a marker that restates the presets' layout", () => {
-    // Arrange
-    const longFixture = `.droneey/constitution/presets.gen/${'deep/'.repeat(20)}x.md`;
-    const buildRestated = prepareFinding(LawFamily.Lints, FindingCode.LayoutRestated);
-
-    // Act
-    const found = listLayoutFindings([
-      readMarker(
-        'core',
-        `{ id: presets, glob: [src, .droneey/**], pos: [${longFixture}], neg: [src/a.ts] }`,
-      ),
-      readMarker(
-        'core',
-        '{ id: generated, pos: [a.md], neg: [home/constitution/presets.gen/a.md] }',
-      ),
-    ]);
-
-    // Assert
-    expect(found).toStrictEqual([
-      buildRestated('presets', 'marker', longFixture.slice(0, 80), FindingReason.PosFixture),
-      buildRestated('presets', 'marker', '.droneey', FindingReason.Pattern),
-      buildRestated(
-        'generated',
-        'marker',
-        'home/constitution/presets.gen/a.md',
-        FindingReason.NegFixture,
-      ),
-    ]);
-  });
 });

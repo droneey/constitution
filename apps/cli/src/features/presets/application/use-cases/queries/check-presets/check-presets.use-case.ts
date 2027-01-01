@@ -4,7 +4,8 @@ import type { Difference } from '../../../../domain/drift/value-objects';
 import { Drift } from '../../../../domain/drift/value-objects';
 import { RootFileWrite } from '../../../../domain/root-files/value-objects';
 import type { GenerateDependencies } from '../../shared/generate';
-import { createFormatTexts, createGenerate, Outcome, OutcomeStatus } from '../../shared/generate';
+import { createFormatTexts, createGenerate } from '../../shared/generate';
+import { Outcome, OutcomeStatus } from '../../shared/outcome';
 import type { PresetsInput } from '../../shared/presets-input';
 
 interface PresetsCheck {

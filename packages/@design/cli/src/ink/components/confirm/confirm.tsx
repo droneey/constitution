@@ -15,6 +15,12 @@ interface ConfirmProps {
   readonly words: ConfirmWords;
 }
 
+interface ShownAnswer {
+  readonly isDefault: boolean;
+  readonly key: string;
+  readonly word: string;
+}
+
 /**
  * Asks a yes-or-no question on one line, the default's key in upper case. `onSubmit` gets true for
  * yes and false for no, and Enter gives the default. `onInterrupt` runs on Ctrl-C, which reaches it
@@ -38,7 +44,7 @@ function Confirm({
     onSubmit,
   });
 
-  const renderAnswer = (word: string, key: string, isDefault: boolean): ReactElement => (
+  const renderAnswer = ({ isDefault, key, word }: ShownAnswer): ReactElement => (
     <Box
       aria-label={word}
       aria-role='radio'
@@ -58,9 +64,17 @@ function Confirm({
       <Text>{theme.strong(message)}</Text>
       <Box>
         <Text aria-hidden>{theme.paint(Tone.Muted, '(')}</Text>
-        {renderAnswer(words.yes, keys.yes, isYesDefault)}
+        {renderAnswer({
+          isDefault: isYesDefault,
+          key: keys.yes,
+          word: words.yes,
+        })}
         <Text aria-hidden>{theme.paint(Tone.Muted, '/')}</Text>
-        {renderAnswer(words.no, keys.no, !isYesDefault)}
+        {renderAnswer({
+          isDefault: !isYesDefault,
+          key: keys.no,
+          word: words.no,
+        })}
         <Text aria-hidden>{theme.paint(Tone.Muted, ')')}</Text>
       </Box>
     </Box>

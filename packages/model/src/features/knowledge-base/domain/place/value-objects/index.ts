@@ -8,7 +8,8 @@ export {
   writeGlobBody,
   writeGlobModules,
 } from './glob.value-object';
-export { decideGlobList } from './glob-list.value-object';
+export type { GlobList } from './glob-list.value-object';
+export { decideGlobList, readGlobList } from './glob-list.value-object';
 export type { GlobMarker, Join } from './join.value-object';
 export { createJoin, createJoinView } from './join.value-object';
 export type { PlaceItem, RegexPlace } from './place-items.value-object';

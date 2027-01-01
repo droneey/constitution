@@ -30,7 +30,8 @@ const formatMalformedFailure = (paths: readonly string[]): string =>
   `✗ brand: brand.yaml holds no brand at ${paths.join(', ')}
 → give it version 1, a wordmark, a tagline, an accent {from, to} or neutral, a motif and badges {name: {label, value}}\n`;
 
-const formatDefect = (error: unknown): string =>
-  `✗ brand: a defect stopped the run: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}\n`;
+const formatDefect = (kind: string): string =>
+  `✗ brand: a defect stopped the run (${kind})
+→ report it with the brand.yaml the run read\n`;
 
 export { formatDefect, formatMalformedFailure, formatUnreadableFailure, formatUsageFailure, HELP };

@@ -111,6 +111,7 @@ const writeBookFiles = (name: string, files: BookFilesOf): BookFiles => ({
     path,
     text: writeFileText(name, path, file),
   })),
+  grammars: [],
   name,
 });
 

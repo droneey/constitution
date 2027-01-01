@@ -52,8 +52,7 @@ or `${unit.leaf}/`, the file in each of them that holds no other.
 | `${marker.<concept>.include}`, `.exclude` | a place's positive globs and its negated ones, for a tool that reads two lists; each a whole list item |
 | `${marker.<concept>.module}` | the place as Python module names, for a tool that reads modules: a whole list item, and a place of no `!` whose globs are each `**/` and whole names, a folder giving `**.<names>` and `**.<names>.**`, a `.py` file `**.<names>` |
 | `!regex '${marker.<concept>}'` | the place as one regular expression, for a tool that reads paths as regex |
-| `${constitution.presets}` | the generated folder, `.droneey/constitution/presets.gen` |
-| `${constitution.path}` | the program's folder, for its own tools |
+| `${constitution.presets}` | the generated folder, `.droneey/constitution/presets.gen`; `.tmp/` in it is the write's own |
 | `${unit.members}` | the folders of every unit this unit holds, one list item each |
 | `${unit.exclude}` | the globs of the unit's [`exclude`](declaration.md#exclude), one list item each; `!regex '${unit.exclude}'` gives one regex for each |
 | `!copy <path>` | a file of the book, named from the preset file, copied as it is |
@@ -92,7 +91,6 @@ Everything the Constitution keeps in a unit lies in its `.droneey/constitution/`
 
 | Folder | Holds | In git |
 |---|---|---|
-| `vendor/` | what is installed: the program and the books installed with it | no |
 | `books/<id>/` | a book of the unit's own | yes |
 | `presets.gen/<reader chapter>/` | the generated settings, a folder for each tool | yes, as a lockfile is |
 
@@ -161,5 +159,5 @@ save the comments that Lists below names.
   A later book key at that path owns it again.
 
 A generated file is held whole: `write` renders it fresh, and `check` compares its bytes.
-`write` keeps each synced `presets.gen/` folder to exactly the files it generates,
+`write` keeps each `presets.gen/` folder to exactly the files it generates,
 besides files git ignores.

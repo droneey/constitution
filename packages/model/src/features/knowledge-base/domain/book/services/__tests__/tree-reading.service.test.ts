@@ -262,6 +262,84 @@ describe('readBookTree', () => {
     ]);
   });
 
+  it('should find what lies in the folder of the grammars and is none', () => {
+    // Act
+    const { files, findings } = readBookTree('std', [
+      'book.yaml',
+      'grammars/c_sharp.wasm',
+      'grammars/Go.wasm',
+      'grammars/README.md',
+      'grammars/web/go.wasm',
+    ]);
+
+    // Assert
+    expect({
+      files: files.map((file) => file.path),
+      findings,
+    }).toStrictEqual({
+      files: [
+        'book.yaml',
+      ],
+      findings: [
+        buildFound(FindingCode.UnknownFile, 'grammars/Go.wasm', FindingReason.NotGrammarFile),
+        buildFound(FindingCode.UnknownFile, 'grammars/README.md', FindingReason.NotGrammarFile),
+        buildFound(FindingCode.UnknownFolder, 'grammars/web', FindingReason.NotGrammarFile),
+      ],
+    });
+  });
+
+  it('should find a grammar in a layer by its path alone, no file of its folder, and pass over a hidden one and one out of the layers', () => {
+    // Act
+    const { files, findings } = readBookTree('std', [
+      'book.yaml',
+      'core/chapter.yaml',
+      'core/grammars/go.wasm',
+      'core/markers.yaml',
+      'core/presets/._go.wasm',
+      'core/presets/copied/go.wasm',
+      'core/vocabulary.yaml',
+      'tools/go.wasm',
+    ]);
+
+    // Assert
+    expect({
+      files: files.map((file) => file.path),
+      findings,
+    }).toStrictEqual({
+      files: [
+        'book.yaml',
+        'core/vocabulary.yaml',
+        'core/markers.yaml',
+        'core/chapter.yaml',
+      ],
+      findings: [
+        buildFound(
+          FindingCode.UnknownFile,
+          'core/grammars/go.wasm',
+          FindingReason.GrammarOutsideFolder,
+        ),
+        buildFound(
+          FindingCode.UnknownFile,
+          'core/presets/copied/go.wasm',
+          FindingReason.GrammarOutsideFolder,
+        ),
+      ],
+    });
+  });
+
+  it('should find a file in the place of the grammars', () => {
+    // Act
+    const { findings } = readBookTree('std', [
+      'book.yaml',
+      'grammars',
+    ]);
+
+    // Assert
+    expect(findings).toStrictEqual([
+      buildFound(FindingCode.UnknownFile, 'grammars', FindingReason.NotGrammarFile),
+    ]);
+  });
+
   it('should find only the missing book record of a book of no file', () => {
     // Act
     const tree = readBookTree('std', []);

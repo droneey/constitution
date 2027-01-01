@@ -1,10 +1,7 @@
-import { listEntryReads, PresetBook } from '../../contents/value-objects';
 import { checkHoldsMark, GlobItem, YamlValue } from '../../document/value-objects';
 import type { Finding } from '../../finding/value-objects';
-import { createFinding, FindingCode, LawFamily } from '../../finding/value-objects';
-import type { Value } from '../../parameter/value-objects';
-import { findValuesInForce, ValueKind } from '../../parameter/value-objects';
-import { getPlacedConditions } from '../../scope/value-objects';
+import { FindingCode } from '../../finding/value-objects';
+import { findValuesInForce, Value, ValueKind } from '../../parameter/value-objects';
 import { compareCodePoints } from '../../shared/utils';
 import { ChapterId } from '../../shelf/value-objects';
 import { listParameterReads } from '../../statement/value-objects';
@@ -22,16 +19,8 @@ import {
   writeLeafKey,
   writeLeafName,
 } from '../value-objects';
-
-const createEntryFinding = (
-  code: FindingCode,
-  subject: string,
-  detail: readonly string[],
-): Finding =>
-  createFinding(LawFamily.PresetEntries, code, {
-    detail,
-    subject,
-  });
+import { createEntryFinding, createEntryJoin } from './place-laws.service';
+import { listEntryReads, PresetBook } from './preset-book.service';
 
 interface ReadQuestion {
   readonly checkNames: (named: { readonly concept: string; readonly rule: string }) => boolean;
@@ -85,45 +74,20 @@ interface EntryLeafWrite extends LeafWrite {
   readonly name: string;
 }
 
-const listLeafWriteClashes = (writes: readonly EntryLeafWrite[]): readonly Finding[] => {
-  const seen = new Set<string>();
-
-  return writes.flatMap((a, index) =>
-    writes.slice(index + 1).flatMap((b) => {
-      if (!LeafWrite.checkClashes(a, b)) {
-        return [];
-      }
-
-      const [first, second] =
-        // Stryker disable next-line EqualityOperator: two writes of one rule and one file give one finding either way round
-        (compareCodePoints(a.entry.rule, b.entry.rule) ||
-          compareCodePoints(a.entry.file, b.entry.file)) > 0
-          ? [
-              b,
-              a,
-            ]
-          : [
-              a,
-              b,
-            ];
-      const key = `${first.entry.rule}\u0000${second.entry.rule}\u0000${a.name}`;
-
-      if (seen.has(key)) {
-        return [];
-      }
-
-      seen.add(key);
-
-      return [
-        createEntryFinding(FindingCode.LeafClash, first.entry.rule, [
-          second.entry.rule,
-          a.name,
-          first.entry.file,
-        ]),
-      ];
-    }),
+const listLeafWriteClashes = (writes: readonly EntryLeafWrite[]): readonly Finding[] =>
+  LeafWrite.listClashes(writes, {
+    compare: (a, b) =>
+      compareCodePoints(a.entry.rule, b.entry.rule) ||
+      compareCodePoints(a.entry.file, b.entry.file),
+    writeKey: ([first, second]) =>
+      `${first.entry.rule}\u0000${second.entry.rule}\u0000${first.name}`,
+  }).map(([first, second]) =>
+    createEntryFinding(FindingCode.LeafClash, first.entry.rule, [
+      second.entry.rule,
+      first.name,
+      first.entry.file,
+    ]),
   );
-};
 
 const listLeafClashFindings = (
   book: PresetBook,
@@ -222,17 +186,6 @@ const checkWritesValue = (literal: YamlValue, held: Value): boolean => {
   }
 };
 
-const writeValue = (held: Value): string => {
-  switch (held.kind) {
-    case ValueKind.List:
-      return JSON.stringify(held.items);
-    case ValueKind.Number:
-      return String(held.number);
-    case ValueKind.Text:
-      return held.text;
-  }
-};
-
 interface LiteralQuestion {
   readonly entries: readonly PresetEntry[];
   readonly named: ReadonlyMap<string, ReadonlySet<string>>;
@@ -274,17 +227,12 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
               .map((held) =>
                 createEntryFinding(FindingCode.EntryLiteralIsParameter, entry.rule, [
                   parameterId,
-                  writeValue(held),
+                  Value.write(held),
                   entry.file,
                 ]),
               );
       });
-    const placed = PresetBook.placeEntry(book, entry);
-    const join = PresetBook.createReaderJoin(
-      book,
-      placed,
-      getPlacedConditions(book.values.shelf, placed),
-    );
+    const join = createEntryJoin(book, entry);
     const placeFindings = [
       // Stryker disable next-line ArrayDeclaration: a concept no book declares has no member, so it finds no literal
       ...(question.named.get(rule.id) ?? []),
@@ -295,16 +243,10 @@ const listLiteralFindings = (book: PresetBook, question: LiteralQuestion): reado
           join.listMembers(concept).flatMap((marker) =>
             // Why: a literal is matched without its negation and only when it holds no mark,
             // so a negated glob or one that starts with a mark never matches one.
-            join.listGlobs(marker).flatMap((glob) =>
-              GlobItem.checkIsFolder(glob)
-                ? [
-                    glob,
-                    `${glob}**`,
-                  ]
-                : [
-                    glob,
-                  ],
-            ),
+            join.listGlobs(marker).flatMap((glob) => [
+              glob,
+              GlobItem.writeWhole(glob),
+            ]),
           ),
         );
 

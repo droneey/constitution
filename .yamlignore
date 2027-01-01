@@ -13,6 +13,7 @@
 /packages/@docs/releases/**
 /packages/@docs/site-build/**
 /packages/book-standard/**
+/packages/book-stryker-bun/**
 /packages/brand/**
 /packages/model/**
 /packages/stryker-bun/**

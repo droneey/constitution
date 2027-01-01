@@ -1,14 +1,18 @@
 import { NO_DEFECT_LOG_VARIABLE } from '#/presentation/constants';
 
+const DEFECT_MESSAGE =
+  'constitution: a defect stopped the run; report it with the command line that ran it';
+
 const programDescription = [
-  'The rules a repository is built by: it writes and checks the files its books set.',
+  'The rules a repository is built by: it writes the files its books set, and checks them and the books.',
   '',
   'Examples:',
-  '  constitution presets check',
-  '  constitution presets write --project apps/web',
+  '  constitution init',
+  '  constitution check',
+  '  constitution write --project ../shop',
   '',
   'A defect that stops a run is logged to the file its message names;',
   `set ${NO_DEFECT_LOG_VARIABLE} to turn that log off.`,
 ].join('\n');
 
-export { programDescription };
+export { DEFECT_MESSAGE, programDescription };

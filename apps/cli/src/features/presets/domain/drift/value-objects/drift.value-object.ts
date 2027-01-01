@@ -3,8 +3,7 @@ import type { FileChange, Removal } from '../../protocol/value-objects';
 import { Tree } from '../../shared/value-objects';
 import type { FormatText } from '../../splice/value-objects';
 import { ParseStatus } from '../../splice/value-objects';
-import type { Difference } from './difference.value-object';
-import { DifferenceKind, Difference as Differences } from './difference.value-object';
+import { Difference, DifferenceKind } from './difference.value-object';
 
 interface GeneratedChange extends FileChange {
   readonly file: GeneratedFile;
@@ -25,7 +24,7 @@ const listGeneratedDifferences = (
       kind: change.now === undefined ? DifferenceKind.Missing : DifferenceKind.Changed,
       leaves:
         parsed?.status === ParseStatus.Parsed
-          ? Differences.listLeaves({
+          ? Difference.listLeaves({
               actual: parsed.tree,
               expected: Tree.materialize(change.file.content),
             })

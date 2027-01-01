@@ -139,7 +139,7 @@ describe('ReadBook.qualify', () => {
         {
           form: MarkerForm.TreeSitter,
           grammars: [
-            'typescript',
+            'base/typescript',
           ],
           query: `(call \${parameter.std/width})`,
         },
@@ -194,7 +194,7 @@ describe('ReadBook.qualify', () => {
     ]);
   });
 
-  it("should qualify a parameter of the marker's own book that its query reads", () => {
+  it("should qualify a grammar and a parameter of the marker's own book, and no other's", () => {
     // Act
     const { markers } = ReadBook.qualify({
       ...baseBook,
@@ -203,6 +203,7 @@ describe('ReadBook.qualify', () => {
           form: MarkerForm.TreeSitter,
           grammars: [
             'typescript',
+            'other/tsx',
           ],
           query: `(call \${parameter.width})`,
         }),
@@ -214,11 +215,41 @@ describe('ReadBook.qualify', () => {
       {
         form: MarkerForm.TreeSitter,
         grammars: [
-          'typescript',
+          'base/typescript',
+          'other/tsx',
         ],
         query: `(call \${parameter.base/width})`,
       },
     ]);
+  });
+
+  it('should qualify the name of each grammar the book brings', () => {
+    // Arrange
+    const grammar = {
+      path: 'grammars/go.wasm',
+      wasm: new Uint8Array(),
+    };
+
+    // Act
+    const { grammars } = ReadBook.qualify({
+      ...baseBook,
+      grammars: new Map([
+        [
+          'go',
+          grammar,
+        ],
+      ]),
+    });
+
+    // Assert
+    expect(grammars).toStrictEqual(
+      new Map([
+        [
+          'base/go',
+          grammar,
+        ],
+      ]),
+    );
   });
 
   it("should qualify each parameter's id", () => {

@@ -28,10 +28,12 @@ and held by the project's own tools through the settings the books give.
   a book read with the books it requires and checked,
   a unit's declaration checked against its books, and the files each unit's presets set.
   The programs of this repository conform to it.
-- **Presets** (supporting; `apps/cli`) — the `constitution` command line: `presets write`,
+- **Presets** (supporting; `apps/cli`) — the `constitution` command line: `constitution init`,
+  which starts a project; `constitution write`,
   which writes each unit's generated folder and the books' leaves in the project's own files,
-  and `presets check`, which proves they hold what a write would write.
-  [Command line](docs/reference/command-line.md) describes both.
+  and `constitution check`, which proves they hold what a write would write
+  and checks the project's own books by the model's laws.
+  [Command line](docs/reference/command-line.md) describes them.
 - **Site** (supporting; `apps/docs`, its builder and its releases in `packages/@docs/`) —
   the documentation and the book, rendered from the repository.
 - **Delivery** (supporting; being redesigned) — bringing the rules to an agent.
@@ -61,19 +63,22 @@ and held by the project's own tools through the settings the books give.
 
 ## Boundaries — what it does not do
 
-- It runs no check of a project.
-  Running the checks is the project's, in its CI and its git hooks;
-  the Constitution gives the tools' settings and proves them current with `presets check`.
-- It installs no tool and formats no file: `presets write` writes only the leaves the books set,
-  and the project's own tools, run by its `presets-written` hook, order and format them.
+- It runs none of a project's own checks.
+  Running them is the project's, in its CI and its git hooks;
+  the Constitution gives the tools' settings and proves them current with `constitution check`.
+- It installs no tool and formats no file:
+  `constitution write` writes only the leaves the books set, and the project's own tools,
+  run by its `presets-written` hook, order and format them.
 
 ## Critical scenarios
 
-- `constitution presets write` writes every unit's generated folder and owned leaves,
+- `constitution write` writes every unit's generated folder and owned leaves,
   keeps the project's own keys and lines, save
   [some comments of a list it writes again](docs/reference/presets.md#in-a-projects-own-files),
   and writes no file on a second run.
-- `constitution presets check` exits 0 when it finds no difference, and names each otherwise.
+- `constitution check` exits 0 when it finds no difference
+  and no fault in a declaration or a book of the project,
+  and names each otherwise.
 - A failing finding in any unit's declaration stops the whole write before anything is written.
 - A rule turned `off` takes out the settings it wrote that still hold their written value,
   and turned back on puts them back.
@@ -84,19 +89,18 @@ and held by the project's own tools through the settings the books give.
 - **Declaration** — a unit's `constitution.yaml`, whose keys
   [Declaration](docs/reference/declaration.md) gives.
 - **Generated folder** — a unit's `.droneey/constitution/presets.gen/`,
-  which `presets write` holds whole, one folder for each tool.
+  which `constitution write` holds whole, one folder for each tool.
 - **Root file** — a tool's configuration file in the project's own tree,
   outside the generated folder.
 - **Owned leaf** — a key or a list item of a root file that the books set,
-  the import line among them; `presets write` writes it and `presets check` compares it.
+  the import line among them; `constitution write` writes it and `constitution check` compares it.
 - **Import line** — the owned leaf of a root file that brings in the tool's generated file,
   such as Biome's `extends`.
 - **Shadowed key** — a project's key in a root file
   that overrides a leaf of the generated file it imports.
 - **Tail** — a key of a root file that the books no longer explain.
-- **Dev distribution** — this repository's own install:
-  the program linked from `apps/cli` where a release would unpack it,
-  and the books installed as workspace packages.
+- **Own book** — a book whose source lies in the project, not one installed into it.
+- **Shipped book** — a book released with the program, which finds it beside itself.
 - **Release** — a tagged version of the Constitution.
 
 The terms of a book's form, such as slice, marker and preset entry,

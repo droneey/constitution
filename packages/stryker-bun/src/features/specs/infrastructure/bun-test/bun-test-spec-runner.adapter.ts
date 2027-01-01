@@ -12,7 +12,7 @@ import { mutantCoverageSchema } from './dtos/mutant-coverage.dto.ts';
 import { HIT_LIMIT_EXIT_CODE, HIT_LIMIT_VARIABLE } from './hit-limit.constants.ts';
 import { MUTATION_CONFIG_FILE_NAME } from './mutation-config.constants.ts';
 import { selectNamedVariables } from './named-variables.utils.ts';
-import { holdRunFolder } from './run-folder.utils.ts';
+import { holdRunFolder, removeAbandonedRunFolders } from './run-folder.utils.ts';
 import { readStreamText } from './stream-text.utils.ts';
 
 interface BunTestSpecRunnerOptions {
@@ -62,11 +62,31 @@ const COMMAND = [
   limitingOption,
 ] as const;
 
+const readCoverage = (unitFolderPath: string): MutantCoverage => {
+  const coveragePath = join(unitFolderPath, COVERAGE_FILE_NAME);
+
+  try {
+    // Stryker disable next-line StringLiteral: JSON.parse reads bytes as UTF-8 when no encoding is named
+    const coverageText = readFileSync(coveragePath, 'utf8');
+
+    rmSync(coveragePath);
+
+    return mutantCoverageSchema.parse(JSON.parse(coverageText));
+  } catch (error) {
+    // Stryker disable next-line StringLiteral: the message only a person reads
+    throw new DefectError(`bun test left no coverage to read in ${unitFolderPath}`, {
+      cause: error,
+    });
+  }
+};
+
 const createBunTestSpecRunnerAdapter = ({
   environment,
   tempFolderPath,
   unitFolderPath,
 }: BunTestSpecRunnerOptions): SpecRunnerPort => {
+  removeAbandonedRunFolders(tempFolderPath);
+
   const passedOnVariables = selectNamedVariables({
     environment,
     names: PASSED_ON_VARIABLE_NAMES,
@@ -129,28 +149,10 @@ const createBunTestSpecRunnerAdapter = ({
     }
   };
 
-  const readCoverage = (): MutantCoverage => {
-    const coveragePath = join(unitFolderPath, COVERAGE_FILE_NAME);
-
-    try {
-      // Stryker disable next-line StringLiteral: JSON.parse reads bytes as UTF-8 when no encoding is named
-      const coverageText = readFileSync(coveragePath, 'utf8');
-
-      rmSync(coveragePath);
-
-      return mutantCoverageSchema.parse(JSON.parse(coverageText));
-    } catch (error) {
-      // Stryker disable next-line StringLiteral: the message only a person reads
-      throw new DefectError(`bun test left no coverage to read in ${unitFolderPath}`, {
-        cause: error,
-      });
-    }
-  };
-
   const reportPassed = (specs: SpecsToRun): SpecRun =>
     specs.isCoverageRecorded
       ? {
-          coverage: readCoverage(),
+          coverage: readCoverage(unitFolderPath),
           status: SpecRunStatus.Passed,
         }
       : {

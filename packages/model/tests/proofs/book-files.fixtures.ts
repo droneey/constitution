@@ -8,6 +8,25 @@ import { FIXTURES } from './acceptance.fixtures';
 
 const declarationsFolder = join(FIXTURES, 'declarations');
 
+// Why: a fixture book is written as text alone, so it is lent the standard book's grammars
+// as its own, save one of a name it brings itself.
+const lentGrammars = readBookFolder('../book-standard', 'book-standard')?.grammars ?? [];
+
+const lendGrammars = (book: BookFiles): BookFiles => ({
+  ...book,
+  grammars: [
+    ...new Map(
+      [
+        ...lentGrammars,
+        ...book.grammars,
+      ].map((grammar) => [
+        grammar.path,
+        grammar,
+      ]),
+    ).values(),
+  ],
+});
+
 const readFiles = (folder: string): BookFiles => {
   const book = readBookFolder(folder, basename(folder));
 
@@ -15,7 +34,7 @@ const readFiles = (folder: string): BookFiles => {
     throw new Error(`no book lies in ${folder}`);
   }
 
-  return book;
+  return folder.startsWith(FIXTURES) ? lendGrammars(book) : book;
 };
 
 const readLibrary = (folder: string): readonly BookFiles[] =>

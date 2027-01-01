@@ -11,9 +11,9 @@ the root's for the files no other unit holds, a member's for the files in its fo
 
 ## Write the presets again
 
-Run [`constitution presets write`](../reference/command-line.md#write).
+Run [`constitution write`](../reference/command-line.md#write).
 The tools stop failing on a rule turned `off`; one lowered to `should` they still hold.
 
 ## Remove it
 
-Delete the item, and the next `constitution presets write` puts the rule's settings back.
+Delete the item, and the next `constitution write` puts the rule's settings back.

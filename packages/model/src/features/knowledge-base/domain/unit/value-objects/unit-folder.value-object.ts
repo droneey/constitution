@@ -1,4 +1,4 @@
-import type { Brand } from '../../shelf/value-objects';
+import type { Brand } from '../../shared/types';
 
 type UnitFolder = Brand<string, 'UnitFolder'>;
 

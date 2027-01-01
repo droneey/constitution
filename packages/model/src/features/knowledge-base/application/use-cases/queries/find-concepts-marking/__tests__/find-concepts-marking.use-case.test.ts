@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 
+import type { BookFiles } from '../../../../../domain/book/value-objects';
 import { MarkingStatus, SubjectKind } from '../../../../../domain/marker/services';
 import { Level } from '../../../../../domain/rule/value-objects';
 import { ChapterId } from '../../../../../domain/shelf/value-objects';
@@ -12,14 +13,14 @@ import {
   markLibrary,
   unreadableDeclaration,
 } from '../../../__tests__/books.fixtures';
-import { InputProblemCode, InputStatus } from '../../../shared/parse-chapters';
+import { InputProblemCode, InputStatus } from '../../../shared/parsed-input';
 import { createFindConceptsMarking, parseMarkingQuestion } from '../find-concepts-marking.use-case';
 
 const findConceptsMarking = createFindConceptsMarking({
   ...markLibrary.ports,
   syntaxTrees: createSyntaxTreesFake([
     {
-      grammar: 'python',
+      grammar: 'mark/python',
       marks: new Map([
         [
           '(comment)',
@@ -38,6 +39,16 @@ const markers = [
   'mark/code.py',
 ];
 
+const bringPython = (book: BookFiles): BookFiles => ({
+  ...book,
+  grammars: [
+    {
+      path: 'grammars/python.wasm',
+      wasm: new Uint8Array(),
+    },
+  ],
+});
+
 const PYTHON_FILE = {
   kind: SubjectKind.Path,
   path: 'src/a.py',
@@ -47,7 +58,7 @@ const PYTHON_FILE = {
 const question = {
   declaration: buildDeclaration('python'),
   library: [
-    buildBook('mark', markLibrary),
+    bringPython(buildBook('mark', markLibrary)),
   ],
 };
 
@@ -76,7 +87,7 @@ describe('createFindConceptsMarking', () => {
       named: {
         declaration: buildDeclaration('python-at'),
         library: [
-          buildBookAt('mark', markLibrary),
+          bringPython(buildBookAt('mark', markLibrary)),
         ],
       },
     },

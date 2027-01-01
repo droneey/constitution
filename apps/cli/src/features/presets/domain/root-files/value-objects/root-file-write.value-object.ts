@@ -3,9 +3,9 @@ import type { FileFormat, YamlValue } from '@droneey/constitution-model';
 import type { Difference } from '../../drift/value-objects';
 import { DifferenceKind } from '../../drift/value-objects';
 import type { GeneratedFile, RootFilePlan } from '../../generation/value-objects';
-import { GenerationPlan, Refusal, RefusalCode } from '../../generation/value-objects';
+import { GeneratedFolders } from '../../generation/value-objects';
 import type { ProjectPath } from '../../shared/value-objects';
-import { FindStatus, LeafPath } from '../../shared/value-objects';
+import { LeafPath, Refusal, RefusalCode } from '../../shared/value-objects';
 import type { FormatText } from '../../splice/value-objects';
 import { ParseStatus, RenderStatus, Splice, SpliceStatus } from '../../splice/value-objects';
 import { DeclinedLeaves } from './declined-leaves.value-object';
@@ -85,10 +85,7 @@ const readCurrent = (text: string | undefined, format: FormatText): CurrentTree 
 };
 
 type NextText =
-  | {
-      readonly status: WriteStatus.Refused;
-      readonly refusal: Refused;
-    }
+  | Refused
   | {
       readonly status: WriteStatus.Written;
       readonly text: string | undefined;
@@ -104,10 +101,7 @@ const writeText = (
 
   if (now === undefined) {
     return rendered?.status === RenderStatus.Unrendered
-      ? {
-          status: WriteStatus.Refused,
-          refusal: refuse(RefusalCode.Unrenderable, plan.path),
-        }
+      ? refuse(RefusalCode.Unrenderable, plan.path)
       : {
           status: WriteStatus.Written,
           text: rendered?.text,
@@ -125,12 +119,9 @@ const writeText = (
         status: WriteStatus.Written,
         text: spliced.text,
       }
-    : {
-        status: WriteStatus.Refused,
-        refusal: refuse(RefusalCode.RootFileUneditable, plan.path, [
-          spliced.leaf,
-        ]),
-      };
+    : refuse(RefusalCode.RootFileUneditable, plan.path, [
+        spliced.leaf,
+      ]);
 };
 
 const create = (question: RootWriteQuestion): RootWrite => {
@@ -141,7 +132,7 @@ const create = (question: RootWriteQuestion): RootWrite => {
     return refuse(RefusalCode.RootFileUnreadable, question.plan.path);
   }
 
-  const target = RootFileTarget.decideTarget({
+  const target = RootFileTarget.decide({
     answer: question.plan.answer,
     current,
     declined: DeclinedLeaves.create(question.plan),
@@ -165,10 +156,10 @@ const create = (question: RootWriteQuestion): RootWrite => {
             unit: question.plan.unit,
           }),
           target,
-          temporaryFolder: GenerationPlan.buildTemporaryFolder(question.plan.unit),
+          temporaryFolder: GeneratedFolders.buildTemporaryFolder(question.plan.unit),
         },
       }
-    : next.refusal;
+    : next;
 };
 
 interface ReportedLeaf {
@@ -180,13 +171,6 @@ interface OverwrittenLeaf extends ReportedLeaf {
   readonly after: YamlValue;
   readonly before: YamlValue;
 }
-
-const readLeaf = (tree: YamlValue, leaf: LeafPath): YamlValue => {
-  const found = LeafPath.find(tree, leaf);
-
-  // Stryker disable next-line ConditionalExpression: a missing leaf has no value to give
-  return found.status === FindStatus.Found ? found.value : undefined;
-};
 
 const listDifferences = ({ path, shadowed, target }: RootFileOutcome): readonly Difference[] => [
   ...[
@@ -215,8 +199,8 @@ const listReported = (
     target.reports
       .filter(({ kind }) => kind === DifferenceKind.Overwrite)
       .map(({ leaf }) => ({
-        after: readLeaf(target.tree, leaf),
-        before: readLeaf(current, leaf),
+        after: LeafPath.findValue(target.tree, leaf),
+        before: LeafPath.findValue(current, leaf),
         leaf,
         path,
       })),

@@ -12,7 +12,7 @@ import {
 } from '../constants/index.ts';
 import { checkIsOnAccentScale, readRole, readStep } from '../utils/index.ts';
 
-const PLUGIN_NAME = '@droneey/design-cli:terminal-theme';
+const PLUGIN_NAME = '@droneey/design-terrazzo-cli:terminal-theme';
 
 const JSON_INDENT = 2;
 
@@ -60,12 +60,7 @@ const createReader = (logger: Logger) => ({
 
 // Why: the module keeps the accent's roles as steps, so an app's own scale takes their place at run
 // time.
-/**
- * Writes one module, `export const tokens = { light: {…}, dark: {…} } as const`: the accent's
- * roles of text as steps of its scale, the scale and the other opaque roles of text in hex, and
- * the durations and the insets and gaps as numbers.
- * @throws {Error} through the logger when a colour holds no hex or a measure no amount
- */
+/** @throws {Error} through the logger when a colour holds no hex or a measure no amount */
 const createTerminalThemePlugin = ({ filename }: TerminalThemeOptions): Plugin => ({
   name: PLUGIN_NAME,
   build: ({ context: { logger }, outputFile, resolver }) => {

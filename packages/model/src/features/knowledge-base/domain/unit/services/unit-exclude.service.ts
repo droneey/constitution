@@ -1,8 +1,9 @@
+import type { GlobList } from '../../place/value-objects';
 import { decideGlobList } from '../../place/value-objects';
 import { UnitFolder } from '../value-objects';
 
 interface UnitExclude {
-  readonly exclude: readonly string[];
+  readonly exclude: GlobList;
   readonly folder: UnitFolder;
 }
 

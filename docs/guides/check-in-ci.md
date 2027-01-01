@@ -1,6 +1,6 @@
 # Run the check in CI
 
-> Run the project's check on every pull request and commit, with the presets proven current.
+> Run the project's check on every pull request and commit, the Constitution's own included.
 
 ## The project's check
 
@@ -15,13 +15,14 @@ joins by its name:
 {
   "scripts": {
     "check": "bun run --sequential 'check:*'",
-    "check:presets": "constitution presets check"
+    "check:constitution": "constitution check"
   }
 }
 ```
 
-`check:presets` fails when a declaration,
-a book or a hand edit has left the presets behind what a write would write
+`check:constitution` fails when a declaration does not fit its books,
+when [a book of the project's own](write-a-book.md#check-it) breaks a law of the format,
+and when a declaration, a book or a hand edit has left the presets behind what a write would write
 ([Wire the tools](wire-the-tools.md)).
 
 ## Run it on every pull request

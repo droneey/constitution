@@ -45,21 +45,21 @@ const spliceIntoEmpty = (
 ): EditSpliced => {
   const [first] = edit.path;
 
-  if (first === undefined || edit.path.length > 1 || !('k' in first)) {
+  if (first === undefined || edit.path.length > 1 || !('key' in first)) {
     return FileText.notSpliced;
   }
 
   const rendered = render(
     new Map([
       [
-        first.k,
+        first.key,
         edit.value,
       ],
     ]),
   );
 
   return rendered.status === RenderStatus.Rendered
-    ? FileText.editSpliced(rendered.text, [
+    ? FileText.createSpliced(rendered.text, [
         {
           end: text.length,
           start: 0,

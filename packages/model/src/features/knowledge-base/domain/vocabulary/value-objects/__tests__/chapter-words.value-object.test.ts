@@ -110,6 +110,18 @@ describe('ChapterWords.checkNamesChapter', () => {
       text: 'Use `Python` here.',
     },
     {
+      chapter: 'web-http',
+      condition: 'a code span holds its id',
+      isNamed: true,
+      text: 'Use `web-http` here.',
+    },
+    {
+      chapter: 'web-http',
+      condition: 'a line breaks between its words',
+      isNamed: true,
+      text: 'Read of the Web\nHTTP now.',
+    },
+    {
       chapter: 'typescript',
       condition: 'it is written in lower case',
       isNamed: false,

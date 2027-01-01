@@ -5,11 +5,6 @@ const LEVEL_LETTERS = {
   [Level.Should]: 'S',
 } as const satisfies Readonly<Record<Level, string>>;
 
-enum RulePart {
-  Why = 'Why',
-  Examples = 'Examples',
-}
-
 enum ExampleTone {
   Avoid = 'avoid',
   Prefer = 'prefer',
@@ -26,4 +21,4 @@ const exampleTonesByTitle: ReadonlyMap<string, ExampleTone> = new Map([
   ],
 ]);
 
-export { ExampleTone, exampleTonesByTitle, LEVEL_LETTERS, RulePart };
+export { ExampleTone, exampleTonesByTitle, LEVEL_LETTERS };

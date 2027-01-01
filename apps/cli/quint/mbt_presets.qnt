@@ -33,7 +33,7 @@ module mbt_presets {
   var plans: Set[Ownership]
 
   pure val GOOD: Set[Content] = Set(Good(1), Good(2))
-  pure val BAD: Set[Content] = Set(Failing, Misspelled, Escaping, NullInToml, RootInside, TempNamed)
+  pure val BAD: Set[Content] = Set(Failing, Unread, Escaping, NullInToml, RootInside, TempNamed)
   pure val BOOK_SETS: Set[Set[str]] = Set(Set("std"), Set("std", "x"))
   // `c` and the keyed item `kk`'s field `p` are leaves of `t1` too,
   // so a project's `c` or `kk.p` in `m` shadows it.
@@ -907,8 +907,6 @@ module mbt_presets {
     (match last { | Crash(_) => true | _ => false }) implies wNow == wPrev,
   }
 
-  // ---- Kept from the earlier rounds ----
-
   // 25. Shadowed is reported, never written: `check` names only the project's leaves of `m`
   //     at a leaf of the `t1` its import line names, and `write` leaves them as they are.
   val inv25ShadowedReported = and {
@@ -925,14 +923,14 @@ module mbt_presets {
                     and has(g.expected.get(o.unit).get("t1").tree.m, x)))),
   }
 
-  // A. The plan and the check name the same files, `shadowed` aside.
-  val invAPlanIsCheck = isRefused(g)
+  // 26. The plan and the check name the same files, `shadowed` aside.
+  val inv26PlanIsCheck = isRefused(g)
     or plan(project, g).map(opPath) == repaired(diffs).map(d => (d.loc, d.name))
 
-  // C. A book no unit declares is never read, and a unit reads its books from its own folder alone:
+  // 27. A book no unit declares is never read, and a unit reads its books from its own folder alone:
   // a book of one folder's library that the unit there does not declare changes no answer,
   // whatever the other units declare.
-  val invCUndeclaredBooks = match last {
+  val inv27UndeclaredBooks = match last {
     | EditLibrary(x) =>
       not(
         declaredAt(prev, gPrev.units, x._1)
@@ -942,10 +940,10 @@ module mbt_presets {
     | _ => true
   }
 
-  // F. Every write that does not refuse runs the command of every unit, in the unit's folder,
+  // 28. Every write that does not refuse runs the command of every unit, in the unit's folder,
   // once its steps are done, whatever it changed, and one that fails fails the write;
   // a refused write runs none.
-  val invFHooksAfterWrite = last == Write implies and {
+  val inv28HooksAfterWrite = last == Write implies and {
     report.ran
       == (
         if (isRefused(gPrev)) Set() else gPrev.units.filter(u => prev.decls.get(u).hook != NoHook)),
@@ -953,11 +951,11 @@ module mbt_presets {
     writeExitOf(prev) == (if (isRefused(gPrev) or report.failed != Set()) 1 else 0),
   }
 
-  // D. After `write`, no former unit is left.
-  val invDFormerUnitsGone = wroteWhole implies g.synced == g.units
+  // 29. After `write`, no former unit is left.
+  val inv29FormerUnitsGone = wroteWhole implies g.synced == g.units
 
-  // E. `check` and `write` refuse alike.
-  val invERefusalShared = isRefused(g) implies (wNow == project and diffs == Set())
+  // 30. `check` and `write` refuse alike.
+  val inv30RefusalShared = isRefused(g) implies (wNow == project and diffs == Set())
 
   val invariants = and {
     inv1NoDifferenceIsNoOp,
@@ -982,11 +980,11 @@ module mbt_presets {
     inv20Nesting,
     inv21RefusalWritesNothing,
     inv22HistoryFree, inv23NoLostUpdate, inv24Crash, inv25ShadowedReported,
-    invAPlanIsCheck,
-    invCUndeclaredBooks,
-    invDFormerUnitsGone,
-    invERefusalShared,
-    invFHooksAfterWrite,
+    inv26PlanIsCheck,
+    inv27UndeclaredBooks,
+    inv28HooksAfterWrite,
+    inv29FormerUnitsGone,
+    inv30RefusalShared,
   }
 
   // ---- Witnesses: states the runs should reach, so the invariants are not vacuous ----

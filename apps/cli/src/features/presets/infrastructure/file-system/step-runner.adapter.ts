@@ -18,10 +18,10 @@ import { dirname, join } from 'node:path';
 import type { StepRunner, StepsRun } from '../../application/contracts';
 import { RunStatus } from '../../application/contracts';
 import { FileTooLargeError } from '../../domain/generation/errors';
-import { Refusal, RefusalCode } from '../../domain/generation/value-objects';
 import type { Step } from '../../domain/protocol/value-objects';
 import { StepKind } from '../../domain/protocol/value-objects';
 import type { ProjectFolder } from '../../domain/shared/value-objects';
+import { Refusal, RefusalCode } from '../../domain/shared/value-objects';
 import { holdDescriptor, readDiskText } from './disk-text.utils';
 
 // Why: a file grown past the read bound since it was read is no longer the text the step expects.
@@ -96,7 +96,7 @@ const writeThroughTemporaryFolder = (
     }
   >,
   settings: StepRunnerSettings,
-): readonly RefusalCode[] => {
+): RefusalCode | undefined => {
   const target = join(project, step.path);
   const folder = join(project, step.temporaryFolder);
   const staged = join(folder, randomUUID());
@@ -120,41 +120,35 @@ const writeThroughTemporaryFolder = (
   if (settings.readDevice(staged) !== settings.readDevice(dirname(target))) {
     unlinkSync(staged);
 
-    return [
-      RefusalCode.PathOutside,
-    ];
+    return RefusalCode.PathOutside;
   }
 
   if (!checkIsUnchanged(project, step)) {
     unlinkSync(staged);
 
-    return [
-      RefusalCode.ChangedDuringWrite,
-    ];
+    return RefusalCode.ChangedDuringWrite;
   }
 
   renameSync(staged, target);
 
-  return [];
+  return undefined;
 };
 
-// Why: a link in a synced folder is no text to compare, so it goes as it is;
+// Why: a link in a generated folder is no text to compare, so it goes as it is;
 // any other file only while unchanged.
-const removeChecked = (project: ProjectFolder, step: Step): readonly RefusalCode[] => {
+const removeChecked = (project: ProjectFolder, step: Step): RefusalCode | undefined => {
   const target = join(project, step.path);
   const isLink = lstatSync(target, {
     throwIfNoEntry: false,
   })?.isSymbolicLink();
 
   if (isLink !== true && !checkIsUnchanged(project, step)) {
-    return [
-      RefusalCode.ChangedDuringWrite,
-    ];
+    return RefusalCode.ChangedDuringWrite;
   }
 
   unlinkSync(target);
 
-  return [];
+  return undefined;
 };
 
 const runSteps = (
@@ -165,7 +159,7 @@ const runSteps = (
   const done: Step[] = [];
 
   for (const step of steps) {
-    const [code] =
+    const code =
       step.kind === StepKind.WriteFile
         ? writeThroughTemporaryFolder(project, step, settings)
         : removeChecked(project, step);

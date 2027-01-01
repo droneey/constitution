@@ -116,17 +116,12 @@ const insertBlock = (
   const opening = before === '' || BLANK_END.test(before) ? '' : lineEnd;
   const closing = next === undefined ? '' : lineEnd;
 
-  return FileText.editSpliced(
-    TextLines.insertLines(text, {
+  return FileText.spliceOne(
+    text,
+    TextLines.createInsertion(text, {
       lines: `${opening}${at.block.replaceAll('\n', lineEnd)}${lineEnd}${closing}`,
       offset,
     }),
-    [
-      {
-        end: offset,
-        start: offset,
-      },
-    ],
   );
 };
 
@@ -147,15 +142,10 @@ const removeBlock = (text: string, index: number): EditSpliced => {
     start: next === undefined && previous !== undefined ? previous.end : block.start,
   };
 
-  return FileText.editSpliced(
-    TextLines.replace(text, {
-      ...span,
-      text: '',
-    }),
-    [
-      span,
-    ],
-  );
+  return FileText.spliceOne(text, {
+    ...span,
+    text: '',
+  });
 };
 
 const spliceEdit = ({ edit, text }: EditQuestion): EditSpliced => {

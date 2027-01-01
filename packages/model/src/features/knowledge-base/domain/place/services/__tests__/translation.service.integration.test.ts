@@ -45,7 +45,7 @@ const findDisagreement = (
 ): string | undefined => {
   const text = translatePlace(place, join).regex;
 
-  const capturing = join.capture(place);
+  const capturing = join.findCapturing(place);
   const capturingItem = capturing === undefined ? undefined : place[capturing];
   const isExact =
     capturingItem === undefined ||
